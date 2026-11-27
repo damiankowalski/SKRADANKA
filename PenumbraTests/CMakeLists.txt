@@ -145,11 +145,16 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/ArtStudio/tests"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     set_tests_properties(Tools.ArtStudio PROPERTIES TIMEOUT 300)
+    # The benchmark (Tools/Playtest/benchmark.py): its report and the before/after comparison, on made-up statistics.
+    add_test(NAME Tools.Benchmark
+        COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/Playtest/tests"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(Tools.Benchmark PROPERTIES TIMEOUT 300)
     # The character import's work outside Blender (Tools/ImportCharacters.py): the material variants it adds.
     add_test(NAME Tools.ImportCharacters
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/tests"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     set_tests_properties(Tools.ImportCharacters PROPERTIES TIMEOUT 300)
 else()
-    message(STATUS "Python 3 not found: the Tools.PropGen, Tools.AssetLibrary and Tools.ImportCharacters tests are skipped")
+    message(STATUS "Python 3 not found: the Tools.* tests are skipped")
 endif()

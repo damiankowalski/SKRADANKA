@@ -39,6 +39,8 @@ namespace Penumbra {
 		// Plays the run from a script of keys, clicks and checks (--drive, Automation/InputScript.h); exits 0 when
 		// every check passed, 1 otherwise.
 		std::optional<std::filesystem::path> DrivePath;
+		// Frame statistics as JSON lines, twice a second (--perf-out; Tools/Playtest/benchmark.py). Needs the testing tools.
+		std::optional<std::filesystem::path> PerfOut;
 	};
 
 	// Plays a project's scene: runtime simulation, rendering to the window (or offscreen when

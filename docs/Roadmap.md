@@ -546,9 +546,13 @@ Each package still needs its own brief and the owner's approval before it starts
 
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.
-2. **The engine for a big map** (about 6 PRs, M-L in all), starting with the stress-test district: instancing, light
-   culling, LOD and draw distance, room-bounded lights, alpha-tested materials, texture compression, collision
-   proxies.
+2. **The engine for a big map** (about 6 PRs, M-L in all; the plan approved by the owner on 2026-12-10), starting with
+   the stress-test district: instancing, light culling, LOD and draw distance, room-bounded lights, alpha-tested
+   materials, texture compression, collision proxies. **The stress test**: done in this PR. `Scenes/Stress.pscene`
+   (5,290 meshes, PropGen's props among them, 182 lights), `PenumbraRuntime --perf-out`, `Tools/Playtest/benchmark.py`
+   (`compare` gives every following PR its before/after table) and the baseline on the M1 Pro in
+   `research/StressTest.md`: 17.0 ms a frame, GPU-bound, 11,600 draws, up to 139 lamps in view left out. Next: light
+   culling, then instancing (the order the numbers suggest); the Windows baseline is the owner's to run.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the
@@ -556,7 +560,7 @@ Each package still needs its own brief and the owner's approval before it starts
 5. **The mission's places**, one PR each (M): street and tavern; church and catacombs; vineyard; the manor's ground
    floor; its first floor. Materials batch 2 and emissive windows come with them.
 6. **The mission's gameplay**: the leftovers cart (M), readables, keys, the tunnel, checkpoints (S-M), townsfolk.
-   **Readables**: done in this PR. `Scripts/World/Readable.lua`: F holds a note up (the paper picture with the game's
+   **Readables**: done (#87). `Scripts/World/Readable.lua`: F holds a note up (the paper picture with the game's
    own text, wrapped by `Scripts/World/Paper.lua`, which the picture lab shares), the thief stands but the world goes
    on, the mission's HUD steps aside; F or Esc puts it down. `add_readable` in `BuildDemoProject.py`; Manuel's note on
    the kitchen wall of `Mission1` (test in `MissionOneTests`, drive `Drives/ManuelsNote.jsonl`). Next for readables:
