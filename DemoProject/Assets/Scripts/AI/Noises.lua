@@ -28,10 +28,13 @@ Noises.fall = { per_speed = 1.0, minimum_speed = 3.0, volume = 0.6 }
 -- Footstep clips by floor material (anything else uses the stone step). A clip anywhere in this file may be a
 -- list of variants (generated ones: Audio/Generated, Tools/AudioGen): each play picks one of them.
 Noises.footstep_clips = {
-    Stone = { "Audio/Generated/Footstep_01.wav" },
+    Stone = { "Audio/Generated/Footstep_01.wav", "Audio/Generated/Footstep_02.wav", "Audio/Generated/Footstep_03.wav",
+        "Audio/Generated/Footstep_04.wav", "Audio/Generated/Footstep_05.wav" },
     Gravel = { "Audio/Generated/Footstep_Gravel_01.wav", "Audio/Generated/Footstep_Gravel_02.wav" },
-    Metal = "Audio/Footstep_Metal.wav",
-    Wood = "Audio/Footstep_Wood.wav",
+    Metal = { "Audio/Generated/Footstep_Metal_01.wav", "Audio/Generated/Footstep_Metal_02.wav",
+        "Audio/Generated/Footstep_Metal_03.wav" },
+    Wood = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav",
+        "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" },
     Carpet = "Audio/Footstep_Soft.wav",
     Grass = "Audio/Footstep_Soft.wav",
     Moss = "Audio/Footstep_Soft.wav",
@@ -52,7 +55,7 @@ Noises.sounds = {
     DoorOpen = { loudness = 3, clip = "Audio/Door.wav", volume = 0.6 },       -- hinges creaking
     DoorShut = { loudness = 4, volume = 0.6, clip = {                          -- a door falling shut
         "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav" } },
-    Unlock = { loudness = 2, clip = "Audio/Click.wav", volume = 0.6 },        -- a key or a pick turning the lock
+    Unlock = { loudness = 2, clip = "Audio/Generated/Iron_Bolt_01.wav", volume = 0.6 }, -- a key turned, the bolt drawn
     Pick = { loudness = 1, clip = "Audio/Click.wav", volume = 0.2 },          -- a pin set while picking
     PickSlip = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },      -- the pick slipping: a wrong key
     Shout = { loudness = 8 },

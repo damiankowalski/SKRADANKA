@@ -304,8 +304,8 @@ at most), checks them (BS.1770 loudness, true peak, leading silence, mono for 3D
 file is rejected), plays a series in a local listening room where the owner accepts, rejects or asks for a change
 with a note, and promotes accepted sounds to `Assets/Audio/Generated` with their provenance. `Scenes/Listening.pscene`
 plays them in place: a strip of seven floors, doors at 3, 10 and 25 m, wind or rain, a hearth, fog. The first cycle
-is done: of 37 clips the owner accepted 10 (a stone and two gravel footsteps, three door shuts, four rain loops, a
-fire), now in the game; the third series, rewritten from the owner's notes, waits for a listen. See `Tools/AudioGen/README.md`.
+is done: of 61 clips in three series the owner accepted 26 (footsteps on stone, wood, metal and gravel,
+door shuts, an iron bolt, rain and fire loops), now in the game; the door creak and the wind go round once more. See `Tools/AudioGen/README.md`.
 
 ## In progress
 

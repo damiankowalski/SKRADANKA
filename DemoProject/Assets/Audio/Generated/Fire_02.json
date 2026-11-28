@@ -1,0 +1,44 @@
+{
+  "sound": "fire_loop",
+  "category": "ambience",
+  "loop": true,
+  "game_name": "Fire",
+  "prompt": "A clean close recording of a wood fire burning in a stone hearth, soft natural crackling of dry logs, natural and quiet, no background noise, no hiss, no hum, no music, no voices.",
+  "variation": "soft natural crackling of dry logs",
+  "seed": 2000,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 64.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-small-sfx",
+  "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-11-28",
+  "ai_generated": true,
+  "generation_seconds": 11.36,
+  "checks": {
+    "measures": {
+      "seconds": 62.0,
+      "channels": 1,
+      "lufs": -31.22,
+      "true_peak_dbtp": -3.2,
+      "clipped_samples": 0,
+      "lead_silence": 0.0,
+      "tail_silence": 0.0,
+      "loop_seam_db": -20.98
+    },
+    "failures": [],
+    "passed": true
+  },
+  "asset": "Audio/Generated/Fire_02.wav",
+  "source": {
+    "series": "third",
+    "file": "fire_loop_2000.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-11-28T19:22:51"
+  }
+}
