@@ -12,7 +12,12 @@ python3 Tools/PropGen/generate.py                  # every family; then the chec
 python3 Tools/PropGen/generate.py crate barrel      # some families
 python3 Tools/PropGen/generate.py --check           # only the checks
 PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProject   # engine screenshots
+python3 Tools/PropGen/thumbnails.py                 # then the .jsonl it writes: one thumbnail per prop
+PenumbraEditor --headless --exec docs/art/props/Thumbnails.jsonl --project DemoProject
 ```
+
+The thumbnails feed the asset library (`Tools/AssetLibrary`), where the owner accepts, archives or asks for
+changes.
 
 Python's standard library only: no Blender, no packages, nothing to install; it runs on the Mac and on Windows.
 

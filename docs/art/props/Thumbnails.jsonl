@@ -1,0 +1,54 @@
+# Prop thumbnails for the asset library (Tools/PropGen/thumbnails.py writes this file; do not edit).
+# PenumbraEditor --headless --exec docs/art/props/Thumbnails.jsonl --project DemoProject
+{"cmd": "scene.open", "path": "Scenes/PropLab.pscene"}
+{"cmd": "play"}
+{"cmd": "script.exec", "code": "local e = scene.find('Environment'); e:set('Environment', {AmbientColor = {0.22, 0.21, 0.2}, FogDensity = 0.0, EnvironmentIntensity = 0.6}); return true"}
+{"cmd": "simulate", "seconds": 0.3}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/barrel_keg.png", "width": 256, "height": 256, "camera": {"position": [1.865, 0.771, -5.385], "target": [1.459, 0.25, -4.4], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/barrel_water.png", "width": 256, "height": 256, "camera": {"position": [0.701, 1.09, -5.75], "target": [0.145, 0.375, -4.4], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/barrel_wine.png", "width": 256, "height": 256, "camera": {"position": [-0.638, 1.344, -6.042], "target": [-1.314, 0.475, -4.4], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/beam_ceiling_4m.png", "width": 256, "height": 256, "camera": {"position": [2.009, 6.936, -26.793], "target": [-0.5, 3.71, -20.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/beam_ceiling_6m.png", "width": 256, "height": 256, "camera": {"position": [-0.289, 4.896, -27.713], "target": [-4.0, 0.125, -18.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/beam_post.png", "width": 256, "height": 256, "camera": {"position": [-0.731, 4.717, -26.21], "target": [-3.0, 1.8, -20.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/beam_post_braced.png", "width": 256, "height": 256, "camera": {"position": [4.401, 4.997, -26.531], "target": [2.0, 1.91, -20.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bench_long.png", "width": 256, "height": 256, "camera": {"position": [2.547, 2.22, 2.842], "target": [1.0, 0.23, 6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bench_short.png", "width": 256, "height": 256, "camera": {"position": [-0.774, 1.287, 4.593], "target": [-1.6, 0.225, 6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bucket_washtub.png", "width": 256, "height": 256, "camera": {"position": [1.092, 0.841, 9.694], "target": [0.554, 0.15, 11.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bucket_well.png", "width": 256, "height": 256, "camera": {"position": [-0.379, 0.72, 10.075], "target": [-0.76, 0.23, 11.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/candlestick_pricket.png", "width": 256, "height": 256, "camera": {"position": [1.432, 1.97, 10.84], "target": [0.46, 0.721, 13.2], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/candlestick_table.png", "width": 256, "height": 256, "camera": {"position": [-0.273, 0.519, 12.504], "target": [-0.56, 0.151, 13.2], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/chair_plain.png", "width": 256, "height": 256, "camera": {"position": [0.028, 1.307, 0.634], "target": [-0.63, 0.46, 2.233], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/chair_slatted.png", "width": 256, "height": 256, "camera": {"position": [1.326, 1.408, 0.523], "target": [0.62, 0.5, 2.238], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/chest_dowry.png", "width": 256, "height": 256, "camera": {"position": [2.449, 1.353, -4.228], "target": [1.614, 0.28, -2.202], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/chest_strongbox.png", "width": 256, "height": 256, "camera": {"position": [0.384, 0.916, -3.499], "target": [-0.15, 0.23, -2.202], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/chest_travel.png", "width": 256, "height": 256, "camera": {"position": [-1.11, 1.096, -3.791], "target": [-1.764, 0.255, -2.202], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/crate_banded.png", "width": 256, "height": 256, "camera": {"position": [3.014, 1.021, -7.941], "target": [2.462, 0.311, -6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/crate_large.png", "width": 256, "height": 256, "camera": {"position": [-0.515, 1.12, -8.034], "target": [-1.106, 0.361, -6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/crate_long.png", "width": 256, "height": 256, "camera": {"position": [1.533, 1.354, -8.618], "target": [0.702, 0.286, -6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/crate_small.png", "width": 256, "height": 256, "camera": {"position": [-2.132, 0.791, -7.649], "target": [-2.564, 0.236, -6.6], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_cellar.png", "width": 256, "height": 256, "camera": {"position": [1.612, 2.655, -16.345], "target": [0.317, 0.99, -13.199], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_house.png", "width": 256, "height": 256, "camera": {"position": [-0.351, 2.91, -16.636], "target": [-1.766, 1.09, -13.199], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_leaf.png", "width": 256, "height": 256, "camera": {"position": [3.615, 3.164, -16.928], "target": [2.08, 1.19, -13.199], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/pottery_bowl.png", "width": 256, "height": 256, "camera": {"position": [0.611, 0.381, 8.151], "target": [0.344, 0.037, 8.8], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/pottery_jug.png", "width": 256, "height": 256, "camera": {"position": [-1.334, 0.479, 8.151], "target": [-1.602, 0.135, 8.8], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/pottery_mug.png", "width": 256, "height": 256, "camera": {"position": [-0.455, 0.291, 8.354], "target": [-0.639, 0.055, 8.8], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/pottery_storage_jar.png", "width": 256, "height": 256, "camera": {"position": [1.965, 0.899, 7.669], "target": [1.499, 0.3, 8.8], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shelf_cellar.png", "width": 256, "height": 256, "camera": {"position": [1.407, 2.68, -14.174], "target": [0.1, 1.0, -11.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shelf_kitchen.png", "width": 256, "height": 256, "camera": {"position": [-0.913, 2.426, -13.882], "target": [-2.1, 0.9, -11.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shelf_low.png", "width": 256, "height": 256, "camera": {"position": [2.906, 1.358, -12.715], "target": [2.2, 0.45, -11.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stairs_cellar.png", "width": 256, "height": 256, "camera": {"position": [8.18, 3.506, -12.891], "target": [6.2, 0.96, -17.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stairs_short.png", "width": 256, "height": 256, "camera": {"position": [0.067, 1.691, -19.66], "target": [-1.0, 0.32, -22.25], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stairs_storey.png", "width": 256, "height": 256, "camera": {"position": [12.812, 7.544, -8.228], "target": [8.5, 2.0, -18.7], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stool_milking.png", "width": 256, "height": 256, "camera": {"position": [-0.273, 0.542, 3.678], "target": [-0.57, 0.16, 4.4], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stool_tavern.png", "width": 256, "height": 256, "camera": {"position": [1.028, 0.924, 3.24], "target": [0.55, 0.31, 4.4], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/table_feast.png", "width": 256, "height": 256, "camera": {"position": [3.718, 2.534, -4.05], "target": [2.05, 0.39, 0.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/table_kitchen.png", "width": 256, "height": 256, "camera": {"position": [-1.483, 1.751, -2.59], "target": [-2.55, 0.38, 0.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/table_small.png", "width": 256, "height": 256, "camera": {"position": [0.146, 1.2, -1.569], "target": [-0.5, 0.37, 0.0], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_plaster_4m.png", "width": 256, "height": 256, "camera": {"position": [-10.734, 5.226, -21.05], "target": [-7.15, 2.0, -21.05], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_plaster_window.png", "width": 256, "height": 256, "camera": {"position": [-10.734, 5.226, -18.07], "target": [-7.15, 2.0, -18.07], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_stone_2m.png", "width": 256, "height": 256, "camera": {"position": [6.509, 5.226, -29.293], "target": [4.0, 2.0, -23.2], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_stone_4m.png", "width": 256, "height": 256, "camera": {"position": [-2.491, 5.226, -29.293], "target": [-5.0, 2.0, -23.2], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_stone_door.png", "width": 256, "height": 256, "camera": {"position": [1.509, 5.226, -29.293], "target": [-1.0, 2.0, -23.2], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wall_stone_window.png", "width": 256, "height": 256, "camera": {"position": [4.509, 5.226, -29.313], "target": [2.0, 2.0, -23.22], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wine_rack_barrel.png", "width": 256, "height": 256, "camera": {"position": [2.527, 2.045, -12.266], "target": [1.1, 0.21, -8.8], "fov": 40.0}}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/wine_rack_wall.png", "width": 256, "height": 256, "camera": {"position": [-0.313, 2.426, -11.682], "target": [-1.5, 0.9, -8.8], "fov": 40.0}}

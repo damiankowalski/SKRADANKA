@@ -320,6 +320,12 @@ a texture a `.glb` names by file once for every model using it. Next: beds and c
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
 meshes, with the official MCP for live sessions.
 
+**The asset library** (S-M, branch `feature/asset-library`, after PropGen; the owner's idea of 2026-11-28):
+`Tools/AssetLibrary` lists every texture, prop, sound and model on one local page (previews, engine thumbnails of the
+props, players, where each is used) with the owner's decision on each: candidate, accepted, change (a note, links
+welcome), archived. Decisions live in `docs/assets/decisions.json` for every agent; sound candidates' decisions
+also reach AudioGen's feedback. Agents choose assets for levels from it (skill `penumbra-asset-library`).
+
 ## Known bugs
 
 **Player character jitters** (reported in a playtest after PR #22, not reproduced yet): after a while of

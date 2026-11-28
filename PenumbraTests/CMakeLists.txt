@@ -91,6 +91,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/PropGen/tests"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     set_tests_properties(Tools.PropGen PROPERTIES TIMEOUT 300)
+    # The asset library (Tools/AssetLibrary): the scan, decisions, the page's server.
+    add_test(NAME Tools.AssetLibrary
+        COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/AssetLibrary/tests"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(Tools.AssetLibrary PROPERTIES TIMEOUT 300)
 else()
-    message(STATUS "Python 3 not found: the Tools.PropGen test is skipped (Tools/PropGen/README.md)")
+    message(STATUS "Python 3 not found: the Tools.PropGen and Tools.AssetLibrary tests are skipped")
 endif()
