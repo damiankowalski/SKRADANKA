@@ -155,5 +155,7 @@ shuts, four rain loops, a fire loop (after the limiter) and two soft steps recla
 `Assets/Audio/Generated` and play in the game (`Scripts/AI/Noises.lua`: stone and gravel steps, doors falling shut;
 the rain in the levels) and in `Scenes/Listening.pscene` (a gravel floor, R for the rain, a hearth). The notes
 (door creaks too artificial, footsteps too thin, a more wailing wind, a cleaner fire, boots on metal) rewrote the
-templates; the series `third` (24 clips, all passing the checks) waits for a listen. The reference pages linked in the notes
+templates. Of the series `third` (24 clips) the owner accepted 16 more: five stone, four wooden and three metal
+footsteps, four fire loops, and a door creak reclassified as an iron bolt (now the lock's sound); the door creak and
+the wind go round once more. The reference pages linked in the notes
 were read for their wording only (their sounds are licensed and cannot be heard by the agent).
