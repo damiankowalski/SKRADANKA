@@ -316,17 +316,17 @@ buckets, candlesticks, and the architecture kit's first pieces: stone and plaste
 windows, timber posts and beams, stairs (12-1,032 triangles), shown in `Scenes/PropLab.pscene`. The engine now loads
 a texture a `.glb` names by file once for every model using it. See `Tools/PropGen/README.md`.
 
-## In progress
-
-**The prop pipeline, part 2** (next, after the asset library's PR): beds and cloth, more clutter, the doors on
-the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
-meshes, with the official MCP for live sessions.
-
-**The asset library** (S-M, branch `feature/asset-library`, after PropGen; the owner's idea of 2026-11-28):
+**The asset library** (2026-11-29, the owner's idea of 2026-11-28):
 `Tools/AssetLibrary` lists every texture, prop, sound and model on one local page (previews, engine thumbnails of the
 props, players, where each is used) with the owner's decision on each: candidate, accepted, change (a note, links
 welcome), archived. Decisions live in `docs/assets/decisions.json` for every agent; sound candidates' decisions
-also reach AudioGen's feedback. Agents choose assets for levels from it (skill `penumbra-asset-library`).
+also reach AudioGen's feedback. Agents choose assets for levels from it (skill `penumbra-asset-library`). See `Tools/AssetLibrary/README.md`.
+
+## In progress
+
+**The prop pipeline, part 2** (next): beds and cloth, more clutter, the doors on
+the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
+meshes, with the official MCP for live sessions.
 
 ## Known bugs
 
