@@ -1,0 +1,43 @@
+{
+  "sound": "door_creak",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Iron_Bolt",
+  "prompt": "Close realistic foley recording of an old heavy oak door slowly opening on rusty iron hinges, a creak in two parts, the door stopping halfway, in a quiet stone hallway with a short natural echo, no music, no voices.",
+  "variation": "a creak in two parts, the door stopping halfway",
+  "seed": 2003,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 3.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-small-sfx",
+  "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-11-28",
+  "ai_generated": true,
+  "generation_seconds": 2.82,
+  "checks": {
+    "measures": {
+      "seconds": 2.563,
+      "channels": 1,
+      "lufs": -17.34,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.003,
+      "tail_silence": 0.01
+    },
+    "failures": [],
+    "passed": true
+  },
+  "asset": "Audio/Generated/Iron_Bolt_01.wav",
+  "source": {
+    "series": "third",
+    "file": "door_creak_2003.wav"
+  },
+  "owner": {
+    "decision": "accepted as Iron_Bolt",
+    "note": "przy porządkuj to do dźwięku jakiej zasuwy, pieca, cos takiego",
+    "date": "2026-11-28T19:22:41"
+  }
+}

@@ -15,7 +15,7 @@
 local Noises = {}
 
 -- Footsteps on a neutral floor; the Surface.NoiseModifier of the floor underneath is added
--- (carpet -2, grass -1, moss -3, wood +0.5, metal grate +2.5).
+-- (carpet -2, grass -1, moss -3, wood +0.5, metal grate +2.5; gravel 0 for now, its own sound).
 Noises.footsteps = {
     crouch = { loudness = 1.0, interval = 0.6, volume = 0.12 },
     walk = { loudness = 3.0, interval = 0.5, volume = 0.35 },
@@ -25,10 +25,16 @@ Noises.footsteps = {
 -- Landing after a jump or a fall: loudness per m/s of falling speed (a 1.3 m drop is ~5 m/s).
 Noises.fall = { per_speed = 1.0, minimum_speed = 3.0, volume = 0.6 }
 
--- Footstep clips by floor material (anything else uses the stone step).
+-- Footstep clips by floor material (anything else uses the stone step). A clip anywhere in this file may be a
+-- list of variants (generated ones: Audio/Generated, Tools/AudioGen): each play picks one of them.
 Noises.footstep_clips = {
-    Metal = "Audio/Footstep_Metal.wav",
-    Wood = "Audio/Footstep_Wood.wav",
+    Stone = { "Audio/Generated/Footstep_01.wav", "Audio/Generated/Footstep_02.wav", "Audio/Generated/Footstep_03.wav",
+        "Audio/Generated/Footstep_04.wav", "Audio/Generated/Footstep_05.wav" },
+    Gravel = { "Audio/Generated/Footstep_Gravel_01.wav", "Audio/Generated/Footstep_Gravel_02.wav" },
+    Metal = { "Audio/Generated/Footstep_Metal_01.wav", "Audio/Generated/Footstep_Metal_02.wav",
+        "Audio/Generated/Footstep_Metal_03.wav" },
+    Wood = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav",
+        "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" },
     Carpet = "Audio/Footstep_Soft.wav",
     Grass = "Audio/Footstep_Soft.wav",
     Moss = "Audio/Footstep_Soft.wav",
@@ -47,8 +53,9 @@ Noises.sounds = {
     Switch = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },        -- a light switch flipped
     Moss = { loudness = 1, clip = "Audio/Footstep_Soft.wav", volume = 0.4 },  -- a moss arrow bursting
     DoorOpen = { loudness = 3, clip = "Audio/Door.wav", volume = 0.6 },       -- hinges creaking
-    DoorShut = { loudness = 4, clip = "Audio/Thud.wav", volume = 0.6 },       -- a door falling shut
-    Unlock = { loudness = 2, clip = "Audio/Click.wav", volume = 0.6 },        -- a key or a pick turning the lock
+    DoorShut = { loudness = 4, volume = 0.6, clip = {                          -- a door falling shut
+        "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav" } },
+    Unlock = { loudness = 2, clip = "Audio/Generated/Iron_Bolt_01.wav", volume = 0.6 }, -- a key turned, the bolt drawn
     Pick = { loudness = 1, clip = "Audio/Click.wav", volume = 0.2 },          -- a pin set while picking
     PickSlip = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },      -- the pick slipping: a wrong key
     Shout = { loudness = 8 },
@@ -57,6 +64,13 @@ Noises.sounds = {
 }
 
 local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
+
+-- One clip out of a clip or a list of variants (the scene's seeded math.random picks; a single clip draws nothing).
+function Noises.clip(clip)
+    if type(clip) ~= "table" then return clip end
+    if #clip <= 1 then return clip[1] end
+    return clip[math.random(#clip)]
+end
 
 -- Material and noise modifier of the floor under an entity ("Stone", 0 without a Surface).
 function Noises.surface_under(entity)
@@ -77,7 +91,7 @@ function Noises.footstep(entity, gait)
     if loudness > 0 then ai.emit_noise(feet, loudness, entity, "Footstep." .. material) end
     -- What the player hears follows what the guards hear.
     local volume = step.volume * clamp(1 + modifier * 0.25, 0.2, 2.0)
-    audio.play_at(Noises.footstep_clips[material] or "Audio/Footstep.wav", feet, volume)
+    audio.play_at(Noises.clip(Noises.footstep_clips[material] or Noises.footstep_clips.Stone), feet, volume)
     return loudness, material
 end
 
@@ -88,7 +102,7 @@ function Noises.landing(entity, fall_speed)
     local loudness = clamp(fall_speed * Noises.fall.per_speed + modifier, 0, 10)
     local feet = entity:get_position()
     ai.emit_noise(feet, loudness, entity, "Landing." .. material)
-    audio.play_at(Noises.footstep_clips[material] or "Audio/Footstep.wav", feet, Noises.fall.volume)
+    audio.play_at(Noises.clip(Noises.footstep_clips[material] or Noises.footstep_clips.Stone), feet, Noises.fall.volume)
     return loudness
 end
 
@@ -109,7 +123,8 @@ function Noises.arrow_impact(position, struck, source)
     end
     local loudness = clamp(Noises.arrow.loudness + modifier, 0, 10)
     if loudness > 0 then ai.emit_noise(position, loudness, source, "Arrow." .. material) end
-    audio.play_at(Noises.footstep_clips[material] or Noises.arrow.clip, position, Noises.arrow.volume)
+    audio.play_at(Noises.clip(material ~= "Stone" and Noises.footstep_clips[material] or Noises.arrow.clip), position,
+        Noises.arrow.volume)
     return loudness
 end
 
@@ -118,7 +133,7 @@ function Noises.emit(name, position, source)
     local sound = Noises.sounds[name]
     if not sound then error("unknown noise '" .. tostring(name) .. "'") end
     ai.emit_noise(position, sound.loudness, source, name)
-    if sound.clip then audio.play_at(sound.clip, position, sound.volume or 1.0) end
+    if sound.clip then audio.play_at(Noises.clip(sound.clip), position, sound.volume or 1.0) end
     return sound.loudness
 end
 
@@ -126,7 +141,7 @@ end
 function Noises.sound(name, position)
     local sound = Noises.sounds[name]
     if not sound then error("unknown noise '" .. tostring(name) .. "'") end
-    if sound.clip then audio.play_at(sound.clip, position, sound.volume or 1.0) end
+    if sound.clip then audio.play_at(Noises.clip(sound.clip), position, sound.volume or 1.0) end
     return sound.loudness
 end
 

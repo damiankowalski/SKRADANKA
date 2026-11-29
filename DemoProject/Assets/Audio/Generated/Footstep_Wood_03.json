@@ -1,0 +1,43 @@
+{
+  "sound": "footstep_wood",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Footstep_Wood",
+  "prompt": "Close realistic foley recording of a single heavy footstep, a leather boot on old wooden floorboards, a slow heavy step, deep and full, the boards resonating in a wooden room, no music, no voices.",
+  "variation": "a slow heavy step",
+  "seed": 2002,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-small-sfx",
+  "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-11-28",
+  "ai_generated": true,
+  "generation_seconds": 2.68,
+  "checks": {
+    "measures": {
+      "seconds": 0.254,
+      "channels": 1,
+      "lufs": -21.2,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.001,
+      "tail_silence": 0.006
+    },
+    "failures": [],
+    "passed": true
+  },
+  "asset": "Audio/Generated/Footstep_Wood_03.wav",
+  "source": {
+    "series": "third",
+    "file": "footstep_wood_2002.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-11-28T19:24:07"
+  }
+}
