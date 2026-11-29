@@ -57,8 +57,11 @@ def write(path, name, primitives, materials, assets_dir, generator="Penumbra Pro
             gltf["samplers"].append({"magFilter": LINEAR, "minFilter": LINEAR_MIPMAP_LINEAR, "wrapS": REPEAT, "wrapT": REPEAT})
         if asset_path not in images:
             # Real paths on both sides: a symlinked folder (macOS's /var) must not change the climb.
-            uri = os.path.relpath(os.path.realpath(os.path.join(assets_dir, asset_path)),
-                                  os.path.realpath(os.path.dirname(os.path.abspath(path)))).replace(os.sep, "/")
+            try:
+                uri = os.path.relpath(os.path.realpath(os.path.join(assets_dir, asset_path)),
+                                      os.path.realpath(os.path.dirname(os.path.abspath(path)))).replace(os.sep, "/")
+            except ValueError as error:  # Windows: the prop and the assets on different drives
+                raise ValueError(f"{path}: cannot refer to {asset_path} by a relative URI: {error}") from error
             gltf["images"].append({"uri": uri})
             gltf["textures"].append({"sampler": 0, "source": len(gltf["images"]) - 1})
             images[asset_path] = len(gltf["textures"]) - 1

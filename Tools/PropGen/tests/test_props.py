@@ -19,6 +19,14 @@ from propgen.mesh import Prop  # noqa: E402
 
 SETTINGS = generate.config()
 ASSETS = generate.REPO / "DemoProject" / "Assets"
+SCRATCH = generate.REPO / "build" / "PropGenTests"
+
+
+def scratch():
+    """A temporary folder inside the repository's ignored build/: on the assets' drive, so a .glb can name its
+    textures by relative URI (Windows CI keeps the repository on D: and the system's temp folder on C:)."""
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(dir=SCRATCH)
 
 
 def one_box(size=(1.0, 0.5, 0.4), centre=(0, 0.25, 0), rotate=(0, 0, 0)):
@@ -103,7 +111,7 @@ class MeshTests(unittest.TestCase):
 
 class GlbTests(unittest.TestCase):
     def test_a_prop_round_trips(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             path = Path(folder) / "Models" / "box.glb"
             path.parent.mkdir()
             prop = one_box()
@@ -121,14 +129,14 @@ class GlbTests(unittest.TestCase):
             self.assertEqual(gltf["samplers"][0]["wrapS"], glb.REPEAT)
 
     def test_writing_twice_gives_the_same_bytes(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             prop = generate.build(FAMILIES["chair"], "slatted", SETTINGS)[0]
             a = glb.write(Path(folder) / "a.glb", "c", prop.primitives(0), SETTINGS["materials"], folder)
             b = glb.write(Path(folder) / "b.glb", "c", prop.primitives(0), SETTINGS["materials"], folder)
             self.assertEqual(a, b)
 
     def test_broken_files_are_rejected(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             for name, data in (("short.glb", b"glTF"), ("text.glb", b"not a glb at all, just some words here"),
                                ("version.glb", struct.pack("<III", 0x46546C67, 1, 12))):
                 path = Path(folder) / name
@@ -154,13 +162,13 @@ class CheckTests(unittest.TestCase):
         return meta
 
     def test_a_good_prop_passes(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 5)
             prop.box((0, 0.5, 0), (1, 1, 1), "wood", lods=(0, 1, 2))
             self.assertEqual(check.check_prop(self.write_prop(folder, prop), SETTINGS, ASSETS), [])
 
     def test_a_floating_prop_off_its_pivot_fails(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 6)
             prop.box((0.6, 0.7, 0), (1, 1, 1), "wood")
             problems = check.check_prop(self.write_prop(folder, prop), SETTINGS, ASSETS)
@@ -168,7 +176,7 @@ class CheckTests(unittest.TestCase):
             self.assertTrue(any("off the pivot along x" in p for p in problems), problems)
 
     def test_inside_out_faces_fail(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 7)
             part = prop.box((0, 0.5, 0), (1, 1, 1), "wood")
             for face in part.faces:
@@ -178,7 +186,7 @@ class CheckTests(unittest.TestCase):
             self.assertTrue(any("face away" in p for p in problems), problems)
 
     def test_over_budget_and_heavy_lods_fail(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 8)
             for n in range(50):  # 600 triangles in every LOD
                 prop.box((0, 0.5, 0), (1, 1, 1 - n / 100), "wood")
@@ -186,8 +194,15 @@ class CheckTests(unittest.TestCase):
             self.assertTrue(any("over the clutter budget" in p for p in problems), problems)
             self.assertTrue(any("LOD1 has 600" in p for p in problems), problems)
 
+    def test_a_texture_on_another_drive_is_outside_the_assets(self):
+        # Windows: commonpath raises for paths on different drives; that is "outside", not a crash.
+        from unittest import mock
+        with mock.patch("os.path.commonpath", side_effect=ValueError("paths on different drives")):
+            self.assertFalse(check.inside(Path("/elsewhere/oak.png"), ASSETS.resolve()))
+        self.assertTrue(check.inside(ASSETS.resolve() / "Textures" / "oak.png", ASSETS.resolve()))
+
     def test_a_missing_texture_fails(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             materials = {"ghost": {"albedo": "Textures/Nowhere/none_albedo.png"}}
             prop = Prop(materials, 9)
             prop.box((0, 0.5, 0), (1, 1, 1), "ghost")
@@ -204,7 +219,7 @@ class CommittedPropsTests(unittest.TestCase):
     def test_the_committed_props_are_what_the_scripts_make(self):
         # Like the demo's scenes: the scripts are the source, the files must be regenerated after a change.
         out = generate.REPO / SETTINGS["output"]
-        with tempfile.TemporaryDirectory() as folder:
+        with scratch() as folder:
             fresh = Path(folder) / "Assets" / "Models" / "Props"
             generate.generate(list(FAMILIES), SETTINGS, ASSETS, fresh)
             for path in sorted(fresh.rglob("*")):

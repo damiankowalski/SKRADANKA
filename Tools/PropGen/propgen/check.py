@@ -18,6 +18,14 @@ CENTRE_TOLERANCE = 0.15    # of the prop's width / depth: how far off the middle
 LOD_SLACK = 1.4            # a LOD may be this much heavier than its ratio in config.json
 
 
+def inside(target, folder):
+    """Whether `target` lies inside `folder` (False on another Windows drive, where commonpath raises)."""
+    try:
+        return Path(os.path.commonpath([target, folder])) == folder
+    except ValueError:
+        return False
+
+
 def inspect(path, assets):
     """Triangles, bounds and problems of one .glb."""
     problems = []
@@ -30,7 +38,7 @@ def inspect(path, assets):
         target = (Path(path).resolve().parent / image.get("uri", "")).resolve()
         if not target.is_file():
             problems.append(f"{Path(path).name}: texture {image.get('uri')} is missing")
-        elif Path(os.path.commonpath([target, Path(assets).resolve()])) != Path(assets).resolve():
+        elif not inside(target, Path(assets).resolve()):
             problems.append(f"{Path(path).name}: texture {image.get('uri')} is outside the project's assets")
     for mesh in gltf.get("meshes", []):
         for primitive in mesh.get("primitives", []):
