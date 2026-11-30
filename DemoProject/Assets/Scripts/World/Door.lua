@@ -17,11 +17,13 @@ local Mission = require("Scripts/Mission/Mission")
 
 -- A door's noise: for the guards to check when the thief (or nobody known) worked it, only a sound
 -- when one of the household did.
-local function door_noise(name, position, who)
+-- `clip`: the door's own sound instead of the shared variants (empty: the variants).
+local function door_noise(name, position, who, clip)
+    clip = clip ~= "" and clip or nil
     if who and who:valid() and who:has("Perception") then
-        Noises.sound(name, position)
+        Noises.sound(name, position, clip)
     else
-        Noises.emit(name, position, who)
+        Noises.emit(name, position, who, clip)
     end
 end
 
@@ -38,6 +40,8 @@ local Door = {
         npc_reach = 1.7,      -- an NPC this close (and walking) gets the door opened
         close_delay = 1.5,    -- seconds with nobody near before an NPC's door swings shut
         jam_time = 6.0,       -- an NPC's door that someone stays by without passing is shut after this
+        open_clip = "",       -- a clip of its own for opening / falling shut (the audio lab); empty: Noises.lua's
+        shut_clip = "",
     }
 }
 
@@ -102,7 +106,7 @@ function Door:open(who)
         away = side > 0 and -1 or 1
     end
     self.target = away * self.open_angle
-    door_noise("DoorOpen", self:center() + vec3(0, 1, 0), who)
+    door_noise("DoorOpen", self:center() + vec3(0, 1, 0), who, self.open_clip)
     self:refresh()
     return true
 end
@@ -228,7 +232,7 @@ function Door:on_update(dt)
         local delta = self.target - self.angle
         if math.abs(delta) <= step then
             self.angle = self.target
-            if self.target == 0 then door_noise("DoorShut", self:center() + vec3(0, 1, 0), self.closing_by) end
+            if self.target == 0 then door_noise("DoorShut", self:center() + vec3(0, 1, 0), self.closing_by, self.shut_clip) end
         else
             self.angle = self.angle + (delta > 0 and step or -step)
         end

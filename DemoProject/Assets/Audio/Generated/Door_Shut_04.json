@@ -1,0 +1,43 @@
+{
+  "sound": "door_shut",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Door_Shut",
+  "prompt": "A heavy wooden door with iron fittings closing, slammed, a loud bang with a rattle, inside a stone house, recorded close, no music, no voices.",
+  "variation": "slammed, a loud bang with a rattle",
+  "seed": 6002,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-11-30",
+  "ai_generated": true,
+  "generation_seconds": 14.13,
+  "checks": {
+    "measures": {
+      "seconds": 0.996,
+      "channels": 1,
+      "lufs": -25.08,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.013,
+      "tail_silence": 0.03
+    },
+    "failures": [],
+    "passed": true
+  },
+  "asset": "Audio/Generated/Door_Shut_04.wav",
+  "source": {
+    "series": "compare_medium",
+    "file": "door_shut_6002.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "usuń szumy w tle",
+    "date": "2026-11-30T22:22:32"
+  }
+}

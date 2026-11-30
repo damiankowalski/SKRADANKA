@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 import generate  # noqa: E402
+import lab  # noqa: E402
 import promote  # noqa: E402
 import review  # noqa: E402
 from audiogen import checks  # noqa: E402
@@ -284,6 +285,34 @@ class PromoteTests(unittest.TestCase):
             series = make_series(folder, [("door_1000", "Door", True)])
             with self.assertRaisesRegex(FileNotFoundError, "has not listened"):
                 promote.promote(series, Path(folder) / "Assets")
+
+
+class LabTests(unittest.TestCase):
+    def test_a_series_goes_to_the_lab_without_its_failures_and_is_listed_by_sound(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out, target = Path(folder) / "out", Path(folder) / "Lab"
+            series = out / "test"
+            series.mkdir(parents=True)
+            clips = []
+            for name, passed in (("door_shut_1", True), ("door_shut_2", False), ("wind_loop_1", True)):
+                checks.write_wav(series / f"{name}.wav", sine(seconds=0.2) * 0.5, RATE)
+                clips.append({"file": f"{name}.wav", "checks": {"passed": passed}})
+            (series / "series.json").write_text(json.dumps({"series": "test", "clips": clips}), encoding="utf-8")
+            self.assertEqual(lab.copy_series("test", out, target), 2)
+            self.assertFalse((target / "test" / "door_shut_2.wav").exists())
+            groups = lab.write_index(target)
+            self.assertEqual([name for name, _ in groups], ["test / door_shut", "test / wind_loop"])
+            text = (target / "candidates.lua").read_text(encoding="utf-8")
+            self.assertIn('"Audio/Lab/test/door_shut_1.wav"', text)
+            self.assertTrue(text.rstrip().endswith("}"))
+            # Copying again replaces the series (a regenerated one leaves nothing stale behind).
+            (series / "door_shut_1.wav").unlink()
+            clips[0]["checks"]["passed"] = False
+            (series / "series.json").write_text(json.dumps({"series": "test", "clips": clips}), encoding="utf-8")
+            self.assertEqual(lab.copy_series("test", out, target), 1)
+            self.assertEqual(sorted(p.name for p in (target / "test").iterdir()), ["wind_loop_1.wav"])
+            with self.assertRaises(FileNotFoundError):
+                lab.copy_series("none", out, target)
 
 
 class ConfigTests(unittest.TestCase):

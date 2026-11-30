@@ -20,3 +20,6 @@ __pycache__/
 # AssetGen (Tools/AssetGen/README.md): the environment and exploration renders stay local
 /Tools/AssetGen/.venv/
 /Tools/AssetGen/out/
+
+# The audio lab's candidates (Tools/AudioGen/lab.py copies AudioGen series in for listening in the game)
+/DemoProject/Assets/Audio/Lab/

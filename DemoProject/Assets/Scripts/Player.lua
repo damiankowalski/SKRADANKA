@@ -412,6 +412,11 @@ function Player:on_update(dt)
         character.move(self.entity, vec3(0, 0, 0))
         return
     end
+    -- An in-game panel has the mouse (game value "ui_open", e.g. the audio lab's): the thief stands, the view holds.
+    if game.get("ui_open", false) then
+        character.move(self.entity, vec3(0, 0, 0))
+        return
+    end
     if self.controls.key_pressed("Escape") then input.set_cursor_locked(false) end
     if self.controls.mouse_pressed("Left") then input.set_cursor_locked(true) end
     self:update_look()

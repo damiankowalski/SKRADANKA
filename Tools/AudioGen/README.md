@@ -97,7 +97,10 @@ Close `PenumbraEditor` before generating on a 16 GB Mac.
      clip to another use ("this sounds like gravel"); its provenance says "accepted as Footstep_Gravel".
 
 4. **Use** the sounds: scenes and scripts reference `Audio/Generated/...` (the listening scene first,
-   `Scenes/Listening.pscene`), and the commit carries the WAV and its provenance.
+   `Scenes/AudioLab.pscene`, docs/AudioLab.md), and the commit carries the WAV and its provenance.
+
+   Before a verdict, `python3 lab.py <series>` copies a series into the audio lab (git-ignored), where the
+   Candidates tab plays each clip in the game, at a distance and side you choose.
 
 ## Templates
 
@@ -171,7 +174,7 @@ is never removed by the script (Tools/AssetGen/README.md, "Removing everything")
 The owner listened to the series `first` and `second` (37 clips) and accepted 10: a stone footstep, three door
 shuts, four rain loops, a fire loop (after the limiter) and two soft steps reclassified as gravel. They are in
 `Assets/Audio/Generated` and play in the game (`Scripts/AI/Noises.lua`: stone and gravel steps, doors falling shut;
-the rain in the levels) and in `Scenes/Listening.pscene` (a gravel floor, R for the rain, a hearth). The notes
+the rain in the levels) and in the listening scene (now the audio lab, `Scenes/AudioLab.pscene`). The notes
 (door creaks too artificial, footsteps too thin, a more wailing wind, a cleaner fire, boots on metal) rewrote the
 templates. Of the series `third` (24 clips) the owner accepted 16 more: five stone, four wooden and three metal
 footsteps, four fire loops, and a door creak reclassified as an iron bolt (now the lock's sound); the wind goes round once more. The door creak, rewritten after two reference sounds the owner linked
