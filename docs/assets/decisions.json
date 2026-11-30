@@ -1,24 +1,109 @@
 {
   "assets": {
-    "sound-candidate:first/door_creak_1000": {
+    "sound-candidate:compare_medium/door_creak_6000": {
       "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:21:41"
+    },
+    "sound-candidate:compare_medium/door_creak_6001": {
+      "status": "archived",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:21:49"
+    },
+    "sound-candidate:compare_medium/door_creak_6002": {
+      "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:21:50"
+    },
+    "sound-candidate:compare_medium/door_shut_6000": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T22:22:16"
+    },
+    "sound-candidate:compare_medium/door_shut_6001": {
+      "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:22:22"
+    },
+    "sound-candidate:compare_medium/door_shut_6002": {
+      "status": "accepted",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:22:32"
+    },
+    "sound-candidate:compare_medium/wind_loop_6000": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T22:23:07"
+    },
+    "sound-candidate:compare_medium/wind_loop_6001": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T22:23:19"
+    },
+    "sound-candidate:compare_medium/wind_loop_6002": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T22:23:27"
+    },
+    "sound-candidate:compare_small/door_creak_6000": {
+      "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:21:53"
+    },
+    "sound-candidate:compare_small/door_creak_6001": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T22:22:01"
+    },
+    "sound-candidate:compare_small/door_creak_6002": {
+      "status": "accepted",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:22:10"
+    },
+    "sound-candidate:compare_small/door_shut_6000": {
+      "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:22:50"
+    },
+    "sound-candidate:compare_small/door_shut_6001": {
+      "status": "change",
+      "note": "usuń szumy w tle",
+      "date": "2026-11-30T22:22:48"
+    },
+    "sound-candidate:compare_small/door_shut_6002": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T22:22:58"
+    },
+    "sound-candidate:compare_small/wind_loop_6000": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T22:23:34"
+    },
+    "sound-candidate:compare_small/wind_loop_6001": {
+      "status": "change",
+      "note": "popraw jakoś, usuń trzaski i szumy",
+      "date": "2026-11-30T22:23:54"
+    },
+    "sound-candidate:first/door_creak_1000": {
+      "status": "archived",
       "note": "brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
-      "date": "2026-11-30T19:26:48"
+      "date": "2026-11-30T21:52:33"
     },
     "sound-candidate:first/door_creak_1001": {
-      "status": "change",
+      "status": "archived",
       "note": "brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
-      "date": "2026-11-30T19:27:08"
+      "date": "2026-11-30T21:52:34"
     },
     "sound-candidate:first/door_creak_1002": {
-      "status": "change",
+      "status": "accepted",
       "note": "sprobuj wzorować się na tym brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/fcd46e89-26a9-402f-9b2a-6de5f341d3a4/",
-      "date": "2026-11-30T19:29:29"
+      "date": "2026-11-30T21:52:51"
     },
     "sound-candidate:first/door_creak_1003": {
-      "status": "change",
+      "status": "accepted",
       "note": "sprobuj wzorować się na tym brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
-      "date": "2026-11-30T19:29:47"
+      "date": "2026-11-30T21:52:44"
     },
     "sound-candidate:fourth/door_creak_4000": {
       "status": "archived",
@@ -39,6 +124,11 @@
       "status": "accepted",
       "note": "",
       "date": "2026-11-30T21:08:58"
+    },
+    "sound-candidate:third/door_creak_2000": {
+      "status": "archived",
+      "note": "sprawdź przykłady na necie YouTube? zrób to bardziej naturalne",
+      "date": "2026-11-30T21:53:05"
     },
     "sound:Alarm": {
       "status": "archived",
