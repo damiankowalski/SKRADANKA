@@ -209,7 +209,10 @@ namespace Penumbra {
 		if (width != m_Renderer->GetViewportWidth() || height != m_Renderer->GetViewportHeight())
 			m_Renderer->SetViewportSize(width, height);
 		if (m_Scene)
+		{
 			m_Scene->OnViewportResize(width, height);
+			m_Scene->SetPointerScale(static_cast<float>(width) / static_cast<float>(std::max(window->GetWidth(), 1u)));
+		}
 	}
 
 	void RuntimeLayer::ApplyCursorLock()

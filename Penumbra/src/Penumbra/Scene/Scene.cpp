@@ -47,6 +47,7 @@ namespace Penumbra {
 		Ref<Scene> scene = CreateRef<Scene>();
 		scene->m_ViewportWidth = other->m_ViewportWidth;
 		scene->m_ViewportHeight = other->m_ViewportHeight;
+		scene->m_PointerScale = other->m_PointerScale;
 		scene->m_FilePath = other->m_FilePath;
 		scene->m_AudioDeviceEnabled = other->m_AudioDeviceEnabled;
 

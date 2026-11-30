@@ -850,6 +850,11 @@ namespace Penumbra {
 		ui.set_function("width", [scene]() { return static_cast<double>(scene->GetViewportWidth()) / scene->GetUIScale(); });
 		ui.set_function("height", [scene]() { return static_cast<double>(scene->GetViewportHeight()) / scene->GetUIScale(); });
 		ui.set_function("scale", [scene]() { return static_cast<double>(scene->GetUIScale()); });
+		// The mouse in the HUD's logical pixels (window units -> viewport pixels -> logical): what ui.rect hit-tests use.
+		ui.set_function("mouse", [scene]() {
+			const glm::vec2 position = Input::GetMousePosition() * scene->GetPointerScale() / scene->GetUIScale();
+			return std::make_tuple(static_cast<double>(position.x), static_cast<double>(position.y));
+		});
 
 		// --- test -------------------------------------------------------------------------
 		sol::table test = lua.create_named_table("test");
