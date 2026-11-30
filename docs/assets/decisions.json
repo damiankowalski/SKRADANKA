@@ -20,6 +20,26 @@
       "note": "sprobuj wzorować się na tym brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
       "date": "2026-11-30T19:29:47"
     },
+    "sound-candidate:fourth/door_creak_4000": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:08:50"
+    },
+    "sound-candidate:fourth/door_creak_4001": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:08:41"
+    },
+    "sound-candidate:fourth/door_creak_4002": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:08:56"
+    },
+    "sound-candidate:fourth/door_creak_4003": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:08:58"
+    },
     "sound:Alarm": {
       "status": "archived",
       "note": "",
@@ -29,6 +49,106 @@
       "status": "archived",
       "note": "",
       "date": "2026-11-30T19:32:22"
+    },
+    "sound:Bell": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:12:38"
+    },
+    "sound:Bow": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:12:34"
+    },
+    "sound:Clang": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:12:43"
+    },
+    "sound:Click": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:12:53"
+    },
+    "sound:Coins": {
+      "status": "change",
+      "note": "dzwiek musi być bardzie metaliczny",
+      "date": "2026-11-30T21:13:14"
+    },
+    "sound:Door": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:19"
+    },
+    "sound:Explosion": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:24"
+    },
+    "sound:Footstep": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:28"
+    },
+    "sound:Footstep_Metal": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:37"
+    },
+    "sound:Footstep_Soft": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:48"
+    },
+    "sound:Footstep_Wood": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:47"
+    },
+    "sound:Hiss": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:13:54"
+    },
+    "sound:Howl": {
+      "status": "change",
+      "note": "bardziej mroczne",
+      "date": "2026-11-30T21:14:13"
+    },
+    "sound:Knife": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:14:18"
+    },
+    "sound:Mumble": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:14:22"
+    },
+    "sound:Rain": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:14:28"
+    },
+    "sound:Thud": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:14:43"
+    },
+    "sound:Thunder": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:14:48"
+    },
+    "sound:Win": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T21:14:54"
+    },
+    "sound:Wind": {
+      "status": "accepted",
+      "note": "",
+      "date": "2026-11-30T21:15:03"
     }
   }
 }

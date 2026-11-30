@@ -52,7 +52,8 @@ Noises.sounds = {
     Bow = { loudness = 3, clip = "Audio/Bow.wav", volume = 0.6 },
     Switch = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },        -- a light switch flipped
     Moss = { loudness = 1, clip = "Audio/Footstep_Soft.wav", volume = 0.4 },  -- a moss arrow bursting
-    DoorOpen = { loudness = 3, clip = "Audio/Door.wav", volume = 0.6 },       -- hinges creaking
+    DoorOpen = { loudness = 3, volume = 0.6, clip = {                          -- hinges creaking
+        "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav" } },
     DoorShut = { loudness = 4, volume = 0.6, clip = {                          -- a door falling shut
         "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav" } },
     Unlock = { loudness = 2, clip = "Audio/Generated/Iron_Bolt_01.wav", volume = 0.6 }, -- a key turned, the bolt drawn

@@ -305,7 +305,7 @@ file is rejected), plays a series in a local listening room where the owner acce
 with a note, and promotes accepted sounds to `Assets/Audio/Generated` with their provenance. `Scenes/Listening.pscene`
 plays them in place: a strip of seven floors, doors at 3, 10 and 25 m, wind or rain, a hearth, fog. The first cycle
 is done: of 61 clips in three series the owner accepted 26 (footsteps on stone, wood, metal and gravel,
-door shuts, an iron bolt, rain and fire loops), now in the game; the door creak and the wind go round once more. See `Tools/AudioGen/README.md`.
+door shuts, an iron bolt, rain and fire loops), now in the game; two door creaks followed (2026-11-30), the wind goes round once more; Stable Audio 3 Medium is on trial against Small (`--model medium`). See `Tools/AudioGen/README.md`.
 
 **The prop pipeline, part 1: PropGen and the first families** (2026-11-29):
 `Tools/PropGen` builds props from one script per family (Python's standard library, no Blender needed yet):
