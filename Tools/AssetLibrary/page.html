@@ -55,7 +55,7 @@ function filtered(ignoreStatus) {
     && (!inGame || a.in_game)
     && words.every(w => [a.id, a.group, a.note, a.decision_note, a.location].join(" ").toLowerCase().includes(w)));
 }
-function render() {
+function renderChips() {
   document.getElementById("total").textContent = `(${assets.length})`;
   document.getElementById("kinds").innerHTML = Object.keys(KIND).map(k => {
     const n = k === "all" ? assets.length : assets.filter(a => a.kind === k).length;
@@ -64,6 +64,9 @@ function render() {
   const base = filtered(true);
   document.getElementById("statuses").innerHTML = Object.keys(STATUS).map(s =>
     `<span class="chip ${statuses.has(s) ? "on" : ""}" data-s="${s}">${STATUS[s]} ${base.filter(a => a.status === s).length}</span>`).join("");
+}
+function render() {
+  renderChips();
   const list = document.getElementById("list");
   const shown = filtered(false);
   const groups = {};
@@ -89,14 +92,34 @@ function card(a) {
     <div class="saved">${a.decided ? "decyzja " + esc(a.decided) : ""} ${(a.decision_note.match(/https?:\/\/\S+/g) || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">link</a>`).join(" ")}</div>
   </div>`;
 }
+// A decision shows at once on its own card (the rest of the page stays as it is: no images or players reloaded);
+// the server saves it in the background, and a refusal puts the card back with the reason.
+function paint(cardEl, a, message) {
+  cardEl.className = `card ${a.status}`;
+  cardEl.querySelector(".badge").textContent = STATUS[a.status];
+  cardEl.querySelectorAll(".decide button").forEach(b => b.classList.toggle("on", b.dataset.s === a.status));
+  const links = (a.decision_note.match(/https?:\/\/\S+/g) || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">link</a>`).join(" ");
+  cardEl.querySelector(".saved").innerHTML = message ?? `${a.decided ? "decyzja " + esc(a.decided) : ""} ${links}`;
+}
 async function decide(cardEl, status) {
   const id = cardEl.dataset.id, note = cardEl.querySelector("input.note").value;
-  const r = await fetch("/api/decision", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, status, note})});
-  const out = await r.json();
-  if (!r.ok) { cardEl.querySelector(".saved").textContent = "błąd: " + out.error; return; }
   const a = assets.find(x => x.id === id);
-  Object.assign(a, {status, decision_note: note, decided: out.date});
-  render();
+  if (status === "change" && !note.trim()) { paint(cardEl, a, "↻ wymaga notatki: co ma być inaczej"); cardEl.querySelector("input.note").focus(); return; }
+  const before = {status: a.status, decision_note: a.decision_note, decided: a.decided};
+  Object.assign(a, {status, decision_note: note});
+  paint(cardEl, a, "zapisuję…");
+  renderChips();
+  try {
+    const r = await fetch("/api/decision", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, status, note})});
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.error);
+    a.decided = out.date;
+    paint(cardEl, a);
+  } catch (err) {
+    Object.assign(a, before);
+    paint(cardEl, a, "błąd: " + esc(err.message));
+    renderChips();
+  }
 }
 document.addEventListener("click", e => {
   const k = e.target.closest("[data-k]"), s = e.target.closest("#statuses [data-s]"), b = e.target.closest(".decide button");

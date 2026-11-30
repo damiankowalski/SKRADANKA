@@ -53,11 +53,14 @@ listening to one series in order.
 
 `server.py` listens on 127.0.0.1 only. It serves the page, the list (`/api/assets`), previews (`/file`: only PNG,
 JPEG and WAV files under `docs/art`, `Assets/Textures`, `Assets/Audio` and `Tools/AudioGen/out`) and takes
-decisions (`POST /api/decision`).
+decisions (`POST /api/decision`). Previews are revalidated by their modification time (the browser keeps them and
+gets a 304 until a file changes) and sounds come in byte ranges (seeking; Safari plays nothing without them). A
+decision changes only its own card at once and is saved in the background; a refused one puts the card back with
+the reason. After an update of `server.py`, restart `serve`.
 
 ## Tests
 
 `Tools.AssetLibrary` (CTest, any Python 3): every kind is found with unique ids, props have thumbnails, textures'
 defaults, where assets are used, sound candidates carry the listening room's verdicts, queries, decisions (saved,
 validated, overriding), a sound candidate's decision reaching its `feedback.json`, and the server (lists, takes
-decisions, refuses anything outside the previews).
+decisions, refuses anything outside the previews, answers 304 and byte ranges).

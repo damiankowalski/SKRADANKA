@@ -155,6 +155,35 @@ class ServerTests(unittest.TestCase):
                 httpd.server_close()
             self.assertEqual(json.loads(path.read_text())["assets"]["prop:bench_long"]["status"], "archived")
 
+    def test_previews_are_revalidated_and_sounds_served_in_ranges(self):
+        httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(lambda: [], None))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{httpd.server_address[1]}/file?path="
+        sound = next((library.REPO / "DemoProject" / "Assets" / "Audio").rglob("*.wav"))
+        path = sound.relative_to(library.REPO).as_posix()
+        try:
+            first = urllib.request.urlopen(base + path)
+            whole = first.read()
+            self.assertEqual(first.headers["Cache-Control"], "no-cache")
+            self.assertEqual(first.headers["Accept-Ranges"], "bytes")
+            # Unchanged since the browser's copy: 304 and no body.
+            again = urllib.request.Request(base + path, headers={"If-Modified-Since": first.headers["Last-Modified"]})
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(again)
+            self.assertEqual(error.exception.code, 304)
+            part = urllib.request.urlopen(urllib.request.Request(base + path, headers={"Range": "bytes=4-11"}))
+            self.assertEqual(part.status, 206)
+            self.assertEqual(part.read(), whole[4:12])
+            self.assertEqual(part.headers["Content-Range"], f"bytes 4-11/{len(whole)}")
+            tail = urllib.request.urlopen(urllib.request.Request(base + path, headers={"Range": "bytes=-4"})).read()
+            self.assertEqual(tail, whole[-4:])
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(urllib.request.Request(base + path, headers={"Range": f"bytes={len(whole)}-"}))
+            self.assertEqual(error.exception.code, 416)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

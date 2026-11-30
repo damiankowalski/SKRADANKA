@@ -2,12 +2,15 @@
 
 GET /               the page (page.html)
 GET /api/assets     every asset with its status (library.scan)
-GET /file?path=...  a preview: an image or a sound inside the repository's asset folders, nothing else
+GET /file?path=...  a preview: an image or a sound inside the repository's asset folders, nothing else; revalidated
+                    by its modification time (304), sounds in byte ranges (seeking, Safari)
 POST /api/decision  {"id", "status", "note"}: the owner's decision (library.set_decision)
 """
 
+import email.utils
 import json
 import mimetypes
+import re
 import threading
 import webbrowser
 from http import HTTPStatus
@@ -44,14 +47,50 @@ def make_handler(scan=library.scan, decide=library.set_decision, repo=library.RE
         def log_message(self, *args):
             pass
 
-        def reply(self, status, body, content_type="application/json"):
+        def reply(self, status, body, content_type="application/json", headers=None):
             data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            for name, value in (headers or {"Cache-Control": "no-store"}).items():
+                self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
+
+        def send_file(self, target):
+            # The browser keeps previews and asks again only whether they changed (a regenerated thumbnail is new).
+            stat = target.stat()
+            modified = email.utils.formatdate(int(stat.st_mtime), usegmt=True)
+            headers = {"Cache-Control": "no-cache", "Last-Modified": modified, "Accept-Ranges": "bytes"}
+            since = self.headers.get("If-Modified-Since")
+            if since:
+                try:
+                    if int(stat.st_mtime) <= email.utils.parsedate_to_datetime(since).timestamp():
+                        self.send_response(HTTPStatus.NOT_MODIFIED)
+                        for name, value in headers.items():
+                            self.send_header(name, value)
+                        self.end_headers()
+                        return
+                except (TypeError, ValueError):
+                    pass
+            content_type = ALLOWED_TYPES[target.suffix.lower()]
+            size = stat.st_size
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+            if match and (match.group(1) or match.group(2)):
+                if match.group(1):
+                    start = int(match.group(1))
+                    end = min(int(match.group(2)), size - 1) if match.group(2) else size - 1
+                else:
+                    start, end = max(size - int(match.group(2)), 0), size - 1
+                if start > end or start >= size:
+                    return self.reply(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE, b"", content_type,
+                                      {"Content-Range": f"bytes */{size}"})
+                with open(target, "rb") as f:
+                    f.seek(start)
+                    data = f.read(end - start + 1)
+                return self.reply(HTTPStatus.PARTIAL_CONTENT, data, content_type,
+                                  {**headers, "Content-Range": f"bytes {start}-{end}/{size}"})
+            return self.reply(HTTPStatus.OK, target.read_bytes(), content_type, headers)
 
         def do_GET(self):
             url = urlparse(self.path)
@@ -63,7 +102,7 @@ def make_handler(scan=library.scan, decide=library.set_decision, repo=library.RE
                 target = resolve_file(parse_qs(url.query).get("path", [""])[0], repo)
                 if target is None:
                     return self.reply(HTTPStatus.NOT_FOUND, {"error": "not found"})
-                return self.reply(HTTPStatus.OK, target.read_bytes(), ALLOWED_TYPES[target.suffix.lower()])
+                return self.send_file(target)
             return self.reply(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         def do_POST(self):
