@@ -54,7 +54,9 @@ listening to one series in order.
 `server.py` listens on 127.0.0.1 only. It serves the page, the list (`/api/assets`), previews (`/file`: only PNG,
 JPEG and WAV files under `docs/art`, `Assets/Textures`, `Assets/Audio` and `Tools/AudioGen/out`) and takes
 decisions (`POST /api/decision`). Previews are revalidated by their modification time (the browser keeps them and
-gets a 304 until a file changes) and sounds come in byte ranges (seeking; Safari plays nothing without them). A
+gets a 304 until a file changes) and sounds come in byte ranges (seeking; Safari plays nothing without them). The page
+builds its cards once: filters and the search only hide and show them, off-screen cards are not drawn, and a sound's
+player is made when its ▶ is clicked (one sound plays at a time). A
 decision changes only its own card at once and is saved in the background; a refused one puts the card back with
 the reason. After an update of `server.py`, restart `serve`.
 

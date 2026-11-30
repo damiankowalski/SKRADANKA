@@ -14,6 +14,9 @@ main{padding:14px 18px;max-width:1500px}
 h2{font-size:14px;color:var(--dim);margin:18px 0 8px;font-weight:600;text-transform:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cand);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:6px}
+.card{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.play{width:100%;height:30px;text-align:left}
+[hidden]{display:none!important}
 .card.accepted{border-top-color:var(--ok)}.card.change{border-top-color:var(--chg)}.card.archived{border-top-color:var(--arc);opacity:.7}
 .thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:#0e1012;display:block}
 .nothumb{width:100%;aspect-ratio:2.4;border-radius:5px;background:#0e1012;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px}
@@ -44,16 +47,41 @@ try { kind = localStorage.getItem("kind") || "all"; } catch (e) {}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const file = p => "/file?path=" + encodeURIComponent(p);
 
+// The cards are built once; filters and the search only hide and show them (rebuilding ~250 cards with their
+// images and players on every keystroke took seconds). A sound card carries a light ▶ button: the real player is
+// made when it is clicked.
+const cards = new Map(), sections = [];
+let empty;
 async function load() {
   assets = (await (await fetch("/api/assets")).json()).assets;
-  render();
+  for (const a of assets) a.text = [a.id, a.group, a.note, a.location].join(" ").toLowerCase();
+  build();
+  apply();
+}
+function build() {
+  const list = document.getElementById("list"), groups = {};
+  for (const a of assets) (groups[KIND[a.kind] + " · " + a.group] ??= []).push(a);
+  const html = Object.keys(groups).sort().map((g, n) =>
+    `<section data-g="${n}"><h2></h2><div class="grid">${groups[g].map(card).join("")}</div></section>`).join("");
+  list.innerHTML = html + `<p class="meta" id="empty" hidden>Nic nie pasuje do filtrów.</p>`;
+  Object.keys(groups).sort().forEach((g, n) => {
+    const el = list.querySelector(`section[data-g="${n}"]`);
+    sections.push({name: g, el, title: el.querySelector("h2"), members: groups[g]});
+  });
+  for (const el of list.querySelectorAll(".card")) cards.set(el.dataset.id, el);
+  empty = document.getElementById("empty");
+}
+function matches(a, words, inGame, ignoreStatus) {
+  return (kind === "all" || a.kind === kind) && (ignoreStatus || !statuses.size || statuses.has(a.status))
+    && (!inGame || a.in_game) && words.every(w => a.text.includes(w) || a.decision_note.toLowerCase().includes(w));
+}
+function query() {
+  return {words: document.getElementById("search").value.toLowerCase().split(/\s+/).filter(Boolean),
+          inGame: document.getElementById("ingame").checked};
 }
 function filtered(ignoreStatus) {
-  const words = document.getElementById("search").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const inGame = document.getElementById("ingame").checked;
-  return assets.filter(a => (kind === "all" || a.kind === kind) && (ignoreStatus || !statuses.size || statuses.has(a.status))
-    && (!inGame || a.in_game)
-    && words.every(w => [a.id, a.group, a.note, a.decision_note, a.location].join(" ").toLowerCase().includes(w)));
+  const {words, inGame} = query();
+  return assets.filter(a => matches(a, words, inGame, ignoreStatus));
 }
 function renderChips() {
   document.getElementById("total").textContent = `(${assets.length})`;
@@ -65,19 +93,30 @@ function renderChips() {
   document.getElementById("statuses").innerHTML = Object.keys(STATUS).map(s =>
     `<span class="chip ${statuses.has(s) ? "on" : ""}" data-s="${s}">${STATUS[s]} ${base.filter(a => a.status === s).length}</span>`).join("");
 }
-function render() {
+function apply() {
   renderChips();
-  const list = document.getElementById("list");
-  const shown = filtered(false);
-  const groups = {};
-  for (const a of shown) (groups[KIND[a.kind] + " · " + a.group] ??= []).push(a);
-  list.innerHTML = Object.keys(groups).sort().map(g => `<h2>${esc(g)} (${groups[g].length})</h2><div class="grid">${groups[g].map(card).join("")}</div>`).join("")
-    || `<p class="meta">Nic nie pasuje do filtrów.</p>`;
+  const {words, inGame} = query();
+  let total = 0;
+  for (const section of sections) {
+    let shown = 0;
+    for (const a of section.members) {
+      const on = matches(a, words, inGame, false);
+      const el = cards.get(a.id);
+      if (el.hidden === on) el.hidden = !on;
+      shown += on;
+    }
+    section.el.hidden = !shown;
+    if (shown) section.title.textContent = `${section.name} (${shown})`;
+    total += shown;
+  }
+  empty.hidden = total > 0;
 }
+let typing;
+function applySoon() { clearTimeout(typing); typing = setTimeout(apply, 120); }
 function card(a) {
   let preview = `<div class="nothumb">brak podglądu</div>`;
-  if (a.preview && a.preview.endsWith(".png")) preview = `<img class="thumb" loading="lazy" src="${file(a.preview)}" alt="">`;
-  if (a.preview && a.preview.endsWith(".wav")) preview = `<audio controls preload="none" src="${file(a.preview)}"></audio>`;
+  if (a.preview && a.preview.endsWith(".png")) preview = `<img class="thumb" loading="lazy" decoding="async" src="${file(a.preview)}" alt="">`;
+  if (a.preview && a.preview.endsWith(".wav")) preview = `<button class="play" data-src="${esc(file(a.preview))}">▶ odtwórz</button>`;
   const details = Object.entries(a.details || {}).filter(([, v]) => v !== null && v !== "" && v !== undefined)
     .map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join(" / ") : v)}`).join(" · ");
   return `<div class="card ${a.status}" data-id="${esc(a.id)}">
@@ -123,9 +162,17 @@ async function decide(cardEl, status) {
 }
 document.addEventListener("click", e => {
   const k = e.target.closest("[data-k]"), s = e.target.closest("#statuses [data-s]"), b = e.target.closest(".decide button");
-  if (k) { kind = k.dataset.k; try { localStorage.setItem("kind", kind); } catch (err) {} render(); }
-  if (s) { statuses.has(s.dataset.s) ? statuses.delete(s.dataset.s) : statuses.add(s.dataset.s); render(); }
+  const p = e.target.closest("button.play");
+  if (k) { kind = k.dataset.k; try { localStorage.setItem("kind", kind); } catch (err) {} apply(); }
+  if (s) { statuses.has(s.dataset.s) ? statuses.delete(s.dataset.s) : statuses.add(s.dataset.s); apply(); }
   if (b) decide(b.closest(".card"), b.dataset.s);
+  if (p) {
+    // The real player, made on demand; one sound at a time.
+    document.querySelectorAll("audio").forEach(x => x.pause());
+    const player = document.createElement("audio");
+    Object.assign(player, {controls: true, autoplay: true, preload: "auto", src: p.dataset.src});
+    p.replaceWith(player);
+  }
 });
 document.addEventListener("change", e => {
   if (e.target.matches("input.note")) {
@@ -133,7 +180,8 @@ document.addEventListener("change", e => {
     if (a && a.decided) decide(c, a.status);
   }
 });
-document.getElementById("search").addEventListener("input", render);
-document.getElementById("ingame").addEventListener("change", render);
+document.getElementById("search").addEventListener("input", applySoon);
+document.getElementById("ingame").addEventListener("change", apply);
+document.addEventListener("play", e => document.querySelectorAll("audio").forEach(x => x !== e.target && x.pause()), true);
 load();
 </script></body></html>
