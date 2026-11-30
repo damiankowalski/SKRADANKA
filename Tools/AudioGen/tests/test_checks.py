@@ -21,6 +21,7 @@ import lab  # noqa: E402
 import promote  # noqa: E402
 import review  # noqa: E402
 from audiogen import checks  # noqa: E402
+from audiogen import clean  # noqa: E402
 from audiogen import model  # noqa: E402
 
 RATE = 44100
@@ -287,6 +288,58 @@ class PromoteTests(unittest.TestCase):
                 promote.promote(series, Path(folder) / "Assets")
 
 
+class CleanTests(unittest.TestCase):
+    def rms_db(self, audio):
+        return 20 * math.log10(float(np.sqrt(np.mean(np.asarray(audio, dtype=np.float64) ** 2))) + 1e-12)
+
+    def test_the_high_pass_takes_out_rumble_and_keeps_the_sound(self):
+        rumble, tone = sine(freq=10.0, seconds=2.0, amplitude=0.5), sine(freq=1000.0, seconds=2.0, amplitude=0.5)
+        self.assertLess(self.rms_db(clean.high_pass(rumble, RATE)), self.rms_db(rumble) - 20)
+        self.assertAlmostEqual(self.rms_db(clean.high_pass(tone, RATE)), self.rms_db(tone), delta=0.2)
+
+    def test_single_sample_clicks_go_and_a_knock_stays(self):
+        audio = sine(freq=440.0, seconds=1.0, amplitude=0.3)
+        for at in (5000, 12000, 20000, 31000, 40000):
+            audio[0, at] = 0.95
+        knock = int(0.6 * RATE)
+        audio[0, knock:knock + int(0.02 * RATE)] += 0.6  # 20 ms: a sound, not a click
+        cleaned, replaced = clean.declick(audio, RATE)
+        self.assertGreaterEqual(replaced, 5)
+        for at in (5000, 12000, 20000, 31000, 40000):
+            self.assertLess(abs(cleaned[0, at]), 0.35)
+        self.assertGreater(float(np.max(cleaned[0, knock:knock + int(0.02 * RATE)])), 0.85)
+
+    def test_the_gate_lowers_the_hiss_around_a_sound_and_keeps_the_sound(self):
+        rng = np.random.default_rng(1)
+        hiss = (rng.standard_normal(int(2.0 * RATE)) * 0.01).astype(np.float32)[None, :]
+        tone = sine(freq=700.0, seconds=0.5, amplitude=0.5)
+        audio = hiss.copy()
+        start = int(0.75 * RATE)
+        audio[:, start:start + tone.shape[1]] += tone
+        gated = clean.spectral_gate(audio, RATE)
+        quiet = slice(0, int(0.5 * RATE))
+        loud = slice(start + int(0.1 * RATE), start + int(0.4 * RATE))
+        self.assertLess(self.rms_db(gated[:, quiet]), self.rms_db(audio[:, quiet]) - 10)
+        self.assertAlmostEqual(self.rms_db(gated[:, loud]), self.rms_db(audio[:, loud]), delta=1.0)
+
+    def test_the_modes_and_what_they_measure(self):
+        rng = np.random.default_rng(2)
+        audio = sine(freq=500.0, seconds=1.0, amplitude=0.4)
+        audio[:, : int(0.3 * RATE)] = rng.standard_normal(int(0.3 * RATE)) * 0.005
+        untouched, info = clean.clean(audio, RATE, "off")
+        np.testing.assert_array_equal(untouched, audio)
+        self.assertEqual(info["before_db"], info["after_db"])
+        _, info = clean.clean(audio, RATE, "light")
+        self.assertEqual(info["mode"], "light")
+        _, info = clean.clean(audio, RATE, "full")
+        self.assertLess(info["after_db"]["floor"], info["before_db"]["floor"])
+        with self.assertRaises(ValueError):
+            clean.clean(audio, RATE, "loud")
+        self.assertEqual(generate.cleaning_mode({"category": "effect"}), "full")
+        self.assertEqual(generate.cleaning_mode({"category": "ambience"}), "light")
+        self.assertEqual(generate.cleaning_mode({"category": "effect", "clean": "off"}), "off")
+
+
 class LabTests(unittest.TestCase):
     def test_a_series_goes_to_the_lab_without_its_failures_and_is_listed_by_sound(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -326,13 +379,16 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(model.ModelNotAllowed, "not on the allowed list"):
             model.check_model_allowed(model.config(), "stabilityai/stable-audio-open-1.0")
 
-    def test_a_named_model_is_pinned_and_allowed(self):
-        medium = model.model_settings("medium")
+    def test_medium_is_the_default_and_small_is_kept_by_name(self):
+        medium = model.model_settings(None)
         self.assertEqual(medium["id"], "stabilityai/stable-audio-3-medium")
-        self.assertRegex(medium["revision"], r"^[0-9a-f]{40}$")
-        self.assertEqual(model.check_model_allowed(model.config(), medium["id"])["license"], "Stability AI Community License")
-        self.assertEqual(model.model_settings(None), model.config()["model"])
-        self.assertIn(medium["revision"], str(model.snapshot_dir(medium)))
+        small = model.model_settings("small-sfx")
+        self.assertEqual(small["id"], "stabilityai/stable-audio-3-small-sfx")
+        for settings in (medium, small):
+            self.assertRegex(settings["revision"], r"^[0-9a-f]{40}$")
+            self.assertEqual(model.check_model_allowed(model.config(), settings["id"])["license"],
+                             "Stability AI Community License")
+            self.assertIn(settings["revision"], str(model.snapshot_dir(settings)))
         with self.assertRaises(model.ModelNotAllowed):
             model.model_settings("large")
 

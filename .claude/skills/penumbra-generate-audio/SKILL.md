@@ -1,6 +1,6 @@
 ---
 name: penumbra-generate-audio
-description: Generate sound effects (footsteps, doors, impacts) and ambience loops (wind, rain, night) locally with AudioGen (Stable Audio 3 Small SFX) on the owner's Apple Silicon Mac, run the listening room for the owner's verdicts and promote accepted sounds into DemoProject. Use when asked for a sound, an effect or an ambience, or to act on the owner's listening feedback.
+description: Generate sound effects (footsteps, doors, impacts) and ambience loops (wind, rain, night) locally with AudioGen (Stable Audio 3 Medium, cleaned of hiss and clicks) on the owner's Apple Silicon Mac, run the listening room for the owner's verdicts and promote accepted sounds into DemoProject. Use when asked for a sound, an effect or an ambience, or to act on the owner's listening feedback.
 ---
 
 # Generate sounds with AudioGen
@@ -49,6 +49,6 @@ cd Tools/AudioGen
 * The owner's verdicts are in `out/<series>/feedback.json`. Carry them out with `promote.py`: accepted clips go to
   `DemoProject/Assets/Audio/Generated/` with provenance; for each "change", read the note in `changes.json`,
   rewrite the template's prompt or variations along it, and generate a new series with new seeds; rejected clips
-  are dropped. Then wire the accepted sounds into the listening scene and the game (`Scripts/AI/Noises.lua`,
+  are dropped. Then wire the accepted sounds into the game (they appear in the audio lab by themselves after `python3 Tools/BuildDemoProject.py`; candidates go there first with `Tools/AudioGen/lab.py`) (`Scripts/AI/Noises.lua`,
   `Tools/BuildDemoProject.py`), and commit them with their `.json`.
 * Report to the owner in Polish: what was generated, the measures, what failed and why, the link to the room.

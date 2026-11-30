@@ -328,7 +328,9 @@ also reach AudioGen's feedback. Agents choose assets for levels from it (skill `
 2026-11-30): `Scenes/AudioLab.pscene` replaces the listening scene: every floor to walk, run and drop onto from a
 ledge, a wall of doors each playing its own variant, the far doors, a hearth, and an in-game panel (Tab: ambience,
 any clip at a chosen distance and side, AudioGen's candidates through `Tools/AudioGen/lab.py`). `ui.mouse()` for
-clickable panels; `Scripts/Lab/LabUI.lua`. See `docs/AudioLab.md`. Next in it: denoising in AudioGen.
+clickable panels; `Scripts/Lab/LabUI.lua`. See `docs/AudioLab.md`. With it: drives (`PenumbraRuntime --drive`: keys,
+clicks by widget name, checks; AGENTS.md rule 7), AudioGen's cleaning (high-pass, de-click, a spectral gate for
+effects) and Stable Audio 3 Medium as the default model.
 
 **The prop pipeline, part 2** (next): beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0

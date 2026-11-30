@@ -1,8 +1,9 @@
 # AudioGen: local sound effects and ambience
 
 Generates sound effects (footsteps, doors) and ambience loops (night wind) on an Apple Silicon Mac with
-**Stable Audio 3 Small SFX** (Stability AI, 433M parameters, Stability AI Community License) through the
-`stable-audio-3` library (MIT) on PyTorch. One command loads the model, generates a series, checks it and exits.
+**Stable Audio 3 Medium** (Stability AI, 2B parameters, Stability AI Community License; Small SFX, 0.6B, kept for
+quick drafts) through the `stable-audio-3` library (MIT) on PyTorch. One command loads the model, generates a series,
+cleans and checks it and exits.
 The agent cannot hear: objective checks reject broken clips, and the owner judges the rest in a listening room.
 Agents: `.claude/skills/penumbra-generate-audio`. The brief: `docs/research/AudioGenBrief.md`.
 
@@ -15,29 +16,49 @@ Agents: `.claude/skills/penumbra-generate-audio`. The brief: `docs/research/Audi
 | Python environment (Python 3.12 from uv, stable-audio-3 at a pinned commit, PyTorch 2.7.1) | `Tools/AudioGen/.venv` | ~0.6 GB | no (ignored) |
 | Series: finished clips, raw model output, provenance, the owner's feedback | `Tools/AudioGen/out/<series>/` | ~1 MB per effect, ~20 MB per 60 s loop | no (ignored) |
 | Accepted sounds and their provenance | `DemoProject/Assets/Audio/Generated/` | 16-bit WAV | yes |
-| Model weights, pinned revision | `$HF_HOME/hub` (default `~/AI/huggingface`) | ~3.5 GB | never |
+| Model weights, pinned revisions | `$HF_HOME/hub` (default `~/AI/huggingface`) | Medium 10.4 GB, Small 3.5 GB | never |
 | Hugging Face token | `$HF_HOME/token` | - | never |
 
 `HF_HOME` is shared with AssetGen and other tools. The model is gated: the Hugging Face account behind the token
 must have accepted its terms on huggingface.co.
 
-## Another model: Stable Audio 3 Medium (on trial)
+## The models
 
-`config.json` `models` holds further pinned models, chosen per run with `--model <name>`; without it a run uses Small
-SFX. **Medium** (`stabilityai/stable-audio-3-medium`, 2B parameters, effects and music, the same licence and gate as
-Small) is on trial against Small since 2026-11-30: 10.4 GB in `HF_HOME` at revision `d4d3579`, downloaded with the
-owner's approval. The library warns that Medium is not meant for the CPU; it runs there (`torch.compile` falls back
-with warnings): on the M1 Pro it loads in 46 s, makes a door shut in 14-27 s, a 5 s creak in 22-30 s and a 60 s loop in
-80-87 s (four to seven times Small), at 9 GB of memory: close other apps. A comparison renders
-the same templates and seeds with both into two series:
+**Medium** (`stabilityai/stable-audio-3-medium`, 2B parameters, effects and music, revision `d4d3579`, 10.4 GB,
+downloaded with the owner's approval) is the default since 2026-11-30: the owner compared it with Small on the same
+templates and seeds and found it better. **Small SFX** stays as `--model small-sfx` (`config.json` `models`) for quick
+drafts. Both have the same licence and gate. The library warns that Medium is not meant for the CPU; it runs there
+(`torch.compile` falls back with warnings): on the M1 Pro it loads in 46 s, makes a door shut in 14-27 s, a 5 s creak
+in 22-30 s and a 60 s loop in 80-87 s (four to seven times Small), at 9 GB of memory: close other apps. The comparison
+rendered the same templates and seeds with both into two series:
 
 ```sh
-.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_small
-.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_medium --model medium
+.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_small --model small-sfx
+.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_medium
 ```
 
-`setup.sh` checks and downloads the default model only. Removing Medium (the owner's call):
-`rm -rf "$HF_HOME/hub/models--stabilityai--stable-audio-3-medium"`.
+`setup.sh` checks and downloads the default model only. Removing Small (the owner's call):
+`rm -rf "$HF_HOME/hub/models--stabilityai--stable-audio-3-small-sfx"`.
+
+## Cleaning
+
+The owner hears hiss, crackles and rumble in the model's output, so every clip is cleaned before it is finished
+(`audiogen/clean.py`; the `_raw.wav` stays as the model made it):
+
+| Step | Effects (`full`) | Ambience (`light`) |
+|---|---|---|
+| High-pass at 30 Hz (rumble) | yes | yes |
+| De-click: single-sample spikes replaced by the local median (a run over 2 ms is the sound, never touched) | yes | yes |
+| Spectral gate: the hiss per frequency, measured in the clip's quietest fifth, taken out by at most 18 dB where the sound does not rise above it | yes | no: wind and rain are themselves a noise |
+
+A template may set `"clean": "full"`, `"light"` or `"off"`. Each clip's provenance records `cleaning`: the hiss under
+the sound and the sound's own body, in dBFS, before and after. On the comparison series the gate took 6-21 dB of
+hiss off the creaks and 2-5 dB off the door shuts, the body 1-3.5 dB. An A/B of a series before and after (no model):
+
+```sh
+.venv/bin/python generate.py --reprocess --series compare_medium --into compare_medium_clean
+python3 lab.py compare_medium compare_medium_clean      # both in the audio lab's Candidates tab
+```
 
 ## Licence
 
