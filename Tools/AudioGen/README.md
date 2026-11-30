@@ -21,6 +21,24 @@ Agents: `.claude/skills/penumbra-generate-audio`. The brief: `docs/research/Audi
 `HF_HOME` is shared with AssetGen and other tools. The model is gated: the Hugging Face account behind the token
 must have accepted its terms on huggingface.co.
 
+## Another model: Stable Audio 3 Medium (on trial)
+
+`config.json` `models` holds further pinned models, chosen per run with `--model <name>`; without it a run uses Small
+SFX. **Medium** (`stabilityai/stable-audio-3-medium`, 2B parameters, effects and music, the same licence and gate as
+Small) is on trial against Small since 2026-11-30: 10.4 GB in `HF_HOME` at revision `d4d3579`, downloaded with the
+owner's approval. The library warns that Medium is not meant for the CPU; it runs there (`torch.compile` falls back
+with warnings): on the M1 Pro it loads in 46 s, makes a door shut in 14-27 s, a 5 s creak in 22-30 s and a 60 s loop in
+80-87 s (four to seven times Small), at 9 GB of memory: close other apps. A comparison renders
+the same templates and seeds with both into two series:
+
+```sh
+.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_small
+.venv/bin/python generate.py door_shut door_creak wind_loop --variants 3 --seed 6000 --series compare_medium --model medium
+```
+
+`setup.sh` checks and downloads the default model only. Removing Medium (the owner's call):
+`rm -rf "$HF_HOME/hub/models--stabilityai--stable-audio-3-medium"`.
+
 ## Licence
 
 The Stability AI Community License: the generated sounds are the owner's; commercial use is free up to USD 1M
@@ -156,8 +174,8 @@ shuts, four rain loops, a fire loop (after the limiter) and two soft steps recla
 the rain in the levels) and in `Scenes/Listening.pscene` (a gravel floor, R for the rain, a hearth). The notes
 (door creaks too artificial, footsteps too thin, a more wailing wind, a cleaner fire, boots on metal) rewrote the
 templates. Of the series `third` (24 clips) the owner accepted 16 more: five stone, four wooden and three metal
-footsteps, four fire loops, and a door creak reclassified as an iron bolt (now the lock's sound); the door creak and
-the wind go round once more. The reference pages linked in the notes
+footsteps, four fire loops, and a door creak reclassified as an iron bolt (now the lock's sound); the wind goes round once more. The door creak, rewritten after two reference sounds the owner linked
+(series `fourth`, 2026-11-30): two of four accepted, now the doors' opening sound (`Door_01`, `Door_02`). The reference pages linked in the notes
 were read for their wording only (their sounds are licensed and cannot be heard by the agent).
 
 ## Reference libraries

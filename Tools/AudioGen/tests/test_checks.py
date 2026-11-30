@@ -297,6 +297,16 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(model.ModelNotAllowed, "not on the allowed list"):
             model.check_model_allowed(model.config(), "stabilityai/stable-audio-open-1.0")
 
+    def test_a_named_model_is_pinned_and_allowed(self):
+        medium = model.model_settings("medium")
+        self.assertEqual(medium["id"], "stabilityai/stable-audio-3-medium")
+        self.assertRegex(medium["revision"], r"^[0-9a-f]{40}$")
+        self.assertEqual(model.check_model_allowed(model.config(), medium["id"])["license"], "Stability AI Community License")
+        self.assertEqual(model.model_settings(None), model.config()["model"])
+        self.assertIn(medium["revision"], str(model.snapshot_dir(medium)))
+        with self.assertRaises(model.ModelNotAllowed):
+            model.model_settings("large")
+
     def test_every_template_is_valid(self):
         for path in sorted((HERE / "prompts").glob("*.json")):
             template = json.loads(path.read_text(encoding="utf-8"))
