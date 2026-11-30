@@ -1919,6 +1919,8 @@ def build_audio_lab():
     ramp = box(doc, "Ramp", (3.0, ledge / 2 - 0.05, -ramp_run / 2), (2.0, 0.1, math.hypot(ramp_run, ledge)),
                (0.34, 0.33, 0.31), surface="Stone")
     entity_record(doc, ramp)["Components"]["Transform"]["Rotation"] = [-slope, 0, 0]
+    # The thief's camera (Player.lua moves it behind him; a scene without one keeps the default view in place).
+    doc.add("Camera", Transform=transform((0, 2.5, -6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     add_player(doc, (0, 0.05, -2.0))
     # The wall of doors west of the strip: each door its own sound, the doorways 3.5 m apart.
     wall_x, door_width = AUDIO_LAB_WALL_X, 1.2

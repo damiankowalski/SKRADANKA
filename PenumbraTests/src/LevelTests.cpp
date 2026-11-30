@@ -926,6 +926,30 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("Every scene with the thief has a camera for him to carry (a scene without one keeps the default view still)")
+	{
+		const std::filesystem::path scenes = std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "Assets/Scenes";
+		for (const auto& file : std::filesystem::directory_iterator(scenes))
+		{
+			if (file.path().extension() != ".pscene")
+				continue;
+			CAPTURE(file.path().filename().string());
+			std::ifstream stream(file.path());
+			const nlohmann::json data = nlohmann::json::parse(stream, nullptr, false);
+			REQUIRE_FALSE(data.is_discarded());
+			bool thief = false, camera = false;
+			for (const nlohmann::json& entity : data["Entities"])
+			{
+				const nlohmann::json& components = entity["Components"];
+				if (components.contains("Script") && components["Script"].value("Script", "") == "Scripts/Player.lua")
+					thief = true;
+				if (components.contains("Camera"))
+					camera = true;
+			}
+			CHECK((!thief || camera));
+		}
+	}
+
 	TEST_CASE("Generated sounds: every one in the demo has its provenance, accepted by the owner (Tools/AudioGen)")
 	{
 		const std::filesystem::path folder = std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "Assets/Audio/Generated";

@@ -50,7 +50,9 @@ owner's verdict in the asset library. `lab.py --clear` empties it.
 
 ## Tests
 
-`AudioLab: ambience to choose, a wall of doors...` (LevelTests): every loop plays as ambience, each door of the wall
+`DemoProject/Drives/AudioLab.jsonl` drives the lab as the owner plays it (walk and the camera following, Tab, the
+panel's tabs, a distance, a clip, a loop, silence, a far door, F on a door of the wall), windowed before a hand-over
+and headless in CTest (`Scene.AudioLabDrive`). `AudioLab: ambience to choose, a wall of doors...` (LevelTests): every loop plays as ambience, each door of the wall
 plays its own variant, the far doors cycle, every floor is under the thief where its lamp says, a drop from the ledge
 lands with a wooden step on wood, the panel stops the thief and plays a clip 8 m ahead, every clip the lab lists
 decodes. `LabTests` (Tools.AudioGen): `lab.py` copies only clips that passed and lists them by sound.
