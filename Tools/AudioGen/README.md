@@ -159,3 +159,12 @@ templates. Of the series `third` (24 clips) the owner accepted 16 more: five sto
 footsteps, four fire loops, and a door creak reclassified as an iron bolt (now the lock's sound); the door creak and
 the wind go round once more. The reference pages linked in the notes
 were read for their wording only (their sounds are licensed and cannot be heard by the agent).
+
+## Reference libraries
+
+Commercial libraries the owner likes the sound of, read for their vocabulary only: the agent cannot hear them,
+their sounds are licensed and never enter a prompt, the model or the repository.
+
+| Library | What we take from it |
+|---|---|
+| Epidemic Sound (epidemicsound.com, the owner's pick, 2026-11-30) | Its sound-effect categories as a checklist and their words in prompts: doors (antique, creak, dungeon, gate, prison, stone, wood, knock), fire (burning, crackle, torch), ambience (historical, rural, underground, room tone), footsteps (human, horse), wind and rain. Using its sounds in the game itself would need a plan that covers games (not confirmed from its pages; ask Epidemic Sound) and is the owner's decision. |

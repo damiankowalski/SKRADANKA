@@ -1,0 +1,34 @@
+{
+  "assets": {
+    "sound-candidate:first/door_creak_1000": {
+      "status": "change",
+      "note": "brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
+      "date": "2026-11-30T19:26:48"
+    },
+    "sound-candidate:first/door_creak_1001": {
+      "status": "change",
+      "note": "brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
+      "date": "2026-11-30T19:27:08"
+    },
+    "sound-candidate:first/door_creak_1002": {
+      "status": "change",
+      "note": "sprobuj wzorować się na tym brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/fcd46e89-26a9-402f-9b2a-6de5f341d3a4/",
+      "date": "2026-11-30T19:29:29"
+    },
+    "sound-candidate:first/door_creak_1003": {
+      "status": "change",
+      "note": "sprobuj wzorować się na tym brzmi sztucznie, czy możesz przeczytać te próbki i a nich się wzorować? https://www.epidemicsound.com/sound-effects/tracks/752e1c27-d567-4537-9444-58041840373b/",
+      "date": "2026-11-30T19:29:47"
+    },
+    "sound:Alarm": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T19:32:22"
+    },
+    "sound:Alert": {
+      "status": "archived",
+      "note": "",
+      "date": "2026-11-30T19:32:22"
+    }
+  }
+}
