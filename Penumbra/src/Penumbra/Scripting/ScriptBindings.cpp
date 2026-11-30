@@ -850,6 +850,9 @@ namespace Penumbra {
 		ui.set_function("width", [scene]() { return static_cast<double>(scene->GetViewportWidth()) / scene->GetUIScale(); });
 		ui.set_function("height", [scene]() { return static_cast<double>(scene->GetViewportHeight()) / scene->GetUIScale(); });
 		ui.set_function("scale", [scene]() { return static_cast<double>(scene->GetUIScale()); });
+		ui.set_function("mark", [scene](const std::string& name, float x, float y, float w, float h) {
+			scene->GetOverlay().AddMark(OverlayMark{ .Name = name, .Position = { x, y }, .Size = { w, h } });
+		});
 		// The mouse in the HUD's logical pixels (window units -> viewport pixels -> logical): what ui.rect hit-tests use.
 		ui.set_function("mouse", [scene]() {
 			const glm::vec2 position = Input::GetMousePosition() * scene->GetPointerScale() / scene->GetUIScale();

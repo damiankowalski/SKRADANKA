@@ -38,6 +38,8 @@ namespace {
 			"  --render-scale <0.25-1>  the 3D picture's resolution as a part of the window's pixels (default:\n"
 			"                           the user's setting; automatic = one 3D pixel per window unit)\n"
 			"  --window-screenshot <file.png>  with --frames: save the window's last frame, UI included\n"
+			"  --drive <file.jsonl>     play the run from a script of keys, clicks, checks and screenshots\n"
+			"                           (docs/Automation.md); exit 0 when every check passed\n"
 			"  --no-vsync               present without waiting for vertical blank\n"
 			"  --debug-layer            enable the D3D12/NVRHI validation layers\n"
 			"  --dev                    testing tools in a shipping build (F3 performance, F4 debug panel,\n"
@@ -104,6 +106,8 @@ namespace {
 		options.TestTimeout = ParseFloat(args, "test-timeout", 0.0f);
 		if (const std::optional<std::string> screenshot = args.GetValue("screenshot"))
 			options.ScreenshotPath = *screenshot;
+		if (const std::optional<std::string> drive = args.GetValue("drive"))
+			options.DrivePath = *drive;
 		if (const std::optional<std::string> playtestOut = args.GetValue("playtest-out"))
 			options.PlaytestOut = *playtestOut;
 		options.Width = spec.Width;
@@ -137,6 +141,11 @@ namespace {
 			if (options.ExitOnTestComplete && exitCode == 0 && !layer->IsFinished())
 			{
 				PN_CORE_ERROR("Frame limit reached before the test scene completed");
+				exitCode = 1;
+			}
+			if (options.DrivePath && exitCode == 0 && !layer->IsFinished())
+			{
+				PN_CORE_ERROR("Frame limit reached before the drive finished");
 				exitCode = 1;
 			}
 		}

@@ -45,6 +45,33 @@ are decimal strings. Asset paths are relative to the project's asset directory a
 `docs/examples/AgentQuickstart.jsonl` is a complete example and runs in CI. So does `docs/art/mood/MoodLab.jsonl`, which switches lighting variants
 through `script.exec` and renders them from fixed cameras (`docs/art/mood/README.md`).
 
+## Driving the runtime
+
+`PenumbraRuntime --drive <file.jsonl>` plays a run the way a person does: keys pressed and held, the mouse moved and
+clicked in window units (what the operating system reports, so the whole path from the window to the scripts is
+exercised), widgets clicked by the name their script gives them with `ui.mark`, Lua checks and screenshots
+(`Automation/InputScript.h`). The run exits 0 when every check passed and 1 otherwise, after logging one PASS or FAIL
+line per check. One JSON object per line:
+
+| Step | Does |
+|---|---|
+| `{"wait": 0.5}` / `{"frames": 3}` | lets game time or frames pass |
+| `{"press": "Tab"}` | a key down for one frame (`input.key_pressed` sees it), then up |
+| `{"hold": "W", "seconds": 1.0}` | a key held |
+| `{"move": [x, y]}` / `{"click": [x, y]}` | the mouse at a point of the HUD (logical pixels), with a left click |
+| `{"click_ui": "Effects"}` | a click in the middle of the widget marked `Effects` this frame; a missing one fails |
+| `{"expect": "return ...", "message": "..."}` | Lua that must return true (globals carry values between steps) |
+| `{"screenshot": "build/drive/x.png"}` | the window with the HUD (the 3D picture when headless) |
+
+**Before an interactive scene goes to the owner** (a lab, a menu, anything with a panel or controls), the agent writes
+a drive for what the owner will do in it, runs it **windowed** on the Mac (a Retina window catches what a headless run
+cannot: window units against framebuffer pixels) and looks at its screenshots; the same drive runs headless in CTest.
+`DemoProject/Drives/AudioLab.jsonl` (CTest `Scene.AudioLabDrive`) is the example:
+
+```sh
+build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/AudioLab.pscene --drive DemoProject/Drives/AudioLab.jsonl
+```
+
 ## MCP server
 
 `PenumbraEditor --mcp` speaks the [Model Context Protocol](https://modelcontextprotocol.io) (JSON-RPC 2.0 over

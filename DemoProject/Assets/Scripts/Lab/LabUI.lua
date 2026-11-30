@@ -1,6 +1,7 @@
 -- A small clickable panel for labs and tools (the audio lab's first): buttons laid out in rows that wrap, hit-tested
 -- against the mouse in the HUD's logical pixels (ui.mouse). Immediate mode: call frame() once per update, then draw;
--- a button returns true on the frame it is clicked.
+-- a button returns true on the frame it is clicked. Every button marks itself (ui.mark) under its label, or the name
+-- given, so a test drive can click it by name (PenumbraRuntime --drive, docs/Automation.md).
 --
 --   local LabUI = require("Scripts/Lab/LabUI")
 --   local panel = LabUI.new()
@@ -75,13 +76,14 @@ function LabUI:label(text, color)
     self:newline(-8)
 end
 
--- A button sized to its label; true when clicked this frame.
-function LabUI:button(text, active, width)
+-- A button sized to its label; true when clicked this frame. `mark`: the name a test drive clicks (default the label).
+function LabUI:button(text, active, width, mark)
     width = width or (#text * LabUI.CHAR + 16)
     if self.x > self.left and self.x + width > self.right then self:newline() end
     local x, y = self.x, self.y
     self.x = self.x + width + LabUI.GAP
     if not visible(self, y, LabUI.HEIGHT) then return false end
+    ui.mark(mark or text, x, y, width, LabUI.HEIGHT)
     local hover = self:inside(x, y, width, LabUI.HEIGHT)
     ui.rect(x, y, width, LabUI.HEIGHT, active and COLORS.active or hover and COLORS.hover or COLORS.idle)
     ui.text(x + 8, y + 6, text, LabUI.TEXT, COLORS.text)

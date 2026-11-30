@@ -169,7 +169,7 @@ function AudioLab:draw_groups(panel, groups, empty)
     for _, group in ipairs(groups) do
         panel:label(group.name)
         for _, clip in ipairs(group.clips) do
-            if panel:button(stem(clip)) then self:play(clip) end
+            if panel:button(stem(clip), false, nil, group.name .. "/" .. stem(clip)) then self:play(clip) end
         end
     end
 end

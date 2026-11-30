@@ -1,9 +1,12 @@
 #include "TestHelpers.h"
 
 #include "Penumbra/Automation/CommandProcessor.h"
+#include "Penumbra/Automation/InputScript.h"
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/Core/Platform.h"
 #include "Penumbra/Project/ProjectExporter.h"
+#include "Penumbra/Scripting/ScriptEngine.h"
+#include "Penumbra/UI/Overlay.h"
 
 using namespace Penumbra;
 using json = nlohmann::json;
@@ -163,5 +166,92 @@ TEST_SUITE("Automation")
 		f.Ok({ { "cmd", "render.screenshot" }, { "path", path.string() }, { "width", 160 }, { "height", 90 },
 			{ "camera", { { "position", { 3, 2, 3 } }, { "target", { 0, 0, 0 } } } } });
 		CHECK(std::filesystem::file_size(path) > 100);
+	}
+}
+
+TEST_SUITE("InputScript")
+{
+	TEST_CASE("A drive script is read line by line; a bad line is refused with its number")
+	{
+		std::string error;
+		const std::optional<InputScript> script = InputScript::Parse(
+			"# a comment\n\n{\"wait\": 0.5}\n{\"press\": \"Tab\"}\n{\"hold\": \"W\", \"seconds\": 1}\n{\"click\": [10, 20]}\n"
+			"{\"click_ui\": \"Effects\"}\n{\"expect\": \"return true\", \"message\": \"m\"}\n{\"screenshot\": \"a.png\"}\n{\"frames\": 2}\n",
+			error);
+		REQUIRE_MESSAGE(script, error);
+		REQUIRE(script->GetSteps().size() == 8);
+		CHECK(script->GetSteps()[0].Line == 3);
+		CHECK(script->GetSteps()[3].Point == glm::vec2(10.0f, 20.0f));
+		CHECK(script->GetSteps()[5].Message == "m");
+
+		CHECK_FALSE(InputScript::Parse("{\"wait\": 1}\n{\"press\": \"NoSuchKey\"}\n", error));
+		CHECK(error.starts_with("line 2:"));
+		CHECK_FALSE(InputScript::Parse("not json\n", error));
+		CHECK(error.starts_with("line 1:"));
+		CHECK_FALSE(InputScript::Parse("{\"dance\": 1}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"click\": [1]}\n", error));
+		CHECK_FALSE(InputScript::Load("no/such/drive.jsonl", error));
+	}
+
+	TEST_CASE("A drive presses and holds keys, clicks marked widgets in window units, checks Lua and counts failures")
+	{
+		Input::Reset();
+		Scene scene;
+		scene.OnRuntimeStart();
+		std::vector<std::filesystem::path> shots;
+		InputScriptView view;
+		view.WindowUnitsPerLogicalPixel = 0.5f; // a HUD pixel is half a window unit (a 2160-line viewport in a 1080-unit window)
+		view.Screenshot = [&shots](const std::filesystem::path& path) { shots.push_back(path); };
+		std::string error;
+		std::optional<InputScript> script = InputScript::Parse(
+			"{\"press\": \"Tab\"}\n{\"hold\": \"W\", \"seconds\": 0.1}\n{\"click_ui\": \"Effects\"}\n{\"click_ui\": \"Nothing\"}\n"
+			"{\"expect\": \"return 1 + 1 == 2\", \"message\": \"sums\"}\n{\"expect\": \"return false\", \"message\": \"fails\"}\n"
+			"{\"screenshot\": \"shot.png\"}\n",
+			error);
+		REQUIRE_MESSAGE(script, error);
+		auto frame = [&]() {
+			scene.GetOverlay().AddMark(OverlayMark{ .Name = "Effects", .Position = { 100.0f, 40.0f }, .Size = { 80.0f, 20.0f } });
+			script->Update(0.05f, scene, view);
+		};
+
+		frame(); // Tab down
+		CHECK(Input::IsKeyPressed(Key::Tab));
+		Input::EndFrame();
+		frame(); // Tab up
+		CHECK_FALSE(Input::IsKeyDown(Key::Tab));
+		Input::EndFrame();
+		frame(); // W held 0.1 s: two frames of 0.05 s
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
+		frame();
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
+		frame(); // W up; the pointer goes to the middle of "Effects", in window units
+		CHECK_FALSE(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
+		frame();
+		CHECK(Input::GetMousePosition() == glm::vec2(70.0f, 25.0f));
+		Input::EndFrame();
+		frame(); // the button goes down
+		CHECK(Input::IsMouseButtonPressed(Mouse::ButtonLeft));
+		Input::EndFrame();
+		for (int i = 0; i < 8 && !script->IsDone(); i++)
+		{
+			frame();
+			Input::EndFrame();
+		}
+		CHECK_FALSE(Input::IsMouseButtonDown(Mouse::ButtonLeft));
+		CHECK(script->IsDone());
+		CHECK(script->GetFailures() == 2); // no widget "Nothing", and "return false"
+		REQUIRE(shots.size() == 1);
+		CHECK(shots[0] == "shot.png");
+		const std::vector<std::string>& report = script->GetReport();
+		REQUIRE(report.size() == 5);
+		CHECK(report[0] == "PASS line 3: clicked 'Effects'");
+		CHECK(report[1].starts_with("FAIL line 4: no widget marked 'Nothing'"));
+		CHECK(report[2] == "PASS line 5: sums");
+		CHECK(report[3].starts_with("FAIL line 6: fails (got false)"));
+		scene.OnRuntimeStop();
+		Input::Reset();
 	}
 }

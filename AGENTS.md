@@ -91,7 +91,10 @@ macOS (setup in `docs/macOS.md`): `Tools/Build.sh debug`, `Tools/Test.sh debug`,
 6. **Tests are mandatory.** Every behaviour change ships with a doctest test in `PenumbraTests` (unit
    test for pure logic, scene-level integration test for systems). Every new Lua API function is also
    called from `DemoProject/Assets/Scripts/Tests/FeatureTest.lua`.
-7. **Determinism for automation.** Headless runs use fixed timesteps (`--fixed-timestep`) and the scene's
+7. **Play it before handing it over.** A scene the owner will play by hand (a lab, a menu, controls, a panel) gets a
+   drive (`PenumbraRuntime --drive`, `docs/Automation.md` "Driving the runtime") of what the owner will do in it, run
+   windowed on the Mac before the owner sees it, and in CTest.
+8. **Determinism for automation.** Headless runs use fixed timesteps (`--fixed-timestep`) and the scene's
    fixed random seed (`Scene::SetRandomSeed`, `--seed`; Lua `math.random` follows it) so scripted tests are
    reproducible. Engine-side rolls use `Scene::NextRandom`, never an unseeded generator.
 
