@@ -10,8 +10,12 @@
         0.0
       ],
       [
-        0.1,
-        0.035
+        0.085,
+        0.02
+      ],
+      [
+        0.115,
+        0.045
       ],
       [
         0.13,
@@ -22,14 +26,15 @@
         0.075
       ]
     ],
-    "segments": 16,
-    "handle": false
+    "segments": 24,
+    "handle": false,
+    "depth": null
   },
-  "source_hash": "7aa59da6f4a334d3",
+  "source_hash": "babdec6f48f10910",
   "budget": "clutter",
   "triangles": [
-    124,
-    76,
+    476,
+    236,
     20
   ],
   "bounds": {

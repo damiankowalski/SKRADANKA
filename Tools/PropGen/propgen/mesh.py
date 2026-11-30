@@ -68,10 +68,11 @@ AXIS = {"x": 0, "y": 1, "z": 2}
 # ------------------------------------------------------------------------------------------------ the prop
 
 class Face:
-    __slots__ = ("points", "normal", "uvs")
+    """A planar face; `vertex_normals` (one per point) shade it smoothly, else every point takes `normal`."""
+    __slots__ = ("points", "normal", "uvs", "vertex_normals")
 
-    def __init__(self, points, normal, uvs):
-        self.points, self.normal, self.uvs = points, normal, uvs
+    def __init__(self, points, normal, uvs, vertex_normals=None):
+        self.points, self.normal, self.uvs, self.vertex_normals = points, normal, uvs, vertex_normals
 
 
 class Part:
@@ -144,10 +145,12 @@ class Prop:
         return part
 
     def lathe(self, profile, segments, material, centre=(0, 0, 0), lods=(0, 1, 2), name="lathe", caps=(False, False),
-              board=False, phase=0.0):
+              board=False, phase=0.0, smooth=False, inside=False):
         """A solid of revolution around the vertical axis through `centre`: `profile` is a list of (radius, height)
         from the bottom up; `segments` flat sides (a barrel's staves when `board`: each side one texture board).
-        `caps` closes the bottom / top with a flat disc."""
+        `caps` closes the bottom / top with a flat disc. `smooth` shades it round (thrown pottery) instead of flat
+        (staves). `inside` turns every face inwards: the inner wall of an open vessel, its floor a bottom cap facing up.
+        A profile running outwards at one height faces down (a ledge's underside), inwards faces up (a rim's top)."""
         part = Part(material, lods, name)
         spec = self.materials[material]
         per_metre = 1.0 / spec.get("metres_per_repeat", 1.0)
@@ -158,11 +161,36 @@ class Prop:
         def at(radius, height, angle):
             return (centre[0] + radius * math.cos(angle), centre[1] + height, centre[2] + radius * math.sin(angle))
 
+        # Smooth shading: per profile point, the mean of its segments' outward normals in the (radius, height) plane.
+        flat_normals = []
+        for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
+            dr, dh = r1 - r0, h1 - h0
+            length = math.hypot(dr, dh) or 1.0
+            flat_normals.append((dh / length, -dr / length))
+        ring_normals = []
+        for k in range(len(profile)):
+            near = flat_normals[max(k - 1, 0):k + 1]
+            nr, nh = sum(n[0] for n in near), sum(n[1] for n in near)
+            length = math.hypot(nr, nh) or 1.0
+            ring_normals.append((nr / length, nh / length))
+        sign = -1.0 if inside else 1.0
+
+        def vertex_normal(k, angle):
+            nr, nh = ring_normals[k]
+            return (sign * nr * math.cos(angle), sign * nh, sign * nr * math.sin(angle))
+
+        def finish(points, normal, uvs, normals=None):
+            if inside:
+                points, uvs = points[::-1], uvs[::-1]
+                normal = scale(normal, -1.0)
+                normals = normals[::-1] if normals else None
+            part.faces.append(Face(points, normal, uvs, normals))
+
         for s in range(segments):
             a0, a1 = angles[s], angles[s + 1]
             board_index = self.random.randrange(boards) if boards else 0
             v_offset = self.random.random()
-            for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
+            for k, ((r0, h0), (r1, h1)) in enumerate(zip(profile, profile[1:])):
                 # Counter-clockwise seen from outside: bottom a0, bottom a1, top a1, top a0 (angles grow towards -Z
                 # when seen from +X, so the order runs a1 before a0 at the bottom).
                 points = [at(r0, h0, a1), at(r0, h0, a0), at(r1, h1, a0), at(r1, h1, a1)]
@@ -175,7 +203,9 @@ class Prop:
                     u0 = (s * width0) * per_metre + offset[0]
                     us = [u0 + width0 * per_metre, u0, u0, u0 + width1 * per_metre]
                 vs = [h0 * per_metre + v_offset, h0 * per_metre + v_offset, h1 * per_metre + v_offset, h1 * per_metre + v_offset]
-                part.faces.append(Face(points, normal, list(zip(us, vs))))
+                normals = ([vertex_normal(k, a1), vertex_normal(k, a0), vertex_normal(k + 1, a0), vertex_normal(k + 1, a1)]
+                           if smooth else None)
+                finish(points, normal, list(zip(us, vs)), normals)
         for index, closed in enumerate(caps):
             if not closed:
                 continue
@@ -185,7 +215,7 @@ class Prop:
             if index == 1:
                 ring.reverse()
             uvs = [((p[0] - centre[0]) * per_metre + offset[0], (p[2] - centre[2]) * per_metre + offset[1]) for p in ring]
-            part.faces.append(Face(ring, normal, uvs))
+            finish(ring, normal, uvs)
         self.parts.append(part)
         return part
 
@@ -212,7 +242,8 @@ class Prop:
         return [(tuple((low[i] + high[i]) / 2 for i in range(3)), tuple((high[i] - low[i]) / 2 for i in range(3)))]
 
     def primitives(self, lod=0):
-        """Per material: (positions, normals, uvs, indices) with each face's own vertices (flat shading)."""
+        """Per material: (positions, normals, uvs, indices) with each face's own vertices (flat shading, or the
+        face's vertex normals where it has them)."""
         out = {}
         for part in self.parts:
             if lod not in part.lods:
@@ -220,9 +251,9 @@ class Prop:
             positions, normals, uvs, indices = out.setdefault(part.material, ([], [], [], []))
             for face in part.faces:
                 first = len(positions)
-                for point, uv in zip(face.points, face.uvs):
+                for n, (point, uv) in enumerate(zip(face.points, face.uvs)):
                     positions.append(point)
-                    normals.append(face.normal)
+                    normals.append(face.vertex_normals[n] if face.vertex_normals else face.normal)
                     uvs.append(uv)
                 for n in range(1, len(face.points) - 1):
                     indices.extend((first, first + n, first + n + 1))

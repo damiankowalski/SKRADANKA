@@ -4,9 +4,10 @@
     python3 Tools/PropGen/thumbnails.py          # writes docs/art/props/Thumbnails.jsonl
     PenumbraEditor --headless --exec docs/art/props/Thumbnails.jsonl --project DemoProject
 
-Each prop is shot where it stands in Scenes/PropLab.pscene, from the front and a little above, framed by its
-bounds from its provenance, under a brighter studio light and without fog (set through script.exec), into
-docs/art/props/thumbs/<prop>.png (256 x 256). Run after generate.py and Tools/BuildDemoProject.py.
+Each prop is shot on its own in a studio the commands set up far from the prop lab (a stone floor, a key and a
+fill light scaled to the prop, no fog), from the front and a little above, framed by its bounds from its
+provenance, into docs/art/props/thumbs/<prop>.png (256 x 256): nothing of the lab stands in front of a wall or a
+beam. Run after generate.py; the prop lab scene only gives the night sky and the materials' setting.
 """
 
 import json
@@ -25,31 +26,34 @@ STUDIO = ("local e = scene.find('Environment'); "
           "return true")
 
 
-def placements():
-    """{prop stem: (position, yaw)} for every prop in the prop lab, by its mesh path."""
-    scene = json.loads((ASSETS / "Scenes" / "PropLab.pscene").read_text(encoding="utf-8"))
-    found = {}
-    for entity in scene["Entities"]:
-        mesh = entity["Components"].get("Mesh", {}).get("Mesh", "")
-        if mesh.startswith("Models/Props/") and mesh.endswith(".glb"):
-            stem = Path(mesh).stem
-            transform = entity["Components"]["Transform"]
-            found.setdefault(stem, (transform["Translation"], transform["Rotation"][1]))
-    return found
+STUDIO_AT = (200.0, 0.0, 200.0)
+FLOOR = {"Transform": {"Translation": [STUDIO_AT[0], -0.5, STUDIO_AT[2]], "Scale": [200, 1, 200]},
+         "Mesh": {"Mesh": "builtin:cube"},
+         "Material": {"AlbedoTexture": "Textures/StoneFloor/stone_floor_1000_albedo.png",
+                      "NormalTexture": "Textures/StoneFloor/stone_floor_1000_normal.png",
+                      "MetallicRoughnessTexture": "Textures/StoneFloor/stone_floor_1000_mr.png", "UVScale": [100.0, 100.0]}}
 
 
-def camera_for(position, yaw, bounds):
+def camera_for(bounds):
+    """The camera, a key light and a fill light for a prop standing at the studio's mark, facing -Z."""
     low, high = bounds["min"], bounds["max"]
     size = max(high[i] - low[i] for i in range(3))
     centre = [(low[i] + high[i]) / 2 for i in range(3)]
-    # The prop's front is -Z in its own space (chairs, doors); turn that by its yaw.
     distance = size / 2 / math.tan(math.radians(FOV / 2)) * 1.25 + 0.3
-    angle = math.radians(yaw)
-    front = (-math.sin(angle), 0.0, -math.cos(angle))
-    target = [position[0] + centre[0], position[1] + centre[1], position[2] + centre[2]]
-    eye = [target[0] + front[0] * distance * 0.85 + distance * 0.35, target[1] + distance * 0.45,
-           target[2] + front[2] * distance * 0.85]
-    return {"position": [round(v, 3) for v in eye], "target": [round(v, 3) for v in target], "fov": FOV}
+    target = [STUDIO_AT[i] + centre[i] for i in range(3)]
+    eye = [target[0] + distance * 0.35, target[1] + distance * 0.45, target[2] - distance * 0.85]
+    camera = {"position": [round(v, 3) for v in eye], "target": [round(v, 3) for v in target], "fov": FOV}
+
+    def light(offset, strength):
+        # Point lights fade as 1 / (d^2 + 1) (Scene/LightUtils.h): scale the intensity so a prop of any size gets the
+        # same light.
+        reach = math.sqrt(sum(o * o for o in offset))
+        return {"Transform": {"Translation": [round(target[i] + offset[i], 3) for i in range(3)]},
+                "PointLight": {"Intensity": round(strength * (reach * reach + 1.0), 3), "Range": round(reach * 3.0, 3)}}
+
+    key = light((-distance * 0.6, distance * 0.9, -distance * 0.7), 2.2)
+    fill = light((distance * 0.9, distance * 0.3, -distance * 0.5), 0.6)
+    return camera, key, fill
 
 
 def main():
@@ -58,17 +62,24 @@ def main():
              json.dumps({"cmd": "scene.open", "path": "Scenes/PropLab.pscene"}),
              json.dumps({"cmd": "play"}),
              json.dumps({"cmd": "script.exec", "code": STUDIO}),
-             json.dumps({"cmd": "simulate", "seconds": 0.3})]
-    where = placements()
+             json.dumps({"cmd": "entity.create", "name": "StudioFloor", "components": FLOOR}),
+             json.dumps({"cmd": "entity.create", "name": "StudioKey", "components": {
+                 "PointLight": {"Color": [1.0, 0.9, 0.78], "CastShadows": True}}}),
+             json.dumps({"cmd": "entity.create", "name": "StudioFill", "components": {
+                 "PointLight": {"Color": [0.75, 0.82, 1.0], "CastShadows": False}}})]
     count = 0
     for meta in sorted((ASSETS / "Models" / "Props").glob("*/*.json")):
         provenance = json.loads(meta.read_text(encoding="utf-8"))
-        if meta.stem not in where:
-            print(f"skipped {meta.stem}: not in the prop lab")
-            continue
-        position, yaw = where[meta.stem]
-        lines.append(json.dumps({"cmd": "render.screenshot", "path": f"docs/art/props/thumbs/{meta.stem}.png",
-                                 "width": SIZE, "height": SIZE, "camera": camera_for(position, yaw, provenance["bounds"])}))
+        mesh = f"Models/Props/{meta.parent.name}/{provenance['files']['lod0']}"
+        camera, key, fill = camera_for(provenance["bounds"])
+        lines += [json.dumps({"cmd": "entity.set", "name": "StudioKey", "components": key}),
+                  json.dumps({"cmd": "entity.set", "name": "StudioFill", "components": fill}),
+                  json.dumps({"cmd": "entity.create", "name": "StudioProp", "components": {
+                      "Transform": {"Translation": list(STUDIO_AT)}, "Mesh": {"Mesh": mesh, "CastShadows": True}}}),
+                  json.dumps({"cmd": "simulate", "frames": 2}),
+                  json.dumps({"cmd": "render.screenshot", "path": f"docs/art/props/thumbs/{meta.stem}.png",
+                              "width": SIZE, "height": SIZE, "camera": camera}),
+                  json.dumps({"cmd": "entity.destroy", "name": "StudioProp"})]
         count += 1
     (OUT / "thumbs").mkdir(parents=True, exist_ok=True)
     (OUT / "Thumbnails.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")

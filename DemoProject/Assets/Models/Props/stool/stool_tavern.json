@@ -8,13 +8,14 @@
     "radius": 0.17,
     "legs": 4,
     "round": false,
-    "material": "wood_dark"
+    "material": "wood_dark",
+    "splay": 0.0
   },
-  "source_hash": "07d248caaa1bc1e4",
+  "source_hash": "5041fa58c9034911",
   "budget": "clutter",
   "triangles": [
-    60,
-    60,
+    108,
+    108,
     60
   ],
   "bounds": {
