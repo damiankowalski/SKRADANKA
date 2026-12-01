@@ -8,7 +8,7 @@
 --   The panel    Tab (on the right): the mouse is free and the thief stands. Ambience (any loop, its volume, the
 --                hearth), Effects (any accepted clip, played at a distance and side you choose, relative to where you
 --                look), Candidates (AudioGen's series not yet judged: Tools/AudioGen/lab.py copies them in), Doors.
---                The game's font has no Polish letters: the lab speaks English like the rest of the HUD.
+--                The lab speaks English like the rest of the HUD.
 --
 -- Adding to it: new accepted sounds appear by themselves (Tools/BuildDemoProject.py writes Scripts/Lab/
 -- AudioCatalog.lua); a new floor, door or station is a line in BuildDemoProject.py (AUDIO_LAB_*, build_audio_lab);

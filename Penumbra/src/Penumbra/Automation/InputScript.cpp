@@ -211,7 +211,8 @@ namespace Penumbra {
 				case InputScriptStep::Kind::Click:
 				case InputScriptStep::Kind::ClickUI:
 				{
-					// Frame 0: the pointer arrives; 1: the button goes down (mouse_pressed); 2: up.
+					// Frame 0: the pointer arrives; 1: the button goes down and up at once, like a trackpad's tap
+					// (the hardest click: the game sees mouse_pressed without the button ever being held).
 					glm::vec2 point = step.Point;
 					if (step.Type == InputScriptStep::Kind::ClickUI)
 					{
@@ -229,9 +230,8 @@ namespace Penumbra {
 						SetMouse(point, view);
 						return;
 					}
-					Input::SetMouseButtonState(Mouse::ButtonLeft, phase == 1);
-					if (phase == 1)
-						return;
+					Input::SetMouseButtonState(Mouse::ButtonLeft, true);
+					Input::SetMouseButtonState(Mouse::ButtonLeft, false);
 					if (step.Type == InputScriptStep::Kind::ClickUI)
 						Record(step, true, std::format("clicked '{}'", step.Text));
 					Next();

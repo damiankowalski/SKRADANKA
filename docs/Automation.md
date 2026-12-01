@@ -58,7 +58,7 @@ line per check. One JSON object per line:
 | `{"wait": 0.5}` / `{"frames": 3}` | lets game time or frames pass |
 | `{"press": "Tab"}` | a key down for one frame (`input.key_pressed` sees it), then up |
 | `{"hold": "W", "seconds": 1.0}` | a key held |
-| `{"move": [x, y]}` / `{"click": [x, y]}` | the mouse at a point of the HUD (logical pixels), with a left click |
+| `{"move": [x, y]}` / `{"click": [x, y]}` | the mouse at a point of the HUD (logical pixels), with a left click that goes down and up in one frame (a trackpad's tap: `input.mouse_pressed` must still see it) |
 | `{"click_ui": "Effects"}` | a click in the middle of the widget marked `Effects` this frame; a missing one fails |
 | `{"expect": "return ...", "message": "..."}` | Lua that must return true (globals carry values between steps) |
 | `{"screenshot": "build/drive/x.png"}` | the window with the HUD (the 3D picture when headless) |

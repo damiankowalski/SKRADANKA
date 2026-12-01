@@ -232,8 +232,9 @@ TEST_SUITE("InputScript")
 		frame();
 		CHECK(Input::GetMousePosition() == glm::vec2(70.0f, 25.0f));
 		Input::EndFrame();
-		frame(); // the button goes down
+		frame(); // the button goes down and up in one frame (a tap), and still counts as pressed
 		CHECK(Input::IsMouseButtonPressed(Mouse::ButtonLeft));
+		CHECK_FALSE(Input::IsMouseButtonDown(Mouse::ButtonLeft));
 		Input::EndFrame();
 		for (int i = 0; i < 8 && !script->IsDone(); i++)
 		{

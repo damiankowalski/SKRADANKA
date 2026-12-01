@@ -144,19 +144,23 @@ float4 PSFlame(FlameOutput input) : SV_Target0
 }
 
 // =============================================================================================
-// Overlay: HUD rectangles/text (pixel space) and debug lines (world space).
+// Overlay: HUD rectangles/text (pixel space) and debug lines (world space). Text samples the HUD font's
+// signed distance field (UI/HudFont.h) bound at t0, the slot the smoke pass uses for depth: 0.5 on a letter's outline.
+// A vertex with a negative TexCoord is a plain rectangle or line.
 // =============================================================================================
 
 struct OverlayVertex
 {
 	float3 Position : POSITION;
 	float4 Color : COLOR0;
+	float2 TexCoord : TEXCOORD0;
 };
 
 struct OverlayOutput
 {
 	float4 Position : SV_Position;
 	float4 Color : COLOR0;
+	float2 TexCoord : TEXCOORD0;
 };
 
 OverlayOutput VSOverlay2D(OverlayVertex input)
@@ -165,6 +169,7 @@ OverlayOutput VSOverlay2D(OverlayVertex input)
 	float2 ndc = input.Position.xy * g_View.InvViewportSize * float2(2.0, -2.0) + float2(-1.0, 1.0);
 	output.Position = float4(ndc, 0.0, 1.0);
 	output.Color = input.Color;
+	output.TexCoord = input.TexCoord;
 	return output;
 }
 
@@ -173,10 +178,17 @@ OverlayOutput VSOverlay3D(OverlayVertex input)
 	OverlayOutput output;
 	output.Position = mul(g_View.ViewProj, float4(input.Position, 1.0));
 	output.Color = input.Color;
+	output.TexCoord = input.TexCoord;
 	return output;
 }
 
 float4 PSOverlay(OverlayOutput input) : SV_Target0
 {
-	return input.Color;
+	// Sampled outside the branch: the derivatives need every pixel of the quad.
+	float distance = g_SceneDepth.Sample(g_LinearClamp, saturate(input.TexCoord));
+	float edge = max(fwidth(distance), 1e-4) * 0.7;
+	float coverage = smoothstep(0.5 - edge, 0.5 + edge, distance);
+	if (input.TexCoord.x < 0.0)
+		return input.Color;
+	return float4(input.Color.rgb, input.Color.a * coverage);
 }

@@ -44,7 +44,7 @@ owner's verdict in the asset library. `lab.py --clear` empties it.
 * Footsteps follow a timer per gait (`Noises.footsteps[gait].interval`), not the feet in the animation: the lab
   shows how far apart they drift. Footsteps from the animation's foot contacts are a package of their own.
 * No room reverb and no occlusion by walls beyond doors' `SoundLoss`: the engine does not model them yet.
-* The game's font has no Polish letters, so the lab's panel is in English like the rest of the HUD.
+* The lab's panel is in English like the rest of the HUD (the HUD font, Roboto since 2026-12-01, has the Polish letters).
 * `ui.mouse()` matches the HUD in the runtime, where the viewport fills the window; in the editor's play mode the
   panel may not line up with the mouse.
 

@@ -14,7 +14,6 @@ local LabUI = {}
 LabUI.__index = LabUI
 
 LabUI.TEXT = 1.6          -- text scale of buttons and labels
-LabUI.CHAR = 9.6          -- logical pixels per character at that scale
 LabUI.HEIGHT = 26         -- a button's height
 LabUI.GAP = 6
 
@@ -78,7 +77,7 @@ end
 
 -- A button sized to its label; true when clicked this frame. `mark`: the name a test drive clicks (default the label).
 function LabUI:button(text, active, width, mark)
-    width = width or (#text * LabUI.CHAR + 16)
+    width = width or (ui.text_width(text, LabUI.TEXT) + 16)
     if self.x > self.left and self.x + width > self.right then self:newline() end
     local x, y = self.x, self.y
     self.x = self.x + width + LabUI.GAP

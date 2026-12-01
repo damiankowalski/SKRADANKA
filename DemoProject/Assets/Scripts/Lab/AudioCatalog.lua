@@ -7,6 +7,7 @@ return {
         { name = "Footstep", clips = { "Audio/Generated/Footstep_01.wav", "Audio/Generated/Footstep_02.wav", "Audio/Generated/Footstep_03.wav", "Audio/Generated/Footstep_04.wav", "Audio/Generated/Footstep_05.wav" } },
         { name = "Footstep_Gravel", clips = { "Audio/Generated/Footstep_Gravel_01.wav", "Audio/Generated/Footstep_Gravel_02.wav" } },
         { name = "Footstep_Metal", clips = { "Audio/Generated/Footstep_Metal_01.wav", "Audio/Generated/Footstep_Metal_02.wav", "Audio/Generated/Footstep_Metal_03.wav" } },
+        { name = "Footstep_Soft", clips = { "Audio/Generated/Footstep_Soft_01.wav", "Audio/Generated/Footstep_Soft_02.wav", "Audio/Generated/Footstep_Soft_03.wav", "Audio/Generated/Footstep_Soft_04.wav", "Audio/Generated/Footstep_Soft_05.wav", "Audio/Generated/Footstep_Soft_06.wav", "Audio/Generated/Footstep_Soft_07.wav" } },
         { name = "Footstep_Wood", clips = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav", "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" } },
         { name = "Iron_Bolt", clips = { "Audio/Generated/Iron_Bolt_01.wav" } },
     },

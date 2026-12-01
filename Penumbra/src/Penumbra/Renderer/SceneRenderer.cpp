@@ -13,12 +13,12 @@
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
+#include "Penumbra/UI/HudFont.h"
 #include "Penumbra/UI/Overlay.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/packing.hpp>
 
-#include <stb_easy_font.h>
 
 #include <map>
 #include <tuple>
@@ -430,8 +430,9 @@ namespace Penumbra {
 		const nvrhi::VertexAttributeDesc overlayAttributes[] = {
 			nvrhi::VertexAttributeDesc().setName("POSITION").setFormat(nvrhi::Format::RGB32_FLOAT).setOffset(offsetof(GPU::OverlayVertex, Position)).setElementStride(sizeof(GPU::OverlayVertex)),
 			nvrhi::VertexAttributeDesc().setName("COLOR").setFormat(nvrhi::Format::RGBA32_FLOAT).setOffset(offsetof(GPU::OverlayVertex, Color)).setElementStride(sizeof(GPU::OverlayVertex)),
+			nvrhi::VertexAttributeDesc().setName("TEXCOORD").setFormat(nvrhi::Format::RG32_FLOAT).setOffset(offsetof(GPU::OverlayVertex, TexCoord)).setElementStride(sizeof(GPU::OverlayVertex)),
 		};
-		OverlayInput = Device->createInputLayout(overlayAttributes, 2, Overlay2DVS);
+		OverlayInput = Device->createInputLayout(overlayAttributes, 3, Overlay2DVS);
 
 		LinearWrap = Device->createSampler(nvrhi::SamplerDesc().setAllAddressModes(nvrhi::SamplerAddressMode::Wrap).setMaxAnisotropy(8.0f));
 		ShadowSampler = Device->createSampler(nvrhi::SamplerDesc()
@@ -1724,6 +1725,20 @@ namespace Penumbra {
 				for (const glm::vec3& p : { a, b, c, a, c, d })
 					world.push_back({ p, color });
 			};
+			const HudFont& font = HudFont::Get();
+			// A letter facing the camera: min/max in metres along right and down, its corners in the font's atlas.
+			auto worldLetter = [&](const glm::vec3& center, const glm::vec2& min, const glm::vec2& max, const HudFont::Quad& quad,
+								   const glm::vec4& color) {
+				const glm::vec3 a = center + right * min.x - up * min.y, b = center + right * max.x - up * min.y;
+				const glm::vec3 c = center + right * max.x - up * max.y, d = center + right * min.x - up * max.y;
+				const glm::vec2 ua = quad.UvMin, ub(quad.UvMax.x, quad.UvMin.y), uc = quad.UvMax, ud(quad.UvMin.x, quad.UvMax.y);
+				world.push_back({ a, color, ua });
+				world.push_back({ b, color, ub });
+				world.push_back({ c, color, uc });
+				world.push_back({ a, color, ua });
+				world.push_back({ c, color, uc });
+				world.push_back({ d, color, ud });
+			};
 			for (const OverlayWorldRect& rect : overlay.GetWorldRects())
 				worldQuad(rect.Center, -rect.Size * 0.5f, rect.Size * 0.5f, rect.Color);
 			// The pixel HUD is authored in logical pixels (OverlayScaleFor): larger on tall screens.
@@ -1736,36 +1751,25 @@ namespace Penumbra {
 				for (const glm::vec3& p : { a, b, c, a, c, d })
 					hud.push_back({ p, rect.Color });
 			}
-			std::vector<float> quads(4096 * 16);
 			for (const OverlayWorldText& text : overlay.GetWorldTexts())
 			{
-				// stb_easy_font letters are 7 units tall: scale them to the requested height, centred.
-				const float scale = text.Height / 7.0f;
-				const float halfWidth = static_cast<float>(stb_easy_font_width(const_cast<char*>(text.Text.c_str()))) * 0.5f;
-				const int count = stb_easy_font_print(0.0f, 0.0f, const_cast<char*>(text.Text.c_str()), nullptr, quads.data(),
-					static_cast<int>(quads.size() * sizeof(float)));
-				for (int q = 0; q < count; q++)
-				{
-					const float* first = &quads[static_cast<size_t>(q * 16)];
-					const float* third = &quads[static_cast<size_t>(q * 16 + 8)];
-					worldQuad(text.Center, glm::vec2(first[0] - halfWidth, first[1] - 3.5f) * scale,
-						glm::vec2(third[0] - halfWidth, third[1] - 3.5f) * scale, text.Color);
-				}
+				// A capital is HudFont::CapHeight units tall: scaled to the requested height, centred on the point.
+				const float scale = text.Height / HudFont::CapHeight;
+				const glm::vec2 shift(font.Width(text.Text) * 0.5f, HudFont::CapHeight * 0.5f);
+				for (const HudFont::Quad& quad : font.Layout(text.Text))
+					worldLetter(text.Center, (quad.Min - shift) * scale, (quad.Max - shift) * scale, quad, text.Color);
 			}
 			for (const OverlayText& text : overlay.GetTexts())
 			{
-				const int count = stb_easy_font_print(0.0f, 0.0f, const_cast<char*>(text.Text.c_str()), nullptr, quads.data(),
-					static_cast<int>(quads.size() * sizeof(float)));
-				for (int q = 0; q < count; q++)
+				for (const HudFont::Quad& quad : font.Layout(text.Text))
 				{
-					glm::vec3 corners[4];
-					for (int v = 0; v < 4; v++)
-					{
-						const float* vertex = &quads[static_cast<size_t>((q * 4 + v) * 4)];
-						corners[v] = glm::vec3((text.Position + glm::vec2(vertex[0], vertex[1]) * text.Scale) * uiScale, 0.0f);
-					}
-					for (int index : { 0, 1, 2, 0, 2, 3 })
-						hud.push_back({ corners[index], text.Color });
+					const glm::vec2 min = (text.Position + quad.Min * text.Scale) * uiScale, max = (text.Position + quad.Max * text.Scale) * uiScale;
+					const GPU::OverlayVertex a{ glm::vec3(min, 0.0f), text.Color, quad.UvMin };
+					const GPU::OverlayVertex b{ glm::vec3(max.x, min.y, 0.0f), text.Color, { quad.UvMax.x, quad.UvMin.y } };
+					const GPU::OverlayVertex c{ glm::vec3(max, 0.0f), text.Color, quad.UvMax };
+					const GPU::OverlayVertex d{ glm::vec3(min.x, max.y, 0.0f), text.Color, { quad.UvMin.x, quad.UvMax.y } };
+					for (const GPU::OverlayVertex& v : { a, b, c, a, c, d })
+						hud.push_back(v);
 				}
 			}
 		}
@@ -1791,12 +1795,14 @@ namespace Penumbra {
 				commandList->writeBuffer(impl.OverlayBuffer, hud.data(), hud.size() * sizeof(GPU::OverlayVertex),
 					(lines.size() + world.size()) * sizeof(GPU::OverlayVertex));
 
+			// t0: the HUD font's distance field (Effects.hlsl, PSOverlay).
+			nvrhi::ITexture* fontAtlas = impl.Cache->GetTexture(HudFont::Get().GetAtlas(), false, commandList);
 			auto drawOverlay = [&](nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer, size_t first, size_t count) {
 				nvrhi::GraphicsState state;
 				state.pipeline = pipeline;
 				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(m_Width, m_Height);
-				state.bindings = { impl.GetPostSet() };
+				state.bindings = { impl.GetPostSet({ fontAtlas }) };
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(impl.OverlayBuffer).setSlot(0).setOffset(0) };
 				commandList->setGraphicsState(state);
 				const GPU::PostConstants constants;

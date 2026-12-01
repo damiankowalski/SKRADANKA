@@ -140,10 +140,13 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(IBLConstants) == 16, "IBLConstants must match IBL.hlsl");
 
+	// Debug lines, HUD rectangles and text. TexCoord: where a letter is in the HUD font's atlas (UI/HudFont.h); a
+	// negative one draws the plain colour.
 	struct OverlayVertex
 	{
 		glm::vec3 Position;
 		glm::vec4 Color;
+		glm::vec2 TexCoord{ -1.0f, -1.0f };
 	};
 
 	enum TextureFlag : uint32_t

@@ -7,9 +7,12 @@ namespace Penumbra {
 		struct InputState
 		{
 			std::array<bool, Key::MaxKey> KeysDown{};
-			std::array<bool, Key::MaxKey> KeysPrevious{};
 			std::array<bool, Mouse::MaxButton> ButtonsDown{};
-			std::array<bool, Mouse::MaxButton> ButtonsPrevious{};
+			// Edges latched as they arrive: a tap that goes down and up between two frames (a trackpad's
+			// tap-to-click, a quick key) still counts as pressed (and released) on the next frame.
+			std::array<bool, Key::MaxKey> KeysPressed{};
+			std::array<bool, Key::MaxKey> KeysReleased{};
+			std::array<bool, Mouse::MaxButton> ButtonsPressed{};
 			glm::vec2 MousePosition{ 0.0f };
 			glm::vec2 MousePositionPrevious{ 0.0f };
 			bool HasMousePosition = false;
@@ -24,19 +27,19 @@ namespace Penumbra {
 
 	bool Input::IsKeyPressed(KeyCode key)
 	{
-		return !s_State.Blocked && key < Key::MaxKey && s_State.KeysDown[key] && !s_State.KeysPrevious[key];
+		return !s_State.Blocked && key < Key::MaxKey && s_State.KeysPressed[key];
 	}
 
 	bool Input::IsKeyReleased(KeyCode key)
 	{
-		return !s_State.Blocked && key < Key::MaxKey && !s_State.KeysDown[key] && s_State.KeysPrevious[key];
+		return !s_State.Blocked && key < Key::MaxKey && s_State.KeysReleased[key];
 	}
 
 	bool Input::IsMouseButtonDown(MouseCode button) { return !s_State.Blocked && button < Mouse::MaxButton && s_State.ButtonsDown[button]; }
 
 	bool Input::IsMouseButtonPressed(MouseCode button)
 	{
-		return !s_State.Blocked && button < Mouse::MaxButton && s_State.ButtonsDown[button] && !s_State.ButtonsPrevious[button];
+		return !s_State.Blocked && button < Mouse::MaxButton && s_State.ButtonsPressed[button];
 	}
 
 	glm::vec2 Input::GetMousePosition() { return s_State.MousePosition; }
@@ -53,14 +56,22 @@ namespace Penumbra {
 
 	void Input::SetKeyState(KeyCode key, bool down)
 	{
-		if (key < Key::MaxKey)
-			s_State.KeysDown[key] = down;
+		if (key >= Key::MaxKey)
+			return;
+		if (down && !s_State.KeysDown[key])
+			s_State.KeysPressed[key] = true;
+		if (!down && s_State.KeysDown[key])
+			s_State.KeysReleased[key] = true;
+		s_State.KeysDown[key] = down;
 	}
 
 	void Input::SetMouseButtonState(MouseCode button, bool down)
 	{
-		if (button < Mouse::MaxButton)
-			s_State.ButtonsDown[button] = down;
+		if (button >= Mouse::MaxButton)
+			return;
+		if (down && !s_State.ButtonsDown[button])
+			s_State.ButtonsPressed[button] = true;
+		s_State.ButtonsDown[button] = down;
 	}
 
 	void Input::SetMousePosition(const glm::vec2& position)
@@ -77,8 +88,9 @@ namespace Penumbra {
 
 	void Input::EndFrame()
 	{
-		s_State.KeysPrevious = s_State.KeysDown;
-		s_State.ButtonsPrevious = s_State.ButtonsDown;
+		s_State.KeysPressed.fill(false);
+		s_State.KeysReleased.fill(false);
+		s_State.ButtonsPressed.fill(false);
 		s_State.MousePositionPrevious = s_State.MousePosition;
 		s_State.Scroll = 0.0f;
 	}

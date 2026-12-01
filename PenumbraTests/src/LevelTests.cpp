@@ -919,6 +919,11 @@ TEST_SUITE("World")
 			return table.concat(failed, ','))");
 		CHECK(failed == "\"\"");
 
+		// Carpet, grass and moss share the generated soft step (the owner's verdict); only the volume differs.
+		CHECK(lab.Lua("local N = require('Scripts/AI/Noises'); local c = N.footstep_clips; "
+					  "return #c.Carpet == 7 and c.Grass == c.Carpet and c.Moss == c.Carpet "
+					  "and c.Carpet[1]:match('^Audio/Generated/Footstep_Soft_') ~= nil") == "true");
+
 		// A list of variants: each play picks one of them (the scene's seeded math.random), all of them in time.
 		CHECK(lab.Lua("local N = require('Scripts/AI/Noises'); local seen = {}; "
 					  "for i = 1, 60 do seen[N.clip({ 'a', 'b', 'c' })] = true end; "

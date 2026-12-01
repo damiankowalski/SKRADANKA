@@ -25,6 +25,10 @@ Noises.footsteps = {
 -- Landing after a jump or a fall: loudness per m/s of falling speed (a 1.3 m drop is ~5 m/s).
 Noises.fall = { per_speed = 1.0, minimum_speed = 3.0, volume = 0.6 }
 
+-- The soft step (Tools/AudioGen footstep_soft, the owner accepted all seven on 2026-12-01).
+local SOFT_STEPS = {}
+for i = 1, 7 do SOFT_STEPS[i] = string.format("Audio/Generated/Footstep_Soft_%02d.wav", i) end
+
 -- Footstep clips by floor material (anything else uses the stone step). A clip anywhere in this file may be a
 -- list of variants (generated ones: Audio/Generated, Tools/AudioGen): each play picks one of them.
 Noises.footstep_clips = {
@@ -35,9 +39,10 @@ Noises.footstep_clips = {
         "Audio/Generated/Footstep_Metal_03.wav" },
     Wood = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav",
         "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" },
-    Carpet = "Audio/Footstep_Soft.wav",
-    Grass = "Audio/Footstep_Soft.wav",
-    Moss = "Audio/Footstep_Soft.wav",
+    -- Carpet, grass and moss share one soft step; each floor's NoiseModifier sets its volume (above).
+    Carpet = SOFT_STEPS,
+    Grass = SOFT_STEPS,
+    Moss = SOFT_STEPS,
 }
 
 -- Named one-off noises: Noises.emit("Bucket", position, source).
