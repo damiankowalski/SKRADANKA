@@ -1,0 +1,51 @@
+# A drive through the audio lab as the owner plays it (PenumbraRuntime --drive, docs/Automation.md). Run it windowed
+# before handing the lab over: it presses the keys and clicks the panel through the real window.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/AudioLab.pscene --drive DemoProject/Drives/AudioLab.jsonl
+{"wait": 1.0}
+{"expect": "return scene.find('Camera') ~= nil", "message": "the scene has the thief's camera"}
+{"expect": "drive_camera = scene.find('Camera'):get_position(); drive_player = scene.find('Player'):get_position(); return true"}
+{"hold": "W", "seconds": 1.2}
+{"expect": "return (scene.find('Player'):get_position() - drive_player):length() > 1.0", "message": "W walks the thief"}
+{"expect": "return (scene.find('Camera'):get_position() - drive_camera):length() > 1.0", "message": "the camera follows him"}
+{"screenshot": "build/drive/AudioLab/1_walk.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"expect": "return scene.find('AudioLab'):script().open and game.get('ui_open')", "message": "Tab opens the panel"}
+{"expect": "drive_player = scene.find('Player'):get_position(); return true"}
+{"hold": "W", "seconds": 0.5}
+{"expect": "return (scene.find('Player'):get_position() - drive_player):length() < 0.05", "message": "the thief stands while the panel is open"}
+{"click_ui": "Effects"}
+{"frames": 2}
+{"expect": "return scene.find('AudioLab'):script().tab == 'effects'", "message": "a click on Effects opens the tab"}
+{"click_ui": "8 m"}
+{"frames": 2}
+{"expect": "return scene.find('AudioLab'):script().distance == 8", "message": "a click on 8 m sets the distance"}
+{"click_ui": "Door_Shut/Door_Shut_01"}
+{"frames": 2}
+{"expect": "local l = scene.find('AudioLab'):script(); return l.played[#l.played] == 'Audio/Generated/Door_Shut_01.wav'", "message": "a click on a clip plays it"}
+{"screenshot": "build/drive/AudioLab/2_effects.png"}
+{"click_ui": "Ambience"}
+{"frames": 2}
+{"click_ui": "Rain_02"}
+{"frames": 2}
+{"expect": "local l = scene.find('AudioLab'):script(); return l.ambience_clip == 'Audio/Generated/Rain_02.wav' and audio.is_playing(l.ambience)", "message": "a click on a loop switches the ambience"}
+{"click_ui": "silence"}
+{"frames": 2}
+{"expect": "return scene.find('AudioLab'):script().ambience_clip == nil", "message": "silence stops it"}
+{"screenshot": "build/drive/AudioLab/3_ambience.png"}
+{"click_ui": "Doors"}
+{"frames": 2}
+{"click_ui": "3m"}
+{"wait": 0.5}
+{"expect": "return scene.find('Door_3m'):script():is_open()", "message": "a click opens the far door"}
+{"screenshot": "build/drive/AudioLab/4_doors.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"expect": "return not scene.find('AudioLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}
+{"expect": "local p = scene.find('Player'); local d = scene.find('LabDoor_01'); p:set_position(vec3(-4.4, 0.05, d:get_position().z + 0.6)); p:script().yaw = 90; return true"}
+{"wait": 0.5}
+{"press": "F"}
+{"wait": 0.5}
+{"expect": "return scene.find('LabDoor_01'):script():is_open()", "message": "F opens a door of the wall"}
+{"expect": "local N = require('Scripts/AI/Noises'); return N.last_clip == scene.find('LabDoor_01'):script().open_clip", "message": "it creaks with its own variant"}
+{"screenshot": "build/drive/AudioLab/5_wall.png"}

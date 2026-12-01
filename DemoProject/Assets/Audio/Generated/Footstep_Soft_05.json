@@ -1,0 +1,55 @@
+{
+  "sound": "footstep_soft",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Footstep_Soft",
+  "prompt": "Close realistic foley recording of a single soft footstep, a leather boot landing on a thick wool carpet, a low dull muffled thud, short, no heel click, no crunch, no rustle, no hiss, no music, no voices.",
+  "variation": "a leather boot landing on a thick wool carpet",
+  "seed": 2000,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-12-01",
+  "ai_generated": true,
+  "generation_seconds": 26.98,
+  "checks": {
+    "measures": {
+      "seconds": 0.236,
+      "channels": 1,
+      "lufs": -24.52,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.001,
+      "tail_silence": 0.01
+    },
+    "failures": [],
+    "passed": true
+  },
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -77.4,
+      "body": -38.1
+    },
+    "clicks_replaced": 74560,
+    "after_db": {
+      "floor": -82.6,
+      "body": -38.4
+    }
+  },
+  "asset": "Audio/Generated/Footstep_Soft_05.wav",
+  "source": {
+    "series": "soft",
+    "file": "footstep_soft_2000.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "owner in the audio lab: all are ok (carpet, grass, moss)",
+    "date": "2026-12-01T17:09:31"
+  }
+}

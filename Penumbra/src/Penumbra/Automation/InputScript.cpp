@@ -1,0 +1,268 @@
+#include "pnpch.h"
+#include "Penumbra/Automation/InputScript.h"
+
+#include "Penumbra/Core/Input.h"
+#include "Penumbra/Core/KeyCodes.h"
+#include "Penumbra/Scene/Scene.h"
+#include "Penumbra/Scripting/ScriptEngine.h"
+#include "Penumbra/UI/Overlay.h"
+
+#include <nlohmann/json.hpp>
+
+#include <format>
+#include <fstream>
+#include <sstream>
+
+namespace Penumbra {
+
+	namespace {
+
+		using json = nlohmann::json;
+
+		constexpr int ScreenshotHoldFrames = 4;
+
+		std::optional<glm::vec2> ReadPoint(const json& value)
+		{
+			if (!value.is_array() || value.size() != 2 || !value[0].is_number() || !value[1].is_number())
+				return std::nullopt;
+			return glm::vec2(value[0].get<float>(), value[1].get<float>());
+		}
+
+		std::optional<InputScriptStep> ParseStep(const json& object, std::string& error)
+		{
+			InputScriptStep step;
+			auto key = [&](const char* name) -> bool {
+				if (!object[name].is_string() || !KeyCodeFromName(object[name].get<std::string>()))
+				{
+					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...)", name);
+					return false;
+				}
+				step.Text = object[name].get<std::string>();
+				return true;
+			};
+			if (object.contains("wait") && object["wait"].is_number())
+			{
+				step.Type = InputScriptStep::Kind::Wait;
+				step.Seconds = object["wait"].get<float>();
+			}
+			else if (object.contains("frames") && object["frames"].is_number_integer())
+			{
+				step.Type = InputScriptStep::Kind::Frames;
+				step.Count = object["frames"].get<int>();
+			}
+			else if (object.contains("press"))
+			{
+				step.Type = InputScriptStep::Kind::Press;
+				if (!key("press"))
+					return std::nullopt;
+			}
+			else if (object.contains("hold"))
+			{
+				step.Type = InputScriptStep::Kind::Hold;
+				if (!key("hold"))
+					return std::nullopt;
+				step.Seconds = object.value("seconds", 0.5f);
+			}
+			else if (object.contains("move") || object.contains("click"))
+			{
+				const bool click = object.contains("click");
+				step.Type = click ? InputScriptStep::Kind::Click : InputScriptStep::Kind::Move;
+				const std::optional<glm::vec2> point = ReadPoint(object[click ? "click" : "move"]);
+				if (!point)
+				{
+					error = "a point is [x, y] in the HUD's logical pixels";
+					return std::nullopt;
+				}
+				step.Point = *point;
+			}
+			else if (object.contains("click_ui") && object["click_ui"].is_string())
+			{
+				step.Type = InputScriptStep::Kind::ClickUI;
+				step.Text = object["click_ui"].get<std::string>();
+			}
+			else if (object.contains("expect") && object["expect"].is_string())
+			{
+				step.Type = InputScriptStep::Kind::Expect;
+				step.Text = object["expect"].get<std::string>();
+				step.Message = object.value("message", step.Text);
+			}
+			else if (object.contains("screenshot") && object["screenshot"].is_string())
+			{
+				step.Type = InputScriptStep::Kind::Screenshot;
+				step.Text = object["screenshot"].get<std::string>();
+			}
+			else
+			{
+				error = "expected one of wait, frames, press, hold, move, click, click_ui, expect, screenshot";
+				return std::nullopt;
+			}
+			return step;
+		}
+
+		void SetMouse(glm::vec2 logical, const InputScriptView& view)
+		{
+			Input::SetMousePosition(logical * view.WindowUnitsPerLogicalPixel);
+		}
+
+	}
+
+	std::optional<InputScript> InputScript::Parse(const std::string& text, std::string& error)
+	{
+		InputScript script;
+		std::istringstream stream(text);
+		std::string line;
+		int number = 0;
+		while (std::getline(stream, line))
+		{
+			number++;
+			const size_t first = line.find_first_not_of(" \t\r");
+			if (first == std::string::npos || line[first] == '#')
+				continue;
+			const json object = json::parse(line, nullptr, false);
+			if (object.is_discarded() || !object.is_object())
+			{
+				error = std::format("line {}: not a JSON object", number);
+				return std::nullopt;
+			}
+			std::string stepError;
+			std::optional<InputScriptStep> step = ParseStep(object, stepError);
+			if (!step)
+			{
+				error = std::format("line {}: {}", number, stepError);
+				return std::nullopt;
+			}
+			step->Line = number;
+			script.m_Steps.push_back(*step);
+		}
+		return script;
+	}
+
+	std::optional<InputScript> InputScript::Load(const std::filesystem::path& path, std::string& error)
+	{
+		std::ifstream file(path, std::ios::binary);
+		if (!file)
+		{
+			error = std::format("cannot read {}", path.string());
+			return std::nullopt;
+		}
+		std::stringstream text;
+		text << file.rdbuf();
+		std::optional<InputScript> script = Parse(text.str(), error);
+		if (!script)
+			error = std::format("{}: {}", path.string(), error);
+		return script;
+	}
+
+	void InputScript::Next()
+	{
+		m_Index++;
+		m_Phase = 0;
+		m_Elapsed = 0.0f;
+	}
+
+	void InputScript::Record(const InputScriptStep& step, bool passed, const std::string& detail)
+	{
+		if (!passed)
+			m_Failures++;
+		m_Report.push_back(std::format("{} line {}: {}", passed ? "PASS" : "FAIL", step.Line, detail));
+	}
+
+	void InputScript::Update(float dt, Scene& scene, const InputScriptView& view)
+	{
+		// Steps that take no time run back to back; a step that spans frames returns until it is done.
+		while (!IsDone())
+		{
+			const InputScriptStep& step = m_Steps[m_Index];
+			const int phase = m_Phase++;
+			switch (step.Type)
+			{
+				case InputScriptStep::Kind::Wait:
+					m_Elapsed += phase == 0 ? 0.0f : dt;
+					if (m_Elapsed < step.Seconds)
+						return;
+					Next();
+					break;
+				case InputScriptStep::Kind::Frames:
+					if (phase < step.Count)
+						return;
+					Next();
+					break;
+				case InputScriptStep::Kind::Press:
+					// Down for one frame (key_pressed sees it), up on the next.
+					Input::SetKeyState(*KeyCodeFromName(step.Text), phase == 0);
+					if (phase == 0)
+						return;
+					Next();
+					return;
+				case InputScriptStep::Kind::Hold:
+					m_Elapsed += phase == 0 ? 0.0f : dt;
+					if (m_Elapsed < step.Seconds)
+					{
+						Input::SetKeyState(*KeyCodeFromName(step.Text), true);
+						return;
+					}
+					Input::SetKeyState(*KeyCodeFromName(step.Text), false);
+					Next();
+					return;
+				case InputScriptStep::Kind::Move:
+					SetMouse(step.Point, view);
+					Next();
+					return;
+				case InputScriptStep::Kind::Click:
+				case InputScriptStep::Kind::ClickUI:
+				{
+					// Frame 0: the pointer arrives; 1: the button goes down and up at once, like a trackpad's tap
+					// (the hardest click: the game sees mouse_pressed without the button ever being held).
+					glm::vec2 point = step.Point;
+					if (step.Type == InputScriptStep::Kind::ClickUI)
+					{
+						const std::optional<OverlayMark> mark = scene.GetOverlay().FindMark(step.Text);
+						if (!mark)
+						{
+							Record(step, false, std::format("no widget marked '{}' on screen", step.Text));
+							Next();
+							break;
+						}
+						point = mark->Position + mark->Size * 0.5f;
+					}
+					if (phase == 0)
+					{
+						SetMouse(point, view);
+						return;
+					}
+					Input::SetMouseButtonState(Mouse::ButtonLeft, true);
+					Input::SetMouseButtonState(Mouse::ButtonLeft, false);
+					if (step.Type == InputScriptStep::Kind::ClickUI)
+						Record(step, true, std::format("clicked '{}'", step.Text));
+					Next();
+					return;
+				}
+				case InputScriptStep::Kind::Expect:
+				{
+					std::string output;
+					ScriptEngine* engine = scene.GetScriptEngine();
+					const bool ran = engine && engine->Execute(step.Text, output);
+					Record(step, ran && output == "true",
+						   ran ? std::format("{}{}", step.Message, output == "true" ? "" : " (got " + output + ")")
+							   : std::format("{} (Lua error: {})", step.Message, output));
+					Next();
+					break;
+				}
+				case InputScriptStep::Kind::Screenshot:
+					// The picture is read back after the frame is presented: hold the state still a few frames so the
+					// next steps do not show in it.
+					if (phase == 0)
+					{
+						if (view.Screenshot)
+							view.Screenshot(step.Text);
+						Record(step, true, std::format("screenshot {}", step.Text));
+					}
+					if (phase < ScreenshotHoldFrames)
+						return;
+					Next();
+					break;
+			}
+		}
+	}
+
+}

@@ -25,6 +25,10 @@ Noises.footsteps = {
 -- Landing after a jump or a fall: loudness per m/s of falling speed (a 1.3 m drop is ~5 m/s).
 Noises.fall = { per_speed = 1.0, minimum_speed = 3.0, volume = 0.6 }
 
+-- The soft step (Tools/AudioGen footstep_soft, the owner accepted all seven on 2026-12-01).
+local SOFT_STEPS = {}
+for i = 1, 7 do SOFT_STEPS[i] = string.format("Audio/Generated/Footstep_Soft_%02d.wav", i) end
+
 -- Footstep clips by floor material (anything else uses the stone step). A clip anywhere in this file may be a
 -- list of variants (generated ones: Audio/Generated, Tools/AudioGen): each play picks one of them.
 Noises.footstep_clips = {
@@ -35,9 +39,10 @@ Noises.footstep_clips = {
         "Audio/Generated/Footstep_Metal_03.wav" },
     Wood = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav",
         "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" },
-    Carpet = "Audio/Footstep_Soft.wav",
-    Grass = "Audio/Footstep_Soft.wav",
-    Moss = "Audio/Footstep_Soft.wav",
+    -- Carpet, grass and moss share one soft step; each floor's NoiseModifier sets its volume (above).
+    Carpet = SOFT_STEPS,
+    Grass = SOFT_STEPS,
+    Moss = SOFT_STEPS,
 }
 
 -- Named one-off noises: Noises.emit("Bucket", position, source).
@@ -53,9 +58,10 @@ Noises.sounds = {
     Switch = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },        -- a light switch flipped
     Moss = { loudness = 1, clip = "Audio/Footstep_Soft.wav", volume = 0.4 },  -- a moss arrow bursting
     DoorOpen = { loudness = 3, volume = 0.6, clip = {                          -- hinges creaking
-        "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav" } },
+        "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav", "Audio/Generated/Door_03.wav" } },
     DoorShut = { loudness = 4, volume = 0.6, clip = {                          -- a door falling shut
-        "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav" } },
+        "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav",
+        "Audio/Generated/Door_Shut_04.wav", "Audio/Generated/Door_Shut_05.wav" } },
     Unlock = { loudness = 2, clip = "Audio/Generated/Iron_Bolt_01.wav", volume = 0.6 }, -- a key turned, the bolt drawn
     Pick = { loudness = 1, clip = "Audio/Click.wav", volume = 0.2 },          -- a pin set while picking
     PickSlip = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },      -- the pick slipping: a wrong key
@@ -67,10 +73,12 @@ Noises.sounds = {
 local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
 
 -- One clip out of a clip or a list of variants (the scene's seeded math.random picks; a single clip draws nothing).
+-- The last one picked is kept in Noises.last_clip (the audio lab shows which variant played).
 function Noises.clip(clip)
-    if type(clip) ~= "table" then return clip end
-    if #clip <= 1 then return clip[1] end
-    return clip[math.random(#clip)]
+    local picked = clip
+    if type(clip) == "table" then picked = #clip <= 1 and clip[1] or clip[math.random(#clip)] end
+    Noises.last_clip = picked
+    return picked
 end
 
 -- Material and noise modifier of the floor under an entity ("Stone", 0 without a Surface).
@@ -129,20 +137,23 @@ function Noises.arrow_impact(position, struck, source)
     return loudness
 end
 
--- A named noise from Noises.sounds; returns its loudness (errors on unknown names).
-function Noises.emit(name, position, source)
+-- A named noise from Noises.sounds; returns its loudness (errors on unknown names). `clip` plays instead of the
+-- sound's own (a door in the audio lab that always plays one variant); the loudness stays the sound's.
+function Noises.emit(name, position, source, clip)
     local sound = Noises.sounds[name]
     if not sound then error("unknown noise '" .. tostring(name) .. "'") end
     ai.emit_noise(position, sound.loudness, source, name)
-    if sound.clip then audio.play_at(Noises.clip(sound.clip), position, sound.volume or 1.0) end
+    clip = clip or sound.clip
+    if clip then audio.play_at(Noises.clip(clip), position, sound.volume or 1.0) end
     return sound.loudness
 end
 
 -- The same sound with nothing for the guards to hear: the household's own doors and chores.
-function Noises.sound(name, position)
+function Noises.sound(name, position, clip)
     local sound = Noises.sounds[name]
     if not sound then error("unknown noise '" .. tostring(name) .. "'") end
-    if sound.clip then audio.play_at(Noises.clip(sound.clip), position, sound.volume or 1.0) end
+    clip = clip or sound.clip
+    if clip then audio.play_at(Noises.clip(clip), position, sound.volume or 1.0) end
     return sound.loudness
 end
 

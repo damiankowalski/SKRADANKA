@@ -1,5 +1,5 @@
 {
-	"description": "One footstep on a rug or grass (the game's Footstep_Soft.wav).",
+	"description": "One footstep on a soft floor: carpet, grass and moss share it, each at its own volume (the game's Footstep_Soft.wav).",
 	"category": "effect",
 	"mono": true,
 	"first_event": true,
@@ -9,11 +9,12 @@
 		1.0
 	],
 	"game_name": "Footstep_Soft",
-	"prompt": "A single quiet footstep of a leather boot {variation}, recorded close, no music, no voices.",
+	"prompt": "Close realistic foley recording of a single soft footstep, {variation}, a low dull muffled thud, short, no heel click, no crunch, no rustle, no hiss, no music, no voices.",
 	"variations": [
-		"on a thick wool rug",
-		"on short wet grass",
-		"on soft moss",
-		"on a straw-covered floor"
-	]
+		"a leather boot landing on a thick wool carpet",
+		"a soft-soled boot on a deep rug",
+		"a boot pressing into thick damp turf",
+		"a heavy step on deep soft moss"
+	],
+	"feedback": "2026-12-01 owner: the old soft step is wrong on carpet, grass and moss; one source for all three. The owner's reference (wording only) is a dark muffled thump: nearly all its energy under 1 kHz, about 80 ms long, nothing bright."
 }

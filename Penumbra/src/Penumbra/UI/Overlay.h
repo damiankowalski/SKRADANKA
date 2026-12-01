@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,15 @@ namespace Penumbra {
 		glm::vec4 Color{ 1.0f };
 	};
 
+	// A named place on the pixel HUD (a button), marked by the script that draws it (ui.mark) so tests can find it:
+	// the input driver clicks "Effects" rather than a guessed pixel (Automation/InputScript.h). Draws nothing.
+	struct OverlayMark
+	{
+		std::string Name;
+		glm::vec2 Position{ 0.0f };
+		glm::vec2 Size{ 0.0f };
+	};
+
 	class OverlayList
 	{
 	public:
@@ -61,13 +71,25 @@ namespace Penumbra {
 		void AddText(const OverlayText& text) { m_Texts.push_back(text); }
 		void AddWorldRect(const OverlayWorldRect& rect) { m_WorldRects.push_back(rect); }
 		void AddWorldText(const OverlayWorldText& text) { m_WorldTexts.push_back(text); }
+		void AddMark(const OverlayMark& mark) { m_Marks.push_back(mark); }
 		void Clear()
 		{
 			m_Rects.clear();
 			m_Texts.clear();
 			m_WorldRects.clear();
 			m_WorldTexts.clear();
+			m_Marks.clear();
 		}
+
+		// The last mark of that name this frame.
+		std::optional<OverlayMark> FindMark(const std::string& name) const
+		{
+			for (auto it = m_Marks.rbegin(); it != m_Marks.rend(); ++it)
+				if (it->Name == name)
+					return *it;
+			return std::nullopt;
+		}
+		const std::vector<OverlayMark>& GetMarks() const { return m_Marks; }
 
 		const std::vector<OverlayRect>& GetRects() const { return m_Rects; }
 		const std::vector<OverlayText>& GetTexts() const { return m_Texts; }
@@ -78,6 +100,7 @@ namespace Penumbra {
 		std::vector<OverlayRect> m_Rects;
 		std::vector<OverlayText> m_Texts;
 		std::vector<OverlayWorldRect> m_WorldRects;
+		std::vector<OverlayMark> m_Marks;
 		std::vector<OverlayWorldText> m_WorldTexts;
 	};
 

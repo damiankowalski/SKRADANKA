@@ -5,6 +5,7 @@
 #include "Penumbra/Core/Layer.h"
 #include "Penumbra/Core/Window.h"
 
+#include <filesystem>
 #include <vector>
 
 namespace Penumbra {
@@ -53,13 +54,15 @@ namespace Penumbra {
 		const ApplicationSpecification& GetSpecification() const { return m_Specification; }
 		uint64_t GetFrameIndex() const { return m_FrameIndex; }
 		int GetExitCode() const { return m_ExitCode; }
+		// Saves the window's picture (HUD included) at the end of this frame; false without a window.
+		bool RequestWindowScreenshot(const std::filesystem::path& path);
 
 		static Application& Get();
 		static bool Exists();
 
 	private:
 		void OnEvent(Event& event);
-		void SaveWindowScreenshot();
+		void SaveWindowScreenshot(const std::filesystem::path& path);
 
 	private:
 		ApplicationSpecification m_Specification;
@@ -70,6 +73,7 @@ namespace Penumbra {
 		bool m_Running = true;
 		int m_ExitCode = 0;
 		uint64_t m_FrameIndex = 0;
+		std::vector<std::filesystem::path> m_PendingScreenshots;
 
 		static Application* s_Instance;
 	};

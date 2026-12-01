@@ -1,5 +1,6 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/Core/Input.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 #include "Penumbra/UI/Overlay.h"
 
@@ -302,8 +303,20 @@ TEST_SUITE("Scripting")
 		CHECK(fixture.Run("return ui.width() == 1920 and ui.height() == 1080") == "true");
 		CHECK(fixture.Run("local x, y = ui.world_to_screen(vec3(0, 0, -5)); return math.abs(x - 960) < 0.5 and math.abs(y - 540) < 0.5") ==
 			"true");
+		// The mouse in the same logical pixels: a Retina window (2 viewport pixels per window unit) of 1920 x 1080
+		// units, its centre at the HUD's centre.
+		fixture.SceneInstance.SetPointerScale(2.0f);
+		Input::SetMousePosition({ 960.0f, 540.0f });
+		CHECK(fixture.Run("local x, y = ui.mouse(); return x == 960 and y == 540") == "true");
+		Input::SetMousePosition({ 1920.0f, 0.0f });
+		CHECK(fixture.Run("local x, y = ui.mouse(); return x == ui.width() and y == 0") == "true");
 		fixture.SceneInstance.OnViewportResize(1920, 1080);
 		CHECK(fixture.Run("return ui.scale() == 1 and ui.width() == 1920") == "true");
+		// A plain screen: window units are viewport pixels are logical pixels.
+		fixture.SceneInstance.SetPointerScale(1.0f);
+		Input::SetMousePosition({ 300.0f, 200.0f });
+		CHECK(fixture.Run("local x, y = ui.mouse(); return x == 300 and y == 200") == "true");
+		Input::Reset();
 		fixture.SceneInstance.OnRuntimeStop();
 	}
 

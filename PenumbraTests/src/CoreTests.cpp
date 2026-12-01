@@ -2,6 +2,7 @@
 
 #include "Penumbra/Core/CommandLine.h"
 #include "Penumbra/Core/Input.h"
+#include "Penumbra/UI/HudFont.h"
 #include "Penumbra/Core/KeyCodes.h"
 #include "Penumbra/Core/Log.h"
 #include "Penumbra/Core/Platform.h"
@@ -75,6 +76,61 @@ TEST_SUITE("Core")
 		Input::SetMousePosition({ 15.0f, 7.0f });
 		CHECK(Input::GetMouseDelta() == glm::vec2(5.0f, -3.0f));
 		Input::Reset();
+	}
+
+	TEST_CASE("A click or key that goes down and up between two frames still counts as pressed")
+	{
+		// A trackpad's tap-to-click: the button's down and up both arrive in one poll of the window's events.
+		Input::Reset();
+		Input::SetMouseButtonState(Mouse::ButtonLeft, true);
+		Input::SetMouseButtonState(Mouse::ButtonLeft, false);
+		CHECK_FALSE(Input::IsMouseButtonDown(Mouse::ButtonLeft));
+		CHECK(Input::IsMouseButtonPressed(Mouse::ButtonLeft));
+		Input::SetKeyState(Key::Tab, true);
+		Input::SetKeyState(Key::Tab, false);
+		CHECK(Input::IsKeyPressed(Key::Tab));
+		CHECK(Input::IsKeyReleased(Key::Tab));
+		Input::EndFrame();
+		CHECK_FALSE(Input::IsMouseButtonPressed(Mouse::ButtonLeft));
+		CHECK_FALSE(Input::IsKeyPressed(Key::Tab));
+		CHECK_FALSE(Input::IsKeyReleased(Key::Tab));
+
+		// A key held down repeats (GLFW_REPEAT reports it down again): not a new press.
+		Input::SetKeyState(Key::W, true);
+		Input::EndFrame();
+		Input::SetKeyState(Key::W, true);
+		CHECK_FALSE(Input::IsKeyPressed(Key::W));
+		Input::Reset();
+	}
+
+	TEST_CASE("The HUD font: sharp letters from a distance field, proportional, Polish included")
+	{
+		const HudFont& font = HudFont::Get();
+		REQUIRE(font.IsValid());
+		const std::shared_ptr<const TextureData>& atlas = font.GetAtlas();
+		REQUIRE(atlas);
+		CHECK(atlas->IsValid());
+		CHECK(atlas->Pixels.size() == static_cast<size_t>(atlas->Width) * atlas->Height * 4);
+
+		// A capital stands on the baseline 7 units down, its top at 0 (the distance field pads it).
+		const std::vector<HudFont::Quad> h = font.Layout("H");
+		REQUIRE(h.size() == 1);
+		CHECK(h[0].Min.y < 0.0f);
+		CHECK(h[0].Max.y > HudFont::CapHeight);
+		CHECK((h[0].Min.y + h[0].Max.y) * 0.5f == doctest::Approx(HudFont::CapHeight * 0.5f).epsilon(0.05));
+		CHECK(h[0].UvMin.x >= 0.0f);
+		CHECK(h[0].UvMax.x <= 1.0f);
+		CHECK(h[0].UvMin.x < h[0].UvMax.x);
+
+		CHECK(font.Width("") == 0.0f);
+		CHECK(font.Width("WWW") > font.Width("iii") * 2.0f);
+		CHECK(font.Layout("a b").size() == 2); // a space advances but draws nothing
+		CHECK(font.Width("a b") > font.Width("ab"));
+
+		// Polish letters are in the font; what is not (or broken UTF-8) prints as '?'.
+		CHECK(font.Layout("\xC5\x82\xC4\x85\xC5\xBC").size() == 3); // łąż
+		CHECK(font.Width("\xE2\x82\xAC") == doctest::Approx(font.Width("?"))); // € is not baked
+		CHECK(font.Width("\xC5") == doctest::Approx(font.Width("?")));           // a cut sequence
 	}
 
 	TEST_CASE("FileSystem writes atomically and reads back")

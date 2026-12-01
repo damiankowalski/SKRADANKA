@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Penumbra/Automation/InputScript.h"
 #include "Penumbra/Core/Layer.h"
 #include "Penumbra/Core/UserSettings.h"
 #include "Penumbra/Renderer/SceneRenderer.h"
@@ -35,6 +36,9 @@ namespace Penumbra {
 		std::optional<std::filesystem::path> PlaytestOut;
 		// The 3D picture's resolution for this run (--render-scale 0.25-1), overriding the user's setting.
 		std::optional<float> RenderScale;
+		// Plays the run from a script of keys, clicks and checks (--drive, Automation/InputScript.h); exits 0 when
+		// every check passed, 1 otherwise.
+		std::optional<std::filesystem::path> DrivePath;
 	};
 
 	// Plays a project's scene: runtime simulation, rendering to the window (or offscreen when
@@ -60,6 +64,7 @@ namespace Penumbra {
 		bool LoadScene(const std::string& path);
 		void Finish(int exitCode);
 		void ApplyCursorLock();
+		InputScriptView DriveView();
 		// Windowed: the renderer follows the window's pixels times the render scale.
 		void UpdateViewportSize();
 
@@ -73,6 +78,7 @@ namespace Penumbra {
 		std::chrono::steady_clock::time_point m_LastFrame;
 		bool m_Finished = false;
 		std::ofstream m_PlaytestOut;
+		std::optional<InputScript> m_Drive;
 	};
 
 }

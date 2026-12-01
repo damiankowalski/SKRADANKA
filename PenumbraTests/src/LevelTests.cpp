@@ -809,46 +809,99 @@ TEST_SUITE("World")
 		CHECK(cloister.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
-	TEST_CASE("Listening: the wind plays, the doors creak in turn, the floors sound; every clip the game's noises name loads")
+	TEST_CASE("AudioLab: ambience to choose, a wall of doors each with its own sound, floors to land on, a panel that plays any clip")
 	{
-		Level listening("Scenes/Listening.pscene");
-		listening.Run(0.5f);
-		CHECK(listening.Lua("return audio.is_playing(scene.find('Wind'))") == "true");
-		CHECK(listening.Lua("return audio.is_playing(scene.find('Hearth'))") == "true");
-		listening.Lua("scene.find('Listening'):script():toggle_rain()");
-		CHECK(listening.Lua("return audio.is_playing(scene.find('Rain')) and not audio.is_playing(scene.find('Wind'))") == "true");
-		listening.Lua("scene.find('Listening'):script():toggle_rain()");
-		CHECK(listening.Lua("return audio.is_playing(scene.find('Wind')) and not audio.is_playing(scene.find('Rain'))") == "true");
-		CHECK(listening.Lua("return scene.find('Door_3m'):script():is_open()") == "false");
+		Level lab("Scenes/AudioLab.pscene");
+		lab.Run(0.5f);
+		const std::string labScript = "local lab = scene.find('AudioLab'):script(); ";
+		CHECK(lab.Lua("return audio.is_playing(scene.find('Ambience'))") == "true");
+		CHECK(lab.Lua("return audio.is_playing(scene.find('Hearth'))") == "true");
 
-		// The cycle: every 4 s a door sound, each door opened and shut before the next.
-		listening.Run(4.0f);
-		CHECK(listening.Lua("return scene.find('Door_3m'):script():is_open()") == "true");
-		listening.Run(4.0f);
-		CHECK(listening.Lua("return scene.find('Door_3m'):script():is_open()") == "false");
-		listening.Run(4.0f);
-		CHECK(listening.Lua("return scene.find('Door_10m'):script():is_open()") == "true");
-		CHECK(listening.Lua("return scene.find('Listening'):script().worked") == "3");
+		// Ambience: every loop of the catalog in turn, then silence; the hearth off and on.
+		CHECK(lab.Lua(labScript + R"(
+			local Catalog = require('Scripts/Lab/AudioCatalog')
+			local all = #Catalog.loops > 0
+			for _, group in ipairs(Catalog.loops) do
+				for _, clip in ipairs(group.clips) do
+					lab:set_ambience(clip)
+					all = all and audio.is_playing(lab.ambience) and lab.ambience:get('AudioSource').Clip == clip
+				end
+			end
+			lab:set_ambience(nil)
+			lab:toggle_hearth()
+			return all and not audio.is_playing(lab.ambience) and not audio.is_playing(lab.hearth))") == "true");
+		lab.Lua(labScript + "lab:toggle_hearth(); lab:set_volume(0.8); lab:set_ambience(require('Scripts/Lab/AudioCatalog').loops[1].clips[1])");
+		CHECK(lab.Lua("return math.abs(scene.find('Ambience'):get('AudioSource').Volume - 0.8) < 1e-4") == "true");
 
-		// Walking the strip: each floor under the thief is the one its lamp names.
+		// The wall of doors: each door creaks and falls shut with its own variant (the random one with the game's).
+		const int doors = std::stoi(lab.Lua(labScript + "return #lab.lab_doors"));
+		CHECK(doors >= 4);
+		for (int index = 1; index <= doors; ++index)
+		{
+			CAPTURE(index);
+			const std::string door = labScript + "local d = lab.lab_doors[" + std::to_string(index) + "]:script(); ";
+			if (lab.Lua(door + "return d.locked") == "true")
+				continue;
+			lab.Lua(door + "lab:work_door(d.entity)");
+			CHECK(lab.Lua(door + R"(
+				local N = require('Scripts/AI/Noises')
+				if d.open_clip ~= '' then return N.last_clip == d.open_clip end
+				for _, c in ipairs(N.sounds.DoorOpen.clip) do if c == N.last_clip then return true end end
+				return false)") == "true");
+			lab.Run(1.0f);
+			lab.Lua(door + "lab:work_door(d.entity)");
+			lab.Run(1.5f);
+			CHECK(lab.Lua(door + "return d:is_open()") == "false");
+			CHECK(lab.Lua(door + R"(
+				local N = require('Scripts/AI/Noises')
+				if d.shut_clip ~= '' then return N.last_clip == d.shut_clip end
+				for _, c in ipairs(N.sounds.DoorShut.clip) do if c == N.last_clip then return true end end
+				return false)") == "true");
+		}
+		CHECK(lab.Lua("return scene.find('LabDoor_Locked'):script().locked") == "true");
+
+		// The far doors' cycle: every 4 s a door sound, each door opened and shut before the next.
+		lab.Lua(labScript + "lab.cycle = true; lab.timer = 0.01");
+		lab.Run(0.1f);
+		CHECK(lab.Lua("return scene.find('Door_3m'):script():is_open()") == "true");
+		lab.Run(4.0f);
+		CHECK(lab.Lua("return scene.find('Door_3m'):script():is_open()") == "false");
+		lab.Run(4.0f);
+		CHECK(lab.Lua("return scene.find('Door_10m'):script():is_open()") == "true");
+		lab.Lua(labScript + "lab.cycle = false");
+
+		// Each floor under the thief is the one its lamp names.
 		for (const char* floor : { "Stone", "Wood", "Metal", "Gravel", "Carpet", "Grass", "Moss" })
 		{
 			CAPTURE(floor);
-			const glm::vec3 lamp = listening.Position(std::string("Lamp_") + floor);
-			listening.Lua("scene.find('Player'):set_position(vec3(0, 0.05, " + std::to_string(lamp.z) + "))");
-			listening.Run(0.2f);
-			CHECK(listening.Lua("return (require('Scripts/AI/Noises').surface_under(scene.find('Player')))") ==
+			const glm::vec3 lamp = lab.Position(std::string("Lamp_") + floor);
+			lab.Lua("scene.find('Player'):set_position(vec3(0, 0.05, " + std::to_string(lamp.z) + "))");
+			lab.Run(0.2f);
+			CHECK(lab.Lua("return (require('Scripts/AI/Noises').surface_under(scene.find('Player')))") ==
 				  std::string("\"") + floor + "\"");
 		}
 
-		// A list of variants: each play picks one of them (the scene's seeded math.random), all of them in time.
-		CHECK(listening.Lua("local N = require('Scripts/AI/Noises'); local seen = {}; "
-								"for i = 1, 60 do seen[N.clip({ 'a', 'b', 'c' })] = true end; "
-								"return N.clip('x') == 'x' and seen.a and seen.b and seen.c and N.clip({ 'y' }) == 'y'") == "true");
+		// Dropping from the ledge onto the wooden floor lands with a wooden step.
+		const glm::vec3 wood = lab.Position("Lamp_Wood");
+		lab.Lua("require('Scripts/AI/Noises').last_clip = nil; scene.find('Player'):set_position(vec3(1.0, 1.5, " +
+				std::to_string(wood.z) + "))");
+		lab.Run(1.5f);
+		CHECK(lab.Lua("local c = require('Scripts/AI/Noises').last_clip; return c ~= nil and c:find('Footstep_Wood') ~= nil") == "true");
 
-		// Every clip Noises.lua names (a clip or a list of generated variants) decodes and plays.
-		const std::string failed = listening.Lua(R"(
+		// The panel: the thief stands while it is open; a clip plays where it was asked to.
+		lab.Lua(labScript + "lab:toggle_panel()");
+		CHECK(lab.Lua("return game.get('ui_open')") == "true");
+		lab.Lua(labScript + "lab.distance = 8; lab.side = 1; lab:play('Audio/Generated/Door_Shut_01.wav')");
+		CHECK(lab.Lua(labScript + "return lab.played[#lab.played]") == "\"Audio/Generated/Door_Shut_01.wav\"");
+		CHECK(lab.Lua(labScript + "return math.abs((lab.marker.position - (scene.find('Player'):get_position() + vec3(0, 1.6, 0))):length() - 8) < 0.01") ==
+			  "true");
+		lab.Lua(labScript + "lab:toggle_panel()");
+		CHECK(lab.Lua("return game.get('ui_open')") == "false");
+
+		// Every clip the lab lists and every clip the game's noises name decodes and plays.
+		const std::string failed = lab.Lua(R"(
 			local Noises = require('Scripts/AI/Noises')
+			local Catalog = require('Scripts/Lab/AudioCatalog')
 			local clips, failed = {}, {}
 			local function add(clip)
 				if type(clip) == 'table' then for _, c in ipairs(clip) do clips[c] = true end
@@ -857,12 +910,49 @@ TEST_SUITE("World")
 			for _, clip in pairs(Noises.footstep_clips) do add(clip) end
 			for _, sound in pairs(Noises.sounds) do add(sound.clip) end
 			add(Noises.arrow.clip)
+			for _, group in ipairs(Catalog.effects) do add(group.clips) end
+			for _, group in ipairs(Catalog.loops) do add(group.clips) end
+			add(Catalog.procedural)
 			for clip in pairs(clips) do
 				if not audio.play_at(clip, vec3(0, 0, 0), 0.0) then table.insert(failed, clip) end
 			end
 			return table.concat(failed, ','))");
 		CHECK(failed == "\"\"");
-		CHECK(listening.SceneInstance.GetScriptEngine()->GetErrors().empty());
+
+		// Carpet, grass and moss share the generated soft step (the owner's verdict); only the volume differs.
+		CHECK(lab.Lua("local N = require('Scripts/AI/Noises'); local c = N.footstep_clips; "
+					  "return #c.Carpet == 7 and c.Grass == c.Carpet and c.Moss == c.Carpet "
+					  "and c.Carpet[1]:match('^Audio/Generated/Footstep_Soft_') ~= nil") == "true");
+
+		// A list of variants: each play picks one of them (the scene's seeded math.random), all of them in time.
+		CHECK(lab.Lua("local N = require('Scripts/AI/Noises'); local seen = {}; "
+					  "for i = 1, 60 do seen[N.clip({ 'a', 'b', 'c' })] = true end; "
+					  "return N.clip('x') == 'x' and seen.a and seen.b and seen.c and N.clip({ 'y' }) == 'y'") == "true");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Every scene with the thief has a camera for him to carry (a scene without one keeps the default view still)")
+	{
+		const std::filesystem::path scenes = std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "Assets/Scenes";
+		for (const auto& file : std::filesystem::directory_iterator(scenes))
+		{
+			if (file.path().extension() != ".pscene")
+				continue;
+			CAPTURE(file.path().filename().string());
+			std::ifstream stream(file.path());
+			const nlohmann::json data = nlohmann::json::parse(stream, nullptr, false);
+			REQUIRE_FALSE(data.is_discarded());
+			bool thief = false, camera = false;
+			for (const nlohmann::json& entity : data["Entities"])
+			{
+				const nlohmann::json& components = entity["Components"];
+				if (components.contains("Script") && components["Script"].value("Script", "") == "Scripts/Player.lua")
+					thief = true;
+				if (components.contains("Camera"))
+					camera = true;
+			}
+			CHECK((!thief || camera));
+		}
 	}
 
 	TEST_CASE("Generated sounds: every one in the demo has its provenance, accepted by the owner (Tools/AudioGen)")

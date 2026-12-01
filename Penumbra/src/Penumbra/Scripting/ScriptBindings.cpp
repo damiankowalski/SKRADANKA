@@ -16,6 +16,7 @@
 #include "Penumbra/Scene/JsonSerialization.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Stim/StimSystem.h"
+#include "Penumbra/UI/HudFont.h"
 #include "Penumbra/UI/Overlay.h"
 
 // The complete Lua API. Every global table bound here is documented in docs/ScriptingAPI.md
@@ -818,6 +819,10 @@ namespace Penumbra {
 		ui.set_function("text", [scene](float x, float y, const std::string& text, sol::optional<float> scale, sol::optional<sol::table> color) {
 			scene->GetOverlay().AddText({ { x, y }, text, scale.value_or(2.0f), ColorFrom(color) });
 		});
+		// The width of a line of text in logical pixels at a text scale (the HUD font is proportional).
+		ui.set_function("text_width", [](const std::string& text, sol::optional<float> scale) {
+			return HudFont::Get().Width(text) * scale.value_or(2.0f);
+		});
 		ui.set_function("rect", [scene](float x, float y, float w, float h, sol::optional<sol::table> color) {
 			scene->GetOverlay().AddRect({ { x, y }, { w, h }, ColorFrom(color) });
 		});
@@ -850,6 +855,14 @@ namespace Penumbra {
 		ui.set_function("width", [scene]() { return static_cast<double>(scene->GetViewportWidth()) / scene->GetUIScale(); });
 		ui.set_function("height", [scene]() { return static_cast<double>(scene->GetViewportHeight()) / scene->GetUIScale(); });
 		ui.set_function("scale", [scene]() { return static_cast<double>(scene->GetUIScale()); });
+		ui.set_function("mark", [scene](const std::string& name, float x, float y, float w, float h) {
+			scene->GetOverlay().AddMark(OverlayMark{ .Name = name, .Position = { x, y }, .Size = { w, h } });
+		});
+		// The mouse in the HUD's logical pixels (window units -> viewport pixels -> logical): what ui.rect hit-tests use.
+		ui.set_function("mouse", [scene]() {
+			const glm::vec2 position = Input::GetMousePosition() * scene->GetPointerScale() / scene->GetUIScale();
+			return std::make_tuple(static_cast<double>(position.x), static_cast<double>(position.y));
+		});
 
 		// --- test -------------------------------------------------------------------------
 		sol::table test = lua.create_named_table("test");

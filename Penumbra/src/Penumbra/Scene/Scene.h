@@ -133,6 +133,10 @@ namespace Penumbra {
 		uint32_t GetViewportHeight() const { return m_ViewportHeight; }
 		// Logical-to-physical pixel factor of the HUD (OverlayScaleFor): 1 up to 1080 lines.
 		float GetUIScale() const;
+		// Viewport pixels per window unit (the mouse is in window units): 2 on a Retina Mac at full render scale.
+		// The runtime sets it with the viewport; 1 elsewhere.
+		void SetPointerScale(float scale) { m_PointerScale = scale > 0.0f ? scale : 1.0f; }
+		float GetPointerScale() const { return m_PointerScale; }
 
 		// Requests (made by scripts) that the host application acts on between frames.
 		void RequestSceneLoad(const std::string& scenePath) { m_RequestedScene = scenePath; }
@@ -221,6 +225,7 @@ namespace Penumbra {
 		uint64_t m_RandomState = DefaultRandomSeed;
 		uint32_t m_ViewportWidth = 1280;
 		uint32_t m_ViewportHeight = 720;
+		float m_PointerScale = 1.0f;
 
 		std::optional<std::string> m_RequestedScene;
 		std::optional<int> m_RequestedQuit;

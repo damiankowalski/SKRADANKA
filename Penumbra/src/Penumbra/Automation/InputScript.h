@@ -1,0 +1,77 @@
+#pragma once
+
+#include "Penumbra/Core/Base.h"
+
+#include <glm/glm.hpp>
+
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace Penumbra {
+
+	class Scene;
+
+	// Plays a game the way a person does, for tests an agent runs before handing an interactive scene to the owner
+	// (PenumbraRuntime --drive <file.jsonl>, docs/Automation.md "Driving the runtime"): keys pressed and held, the
+	// mouse moved and clicked in window units (what the operating system reports, so the whole path from the window
+	// to the scripts is exercised), widgets clicked by the name their script marks them with (ui.mark), Lua checks
+	// and screenshots. One JSON object per line ('#' lines are comments):
+	//
+	//   {"wait": 0.5}                      seconds of game time        {"frames": 3}
+	//   {"press": "Tab"}                   down one frame, then up     {"hold": "W", "seconds": 1.0}
+	//   {"move": [960, 540]}               the mouse, in the HUD's logical pixels (converted to window units)
+	//   {"click": [960, 540]}              move, left button down, up  {"click_ui": "Effects"}  (a marked widget)
+	//   {"expect": "return lab.open", "message": "the panel opens"}   Lua that must return true
+	//   {"screenshot": "out/panel.png"}    the window, HUD included (the 3D picture when headless)
+	//
+	// A failed expectation or an unknown widget counts as a failure and the run goes on; the report lists each.
+	struct InputScriptStep
+	{
+		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Screenshot };
+		Kind Type = Kind::Wait;
+		std::string Text;        // key, widget name, Lua, path
+		std::string Message;     // what an expectation means
+		float Seconds = 0.0f;
+		int Count = 0;           // frames
+		glm::vec2 Point{ 0.0f }; // logical HUD pixels
+		int Line = 0;
+	};
+
+	// How HUD pixels map to the window's units (the mouse's): the runtime knows its window.
+	struct InputScriptView
+	{
+		float WindowUnitsPerLogicalPixel = 1.0f;
+		std::function<void(const std::filesystem::path&)> Screenshot;
+	};
+
+	class InputScript
+	{
+	public:
+		static std::optional<InputScript> Parse(const std::string& text, std::string& error);
+		static std::optional<InputScript> Load(const std::filesystem::path& path, std::string& error);
+
+		// Once per frame, before the scene updates: sets this frame's input and runs the steps that are due.
+		void Update(float dt, Scene& scene, const InputScriptView& view);
+
+		bool IsDone() const { return m_Index >= m_Steps.size(); }
+		int GetFailures() const { return m_Failures; }
+		const std::vector<std::string>& GetReport() const { return m_Report; }
+		const std::vector<InputScriptStep>& GetSteps() const { return m_Steps; }
+
+	private:
+		void Next();
+		void Record(const InputScriptStep& step, bool passed, const std::string& detail);
+
+	private:
+		std::vector<InputScriptStep> m_Steps;
+		size_t m_Index = 0;
+		int m_Phase = 0;        // frames spent on the current step
+		float m_Elapsed = 0.0f; // seconds spent on the current step
+		int m_Failures = 0;
+		std::vector<std::string> m_Report;
+	};
+
+}

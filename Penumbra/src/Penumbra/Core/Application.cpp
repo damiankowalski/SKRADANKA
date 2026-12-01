@@ -102,22 +102,30 @@ namespace Penumbra {
 			(*it)->OnEvent(event);
 	}
 
-	void Application::SaveWindowScreenshot()
+	bool Application::RequestWindowScreenshot(const std::filesystem::path& path)
 	{
-		const std::optional<std::string> path = m_Specification.Arguments.GetValue("window-screenshot");
-		if (!path)
-			return;
+		if (!m_Window)
+			return false;
+		m_PendingScreenshots.push_back(path);
+		return true;
+	}
+
+	void Application::SaveWindowScreenshot(const std::filesystem::path& path)
+	{
 		std::vector<uint8_t> pixels;
 		uint32_t width = 0, height = 0;
 		if (!m_RenderDevice->ReadBackBuffer(pixels, width, height))
 		{
-			PN_CORE_ERROR("Cannot save the window screenshot {}: there is no window to read", *path);
+			PN_CORE_ERROR("Cannot save the window screenshot {}: there is no window to read", path.string());
 			return;
 		}
-		if (TextureImporter::WritePNG(*path, width, height, pixels.data(), width * 4))
-			PN_CORE_INFO("Saved window screenshot {}", *path);
+		std::error_code ignored;
+		if (path.has_parent_path())
+			std::filesystem::create_directories(path.parent_path(), ignored);
+		if (TextureImporter::WritePNG(path.string(), width, height, pixels.data(), width * 4))
+			PN_CORE_INFO("Saved window screenshot {}", path.string());
 		else
-			PN_CORE_ERROR("Cannot write the window screenshot {}", *path);
+			PN_CORE_ERROR("Cannot write the window screenshot {}", path.string());
 	}
 
 	void Application::Run()
@@ -149,7 +157,11 @@ namespace Penumbra {
 				for (Layer* layer : m_Layers)
 					layer->OnRender();
 				if (m_Specification.MaxFrames > 0 && m_FrameIndex + 1 >= m_Specification.MaxFrames)
-					SaveWindowScreenshot();
+					if (const std::optional<std::string> path = m_Specification.Arguments.GetValue("window-screenshot"))
+						SaveWindowScreenshot(*path);
+				for (const std::filesystem::path& path : m_PendingScreenshots)
+					SaveWindowScreenshot(path);
+				m_PendingScreenshots.clear();
 				m_RenderDevice->EndFrame();
 			}
 			if (m_RenderDevice->IsDeviceLost())

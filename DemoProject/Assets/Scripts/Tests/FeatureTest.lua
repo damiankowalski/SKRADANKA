@@ -334,6 +334,10 @@ local function run(self)
     ui.rect(0, 0, 10, 10)
     test.check(ui.width() > 0 and ui.height() > 0, "ui size")
     test.check(ui.scale() >= 1, "ui.scale")
+    local mouse_x, mouse_y = ui.mouse()
+    test.check(type(mouse_x) == "number" and type(mouse_y) == "number", "ui.mouse")
+    ui.mark("FeatureTestButton", 10, 10, 40, 20)
+    test.check(ui.text_width("WWW", 2) > ui.text_width("iii", 2) and ui.text_width("", 2) == 0, "ui.text_width")
 
     -- The agent playtester's record: without --playtest-out there is no sink and nothing is written.
     test.equal(playtest.enabled(), false, "playtest.enabled without a sink")

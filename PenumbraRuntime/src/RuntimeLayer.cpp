@@ -54,6 +54,18 @@ namespace Penumbra {
 			}
 		}
 
+		if (m_Options.DrivePath)
+		{
+			std::string error;
+			m_Drive = InputScript::Load(*m_Options.DrivePath, error);
+			if (!m_Drive)
+			{
+				PN_CORE_CRITICAL("--drive: {}", error);
+				Finish(1);
+				return;
+			}
+			PN_CORE_INFO("Driving the run from {} ({} steps)", m_Options.DrivePath->string(), m_Drive->GetSteps().size());
+		}
 		const std::string scene = m_Options.ScenePath.empty() ? Project::GetConfig().StartScene : m_Options.ScenePath;
 		if (!LoadScene(scene))
 			Finish(1);
@@ -131,6 +143,18 @@ namespace Penumbra {
 		const float frameMs = std::chrono::duration<float, std::milli>(frameStart - m_LastFrame).count();
 		m_LastFrame = frameStart;
 
+		if (m_Drive)
+		{
+			if (m_Drive->IsDone())
+			{
+				for (const std::string& line : m_Drive->GetReport())
+					PN_CORE_INFO("drive: {}", line);
+				PN_CORE_INFO("drive: {} ({} failure(s))", m_Drive->GetFailures() == 0 ? "PASSED" : "FAILED", m_Drive->GetFailures());
+				Finish(m_Drive->GetFailures() == 0 ? 0 : 1);
+				return;
+			}
+			m_Drive->Update(ts, *m_Scene, DriveView());
+		}
 		m_Scene->OnUpdateRuntime(m_DebugPanel ? m_DebugPanel->ScaleTimestep(ts) : ts);
 
 		if (std::optional<bool> locked = m_Scene->ConsumeCursorLockRequest())
@@ -209,7 +233,29 @@ namespace Penumbra {
 		if (width != m_Renderer->GetViewportWidth() || height != m_Renderer->GetViewportHeight())
 			m_Renderer->SetViewportSize(width, height);
 		if (m_Scene)
+		{
 			m_Scene->OnViewportResize(width, height);
+			// The mouse comes in window units (points on a Retina Mac), GetWidth() in framebuffer pixels.
+			const float windowUnits = static_cast<float>(window->GetWidth()) / window->GetFramebufferScale();
+			m_Scene->SetPointerScale(static_cast<float>(width) / std::max(windowUnits, 1.0f));
+		}
+	}
+
+	InputScriptView RuntimeLayer::DriveView()
+	{
+		InputScriptView view;
+		const Window* window = Application::Get().GetWindow();
+		const float uiScale = m_Scene ? m_Scene->GetUIScale() : 1.0f;
+		const uint32_t viewportWidth = m_Scene ? m_Scene->GetViewportWidth() : 1;
+		// Worked out from the window itself, not the scene's pointer scale: a wrong scale then shows as missed clicks.
+		const float windowUnits = window ? static_cast<float>(window->GetWidth()) / window->GetFramebufferScale()
+										 : static_cast<float>(viewportWidth);
+		view.WindowUnitsPerLogicalPixel = uiScale * windowUnits / static_cast<float>(std::max(viewportWidth, 1u));
+		view.Screenshot = [this](const std::filesystem::path& path) {
+			if (!Application::Get().RequestWindowScreenshot(path) && m_Renderer)
+				m_Renderer->SaveScreenshot(path);
+		};
+		return view;
 	}
 
 	void RuntimeLayer::ApplyCursorLock()

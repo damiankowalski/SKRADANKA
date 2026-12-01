@@ -1,5 +1,5 @@
-"""Stable Audio 3 at the revision pinned in config.json, loaded from the local Hugging Face cache only: Small SFX by
-default ("model"), or another of config.json's "models" by name (`--model medium`).
+"""Stable Audio 3 at the revision pinned in config.json, loaded from the local Hugging Face cache only: Medium by
+default ("model"), or another of config.json's "models" by name (`--model small-sfx`).
 
 The library's own `from_pretrained` downloads the latest revision; this loader reads the pinned snapshot instead and
 points the text encoder at the same snapshot, with the Hub offline, so a run never fetches anything.
