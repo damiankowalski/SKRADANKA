@@ -3,6 +3,8 @@
 -- Use: Actor.init(self) in on_create, then Actor.go(self, ...), Actor.bark(self, ...) etc.
 -- Every call takes the script instance; the state lives in it.
 
+local Clips = require("Scripts/AI/Clips")
+
 local Actor = {}
 
 function Actor.init(self)
@@ -15,27 +17,29 @@ function Actor.init(self)
     end
 end
 
--- Plays a looping clip; moving clips run at a rate matching the ground speed.
-function Actor.animate(self, clip, reference)
+-- Plays a looping clip; moving clips run at a rate matching the ground speed (their own in Scripts/AI/Clips.lua).
+function Actor.animate(self, clip)
     if not self.model then return end
     anim.play(self.model, clip, 0.25, true)
     local rate = 1.0
-    if reference then
+    local ground = Clips[clip] and Clips[clip].ground_speed or 0
+    if ground > 0 then
         local velocity = character.get_velocity(self.entity)
-        rate = math.max(0.6, math.min(vec3(velocity.x, 0, velocity.z):length() / reference, 1.8))
+        rate = math.max(0.6, math.min(vec3(velocity.x, 0, velocity.z):length() / ground, 1.8))
     end
     anim.set_speed(self.model, rate)
 end
 
 -- Walks to the target along the navmesh; a new path is only requested when the goal moves, so
 -- calling this every frame is cheap. Returns true once there (or when it cannot get closer).
-function Actor.go(self, target, speed, clip, reference)
+-- The clip: given, else the actor's walk (self.walk_clip) or "Walk".
+function Actor.go(self, target, speed, clip)
     if not self.goal or self.goal:distance(target) > 0.5 or nav.status(self.entity) == "Idle" then
         self.goal = target
         nav.move_to(self.entity, target, speed)
     end
     if nav.status(self.entity) == "Moving" then
-        Actor.animate(self, clip or "Walking_B", reference or 1.0)
+        Actor.animate(self, clip or self.walk_clip or "Walk")
         return false
     end
     return true -- Arrived, or Failed / Stuck: either way, carry on with the next step
@@ -54,13 +58,13 @@ function Actor.down(self, dt)
         self.fallen = 0
         self.bark_text = nil
         if self.model then
-            anim.play(self.model, "Death_A", 0.1, false)
+            anim.play(self.model, "Death", 0.1, false)
             anim.set_speed(self.model, 1.0)
         end
     end
     self.fallen = self.fallen + dt
-    if self.model and self.fallen > 1.5 and anim.is_playing(self.model, "Death_A") == false then
-        anim.play(self.model, "Death_A_Pose", 0.0, true)
+    if self.model and self.fallen > 1.5 and anim.is_playing(self.model, "Death") == false then
+        anim.play(self.model, "Death_Pose", 0.0, true)
     end
     return true
 end

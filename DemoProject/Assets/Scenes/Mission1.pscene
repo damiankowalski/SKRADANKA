@@ -1625,23 +1625,25 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "1H_Sword",
-            "2H_Sword",
-            "Badge_Shield",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield",
-            "Knight_Helmet",
-            "Knight_Cape"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -1703,23 +1705,25 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "1H_Sword",
-            "2H_Sword",
-            "Badge_Shield",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield",
-            "Knight_Helmet",
-            "Knight_Cape"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -1781,23 +1785,25 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "1H_Sword",
-            "2H_Sword",
-            "Badge_Shield",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield",
-            "Knight_Helmet",
-            "Knight_Cape"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -33080,20 +33086,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -33347,20 +33354,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -33577,19 +33585,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -33793,20 +33803,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -33985,20 +33996,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -34227,20 +34239,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -34482,20 +34495,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -34687,19 +34701,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -34903,20 +34919,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -35070,20 +35087,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -35287,20 +35305,21 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "Knight_Cape",
-            "1H_Sword_Offhand",
-            "2H_Sword",
-            "Badge_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
           ]
         },
         "Animator": {
@@ -35586,23 +35605,25 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "1H_Sword",
-            "2H_Sword",
-            "Badge_Shield",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield",
-            "Knight_Helmet",
-            "Knight_Cape"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -35784,23 +35805,25 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Knight.glb",
+          "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
-            "1H_Sword_Offhand",
-            "1H_Sword",
-            "2H_Sword",
-            "Badge_Shield",
-            "Round_Shield",
-            "Rectangle_Shield",
-            "Spike_Shield",
-            "Knight_Helmet",
-            "Knight_Cape"
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
           ]
         },
         "Animator": {
@@ -37177,19 +37200,14 @@
             0
           ],
           "Scale": [
-            0.8,
-            0.8,
-            0.8
+            1,
+            1,
+            1
           ]
         },
         "Mesh": {
           "Mesh": "Models/Characters/Thief.glb",
-          "HiddenNodes": [
-            "Knife",
-            "Knife_Offhand",
-            "2H_Crossbow",
-            "Throwable"
-          ]
+          "HiddenNodes": []
         },
         "Animator": {
           "Clip": "Idle",

@@ -15,13 +15,39 @@ namespace Penumbra {
 
 	namespace {
 
-		// One body of the humanoid: the bone it follows, the bone its capsule reaches to (none: a
+		// The bones of a humanoid rig under the names of one naming scheme.
+		enum class Bone : uint8_t
+		{
+			Hips, Spine, Chest, Head, UpperArmL, LowerArmL, WristL, UpperArmR, LowerArmR, WristR, UpperLegL, LowerLegL, FootL,
+			UpperLegR, LowerLegR, FootR, Count, None = Count
+		};
+		constexpr size_t BoneCount = static_cast<size_t>(Bone::Count);
+
+		// A naming scheme: each bone's name, and the hips-to-head distance of a 1.8 m character in it (metres).
+		struct RigNames
+		{
+			const char* Names[BoneCount];
+			float ReferenceTorso;
+		};
+
+		constexpr RigNames Rigs[] = {
+			// Blender's Rigify-like names (KayKit).
+			{ { "hips", "spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "upperarm.r", "lowerarm.r", "wrist.r",
+				  "upperleg.l", "lowerleg.l", "foot.l", "upperleg.r", "lowerleg.r", "foot.r" },
+				0.836f },
+			// Unreal's mannequin names (Quaternius, MakeHuman's game-engine rig).
+			{ { "pelvis", "spine_01", "spine_03", "Head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r",
+				  "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r" },
+				0.655f },
+		};
+
+		// One body of the humanoid: the bone it follows, the bone its capsule reaches to (None: a
 		// sphere, the head), its parent part, radius (m, for a 1.8 m character), share of the mass
 		// and joint limits (degrees).
 		struct PartSpec
 		{
-			const char* Bone;
-			const char* Tip;
+			Bone From;
+			Bone Tip;
 			int32_t Parent;
 			float Radius;
 			float Mass;
@@ -31,23 +57,33 @@ namespace Penumbra {
 		};
 
 		constexpr PartSpec Humanoid[] = {
-			{ "hips", "spine", -1, 0.14f, 0.15f, 0.0f, 0.0f },
-			{ "spine", "chest", 0, 0.13f, 0.12f, 25.0f, 15.0f },
-			{ "chest", "head", 1, 0.16f, 0.18f, 25.0f, 15.0f },
-			{ "head", nullptr, 2, 0.22f, 0.08f, 35.0f, 40.0f },
-			{ "upperarm.l", "lowerarm.l", 2, 0.06f, 0.03f, 80.0f, 45.0f },
-			{ "lowerarm.l", "wrist.l", 4, 0.055f, 0.02f, 75.0f, 20.0f, +1 },
-			{ "upperarm.r", "lowerarm.r", 2, 0.06f, 0.03f, 80.0f, 45.0f },
-			{ "lowerarm.r", "wrist.r", 6, 0.055f, 0.02f, 75.0f, 20.0f, +1 },
-			{ "upperleg.l", "lowerleg.l", 0, 0.08f, 0.10f, 55.0f, 15.0f },
-			{ "lowerleg.l", "foot.l", 8, 0.07f, 0.05f, 65.0f, 10.0f, -1 },
-			{ "upperleg.r", "lowerleg.r", 0, 0.08f, 0.10f, 55.0f, 15.0f },
-			{ "lowerleg.r", "foot.r", 10, 0.07f, 0.05f, 65.0f, 10.0f, -1 },
+			{ Bone::Hips, Bone::Spine, -1, 0.14f, 0.15f, 0.0f, 0.0f },
+			{ Bone::Spine, Bone::Chest, 0, 0.13f, 0.12f, 25.0f, 15.0f },
+			{ Bone::Chest, Bone::Head, 1, 0.16f, 0.18f, 25.0f, 15.0f },
+			{ Bone::Head, Bone::None, 2, 0.22f, 0.08f, 35.0f, 40.0f },
+			{ Bone::UpperArmL, Bone::LowerArmL, 2, 0.06f, 0.03f, 80.0f, 45.0f },
+			{ Bone::LowerArmL, Bone::WristL, 4, 0.055f, 0.02f, 75.0f, 20.0f, +1 },
+			{ Bone::UpperArmR, Bone::LowerArmR, 2, 0.06f, 0.03f, 80.0f, 45.0f },
+			{ Bone::LowerArmR, Bone::WristR, 6, 0.055f, 0.02f, 75.0f, 20.0f, +1 },
+			{ Bone::UpperLegL, Bone::LowerLegL, 0, 0.08f, 0.10f, 55.0f, 15.0f },
+			{ Bone::LowerLegL, Bone::FootL, 8, 0.07f, 0.05f, 65.0f, 10.0f, -1 },
+			{ Bone::UpperLegR, Bone::LowerLegR, 0, 0.08f, 0.10f, 55.0f, 15.0f },
+			{ Bone::LowerLegR, Bone::FootR, 10, 0.07f, 0.05f, 65.0f, 10.0f, -1 },
 		};
-		constexpr float ReferenceTorso = 0.836f; // hips to head of the reference rig, metres
 		// Parts whose centres are the body's silhouette points for guards: hips, chest, head, the
 		// forearms and the shins (seven, like the fixed points of a body without a ragdoll).
 		constexpr size_t SilhouetteParts[] = { 0, 2, 3, 5, 7, 9, 11 };
+
+		// The rig's naming scheme: the first whose every bone the skeleton has.
+		const RigNames* FindRig(const Skeleton& skeleton)
+		{
+			for (const RigNames& rig : Rigs)
+			{
+				if (std::all_of(std::begin(rig.Names), std::end(rig.Names), [&](const char* name) { return skeleton.FindNode(name) >= 0; }))
+					return &rig;
+			}
+			return nullptr;
+		}
 
 		glm::vec3 PositionOf(const glm::mat4& m) { return glm::vec3(m[3]); }
 
@@ -79,26 +115,24 @@ namespace Penumbra {
 	{
 		parts.clear();
 		partNodes.clear();
-		auto node = [&](const char* name) { return skeleton.FindNode(name); };
-		for (const PartSpec& spec : Humanoid)
+		const RigNames* rig = FindRig(skeleton);
+		if (!rig)
 		{
-			if (node(spec.Bone) < 0 || (spec.Tip && node(spec.Tip) < 0))
-			{
-				error = std::format("the skeleton has no '{}' bone: not a humanoid rig", node(spec.Bone) < 0 ? spec.Bone : spec.Tip);
-				return false;
-			}
+			error = "the skeleton lacks a humanoid's bones (hips or pelvis, spine, head, arms, legs): not a humanoid rig";
+			return false;
 		}
+		auto node = [&](Bone bone) { return skeleton.FindNode(rig->Names[static_cast<size_t>(bone)]); };
 		if (nodeWorld.size() != skeleton.Nodes.size())
 		{
 			error = "one world transform per skeleton node expected";
 			return false;
 		}
 
-		const float torso = glm::distance(PositionOf(nodeWorld[node("hips")]), PositionOf(nodeWorld[node("head")]));
-		const float size = torso > 0.01f ? torso / ReferenceTorso : 1.0f;
+		const float torso = glm::distance(PositionOf(nodeWorld[node(Bone::Hips)]), PositionOf(nodeWorld[node(Bone::Head)]));
+		const float size = torso > 0.01f ? torso / rig->ReferenceTorso : 1.0f;
 		// The body's right (from the left thigh to the right one): the knees' and elbows' hinge axis.
 
-		glm::vec3 right = PositionOf(nodeWorld[node("upperleg.r")]) - PositionOf(nodeWorld[node("upperleg.l")]);
+		glm::vec3 right = PositionOf(nodeWorld[node(Bone::UpperLegR)]) - PositionOf(nodeWorld[node(Bone::UpperLegL)]);
 		right = glm::length(right) > 1e-4f ? glm::normalize(right) : glm::vec3(1.0f, 0.0f, 0.0f);
 		float massShares = 0.0f;
 		for (const PartSpec& spec : Humanoid)
@@ -106,7 +140,7 @@ namespace Penumbra {
 
 		for (const PartSpec& spec : Humanoid)
 		{
-			const glm::mat4& bone = nodeWorld[node(spec.Bone)];
+			const glm::mat4& bone = nodeWorld[node(spec.From)];
 			const glm::vec3 start = PositionOf(bone);
 			RagdollPartDesc part;
 			part.Parent = spec.Parent;
@@ -116,7 +150,7 @@ namespace Penumbra {
 			part.SwingDegrees = spec.Swing;
 			part.TwistDegrees = spec.Twist;
 			part.JointPosition = start;
-			if (spec.Tip)
+			if (spec.Tip != Bone::None)
 			{
 				const glm::vec3 end = PositionOf(nodeWorld[node(spec.Tip)]);
 				const glm::vec3 along = end - start;
@@ -148,7 +182,7 @@ namespace Penumbra {
 				part.TwistAxis = up;
 			}
 			parts.push_back(part);
-			partNodes.push_back(node(spec.Bone));
+			partNodes.push_back(node(spec.From));
 		}
 		return true;
 	}

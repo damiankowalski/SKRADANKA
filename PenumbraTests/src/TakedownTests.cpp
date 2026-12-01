@@ -77,10 +77,10 @@ TEST_SUITE("World")
 		CHECK(lab.Lua("return scene.find('Player'):script():interaction_prompt()") == "\"[V] knock out\"");
 		CHECK(lab.Lua("return scene.find('Player'):script():blackjack()") == "\"knockout\"");
 		CHECK(lab.Vital("Guard") == "\"Unconscious\"");
-		lab.Run(2.0f);
-		// He fell (Death_A) and holds the pose on the floor.
+		lab.Run(3.0f); // the fall lasts 2.4 s
+		// He fell (Death) and holds the pose on the floor.
 		CHECK(lab.Lua("for _, c in ipairs(scene.find('Guard'):children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip end end") ==
-			"\"Death_A_Pose\"");
+			"\"Death_Pose\"");
 
 		// Pick him up: he goes onto the player's shoulders and is no body anyone can see.
 		lab.Run(0.9f); // the swing cooldown

@@ -332,9 +332,22 @@ letters included) instead of stb_easy_font; a click that goes down and up within
 AudioGen cleans its clips (high-pass, de-click, a spectral gate for effects) and uses Stable Audio 3 Medium by
 default; carpet, grass and moss share seven generated soft steps, the owner's first verdict made in the lab.
 
+**The characters, part 1** (2026-12-01, the owner chose Quaternius over MakeHuman after a mock-up of both): KayKit's
+chibi characters are replaced by Quaternius's free CC0 packs, built in Blender by `Tools/ImportCharacters.py`:
+`Thief.glb` (the ranger's outfit in charcoal, hooded) and `Male.glb` (the watch's livery with a pauldron and a hood, the
+peasant's clothes, three hair styles) on one 65-joint rig with Unreal's names, 1.8 m tall, 35 clips from the
+Universal Animation Library under the game's names (two authored: `Look_Around`, `Death_Pose`). Scripts play
+moving clips at their measured ground speed (`Scripts/AI/Clips.lua`); the ragdoll knows Unreal's bone names as well
+as Blender's; the character lab (`Scenes/CharacterLab.pscene`, `docs/CharacterLab.md`) with a drive. Perception
+needed no retuning: the playtester's Stealth and Mission 1 series came out the same before and after.
+
 ## In progress
 
-**The prop pipeline, part 2** (next): beds and cloth, more clutter, the doors on
+**The characters, part 2** (next): props in the hands (the engine attaches an entity to a bone: the thief's crossbow
+and blackjack, the watch's swords and lanterns), colour variants of one file (`KHR_materials_variants`), more faces
+and the female peasant for townsfolk, armour and hats made in Blender, LODs.
+
+**The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
 meshes, with the official MCP for live sessions.
 
@@ -377,8 +390,7 @@ Each package still needs its own brief and the owner's approval before it starts
    proxies.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
-4. **The characters' decision** (KayKit → Quaternius, M, art pipeline below; a mock-up first, waiting for the
-   owner's approval of the download), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the
+4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the
    characters: Kimodo retargets onto our skeleton, so the skeleton is settled first.
 5. **The mission's places**, one PR each (M): street and tavern; church and catacombs; vineyard; the manor's ground
    floor; its first floor. Materials batch 2 and emissive windows come with them.
@@ -431,9 +443,6 @@ their provenance and go to the texture catalog; materials follow `docs/art/World
   add-ons under "Local AI tools" below.
 * **A decal system in the engine** (M-L): stains, cracks, moss laid on any surface. Renderer (a decal pass or
   deferred decals in the forward renderer), Scene (a component), editor placement.
-* **KayKit characters replaced by Quaternius Universal Base Characters and the Universal Animation Library** (M,
-  CC0; to be decided): KayKit's chibi proportions do not fit direction B. Areas: `Tools/ImportCharacters.py`, the
-  animation clip names the scripts use, silhouette points and the perception tests tuned to the current models.
 * Rejected for now: generating character textures on their unwrapped UVs (L, poor quality).
 
 ### Later, discussed: local AI tools

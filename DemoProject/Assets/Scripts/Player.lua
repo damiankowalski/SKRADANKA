@@ -18,6 +18,7 @@
 -- (Scripts/Playtest/Bot.lua, docs/Playtest.md). Either way the thief moves, sounds and shows himself through the
 -- same code.
 
+local Clips = require("Scripts/AI/Clips")
 local Compass = require("Scripts/Compass")
 local LightGem = require("Scripts/LightGem")
 local Mission = require("Scripts/Mission/Mission")
@@ -266,8 +267,8 @@ function Player:update_noise_probe()
     end
 end
 
--- Picks the clip from stance and movement; the playback rate follows the ground speed (the
--- clips' stride is short for the model's proportions, so it is clamped to keep motion natural).
+-- Picks the clip from stance and movement; the playback rate follows the ground speed (each clip's own in
+-- Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion.  A walk faster than a stroll is a jog.
 function Player:update_animation(dt, running)
     if not self.model then return end
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
@@ -275,16 +276,17 @@ function Player:update_animation(dt, running)
     local velocity = character.get_velocity(self.entity)
     local speed = vec3(velocity.x, 0, velocity.z):length()
     local moving = speed > 0.2
-    local clip, reference = "Idle", nil
+    local clip = "Idle"
     if not character.is_grounded(self.entity) then
-        clip = "Jump_Idle"
+        clip = "Jump"
     elseif self.crouched then
-        if moving then clip, reference = "Crouch_Walk", 0.8 else clip = "Crouch_Idle" end
+        clip = moving and "Crouch_Walk" or "Crouch_Idle"
     elseif moving then
-        if running then clip, reference = "Running_A", 3.0 else clip, reference = "Walking_A", 1.6 end
+        clip = running and "Sprint" or (speed > 1.8 and "Jog" or "Walk")
     end
     anim.play(self.model, clip, 0.2, true)
-    anim.set_speed(self.model, reference and math.max(0.5, math.min(speed / reference, 2.0)) or 1.0)
+    local ground = moving and Clips[clip].ground_speed or 0
+    anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(speed / ground, 2.0)) or 1.0)
 end
 
 -- The over-the-shoulder camera never sees through walls: a sphere wider than the camera's near
@@ -346,7 +348,7 @@ function Player:aim_action()
     arrow:look_at(origin + self.aim_direction)
     self.pending_arrow = { entity = arrow, velocity = self.aim_direction * self.arrow_speed }
     if self.model then
-        anim.play(self.model, "1H_Ranged_Shoot", 0.05, false)
+        anim.play(self.model, "Shoot", 0.05, false)
         anim.set_speed(self.model, 1.5)
         self.shoot_timer = 0.45
     end
@@ -578,7 +580,7 @@ function Player:blackjack()
     if self.swing_cooldown > 0 or self.carrying then return nil end
     self.swing_cooldown = 0.8
     if self.model then
-        anim.play(self.model, "1H_Melee_Attack_Chop", 0.05, false)
+        anim.play(self.model, "Takedown", 0.05, false)
         self.shoot_timer = 0.5
     end
     local npc = self:blackjack_target()

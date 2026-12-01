@@ -1,416 +1,442 @@
-"""Imports the demo characters from the KayKit "Character Pack: Adventurers" (CC0) and authors the
-clips the pack lacks: Crouch_Idle, Crouch_Walk and Look_Around.
+"""Builds the demo characters from Quaternius's free packs (CC0) in Blender: an outfit, the head of a base body, hair
+and the clips of the Universal Animation Library, one GLB per file in DemoProject/Assets/Models/Characters.
 
-    git clone https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 <dir>
-    python Tools/ImportCharacters.py <dir>
+    python Tools/ImportCharacters.py <packs> [--blender <path to Blender>]
 
-Writes DemoProject/Assets/Models/Characters/{Thief,Knight}.glb. The output is deterministic, so
-re-running it yields identical files. Every authored clip is baked at 30 fps for all nodes:
+<packs> is the folder the four free packs are unpacked in (any layout under it; files are found by name):
+Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library 1 and 2 (the
+"Standard" downloads from quaternius.com / itch.io). Blender 4.5 LTS runs in the background (default: the
+application's usual place on macOS and Windows, or $BLENDER). See DemoProject/Assets/Models/Characters/README.md.
 
-* Crouch_*: the hips drop, the spine leans forward and both legs are re-solved with two-bone IK
-  so the feet stay exactly where the source clip (Idle / Walking_A) put them.
-* Look_Around: four Idle cycles with a slow head-and-chest sweep left and right.
+What it does, per file:
 
-The thief's green cloth is recoloured to charcoal in the embedded colour atlas.
+* the outfit's meshes on its 65-bone rig (Unreal names: pelvis, spine_01..03, Head, upperarm_l...), without the parts
+  the file does not carry; the base body cut down to its head (the vertices weighted to Head and neck_01), its eyes
+  and eyebrows; hair styles rigged to the head bone. Mesh nodes are named so characters pick parts with
+  MeshComponent.HiddenNodes (Tools/BuildDemoProject.py);
+* recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
+  leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
+  textures with alpha;
+* the clips in CLIPS under the game's names, plus two it authors: Look_Around (the idle with a slow head-and-chest
+  sweep) and Death_Pose (the death's last frame, held). Scripts/AI/Clips.lua is written with each clip's ground speed
+  (measured from the feet), which the scripts scale playback by.
 
-Only the Python standard library is used.
+The Blender part runs inside Blender (this same file); the rest is the Python standard library.
 """
 
 import json
 import math
+import os
+import re
 import shutil
-import struct
+import subprocess
 import sys
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "DemoProject" / "Assets" / "Models" / "Characters"
-SOURCE_SUBDIR = Path("addons/kaykit_character_pack_adventures/Characters/gltf")
-# output -> (source file, tint replacing the green cloth or None)
-CHARACTERS = {"Thief.glb": ("Rogue_Hooded.glb", (0.55, 0.5, 0.46)), "Knight.glb": ("Knight.glb", None)}
-FPS = 30.0
+CLIPS_LUA = ROOT / "DemoProject" / "Assets" / "Scripts" / "AI" / "Clips.lua"
+BLENDER_PLACES = ["/Applications/Blender.app/Contents/MacOS/Blender",
+                  r"C:\Program Files\Blender Foundation\Blender 4.5\blender.exe"]
 
-CROUCH_DROP = 0.13        # hips drop, model units (the hips rest at 0.406)
-CROUCH_LEAN = math.radians(22.0)
-LOOK_YAW = math.radians(60.0)
+# Game name -> the library's clip. Loops are played looping by the scripts; the rest once.
+CLIPS = {
+    "Idle": "Idle_Loop",
+    "Walk": "Walk_Loop",
+    "Walk_Formal": "Walk_Formal_Loop",   # the watch's patrol
+    "Jog": "Jog_Fwd_Loop",
+    "Sprint": "Sprint_Loop",
+    "Crouch_Idle": "Crouch_Idle_Loop",
+    "Crouch_Walk": "Crouch_Fwd_Loop",
+    "Jump": "Jump_Loop",
+    "Jump_Start": "Jump_Start",
+    "Jump_Land": "Jump_Land",
+    "Death": "Death01",
+    "Interact": "Interact",
+    "Catch": "Punch_Cross",              # a guard seizing the thief
+    "Takedown": "Punch_Jab",             # the thief knocking someone out from behind
+    "Shoot": "Pistol_Shoot",             # the hand crossbow
+    "Idle_Lantern": "Idle_Lantern_Loop",
+    "Idle_Torch": "Idle_Torch_Loop",
+    "Idle_FoldArms": "Idle_FoldArms_Loop",
+    "Idle_Talking": "Idle_Talking_Loop",
+    "Walk_Carry": "Walk_Carry_Loop",
+    "Sitting_Enter": "Sitting_Enter",
+    "Sitting_Idle": "Sitting_Idle_Loop",
+    "Sitting_Exit": "Sitting_Exit",
+    "PickUp": "PickUp_Table",
+    "Chest_Open": "Chest_Open",
+    "Fixing_Kneeling": "Fixing_Kneeling",
+    "Throw": "OverhandThrow",
+    "ClimbUp": "ClimbUp_1m",
+    "Roll": "Roll",
+    "Hit_Chest": "Hit_Chest",
+    "Hit_Head": "Hit_Head",
+    "Sword_Idle": "Sword_Idle",
+    "Sword_Attack": "Sword_Attack",
+}
+MOVING = {"Walk", "Walk_Formal", "Jog", "Sprint", "Crouch_Walk", "Walk_Carry"}  # clips whose ground speed counts
+LOOK_AROUND_CYCLES = 4
+LOOK_YAW = math.radians(55.0)
 
-# --------------------------------------------------------------------------------------------
-# Vector / quaternion helpers (quaternions are (x, y, z, w) like glTF)
-# --------------------------------------------------------------------------------------------
+OUTFIT_GREEN = (70.0, 175.0)    # hue range (degrees) of the outfits' green cloth
+HAIR_COLOR = (0.16, 0.11, 0.075)
 
-
-def add(a, b): return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
-def sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
-def scale(a, s): return (a[0] * s, a[1] * s, a[2] * s)
-def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-def length(a): return math.sqrt(dot(a, a))
-def normalize(a): return scale(a, 1.0 / max(length(a), 1e-12))
-
-
-def qmul(a, b):
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
-
-
-def qconj(q): return (-q[0], -q[1], -q[2], q[3])
-
-
-def qnormalize(q):
-    n = math.sqrt(sum(c * c for c in q)) or 1.0
-    return tuple(c / n for c in q)
-
-
-def qrotate(q, v):
-    u = (q[0], q[1], q[2])
-    t = scale(cross(u, v), 2.0)
-    return add(add(v, scale(t, q[3])), cross(u, t))
-
-
-def qaxis(axis, angle):
-    axis = normalize(axis)
-    s = math.sin(angle * 0.5)
-    return (axis[0] * s, axis[1] * s, axis[2] * s, math.cos(angle * 0.5))
-
-
-def qarc(a, b):
-    """Shortest rotation taking direction a to direction b."""
-    a, b = normalize(a), normalize(b)
-    d = dot(a, b)
-    if d > 0.999999:
-        return (0.0, 0.0, 0.0, 1.0)
-    if d < -0.999999:
-        axis = cross((1.0, 0.0, 0.0), a)
-        if length(axis) < 1e-6:
-            axis = cross((0.0, 1.0, 0.0), a)
-        return qaxis(axis, math.pi)
-    c = cross(a, b)
-    return qnormalize((c[0], c[1], c[2], 1.0 + d))
+# Output file -> its parts. "outfits": (pack file, parts left out); "hair": hair styles; "green": what the outfit's
+# green becomes (hue in degrees or None for grey, saturation and value factors).
+CHARACTERS = {
+    "Thief.glb": {"outfits": [("Male_Ranger", ["Acc_Pauldron"])], "hair": [],
+                  "green": (None, 0.0, 0.62)},
+    "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
+                 "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
+                 "green": (212.0, 0.55, 0.8)},
+}
+BODY = "Superhero_Male_FullBody"
 
 
-def qslerp_linear(a, b, t):
-    if sum(x * y for x, y in zip(a, b)) < 0.0:
-        b = tuple(-c for c in b)
-    return qnormalize(tuple(x + (y - x) * t for x, y in zip(a, b)))
+# ------------------------------------------------------------------------------------------------ outside Blender
+
+def find_blender(given):
+    for candidate in [given, os.environ.get("BLENDER")] + BLENDER_PLACES:
+        if candidate and Path(candidate).is_file():
+            return candidate
+    return shutil.which("blender")
 
 
-# --------------------------------------------------------------------------------------------
-# GLB container
-# --------------------------------------------------------------------------------------------
-
-
-class Glb:
-    def __init__(self, path):
-        data = Path(path).read_bytes()
-        magic, version, _ = struct.unpack_from("<III", data, 0)
-        if magic != 0x46546C67 or version != 2:
-            raise ValueError(f"{path}: not a glTF 2.0 binary")
-        json_length, _ = struct.unpack_from("<II", data, 12)
-        self.json = json.loads(data[20:20 + json_length])
-        bin_offset = 20 + json_length
-        bin_length, _ = struct.unpack_from("<II", data, bin_offset)
-        self.bin = bytearray(data[bin_offset + 8:bin_offset + 8 + bin_length])
-
-    def read_accessor(self, index):
-        accessor = self.json["accessors"][index]
-        if accessor["componentType"] != 5126:
-            raise ValueError("only float accessors are supported here")
-        view = self.json["bufferViews"][accessor["bufferView"]]
-        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[accessor["type"]]
-        stride = view.get("byteStride", width * 4)
-        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        return [struct.unpack_from(f"<{width}f", self.bin, offset + i * stride) for i in range(accessor["count"])]
-
-    def add_accessor(self, values, kind):
-        """Appends tightly packed float data and returns the new accessor index."""
-        width = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[kind]
-        while len(self.bin) % 4:
-            self.bin.append(0)
-        offset = len(self.bin)
-        for value in values:
-            self.bin += struct.pack(f"<{width}f", *(value if width > 1 else (value,)))
-        self.json["bufferViews"].append({"buffer": 0, "byteOffset": offset, "byteLength": len(self.bin) - offset})
-        accessor = {"bufferView": len(self.json["bufferViews"]) - 1, "componentType": 5126, "count": len(values), "type": kind}
-        if kind == "SCALAR":
-            accessor["min"] = [min(values)]
-            accessor["max"] = [max(values)]
-        self.json["accessors"].append(accessor)
-        return len(self.json["accessors"]) - 1
-
-    def save(self, path):
-        while len(self.bin) % 4:
-            self.bin.append(0)
-        self.json["buffers"][0]["byteLength"] = len(self.bin)
-        text = json.dumps(self.json, separators=(",", ":"), sort_keys=True).encode("utf-8")
-        text += b" " * ((4 - len(text) % 4) % 4)
-        total = 12 + 8 + len(text) + 8 + len(self.bin)
-        out = struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(text), 0x4E4F534A) + text
-        out += struct.pack("<II", len(self.bin), 0x004E4942) + bytes(self.bin)
-        Path(path).write_bytes(out)
-
-
-# --------------------------------------------------------------------------------------------
-# Skeleton sampling
-# --------------------------------------------------------------------------------------------
-
-
-class Rig:
-    def __init__(self, glb):
-        self.glb = glb
-        self.nodes = glb.json["nodes"]
-        self.parent = {child: i for i, node in enumerate(self.nodes) for child in node.get("children", [])}
-        self.index = {node.get("name"): i for i, node in enumerate(self.nodes)}
-        self.rest = [(tuple(n.get("translation", (0, 0, 0))), tuple(n.get("rotation", (0, 0, 0, 1))), tuple(n.get("scale", (1, 1, 1))))
-                     for n in self.nodes]
-        # Parents first: process nodes in depth order.
-        self.order = sorted(range(len(self.nodes)), key=self.depth)
-
-    def depth(self, i):
-        d = 0
-        while i in self.parent:
-            i = self.parent[i]
-            d += 1
-        return d
-
-    def clip(self, name):
-        for animation in self.glb.json["animations"]:
-            if animation["name"] == name:
-                channels = []
-                for channel in animation["channels"]:
-                    sampler = animation["samplers"][channel["sampler"]]
-                    if sampler.get("interpolation", "LINEAR") not in ("LINEAR", "STEP"):
-                        raise ValueError(f"{name}: only LINEAR/STEP source clips are supported")
-                    times = [t[0] for t in self.glb.read_accessor(sampler["input"])]
-                    values = self.glb.read_accessor(sampler["output"])
-                    channels.append((channel["target"]["node"], channel["target"]["path"], sampler.get("interpolation", "LINEAR"), times, values))
-                return channels, max(c[3][-1] for c in channels)
-        raise KeyError(f"clip '{name}' not found")
-
-    def sample(self, channels, time):
-        pose = [list(r) for r in self.rest]
-        for node, path, interpolation, times, values in channels:
-            if time <= times[0]:
-                value = values[0]
-            elif time >= times[-1]:
-                value = values[-1]
-            else:
-                k = next(i for i in range(1, len(times)) if times[i] > time)
-                t = (time - times[k - 1]) / (times[k] - times[k - 1])
-                a, b = values[k - 1], values[k]
-                if interpolation == "STEP":
-                    value = a
-                elif path == "rotation":
-                    value = qslerp_linear(a, b, t)
-                else:
-                    value = tuple(x + (y - x) * t for x, y in zip(a, b))
-            slot = {"translation": 0, "rotation": 1, "scale": 2}.get(path)
-            if slot is not None:
-                pose[node][slot] = tuple(value)
-        return pose
-
-    def globals(self, pose):
-        result = [None] * len(self.nodes)
-        for i in self.order:
-            t, r, s = pose[i]
-            if i in self.parent:
-                pt, pr, ps = result[self.parent[i]]
-                result[i] = (add(pt, qrotate(pr, (t[0] * ps[0], t[1] * ps[1], t[2] * ps[2]))), qnormalize(qmul(pr, r)),
-                             (ps[0] * s[0], ps[1] * s[1], ps[2] * s[2]))
-            else:
-                result[i] = (t, qnormalize(r), s)
-        return result
-
-    def set_global_rotation(self, pose, globals_, node, rotation):
-        parent_rotation = globals_[self.parent[node]][1] if node in self.parent else (0, 0, 0, 1)
-        pose[node][1] = qnormalize(qmul(qconj(parent_rotation), rotation))
-
-
-# --------------------------------------------------------------------------------------------
-# Clip authoring
-# --------------------------------------------------------------------------------------------
-
-
-def solve_leg(rig, pose, side, foot_target, bend_axis):
-    """Two-bone IK: bends upperleg/lowerleg so the foot reaches foot_target, knee forward."""
-    upper, lower, foot = (rig.index[f"{bone}.{side}"] for bone in ("upperleg", "lowerleg", "foot"))
-    g = rig.globals(pose)
-    old_foot_rotation = g[foot][1]
-    hip, knee, ankle = g[upper][0], g[lower][0], g[foot][0]
-    thigh, shin = length(sub(knee, hip)), length(sub(ankle, knee))
-    to_target = sub(foot_target, hip)
-    distance = min(max(length(to_target), 1e-4), (thigh + shin) * 0.999)
-    direction = normalize(to_target)
-    along = (thigh * thigh - shin * shin + distance * distance) / (2.0 * distance)
-    height = math.sqrt(max(thigh * thigh - along * along, 0.0))
-    forward = normalize(cross(direction, bend_axis))
-    new_knee = add(add(hip, scale(direction, along)), scale(forward, height))
-    new_ankle = add(hip, scale(direction, distance))
-
-    # Upper leg: rotate its global orientation so the knee lands on new_knee.
-    upper_rotation = qmul(qarc(sub(knee, hip), sub(new_knee, hip)), g[upper][1])
-    rig.set_global_rotation(pose, g, upper, upper_rotation)
-    g = rig.globals(pose)
-    lower_rotation = qmul(qarc(sub(g[foot][0], g[lower][0]), sub(new_ankle, g[lower][0])), g[lower][1])
-    rig.set_global_rotation(pose, g, lower, lower_rotation)
-    g = rig.globals(pose)
-    rig.set_global_rotation(pose, g, foot, old_foot_rotation)  # keep the foot flat as in the source
-
-
-def crouch_pose(rig, pose):
-    source = rig.globals(pose)
-    feet = {side: source[rig.index[f"foot.{side}"]][0] for side in ("l", "r")}
-    hips = rig.index["hips"]
-    t = pose[hips][0]
-    pose[hips][0] = (t[0], t[1] - CROUCH_DROP, t[2])
-    # Knees bend around the hips' side axis (local X), so they point where the hips face.
-    bend_axis = qrotate(source[hips][1], (1.0, 0.0, 0.0))
-    for side in ("l", "r"):
-        solve_leg(rig, pose, side, feet[side], bend_axis)
-    # Lean forward from the spine, keep the eyes level.
-    for bone, angle in (("spine", CROUCH_LEAN * 0.6), ("chest", CROUCH_LEAN * 0.4), ("head", -CROUCH_LEAN * 0.7)):
-        node = rig.index[bone]
-        pose[node][1] = qnormalize(qmul(qaxis((1.0, 0.0, 0.0), angle), pose[node][1]))
-    return pose
-
-
-def look_pose(rig, pose, time, duration):
-    yaw = LOOK_YAW * math.sin(2.0 * math.pi * time / duration)
-    for bone, share in (("chest", 0.3), ("head", 0.7)):
-        node = rig.index[bone]
-        pose[node][1] = qnormalize(qmul(qaxis((0.0, 1.0, 0.0), yaw * share), pose[node][1]))
-    return pose
-
-
-def bake(rig, name, duration, pose_at):
-    """Samples pose_at(time) at FPS over [0, duration] and appends it as a new animation."""
-    frames = max(int(round(duration * FPS)), 1)
-    times = [duration * i / frames for i in range(frames + 1)]
-    poses = [pose_at(t) for t in times]
-    glb = rig.glb
-    input_accessor = glb.add_accessor(times, "SCALAR")
-    animation = {"name": name, "channels": [], "samplers": []}
-    for node in range(len(rig.nodes)):
-        for slot, path, kind in ((0, "translation", "VEC3"), (1, "rotation", "VEC4"), (2, "scale", "VEC3")):
-            values = [pose[node][slot] for pose in poses]
-            if all(max(abs(a - b) for a, b in zip(v, rig.rest[node][slot])) < 1e-6 for v in values):
-                continue  # matches the rest pose: nothing to animate
-            # Round so regenerating on another machine yields byte-identical files.
-            values = [tuple(round(c, 6) for c in v) for v in values]
-            animation["samplers"].append({"input": input_accessor, "output": glb.add_accessor(values, kind), "interpolation": "LINEAR"})
-            animation["channels"].append({"sampler": len(animation["samplers"]) - 1, "target": {"node": node, "path": path}})
-    glb.json["animations"].append(animation)
-
-
-def author_clips(rig):
-    for name, source in (("Crouch_Idle", "Idle"), ("Crouch_Walk", "Walking_A")):
-        channels, duration = rig.clip(source)
-        bake(rig, name, duration, lambda t, c=channels: crouch_pose(rig, rig.sample(c, t)))
-    channels, idle = rig.clip("Idle")
-    look_duration = idle * 4
-    bake(rig, "Look_Around", look_duration, lambda t: look_pose(rig, rig.sample(channels, t % idle), t, look_duration))
-
-
-# --------------------------------------------------------------------------------------------
-# Texture recolouring (the pack's rogue wears bright green; a thief wants charcoal)
-# --------------------------------------------------------------------------------------------
-
-
-def png_decode(data):
-    """Decodes an 8-bit RGB/RGBA PNG into (width, height, channels, bytearray of pixels)."""
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError("not a PNG")
-    offset, idat, header = 8, b"", None
-    while offset < len(data):
-        length, kind = struct.unpack_from(">I4s", data, offset)
-        chunk = data[offset + 8:offset + 8 + length]
-        if kind == b"IHDR":
-            header = struct.unpack(">IIBBBBB", chunk)
-        elif kind == b"IDAT":
-            idat += chunk
-        offset += 12 + length
-    width, height, depth, color, _, _, interlace = header
-    if depth != 8 or color not in (2, 6) or interlace:
-        raise ValueError("only 8-bit, non-interlaced RGB/RGBA PNGs are supported")
-    channels = 4 if color == 6 else 3
-    raw = zlib.decompress(idat)
-    stride = width * channels
-    pixels = bytearray(height * stride)
-    previous = bytearray(stride)
-    for y in range(height):
-        kind = raw[y * (stride + 1)]
-        line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
-        for x in range(stride):
-            left = line[x - channels] if x >= channels else 0
-            up = previous[x]
-            corner = previous[x - channels] if x >= channels else 0
-            if kind == 1:
-                line[x] = (line[x] + left) & 255
-            elif kind == 2:
-                line[x] = (line[x] + up) & 255
-            elif kind == 3:
-                line[x] = (line[x] + (left + up) // 2) & 255
-            elif kind == 4:
-                p = left + up - corner
-                pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
-                line[x] = (line[x] + (left if pa <= pb and pa <= pc else up if pb <= pc else corner)) & 255
-        pixels[y * stride:(y + 1) * stride] = line
-        previous = line
-    return width, height, channels, pixels
-
-
-def png_encode(width, height, channels, pixels):
-    stride = width * channels
-    raw = b"".join(b"\x00" + bytes(pixels[y * stride:(y + 1) * stride]) for y in range(height))
-
-    def chunk(kind, payload):
-        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF)
-
-    header = struct.pack(">IIBBBBB", width, height, 8, 6 if channels == 4 else 2, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
-
-
-def recolor_greens(glb, tint):
-    """Replaces green hues in the embedded colour atlas with `tint` scaled by the original brightness."""
-    image = glb.json["images"][0]
-    view = glb.json["bufferViews"][image["bufferView"]]
-    start = view.get("byteOffset", 0)
-    width, height, channels, pixels = png_decode(bytes(glb.bin[start:start + view["byteLength"]]))
-    for i in range(0, len(pixels), channels):
-        r, g, b = pixels[i] / 255.0, pixels[i + 1] / 255.0, pixels[i + 2] / 255.0
-        if g > r * 1.3 and g > b * 1.05 and g - min(r, b) > 0.15:
-            luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            for c in range(3):
-                pixels[i + c] = min(int(round(tint[c] * luminance * 255.0)), 255)
-    encoded = png_encode(width, height, channels, pixels)
-    # Append the new image and point the image at it (the old bytes stay unused in the buffer).
-    while len(glb.bin) % 4:
-        glb.bin.append(0)
-    glb.json["bufferViews"].append({"buffer": 0, "byteOffset": len(glb.bin), "byteLength": len(encoded)})
-    glb.bin += encoded
-    image["bufferView"] = len(glb.json["bufferViews"]) - 1
+def write_clips_lua(report):
+    lines = ["-- Written by Tools/ImportCharacters.py: do not edit. The characters' clips (Models/Characters/*.glb) and",
+             "-- each one's ground speed in m/s (how fast the feet move over the ground at playback rate 1; 0: in place).",
+             "-- Scripts scale playback by speed / ground_speed (Actor.animate, Player:update_animation).",
+             "return {"]
+    for name in sorted(report["clips"]):
+        clip = report["clips"][name]
+        lines.append(f'    {name} = {{ duration = {clip["duration"]:.3f}, ground_speed = {clip["ground_speed"]:.2f} }},')
+    lines.append("}")
+    CLIPS_LUA.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    blender = None
+    if "--blender" in args:
+        at = args.index("--blender")
+        blender = args[at + 1] if at + 1 < len(args) else None
+        del args[at:at + 2]
+    if len(args) != 1 or not Path(args[0]).is_dir():
         print(__doc__)
-        sys.exit(1)
-    source = Path(sys.argv[1]) / SOURCE_SUBDIR
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    for output, (input_name, tint) in CHARACTERS.items():
-        glb = Glb(source / input_name)
-        author_clips(Rig(glb))
-        if tint:
-            recolor_greens(glb, tint)
-        glb.json.setdefault("asset", {})["extras"] = {
-            "source": f"KayKit Character Pack: Adventurers 1.0 by Kay Lousberg - {input_name} (CC0 1.0)",
-            "modified": "Penumbra Tools/ImportCharacters.py: added Crouch_Idle, Crouch_Walk, Look_Around" + (", recoloured cloth" if tint else "")}
-        glb.save(OUTPUT / output)
-        print(f"{output}: {len(glb.json['animations'])} clips, {(OUTPUT / output).stat().st_size // 1024} KiB")
-    shutil.copyfile(Path(sys.argv[1]) / "addons/kaykit_character_pack_adventures/LICENSE.txt", OUTPUT / "KayKit_LICENSE.txt")
+        return 2
+    blender = find_blender(blender)
+    if not blender:
+        print("Blender not found: pass --blender <path> or set BLENDER")
+        return 1
+    report_path = OUTPUT / "Characters.json"
+    command = [blender, "-b", "--factory-startup", "--python", str(Path(__file__).resolve()), "--",
+               str(Path(args[0]).resolve()), str(report_path)]
+    result = subprocess.run(command)
+    if result.returncode != 0 or not report_path.is_file():
+        print("Blender failed")
+        return 1
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    write_clips_lua(report)
+    for name, info in report["files"].items():
+        print(f"{name}: {info['triangles']} triangles, {info['bytes'] / 1e6:.1f} MB, nodes {', '.join(info['nodes'])}")
+    print(f"{len(report['clips'])} clips; {CLIPS_LUA.relative_to(ROOT)} written")
+    return 0
+
+
+# ------------------------------------------------------------------------------------------------ inside Blender
+
+def in_blender(packs, report_path):
+    import bpy
+    import numpy as np
+    from mathutils import Quaternion, Vector
+
+    def find(name):
+        hits = sorted(Path(packs).rglob(name))
+        # The Godot/Unreal glTF exports carry the UE rig the clips are for.
+        hits = [h for h in hits if "Unity" not in str(h) and "Blender" not in str(h)] or hits
+        if not hits:
+            raise SystemExit(f"{name} not found under {packs}")
+        return str(hits[0])
+
+    def imported(path):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        return [o for o in bpy.data.objects if o not in before]
+
+    def remove(objects):
+        for o in list(objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    def attach(obj, rig):
+        """Onto the rig, skinned: a part parented to a bone (hair "rigged to the head bone") gets that bone's weight on
+        every vertex, so it follows the skeleton in the engine, which skins meshes rather than parenting them to joints."""
+        world = obj.matrix_world.copy()
+        bone = obj.parent_bone if obj.parent_type == 'BONE' else None
+        obj.parent = rig
+        obj.parent_type = 'OBJECT'
+        obj.matrix_world = world
+        if not any(m.type == 'ARMATURE' for m in obj.modifiers):
+            group = obj.vertex_groups.get(bone or "Head") or obj.vertex_groups.new(name=bone or "Head")
+            group.add(list(range(len(obj.data.vertices))), 1.0, 'REPLACE')
+            obj.modifiers.new("Armature", 'ARMATURE')
+        for m in obj.modifiers:
+            if m.type == 'ARMATURE':
+                m.object = rig
+
+    def head_only(mesh):
+        import bmesh
+        keep = {mesh.vertex_groups[n].index for n in ("Head", "neck_01") if n in mesh.vertex_groups}
+        drop = [v.index for v in mesh.data.vertices if sum(g.weight for g in v.groups if g.group in keep) < 0.5]
+        bm = bmesh.new()
+        bm.from_mesh(mesh.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in drop], context='VERTS')
+        bm.to_mesh(mesh.data)
+        bm.free()
+
+    def frames(action):
+        start, end = action.frame_range
+        return int(round(start)), int(round(end))
+
+    def use_action(rig, action):
+        rig.animation_data.action = action
+        if action and action.slots:
+            rig.animation_data.action_slot = action.slots[0]
+
+    # -------------------------------------------------------------- images
+
+    def pixels(image):
+        return np.array(image.pixels[:], dtype=np.float32).reshape(-1, 4)
+
+    def recolor_green(image, target):
+        hue, saturation, value = target
+        rgba = pixels(image)
+        rgb = rgba[:, :3]
+        high, low = rgb.max(axis=1), rgb.min(axis=1)
+        delta = high - low
+        safe = np.maximum(delta, 1e-6)
+        r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
+        h = np.where(high == r, ((g - b) / safe) % 6, np.where(high == g, (b - r) / safe + 2, (r - g) / safe + 4)) * 60.0
+        s = np.where(high > 0, delta / np.maximum(high, 1e-6), 0)
+        # Green cloth, softly: full inside the range, fading over 15 degrees and at low saturation.
+        lo, hi = OUTFIT_GREEN
+        inside = np.clip(np.minimum(h - lo, hi - h) / 15.0 + 0.5, 0, 1) * np.clip((s - 0.08) / 0.12, 0, 1)
+        new_s = s * saturation
+        new_v = high * value
+        new_h = np.full_like(h, hue if hue is not None else 0.0)
+        c = new_v * new_s
+        x = c * (1 - np.abs((new_h / 60.0) % 2 - 1))
+        m = new_v - c
+        sector = (new_h // 60).astype(int) % 6
+        table = np.stack([np.stack([c, x, np.zeros_like(c)], 1), np.stack([x, c, np.zeros_like(c)], 1),
+                          np.stack([np.zeros_like(c), c, x], 1), np.stack([np.zeros_like(c), x, c], 1),
+                          np.stack([x, np.zeros_like(c), c], 1), np.stack([c, np.zeros_like(c), x], 1)], 0)
+        recolored = table[sector, np.arange(sector.size)] + m[:, None]
+        rgba[:, :3] = rgb * (1 - inside[:, None]) + recolored * inside[:, None]
+        image.pixels[:] = rgba.ravel()
+
+    def tint(image, color):
+        rgba = pixels(image)
+        rgba[:, :3] *= np.array(color, dtype=np.float32)
+        image.pixels[:] = rgba.ravel()
+
+    def finish_images(tmp):
+        """Scaled down and saved as JPEG (PNG where alpha matters), so the exporter stores them that way."""
+        for image in list(bpy.data.images):
+            if image.size[0] == 0:
+                continue
+            if image.packed_file:
+                image.unpack(method='USE_ORIGINAL')  # the pack's file next to the glTF: nothing is written there
+            name = image.name.rsplit(".", 1)[0] if image.name.lower().endswith(".png") else image.name
+            small = 1024 if image.size[0] >= 4096 else 512 if image.size[0] >= 2048 else image.size[0]
+            if image.size[0] != small:
+                image.scale(small, small)
+            alpha = name.startswith("T_Hair")
+            path = Path(tmp) / (name + (".png" if alpha else ".jpg"))
+            image.filepath_raw = str(path)
+            image.file_format = 'PNG' if alpha else 'JPEG'
+            image.save(quality=88)
+            image.name = name
+
+    # -------------------------------------------------------------- clips
+
+    def load_library():
+        for name in ("UAL1_Standard.glb", "UAL2_Standard.glb"):
+            remove(imported(find(name)))
+        wanted = set(CLIPS.values())
+        for action in list(bpy.data.actions):
+            if action.name not in wanted:
+                bpy.data.actions.remove(action)
+        for game, source in CLIPS.items():
+            action = bpy.data.actions.get(source)
+            if action is None:
+                raise SystemExit(f"the library has no clip {source}")
+            action.name = game
+            action.use_fake_user = True
+
+    def sample(rig, action, frame):
+        use_action(rig, action)
+        bpy.context.scene.frame_set(frame)
+        return {b.name: (b.location.copy(), b.rotation_quaternion.copy()) for b in rig.pose.bones}
+
+    def bake(rig, name, keys):
+        """A new clip from {frame: {bone: (location, rotation)}}."""
+        action = bpy.data.actions.new(name)
+        action.use_fake_user = True
+        use_action(rig, action)
+        for frame, pose in keys.items():
+            for bone in rig.pose.bones:
+                location, rotation = pose[bone.name]
+                bone.location = location
+                bone.rotation_quaternion = rotation
+                bone.keyframe_insert("location", frame=frame)
+                bone.keyframe_insert("rotation_quaternion", frame=frame)
+        return action
+
+    def author_clips(rig):
+        idle = bpy.data.actions["Idle"]
+        start, end = frames(idle)
+        length = end - start
+        total = length * LOOK_AROUND_CYCLES
+        # The bones' axes for "turn about the world's up" (in their rest frames).
+        up = {name: (rig.data.bones[name].matrix_local.to_3x3().inverted() @ Vector((0, 0, 1))).normalized()
+              for name in ("spine_03", "neck_01", "Head")}
+        share = {"spine_03": 0.35, "neck_01": 0.25, "Head": 0.4}
+        keys = {}
+        for frame in range(total + 1):
+            pose = sample(rig, idle, start + frame % length if frame < total else start)
+            # Look left, back, right, back: a slow sweep with holds at the ends.
+            phase = frame / total * 2 * math.pi
+            yaw = LOOK_YAW * math.sin(phase) * min(1.0, abs(math.sin(phase)) * 1.6)
+            for bone, factor in share.items():
+                location, rotation = pose[bone]
+                pose[bone] = (location, Quaternion(up[bone], yaw * factor) @ rotation)
+            keys[frame] = pose
+        bake(rig, "Look_Around", keys)
+        death = bpy.data.actions["Death"]
+        last = sample(rig, death, frames(death)[1])
+        bake(rig, "Death_Pose", {0: last, 1: last})
+        use_action(rig, None)
+
+    def measure(rig, action):
+        """Seconds, and the speed of the planted foot over the ground (m/s at rate 1)."""
+        start, end = frames(action)
+        fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+        feet = []
+        use_action(rig, action)
+        for frame in range(start, end + 1):
+            bpy.context.scene.frame_set(frame)
+            feet.append([rig.matrix_world @ rig.pose.bones[f].head for f in ("foot_l", "foot_r")])
+        speeds = []
+        for i in range(1, len(feet)):
+            low = min(feet[i][0].z, feet[i][1].z)
+            for k in (0, 1):
+                if feet[i][k].z <= low + 0.02:
+                    speeds.append((feet[i][k] - feet[i - 1][k]).xy.length * fps)
+        speeds.sort()
+        ground = speeds[len(speeds) // 2] if speeds else 0.0
+        return (end - start) / fps, ground if ground > 0.1 else 0.0
+
+    # -------------------------------------------------------------- one file
+
+    def build(name, spec, out_dir, tmp):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        rig = None
+        for outfit, leave_out in spec["outfits"]:
+            objects = imported(find(outfit + ".gltf"))
+            this_rig = next(o for o in objects if o.type == 'ARMATURE')
+            if rig is None:
+                rig = this_rig
+                rig.name = "Armature"
+            prefix = outfit.split("_", 1)[1]  # Male_Ranger -> Ranger
+            for o in objects:
+                if o.type != 'MESH':
+                    continue
+                part = o.name.split("_", 2)[2] if o.name.count("_") >= 2 else o.name
+                if o.name.startswith("Icosphere") or part in leave_out:
+                    bpy.data.objects.remove(o, do_unlink=True)
+                    continue
+                o.name = f"{prefix}_{part}"
+                attach(o, rig)
+            if this_rig is not rig:
+                remove([this_rig])
+            remove([o for o in bpy.data.objects if o.name.startswith("Icosphere")])
+        body = imported(find(BODY + ".gltf"))
+        for o in body:
+            if o.type != 'MESH' or o.name.startswith("Icosphere"):
+                continue
+            if o.name.lower().startswith("superhero"):
+                head_only(o)
+                o.name = "Face"
+            attach(o, rig)
+        remove([o for o in body if o.type == 'ARMATURE' or o.name.startswith("Icosphere")])
+        for style in spec["hair"]:
+            hair = imported(find(style + ".gltf"))
+            for o in hair:
+                if o.type == 'MESH' and not o.name.startswith("Icosphere"):
+                    o.name = style
+                    attach(o, rig)
+            remove([o for o in hair if o.type == 'ARMATURE' or o.name.startswith("Icosphere")])
+
+        # One image per texture (each hair file brings its own copy), loaded so its pixels can change.
+        for image in sorted(bpy.data.images, key=lambda i: i.name):
+            base = re.sub(r"\.\d{3}$", "", image.name)
+            first = bpy.data.images.get(base)
+            if first is not None and first is not image:
+                image.user_remap(first)
+                bpy.data.images.remove(image)
+        for image in bpy.data.images:
+            try:
+                image.pixels[0]
+            except (IndexError, RuntimeError):
+                continue
+            if image.size[0] == 0:
+                continue
+            if image.name.startswith("T_Ranger_BaseColor"):
+                recolor_green(image, spec["green"])
+            elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
+                tint(image, HAIR_COLOR)
+        finish_images(tmp)
+
+        load_library()
+        rig.animation_data_create()
+        author_clips(rig)
+        clips = {}
+        for action in sorted(bpy.data.actions, key=lambda a: a.name):
+            duration, ground = measure(rig, action)
+            ground = ground if action.name in MOVING else 0.0
+            clips[action.name] = {"duration": round(duration, 3), "ground_speed": round(ground, 2)}
+        use_action(rig, None)
+        for action in sorted(bpy.data.actions, key=lambda a: a.name):
+            track = rig.animation_data.nla_tracks.new()
+            track.name = action.name
+            track.strips.new(action.name, int(action.frame_range[0]), action)
+            track.mute = True
+
+        meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+        triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
+        path = Path(out_dir) / name
+        bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',
+                                  export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
+                                  export_morph=False, export_image_format='AUTO', export_cameras=False,
+                                  export_lights=False, export_extras=False)
+        return clips, {"triangles": triangles, "bytes": path.stat().st_size, "nodes": sorted(o.name for o in meshes)}
+
+    import tempfile
+    report = {"files": {}, "clips": {}}
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, spec in CHARACTERS.items():
+            clips, info = build(name, spec, Path(report_path).parent, tmp)
+            report["files"][name] = info
+            report["clips"] = clips
+    Path(report_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        import bpy  # noqa: F401  (inside Blender)
+    except ImportError:
+        sys.exit(main())
+    rest = sys.argv[sys.argv.index("--") + 1:]
+    in_blender(rest[0], rest[1])

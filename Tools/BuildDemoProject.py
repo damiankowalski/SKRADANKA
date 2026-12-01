@@ -236,20 +236,33 @@ def build_prefabs():
 # Characters
 # --------------------------------------------------------------------------------------------
 
-# Skinned, animated characters (KayKit Adventurers, CC0; see Models/Characters/README.md). One file
-# carries several weapons and accessories: each character hides the parts it does not use.
-THIEF = ("Thief.glb", ["Knife", "Knife_Offhand", "2H_Crossbow", "Throwable"])
-WATCHMAN = ("Knight.glb", ["Knight_Cape", "1H_Sword_Offhand", "2H_Sword", "Badge_Shield", "Rectangle_Shield", "Spike_Shield"])
-KNIGHT = ("Knight.glb", ["1H_Sword_Offhand", "2H_Sword", "Round_Shield", "Rectangle_Shield", "Spike_Shield"])
-# The cook: the knight's body without armour, weapons or cape.
-COOK = ("Knight.glb", ["1H_Sword_Offhand", "1H_Sword", "2H_Sword", "Badge_Shield", "Round_Shield", "Rectangle_Shield", "Spike_Shield",
-                       "Knight_Helmet", "Knight_Cape"])
+# Skinned, animated characters (Quaternius, CC0; see Models/Characters/README.md): one file carries several
+# outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in a charcoal
+# ranger's outfit and hood. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
+# peasant's clothes, three hair styles and a beard.
+MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
+              "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
+              "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"]
+
+
+def male(*wearing):
+    """Male.glb showing the parts whose names start with one of `wearing` (and the face, always)."""
+    return ("Male.glb", [part for part in MALE_PARTS if not part.startswith(wearing)])
+
+
+THIEF = ("Thief.glb", [])
+# A watchman: the livery without the hood, short hair and a beard.
+WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard")
+# The sergeant of the watch: the pauldron and the hood up.
+KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood")
+# The cook, servants and townsfolk: peasant's clothes, buzzed hair.
+COOK = male("Peasant", "Hair_Buzzed")
 
 
 def character_model(doc, parent, character):
-    """The visible body: faces -Z like the entity (glTF models face +Z) and is about 1.8 m tall."""
+    """The visible body: faces -Z like the entity (glTF models face +Z) and is 1.8 m tall."""
     model, hidden = character
-    doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0), scale=(0.8, 0.8, 0.8)),
+    doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0)),
             Mesh={"Mesh": f"Models/Characters/{model}", "HiddenNodes": hidden},
             Animator={"Clip": "Idle", "BlendDuration": 0.2})
 
@@ -1969,6 +1982,32 @@ def build_audio_lab():
     doc.save("Scenes/AudioLab.pscene")
 
 
+# The character lab's figures: name, label, character.
+CHARACTER_LAB_FIGURES = (("Fig_Thief", "thief", THIEF), ("Fig_Watchman", "watchman", WATCHMAN),
+                         ("Fig_Sergeant", "sergeant", KNIGHT), ("Fig_Cook", "cook, servant", COOK))
+
+
+def build_character_lab():
+    """The character lab (docs/CharacterLab.md): every character side by side, 2.5 m apart, under a lamp each, facing
+    the thief, who walks among them. The lab's panel (Tab) plays any clip on all of them, at any speed, turns them, and
+    switches the light: the lamps, the moon only (how a guard sees them at night), or bright."""
+    doc = Document("PenumbraScene")
+    add_environment(doc, ambient=0.03, map_intensity=0.2, fog=0.004, moon=0.12)
+    box(doc, "Ground", (0, -0.5, 0), (30, 1, 30), (0.3, 0.3, 0.32), surface="Stone")
+    spacing = 2.5
+    for index, (name, _, character) in enumerate(CHARACTER_LAB_FIGURES):
+        x = (index - (len(CHARACTER_LAB_FIGURES) - 1) / 2) * spacing
+        figure = doc.add(name, Transform=transform((x, 0, -3.0), (0, 180, 0)),
+                         CapsuleCollider={"Radius": 0.3, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
+        character_model(doc, figure, character)
+        lamp(doc, f"{name}_Lamp", (x, 3.2, -1.8), intensity=7.0, light_range=7.0, shadows=False)
+    doc.add("Camera", Transform=transform((0, 2.5, 6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 200.0})
+    add_player(doc, (0, 0.05, 2.5))
+    doc.add("CharacterLab", Transform=transform(), Script={"Script": "Scripts/Lab/CharacterLab.lua", "Properties": {
+        "figure_names": ",".join(f"{name}:{label}" for name, label, _ in CHARACTER_LAB_FIGURES)}})
+    doc.save("Scenes/CharacterLab.pscene")
+
+
 def build_project_file():
     project = {"Name": "Penumbra Demo", "StartScene": "Scenes/Menu.pscene", "AssetDirectory": "Assets",
                "WindowWidth": 1600, "WindowHeight": 900}
@@ -1989,5 +2028,6 @@ if __name__ == "__main__":
     build_mission1()
     build_audio()
     build_audio_lab()
+    build_character_lab()
     build_prop_lab()
     print(f"Demo project written to {ROOT}")

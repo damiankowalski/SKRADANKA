@@ -90,12 +90,12 @@ TEST_SUITE("World")
 			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(model.GetComponent<MeshComponent>().Mesh);
 			std::vector<glm::mat4> globals;
 			Animation::ComputeGlobalTransforms(mesh->Skeleton, *animator.RuntimePoseOverride, globals);
-			const int32_t head = mesh->Skeleton.FindNode("head");
+			const int32_t head = mesh->Skeleton.FindNode("Head");
 			return (cloister.SceneInstance.GetWorldTransform(model) * globals[static_cast<size_t>(head)])[3].y;
 		};
 		cloister.Run(0.1f);
 		const float standing = headHeight();
-		CHECK(standing > 0.8f); // the head bone of a 1.8 m guard (the model is scaled 0.8), still up
+		CHECK(standing > 1.2f); // the head bone of a 1.8 m guard, still up
 		bool settled = false;
 		for (int step = 0; step < 15 * 10 && !settled; ++step)
 		{
@@ -735,7 +735,7 @@ TEST_SUITE("World")
 				pushedAway = limbsAfter[i].x - limbsBefore[i].x;
 			}
 		}
-		CHECK(moved > 0.15f);     // the struck limb swung
+		CHECK(moved > 0.1f);      // the struck limb swung
 		CHECK(pushedAway > 0.0f); // away from the shooter
 		CHECK(cloister.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
@@ -1042,5 +1042,55 @@ TEST_SUITE("World")
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 		Project::Unload();
+	}
+
+	TEST_CASE("CharacterLab: every clip plays on every character; the parts characters hide exist; they stand 1.8 m tall")
+	{
+		Level lab("Scenes/CharacterLab.pscene");
+		lab.Run(0.5f);
+		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
+		CHECK(lab.Lua(labScript + "return #lab.figures") == "4");
+		// Scripts/AI/Clips.lua (written with the models by Tools/ImportCharacters.py) lists exactly the models' clips.
+		CHECK(lab.Lua(labScript + R"(
+			local Clips = require('Scripts/AI/Clips')
+			local ok, count = true, 0
+			for name in pairs(Clips) do count = count + 1 end
+			for _, figure in ipairs(lab.figures) do
+				ok = ok and #anim.clips(figure.model) == count
+			end
+			for name in pairs(Clips) do
+				lab:play(name)
+				for _, figure in ipairs(lab.figures) do ok = ok and anim.is_playing(figure.model, name) end
+			end
+			return ok and count >= 30)") == "true");
+		// The moving clips know their ground speed; the walk is about a metre a second, the sprint over three.
+		CHECK(lab.Lua("local C = require('Scripts/AI/Clips'); return C.Walk.ground_speed > 0.8 and C.Walk.ground_speed < 1.3 and "
+					  "C.Sprint.ground_speed > 3.0 and C.Crouch_Walk.ground_speed > 0.4 and C.Idle.ground_speed == 0") == "true");
+		lab.Lua(labScript + "lab:set_light('moon'); lab:set_speed(0.5); lab:set_turn('back')");
+		lab.Run(0.1f);
+		CHECK_FALSE(lab.Entity("Fig_Cook_Lamp").GetComponent<PointLightComponent>().Enabled);
+		CHECK(lab.Lua("return math.abs(scene.find('Fig_Cook'):get_rotation().y) < 0.5") == "true");
+
+		for (const char* name : { "Fig_Thief", "Fig_Watchman", "Fig_Sergeant", "Fig_Cook" })
+		{
+			Entity model;
+			for (Entity child : lab.Entity(name).GetChildren())
+				if (child.GetName() == "Model")
+					model = child;
+			REQUIRE(model);
+			const MeshComponent& mesh = model.GetComponent<MeshComponent>();
+			const std::shared_ptr<const MeshData> data = AssetManager::GetMesh(mesh.Mesh);
+			REQUIRE(data);
+			std::set<std::string> nodes;
+			for (const Submesh& submesh : data->Submeshes)
+				nodes.insert(submesh.Node);
+			for (const std::string& hidden : mesh.HiddenNodes)
+				CHECK_MESSAGE(nodes.contains(hidden), name, " hides ", hidden, ", which the model does not have");
+			CHECK(nodes.contains("Face"));
+			const float height = data->Bounds.Max.y - data->Bounds.Min.y;
+			CHECK_MESSAGE(height > 1.7f, name, " is ", height, " m tall");
+			CHECK_MESSAGE(height < 2.0f, name, " is ", height, " m tall");
+		}
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 }

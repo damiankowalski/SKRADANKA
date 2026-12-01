@@ -59,7 +59,7 @@ function Servant:chores(dt)
     end
     if self.wait > 0 then
         self.wait = self.wait - dt
-        Actor.stand(self, "Use_Item")
+        Actor.stand(self, "Interact")
         return
     end
     if Actor.go(self, self.points[self.index], self.walk_speed) then
@@ -82,7 +82,7 @@ function Servant:on_update(dt)
 
     if self.fleeing or reaction.state ~= "Unaware" then Lamps.release(self) end
     if self.fleeing then
-        if Actor.go(self, self.bell_entity:get_position(), self.run_speed, "Running_A", 3.0) then
+        if Actor.go(self, self.bell_entity:get_position(), self.run_speed, "Sprint") then
             self:ring()
             self.fleeing = nil
             ai.calm(self.entity)

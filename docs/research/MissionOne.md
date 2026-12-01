@@ -112,7 +112,7 @@ Animation Library, CC0, M). The mission needs guards, the mayor, servants and to
 bodies (outfits, colours, hats, a lantern). Generating rigged characters with AI is not possible today (rejected in
 `AITools.md`), so the bodies come from CC0 and their variants from materials and attached props.
 
-The owner confirmed Quaternius (2026-11-26) and asked to see a mock-up first. With his approval the free "Standard"
+The owner confirmed Quaternius (2026-11-26) and asked to see a mock-up first. With their approval the free "Standard"
 zips of Universal Base Characters (129 MB) and Modular Character Outfits - Fantasy (294 MB), both CC0, came from
 quaternius.itch.io into a scratch folder outside the repository; the engine rendered them in the mood lab beside
 today's KayKit characters (images sent to the owner, not committed). What the mock-up showed:
@@ -137,6 +137,22 @@ today's KayKit characters (images sent to the owner, not committed). What the mo
   (roadmap, art pipeline).
 
 Nothing of the packs enters the repository before that package.
+
+**The second mock-up and the decision (2026-12-01).** The owner, spending nothing for now, asked whether characters
+can be made on the Mac for free. Blender 4.5 LTS was installed (with their approval), and two routes were built to
+the same four characters (thief, guard, townsman, townswoman) and rendered in the engine beside KayKit:
+
+* **A, MakeHuman (MPFB2 2.0.18 in Blender, CC0 assets, its game-engine rig)**: any body (age, weight, sex), but the
+  CC0 clothes are modern (jeans, overalls, suits), skin pokes through them, the textures came out mottled and the hair
+  barely rendered; 26,000-42,000 triangles; the library's clips had to be retargeted onto its skeleton (done, it
+  works, but another layer to keep).
+* **B, Quaternius (free outfits on the base body's head, the Universal Animation Library)**: one consistent
+  hand-painted look under the game's light, period clothes, 85 clips that play on the rig as they are;
+  18,000-32,000 triangles; only the "Superhero" proportions and two outfits, no armour.
+
+The owner chose **B**, with Blender for what the free packs lack (armour, hats, colour variants, LODs); MakeHuman
+stays a fallback for townsfolk variety. Part 1 landed (roadmap, Done). The silhouette points needed no retuning:
+the perception takes fixed points from the body's capsule, not the model, and a ragdoll's from its bones by name.
 
 ### F. Sound
 

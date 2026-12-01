@@ -1,0 +1,51 @@
+# A drive through the character lab as the owner plays it (PenumbraRuntime --drive, docs/Automation.md). Run it
+# windowed before handing the lab over: it presses the keys and clicks the panel through the real window.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/CharacterLab.pscene --drive DemoProject/Drives/CharacterLab.jsonl
+{"wait": 1.0}
+{"expect": "return #scene.find('CharacterLab'):script().figures == 4", "message": "four figures stand in the lab"}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return anim.is_playing(c, 'Idle') end end", "message": "the thief stands idle"}
+{"screenshot": "build/drive/CharacterLab/1_start.png"}
+{"expect": "drive_player = scene.find('Player'):get_position(); return true"}
+{"hold": "W", "seconds": 1.0}
+{"expect": "return (scene.find('Player'):get_position() - drive_player):length() > 1.0", "message": "W walks the thief"}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Jog' end end", "message": "walking at full pace he jogs"}
+{"press": "C"}
+{"hold": "S", "seconds": 0.8}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Crouch_Walk' end end", "message": "C and S: he sneaks back"}
+{"screenshot": "build/drive/CharacterLab/2_sneak.png"}
+{"press": "C"}
+{"frames": 10}
+{"press": "Tab"}
+{"frames": 2}
+{"expect": "return scene.find('CharacterLab'):script().open and game.get('ui_open')", "message": "Tab opens the panel"}
+{"click_ui": "Walk_Formal"}
+{"frames": 2}
+{"expect": "local l = scene.find('CharacterLab'):script(); return l.clip == 'Walk_Formal' and anim.is_playing(l.figures[2].model, 'Walk_Formal')", "message": "a click on a clip plays it on the figures"}
+{"click_ui": "x0.50"}
+{"frames": 2}
+{"expect": "local l = scene.find('CharacterLab'):script(); return l.speed == 0.5 and l.figures[1].model:get('Animator').Speed == 0.5", "message": "x0.50 slows them down"}
+{"wait": 0.5}
+{"screenshot": "build/drive/CharacterLab/3_walk_formal.png"}
+{"click_ui": "Light"}
+{"frames": 2}
+{"click_ui": "moon only"}
+{"frames": 2}
+{"expect": "local l = scene.find('CharacterLab'):script(); return l.light == 'moon' and not l.figures[1].lamp:get('PointLight').Enabled", "message": "moon only puts the lamps out"}
+{"screenshot": "build/drive/CharacterLab/4_moon.png"}
+{"click_ui": "bright"}
+{"frames": 2}
+{"click_ui": "Turn"}
+{"frames": 2}
+{"click_ui": "side"}
+{"frames": 2}
+{"expect": "return math.abs(scene.find('Fig_Cook'):get_rotation().y - 90) < 1", "message": "side turns the figures"}
+{"click_ui": "Clips"}
+{"frames": 2}
+{"click_ui": "x1.00"}
+{"frames": 2}
+{"click_ui": "Death"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CharacterLab/5_death_side.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}
