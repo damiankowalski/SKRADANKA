@@ -305,7 +305,7 @@ file is rejected), plays a series in a local listening room where the owner acce
 with a note, and promotes accepted sounds to `Assets/Audio/Generated` with their provenance. `Scenes/Listening.pscene`
 (now the audio lab) played them in place: a strip of seven floors, doors at 3, 10 and 25 m, wind or rain, a hearth, fog. The first cycle
 is done: of 61 clips in three series the owner accepted 26 (footsteps on stone, wood, metal and gravel,
-door shuts, an iron bolt, rain and fire loops), now in the game; two door creaks followed (2026-11-30), the wind goes round once more; Stable Audio 3 Medium is on trial against Small (`--model medium`). See `Tools/AudioGen/README.md`.
+door shuts, an iron bolt, rain and fire loops), now in the game; two door creaks followed (2026-11-30), the wind goes round once more; Stable Audio 3 Medium won the trial against Small and is the default (Small stays as `--model small-sfx`). See `Tools/AudioGen/README.md`.
 
 **The prop pipeline, part 1: PropGen and the first families** (2026-11-29):
 `Tools/PropGen` builds props from one script per family (Python's standard library, no Blender needed yet):
@@ -322,15 +322,17 @@ props, players, where each is used) with the owner's decision on each: candidate
 welcome), archived. Decisions live in `docs/assets/decisions.json` for every agent; sound candidates' decisions
 also reach AudioGen's feedback. Agents choose assets for levels from it (skill `penumbra-asset-library`). See `Tools/AssetLibrary/README.md`.
 
-## In progress
+**The audio lab** (2026-12-01, the owner's idea of 2026-11-30): `Scenes/AudioLab.pscene` replaces the listening
+scene: every floor to walk, run and drop onto from a ledge, a wall of doors each playing its own variant, the far
+doors, a hearth, and an in-game panel (Tab: ambience, any clip at a chosen distance and side, AudioGen's candidates
+through `Tools/AudioGen/lab.py`). `ui.mouse()`, `ui.mark()` and `ui.text_width()` for clickable panels;
+`Scripts/Lab/LabUI.lua`. See `docs/AudioLab.md`. With it: drives (`PenumbraRuntime --drive`: keys, taps, clicks by
+widget name, checks; AGENTS.md rule 7); the HUD font is Roboto from a distance field (sharp at any size, Polish
+letters included) instead of stb_easy_font; a click that goes down and up within one frame is no longer lost;
+AudioGen cleans its clips (high-pass, de-click, a spectral gate for effects) and uses Stable Audio 3 Medium by
+default; carpet, grass and moss share seven generated soft steps, the owner's first verdict made in the lab.
 
-**The audio lab** (M, branch `feature/audio-lab`, its PR after the asset library's #57; the owner's idea of
-2026-11-30): `Scenes/AudioLab.pscene` replaces the listening scene: every floor to walk, run and drop onto from a
-ledge, a wall of doors each playing its own variant, the far doors, a hearth, and an in-game panel (Tab: ambience,
-any clip at a chosen distance and side, AudioGen's candidates through `Tools/AudioGen/lab.py`). `ui.mouse()` for
-clickable panels; `Scripts/Lab/LabUI.lua`. See `docs/AudioLab.md`. With it: drives (`PenumbraRuntime --drive`: keys,
-clicks by widget name, checks; AGENTS.md rule 7), AudioGen's cleaning (high-pass, de-click, a spectral gate for
-effects) and Stable Audio 3 Medium as the default model.
+## In progress
 
 **The prop pipeline, part 2** (next): beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
