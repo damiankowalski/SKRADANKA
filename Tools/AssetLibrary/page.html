@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteka assetów</title>
+<style>
+:root{--bg:#15171a;--card:#1f2226;--ink:#e7e7e7;--dim:#9aa0a8;--line:#30343a;--ok:#5fbf7a;--chg:#e0b050;--arc:#7d838c;--cand:#6fa3e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px}
+h1{font-size:18px;margin:0 0 8px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+button,.chip{background:#272b31;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}
+.chip.on{background:#3a4250;border-color:#5a6578}
+input[type=search]{background:#101214;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-width:240px}
+label{color:var(--dim);font-size:13px}
+main{padding:14px 18px;max-width:1500px}
+h2{font-size:14px;color:var(--dim);margin:18px 0 8px;font-weight:600;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--cand);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:6px}
+.card{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.play{width:100%;height:30px;text-align:left}
+[hidden]{display:none!important}
+.card.accepted{border-top-color:var(--ok)}.card.change{border-top-color:var(--chg)}.card.archived{border-top-color:var(--arc);opacity:.7}
+.thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:#0e1012;display:block}
+.nothumb{width:100%;aspect-ratio:2.4;border-radius:5px;background:#0e1012;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px}
+audio{width:100%;height:30px}
+.name{font-weight:600;word-break:break-all}.meta{color:var(--dim);font-size:12px}.note{font-size:12px;color:#c9ccd1}
+.badge{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);margin-left:6px}
+.decide{display:flex;gap:4px;flex-wrap:wrap}.decide button{padding:3px 7px;font-size:12px}
+.decide button.on.accepted{background:var(--ok);color:#111}.decide button.on.change{background:var(--chg);color:#111}
+.decide button.on.archived{background:var(--arc);color:#111}.decide button.on.candidate{background:var(--cand);color:#111}
+input.note{background:#101214;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:12px;width:100%}
+.saved{font-size:11px;color:var(--dim);min-height:14px}
+a{color:#8cb4ea}
+</style></head><body>
+<header>
+  <h1>Biblioteka assetów <span class="meta" id="total"></span></h1>
+  <div class="row" id="kinds"></div>
+  <div class="row" id="statuses"></div>
+  <div class="row"><input type="search" id="search" placeholder="szukaj: nazwa, grupa, opis, notatka">
+    <label><input type="checkbox" id="ingame"> tylko w grze</label></div>
+</header>
+<main id="list"></main>
+<script>
+const KIND = {all: "Wszystko", texture: "Tekstury", prop: "Rekwizyty", sound: "Dźwięki", model: "Modele"};
+const STATUS = {candidate: "kandydat", accepted: "zaakceptowany", change: "do poprawy", archived: "archiwum"};
+const BUTTON = {accepted: "✓ akceptuj", change: "↻ popraw", archived: "🗄 archiwum", candidate: "○ kandydat"};
+let assets = [], kind = "all", statuses = new Set();
+try { kind = localStorage.getItem("kind") || "all"; } catch (e) {}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const file = p => "/file?path=" + encodeURIComponent(p);
+
+// The cards are built once; filters and the search only hide and show them (rebuilding ~250 cards with their
+// images and players on every keystroke took seconds). A sound card carries a light ▶ button: the real player is
+// made when it is clicked.
+const cards = new Map(), sections = [];
+let empty;
+async function load() {
+  assets = (await (await fetch("/api/assets")).json()).assets;
+  for (const a of assets) a.text = [a.id, a.group, a.note, a.location].join(" ").toLowerCase();
+  build();
+  apply();
+}
+function build() {
+  const list = document.getElementById("list"), groups = {};
+  for (const a of assets) (groups[KIND[a.kind] + " · " + a.group] ??= []).push(a);
+  const html = Object.keys(groups).sort().map((g, n) =>
+    `<section data-g="${n}"><h2></h2><div class="grid">${groups[g].map(card).join("")}</div></section>`).join("");
+  list.innerHTML = html + `<p class="meta" id="empty" hidden>Nic nie pasuje do filtrów.</p>`;
+  Object.keys(groups).sort().forEach((g, n) => {
+    const el = list.querySelector(`section[data-g="${n}"]`);
+    sections.push({name: g, el, title: el.querySelector("h2"), members: groups[g]});
+  });
+  for (const el of list.querySelectorAll(".card")) cards.set(el.dataset.id, el);
+  empty = document.getElementById("empty");
+}
+function matches(a, words, inGame, ignoreStatus) {
+  return (kind === "all" || a.kind === kind) && (ignoreStatus || !statuses.size || statuses.has(a.status))
+    && (!inGame || a.in_game) && words.every(w => a.text.includes(w) || a.decision_note.toLowerCase().includes(w));
+}
+function query() {
+  return {words: document.getElementById("search").value.toLowerCase().split(/\s+/).filter(Boolean),
+          inGame: document.getElementById("ingame").checked};
+}
+function filtered(ignoreStatus) {
+  const {words, inGame} = query();
+  return assets.filter(a => matches(a, words, inGame, ignoreStatus));
+}
+function renderChips() {
+  document.getElementById("total").textContent = `(${assets.length})`;
+  document.getElementById("kinds").innerHTML = Object.keys(KIND).map(k => {
+    const n = k === "all" ? assets.length : assets.filter(a => a.kind === k).length;
+    return `<span class="chip ${k === kind ? "on" : ""}" data-k="${k}">${KIND[k]} ${n}</span>`;
+  }).join("");
+  const base = filtered(true);
+  document.getElementById("statuses").innerHTML = Object.keys(STATUS).map(s =>
+    `<span class="chip ${statuses.has(s) ? "on" : ""}" data-s="${s}">${STATUS[s]} ${base.filter(a => a.status === s).length}</span>`).join("");
+}
+function apply() {
+  renderChips();
+  const {words, inGame} = query();
+  let total = 0;
+  for (const section of sections) {
+    let shown = 0;
+    for (const a of section.members) {
+      const on = matches(a, words, inGame, false);
+      const el = cards.get(a.id);
+      if (el.hidden === on) el.hidden = !on;
+      shown += on;
+    }
+    section.el.hidden = !shown;
+    if (shown) section.title.textContent = `${section.name} (${shown})`;
+    total += shown;
+  }
+  empty.hidden = total > 0;
+}
+let typing;
+function applySoon() { clearTimeout(typing); typing = setTimeout(apply, 120); }
+function card(a) {
+  let preview = `<div class="nothumb">brak podglądu</div>`;
+  if (a.preview && a.preview.endsWith(".png")) preview = `<img class="thumb" loading="lazy" decoding="async" src="${file(a.preview)}" alt="">`;
+  if (a.preview && a.preview.endsWith(".wav")) preview = `<button class="play" data-src="${esc(file(a.preview))}">▶ odtwórz</button>`;
+  const details = Object.entries(a.details || {}).filter(([, v]) => v !== null && v !== "" && v !== undefined)
+    .map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join(" / ") : v)}`).join(" · ");
+  return `<div class="card ${a.status}" data-id="${esc(a.id)}">
+    ${preview}
+    <div><span class="name">${esc(a.name)}</span><span class="badge">${STATUS[a.status]}</span></div>
+    <div class="meta">${a.in_game ? "w grze: " + esc(a.location) : "poza grą: " + esc(a.location || "katalog")}</div>
+    ${a.used_in.length ? `<div class="meta">używane: ${a.used_in.map(esc).join(", ")}</div>` : ""}
+    ${a.note ? `<div class="note">${esc(a.note.slice(0, 220))}</div>` : ""}
+    ${details ? `<div class="meta">${details}</div>` : ""}
+    <div class="decide">${Object.keys(BUTTON).map(s => `<button class="${s} ${a.status === s ? "on" : ""}" data-s="${s}">${BUTTON[s]}</button>`).join("")}</div>
+    <input class="note" placeholder="notatka (przy ↻ wymagana), linki mile widziane" value="${esc(a.decision_note)}">
+    <div class="saved">${a.decided ? "decyzja " + esc(a.decided) : ""} ${(a.decision_note.match(/https?:\/\/\S+/g) || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">link</a>`).join(" ")}</div>
+  </div>`;
+}
+// A decision shows at once on its own card (the rest of the page stays as it is: no images or players reloaded);
+// the server saves it in the background, and a refusal puts the card back with the reason.
+function paint(cardEl, a, message) {
+  cardEl.className = `card ${a.status}`;
+  cardEl.querySelector(".badge").textContent = STATUS[a.status];
+  cardEl.querySelectorAll(".decide button").forEach(b => b.classList.toggle("on", b.dataset.s === a.status));
+  const links = (a.decision_note.match(/https?:\/\/\S+/g) || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">link</a>`).join(" ");
+  cardEl.querySelector(".saved").innerHTML = message ?? `${a.decided ? "decyzja " + esc(a.decided) : ""} ${links}`;
+}
+async function decide(cardEl, status) {
+  const id = cardEl.dataset.id, note = cardEl.querySelector("input.note").value;
+  const a = assets.find(x => x.id === id);
+  if (status === "change" && !note.trim()) { paint(cardEl, a, "↻ wymaga notatki: co ma być inaczej"); cardEl.querySelector("input.note").focus(); return; }
+  const before = {status: a.status, decision_note: a.decision_note, decided: a.decided};
+  Object.assign(a, {status, decision_note: note});
+  paint(cardEl, a, "zapisuję…");
+  renderChips();
+  try {
+    const r = await fetch("/api/decision", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, status, note})});
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.error);
+    a.decided = out.date;
+    paint(cardEl, a);
+  } catch (err) {
+    Object.assign(a, before);
+    paint(cardEl, a, "błąd: " + esc(err.message));
+    renderChips();
+  }
+}
+document.addEventListener("click", e => {
+  const k = e.target.closest("[data-k]"), s = e.target.closest("#statuses [data-s]"), b = e.target.closest(".decide button");
+  const p = e.target.closest("button.play");
+  if (k) { kind = k.dataset.k; try { localStorage.setItem("kind", kind); } catch (err) {} apply(); }
+  if (s) { statuses.has(s.dataset.s) ? statuses.delete(s.dataset.s) : statuses.add(s.dataset.s); apply(); }
+  if (b) decide(b.closest(".card"), b.dataset.s);
+  if (p) {
+    // The real player, made on demand; one sound at a time.
+    document.querySelectorAll("audio").forEach(x => x.pause());
+    const player = document.createElement("audio");
+    Object.assign(player, {controls: true, autoplay: true, preload: "auto", src: p.dataset.src});
+    p.replaceWith(player);
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.matches("input.note")) {
+    const c = e.target.closest(".card"), a = assets.find(x => x.id === c.dataset.id);
+    if (a && a.decided) decide(c, a.status);
+  }
+});
+document.getElementById("search").addEventListener("input", applySoon);
+document.getElementById("ingame").addEventListener("change", apply);
+document.addEventListener("play", e => document.querySelectorAll("audio").forEach(x => x !== e.target && x.pause()), true);
+load();
+</script></body></html>

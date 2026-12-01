@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generates a series of sounds with Stable Audio 3 Small SFX (Tools/AudioGen/README.md).
+"""Generates a series of sounds with Stable Audio 3 Small SFX, or another pinned model (Tools/AudioGen/README.md).
 
     .venv/bin/python generate.py footstep_stone door_creak --variants 3 --series first
     .venv/bin/python generate.py footstep_stone --variants 3 --seed 2000 --series first   # more of one sound
     .venv/bin/python generate.py --reprocess --series first                                # checks again, no model
+    .venv/bin/python generate.py door_shut --model medium --series compare_medium              # Stable Audio 3 Medium
 
 A sound is a template in prompts/<sound>.json. Per variant the series folder out/<series>/ gets <sound>_<seed>.wav (as
 the game would play it: trimmed or looped, mono for 3D effects, normalised), <sound>_<seed>_raw.wav (the model's own
@@ -63,8 +64,8 @@ def finish(raw, rate, template):
                           limiter=template.get("limiter", False))
 
 
-def record(template, sound, seed, variation, prompt, settings, rate, wav, measures, failures, seconds_taken):
-    model = config()["model"]
+def record(template, sound, seed, variation, prompt, settings, rate, wav, measures, failures, seconds_taken, model=None):
+    model = model or config()["model"]
     return {
         "sound": sound,
         "file": wav.name,
@@ -98,7 +99,7 @@ def run(args):
         return reprocess(series)
     from audiogen.model import Generator
     started = time.time()
-    generator = Generator()
+    generator = Generator(args.model)
     print(f"model loaded in {time.time() - started:.1f} s", flush=True)
     settings = {"steps": args.steps or defaults["steps"], "cfg_scale": args.cfg_scale or defaults["cfg_scale"]}
     failed = 0
@@ -121,7 +122,8 @@ def run(args):
             checks.write_wav(wav, audio, rate)
             measures, failures = checks.check(audio, rate, template["category"], template.get("length"), template.get("loop", False),
                                            template.get("lufs_range"))
-            data = record(template, sound, seed, variation, prompt, settings, rate, wav, measures, failures, taken)
+            data = record(template, sound, seed, variation, prompt, settings, rate, wav, measures, failures, taken,
+                          generator.settings)
             wav.with_suffix(".json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
             failed += bool(failures)
             verdict = "ok" if not failures else "REJECTED: " + "; ".join(failures)
@@ -169,6 +171,7 @@ def main():
     parser.add_argument("--only", type=int, default=None, help="only variant n")
     parser.add_argument("--steps", type=int, default=0)
     parser.add_argument("--cfg-scale", type=float, default=0.0)
+    parser.add_argument("--model", default="default", help="default (Small SFX) or a name from config.json's models")
     parser.add_argument("--reprocess", action="store_true", help="checks and finished clips again from the raw files")
     args = parser.parse_args()
     if not args.sounds and not args.reprocess:

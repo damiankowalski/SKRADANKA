@@ -35,6 +35,14 @@ def one_box(size=(1.0, 0.5, 0.4), centre=(0, 0.25, 0), rotate=(0, 0, 0)):
     return prop
 
 
+def winds_with(face):
+    """The face's points wind counter-clockwise around its normal."""
+    a, b, c = face.points[:3]
+    ab, ac = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+    n = (ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0])
+    return sum(n[i] * face.normal[i] for i in range(3)) > 0
+
+
 def facing_out(prop):
     """Every face's points wind counter-clockwise around its normal, and the normal points away from the middle."""
     low, high = prop.bounds(0)
@@ -103,6 +111,31 @@ class MeshTests(unittest.TestCase):
         prop.lathe([(0.3, 0.0), (0.35, 0.4), (0.3, 0.8)], 12, "wood", caps=(True, True))
         self.assertTrue(facing_out(prop))
         self.assertEqual(prop.triangles(), 12 * 2 * 2 + 2 * 10)
+
+    def test_an_inside_lathe_faces_the_axis_and_its_floor_faces_up(self):
+        prop = Prop(SETTINGS["materials"], 3)
+        part = prop.lathe([(0.2, 0.02), (0.25, 0.3)], 12, "wood", caps=(True, False), inside=True)
+        for face in part.faces[:-1]:
+            middle = [sum(p[i] for p in face.points) / len(face.points) for i in range(3)]
+            self.assertLess(face.normal[0] * middle[0] + face.normal[2] * middle[2], 0.0)
+        self.assertEqual(part.faces[-1].normal, (0.0, 1.0, 0.0))
+        # Winding still agrees with the normal (the checks read it so), here and in the written file.
+        self.assertTrue(all(winds_with(face) for face in part.faces))
+
+    def test_a_smooth_lathe_has_unit_vertex_normals_pointing_out(self):
+        prop = Prop(SETTINGS["materials"], 4)
+        part = prop.lathe([(0.1, 0.0), (0.2, 0.2), (0.1, 0.4)], 16, "clay", smooth=True)
+        for face in part.faces:
+            self.assertEqual(len(face.vertex_normals), len(face.points))
+            for point, normal in zip(face.points, face.vertex_normals):
+                self.assertAlmostEqual(sum(n * n for n in normal), 1.0, places=6)
+                self.assertGreater(normal[0] * point[0] + normal[2] * point[2], 0.0)
+                self.assertGreater(sum(normal[i] * face.normal[i] for i in range(3)), 0.0)
+        # The widest ring's normal is horizontal: the round belly has no crease there.
+        belly = [n for f in part.faces for p, n in zip(f.points, f.vertex_normals) if abs(p[1] - 0.2) < 1e-9]
+        self.assertTrue(all(abs(n[1]) < 1e-9 for n in belly))
+        primitive = prop.primitives(0)["clay"]
+        self.assertIn(part.faces[0].vertex_normals[0], primitive[1])
 
     def test_the_same_seed_builds_the_same_prop(self):
         a, b = (generate.build(FAMILIES["barrel"], "wine", SETTINGS)[0] for _ in range(2))
@@ -210,6 +243,33 @@ class CheckTests(unittest.TestCase):
             glb.write(path, "ghost", prop.primitives(0), materials, ASSETS)
             _, problems = check.inspect(path, ASSETS)
             self.assertTrue(any("is missing" in p for p in problems), problems)
+
+
+class FamilyTests(unittest.TestCase):
+    def build(self, family, variant):
+        return generate.build(FAMILIES[family], variant, SETTINGS)[0]
+
+    def test_a_stools_legs_stand_out_at_the_foot_or_upright(self):
+        for variant in ("milking", "tavern"):
+            prop = self.build("stool", variant)
+            for leg in (part for part in prop.parts if part.name == "leg"):
+                points = [p for face in leg.faces for p in face.points]
+                top = [p for p in points if p[1] > max(q[1] for q in points) - 1e-6]
+                foot = [p for p in points if p[1] < min(q[1] for q in points) + 0.01]
+                radius = lambda group: sum(math.hypot(p[0], p[2]) for p in group) / len(group)
+                self.assertGreaterEqual(radius(foot), radius(top) - 1e-6, variant)
+
+    def test_open_vessels_have_an_inside(self):
+        for family, variant in (("bucket", "well"), ("bucket", "washtub"), ("pottery", "bowl"), ("pottery", "mug"),
+                                ("pottery", "jug"), ("pottery", "storage_jar")):
+            prop = self.build(family, variant)
+            names = {part.name for part in prop.parts if 0 in part.lods}
+            self.assertIn("inside" if family == "pottery" else "inner", names, variant)
+            # Nothing closes the top: no upward face spans the whole opening.
+            low, high = prop.bounds(0)
+            caps = [f for part in prop.parts if 0 in part.lods and part.name not in ("handle", "bail") for f in part.faces
+                    if f.normal == (0.0, 1.0, 0.0) and abs(f.points[0][1] - high[1]) < 1e-9 and len(f.points) > 4]
+            self.assertEqual(caps, [], variant)
 
 
 class CommittedPropsTests(unittest.TestCase):

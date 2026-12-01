@@ -10,12 +10,24 @@ VARIANTS = {
 }
 
 
+WALL = 0.014  # the staves' thickness
+
+
 def build(prop, height, bottom, top, staves, bail, material):
     prop.lathe([(bottom, 0.0), (top, height)], staves, material, board=True, caps=(True, False), lods=(0,), name="staves")
     prop.lathe([(bottom, 0.0), (top, height)], max(8, staves // 2), material, board=True, caps=(True, False), lods=(1,),
                name="staves")
-    prop.lathe([(bottom - 0.01, height * 0.15), (bottom - 0.01, height * 0.15 + 0.01)], staves, material,
-               caps=(False, True), lods=(0,), name="floor")
+    # Open at the top: the staves' inner faces down to the floor, which sits a little above the ground, and the
+    # staves' cut ends around the rim (without them the far wall vanishes from view: only outer faces are drawn).
+    floor = height * 0.12
+
+    def radius_at(h):
+        return bottom + (top - bottom) * h / height - WALL
+
+    for lods, sides in (((0,), staves), ((1,), max(8, staves // 2))):
+        prop.lathe([(radius_at(floor), floor), (radius_at(height), height)], sides, material, board=True,
+                   caps=(True, False), inside=True, lods=lods, name="inner")
+        prop.lathe([(top, height), (radius_at(height), height)], sides, material, lods=lods, name="rim")
     prop.lathe([(bottom, 0.0), (top, height)], 6, material, caps=(True, False), lods=(2,), name="staves")
     for t in (0.15, 0.8):
         r = bottom + (top - bottom) * t + 0.004

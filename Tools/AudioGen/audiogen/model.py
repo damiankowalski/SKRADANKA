@@ -1,4 +1,5 @@
-"""Stable Audio 3 Small SFX at the revision pinned in config.json, loaded from the local Hugging Face cache only.
+"""Stable Audio 3 at the revision pinned in config.json, loaded from the local Hugging Face cache only: Small SFX by
+default ("model"), or another of config.json's "models" by name (`--model medium`).
 
 The library's own `from_pretrained` downloads the latest revision; this loader reads the pinned snapshot instead and
 points the text encoder at the same snapshot, with the Hub offline, so a run never fetches anything.
@@ -20,8 +21,18 @@ def hf_home():
     return Path(os.environ.get("HF_HOME") or os.path.expanduser(config()["hf_home_default"]))
 
 
-def snapshot_dir():
-    model = config()["model"]
+def model_settings(name=None):
+    """The default model ("model") or one of config.json's "models" by name: {id, revision, license}."""
+    settings = config()
+    if not name or name == "default":
+        return settings["model"]
+    if name not in settings.get("models", {}):
+        raise ModelNotAllowed(f"no model '{name}' in config.json (have: default, {', '.join(settings.get('models', {}))})")
+    return settings["models"][name]
+
+
+def snapshot_dir(model=None):
+    model = model or config()["model"]
     return hf_home() / "hub" / ("models--" + model["id"].replace("/", "--")) / "snapshots" / model["revision"]
 
 
@@ -31,9 +42,10 @@ class ModelNotAllowed(Exception):
 
 def check_model_allowed(settings, model_id):
     """The allow-list entry for a model; raises ModelNotAllowed for anything else (a new model is a deliberate PR)."""
+    pinned = [settings["model"]] + list(settings.get("models", {}).values())
     for entry in settings.get("allowed_models", []):
         if entry["id"] == model_id:
-            if not settings["model"].get("revision"):
+            if not any(m["id"] == model_id and m.get("revision") for m in pinned):
                 raise ModelNotAllowed(f"{model_id} has no pinned revision in config.json")
             return entry
     raise ModelNotAllowed(f"{model_id} is not on the allowed list in config.json")
@@ -42,8 +54,9 @@ def check_model_allowed(settings, model_id):
 class Generator:
     """The model, loaded once; `generate` makes one clip (float32 numpy array, channels x samples)."""
 
-    def __init__(self, device="cpu"):
-        check_model_allowed(config(), config()["model"]["id"])
+    def __init__(self, name=None, device="cpu"):
+        self.settings = model_settings(name)
+        check_model_allowed(config(), self.settings["id"])
         os.environ["HF_HOME"] = str(hf_home())
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
@@ -51,7 +64,7 @@ class Generator:
         from stable_audio_3.loading_utils import load_diffusion_cond
         from stable_audio_3.model import StableAudioModel
 
-        snapshot = snapshot_dir()
+        snapshot = snapshot_dir(self.settings)
         if not (snapshot / "model.safetensors").exists():
             raise FileNotFoundError(f"the pinned model is not in {snapshot}: run setup.sh download")
         with open(snapshot / "model_config.json", encoding="utf-8") as f:

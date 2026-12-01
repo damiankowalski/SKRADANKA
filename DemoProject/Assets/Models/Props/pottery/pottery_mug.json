@@ -22,14 +22,15 @@
         0.11
       ]
     ],
-    "segments": 12,
-    "handle": true
+    "segments": 20,
+    "handle": true,
+    "depth": null
   },
-  "source_hash": "7aa59da6f4a334d3",
+  "source_hash": "babdec6f48f10910",
   "budget": "clutter",
   "triangles": [
-    128,
-    60,
+    412,
+    180,
     20
   ],
   "bounds": {
@@ -39,7 +40,7 @@
       -0.047
     ],
     "max": [
-      0.0836,
+      0.0831,
       0.11,
       0.047
     ]

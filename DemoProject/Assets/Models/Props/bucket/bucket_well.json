@@ -11,11 +11,11 @@
     "bail": true,
     "material": "wood"
   },
-  "source_hash": "bd1ffa56c4d077bd",
+  "source_hash": "f44983822a2605d5",
   "budget": "clutter",
   "triangles": [
-    212,
-    22,
+    236,
+    60,
     16
   ],
   "bounds": {

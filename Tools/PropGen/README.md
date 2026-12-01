@@ -12,7 +12,13 @@ python3 Tools/PropGen/generate.py                  # every family; then the chec
 python3 Tools/PropGen/generate.py crate barrel      # some families
 python3 Tools/PropGen/generate.py --check           # only the checks
 PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProject   # engine screenshots
+python3 Tools/PropGen/thumbnails.py                 # then the .jsonl it writes: one thumbnail per prop
+PenumbraEditor --headless --exec docs/art/props/Thumbnails.jsonl --project DemoProject
 ```
+
+The thumbnails feed the asset library (`Tools/AssetLibrary`), where the owner accepts, archives or asks for
+changes. Each prop is shot alone in a studio the commands set up far from the prop lab (a stone floor, a key and a
+fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no Blender, no packages, nothing to install; it runs on the Mac and on Windows.
 
@@ -30,8 +36,11 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 ## How a prop is made
 
 * **Parts**: boxes (`Prop.box`: a board, a leg, a strap; turned by Euler degrees) and solids of revolution
-  (`Prop.lathe`: a barrel's staves, its heads and hoops), flat-shaded, in metres, Y up, with the pivot at the
-  middle of the base.
+  (`Prop.lathe`: a barrel's staves, its heads and hoops), in metres, Y up, with the pivot at the middle of the base.
+  Boards are flat-shaded; thrown pottery is shaded round (`smooth=True`), or it reads as faceted "low poly".
+* **Open vessels** (buckets, the washtub, pottery) are open at the top with a wall of real thickness: an inner
+  wall (`inside=True`, faces turned towards the axis, its floor facing up) and the rim's top. Only outer faces are
+  drawn, so a vessel without its inside shows the far half of its wall missing.
 * **Materials** are the generated texture sheets in `Assets/Textures` (config.json `materials`: oak boards, tarred
   boards, rusted iron, light and dark stone, lime plaster; clay, glaze and wax are plain colours until they have
   sheets of their own). A `.glb` refers to them by relative URI, never embeds them: the engine loads a sheet once
@@ -69,13 +78,13 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 | chest | dowry, strongbox, travel | 300-336 / 108-144 / 12 |
 | table | feast, kitchen, small | 132-192 / 108 / 60 |
 | chair | plain, slatted | 156-204 / 108 / 48 |
-| stool | milking, tavern | 60-80 / 60-80 / 56-60 |
+| stool | milking (legs splayed out), tavern (upright legs, stretchers) | 96-108 / 96-108 / 56-60 |
 | bench | long, short | 96 / 72 / 36 |
 | shelf | cellar, kitchen, low | 108-156 / 72-108 / 36-48 |
 | wine_rack | barrel, wall | 288-1032 / 144-312 / 60 |
 | door | cellar, house, leaf | 336-372 / 72 / 12 |
-| pottery | bowl, jug, mug, storage_jar | 124-200 / 60-116 / 20-32 |
-| bucket | washtub, well | 176-212 / 22-25 / 16 |
+| pottery | bowl, jug, mug, storage_jar | 412-476 / 180-236 / 20-32 |
+| bucket | washtub, well | 212-236 / 60-68 / 16 |
 | candlestick | pricket, table | 126 / 74 / 20 |
 | wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |

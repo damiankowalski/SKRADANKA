@@ -1813,6 +1813,7 @@ def build_prop_lab():
     add_prop(doc, "beam", "post_braced", (2.0, 0, back + 2.5), name="Kit_post_braced")
     add_prop(doc, "beam", "post", (-3.0, 0, back + 2.5), name="Kit_post")
     add_prop(doc, "beam", "ceiling_4m", (-0.5, 3.6, back + 2.5), name="Kit_beam")
+    add_prop(doc, "beam", "ceiling_6m", (-4.0, 0, back + 4.5), name="Kit_beam_long")
     add_prop(doc, "stairs", "storey", (8.5, 0, round(kit + 0.5, 3)), yaw=180, name="Kit_stairs_storey")
     add_prop(doc, "stairs", "cellar", (6.2, 0, round(kit + 1.5, 3)), yaw=180, name="Kit_stairs_cellar")
     add_prop(doc, "stairs", "short", (-1.0, 0, back + 0.95), yaw=180, name="Kit_stairs_short")

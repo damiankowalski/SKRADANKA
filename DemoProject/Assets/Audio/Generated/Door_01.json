@@ -1,0 +1,43 @@
+{
+  "sound": "door_creak",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Door",
+  "prompt": "Sound effect, door, wood, old, open, an old wooden door opened slowly, a long squeak of the hinge and a soft rub of the wood, recorded close with one microphone in a quiet room, dry and natural, a real solid wooden door, no music, no voices, no synthesizer.",
+  "variation": "an old wooden door opened slowly, a long squeak of the hinge and a soft rub of the wood",
+  "seed": 4002,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 6.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-small-sfx",
+  "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-11-30",
+  "ai_generated": true,
+  "generation_seconds": 3.8,
+  "checks": {
+    "measures": {
+      "seconds": 5.147,
+      "channels": 1,
+      "lufs": -30.02,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.003,
+      "tail_silence": 0.008
+    },
+    "failures": [],
+    "passed": true
+  },
+  "asset": "Audio/Generated/Door_01.wav",
+  "source": {
+    "series": "fourth",
+    "file": "door_creak_4002.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-11-30T21:08:56"
+  }
+}

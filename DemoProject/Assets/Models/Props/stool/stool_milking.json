@@ -8,25 +8,26 @@
     "radius": 0.15,
     "legs": 3,
     "round": true,
-    "material": "wood"
+    "material": "wood",
+    "splay": 10.0
   },
-  "source_hash": "07d248caaa1bc1e4",
+  "source_hash": "5041fa58c9034911",
   "budget": "clutter",
   "triangles": [
-    80,
-    80,
+    96,
+    96,
     56
   ],
   "bounds": {
     "min": [
       -0.15,
-      -0.0,
+      0.0,
       -0.15
     ],
     "max": [
       0.15,
       0.32,
-      0.15
+      0.1563
     ]
   },
   "collision": [
@@ -37,9 +38,9 @@
         0
       ],
       "half_extents": [
-        0.15,
+        0.1994,
         0.16,
-        0.15
+        0.1994
       ]
     }
   ],
