@@ -50,7 +50,9 @@ add_test(NAME Scene.CharacterLabDrive
             --fixed-timestep 0.0166667 --frames 3000 --width 1280 --height 720
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/CharacterLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo Scene.AudioLabDrive Scene.CharacterLabDrive PROPERTIES LABELS gpu TIMEOUT 600)
+set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo PROPERTIES LABELS gpu TIMEOUT 600)
+# The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes.
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive PROPERTIES LABELS gpu TIMEOUT 1200)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI
