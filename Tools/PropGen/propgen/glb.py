@@ -83,6 +83,15 @@ def write(path, name, primitives, materials, assets_dir, generator="Penumbra Pro
             pbr["metallicFactor"], pbr["roughnessFactor"] = spec.get("metallic", 0.0), spec.get("roughness", 0.8)
         if spec.get("normal"):
             material["normalTexture"] = texture(spec["normal"])
+        if spec.get("emissive"):
+            # Lit from inside: the colour, brighter than 1 through KHR_materials_emissive_strength.
+            material["emissiveFactor"] = [_f32(c) for c in spec["emissive"]]
+            strength = spec.get("emissive_strength", 1.0)
+            if strength != 1.0:
+                material["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": _f32(strength)}}
+                gltf.setdefault("extensionsUsed", [])
+                if "KHR_materials_emissive_strength" not in gltf["extensionsUsed"]:
+                    gltf["extensionsUsed"].append("KHR_materials_emissive_strength")
         gltf["materials"].append(material)
         index_type = UNSIGNED_SHORT if len(positions) < 65536 else UNSIGNED_INT
         gltf["meshes"][0]["primitives"].append({

@@ -280,7 +280,7 @@ namespace Penumbra {
 		if (const BoneAttachmentComponent* attachment = entity.TryGetComponent<BoneAttachmentComponent>())
 		{
 			if (const std::optional<glm::mat4> bone = m_PoseCache->GetNodeFrame(parent, attachment->Bone))
-				frame = frame * *bone;
+				frame = frame * (attachment->FollowRotation ? *bone : glm::translate(glm::mat4(1.0f), glm::vec3((*bone)[3])));
 		}
 		return frame;
 	}
@@ -293,7 +293,8 @@ namespace Penumbra {
 		glm::quat rotation = GetWorldRotation(parent);
 		if (const BoneAttachmentComponent* attachment = entity.TryGetComponent<BoneAttachmentComponent>())
 		{
-			if (const std::optional<glm::mat4> bone = m_PoseCache->GetNodeFrame(parent, attachment->Bone))
+			const std::optional<glm::mat4> bone = attachment->FollowRotation ? m_PoseCache->GetNodeFrame(parent, attachment->Bone) : std::nullopt;
+			if (bone)
 				rotation = rotation * glm::quat_cast(glm::mat3(*bone));
 		}
 		return glm::normalize(rotation);

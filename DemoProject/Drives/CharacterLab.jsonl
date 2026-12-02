@@ -49,21 +49,33 @@
 {"expect": "return math.abs(scene.find('Fig_Cook'):get_rotation().y - 90) < 1", "message": "side turns the figures"}
 {"click_ui": "Hands"}
 {"frames": 2}
-{"click_ui": "stand-ins"}
-{"frames": 2}
-{"expect": "return #scene.find('CharacterLab'):script().props == 4 * 5", "message": "stand-ins hang on every figure (four props and the lantern's light)"}
-{"expect": "for _, p in ipairs(scene.find('CharacterLab'):script().props) do if p.entity:get_position():distance((anim.bone_transform(p.model, p.bone))) > 0.6 then return false end end; return true", "message": "every stand-in sits on its bone"}
+{"expect": "return #scene.find('CharacterLab'):script():props() == 5", "message": "the figures carry five props: the thief's crossbow and blackjack, two swords, the watchman's lantern"}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Thief', 'Crossbow'); return p:get('BoneAttachment').Bone == 'spine_03' and p:get_position():distance((anim.bone_transform(m, 'spine_03'))) < 0.4", "message": "the crossbow hangs on the thief's back"}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Watchman', 'Lantern'); return p:get('BoneAttachment').FollowRotation == false and p:get_position():distance((anim.bone_transform(m, 'hand_r'))) < 0.25 and anim.layer_weight(m) > 0.9", "message": "the watchman holds his lantern up, hanging plumb"}
+{"click_ui": "thief aims"}
+{"wait": 0.5}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Thief', 'Crossbow'); return p:get('BoneAttachment').Bone == 'hand_r' and p:get_position():distance((anim.bone_transform(m, 'hand_r'))) < 0.2 and anim.layer_weight(m) > 0.9", "message": "thief aims: the crossbow in his hand, his upper body holding the shot"}
 {"click_ui": "Clips"}
 {"frames": 2}
 {"click_ui": "Walk"}
 {"wait": 0.6}
-{"expect": "local l = scene.find('CharacterLab'):script(); local p = l.props[1]; return p.name == 'Club' and p.entity:get_position():distance((anim.bone_transform(p.model, 'hand_r'))) < 0.3", "message": "the club stays in the walking hand"}
-{"screenshot": "build/drive/CharacterLab/5_stand_ins_walk.png"}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Thief', 'Crossbow'); return m:get('Animator').Clip == 'Walk' and anim.layer_weight(m) > 0.9 and p:get_position():distance((anim.bone_transform(m, 'hand_r'))) < 0.2", "message": "he walks and keeps aiming"}
+{"screenshot": "build/drive/CharacterLab/5_walk_aim.png"}
 {"click_ui": "Hands"}
 {"frames": 2}
+{"click_ui": "swinging"}
+{"wait": 0.6}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Watchman', 'Lantern'); return anim.layer_weight(m) < 0.05 and p:get_position():distance((anim.bone_transform(m, 'hand_r'))) < 0.25", "message": "swinging: the lantern arm goes with the walk, the lantern still in the hand"}
+{"screenshot": "build/drive/CharacterLab/6_lantern_swinging.png"}
+{"click_ui": "held up"}
+{"click_ui": "carried"}
+{"wait": 0.6}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local m, p = prop('Fig_Thief', 'Crossbow'); local wm = prop('Fig_Watchman', 'Lantern'); return p:get('BoneAttachment').Bone == 'spine_03' and anim.layer_weight(m) < 0.05 and anim.layer_weight(wm) > 0.9", "message": "carried: the crossbow back on his back, the lantern held up again"}
 {"click_ui": "nothing"}
 {"frames": 2}
-{"expect": "return #scene.find('CharacterLab'):script().props == 0 and scene.find('Fig_Cook_Club') == nil", "message": "nothing takes the stand-ins off"}
+{"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local _, lantern = prop('Fig_Watchman', 'Lantern'); for _, p in ipairs(scene.find('CharacterLab'):script():props()) do if p.entity:get('Mesh').Visible then return false end end; return not lantern:children()[1]:get('SpotLight').Enabled", "message": "nothing hides every prop and puts the lantern out"}
+{"click_ui": "carried"}
+{"frames": 2}
 {"click_ui": "Clips"}
 {"frames": 2}
 {"click_ui": "x1.00"}

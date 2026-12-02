@@ -126,6 +126,27 @@ namespace Penumbra::Animation {
 		}
 	}
 
+	void BlendMasked(const Skeleton& skeleton, int32_t root, const Pose& layer, float weight, Pose& pose)
+	{
+		const size_t count = std::min({ skeleton.Nodes.size(), layer.size(), pose.size() });
+		if (root < 0 || static_cast<size_t>(root) >= count)
+			return;
+		// Parents come before their children: one pass marks the subtree.
+		std::vector<bool> masked(count, false);
+		masked[static_cast<size_t>(root)] = true;
+		weight = std::clamp(weight, 0.0f, 1.0f);
+		for (size_t i = static_cast<size_t>(root); i < count; i++)
+		{
+			const int32_t parent = skeleton.Nodes[i].Parent;
+			if (i != static_cast<size_t>(root) && !(parent >= 0 && masked[static_cast<size_t>(parent)]))
+				continue;
+			masked[i] = true;
+			pose[i].Translation = glm::mix(pose[i].Translation, layer[i].Translation, weight);
+			pose[i].Rotation = NormalizedLerp(pose[i].Rotation, layer[i].Rotation, weight);
+			pose[i].Scale = glm::mix(pose[i].Scale, layer[i].Scale, weight);
+		}
+	}
+
 	glm::mat4 ToMatrix(const NodeTransform& transform)
 	{
 		glm::mat4 matrix = glm::mat4_cast(transform.Rotation);

@@ -25,8 +25,37 @@ namespace Penumbra {
 		}
 	}
 
+	void AnimationSystem::UpdateLayer(AnimatorComponent& animator, const MeshData* mesh, float deltaTime)
+	{
+		// A cleared clip fades out first, still playing: the arm comes down instead of snapping.
+		const bool fadingOut = animator.LayerClip.empty() && animator.RuntimeLayerWeight > 0.0f;
+		if (animator.LayerClip != animator.RuntimeLayerClip && !fadingOut)
+		{
+			if (mesh && !animator.LayerClip.empty() && !mesh->FindAnimation(animator.LayerClip))
+				PN_CORE_WARN("Animator: mesh '{}' has no layer clip '{}'", mesh->Name, animator.LayerClip);
+			// A new layer clip starts from its first frame; one coming in from nothing fades in from zero.
+			if (animator.RuntimeLayerClip.empty())
+				animator.RuntimeLayerWeight = 0.0f;
+			animator.RuntimeLayerClip = animator.LayerClip;
+			animator.RuntimeLayerTime = 0.0f;
+		}
+		const float target = animator.LayerClip.empty() ? 0.0f : std::clamp(animator.LayerWeight, 0.0f, 1.0f);
+		const float step = animator.BlendDuration > 0.0f ? deltaTime / animator.BlendDuration : 1.0f;
+		animator.RuntimeLayerWeight = animator.RuntimeLayerWeight < target ? std::min(animator.RuntimeLayerWeight + step, target)
+																		   : std::max(animator.RuntimeLayerWeight - step, target);
+		if (animator.LayerClip.empty() && animator.RuntimeLayerWeight <= 0.0f)
+		{
+			animator.RuntimeLayerClip.clear();
+			animator.RuntimeLayerTime = 0.0f;
+		}
+		else if (animator.Playing)
+			animator.RuntimeLayerTime =
+				Animation::WrapTime(animator.RuntimeLayerTime + deltaTime * animator.LayerSpeed, ClipDuration(mesh, animator.RuntimeLayerClip), true);
+	}
+
 	void AnimationSystem::UpdateAnimator(AnimatorComponent& animator, const MeshData* mesh, float deltaTime)
 	{
+		UpdateLayer(animator, mesh, deltaTime);
 		// A new target clip: crossfade from whatever is playing.
 		if (animator.Clip != animator.RuntimeClip)
 		{
@@ -145,6 +174,18 @@ namespace Penumbra {
 			// Smoothstep weight: eases in and out of the transition.
 			const float t = std::clamp(animator->RuntimeBlend, 0.0f, 1.0f);
 			Animation::BlendPoses(from, pose, t * t * (3.0f - 2.0f * t), pose);
+		}
+
+		// The layer over part of the body. Before the first update (editor) it shows at its authored weight.
+		const bool layerStarted = !animator->RuntimeLayerClip.empty();
+		const float layerWeight = layerStarted ? animator->RuntimeLayerWeight : (animator->LayerClip.empty() ? 0.0f : animator->LayerWeight);
+		const AnimationClip* layer = layerWeight > 0.0f ? mesh.FindAnimation(layerStarted ? animator->RuntimeLayerClip : animator->LayerClip) : nullptr;
+		const int32_t root = layer ? mesh.Skeleton.FindNode(animator->LayerBone) : -1;
+		if (root >= 0)
+		{
+			Pose layerPose = Animation::RestPose(mesh.Skeleton);
+			Animation::SampleClip(*layer, layerStarted ? animator->RuntimeLayerTime : 0.0f, layerPose);
+			Animation::BlendMasked(mesh.Skeleton, root, layerPose, std::clamp(layerWeight, 0.0f, 1.0f), pose);
 		}
 	}
 

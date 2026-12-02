@@ -8,6 +8,8 @@
 --           F = use (take loot, pick a pocket from behind, pick up / drop a body, or whatever the
 --               object offers: on_use / use_prompt), Tab = objectives,
 --           V = blackjack (knocks out an NPC from behind who is not on alert), Esc = release the mouse.
+-- What he carries (Scripts/AI/Props.lua): the crossbow on his back comes into his right hand while he aims (his upper
+-- body holds the aim, a layer over whatever his legs do); the blackjack at his hip comes into it for a swing.
 -- Left mouse means one thing while aiming (aim_action: shoot) and another without (plain_action:
 -- nothing yet), so other tools can claim either.
 -- Noise probe (when the noise_probe property is on): - / = pick a loudness, G makes that noise
@@ -23,6 +25,7 @@ local Compass = require("Scripts/Compass")
 local LightGem = require("Scripts/LightGem")
 local Mission = require("Scripts/Mission/Mission")
 local Noises = require("Scripts/AI/Noises")
+local Props = require("Scripts/AI/Props")
 
 local Player = {
     Properties = {
@@ -92,6 +95,10 @@ function Player:on_create()
     for _, child in ipairs(self.entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
+    self.crossbow = Props.find(self.model, "Crossbow")
+    self.blackjack_prop = Props.find(self.model, "Blackjack")
+    self.held = {}          -- socket each prop is in now (update_props moves them only on a change)
+    self.swing_timer = 0    -- the blackjack is in his hand while this runs
     self.pending_arrow = nil
     self.airborne = false
     self.fall_speed = 0
@@ -438,8 +445,31 @@ function Player:on_update(dt)
         self:update_arrows(dt)
         self:update_hands(dt)
     end
+    self:update_props(dt)
     self:update_noise_probe()
     self:draw_hud(dt)
+end
+
+-- The props follow what his hands do: the crossbow in his right hand while he aims (and not mid-swing), else on his
+-- back; the blackjack in his hand for a swing, else at his hip. Aiming, his upper body holds the shot's first frame.
+local AIM_LAYER = { clip = "Shoot", bone = "spine_02" }
+function Player:update_props(dt)
+    if not self.model then return end
+    self.swing_timer = math.max(self.swing_timer - dt, 0)
+    local swinging = self.swing_timer > 0
+    local aiming = self.aiming and not swinging
+    local function put(prop, socket)
+        if prop and self.held[prop.id] ~= socket then
+            Props.move(prop, self.model, socket)
+            self.held[prop.id] = socket
+        end
+    end
+    put(self.crossbow, aiming and "hand_r" or "back")
+    put(self.blackjack_prop, swinging and "hand_r" or "hip_r")
+    if aiming ~= self.aim_layer then
+        self.aim_layer = aiming
+        if aiming then anim.set_layer(self.model, AIM_LAYER.clip, AIM_LAYER.bone, 1.0, 0) else anim.clear_layer(self.model) end
+    end
 end
 
 -- ------------------------------------------------------------------ hands: use, blackjack, bodies
@@ -589,6 +619,7 @@ function Player:blackjack()
         anim.play(self.model, "Takedown", 0.05, false)
         self.shoot_timer = 0.5
     end
+    self.swing_timer = 0.5
     local npc = self:blackjack_target()
     if not npc then return "miss" end
     local state = ai.state(npc)

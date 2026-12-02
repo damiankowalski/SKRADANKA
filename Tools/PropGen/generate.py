@@ -73,6 +73,7 @@ def generate(names, settings, assets, out_root):
                 "parameters": parameters,
                 "source_hash": source_hash(module.__file__, HERE / "propgen" / "mesh.py"),
                 "budget": module.BUDGET,
+                **({"pivot": module.PIVOT} if getattr(module, "PIVOT", "base") != "base" else {}),
                 "triangles": [prop.triangles(lod) for lod in range(len(settings["lods"]))],
                 "bounds": {"min": [round(v, 4) for v in low], "max": [round(v, 4) for v in high]},
                 "collision": [{"center": [round(v, 4) for v in c], "half_extents": [round(v, 4) for v in e]}

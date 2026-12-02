@@ -488,4 +488,128 @@ TEST_SUITE("Animation")
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 	}
+
+	TEST_CASE("Animator layer: a clip over one bone's subtree, fading in and out")
+	{
+		Test::TemporaryProject project;
+		const MeshData mesh = ImportTestMesh(project);
+		const size_t hat = static_cast<size_t>(mesh.Skeleton.FindNode("Hat"));
+		auto hatAt = [&](const AnimatorComponent& animator) {
+			Pose pose;
+			AnimationSystem::EvaluatePose(mesh, &animator, pose);
+			std::vector<glm::mat4> globals;
+			Animation::ComputeGlobalTransforms(mesh.Skeleton, pose, globals);
+			return glm::vec3(globals[hat][3]);
+		};
+
+		// The body stands straight (Bend at 0); the layer bends from Upper down (Bend at 1).
+		AnimatorComponent animator;
+		animator.Clip = animator.RuntimeClip = "Bend";
+		animator.LayerClip = animator.RuntimeLayerClip = "Bend";
+		animator.LayerBone = "Upper";
+		animator.RuntimeLayerTime = 1.0f;
+		animator.RuntimeLayerWeight = 1.0f;
+		CHECK(Test::Near(hatAt(animator), glm::vec3(-1.0f, 1.0f, 0.0f)));
+		// Half weight: half way round the bend (normalized lerp of 0 and 90 degrees: 45).
+		animator.RuntimeLayerWeight = 0.5f;
+		const float r = std::sqrt(0.5f);
+		CHECK(Test::Near(hatAt(animator), glm::vec3(-r, 1.0f + r, 0.0f)));
+		// A mask below the bent bone leaves the bend out.
+		animator.RuntimeLayerWeight = 1.0f;
+		animator.LayerBone = "Hat";
+		CHECK(Test::Near(hatAt(animator), glm::vec3(0.0f, 2.0f, 0.0f)));
+		animator.LayerBone = "Missing";
+		CHECK(Test::Near(hatAt(animator), glm::vec3(0.0f, 2.0f, 0.0f)));
+
+		// Updates: a new layer fades in over BlendDuration, a weight of 0 fades it out, time loops at LayerSpeed.
+		AnimatorComponent live;
+		live.Clip = "Bend";
+		live.BlendDuration = 0.2f;
+		live.LayerClip = "Bend";
+		live.LayerBone = "Upper";
+		live.LayerSpeed = 0.5f;
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.1f);
+		CHECK(live.RuntimeLayerClip == "Bend");
+		CHECK(live.RuntimeLayerWeight == doctest::Approx(0.5f));
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.1f);
+		CHECK(live.RuntimeLayerWeight == doctest::Approx(1.0f));
+		CHECK(live.RuntimeLayerTime == doctest::Approx(0.1f));
+		live.LayerWeight = 0.0f;
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.15f);
+		CHECK(live.RuntimeLayerWeight == doctest::Approx(0.25f));
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.15f);
+		CHECK(live.RuntimeLayerWeight == 0.0f);
+		// A cleared clip fades out too, still playing, then lets go of the clip.
+		live.LayerWeight = 1.0f;
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.2f);
+		REQUIRE(live.RuntimeLayerWeight == doctest::Approx(1.0f));
+		live.LayerClip.clear();
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.1f);
+		CHECK(live.RuntimeLayerClip == "Bend");
+		CHECK(live.RuntimeLayerWeight == doctest::Approx(0.5f));
+		AnimationSystem::UpdateAnimator(live, &mesh, 0.1f);
+		CHECK(live.RuntimeLayerWeight == 0.0f);
+		CHECK(live.RuntimeLayerClip.empty());
+		// A ragdoll's pose wins over the layer.
+		live.RuntimePoseOverride = std::make_shared<Pose>(Animation::RestPose(mesh.Skeleton));
+		live.RuntimeLayerWeight = 1.0f;
+		live.RuntimeLayerTime = 1.0f;
+		CHECK(Test::Near(hatAt(live), glm::vec3(0.0f, 2.0f, 0.0f)));
+	}
+
+	TEST_CASE("Bone attachments without the bone's rotation hang plumb; Lua layers")
+	{
+		Test::TemporaryProject project;
+		project.WriteAsset("Models/Bar.gltf", Test::MakeSkinnedGltf());
+		AssetManager::Clear();
+
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		Entity bar = scene.CreateEntity("Bar");
+		bar.GetComponent<TransformComponent>().Translation = { 2.0f, 0.0f, 0.0f };
+		bar.AddComponent<MeshComponent>().Mesh = "Models/Bar.gltf";
+		AnimatorComponent& animator = bar.AddComponent<AnimatorComponent>();
+		animator.Clip = animator.RuntimeClip = "Bend";
+		animator.RuntimeTime = 1.0f;
+		Entity lantern = scene.CreateEntity("Lantern");
+		scene.SetParent(lantern, bar, false);
+		BoneAttachmentComponent& attachment = lantern.AddComponent<BoneAttachmentComponent>();
+		attachment.Bone = "Hat";
+		attachment.FollowRotation = false;
+		lantern.GetComponent<TransformComponent>().Translation = { 0.0f, -0.5f, 0.0f };
+
+		// Hat sits at (-1, 1, 0) in the bent pose; the offset stays straight down, the rotation the bar's.
+		CHECK(Test::Near(scene.GetWorldPosition(lantern), glm::vec3(1.0f, 0.5f, 0.0f)));
+		CHECK(Test::Near(scene.GetWorldRotation(lantern) * glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f)));
+		scene.SetWorldTransform(lantern, glm::translate(glm::mat4(1.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
+		CHECK(Test::Near(lantern.GetComponent<TransformComponent>().Translation, glm::vec3(0.0f, -1.0f, 0.0f)));
+
+		const ComponentInfo* info = ComponentRegistry::Find("Animator");
+		REQUIRE(info);
+		CHECK(info->Defaults().contains("LayerClip"));
+		CHECK_FALSE(info->Defaults().contains("LayerTime"));
+
+		scene.OnRuntimeStart();
+		std::string output;
+		const bool ok = scene.GetScriptEngine()->Execute(R"(
+			local bar = scene.find("Bar")
+			anim.set_layer(bar, "Bend", "Upper", 0.8, 0)
+			local a = bar:get("Animator")
+			assert(a.LayerClip == "Bend" and a.LayerBone == "Upper" and math.abs(a.LayerWeight - 0.8) < 1e-5 and a.LayerSpeed == 0, "set_layer")
+			assert(not pcall(anim.set_layer, bar, "Missing", "Upper"), "unknown layer clips error")
+			assert(not pcall(anim.set_layer, bar, "Bend", "Missing"), "unknown layer bones error")
+		)", output);
+		REQUIRE_MESSAGE(ok, output);
+		Test::Simulate(scene, 0.5f);
+		CHECK(animator.RuntimeLayerWeight == doctest::Approx(0.8f));
+		REQUIRE_MESSAGE(scene.GetScriptEngine()->Execute(R"(
+			anim.clear_layer(scene.find("Bar"))
+			assert(scene.find("Bar"):get("Animator").LayerWeight == 0, "clear_layer")
+		)", output), output);
+		Test::Simulate(scene, 0.5f);
+		CHECK(animator.RuntimeLayerWeight == 0.0f);
+		REQUIRE_MESSAGE(scene.GetScriptEngine()->Execute(R"(assert(anim.layer_weight(scene.find("Bar")) == 0, "layer_weight"))", output), output);
+		scene.OnRuntimeStop();
+		AssetManager::Clear();
+	}
 }

@@ -182,6 +182,17 @@ local function run(self)
     test.check(prop:get_position():distance(held) < 1e-3, "detached props stay where they were")
     prop:destroy()
 
+    -- layers: the right arm holds the lantern up over the idle, fades in and back out
+    anim.set_layer(model, "Idle_Lantern", "clavicle_r", 1.0, 1.0)
+    test.check(model:get("Animator").LayerClip == "Idle_Lantern", "anim.set_layer")
+    H.wait(0.6)
+    test.check(anim.layer_weight(model) > 0.9, "anim.layer_weight: the layer fades in")
+    test.check(not pcall(anim.set_layer, model, "NoSuchClip", "clavicle_r"), "unknown layer clips error")
+    test.check(not pcall(anim.set_layer, model, "Idle_Lantern", "NoSuchBone"), "unknown layer bones error")
+    anim.clear_layer(model)
+    H.wait(0.6)
+    test.check(anim.layer_weight(model) < 0.05, "anim.clear_layer: the layer fades out")
+
     -- ---------------------------------------------------------------- audio
     local speaker = scene.find("Speaker")
     test.check(audio.play(speaker), "audio.play")

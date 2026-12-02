@@ -813,6 +813,23 @@ namespace Penumbra {
 			return result;
 		});
 
+		// The layer over part of the body (AnimatorComponent Layer*): bone and everything below it play clip.
+		anim.set_function("set_layer", [requireAnimator](const ScriptEntity& e, const std::string& clip, const std::string& bone,
+											sol::optional<float> weight, sol::optional<float> speed) {
+			auto [animator, mesh] = requireAnimator(e);
+			if (mesh && !mesh->FindAnimation(clip))
+				throw std::runtime_error(std::format("mesh '{}' has no animation clip '{}'", mesh->Name, clip));
+			if (mesh && mesh->Skeleton.FindNode(bone) < 0)
+				throw std::runtime_error(std::format("mesh '{}' has no bone '{}'", mesh->Name, bone));
+			animator.LayerClip = clip;
+			animator.LayerBone = bone;
+			animator.LayerWeight = std::clamp(weight.value_or(1.0f), 0.0f, 1.0f);
+			animator.LayerSpeed = speed.value_or(1.0f);
+		});
+		// Fades the layer out (over the Animator's BlendDuration); the body plays its clip alone again.
+		anim.set_function("clear_layer", [requireAnimator](const ScriptEntity& e) { requireAnimator(e).first.LayerWeight = 0.0f; });
+		anim.set_function("layer_weight", [requireAnimator](const ScriptEntity& e) { return requireAnimator(e).first.RuntimeLayerWeight; });
+
 		// Bones (BoneAttachmentComponent): any node of the entity's mesh, with or without an Animator.
 		auto requireSkeleton = [](const ScriptEntity& e) -> std::shared_ptr<const MeshData> {
 			Entity entity = e.Resolve();

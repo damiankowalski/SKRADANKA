@@ -4682,7 +4682,11 @@
         },
         "Animator": {
           "Clip": "Idle",
-          "BlendDuration": 0.2
+          "BlendDuration": 0.2,
+          "LayerClip": "Idle_Lantern",
+          "LayerBone": "clavicle_r",
+          "LayerWeight": 1.0,
+          "LayerSpeed": 1.0
         }
       },
       "Parent": "1092"
@@ -4691,17 +4695,85 @@
       "ID": "1094",
       "Components": {
         "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1093"
+    },
+    {
+      "ID": "1095",
+      "Components": {
+        "Tag": {
           "Tag": "Lantern"
         },
         "Transform": {
           "Translation": [
-            0.25,
-            1.2,
-            -0.3
+            0,
+            -0.01,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_hand.glb",
+          "CastShadows": false
+        },
+        "BoneAttachment": {
+          "Bone": "middle_01_r",
+          "FollowRotation": false
+        }
+      },
+      "Parent": "1093"
+    },
+    {
+      "ID": "1096",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.16,
+            0
           ],
           "Rotation": [
             -15,
-            0,
+            180,
             0
           ],
           "Scale": [
@@ -4723,10 +4795,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1092"
+      "Parent": "1095"
     },
     {
-      "ID": "1095",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "GuardSouth"
@@ -4802,7 +4874,7 @@
       }
     },
     {
-      "ID": "1096",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4841,10 +4913,44 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1095"
+      "Parent": "1097"
     },
     {
-      "ID": "1097",
+      "ID": "1099",
+      "Components": {
+        "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1098"
+    },
+    {
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -4870,7 +4976,7 @@
       }
     },
     {
-      "ID": "1098",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -4907,7 +5013,7 @@
       }
     },
     {
-      "ID": "1099",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4938,10 +5044,78 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1098"
+      "Parent": "1101"
     },
     {
-      "ID": "1100",
+      "ID": "1103",
+      "Components": {
+        "Tag": {
+          "Tag": "Crossbow"
+        },
+        "Transform": {
+          "Translation": [
+            0.02,
+            0.0,
+            -0.21
+          ],
+          "Rotation": [
+            90,
+            0,
+            -20
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_crossbow.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "spine_03",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1102"
+    },
+    {
+      "ID": "1104",
+      "Components": {
+        "Tag": {
+          "Tag": "Blackjack"
+        },
+        "Transform": {
+          "Translation": [
+            -0.18,
+            -0.02,
+            0.06
+          ],
+          "Rotation": [
+            95.8,
+            78.3,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_blackjack.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1102"
+    },
+    {
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "Goal"
@@ -4980,7 +5154,7 @@
       }
     },
     {
-      "ID": "1101",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -5011,7 +5185,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1107",
       "Components": {
         "Tag": {
           "Tag": "Ambience"

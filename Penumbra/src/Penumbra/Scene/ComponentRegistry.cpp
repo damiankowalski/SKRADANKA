@@ -66,7 +66,12 @@ namespace Penumbra {
 			v("HiddenNodes", c.HiddenNodes);
 		}
 
-		template<typename V> void VisitFields(BoneAttachmentComponent& c, V&& v) { v("Bone", c.Bone); }
+		template<typename V>
+		void VisitFields(BoneAttachmentComponent& c, V&& v)
+		{
+			v("Bone", c.Bone);
+			v("FollowRotation", c.FollowRotation);
+		}
 
 		template<typename V>
 		void VisitFields(AnimatorComponent& c, V&& v)
@@ -75,11 +80,19 @@ namespace Penumbra {
 			v("Speed", c.Speed);
 			v("Loop", c.Loop);
 			v("Playing", c.Playing);
-			v("BlendDuration", c.BlendDuration);
+			v("BlendDuration", c.BlendDuration, "s");
+			v("Layer", Group);
+			v("LayerClip", c.LayerClip);
+			v("LayerBone", c.LayerBone);
+			v("LayerWeight", c.LayerWeight, "0-1");
+			v("LayerSpeed", c.LayerSpeed);
 			v("CurrentClip", c.RuntimeClip, FieldKind::Runtime);
 			v("Time", c.RuntimeTime, FieldKind::Runtime);
 			v("Blend", c.RuntimeBlend, FieldKind::Runtime);
 			v("Finished", c.RuntimeFinished, FieldKind::Runtime);
+			v("CurrentLayerClip", c.RuntimeLayerClip, FieldKind::Runtime);
+			v("LayerTime", c.RuntimeLayerTime, FieldKind::Runtime);
+			v("CurrentLayerWeight", c.RuntimeLayerWeight, FieldKind::Runtime);
 		}
 
 		template<typename V>

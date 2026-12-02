@@ -3855,6 +3855,40 @@
       "ID": "1079",
       "Components": {
         "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1078"
+    },
+    {
+      "ID": "1080",
+      "Components": {
+        "Tag": {
           "Tag": "GuardB"
         },
         "Transform": {
@@ -3927,7 +3961,7 @@
       }
     },
     {
-      "ID": "1080",
+      "ID": "1081",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -3963,26 +3997,98 @@
         },
         "Animator": {
           "Clip": "Idle",
-          "BlendDuration": 0.2
+          "BlendDuration": 0.2,
+          "LayerClip": "Idle_Lantern",
+          "LayerBone": "clavicle_r",
+          "LayerWeight": 1.0,
+          "LayerSpeed": 1.0
         }
       },
-      "Parent": "1079"
+      "Parent": "1080"
     },
     {
-      "ID": "1081",
+      "ID": "1082",
+      "Components": {
+        "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1081"
+    },
+    {
+      "ID": "1083",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
         },
         "Transform": {
           "Translation": [
-            0.25,
-            1.2,
-            -0.3
+            0,
+            -0.01,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_hand.glb",
+          "CastShadows": false
+        },
+        "BoneAttachment": {
+          "Bone": "middle_01_r",
+          "FollowRotation": false
+        }
+      },
+      "Parent": "1081"
+    },
+    {
+      "ID": "1084",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.16,
+            0
           ],
           "Rotation": [
             -15,
-            0,
+            180,
             0
           ],
           "Scale": [
@@ -4004,10 +4110,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1079"
+      "Parent": "1083"
     },
     {
-      "ID": "1082",
+      "ID": "1085",
       "Components": {
         "Tag": {
           "Tag": "HallCarpet"
@@ -4063,7 +4169,7 @@
       }
     },
     {
-      "ID": "1083",
+      "ID": "1086",
       "Components": {
         "Tag": {
           "Tag": "Grate"
@@ -4119,7 +4225,7 @@
       }
     },
     {
-      "ID": "1084",
+      "ID": "1087",
       "Components": {
         "Tag": {
           "Tag": "Lawn"
@@ -4175,7 +4281,7 @@
       }
     },
     {
-      "ID": "1085",
+      "ID": "1088",
       "Components": {
         "Tag": {
           "Tag": "Bucket"
@@ -4238,7 +4344,7 @@
       }
     },
     {
-      "ID": "1086",
+      "ID": "1089",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -4264,7 +4370,7 @@
       }
     },
     {
-      "ID": "1087",
+      "ID": "1090",
       "Components": {
         "Tag": {
           "Tag": "Cook"
@@ -4298,7 +4404,7 @@
       }
     },
     {
-      "ID": "1088",
+      "ID": "1091",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4341,10 +4447,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1087"
+      "Parent": "1090"
     },
     {
-      "ID": "1089",
+      "ID": "1092",
       "Components": {
         "Tag": {
           "Tag": "KitchenZone"
@@ -4377,7 +4483,7 @@
       }
     },
     {
-      "ID": "1090",
+      "ID": "1093",
       "Components": {
         "Tag": {
           "Tag": "WP_S1"
@@ -4402,7 +4508,7 @@
       }
     },
     {
-      "ID": "1091",
+      "ID": "1094",
       "Components": {
         "Tag": {
           "Tag": "WP_S2"
@@ -4427,7 +4533,7 @@
       }
     },
     {
-      "ID": "1092",
+      "ID": "1095",
       "Components": {
         "Tag": {
           "Tag": "WP_S3"
@@ -4452,7 +4558,7 @@
       }
     },
     {
-      "ID": "1093",
+      "ID": "1096",
       "Components": {
         "Tag": {
           "Tag": "Servant"
@@ -4530,7 +4636,7 @@
       }
     },
     {
-      "ID": "1094",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4573,10 +4679,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1093"
+      "Parent": "1096"
     },
     {
-      "ID": "1095",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "Bell"
@@ -4613,7 +4719,7 @@
       }
     },
     {
-      "ID": "1096",
+      "ID": "1099",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -4656,10 +4762,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1095"
+      "Parent": "1098"
     },
     {
-      "ID": "1097",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "BellBody"
@@ -4702,10 +4808,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1095"
+      "Parent": "1098"
     },
     {
-      "ID": "1098",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Lightning"
@@ -4740,7 +4846,7 @@
       }
     },
     {
-      "ID": "1099",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Rain"
@@ -4771,7 +4877,7 @@
       }
     },
     {
-      "ID": "1100",
+      "ID": "1103",
       "Components": {
         "Tag": {
           "Tag": "World"
@@ -4807,7 +4913,7 @@
       }
     },
     {
-      "ID": "1101",
+      "ID": "1104",
       "Components": {
         "Tag": {
           "Tag": "Gate"
@@ -4846,7 +4952,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "GateArch"
@@ -4898,7 +5004,7 @@
       }
     },
     {
-      "ID": "1103",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -4935,7 +5041,7 @@
       }
     },
     {
-      "ID": "1104",
+      "ID": "1107",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4966,10 +5072,78 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1103"
+      "Parent": "1106"
     },
     {
-      "ID": "1105",
+      "ID": "1108",
+      "Components": {
+        "Tag": {
+          "Tag": "Crossbow"
+        },
+        "Transform": {
+          "Translation": [
+            0.02,
+            0.0,
+            -0.21
+          ],
+          "Rotation": [
+            90,
+            0,
+            -20
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_crossbow.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "spine_03",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1107"
+    },
+    {
+      "ID": "1109",
+      "Components": {
+        "Tag": {
+          "Tag": "Blackjack"
+        },
+        "Transform": {
+          "Translation": [
+            -0.18,
+            -0.02,
+            0.06
+          ],
+          "Rotation": [
+            95.8,
+            78.3,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_blackjack.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1107"
+    },
+    {
+      "ID": "1110",
       "Components": {
         "Tag": {
           "Tag": "Ambience"
@@ -5001,7 +5175,7 @@
       }
     },
     {
-      "ID": "1106",
+      "ID": "1111",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -5032,7 +5206,7 @@
       }
     },
     {
-      "ID": "1107",
+      "ID": "1112",
       "Components": {
         "Tag": {
           "Tag": "HallTable"
@@ -5088,7 +5262,7 @@
       }
     },
     {
-      "ID": "1108",
+      "ID": "1113",
       "Components": {
         "Tag": {
           "Tag": "GoldGoblet"
@@ -5150,7 +5324,7 @@
       }
     },
     {
-      "ID": "1109",
+      "ID": "1114",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate"
@@ -5212,7 +5386,7 @@
       }
     },
     {
-      "ID": "1110",
+      "ID": "1115",
       "Components": {
         "Tag": {
           "Tag": "Candlestick"
@@ -5274,7 +5448,7 @@
       }
     },
     {
-      "ID": "1111",
+      "ID": "1116",
       "Components": {
         "Tag": {
           "Tag": "Chest"
@@ -5330,7 +5504,7 @@
       }
     },
     {
-      "ID": "1112",
+      "ID": "1117",
       "Components": {
         "Tag": {
           "Tag": "JewelBox"
@@ -5392,7 +5566,7 @@
       }
     },
     {
-      "ID": "1113",
+      "ID": "1118",
       "Components": {
         "Tag": {
           "Tag": "Coins"
@@ -5454,7 +5628,7 @@
       }
     },
     {
-      "ID": "1114",
+      "ID": "1119",
       "Components": {
         "Tag": {
           "Tag": "SilverRing"
@@ -5516,7 +5690,7 @@
       }
     },
     {
-      "ID": "1115",
+      "ID": "1120",
       "Components": {
         "Tag": {
           "Tag": "Emerald"
@@ -5578,7 +5752,7 @@
       }
     },
     {
-      "ID": "1116",
+      "ID": "1121",
       "Components": {
         "Tag": {
           "Tag": "CellarShelf"
@@ -5634,7 +5808,7 @@
       }
     },
     {
-      "ID": "1117",
+      "ID": "1122",
       "Components": {
         "Tag": {
           "Tag": "Wine"
@@ -5696,7 +5870,7 @@
       }
     },
     {
-      "ID": "1118",
+      "ID": "1123",
       "Components": {
         "Tag": {
           "Tag": "Strongbox"
@@ -5758,7 +5932,7 @@
       }
     },
     {
-      "ID": "1119",
+      "ID": "1124",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -5814,7 +5988,7 @@
       "Parent": "1077"
     },
     {
-      "ID": "1120",
+      "ID": "1125",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -5867,10 +6041,10 @@
           }
         }
       },
-      "Parent": "1079"
+      "Parent": "1080"
     },
     {
-      "ID": "1121",
+      "ID": "1126",
       "Components": {
         "Tag": {
           "Tag": "CellarKey"
@@ -5923,7 +6097,7 @@
           }
         }
       },
-      "Parent": "1079"
+      "Parent": "1080"
     }
   ]
 }

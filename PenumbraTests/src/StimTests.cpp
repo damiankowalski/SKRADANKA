@@ -175,6 +175,28 @@ TEST_SUITE("Stim")
 TEST_SUITE("Stim")
 {
 	// The demo's torch: reactions on the root, colliders on children, flame 1.3 m above the root.
+	TEST_CASE("A flame reaches an object through its parts, not through what it carries on a bone")
+	{
+		for (const bool carried : { false, true })
+		{
+			CAPTURE(carried);
+			StimFixture fixture;
+			CreateTorch(fixture.SceneInstance, { 0.0f, 0.4f, 0.0f }); // the flame at (0, 0.9, 0), reaching 0.4 m
+			// A keg 1.2 m from the flame, a part of it (or a prop it carries) right beside the flame.
+			Entity keg = CreateKeg(fixture.SceneInstance, { 1.2f, 0.9f, 0.0f });
+			Entity part = fixture.SceneInstance.CreateEntity("Part");
+			fixture.SceneInstance.SetParent(part, keg, false);
+			part.Transform().Translation = { -1.2f, 0.0f, 0.0f }; // in the flame
+			if (carried)
+				part.AddComponent<BoneAttachmentComponent>().Bone = "hand_r";
+			const UUID kegID = keg.GetUUID();
+			fixture.SceneInstance.OnRuntimeStart();
+			Test::Simulate(fixture.SceneInstance, 0.2f);
+			CHECK(fixture.SceneInstance.TryGetEntityByUUID(kegID).has_value() == carried);
+			fixture.SceneInstance.OnRuntimeStop();
+		}
+	}
+
 	TEST_CASE("Hits on a child collider and splashes near a raised flame reach the object's reactions")
 	{
 		auto buildTorch = [](Scene& scene, const glm::vec3& position) {

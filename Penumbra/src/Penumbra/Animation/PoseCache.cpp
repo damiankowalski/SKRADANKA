@@ -26,6 +26,19 @@ namespace Penumbra {
 			key.PreviousTime = animator->RuntimePreviousTime;
 		}
 		key.Override = animator->RuntimePoseOverride;
+		// The layer, as EvaluatePose reads it (before the first update: the authored clip at its weight).
+		const bool layerStarted = !animator->RuntimeLayerClip.empty();
+		key.LayerClip = layerStarted ? animator->RuntimeLayerClip : animator->LayerClip;
+		key.LayerWeight = layerStarted ? animator->RuntimeLayerWeight : (animator->LayerClip.empty() ? 0.0f : animator->LayerWeight);
+		if (key.LayerWeight > 0.0f)
+		{
+			key.LayerBone = animator->LayerBone;
+			key.LayerTime = animator->RuntimeLayerTime;
+		}
+		else
+		{
+			key.LayerClip.clear();
+		}
 		return key;
 	}
 

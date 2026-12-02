@@ -347,10 +347,24 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
-skinning and attachments alike; the character lab's stand-in props): done in this PR. Next: B. the props in the hands
-(PropGen: the thief's crossbow and blackjack, the watch's swords and lanterns; an arm holding its pose while the body
-walks), C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
+skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done in
+this PR. PropGen's held props (`weapon`: crossbow, blackjack, sword, sword in its scabbard; `lantern`: horn panes that
+glow), pivoted at the grip; sockets (`SOCKETS` in `BuildDemoProject.py`, `Scripts/AI/Sockets.lua`, `Props.lua`); an
+Animator layer (one clip over one bone's subtree, fading in and out: the watchman's arm holds his lantern up, the
+thief's upper body holds the aim while he walks, the crossbow moving from his back into his hand); `FollowRotation`
+off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. Next: C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
 E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
+
+**From the owner's play of part B** (2026-12-02), approved; the order decided with it:
+1. **The crossbow's feel** (S-M), right after part B, before C: a reload after each shot (about 2-3 s; no animation,
+   a progress bar under the bolt's name on the HUD, shooting blocked until it fills) and a shot sound for each bolt
+   (water, fire, gas, moss: four effects plus the reload's click, generated with AudioGen and chosen by the owner in
+   the audio lab). Lua and sound only; tests and the drives cover it.
+2. **The gas bolt's mist** (M), after part 2 (C-F): a soft greenish cloud with no visible edge instead of the
+   translucent sphere. A FogVolume grows a sphere shape, a tint of its own and a density that fades over its
+   lifetime (`Scene/FogUtils.h` and the fog shaders together, both backends), the gas cloud uses it, and the
+   perception's smoke (`SmokeVolume`) follows the same density, so guards see through it what the player sees.
+   Risk: the tint is new to the fog's lighting (one colour per volume in the froxel pass).
 
 **The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
