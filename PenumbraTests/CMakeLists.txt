@@ -44,7 +44,13 @@ add_test(NAME Scene.AudioLabDrive
             --fixed-timestep 0.0166667 --frames 3000 --width 1280 --height 720
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/AudioLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo Scene.AudioLabDrive PROPERTIES LABELS gpu TIMEOUT 600)
+# The character lab driven as the owner plays it: the thief walks and sneaks, the panel plays clips, light and turns.
+add_test(NAME Scene.CharacterLabDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/CharacterLab.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 3000 --width 1280 --height 720
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/CharacterLab.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo Scene.AudioLabDrive Scene.CharacterLabDrive PROPERTIES LABELS gpu TIMEOUT 600)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI

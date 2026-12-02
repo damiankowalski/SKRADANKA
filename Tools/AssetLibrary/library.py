@@ -160,7 +160,7 @@ def scan_models(used, assets=ASSETS):
         path = f"Models/Characters/{glb.name}"
         found.append({
             "id": f"model:{glb.stem}", "kind": "model", "name": glb.stem, "group": "characters",
-            "note": "KayKit (CC0), DemoProject/Assets/Models/Characters/README.md", "preview": "", "provenance": "",
+            "note": "Quaternius (CC0), DemoProject/Assets/Models/Characters/README.md", "preview": "", "provenance": "",
             "in_game": True, "location": path, "used_in": used_by(used, path), "details": {}, "default_status": "accepted"})
     return found
 

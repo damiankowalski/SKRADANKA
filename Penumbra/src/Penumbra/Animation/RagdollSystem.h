@@ -33,8 +33,9 @@ namespace Penumbra {
 	class RagdollSystem
 	{
 	public:
-		// The humanoid ragdoll of a rig with the usual bone names (hips, spine, chest, head,
-		// upperarm/lowerarm/upperleg/lowerleg .l/.r and their tips: wrist, foot): 12 parts, built
+		// The humanoid ragdoll of a rig with the usual bone names, Blender's (hips, spine, chest, head,
+		// upperarm/lowerarm/upperleg/lowerleg .l/.r and their tips: wrist, foot) or Unreal's (pelvis,
+		// spine_01/03, Head, upperarm/lowerarm/thigh/calf _l/_r, hand, foot): 12 parts, built
 		// from the world transform of every skeleton node. Capsule radii are sized for a 1.8 m
 		// character and follow the rig's size. partNodes gets the node each part follows.
 		static bool BuildHumanoid(const Skeleton& skeleton, const std::vector<glm::mat4>& nodeWorld, float radiusScale, float mass,

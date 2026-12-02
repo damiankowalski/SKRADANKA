@@ -1,22 +1,54 @@
 # Demo characters
 
-| File | Source | License |
-|---|---|---|
-| `Thief.glb` | `Rogue_Hooded.glb` from [KayKit Character Pack: Adventurers 1.0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) by Kay Lousberg (commit `672074b`) | CC0 1.0 |
-| `Knight.glb` | `Knight.glb` from the same pack | CC0 1.0 |
+| File | What it carries |
+|---|---|
+| `Thief.glb` | The thief: the ranger's outfit recoloured charcoal, its hood, a face (eyes, eyebrows), no pauldron. |
+| `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). |
+| `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
-The pack's license text is in `KayKit_LICENSE.txt`. Crediting Kay Lousberg (www.kaylousberg.com)
-is appreciated but not required.
+Both are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
+quaternius.com, is appreciated but not required):
 
-Both files are produced by `Tools/ImportCharacters.py`, which:
+* Universal Base Characters (the head of `Superhero_Male`, its eyes and eyebrows, the hair styles);
+* Modular Character Outfits - Fantasy (`Male_Ranger`, `Male_Peasant`);
+* Universal Animation Library 1 and 2 (the clips).
 
-* keeps the pack's 41-joint rig, meshes, weapons/shields/capes (rigid parts on hand slots and the
-  chest bone) and its 76 clips (`Idle`, `Walking_A/B/C`, `Running_A/B`, `1H_Ranged_Shoot`, `Cheer`, ...);
-* authors the clips the pack lacks, baked at 30 fps: `Crouch_Idle` and `Crouch_Walk` (hips lowered,
-  spine leaned, legs re-solved with two-bone IK so the feet stay planted) and `Look_Around`
-  (head and chest sweep over four idle cycles);
-* recolours the thief's green cloth to charcoal.
+`Tools/ImportCharacters.py <folder with the packs>` builds them in Blender 4.5 LTS (in the background) and writes
+`Scripts/AI/Clips.lua`. The packs stay outside the repository (on the owner's Mac: `~/AI/quaternius`). What it does:
 
-Characters pick the parts they show with `MeshComponent.HiddenNodes` (see `Tools/BuildDemoProject.py`):
-the thief carries a one-hand crossbow, city-watch guards a sword and round shield, the knight a
-sword, badge shield and red cape.
+* one 65-joint skeleton with Unreal's bone names (`pelvis`, `spine_01..03`, `Head`, `upperarm_l`, `thigh_r`...); the
+  ragdoll knows these names as well as Blender's (`Animation/RagdollSystem.cpp`);
+* the base body cut down to its head (the vertices weighted to `Head` and `neck_01`), since the full body pokes
+  through clothes; hair, which the pack parents to the head bone, is skinned to it;
+* the outfit's green recoloured, the hair (white in the pack, meant to be tinted) dark brown; textures scaled down
+  (outfits 1024 px, skin and hair 512) and stored as JPEG, the hair's (alpha) as PNG;
+* 1.8 m tall at scale 1, facing +Z like every glTF (the scenes turn them 180 degrees).
+
+## Clips
+
+The game's names, from the library's (`CLIPS` in the import script). The scripts use these names only.
+
+| Game name | From | Game name | From |
+|---|---|---|---|
+| `Idle` | Idle_Loop | `Death` | Death01 |
+| `Walk` | Walk_Loop | `Death_Pose` | Death01's last frame, held (authored) |
+| `Walk_Formal` (the watch's rounds) | Walk_Formal_Loop | `Look_Around` | four idles with a head-and-chest sweep (authored) |
+| `Jog` (the thief's sprint) | Jog_Fwd_Loop | `Interact` | Interact |
+| `Run` (the thief's run) | the jog with a shorter stride and arm swing (authored, `RUN_STRIDE`) | | |
+| `Sprint` | Sprint_Loop | `Catch` (a guard seizing the thief) | Punch_Cross |
+| `Crouch_Idle`, `Crouch_Walk` | Crouch_Idle_Loop, Crouch_Fwd_Loop | `Takedown` (the blackjack) | Punch_Jab |
+| `Jump`, `Jump_Start`, `Jump_Land` | Jump_Loop, Jump_Start, Jump_Land | `Shoot` (the hand crossbow) | Pistol_Shoot |
+
+Kept for later: `Idle_Lantern`, `Idle_Torch`, `Idle_FoldArms`, `Idle_Talking`, `Walk_Carry`, `Sitting_Enter/Idle/Exit`,
+`PickUp`, `Chest_Open`, `Fixing_Kneeling`, `Throw`, `ClimbUp`, `Roll`, `Hit_Chest`, `Hit_Head`, `Sword_Idle`,
+`Sword_Attack`. A new clip is a line in `CLIPS`; run the import and `python Tools/BuildDemoProject.py`.
+
+`Scripts/AI/Clips.lua` gives each moving clip its **ground speed** (m/s at rate 1, measured from the planted foot):
+`Actor.animate` and `Player:update_animation` play a clip at `speed / ground_speed`, so feet do not slide.
+
+## Not yet (the characters' package, part 2)
+
+* Nothing in the hands: the engine cannot attach a prop to a bone yet (the KayKit thief's crossbow was part of its
+  mesh). A crossbow, a blackjack, a lantern and the watch's swords come with that.
+* Colour variants of one file (glTF `KHR_materials_variants`), more faces and the female peasant for townsfolk.
+* Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).

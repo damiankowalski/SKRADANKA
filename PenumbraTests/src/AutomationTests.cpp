@@ -191,6 +191,33 @@ TEST_SUITE("InputScript")
 		CHECK_FALSE(InputScript::Parse("{\"dance\": 1}\n", error));
 		CHECK_FALSE(InputScript::Parse("{\"click\": [1]}\n", error));
 		CHECK_FALSE(InputScript::Load("no/such/drive.jsonl", error));
+		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+Nope\"}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+\"}\n", error));
+	}
+
+	TEST_CASE("A drive holds keys together: Shift and W for a run")
+	{
+		Input::Reset();
+		Scene scene;
+		scene.OnRuntimeStart();
+		InputScriptView view;
+		std::string error;
+		std::optional<InputScript> script = InputScript::Parse("{\"hold\": \"LeftShift+W\", \"seconds\": 0.1}\n", error);
+		REQUIRE_MESSAGE(script, error);
+		script->Update(0.05f, scene, view);
+		CHECK(Input::IsKeyDown(Key::LeftShift));
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
+		for (int i = 0; i < 4 && !script->IsDone(); i++)
+		{
+			script->Update(0.05f, scene, view);
+			Input::EndFrame();
+		}
+		CHECK(script->IsDone());
+		CHECK_FALSE(Input::IsKeyDown(Key::LeftShift));
+		CHECK_FALSE(Input::IsKeyDown(Key::W));
+		scene.OnRuntimeStop();
+		Input::Reset();
 	}
 
 	TEST_CASE("A drive presses and holds keys, clicks marked widgets in window units, checks Lua and counts failures")
@@ -226,10 +253,11 @@ TEST_SUITE("InputScript")
 		frame();
 		CHECK(Input::IsKeyDown(Key::W));
 		Input::EndFrame();
+		frame(); // the hold's last frame: W stays down, so the scripts of this frame still see it
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
 		frame(); // W up; the pointer goes to the middle of "Effects", in window units
 		CHECK_FALSE(Input::IsKeyDown(Key::W));
-		Input::EndFrame();
-		frame();
 		CHECK(Input::GetMousePosition() == glm::vec2(70.0f, 25.0f));
 		Input::EndFrame();
 		frame(); // the button goes down and up in one frame (a tap), and still counts as pressed

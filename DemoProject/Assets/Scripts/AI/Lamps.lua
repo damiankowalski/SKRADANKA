@@ -89,7 +89,7 @@ function Lamps.chore(self, dt, speed)
             self.entity:look_at(switch.entity:get_position(), true)
         end
     else
-        Actor.stand(self, "Use_Item")
+        Actor.stand(self, "Interact")
         job.timer = job.timer - dt
         if job.timer <= 0 then
             switch:set(true, self.entity)

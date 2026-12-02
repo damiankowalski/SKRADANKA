@@ -67,6 +67,7 @@ end
 
 function Guard:on_create()
     Actor.init(self)
+    self.walk_clip = "Walk_Formal" -- the watch walks its rounds upright
     self.points = parse_waypoints(self.waypoints)
     self.index = 1
     self.wait = 0
@@ -112,7 +113,7 @@ end
 function Guard:check_area(dt, center, speed, radius, prefer_dark)
     local hurry = speed > self.walk_speed
     if self.phase == "go" then
-        if Actor.go(self, center, speed, hurry and "Running_B" or "Walking_B", hurry and 2.4 or 1.0) then
+        if Actor.go(self, center, speed, hurry and (speed > 3.0 and "Sprint" or "Jog") or nil) then
             self.phase, self.timer = "look", self.look_time
         end
     elseif self.phase == "look" then
@@ -148,7 +149,7 @@ end
 function Guard:catch()
     self.caught_timer = 3.0
     nav.stop(self.entity)
-    Actor.animate(self, "Cheer")
+    Actor.animate(self, "Catch")
     character.move(self.player, vec3(0, 0, 0))
     audio.play_at("Audio/Alarm.wav", self.entity:get_position(), 1.0)
 end
@@ -221,7 +222,7 @@ function Guard:on_update(dt)
         local seeing = reaction.kind == "Seen" and self.player and self.player:valid() and
             self.player:get_position():distance(center) < 1.0
         if seeing then
-            Actor.go(self, center, self.run_speed, "Running_B", 2.4)
+            Actor.go(self, center, self.run_speed, "Sprint")
             if self.entity:get_position():distance(self.player:get_position()) < self.catch_distance and not Mission.over() then
                 self:catch()
             end

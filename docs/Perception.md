@@ -44,6 +44,7 @@ demo; `Surface.ImpactLoudness` for physical objects; `AudioSource.NoiseLoudness`
 | 1 | ~2 m | sneaking on stone |
 | 3 | ~4 m | walking, a quiet crack |
 | 5 | ~8 m | running on stone |
+| 6 | ~11 m | sprinting on stone |
 | 7 | ~16 m | running on a metal grate |
 | 9 | ~32 m | a metal bucket dropped on cobbles |
 | 10 | ~45 m | an explosion |

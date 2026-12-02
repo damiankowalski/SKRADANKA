@@ -28,13 +28,38 @@ namespace Penumbra {
 			return glm::vec2(value[0].get<float>(), value[1].get<float>());
 		}
 
+		// The keys of "W" or "LeftShift+W" (held together); empty when a name is not a key.
+		std::vector<KeyCode> KeysOf(std::string_view text)
+		{
+			std::vector<KeyCode> keys;
+			size_t start = 0;
+			while (start <= text.size())
+			{
+				const size_t end = std::min(text.find('+', start), text.size());
+				const std::optional<KeyCode> code = KeyCodeFromName(text.substr(start, end - start));
+				if (!code)
+					return {};
+				keys.push_back(*code);
+				start = end + 1;
+			}
+			return keys;
+		}
+
+		void SetKeys(std::string_view text, bool down)
+		{
+			for (KeyCode code : KeysOf(text))
+				Input::SetKeyState(code, down);
+		}
+
 		std::optional<InputScriptStep> ParseStep(const json& object, std::string& error)
 		{
 			InputScriptStep step;
 			auto key = [&](const char* name) -> bool {
-				if (!object[name].is_string() || !KeyCodeFromName(object[name].get<std::string>()))
+				if (!object[name].is_string() || KeysOf(object[name].get<std::string>()).empty())
 				{
-					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...)", name);
+					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...) or keys held "
+										"together (LeftShift+W)",
+						name);
 					return false;
 				}
 				step.Text = object[name].get<std::string>();
@@ -158,6 +183,17 @@ namespace Penumbra {
 		m_Index++;
 		m_Phase = 0;
 		m_Elapsed = 0.0f;
+		// The script is over: nothing stays held after it.
+		if (IsDone())
+			ReleaseHeld();
+	}
+
+	void InputScript::ReleaseHeld()
+	{
+		if (m_Release.empty())
+			return;
+		SetKeys(m_Release, false);
+		m_Release.clear();
 	}
 
 	void InputScript::Record(const InputScriptStep& step, bool passed, const std::string& detail)
@@ -169,6 +205,8 @@ namespace Penumbra {
 
 	void InputScript::Update(float dt, Scene& scene, const InputScriptView& view)
 	{
+		// A finished hold kept its keys down through its last frame (the scripts saw them): they go up now.
+		ReleaseHeld();
 		// Steps that take no time run back to back; a step that spans frames returns until it is done.
 		while (!IsDone())
 		{
@@ -189,7 +227,7 @@ namespace Penumbra {
 					break;
 				case InputScriptStep::Kind::Press:
 					// Down for one frame (key_pressed sees it), up on the next.
-					Input::SetKeyState(*KeyCodeFromName(step.Text), phase == 0);
+					SetKeys(step.Text, phase == 0);
 					if (phase == 0)
 						return;
 					Next();
@@ -198,10 +236,11 @@ namespace Penumbra {
 					m_Elapsed += phase == 0 ? 0.0f : dt;
 					if (m_Elapsed < step.Seconds)
 					{
-						Input::SetKeyState(*KeyCodeFromName(step.Text), true);
+						SetKeys(step.Text, true);
 						return;
 					}
-					Input::SetKeyState(*KeyCodeFromName(step.Text), false);
+					SetKeys(step.Text, true);
+					m_Release = step.Text;
 					Next();
 					return;
 				case InputScriptStep::Kind::Move:

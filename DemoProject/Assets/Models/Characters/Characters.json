@@ -1,0 +1,192 @@
+{
+  "clips": {
+    "Catch": {
+      "duration": 1.0,
+      "ground_speed": 0.0
+    },
+    "Chest_Open": {
+      "duration": 1.375,
+      "ground_speed": 0.0
+    },
+    "ClimbUp": {
+      "duration": 0.667,
+      "ground_speed": 0.0
+    },
+    "Crouch_Idle": {
+      "duration": 2.917,
+      "ground_speed": 0.0
+    },
+    "Crouch_Walk": {
+      "duration": 2.0,
+      "ground_speed": 0.65
+    },
+    "Death": {
+      "duration": 2.417,
+      "ground_speed": 0.0
+    },
+    "Death_Pose": {
+      "duration": 0.042,
+      "ground_speed": 0.0
+    },
+    "Fixing_Kneeling": {
+      "duration": 5.208,
+      "ground_speed": 0.0
+    },
+    "Hit_Chest": {
+      "duration": 0.333,
+      "ground_speed": 0.0
+    },
+    "Hit_Head": {
+      "duration": 0.417,
+      "ground_speed": 0.0
+    },
+    "Idle": {
+      "duration": 2.5,
+      "ground_speed": 0.0
+    },
+    "Idle_FoldArms": {
+      "duration": 2.5,
+      "ground_speed": 0.0
+    },
+    "Idle_Lantern": {
+      "duration": 2.5,
+      "ground_speed": 0.0
+    },
+    "Idle_Talking": {
+      "duration": 2.917,
+      "ground_speed": 0.0
+    },
+    "Idle_Torch": {
+      "duration": 1.25,
+      "ground_speed": 0.0
+    },
+    "Interact": {
+      "duration": 2.0,
+      "ground_speed": 0.0
+    },
+    "Jog": {
+      "duration": 0.917,
+      "ground_speed": 2.38
+    },
+    "Jump": {
+      "duration": 2.5,
+      "ground_speed": 0.0
+    },
+    "Jump_Land": {
+      "duration": 1.25,
+      "ground_speed": 0.0
+    },
+    "Jump_Start": {
+      "duration": 1.333,
+      "ground_speed": 0.0
+    },
+    "Look_Around": {
+      "duration": 10.0,
+      "ground_speed": 0.0
+    },
+    "PickUp": {
+      "duration": 0.833,
+      "ground_speed": 0.0
+    },
+    "Roll": {
+      "duration": 1.458,
+      "ground_speed": 0.0
+    },
+    "Run": {
+      "duration": 0.917,
+      "ground_speed": 1.8
+    },
+    "Shoot": {
+      "duration": 0.625,
+      "ground_speed": 0.0
+    },
+    "Sitting_Enter": {
+      "duration": 1.292,
+      "ground_speed": 0.0
+    },
+    "Sitting_Exit": {
+      "duration": 1.042,
+      "ground_speed": 0.0
+    },
+    "Sitting_Idle": {
+      "duration": 1.667,
+      "ground_speed": 0.0
+    },
+    "Sprint": {
+      "duration": 0.667,
+      "ground_speed": 3.34
+    },
+    "Sword_Attack": {
+      "duration": 1.542,
+      "ground_speed": 0.0
+    },
+    "Sword_Idle": {
+      "duration": 1.667,
+      "ground_speed": 0.0
+    },
+    "Takedown": {
+      "duration": 0.875,
+      "ground_speed": 0.0
+    },
+    "Throw": {
+      "duration": 1.333,
+      "ground_speed": 0.0
+    },
+    "Walk": {
+      "duration": 1.333,
+      "ground_speed": 0.97
+    },
+    "Walk_Carry": {
+      "duration": 2.0,
+      "ground_speed": 0.65
+    },
+    "Walk_Formal": {
+      "duration": 1.333,
+      "ground_speed": 0.98
+    }
+  },
+  "files": {
+    "Male.glb": {
+      "bytes": 7014608,
+      "nodes": [
+        "Eyebrows",
+        "Eyes",
+        "Face",
+        "Hair_Beard",
+        "Hair_Buzzed",
+        "Hair_SimpleParted",
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Ranger_Acc_Pauldron",
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet_Boots",
+        "Ranger_Head_Hood",
+        "Ranger_Legs"
+      ],
+      "triangles": 47637
+    },
+    "Thief.glb": {
+      "bytes": 5280320,
+      "nodes": [
+        "Eyebrows",
+        "Eyes",
+        "Face",
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet_Boots",
+        "Ranger_Head_Hood",
+        "Ranger_Legs"
+      ],
+      "triangles": 30202
+    }
+  }
+}

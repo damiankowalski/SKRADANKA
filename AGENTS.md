@@ -56,7 +56,7 @@ macOS (setup in `docs/macOS.md`): `Tools/Build.sh debug`, `Tools/Test.sh debug`,
 * GPU tests use the WARP software rasterizer when no GPU exists (Windows CI), so they run anywhere.
 * Demo content is generated: edit `Tools/BuildDemoProject.py`, run `python Tools/BuildDemoProject.py`,
   commit the generated files. Lua scripts and the HDRI are hand-made. Character models come from
-  `Tools/ImportCharacters.py` (KayKit, CC0; see `DemoProject/Assets/Models/Characters/README.md`).
+  `Tools/ImportCharacters.py` (Quaternius, CC0, built in Blender; see `DemoProject/Assets/Models/Characters/README.md`).
 * Crashes write a symbolized stack to the log and (Windows) a minidump to `<exe dir>/CrashDumps`.
 
 ## Code style (Hazel conventions)

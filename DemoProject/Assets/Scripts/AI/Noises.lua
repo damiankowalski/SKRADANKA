@@ -19,7 +19,8 @@ local Noises = {}
 Noises.footsteps = {
     crouch = { loudness = 1.0, interval = 0.6, volume = 0.12 },
     walk = { loudness = 3.0, interval = 0.5, volume = 0.35 },
-    run = { loudness = 5.0, interval = 0.3, volume = 0.7 },
+    run = { loudness = 5.0, interval = 0.35, volume = 0.7 },
+    sprint = { loudness = 6.0, interval = 0.28, volume = 0.8 },
 }
 
 -- Landing after a jump or a fall: loudness per m/s of falling speed (a 1.3 m drop is ~5 m/s).
@@ -91,7 +92,7 @@ function Noises.surface_under(entity)
     return "Stone", 0
 end
 
--- One footstep of the given gait ("crouch", "walk", "run"); returns its loudness and material.
+-- One footstep of the given gait ("crouch", "walk", "run", "sprint"); returns its loudness and material.
 function Noises.footstep(entity, gait)
     local step = Noises.footsteps[gait] or Noises.footsteps.walk
     local material, modifier = Noises.surface_under(entity)

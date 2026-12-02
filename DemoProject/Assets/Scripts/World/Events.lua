@@ -15,7 +15,7 @@ local Events = {}
 Events.zones = {
     Kitchen = {
         { noise = "Knife", per_minute = 1.0, cooldown = 25, animation = "Interact", duration = 1.2 },
-        { noise = "Pot", per_minute = 0.6, cooldown = 40, animation = "Use_Item", duration = 2.0 },
+        { noise = "Pot", per_minute = 0.6, cooldown = 40, animation = "Interact", duration = 2.0 },
         { noise = "Crack", per_minute = 1.5, cooldown = 10, animation = "PickUp", duration = 1.5 },
     },
 }
