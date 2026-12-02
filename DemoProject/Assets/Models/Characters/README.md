@@ -3,7 +3,7 @@
 | File | What it carries |
 |---|---|
 | `Thief.glb` | The thief: the ranger's outfit recoloured charcoal, its hood, a face (eyes, eyebrows), no pauldron. |
-| `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). |
+| `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
 Both are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
@@ -23,6 +23,22 @@ quaternius.com, is appreciated but not required):
 * the outfit's green recoloured, the hair (white in the pack, meant to be tinted) dark brown; textures scaled down
   (outfits 1024 px, skin and hair 512) and stored as JPEG, the hair's (alpha) as PNG;
 * 1.8 m tall at scale 1, facing +Z like every glTF (the scenes turn them 180 degrees).
+
+## Colourings
+
+`Male.glb` carries material variants (glTF `KHR_materials_variants`); a character picks one with
+`MeshComponent.Variant` (Lua `mesh.set_variant`), empty for the file's own look (slate-blue livery, undyed shirt, dark
+brown hair). Each changes three colour images together, the other maps shared:
+
+| Variant | The watch's livery | The peasant's shirt | Hair (and eyebrows) |
+|---|---|---|---|
+| `Red` | crimson | madder red | black |
+| `Green` | moss green | pale green | ginger |
+| `Grey` | grey | grey-blue | grey |
+
+They are `"variants"` in `CHARACTERS` (`Tools/ImportCharacters.py`): Blender recolours copies of the pack's images,
+and `add_material_variants` adds them to the exported file with a material per variant (about 0.4 MB a variant). The
+thief has one look. A new colouring is a line there; run the import.
 
 ## Clips
 
@@ -56,5 +72,5 @@ arm held up by a layer (`Idle_Lantern` over `clavicle_r`), dropped with its ligh
 
 ## Not yet (the characters' package, part 2)
 
-* Colour variants of one file (glTF `KHR_materials_variants`), more faces and the female peasant for townsfolk.
+* More faces and the female peasant for townsfolk.
 * Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).

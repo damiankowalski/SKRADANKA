@@ -881,6 +881,35 @@ namespace Penumbra {
 			entity.GetComponent<TransformComponent>().SetTransform(world);
 		});
 
+		// --- mesh (material variants: one file, several colourings) ---------------------------
+		auto requireMesh = [](const ScriptEntity& e) -> std::pair<MeshComponent&, std::shared_ptr<const MeshData>> {
+			Entity entity = e.Resolve();
+			auto* meshComponent = entity.TryGetComponent<MeshComponent>();
+			if (!meshComponent)
+				throw std::runtime_error(std::format("'{}' has no Mesh", entity.GetName()));
+			return { *meshComponent, AssetManager::GetMesh(meshComponent->Mesh) };
+		};
+		sol::table meshTable = lua.create_named_table("mesh");
+		meshTable.set_function("variants", [requireMesh](const ScriptEntity& e, sol::this_state state) {
+			sol::state_view view(state);
+			sol::table result = view.create_table();
+			if (const std::shared_ptr<const MeshData> mesh = requireMesh(e).second)
+			{
+				for (size_t i = 0; i < mesh->Variants.size(); i++)
+					result[i + 1] = mesh->Variants[i];
+			}
+			return result;
+		});
+		// "" (or nil) draws the file's default materials; a name the file does not have is an error.
+		meshTable.set_function("set_variant", [requireMesh](const ScriptEntity& e, sol::optional<std::string> name) {
+			auto [meshComponent, mesh] = requireMesh(e);
+			const std::string variant = name.value_or("");
+			if (!variant.empty() && mesh && mesh->FindVariant(variant) < 0)
+				throw std::runtime_error(std::format("mesh '{}' has no material variant '{}'", mesh->Name, variant));
+			meshComponent.Variant = variant;
+		});
+		meshTable.set_function("variant", [requireMesh](const ScriptEntity& e) { return requireMesh(e).first.Variant; });
+
 		// --- ui (HUD overlay) -------------------------------------------------------------
 		sol::table ui = lua.create_named_table("ui");
 		ui.set_function("text", [scene](float x, float y, const std::string& text, sol::optional<float> scale, sol::optional<sol::table> color) {

@@ -347,13 +347,18 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
-skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done in
-this PR. PropGen's held props (`weapon`: crossbow, blackjack, sword, sword in its scabbard; `lantern`: horn panes that
+skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done
+(#61). PropGen's held props (`weapon`: crossbow, blackjack, sword, sword in its scabbard; `lantern`: horn panes that
 glow), pivoted at the grip; sockets (`SOCKETS` in `BuildDemoProject.py`, `Scripts/AI/Sockets.lua`, `Props.lua`); an
 Animator layer (one clip over one bone's subtree, fading in and out: the watchman's arm holds his lantern up, the
 thief's upper body holds the aim while he walks, the crossbow moving from his back into his hand); `FollowRotation`
-off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. Next: C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
-E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
+off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. C. colour variants of one file: done in this
+PR. The importer reads glTF `KHR_materials_variants` (`MeshData::Variants`, a material per variant on each submesh),
+`MeshComponent.Variant` picks one (renderer, editor dropdown, Lua `mesh.variants/set_variant/variant`);
+`ImportCharacters.py` gives `Male.glb` three colourings (Red, Green, Grey: the livery, the peasant's shirt and the hair
+recoloured in Blender, added to the file by `add_material_variants`, +1.2 MB); the character lab's Colours tab. Next:
+D. the female peasant and more faces for townsfolk, E. armour and hats made in Blender, F. LODs, only if a measurement
+asks for them.
 
 **From the owner's play of part B** (2026-12-02), approved; the order decided with it:
 1. **The crossbow's feel**: done in this PR. A reload after each shot (`reload_time`, 2.5 s; a bar under the

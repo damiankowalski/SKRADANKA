@@ -23,6 +23,21 @@ namespace Penumbra {
 		return nullptr;
 	}
 
+	int MeshData::FindVariant(std::string_view name) const
+	{
+		if (name.empty())
+			return -1;
+		const auto found = std::find(Variants.begin(), Variants.end(), name);
+		return found == Variants.end() ? -1 : static_cast<int>(found - Variants.begin());
+	}
+
+	uint32_t MeshData::MaterialOf(const Submesh& submesh, int variant) const
+	{
+		if (variant < 0 || static_cast<size_t>(variant) >= submesh.VariantMaterials.size())
+			return submesh.MaterialIndex;
+		return submesh.VariantMaterials[static_cast<size_t>(variant)];
+	}
+
 	void MeshData::ComputeBounds()
 	{
 		Bounds = BoundingBox{};

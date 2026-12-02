@@ -64,6 +64,7 @@ namespace Penumbra {
 			v("CastShadows", c.CastShadows);
 			v("Visible", c.Visible);
 			v("HiddenNodes", c.HiddenNodes);
+			v("Variant", c.Variant);
 		}
 
 		template<typename V>

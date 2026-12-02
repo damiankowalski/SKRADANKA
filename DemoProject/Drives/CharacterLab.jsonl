@@ -88,6 +88,36 @@
 {"expect": "local function prop(fig, name) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then for _, p in ipairs(c:children()) do if p:get_name() == name then return c, p end end end end end; local _, lantern = prop('Fig_Watchman', 'Lantern'); for _, p in ipairs(scene.find('CharacterLab'):script():props()) do if p.entity:get('Mesh').Visible then return false end end; return not lantern:children()[1]:get('SpotLight').Enabled", "message": "nothing hides every prop and puts the lantern out"}
 {"click_ui": "carried"}
 {"frames": 2}
+{"click_ui": "Turn"}
+{"frames": 2}
+{"click_ui": "facing you"}
+{"frames": 2}
+{"click_ui": "Colours"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local v = mesh.variants(model('Fig_Watchman')); return #v == 3 and v[1] == 'Red' and #mesh.variants(model('Fig_Thief')) == 0", "message": "Male.glb has three colourings (Red, Green, Grey), the thief none"}
+{"click_ui": "Red"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; return model('Fig_Watchman'):get('Mesh').Variant == 'Red' and model('Fig_Cook'):get('Mesh').Variant == 'Red' and model('Fig_Thief'):get('Mesh').Variant == ''", "message": "Red: the watch and the cook in red, the thief unchanged"}
+{"press": "Tab"}
+{"frames": 2}
+{"screenshot": "build/drive/CharacterLab/7_colours_red.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "mixed"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local a, b, c = model('Fig_Watchman'):get('Mesh').Variant, model('Fig_Sergeant'):get('Mesh').Variant, model('Fig_Cook'):get('Mesh').Variant; return a ~= '' and b ~= '' and c ~= '' and a ~= b and b ~= c and a ~= c", "message": "mixed: each man another colouring"}
+{"press": "Tab"}
+{"frames": 2}
+{"screenshot": "build/drive/CharacterLab/7_colours_mixed.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "default"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; return model('Fig_Watchman'):get('Mesh').Variant == '' and model('Fig_Cook'):get('Mesh').Variant == ''", "message": "default: the files' own colours again"}
+{"click_ui": "Turn"}
+{"frames": 2}
+{"click_ui": "side"}
+{"frames": 2}
 {"click_ui": "Clips"}
 {"frames": 2}
 {"click_ui": "x1.00"}

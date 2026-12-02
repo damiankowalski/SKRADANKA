@@ -933,6 +933,7 @@ namespace Penumbra {
 
 			const MaterialComponent* overrideMaterial = entity.TryGetComponent<MaterialComponent>();
 			const bool sightBlocker = fogActive && !skinned && meshComponent.CastShadows && isSightBlocker(entity);
+			const int variant = mesh->FindVariant(meshComponent.Variant);
 			for (const Submesh& submesh : mesh->Submeshes)
 			{
 				const std::vector<std::string>& hidden = meshComponent.HiddenNodes;
@@ -968,9 +969,9 @@ namespace Penumbra {
 					metallicRoughness = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->MetallicRoughnessTexture), false, CommandList);
 					emissive = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->EmissiveTexture), true, CommandList);
 				}
-				else if (submesh.MaterialIndex < mesh->Materials.size())
+				else if (const uint32_t materialIndex = mesh->MaterialOf(submesh, variant); materialIndex < mesh->Materials.size())
 				{
-					const MaterialData& material = mesh->Materials[submesh.MaterialIndex];
+					const MaterialData& material = mesh->Materials[materialIndex];
 					draw.Constants.BaseColor = material.BaseColor;
 					draw.Constants.Metallic = material.Metallic;
 					draw.Constants.Roughness = material.Roughness;
