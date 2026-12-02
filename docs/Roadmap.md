@@ -355,6 +355,17 @@ thief's upper body holds the aim while he walks, the crossbow moving from his ba
 off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. Next: C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
 E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
 
+**From the owner's play of part B** (2026-12-02), approved; the order decided with it:
+1. **The crossbow's feel** (S-M), right after part B, before C: a reload after each shot (about 2-3 s; no animation,
+   a progress bar under the bolt's name on the HUD, shooting blocked until it fills) and a shot sound for each bolt
+   (water, fire, gas, moss: four effects plus the reload's click, generated with AudioGen and chosen by the owner in
+   the audio lab). Lua and sound only; tests and the drives cover it.
+2. **The gas bolt's mist** (M), after part 2 (C-F): a soft greenish cloud with no visible edge instead of the
+   translucent sphere. A FogVolume grows a sphere shape, a tint of its own and a density that fades over its
+   lifetime (`Scene/FogUtils.h` and the fog shaders together, both backends), the gas cloud uses it, and the
+   perception's smoke (`SmokeVolume`) follows the same density, so guards see through it what the player sees.
+   Risk: the tint is new to the fog's lighting (one colour per volume in the froxel pass).
+
 **The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
 meshes, with the official MCP for live sessions.
