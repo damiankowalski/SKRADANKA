@@ -1,10 +1,14 @@
--- An arrow striking something makes a noise: a dull thunk in wood, a crack on stone, a clang on
--- metal, next to nothing in moss or carpet (the struck Surface's NoiseModifier is added), so a
--- near miss can give the archer away. What the arrow does (douse, ignite, hurt) is its stim.
+-- An arrow striking something makes a noise: louder on metal, next to nothing in moss or carpet (the struck Surface's
+-- NoiseModifier is added), so a near miss can give the archer away. The plain bolt sounds like what it struck (a
+-- clang on a helmet, a thunk in wood, a crack on stone); a special bolt sounds like its glass vial bursting, wherever
+-- it lands (`burst`: Noises.bursts). What the arrow does (wound, douse, ignite) is its stim.
 
 local Noises = require("Scripts/AI/Noises")
 
 local Arrow = {
+    Properties = {
+        burst = "", -- Water, Fire: the special bolt's own sound (Noises.bursts); empty: the struck surface's
+    },
     push_impulse = 50.0, -- N*s a bolt gives the part of a limp body it strikes (far more than its 0.1 kg would: the hit must read)
 }
 
@@ -29,7 +33,8 @@ function Arrow:on_collision(other)
     if self.struck then return end
     self.struck = true
     Arrow.push(self.entity, other)
-    Noises.arrow_impact(self.entity:get_position(), Arrow.struck_entity(self.entity, other), self.entity)
+    Noises.arrow_impact(self.entity:get_position(), Arrow.struck_entity(self.entity, other), self.entity,
+        self.burst ~= "" and Noises.bursts[self.burst] or nil)
 end
 
 return Arrow

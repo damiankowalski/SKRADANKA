@@ -23,6 +23,18 @@
 {"screenshot": "build/drive/CharacterLab/2b_sneak.png"}
 {"press": "C"}
 {"frames": 10}
+{"press": "1"}
+{"hold": "MouseRight", "seconds": 0.6}
+{"expect": "local p = scene.find('Player'):script(); return p.aiming and p.arrow == 1", "message": "right mouse aims, the plain bolt (1) loaded"}
+{"press": "MouseRight+MouseLeft"}
+{"frames": 2}
+{"expect": "local p = scene.find('Player'):script(); drive_reload = p:reload_progress(); return drive_reload < 0.2", "message": "a shot: the crossbow reloads"}
+{"screenshot": "build/drive/CharacterLab/2c_reload.png"}
+{"press": "MouseRight+MouseLeft"}
+{"frames": 2}
+{"expect": "local p = scene.find('Player'):script(); return p:reload_progress() > drive_reload", "message": "no second shot while the bar fills"}
+{"wait": 2.6}
+{"expect": "local p = scene.find('Player'):script(); return p:reload_progress() == 1", "message": "loaded again after reload_time"}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return scene.find('CharacterLab'):script().open and game.get('ui_open')", "message": "Tab opens the panel"}

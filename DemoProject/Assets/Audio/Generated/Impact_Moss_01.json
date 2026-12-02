@@ -1,0 +1,58 @@
+{
+  "sound": "impact_moss",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Impact_Moss",
+  "prompt": "A very soft, deep, low bassy whump: a thick heavy wad of damp moss landing softly on the ground, muffled and padded, with only a barely audible tiny glass tick at the very start. Gentle, warm, low frequencies. Close, dry, no reverb, no music, no voices.",
+  "variation": "",
+  "seed": null,
+  "steps": null,
+  "cfg_scale": null,
+  "generated_seconds": 1.2,
+  "sample_rate": 44100,
+  "model": "elevenlabs/text-to-sound",
+  "revision": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+  "library": "ElevenLabs API (https://api.elevenlabs.io/v1/sound-generation)",
+  "date": "2026-12-02",
+  "ai_generated": true,
+  "generation_seconds": 2.48,
+  "checks": {
+    "measures": {
+      "seconds": 0.736,
+      "channels": 1,
+      "lufs": -26.94,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.008,
+      "tail_silence": 0.011
+    },
+    "failures": [],
+    "passed": true
+  },
+  "take": 3,
+  "prompt_influence": 0.5,
+  "commercial_use": false,
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -56.0,
+      "body": -24.8
+    },
+    "clicks_replaced": 60073,
+    "after_db": {
+      "floor": -59.9,
+      "body": -25.3
+    }
+  },
+  "asset": "Audio/Generated/Impact_Moss_01.wav",
+  "source": {
+    "series": "moss4",
+    "file": "impact_moss_e3.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "będzie ok jeśli ten dźwięk będzie jakieś 40% głośniejszy",
+    "date": "2026-12-02T19:13:25"
+  }
+}

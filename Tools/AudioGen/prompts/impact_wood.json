@@ -1,0 +1,18 @@
+{
+	"description": "A crossbow bolt striking wood: a floor, a door (Noises.arrow_impact, the plain bolt).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 1.0,
+	"length": [
+		0.1,
+		1.5
+	],
+	"game_name": "Impact_Wood",
+	"prompt": "A small crossbow bolt thudding into a thick wooden door: a muffled dull wooden thunk, {variation}, no music, no voices.",
+	"eleven_prompt": "A small crossbow bolt thudding into a thick wooden door: a muffled dull wooden thunk. Close, dry, no reverb, no music, no voices.",
+	"eleven_seconds": 0.8,
+	"variations": [
+		"heard up close, dry",
+		"heard from a few metres in a stone room"
+	]
+}

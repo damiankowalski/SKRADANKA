@@ -648,13 +648,13 @@ TEST_SUITE("World")
 		Project::Unload();
 	}
 
-	TEST_CASE("Cloister: the crossbow shoots only while aimed (right mouse); the compass follows the camera")
+	TEST_CASE("Cloister: the crossbow shoots only while aimed (right mouse), then reloads; the compass follows the camera")
 	{
 		Level cloister("Scenes/Cloister.pscene");
 		cloister.Run(0.3f);
 		auto bolts = [&]() {
 			return cloister.Lua("local n = 0; for _, e in ipairs(scene.entities_with('StimSource')) do "
-								"if e:get_name() == 'WaterArrow' then n = n + 1 end end; return n");
+								"if e:get_name() == 'PlainArrow' then n = n + 1 end end; return n"); // bolt 1, the plain one
 		};
 		Input::SetMouseButtonState(Mouse::ButtonLeft, true);
 		cloister.Run(1.0f / 60.0f);
@@ -671,6 +671,15 @@ TEST_SUITE("World")
 		Input::SetMouseButtonState(Mouse::ButtonRight, false);
 		cloister.Run(1.0f / 60.0f);
 		CHECK(bolts() == "1");
+
+		// Then the crossbow reloads: no second shot until the bar is full (reload_time, 2.5 s).
+		CHECK(cloister.Lua("return scene.find('Player'):script():reload_progress() < 0.05") == "true");
+		cloister.Run(1.0f);
+		CHECK(cloister.Lua("local p = scene.find('Player'):script(); local r = p:reload_progress(); return r > 0.3 and r < 0.5") == "true");
+		CHECK(cloister.Lua("return scene.find('Player'):script():aim_action() == nil") == "true");
+		cloister.Run(1.6f);
+		CHECK(cloister.Lua("return scene.find('Player'):script():reload_progress()") == "1");
+		CHECK(cloister.Lua("return scene.find('Player'):script():aim_action() ~= nil") == "true");
 
 		// Bearings clockwise from north (-Z): the player starts facing west, down the wing.
 		CHECK(cloister.Lua("local C = require('Scripts/Compass'); return math.floor(C.heading(scene.find('Player'):script().yaw) + 0.5)") ==

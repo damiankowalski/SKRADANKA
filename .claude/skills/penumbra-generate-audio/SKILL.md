@@ -30,6 +30,13 @@ The tool, its files, checks and limits: `Tools/AudioGen/README.md`. Read it firs
 5. One model at a time: close `PenumbraEditor` (or ask the owner to) and do not run AssetGen at the same time.
 6. Only accepted sounds and their provenance enter the repository: never `out/`, `.venv`, weights or the token.
 
+## ElevenLabs
+
+For what the local model does badly (the owner's call per sound), `eleven.py` makes one clip per template on the
+owner's ElevenLabs account (README.md, "ElevenLabs"). Each clip spends credits: one take per sound, another only
+after the owner's verdict. The key is in the keychain: never read it out, print it or ask the owner for it. The Free
+plan's output is non-commercial: say so when such a sound enters the game.
+
 ## How
 
 ```sh

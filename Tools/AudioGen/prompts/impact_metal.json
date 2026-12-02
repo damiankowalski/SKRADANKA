@@ -1,0 +1,18 @@
+{
+	"description": "A crossbow bolt striking metal: a guard's helmet or armour (Noises.arrow_impact, the plain bolt).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 1.0,
+	"length": [
+		0.1,
+		1.5
+	],
+	"game_name": "Impact_Metal",
+	"prompt": "A small iron arrowhead hitting a knight's steel helmet: a dull heavy clank, like a hammer tapping an iron pot once, very short, no long ringing, {variation}, no music, no voices.",
+	"eleven_prompt": "A small iron arrowhead hitting a knight's steel helmet: a dull heavy clank, like a hammer tapping an iron pot once, very short, no long ringing. Close, dry, no reverb, no music, no voices.",
+	"eleven_seconds": 1.0,
+	"variations": [
+		"heard up close, dry",
+		"heard from a few metres in a stone room"
+	]
+}

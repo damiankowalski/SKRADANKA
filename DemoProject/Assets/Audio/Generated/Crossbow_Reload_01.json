@@ -1,0 +1,58 @@
+{
+  "sound": "crossbow_reload",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Crossbow_Reload",
+  "prompt": "A small wooden crossbow being cocked: the string pulled back with a short creak and caught by a metal latch with a click. Close, dry, no reverb, no music.",
+  "variation": "the string drawn back with a creak and caught by the latch with a click",
+  "seed": null,
+  "steps": null,
+  "cfg_scale": null,
+  "generated_seconds": 1.5,
+  "sample_rate": 44100,
+  "model": "elevenlabs/text-to-sound",
+  "revision": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+  "library": "ElevenLabs API (https://api.elevenlabs.io/v1/sound-generation)",
+  "date": "2026-12-02",
+  "ai_generated": true,
+  "generation_seconds": 1.74,
+  "checks": {
+    "measures": {
+      "seconds": 1.047,
+      "channels": 1,
+      "lufs": -28.84,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.004,
+      "tail_silence": 0.01
+    },
+    "failures": [],
+    "passed": true
+  },
+  "take": 0,
+  "prompt_influence": 0.5,
+  "commercial_use": false,
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -56.1,
+      "body": -24.4
+    },
+    "clicks_replaced": 55566,
+    "after_db": {
+      "floor": -57.6,
+      "body": -31.2
+    }
+  },
+  "asset": "Audio/Generated/Crossbow_Reload_01.wav",
+  "source": {
+    "series": "crossbow_eleven",
+    "file": "crossbow_reload_e0.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-12-02T18:49:53"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "sound": "impact_wood",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Impact_Wood",
+  "prompt": "A small crossbow bolt thudding into a thick wooden door: a muffled dull wooden thunk. Close, dry, no reverb, no music, no voices.",
+  "variation": "",
+  "seed": null,
+  "steps": null,
+  "cfg_scale": null,
+  "generated_seconds": 0.8,
+  "sample_rate": 44100,
+  "model": "elevenlabs/text-to-sound",
+  "revision": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+  "library": "ElevenLabs API (https://api.elevenlabs.io/v1/sound-generation)",
+  "date": "2026-12-02",
+  "ai_generated": true,
+  "generation_seconds": 1.72,
+  "checks": {
+    "measures": {
+      "seconds": 0.473,
+      "channels": 1,
+      "lufs": -23.59,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.0,
+      "tail_silence": 0.016
+    },
+    "failures": [],
+    "passed": true
+  },
+  "take": 0,
+  "prompt_influence": 0.5,
+  "commercial_use": false,
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -58.8,
+      "body": -21.0
+    },
+    "clicks_replaced": 44871,
+    "after_db": {
+      "floor": -59.8,
+      "body": -21.0
+    }
+  },
+  "asset": "Audio/Generated/Impact_Wood_01.wav",
+  "source": {
+    "series": "bolts",
+    "file": "impact_wood_e0.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-12-02T19:03:17"
+  }
+}

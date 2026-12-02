@@ -16,6 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
+import eleven  # noqa: E402
 import generate  # noqa: E402
 import lab  # noqa: E402
 import promote  # noqa: E402
@@ -401,6 +402,35 @@ class ConfigTests(unittest.TestCase):
             self.assertTrue(template["game_name"].replace("_", "").isalnum(), path.name)
             low, high = template["length"]
             self.assertLess(low, high, path.name)
+
+
+class ElevenTests(unittest.TestCase):
+    """eleven.py without the network or the keychain: the request it would send and the templates it reads."""
+
+    def test_request_body_clamps_the_length_and_pins_the_model(self):
+        self.assertEqual(eleven.request_body("a bolt", 0.2, 0.5)["duration_seconds"], 0.5)
+        self.assertEqual(eleven.request_body("a bolt", 45, 0.5)["duration_seconds"], 30.0)
+        body = eleven.request_body("a bolt", 1.2, 0.4)
+        self.assertEqual(body, {"text": "a bolt", "duration_seconds": 1.2, "prompt_influence": 0.4,
+                                "model_id": "eleven_text_to_sound_v3"})
+
+    def test_prompt_prefers_the_template_s_own(self):
+        template = {"prompt": "a door, {variation}.", "variations": ["slammed", "softly"]}
+        self.assertEqual(eleven.prompt_for(template, 1), ("a door, softly.", "softly"))
+        template["eleven_prompt"] = "A door slammed."
+        self.assertEqual(eleven.prompt_for(template, 0)[0], "A door slammed.")
+
+    def test_elevenlabs_is_allowed_and_its_licence_says_non_commercial(self):
+        settings = eleven.settings()
+        self.assertIn(settings["id"], [entry["id"] for entry in model.config()["allowed_models"]])
+        self.assertIn("non-commercial", settings["license"])
+
+    def test_eleven_prompts_describe_the_sound_only(self):
+        for path in sorted((HERE / "prompts").glob("*.json")):
+            template = json.loads(path.read_text(encoding="utf-8"))
+            if "eleven_prompt" in template:
+                self.assertIn("no music", template["eleven_prompt"], path.name)
+                self.assertGreater(template.get("eleven_seconds", 1.0), 0, path.name)
 
 
 if __name__ == "__main__":

@@ -55,9 +55,10 @@ Noises.sounds = {
     Rustle = { loudness = 1.5, clip = "Audio/Footstep_Soft.wav", volume = 0.5 }, -- lifting a body
     BodyDrop = { loudness = 2.5, clip = "Audio/Thud.wav", volume = 0.5 },     -- putting a body down
     Bell = { loudness = 10, clip = "Audio/Bell.wav", volume = 1.0 },          -- the alarm bell
-    Bow = { loudness = 3, clip = "Audio/Bow.wav", volume = 0.6 },
+    Bow = { loudness = 3, clip = "Audio/Generated/Crossbow_Shot_01.wav", volume = 0.6 },             -- a crossbow shot, the same for every bolt
+    Reload = { loudness = 1, clip = "Audio/Generated/Crossbow_Reload_01.wav", volume = 0.4 },       -- the crossbow's string caught again
     Switch = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },        -- a light switch flipped
-    Moss = { loudness = 1, clip = "Audio/Footstep_Soft.wav", volume = 0.4 },  -- a moss arrow bursting
+    Moss = { loudness = 1, clip = "Audio/Generated/Impact_Moss_01.wav", volume = 0.7 }, -- a moss arrow bursting (the owner: 40% louder)
     DoorOpen = { loudness = 3, volume = 0.6, clip = {                          -- hinges creaking
         "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav", "Audio/Generated/Door_03.wav" } },
     DoorShut = { loudness = 4, volume = 0.6, clip = {                          -- a door falling shut
@@ -69,6 +70,21 @@ Noises.sounds = {
     Shout = { loudness = 8 },
     Bucket = { loudness = 9, clip = "Audio/Clang.wav", volume = 1.0 },
     Explosion = { loudness = 10, clip = "Audio/Explosion.wav", volume = 1.0 },
+}
+
+-- Bolts (the owner, 2026-12-02): one shot for every bolt (Noises.sounds.Bow); the plain bolt sounds like what it
+-- strikes (arrow_clips by the struck Surface's Material, stone for anything else hard), a special bolt like its glass
+-- vial bursting, wherever it lands (bursts). Sounds from ElevenLabs (Tools/AudioGen/eleven.py), chosen by the owner.
+Noises.arrow_clips = {
+    Metal = "Audio/Generated/Impact_Metal_01.wav",
+    Wood = "Audio/Generated/Impact_Wood_01.wav",
+    Stone = "Audio/Generated/Impact_Stone_01.wav",
+}
+Noises.bursts = {
+    Water = "Audio/Generated/Impact_Water_01.wav",
+    Fire = "Audio/Generated/Impact_Fire_01.wav",
+    Gas = "Audio/Generated/Impact_Gas_01.wav",
+    Moss = "Audio/Generated/Impact_Moss_01.wav",
 }
 
 local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
@@ -117,10 +133,10 @@ function Noises.landing(entity, fall_speed)
 end
 
 -- An arrow striking something: base loudness plus the struck surface's modifier (the surface of
--- the object hit, or of its parent). Returns the loudness.
+-- the object hit, or of its parent). `clip`: a special bolt's own sound instead of the surface's. Returns the loudness.
 Noises.arrow = { loudness = 3.5, clip = "Audio/Footstep_Wood.wav", volume = 0.6 }
 
-function Noises.arrow_impact(position, struck, source)
+function Noises.arrow_impact(position, struck, source, clip)
     local material, modifier = "Stone", 0
     local entity = struck
     while entity do
@@ -133,8 +149,9 @@ function Noises.arrow_impact(position, struck, source)
     end
     local loudness = clamp(Noises.arrow.loudness + modifier, 0, 10)
     if loudness > 0 then ai.emit_noise(position, loudness, source, "Arrow." .. material) end
-    audio.play_at(Noises.clip(material ~= "Stone" and Noises.footstep_clips[material] or Noises.arrow.clip), position,
-        Noises.arrow.volume)
+    -- Soft floors (carpet, grass, moss) muffle the bolt into their own soft step; hard ones have a strike of their own.
+    clip = clip or Noises.arrow_clips[material] or Noises.footstep_clips[material] or Noises.arrow_clips.Stone
+    audio.play_at(Noises.clip(clip), position, Noises.arrow.volume)
     return loudness
 end
 

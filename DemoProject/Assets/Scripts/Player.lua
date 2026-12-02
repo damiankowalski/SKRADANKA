@@ -2,7 +2,7 @@
 --
 -- Controls (CONTROLS below; F1 shows them in the game):
 --           WASD move, Shift run, C crouch (press to crouch, again to stand: crouch_toggle), Space jump, mouse look,
---           1 = water bolt, 2 = fire bolt, 3 = gas bolt, 4 = moss bolt,
+--           1 = plain bolt (wounds), 2 = water, 3 = fire, 4 = gas, 5 = moss bolt; reload_time between shots,
 --           right mouse (held) = aim the crossbow: a dot marks the aim, left mouse shoots,
 --           Q / E (held) = lean left / right round a corner, standing or crouching still (a movement key ends it),
 --           F = use (take loot, pick a pocket from behind, pick up / drop a body, or whatever the
@@ -38,6 +38,7 @@ local Player = {
         mouse_sensitivity = 0.12,
         camera_distance = 3.2,
         arrow_speed = 32.0,
+        reload_time = 2.5, -- seconds after a shot before the next (the bar under the bolt's name; the owner, 2026-12-02)
         noise_probe = true,
         north_yaw = 0.0,   -- the compass: yaw (degrees) of the direction this level calls north
         help_seconds = 15, -- how long the controls stay up when the level starts (F1 toggles them)
@@ -47,6 +48,7 @@ local Player = {
 }
 
 local ARROWS = {
+    { name = "Plain", prefab = "Prefabs/PlainArrow.pprefab", color = { 0.85, 0.85, 0.85, 1.0 } },
     { name = "Water", prefab = "Prefabs/WaterArrow.pprefab", color = { 0.4, 0.7, 1.0, 1.0 } },
     { name = "Fire", prefab = "Prefabs/FireArrow.pprefab", color = { 1.0, 0.55, 0.2, 1.0 } },
     { name = "Gas", prefab = "Prefabs/GasArrow.pprefab", color = { 0.55, 0.9, 0.4, 1.0 } },
@@ -56,7 +58,7 @@ local ARROWS = {
 -- The controls panel (F1).
 local CONTROLS = {
     { "W A S D", "move" }, { "Shift", "run" }, { "Alt + Shift", "sprint" }, { "C", "crouch / stand up" }, { "Space", "jump" },
-    { "Right mouse", "aim the crossbow" }, { "Left mouse", "shoot (while aiming)" }, { "1 - 4", "water / fire / gas / moss bolt" },
+    { "Right mouse", "aim the crossbow" }, { "Left mouse", "shoot (while aiming)" }, { "1 - 5", "plain / water / fire / gas / moss bolt" },
     { "Q / E", "lean left / right (standing still)" },
     { "F", "use, take, open, pick up a body" }, { "V", "blackjack (from behind)" }, { "Tab", "objectives" },
     { "Esc", "release the mouse" }, { "F1", "show / hide this" },
@@ -346,11 +348,21 @@ function Player:update_arrows(dt)
     if self.controls.key_pressed("2") then self.arrow = 2 end
     if self.controls.key_pressed("3") then self.arrow = 3 end
     if self.controls.key_pressed("4") then self.arrow = 4 end
+    if self.controls.key_pressed("5") then self.arrow = 5 end
     if self.carrying then return end -- hands full
-    self.cooldown = math.max(self.cooldown - dt, 0)
+    if self.cooldown > 0 then
+        self.cooldown = math.max(self.cooldown - dt, 0)
+        if self.cooldown == 0 then Noises.emit("Reload", self.entity:get_position() + vec3(0, 1.2, 0), self.entity) end
+    end
     if self.controls.mouse_pressed("Left") then
         if self.aiming then self:aim_action() else self:plain_action() end
     end
+end
+
+-- 0 just after a shot, 1 when the crossbow is loaded again.
+function Player:reload_progress()
+    if self.reload_time <= 0 then return 1 end
+    return 1 - self.cooldown / self.reload_time
 end
 
 -- Left mouse while aiming: shoot a bolt. Returns the bolt (nil while reloading).
@@ -366,7 +378,7 @@ function Player:aim_action()
         self.shoot_timer = 0.45
     end
     Noises.emit("Bow", origin, self.entity)
-    self.cooldown = 0.6
+    self.cooldown = self.reload_time
     return arrow
 end
 
@@ -379,7 +391,13 @@ function Player:draw_hud(dt)
     LightGem.draw(LightGem.update(self.gem, target.LightGem or 0, dt), w / 2, h - 50)
 
     local arrow = ARROWS[self.arrow]
-    ui.text(20, h - 44, arrow.name .. " bolt  [1-4]", 2.4, arrow.color)
+    ui.text(20, h - 44, arrow.name .. " bolt  [1-5]", 2.4, arrow.color)
+    if self.cooldown > 0 then -- reloading: a bar under the bolt's name fills up, no shot until it is full
+        local width = 180
+        ui.rect(20, h - 18, width, 8, { 0, 0, 0, 0.6 })
+        ui.rect(21, h - 17, (width - 2) * self:reload_progress(), 6, arrow.color)
+        ui.text(28 + width, h - 22, "reloading", 1.6, { 0.75, 0.75, 0.75, 1 })
+    end
     local prompt = not self.busy and self:interaction_prompt() or nil
     if self.aiming then -- the dot: the bolt flies from the camera's line through the screen centre
         ui.rect(w / 2 - 4, h / 2 - 4, 8, 8, { 0, 0, 0, 0.6 })

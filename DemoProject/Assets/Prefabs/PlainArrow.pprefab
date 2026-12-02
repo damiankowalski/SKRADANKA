@@ -1,0 +1,265 @@
+{
+  "Format": "PenumbraPrefab",
+  "Version": 1,
+  "Entities": [
+    {
+      "ID": "1000",
+      "Components": {
+        "Tag": {
+          "Tag": "PlainArrow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "SphereCollider": {
+          "Radius": 0.06
+        },
+        "RigidBody": {
+          "Type": "Dynamic",
+          "Mass": 0.1,
+          "GravityFactor": 0.3,
+          "ContinuousCollision": true,
+          "TransparentToSight": true
+        },
+        "StimSource": {
+          "Stim": "Pierce",
+          "Delivery": "Contact",
+          "Intensity": 1.0,
+          "Radius": 0.0,
+          "DestroyOnContact": true
+        },
+        "PerceptionTarget": {
+          "Kind": "Projectile",
+          "SilhouettePoints": [
+            [
+              0,
+              0,
+              -0.3
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0.3
+            ]
+          ],
+          "Radius": 0.04,
+          "Reflectance": 0.25,
+          "Emissive": 0.0
+        },
+        "Script": {
+          "Script": "Scripts/Arrow.lua",
+          "Properties": {
+            "burst": ""
+          }
+        }
+      }
+    },
+    {
+      "ID": "1001",
+      "Components": {
+        "Tag": {
+          "Tag": "Shaft"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            90,
+            0,
+            0
+          ],
+          "Scale": [
+            0.022,
+            0.55,
+            0.022
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.32,
+            0.22,
+            0.12,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1000"
+    },
+    {
+      "ID": "1002",
+      "Components": {
+        "Tag": {
+          "Tag": "Head"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            -0.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.04,
+            0.04,
+            0.09
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:sphere",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.55,
+            0.55,
+            0.58,
+            1.0
+          ],
+          "Roughness": 0.35,
+          "Metallic": 0.9,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1000"
+    },
+    {
+      "ID": "1003",
+      "Components": {
+        "Tag": {
+          "Tag": "Fletching1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0.21
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.1,
+            0.006,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 1.5,
+          "EmissiveColor": [
+            0.6,
+            0.6,
+            0.6
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1000"
+    },
+    {
+      "ID": "1004",
+      "Components": {
+        "Tag": {
+          "Tag": "Fletching2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0.21
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.006,
+            0.1,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 1.5,
+          "EmissiveColor": [
+            0.6,
+            0.6,
+            0.6
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1000"
+    }
+  ]
+}

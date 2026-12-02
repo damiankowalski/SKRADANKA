@@ -1,0 +1,58 @@
+{
+  "sound": "impact_gas",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Impact_Gas",
+  "prompt": "A small glass vial of compressed gas cracking delicately, then a soft hiss of gas escaping and spreading. Close, dry, no reverb, no music, no voices.",
+  "variation": "",
+  "seed": null,
+  "steps": null,
+  "cfg_scale": null,
+  "generated_seconds": 2.0,
+  "sample_rate": 44100,
+  "model": "elevenlabs/text-to-sound",
+  "revision": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+  "library": "ElevenLabs API (https://api.elevenlabs.io/v1/sound-generation)",
+  "date": "2026-12-02",
+  "ai_generated": true,
+  "generation_seconds": 2.46,
+  "checks": {
+    "measures": {
+      "seconds": 1.593,
+      "channels": 1,
+      "lufs": -28.39,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.0,
+      "tail_silence": 0.007
+    },
+    "failures": [],
+    "passed": true
+  },
+  "take": 0,
+  "prompt_influence": 0.5,
+  "commercial_use": false,
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -61.6,
+      "body": -43.4
+    },
+    "clicks_replaced": 10954,
+    "after_db": {
+      "floor": -62.6,
+      "body": -44.2
+    }
+  },
+  "asset": "Audio/Generated/Impact_Gas_01.wav",
+  "source": {
+    "series": "bolts",
+    "file": "impact_gas_e0.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-12-02T19:03:58"
+  }
+}

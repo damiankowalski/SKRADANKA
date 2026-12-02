@@ -3765,6 +3765,20 @@
         "StimResponse": {
           "Rules": [
             {
+              "Stim": "Pierce",
+              "Threshold": 0.5,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "Damage",
+                  "Value": 35.0
+                },
+                {
+                  "Type": "Alarm"
+                }
+              ]
+            },
+            {
               "Stim": "Gas",
               "Threshold": 0.3,
               "Once": true,
@@ -3915,6 +3929,20 @@
         "Perception": {},
         "StimResponse": {
           "Rules": [
+            {
+              "Stim": "Pierce",
+              "Threshold": 0.5,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "Damage",
+                  "Value": 35.0
+                },
+                {
+                  "Type": "Alarm"
+                }
+              ]
+            },
             {
               "Stim": "Gas",
               "Threshold": 0.3,
@@ -4589,6 +4617,20 @@
         },
         "StimResponse": {
           "Rules": [
+            {
+              "Stim": "Pierce",
+              "Threshold": 0.5,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "Damage",
+                  "Value": 35.0
+                },
+                {
+                  "Type": "Alarm"
+                }
+              ]
+            },
             {
               "Stim": "Gas",
               "Threshold": 0.3,

@@ -2,6 +2,8 @@
 -- game name, effects and loops apart, and the procedural placeholders. The audio lab lists them.
 return {
     effects = {
+        { name = "Crossbow_Reload", clips = { "Audio/Generated/Crossbow_Reload_01.wav" } },
+        { name = "Crossbow_Shot", clips = { "Audio/Generated/Crossbow_Shot_01.wav" } },
         { name = "Door", clips = { "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav", "Audio/Generated/Door_03.wav" } },
         { name = "Door_Shut", clips = { "Audio/Generated/Door_Shut_01.wav", "Audio/Generated/Door_Shut_02.wav", "Audio/Generated/Door_Shut_03.wav", "Audio/Generated/Door_Shut_04.wav", "Audio/Generated/Door_Shut_05.wav" } },
         { name = "Footstep", clips = { "Audio/Generated/Footstep_01.wav", "Audio/Generated/Footstep_02.wav", "Audio/Generated/Footstep_03.wav", "Audio/Generated/Footstep_04.wav", "Audio/Generated/Footstep_05.wav" } },
@@ -9,6 +11,13 @@ return {
         { name = "Footstep_Metal", clips = { "Audio/Generated/Footstep_Metal_01.wav", "Audio/Generated/Footstep_Metal_02.wav", "Audio/Generated/Footstep_Metal_03.wav" } },
         { name = "Footstep_Soft", clips = { "Audio/Generated/Footstep_Soft_01.wav", "Audio/Generated/Footstep_Soft_02.wav", "Audio/Generated/Footstep_Soft_03.wav", "Audio/Generated/Footstep_Soft_04.wav", "Audio/Generated/Footstep_Soft_05.wav", "Audio/Generated/Footstep_Soft_06.wav", "Audio/Generated/Footstep_Soft_07.wav" } },
         { name = "Footstep_Wood", clips = { "Audio/Generated/Footstep_Wood_01.wav", "Audio/Generated/Footstep_Wood_02.wav", "Audio/Generated/Footstep_Wood_03.wav", "Audio/Generated/Footstep_Wood_04.wav" } },
+        { name = "Impact_Fire", clips = { "Audio/Generated/Impact_Fire_01.wav" } },
+        { name = "Impact_Gas", clips = { "Audio/Generated/Impact_Gas_01.wav" } },
+        { name = "Impact_Metal", clips = { "Audio/Generated/Impact_Metal_01.wav" } },
+        { name = "Impact_Moss", clips = { "Audio/Generated/Impact_Moss_01.wav" } },
+        { name = "Impact_Stone", clips = { "Audio/Generated/Impact_Stone_01.wav" } },
+        { name = "Impact_Water", clips = { "Audio/Generated/Impact_Water_01.wav" } },
+        { name = "Impact_Wood", clips = { "Audio/Generated/Impact_Wood_01.wav" } },
         { name = "Iron_Bolt", clips = { "Audio/Generated/Iron_Bolt_01.wav" } },
     },
     loops = {
