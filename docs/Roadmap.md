@@ -356,10 +356,13 @@ off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. Next: C. 
 E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
 
 **From the owner's play of part B** (2026-12-02), approved; the order decided with it:
-1. **The crossbow's feel** (S-M), right after part B, before C: a reload after each shot (about 2-3 s; no animation,
-   a progress bar under the bolt's name on the HUD, shooting blocked until it fills) and a shot sound for each bolt
-   (water, fire, gas, moss: four effects plus the reload's click, generated with AudioGen and chosen by the owner in
-   the audio lab). Lua and sound only; tests and the drives cover it.
+1. **The crossbow's feel**: done in this PR. A reload after each shot (`reload_time`, 2.5 s; a bar under the
+   bolt's name, no shot until it fills, a quiet click when it does); a plain bolt (key 1; the specials move to 2-5)
+   that wounds (35 of a guard's 100, the third kills) and alarms; one shot sound for every bolt and the bolts told
+   apart by their impact: the plain bolt by what it strikes (metal, wood, stone), the water, fire, gas and moss
+   bolts by their glass vials bursting. The local model's tries were too poor, so the owner chose ElevenLabs
+   (`Tools/AudioGen/eleven.py`, his Free plan: non-commercial, these sounds need a paid licence or a replacement
+   before release). Drives hold mouse buttons (`MouseRight`).
 2. **The gas bolt's mist** (M), after part 2 (C-F): a soft greenish cloud with no visible edge instead of the
    translucent sphere. A FogVolume grows a sphere shape, a tint of its own and a density that fades over its
    lifetime (`Scene/FogUtils.h` and the fog shaders together, both backends), the gas cloud uses it, and the

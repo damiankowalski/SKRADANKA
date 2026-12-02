@@ -167,6 +167,29 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("Plain bolts wound a guard and tell him where they came from; the third kills")
+	{
+		// The guard waits at WP_1 (-10, 8); shot straight at him from the east, as the fire arrows are below.
+		Lab lab("WP_1", "WP_5", { 30.0f, 0.05f, 30.0f }, 0.0f);
+		lab.Run(1.0f);
+		for (int shot = 0; shot < 3; ++shot)
+		{
+			lab.Lua("local a = scene.instantiate('Prefabs/PlainArrow.pprefab', vec3(-6, 1.2, 8)); a:look_at(vec3(-10, 1.2, 8))");
+			lab.Run(1.0f / 60.0f);
+			lab.Lua("for _, e in ipairs(scene.entities_with('StimSource')) do if e:get_name() == 'PlainArrow' then physics.set_velocity(e, vec3(-30, 0, 0)) end end");
+			lab.Run(0.5f);
+			if (shot == 0)
+			{
+				CHECK(lab.Vital("Guard") == "\"Awake\"");
+				CHECK(lab.Lua("return scene.find('Guard'):get('Vitality').Health") == "65");
+				CHECK(lab.Perception("Guard").RuntimeStimulusCause == "Hit");
+				CHECK(lab.Perception("Guard").RuntimeLastStimulusPosition.x > -4.0f); // back along the flight, east of him
+			}
+		}
+		CHECK(lab.Vital("Guard") == "\"Dead\"");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Arrows from the demo prefabs: a miss on the metal grate is heard, two fire arrows kill a guard")
 	{
 		// The guard waits at WP_1 (-10, 8); the metal grate is at (-8, 6).

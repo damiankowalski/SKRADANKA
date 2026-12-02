@@ -1,0 +1,20 @@
+{
+	"description": "A small hand crossbow being reloaded: the string drawn back and caught (Player.lua, after each shot).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 2.0,
+	"length": [
+		0.2,
+		2.0
+	],
+	"game_name": "Crossbow_Reload",
+	"prompt": "A small wooden hand crossbow being reloaded, {variation}, indoors in a quiet stone room, recorded close, no music, no voices.",
+	"variations": [
+		"the string drawn back with a creak and caught by the latch with a click",
+		"a lever cranked, wood creaking, a metal catch clicking into place",
+		"a bolt slid into the groove, a soft wooden knock",
+		"the string pulled taut, a ratchet ticking twice, a final click"
+	],
+	"eleven_prompt": "A small wooden crossbow being cocked: the string pulled back with a short creak and caught by a metal latch with a click. Close, dry, no reverb, no music.",
+	"eleven_seconds": 1.5
+}

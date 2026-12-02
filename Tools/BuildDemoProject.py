@@ -160,17 +160,20 @@ def build_prefabs():
     torch_prefab_entities(doc)
     doc.save("Prefabs/Torch.pprefab")
 
-    for name, stim, color, light in (("WaterArrow", "Water", (0.3, 0.6, 1.0), None),
-                                     ("FireArrow", "Fire", (1.0, 0.45, 0.1), (1.0, 0.5, 0.2))):
+    # The plain bolt (Pierce: it wounds only what it hits, no splash), the water and the fire bolt (Scripts/Arrow.lua;
+    # `burst`: the sound of the special bolt's glass vial, Noises.bursts; none: the struck surface's sound).
+    for name, stim, color, light, splash, burst in (("PlainArrow", "Pierce", (0.6, 0.6, 0.6), None, 0.0, ""),
+                                                    ("WaterArrow", "Water", (0.3, 0.6, 1.0), None, 1.0, "Water"),
+                                                    ("FireArrow", "Fire", (1.0, 0.45, 0.1), (1.0, 0.5, 0.2), 1.0, "Fire")):
         doc = Document("PenumbraPrefab")
         arrow = doc.add(name,
                         Transform=transform(scale=(1, 1, 1)),
                         SphereCollider={"Radius": 0.06},
                         RigidBody={"Type": "Dynamic", "Mass": 0.1, "GravityFactor": 0.3, "ContinuousCollision": True,
                                    "TransparentToSight": True},
-                        StimSource={"Stim": stim, "Delivery": "Contact", "Intensity": 1.0, "Radius": 1.0, "DestroyOnContact": True},
+                        StimSource={"Stim": stim, "Delivery": "Contact", "Intensity": 1.0, "Radius": splash, "DestroyOnContact": True},
                         PerceptionTarget=arrow_target(emissive=1.5 if light else 0.0),
-                        Script={"Script": "Scripts/Arrow.lua"})
+                        Script={"Script": "Scripts/Arrow.lua", "Properties": {"burst": burst}})
         bolt(doc, arrow, color, 4.0 if light else 1.5, light)
         doc.save(f"Prefabs/{name}.pprefab")
 
@@ -378,8 +381,10 @@ def add_guard(doc, name, position, yaw, waypoints, lantern=False, character=WATC
 
 
 # How NPCs take arrows and gas: sleeping gas knocks them out (Prefabs/GasCloud.pprefab); fire hurts
-# (two fire arrows kill) and, like a water arrow, tells them they were shot at from where it came.
+# (two fire arrows kill), a plain bolt wounds (three kill; the owner, 2026-12-02) and, like a water arrow, both tell
+# them they were shot at from where it came.
 NPC_RESPONSES = {"Rules": [
+    {"Stim": "Pierce", "Threshold": 0.5, "Once": False, "Actions": [{"Type": "Damage", "Value": 35.0}, {"Type": "Alarm"}]},
     {"Stim": "Gas", "Threshold": 0.3, "Once": True, "Actions": [{"Type": "Knockout"}]},
     {"Stim": "Fire", "Threshold": 0.5, "Once": False, "Actions": [{"Type": "Damage", "Value": 75.0}, {"Type": "Alarm"}]},
     {"Stim": "Water", "Threshold": 0.5, "Once": False, "Actions": [{"Type": "Alarm"}]},

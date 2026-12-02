@@ -23,6 +23,11 @@
 			"id": "stabilityai/stable-audio-3-medium",
 			"license": "Stability AI Community License",
 			"note": "Sound effects, ambience and music (2B). Same licence as Small: the results are the owner's; commercial use up to USD 1M revenue a year (stability.ai/license)."
+		},
+		{
+			"id": "elevenlabs/text-to-sound",
+			"license": "ElevenLabs terms of use",
+			"note": "Through eleven.py only (the API, the owner's Free plan). Non-commercial on Free: prototype sounds until a paid licence."
 		}
 	],
 	"download_files": [
@@ -41,5 +46,11 @@
 		"cfg_scale": 1.0,
 		"sample_rate": 44100
 	},
-	"hf_home_default": "~/AI/huggingface"
+	"hf_home_default": "~/AI/huggingface",
+	"elevenlabs": {
+		"id": "elevenlabs/text-to-sound",
+		"model_id": "eleven_text_to_sound_v3",
+		"license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+		"note": "eleven.py, one clip per template: the owner's choice for sounds the local model does badly (2026-12-02)."
+	}
 }

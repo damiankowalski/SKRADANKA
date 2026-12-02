@@ -1,0 +1,58 @@
+{
+  "sound": "crossbow_shot",
+  "category": "effect",
+  "loop": false,
+  "game_name": "Crossbow_Shot",
+  "prompt": "A small wooden hand crossbow firing: a sharp string release twang and the short whoosh of a bolt leaving. Close, dry, no reverb, no music, no voices.",
+  "variation": "",
+  "seed": null,
+  "steps": null,
+  "cfg_scale": null,
+  "generated_seconds": 1.0,
+  "sample_rate": 44100,
+  "model": "elevenlabs/text-to-sound",
+  "revision": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs Free plan: non-commercial use only (terms 1c); the output is the owner's. A paid plan's licence, or a replacement, before release.",
+  "library": "ElevenLabs API (https://api.elevenlabs.io/v1/sound-generation)",
+  "date": "2026-12-02",
+  "ai_generated": true,
+  "generation_seconds": 1.3,
+  "checks": {
+    "measures": {
+      "seconds": 0.518,
+      "channels": 1,
+      "lufs": -23.13,
+      "true_peak_dbtp": -3.0,
+      "clipped_samples": 0,
+      "lead_silence": 0.003,
+      "tail_silence": 0.016
+    },
+    "failures": [],
+    "passed": true
+  },
+  "take": 0,
+  "prompt_influence": 0.5,
+  "commercial_use": false,
+  "cleaning": {
+    "mode": "full",
+    "before_db": {
+      "floor": -59.9,
+      "body": -17.9
+    },
+    "clicks_replaced": 59228,
+    "after_db": {
+      "floor": -61.1,
+      "body": -18.8
+    }
+  },
+  "asset": "Audio/Generated/Crossbow_Shot_01.wav",
+  "source": {
+    "series": "bolts",
+    "file": "crossbow_shot_e0.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "",
+    "date": "2026-12-02T19:04:13"
+  }
+}

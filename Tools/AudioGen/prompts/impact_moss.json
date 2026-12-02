@@ -1,0 +1,18 @@
+{
+	"description": "The moss bolt bursting: a glass vial of magically compressed moss cracking, the moss spilling out (MossArrow.lua).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 1.2,
+	"length": [
+		0.1,
+		1.7
+	],
+	"game_name": "Impact_Moss",
+	"prompt": "A very soft, deep, low bassy whump: a thick heavy wad of damp moss landing softly on the ground, muffled and padded, with only a barely audible tiny glass tick at the very start. Gentle, warm, low frequencies, {variation}, no music, no voices.",
+	"eleven_prompt": "A very soft, deep, low bassy whump: a thick heavy wad of damp moss landing softly on the ground, muffled and padded, with only a barely audible tiny glass tick at the very start. Gentle, warm, low frequencies. Close, dry, no reverb, no music, no voices.",
+	"eleven_seconds": 1.2,
+	"variations": [
+		"heard up close, dry",
+		"heard from a few metres in a stone room"
+	]
+}

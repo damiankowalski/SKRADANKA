@@ -123,11 +123,33 @@ Close `PenumbraEditor` before generating on a 16 GB Mac.
    Before a verdict, `python3 lab.py <series>` copies a series into the audio lab (git-ignored), where the
    Candidates tab plays each clip in the game, at a distance and side you choose.
 
+## ElevenLabs (eleven.py)
+
+For sounds the local model does badly (the owner, 2026-12-02: the crossbow's shots and the bolts' impacts), one clip
+per template comes from ElevenLabs' sound effects API (`eleven_text_to_sound_v3`) on the owner's account, through the
+same cleaning, checks, listening room and `promote.py`:
+
+```sh
+.venv/bin/python eleven.py crossbow_shot impact_wood --series bolts            # one clip each: <sound>_e0
+.venv/bin/python eleven.py impact_moss --series moss --take 1                    # another try at one sound
+```
+
+* **The key** lives in the macOS keychain, put there by the owner (`security add-generic-password -a "$USER" -s
+  elevenlabs-api-key -w`); `eleven.py` reads it for the request and never prints or writes it. The owner's key may
+  only make sound effects (no `user_read`), so the credits left are seen on elevenlabs.io, not here.
+* **Cost**: 40 credits a second of sound (the Free plan has 10,000 a month): a 1.2 s impact is about 50. One clip per
+  template; a "change" is one new take, not a series.
+* **The clip** comes as MP3 (WAV at 44.1 kHz needs the Pro plan) and is decoded with macOS's `afconvert`; a template's
+  `eleven_prompt` (short and plain, one sound) and `eleven_seconds` are used when it has them.
+* **Licence**: on the Free plan the output is the owner's but for non-commercial use only (ElevenLabs' terms, 1c).
+  These sounds are the prototype's: before release they need a paid plan's licence or a replacement. Each clip's
+  provenance says so (`license`, `commercial_use: false`).
+
 ## Templates
 
 A sound is `prompts/<sound>.json`: `category` (`effect` or `ambience`), `prompt` with `{variation}`, `variations`
 (one per variant), `generate_seconds` (what the model is asked for), `length` (the finished clip's allowed range),
-`game_name` (the asset's name), and for effects `mono` and `first_event` (keep only the first sound of a clip:
+`game_name` (the asset's name), for `eleven.py` `eleven_prompt` and `eleven_seconds`, and for effects `mono` and `first_event` (keep only the first sound of a clip:
 one footstep out of the few the model makes), for ambience `loop`. An impulsive
 loop (a crackling fire, whose pops meet the peak ceiling first) sets `limiter` (a look-ahead peak limiter lets its
 body reach the loudness) or its own `lufs_range`. `feedback` records what the owner's notes changed in the prompt. Describe sounds plainly (material, place,

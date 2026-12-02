@@ -28,18 +28,38 @@ namespace Penumbra {
 			return glm::vec2(value[0].get<float>(), value[1].get<float>());
 		}
 
-		// The keys of "W" or "LeftShift+W" (held together); empty when a name is not a key.
-		std::vector<KeyCode> KeysOf(std::string_view text)
+		// A key or a mouse button a drive holds: "W", "LeftShift", "MouseRight" (aiming the crossbow).
+		struct Control
 		{
-			std::vector<KeyCode> keys;
+			bool IsMouse = false;
+			uint16_t Code = 0;
+		};
+
+		std::optional<Control> ControlFromName(std::string_view name)
+		{
+			if (name.starts_with("Mouse"))
+			{
+				if (const std::optional<MouseCode> button = MouseCodeFromName(name.substr(5)))
+					return Control{ true, *button };
+				return std::nullopt;
+			}
+			if (const std::optional<KeyCode> key = KeyCodeFromName(name))
+				return Control{ false, *key };
+			return std::nullopt;
+		}
+
+		// The controls of "W" or "LeftShift+W" or "MouseRight+MouseLeft" (held together); empty when a name is not one.
+		std::vector<Control> KeysOf(std::string_view text)
+		{
+			std::vector<Control> keys;
 			size_t start = 0;
 			while (start <= text.size())
 			{
 				const size_t end = std::min(text.find('+', start), text.size());
-				const std::optional<KeyCode> code = KeyCodeFromName(text.substr(start, end - start));
-				if (!code)
+				const std::optional<Control> control = ControlFromName(text.substr(start, end - start));
+				if (!control)
 					return {};
-				keys.push_back(*code);
+				keys.push_back(*control);
 				start = end + 1;
 			}
 			return keys;
@@ -47,8 +67,13 @@ namespace Penumbra {
 
 		void SetKeys(std::string_view text, bool down)
 		{
-			for (KeyCode code : KeysOf(text))
-				Input::SetKeyState(code, down);
+			for (const Control& control : KeysOf(text))
+			{
+				if (control.IsMouse)
+					Input::SetMouseButtonState(control.Code, down);
+				else
+					Input::SetKeyState(control.Code, down);
+			}
 		}
 
 		std::optional<InputScriptStep> ParseStep(const json& object, std::string& error)
@@ -57,8 +82,8 @@ namespace Penumbra {
 			auto key = [&](const char* name) -> bool {
 				if (!object[name].is_string() || KeysOf(object[name].get<std::string>()).empty())
 				{
-					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...) or keys held "
-										"together (LeftShift+W)",
+					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...), a mouse "
+										"button (MouseLeft, MouseRight) or several held together (LeftShift+W)",
 						name);
 					return false;
 				}

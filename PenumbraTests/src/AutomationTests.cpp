@@ -216,6 +216,23 @@ TEST_SUITE("InputScript")
 		CHECK(script->IsDone());
 		CHECK_FALSE(Input::IsKeyDown(Key::LeftShift));
 		CHECK_FALSE(Input::IsKeyDown(Key::W));
+
+		// Mouse buttons too: the right one held to aim, the left one pressed to shoot.
+		script = InputScript::Parse("{\"hold\": \"MouseRight\", \"seconds\": 0.1}\n{\"press\": \"MouseRight+MouseLeft\"}\n", error);
+		REQUIRE_MESSAGE(script, error);
+		script->Update(0.05f, scene, view);
+		CHECK(Input::IsMouseButtonDown(Mouse::ButtonRight));
+		CHECK_FALSE(Input::IsMouseButtonDown(Mouse::ButtonLeft));
+		Input::EndFrame();
+		bool shot = false;
+		for (int i = 0; i < 6 && !script->IsDone(); i++)
+		{
+			script->Update(0.05f, scene, view);
+			shot = shot || (Input::IsMouseButtonDown(Mouse::ButtonLeft) && Input::IsMouseButtonDown(Mouse::ButtonRight));
+			Input::EndFrame();
+		}
+		CHECK(shot);
+		CHECK_FALSE(InputScript::Parse("{\"hold\": \"MouseNope\"}\n", error));
 		scene.OnRuntimeStop();
 		Input::Reset();
 	}

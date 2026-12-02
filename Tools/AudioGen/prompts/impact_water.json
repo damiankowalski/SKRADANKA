@@ -1,0 +1,18 @@
+{
+	"description": "The water bolt bursting: its small glass vial of water shattering (Arrow.lua).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 1.0,
+	"length": [
+		0.1,
+		1.5
+	],
+	"game_name": "Impact_Water",
+	"prompt": "A small glass potion bottle full of water smashing: a crisp glass shatter and a wet splash, very short, {variation}, no music, no voices.",
+	"eleven_prompt": "A small glass potion bottle full of water smashing: a crisp glass shatter and a wet splash, very short. Close, dry, no reverb, no music, no voices.",
+	"eleven_seconds": 1.0,
+	"variations": [
+		"heard up close, dry",
+		"heard from a few metres in a stone room"
+	]
+}

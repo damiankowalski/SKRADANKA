@@ -1,0 +1,18 @@
+{
+	"description": "A small hand crossbow firing a bolt: the shot every bolt shares (Player.lua).",
+	"category": "effect",
+	"mono": true,
+	"generate_seconds": 1.0,
+	"length": [
+		0.1,
+		1.5
+	],
+	"game_name": "Crossbow_Shot",
+	"prompt": "A small wooden hand crossbow firing: a sharp string release twang and the short whoosh of a bolt leaving, {variation}, no music, no voices.",
+	"eleven_prompt": "A small wooden hand crossbow firing: a sharp string release twang and the short whoosh of a bolt leaving. Close, dry, no reverb, no music, no voices.",
+	"eleven_seconds": 1.0,
+	"variations": [
+		"heard up close, dry",
+		"heard from a few metres in a stone room"
+	]
+}
