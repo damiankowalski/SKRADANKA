@@ -14,6 +14,7 @@
 
 #include <imgui.h>
 #include <map>
+#include <nlohmann/json.hpp>
 #include <stb_image_write.h>
 
 using namespace Penumbra;
@@ -238,6 +239,47 @@ TEST_SUITE("Renderer")
 
 		if (const char* outputDirectory = std::getenv("PENUMBRA_TEST_OUTPUT"))
 			CHECK(fixture.Renderer->SaveScreenshot(std::filesystem::path(outputDirectory) / "RendererSkinned.png"));
+		AssetManager::Clear();
+	}
+
+	TEST_CASE("A mesh draws the material variant its Mesh component names, else the file's own materials")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		nlohmann::json gltf = nlohmann::json::parse(Test::MakeSkinnedGltf());
+		auto glowing = [](const char* name, const glm::vec3& color) {
+			return nlohmann::json{ { "name", name }, { "pbrMetallicRoughness", { { "baseColorFactor", { color.r, color.g, color.b, 1.0 } } } },
+				{ "emissiveFactor", { color.r, color.g, color.b } } };
+		};
+		gltf["materials"] = { glowing("Red", { 1.0f, 0.0f, 0.0f }), glowing("Green", { 0.0f, 1.0f, 0.0f }) };
+		gltf["extensionsUsed"] = { "KHR_materials_variants" };
+		gltf["extensions"]["KHR_materials_variants"]["variants"] = { { { "name", "Green" } } };
+		nlohmann::json& body = gltf["meshes"][0]["primitives"][0];
+		body["material"] = 0;
+		body["extensions"]["KHR_materials_variants"]["mappings"] = { { { "material", 1 }, { "variants", { 0 } } } };
+		fixture.Project.WriteAsset("Models/Bar.gltf", gltf.dump());
+		AssetManager::Clear();
+
+		Entity bar = scene.CreateEntity("Bar");
+		MeshComponent& mesh = bar.AddComponent<MeshComponent>();
+		mesh.Mesh = "Models/Bar.gltf";
+		bar.AddComponent<AnimatorComponent>();
+
+		const RenderCamera camera = fixture.Camera();
+		const glm::uvec2 pixel = RendererFixture::ToPixel(camera, { 0.0f, 1.0f, 0.0f });
+		auto colorNow = [&]() {
+			const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+			return RendererFixture::Pixel(pixels, pixel.x, pixel.y);
+		};
+		glm::vec3 color = colorNow();
+		CHECK(color.r > color.g * 2.0f);
+		mesh.Variant = "Green";
+		color = colorNow();
+		CHECK(color.g > color.r * 2.0f);
+		mesh.Variant = "Purple"; // not in the file: its own materials
+		color = colorNow();
+		CHECK(color.r > color.g * 2.0f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
 		AssetManager::Clear();
 	}
 

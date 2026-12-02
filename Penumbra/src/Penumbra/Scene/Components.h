@@ -69,6 +69,9 @@ namespace Penumbra {
 		bool Visible = true;
 		// Source-file node names whose geometry is not drawn (e.g. unused weapons of a character).
 		std::vector<std::string> HiddenNodes;
+		// The file's material variant to draw with (glTF KHR_materials_variants, e.g. a livery's colours); empty or a name
+		// the file does not have: its default materials.
+		std::string Variant;
 	};
 
 	// Plays the skeletal animation clips of the entity's mesh (a glTF with skins/animations).

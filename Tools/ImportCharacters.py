@@ -17,6 +17,9 @@ What it does, per file:
 * recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
   leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
   textures with alpha;
+* material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
+  file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
+  exported file by add_material_variants;
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
   sweep), Death_Pose (the death's last frame, held) and Run (the jog with a shorter stride, RUN_STRIDE). Scripts/AI/Clips.lua is written with each clip's ground speed
   (measured from the feet), which the scripts scale playback by.
@@ -24,11 +27,13 @@ What it does, per file:
 The Blender part runs inside Blender (this same file); the rest is the Python standard library.
 """
 
+import copy
 import json
 import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -87,14 +92,27 @@ OUTFIT_GREEN = (70.0, 175.0)    # hue range (degrees) of the outfits' green clot
 HAIR_COLOR = (0.16, 0.11, 0.075)
 
 # Output file -> its parts. "outfits": (pack file, parts left out); "hair": hair styles; "green": what the outfit's
-# green becomes (hue in degrees or None for grey, saturation and value factors).
+# green becomes (hue in degrees or None for grey, saturation and value factors); "variants": the file's material
+# variants, name -> the colours that differ from the default look:
+#   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
+#   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
+#   "hair": the hair's tint (RGB factors on the pack's white hair).
+# The default look stays the materials' own: the slate-blue livery, the undyed shirt, dark brown hair.
 CHARACTERS = {
     "Thief.glb": {"outfits": [("Male_Ranger", ["Acc_Pauldron"])], "hair": [],
                   "green": (None, 0.0, 0.62)},
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
-                 "green": (212.0, 0.55, 0.8)},
+                 "green": (212.0, 0.55, 0.8),
+                 "variants": {
+                     "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
+                     "Green": {"green": (105.0, 0.5, 0.62), "shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
+                     "Grey": {"green": (None, 0.0, 0.72), "shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
+                 }},
 }
+# What each variant colour recolours: the image whose name starts with this (its copy shows the variant).
+VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_1_BaseColor"}
+VARIANT_SEPARATOR = "~"  # a variant's images and materials: "<name>~<variant>"
 BODY = "Superhero_Male_FullBody"
 
 
@@ -105,6 +123,64 @@ def find_blender(given):
         if candidate and Path(candidate).is_file():
             return candidate
     return shutil.which("blender")
+
+
+def add_material_variants(glb, variants):
+    """A GLB's bytes with material variants added (glTF KHR_materials_variants). `variants`: [(name, {image name:
+    (bytes, MIME type)})]. In each variant, every material whose base colour texture shows one of those images gets a
+    copy showing the new image instead (other maps shared), and every primitive drawn with such a material maps the
+    variant to the copy. Variants are listed in the given order; the file's own materials stay its default look."""
+    json_length = struct.unpack_from("<I", glb, 12)[0]
+    doc = json.loads(glb[20:20 + json_length])
+    at = 20 + json_length
+    bin_length = struct.unpack_from("<I", glb, at)[0]
+    binary = bytearray(glb[at + 8:at + 8 + bin_length])
+    images, textures, materials = doc["images"], doc["textures"], doc["materials"]
+    own_materials = len(materials)
+    mappings = {}  # own material -> [(variant index, its copy)]
+    for index, (variant, replacements) in enumerate(variants):
+        new_images, new_textures = {}, {}
+        for m in range(own_materials):
+            colour = materials[m].get("pbrMetallicRoughness", {}).get("baseColorTexture")
+            if colour is None:
+                continue
+            texture = colour["index"]
+            image_name = images[textures[texture]["source"]].get("name")
+            if image_name not in replacements:
+                continue
+            if image_name not in new_images:  # once per image, however many textures show it
+                data, mime = replacements[image_name]
+                binary.extend(b"\0" * (-len(binary) % 4))
+                doc["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)})
+                binary.extend(data)
+                images.append({"name": image_name + VARIANT_SEPARATOR + variant, "mimeType": mime,
+                               "bufferView": len(doc["bufferViews"]) - 1})
+                new_images[image_name] = len(images) - 1
+            if texture not in new_textures:
+                textures.append(dict(textures[texture], source=new_images[image_name]))
+                new_textures[texture] = len(textures) - 1
+            material = copy.deepcopy(materials[m])
+            material["name"] = material.get("name", f"Material{m}") + VARIANT_SEPARATOR + variant
+            material["pbrMetallicRoughness"]["baseColorTexture"]["index"] = new_textures[texture]
+            materials.append(material)
+            mappings.setdefault(m, []).append((index, len(materials) - 1))
+    for mesh in doc.get("meshes", []):
+        for primitive in mesh["primitives"]:
+            swaps = mappings.get(primitive.get("material"))
+            if swaps:
+                primitive.setdefault("extensions", {})["KHR_materials_variants"] = {
+                    "mappings": [{"material": material, "variants": [variant]} for variant, material in swaps]}
+    doc.setdefault("extensions", {})["KHR_materials_variants"] = {"variants": [{"name": name} for name, _ in variants]}
+    used = doc.setdefault("extensionsUsed", [])
+    if "KHR_materials_variants" not in used:
+        used.append("KHR_materials_variants")
+    binary.extend(b"\0" * (-len(binary) % 4))
+    doc["buffers"][0]["byteLength"] = len(binary)
+    text = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    total = 12 + 8 + len(text) + 8 + len(binary)
+    return (struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(text), 0x4E4F534A) + text
+            + struct.pack("<II", len(binary), 0x004E4942) + bytes(binary))
 
 
 def write_clips_lua(report):
@@ -143,7 +219,8 @@ def main():
     report = json.loads(report_path.read_text(encoding="utf-8"))
     write_clips_lua(report)
     for name, info in report["files"].items():
-        print(f"{name}: {info['triangles']} triangles, {info['bytes'] / 1e6:.1f} MB, nodes {', '.join(info['nodes'])}")
+        print(f"{name}: {info['triangles']} triangles, {info['bytes'] / 1e6:.1f} MB, nodes {', '.join(info['nodes'])}, "
+              f"variants {', '.join(info.get('variants', [])) or 'none'}")
     print(f"{len(report['clips'])} clips; {CLIPS_LUA.relative_to(ROOT)} written")
     return 0
 
@@ -213,22 +290,20 @@ def in_blender(packs, report_path):
     def pixels(image):
         return np.array(image.pixels[:], dtype=np.float32).reshape(-1, 4)
 
-    def recolor_green(image, target):
-        hue, saturation, value = target
-        rgba = pixels(image)
-        rgb = rgba[:, :3]
+    def hsv(rgb):
         high, low = rgb.max(axis=1), rgb.min(axis=1)
         delta = high - low
         safe = np.maximum(delta, 1e-6)
         r, g, b = rgb[:, 0], rgb[:, 1], rgb[:, 2]
         h = np.where(high == r, ((g - b) / safe) % 6, np.where(high == g, (b - r) / safe + 2, (r - g) / safe + 4)) * 60.0
         s = np.where(high > 0, delta / np.maximum(high, 1e-6), 0)
-        # Green cloth, softly: full inside the range, fading over 15 degrees and at low saturation.
-        lo, hi = OUTFIT_GREEN
-        inside = np.clip(np.minimum(h - lo, hi - h) / 15.0 + 0.5, 0, 1) * np.clip((s - 0.08) / 0.12, 0, 1)
-        new_s = s * saturation
-        new_v = high * value
-        new_h = np.full_like(h, hue if hue is not None else 0.0)
+        return h, s, high
+
+    def recolor(image, inside, hue, new_s, new_v):
+        """Blends the pixels toward (hue, new_s, new_v) by `inside` (0-1 per pixel)."""
+        rgba = pixels(image)
+        rgb = rgba[:, :3]
+        new_h = np.full_like(new_v, hue if hue is not None else 0.0)
         c = new_v * new_s
         x = c * (1 - np.abs((new_h / 60.0) % 2 - 1))
         m = new_v - c
@@ -239,6 +314,21 @@ def in_blender(packs, report_path):
         recolored = table[sector, np.arange(sector.size)] + m[:, None]
         rgba[:, :3] = rgb * (1 - inside[:, None]) + recolored * inside[:, None]
         image.pixels[:] = rgba.ravel()
+
+    def recolor_green(image, target):
+        hue, saturation, value = target
+        h, s, v = hsv(pixels(image)[:, :3])
+        # Green cloth, softly: full inside the range, fading over 15 degrees and at low saturation.
+        lo, hi = OUTFIT_GREEN
+        inside = np.clip(np.minimum(h - lo, hi - h) / 15.0 + 0.5, 0, 1) * np.clip((s - 0.08) / 0.12, 0, 1)
+        recolor(image, inside, hue, s * saturation, v * value)
+
+    def dye_shirt(image, target):
+        """The peasant's linen shirt (the texture's only pale, unsaturated cloth; the rest is brown wool and leather)."""
+        hue, saturation, value = target
+        h, s, v = hsv(pixels(image)[:, :3])
+        inside = np.clip((0.3 - s) / 0.08, 0, 1) * np.clip((v - 0.45) / 0.08, 0, 1)
+        recolor(image, inside, hue, np.full_like(s, saturation), v * value)
 
     def tint(image, color):
         rgba = pixels(image)
@@ -416,13 +506,26 @@ def in_blender(packs, report_path):
             if first is not None and first is not image:
                 image.user_remap(first)
                 bpy.data.images.remove(image)
+        loaded = []
         for image in bpy.data.images:
             try:
                 image.pixels[0]
             except (IndexError, RuntimeError):
                 continue
-            if image.size[0] == 0:
-                continue
+            if image.size[0] > 0:
+                loaded.append(image)
+        # Variants first, from the pack's own colours: copies the exporter leaves out (no material uses them).
+        changes = {"green": recolor_green, "shirt": dye_shirt, "hair": tint}
+        variant_images = {}  # variant -> [(the image's exported name, its copy)]
+        for variant, colours in spec.get("variants", {}).items():
+            for key, target in colours.items():
+                image = next(i for i in loaded if i.name.startswith(VARIANT_IMAGES[key]))
+                stem = image.name[:-4] if image.name.lower().endswith(".png") else image.name
+                duplicate = image.copy()
+                duplicate.name = stem + VARIANT_SEPARATOR + variant
+                changes[key](duplicate, target)
+                variant_images.setdefault(variant, []).append((stem, duplicate))
+        for image in loaded:
             if image.name.startswith("T_Ranger_BaseColor"):
                 recolor_green(image, spec["green"])
             elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
@@ -451,7 +554,14 @@ def in_blender(packs, report_path):
                                   export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
                                   export_morph=False, export_image_format='AUTO', export_cameras=False,
                                   export_lights=False, export_extras=False)
-        return clips, {"triangles": triangles, "bytes": path.stat().st_size, "nodes": sorted(o.name for o in meshes)}
+        if variant_images:
+            mime = {".png": "image/png", ".jpg": "image/jpeg"}
+            variants = [(variant, {stem: (Path(image.filepath_raw).read_bytes(), mime[Path(image.filepath_raw).suffix])
+                                   for stem, image in images})
+                        for variant, images in variant_images.items()]
+            path.write_bytes(add_material_variants(path.read_bytes(), variants))
+        return clips, {"triangles": triangles, "bytes": path.stat().st_size, "nodes": sorted(o.name for o in meshes),
+                       "variants": list(spec.get("variants", {}))}
 
     import tempfile
     report = {"files": {}, "clips": {}}

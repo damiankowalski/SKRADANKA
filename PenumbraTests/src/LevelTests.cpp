@@ -1104,4 +1104,56 @@ TEST_SUITE("World")
 		}
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
+
+	TEST_CASE("CharacterLab: Male.glb's colourings recolour the livery, the shirt and the hair, never the face; the panel sets them")
+	{
+		Level lab("Scenes/CharacterLab.pscene");
+		lab.Run(0.2f);
+		const std::shared_ptr<const MeshData> male = AssetManager::GetMesh("Models/Characters/Male.glb");
+		REQUIRE(male);
+		REQUIRE(male->Variants == std::vector<std::string>{ "Red", "Green", "Grey" });
+		for (int variant = 0; variant < static_cast<int>(male->Variants.size()); variant++)
+		{
+			CAPTURE(male->Variants[static_cast<size_t>(variant)]);
+			for (const Submesh& submesh : male->Submeshes)
+			{
+				CAPTURE(submesh.Node);
+				const MaterialData& own = male->Materials[submesh.MaterialIndex];
+				const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
+				const bool skin = own.Name.starts_with("MI_Regular_Male") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
+				const bool dyed = own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair");
+				if (skin)
+					CHECK(&shown == &own);
+				if (dyed)
+				{
+					// Another colour image, the same normal and roughness maps.
+					CHECK(shown.AlbedoTexture != own.AlbedoTexture);
+					CHECK(shown.NormalTexture == own.NormalTexture);
+					CHECK(shown.MetallicRoughnessTexture == own.MetallicRoughnessTexture);
+					REQUIRE(shown.AlbedoTexture >= 0);
+					const TextureData& image = *male->Textures[static_cast<size_t>(shown.AlbedoTexture)];
+					const TextureData& ownImage = *male->Textures[static_cast<size_t>(own.AlbedoTexture)];
+					CHECK(image.Width == ownImage.Width);
+					CHECK(image.Pixels != ownImage.Pixels);
+				}
+			}
+		}
+
+		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
+		lab.Lua(labScript + "lab:set_variant('Grey')");
+		auto variantOf = [&](const char* figure) {
+			return lab.Lua("for _, c in ipairs(scene.find('" + std::string(figure) + "'):children()) do if c:get_name() == 'Model' then "
+						   "return c:get('Mesh').Variant end end");
+		};
+		CHECK(variantOf("Fig_Watchman") == R"("Grey")");
+		CHECK(variantOf("Fig_Cook") == R"("Grey")");
+		CHECK(variantOf("Fig_Thief") == R"("")");
+		lab.Lua(labScript + "lab:set_variant('mixed')");
+		CHECK(variantOf("Fig_Watchman") == R"("Red")");
+		CHECK(variantOf("Fig_Sergeant") == R"("Green")");
+		CHECK(variantOf("Fig_Cook") == R"("Grey")");
+		lab.Lua(labScript + "lab:set_variant('')");
+		CHECK(variantOf("Fig_Sergeant") == R"("")");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
 }

@@ -133,11 +133,11 @@ namespace Penumbra {
 					choices = &enumIt->second;
 				if (choices && !choices->empty())
 				{
-					if (ImGui::BeginCombo(label.c_str(), text.c_str(), ImGuiComboFlags_HeightLarge))
+					if (ImGui::BeginCombo(label.c_str(), text.empty() ? "(default)" : text.c_str(), ImGuiComboFlags_HeightLarge))
 					{
 						for (const std::string& option : *choices)
 						{
-							if (ImGui::Selectable(option.c_str(), option == text))
+							if (ImGui::Selectable(option.empty() ? "(default)" : option.c_str(), option == text))
 							{
 								value = option;
 								changed = true;
@@ -225,14 +225,14 @@ namespace Penumbra {
 		}
 
 		// Names to pick a string field from, taken from the entity's mesh: an Animator's clips, the bones of the parent
-		// a BoneAttachment hangs on. Empty: a plain text field.
+		// a BoneAttachment hangs on, a Mesh's material variants. Empty: a plain text field.
 		std::vector<std::string> FieldChoices(Entity entity, const ComponentInfo& info, const std::string& field)
 		{
 			std::vector<std::string> result;
 			Entity source = entity;
 			if (info.Name == "BoneAttachment" && field == "Bone")
 				source = entity.GetParent();
-			else if (!(info.Name == "Animator" && field == "Clip"))
+			else if (!(info.Name == "Animator" && field == "Clip") && !(info.Name == "Mesh" && field == "Variant"))
 				return result;
 			const MeshComponent* meshComponent = source ? source.TryGetComponent<MeshComponent>() : nullptr;
 			const std::shared_ptr<const MeshData> mesh = meshComponent ? AssetManager::GetMesh(meshComponent->Mesh) : nullptr;
@@ -242,6 +242,13 @@ namespace Penumbra {
 			{
 				for (const AnimationClip& clip : mesh->Animations)
 					result.push_back(clip.Name);
+			}
+			else if (info.Name == "Mesh")
+			{
+				if (mesh->Variants.empty())
+					return result;
+				result.push_back(""); // the file's default materials
+				result.insert(result.end(), mesh->Variants.begin(), mesh->Variants.end());
 			}
 			else
 			{

@@ -222,6 +222,43 @@ TEST_SUITE("Assets")
 		AssetManager::Clear();
 	}
 
+	TEST_CASE("glTF material variants (KHR_materials_variants) map each primitive to a material per variant")
+	{
+		Test::TemporaryProject project;
+		const std::vector<uint8_t> pixels(4 * 4 * 4, 200);
+		REQUIRE(TextureImporter::WritePNG(project.GetAssetDirectory() / "Meshes" / "albedo.png", 4, 4, pixels.data(), 16));
+		nlohmann::json gltf = nlohmann::json::parse(MakeTriangleGltf("albedo.png"));
+		gltf["materials"].push_back({ { "name", "Moss" }, { "pbrMetallicRoughness", { { "baseColorFactor", { 0.2, 0.6, 0.2, 1.0 } } } } });
+		gltf["extensionsUsed"] = { "KHR_materials_variants" };
+		gltf["extensions"]["KHR_materials_variants"]["variants"] = { { { "name", "Overgrown" } }, { { "name", "Plain" } } };
+		// Overgrown swaps Brick for Moss; Plain names no mapping, so the primitive keeps Brick.
+		gltf["meshes"][0]["primitives"][0]["extensions"]["KHR_materials_variants"]["mappings"] = { { { "material", 1 }, { "variants", { 0 } } } };
+		project.WriteAsset("Meshes/Variants.gltf", gltf.dump());
+
+		std::string error;
+		std::optional<MeshData> mesh = GltfImporter::Import(project.GetAssetDirectory() / "Meshes" / "Variants.gltf", error);
+		REQUIRE_MESSAGE(mesh, error);
+		REQUIRE(mesh->Variants == std::vector<std::string>{ "Overgrown", "Plain" });
+		REQUIRE(mesh->Submeshes.size() == 2);
+		const Submesh& submesh = mesh->Submeshes[0];
+		CHECK(mesh->Materials[submesh.MaterialIndex].Name == "Brick");
+		CHECK(mesh->FindVariant("Overgrown") == 0);
+		CHECK(mesh->FindVariant("Plain") == 1);
+		CHECK(mesh->FindVariant("") == -1);
+		CHECK(mesh->FindVariant("Rusty") == -1);
+		CHECK(mesh->Materials[mesh->MaterialOf(submesh, 0)].Name == "Moss");
+		CHECK(mesh->Materials[mesh->MaterialOf(submesh, 1)].Name == "Brick");
+		CHECK(mesh->Materials[mesh->MaterialOf(submesh, -1)].Name == "Brick");
+
+		// A file without variants: none, and every submesh draws its own material whatever is asked.
+		project.WriteAsset("Meshes/Triangle.gltf", MakeTriangleGltf("albedo.png"));
+		std::optional<MeshData> plain = GltfImporter::Import(project.GetAssetDirectory() / "Meshes" / "Triangle.gltf", error);
+		REQUIRE_MESSAGE(plain, error);
+		CHECK(plain->Variants.empty());
+		CHECK(plain->Submeshes[0].VariantMaterials.empty());
+		CHECK(plain->MaterialOf(plain->Submeshes[0], 0) == plain->Submeshes[0].MaterialIndex);
+	}
+
 	TEST_CASE("glTF files sharing an image file share one copy of it, the texture cache's")
 	{
 		// Props built from the same material sheets (Tools/PropGen) must not load a sheet once per prop.

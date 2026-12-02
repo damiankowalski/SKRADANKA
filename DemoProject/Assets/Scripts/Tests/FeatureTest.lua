@@ -193,6 +193,21 @@ local function run(self)
     H.wait(0.6)
     test.check(anim.layer_weight(model) < 0.05, "anim.clear_layer: the layer fades out")
 
+    -- material variants: the guard's file (Male.glb) has other colourings, the thief's none
+    test.equal(#mesh.variants(model), 0, "mesh.variants: the thief has one look")
+    local guard_model = nil
+    for _, child in ipairs(scene.find("Guard"):children()) do
+        if child:get_name() == "Model" then guard_model = child end
+    end
+    local colourings = mesh.variants(guard_model)
+    test.check(#colourings >= 1 and colourings[1] == "Red", "mesh.variants")
+    mesh.set_variant(guard_model, "Red")
+    test.equal(mesh.variant(guard_model), "Red", "mesh.set_variant")
+    test.equal(guard_model:get("Mesh").Variant, "Red", "the variant is the Mesh component's")
+    test.check(not pcall(mesh.set_variant, guard_model, "NoSuchVariant"), "unknown variants error")
+    mesh.set_variant(guard_model, nil)
+    test.equal(mesh.variant(guard_model), "", "mesh.set_variant(nil): the file's own colours")
+
     -- ---------------------------------------------------------------- audio
     local speaker = scene.find("Speaker")
     test.check(audio.play(speaker), "audio.play")

@@ -9,6 +9,9 @@
 --               hip, the watch's swords, the watchman's lantern held up (the arm's layer) whatever the legs do. The thief
 --               can aim (the crossbow in his hand, his upper body holding the shot), the lantern arm can swing free,
 --               and everything can be put away to see the bodies bare.
+--               Colours: the files' material variants (Mesh.Variant, glTF KHR_materials_variants) on every figure
+--               whose file has them: the watch's livery, the peasant's shirt and the hair in other colours; "mixed"
+--               gives each figure another one, as a crowd would look.
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -16,7 +19,7 @@
 local LabUI = require("Scripts/Lab/LabUI")
 local Clips = require("Scripts/AI/Clips")
 
-local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" } }
+local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" } }
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
@@ -63,6 +66,16 @@ function CharacterLab:on_create()
     self.scroll = 0
     self.carried = "carried" -- Hands: carried, aiming, nothing
     self.lantern_arm = true  -- the watchman's arm holds the lantern up (its layer)
+    self.variant = ""        -- Colours: "" (each file's own), a variant's name, or "mixed"
+    self.variants = {}       -- every variant the figures' files have, in their order
+    for _, figure in ipairs(self.figures) do
+        figure.variants = figure.model and mesh.variants(figure.model) or {}
+        for _, name in ipairs(figure.variants) do
+            local known = false
+            for _, other in ipairs(self.variants) do known = known or other == name end
+            if not known then table.insert(self.variants, name) end
+        end
+    end
     game.set("ui_open", false)
 end
 
@@ -160,6 +173,26 @@ end
 
 -- ---------------------------------------------------------------- the panel
 
+-- "" puts every figure in its file's own colours; "mixed" gives the figures that have variants one each, in turn.
+function CharacterLab:set_variant(variant)
+    self.variant = variant
+    local turn = 0
+    for _, figure in ipairs(self.figures) do
+        if figure.model and #figure.variants > 0 then
+            local name = variant
+            if variant == "mixed" then
+                name = figure.variants[turn % #figure.variants + 1]
+                turn = turn + 1
+            else
+                local has = false
+                for _, own in ipairs(figure.variants) do has = has or own == variant end
+                if not has then name = "" end
+            end
+            mesh.set_variant(figure.model, name)
+        end
+    end
+end
+
 function CharacterLab:draw_clips(panel)
     panel:label(string.format("Speed: %.2f", self.speed))
     for _, speed in ipairs(SPEEDS) do
@@ -198,6 +231,16 @@ function CharacterLab:draw_hands(panel)
     panel:label("Thief: crossbow (back), blackjack (hip). Watch: swords; the watchman's lantern.")
 end
 
+function CharacterLab:draw_colours(panel)
+    panel:label("Colours (material variants of one file)")
+    if panel:button("default", self.variant == "") then self:set_variant("") end
+    for _, name in ipairs(self.variants) do
+        if panel:button(name, self.variant == name) then self:set_variant(name) end
+    end
+    if #self.variants > 0 and panel:button("mixed", self.variant == "mixed") then self:set_variant("mixed") end
+    panel:label("Livery, the peasant's shirt and the hair change together. The thief has one look.")
+end
+
 function CharacterLab:draw_panel()
     local panel = self.panel
     local left, top, height = ui.width() - PANEL_W - 10, 70, ui.height() - 90
@@ -232,9 +275,9 @@ function CharacterLab:on_update(dt)
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
-    ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s", self.clip, self.loop and "looping" or "once",
-        self.speed, self.light), 1.6, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
+    ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s    colours: %s", self.clip,
+        self.loop and "looping" or "once", self.speed, self.light, self.variant == "" and "default" or self.variant), 1.6, color)
     if self.open then
         self.panel:frame()
         self:draw_panel()

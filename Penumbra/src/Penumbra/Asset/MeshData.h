@@ -58,6 +58,8 @@ namespace Penumbra {
 		uint32_t IndexOffset = 0;
 		uint32_t IndexCount = 0;
 		uint32_t MaterialIndex = 0;
+		// Its material in each of the mesh's variants (MeshData::Variants, same order); empty when the file has none.
+		std::vector<uint32_t> VariantMaterials;
 		std::string Node; // name of the source node, so parts can be hidden (MeshComponent::HiddenNodes)
 	};
 
@@ -87,6 +89,8 @@ namespace Penumbra {
 		std::vector<uint32_t> Indices;
 		std::vector<Submesh> Submeshes;
 		std::vector<MaterialData> Materials;
+		// Named material sets of the file (glTF KHR_materials_variants): MeshComponent::Variant picks one.
+		std::vector<std::string> Variants;
 		// Shared: an image file outside the mesh is loaded once and shared by every mesh using it (AssetManager).
 		std::vector<std::shared_ptr<const TextureData>> Textures;
 		BoundingBox Bounds; // bind pose
@@ -100,6 +104,10 @@ namespace Penumbra {
 		bool IsSkinned() const { return !Joints.empty() && SkinVertices.size() == Vertices.size(); }
 		// Returns nullptr when there is no clip with that name.
 		const AnimationClip* FindAnimation(std::string_view name) const;
+		// Index of the variant with that name, or -1 (also for an empty name: the file's default materials).
+		int FindVariant(std::string_view name) const;
+		// The material a submesh draws with in a variant (-1: the default).
+		uint32_t MaterialOf(const Submesh& submesh, int variant) const;
 
 		void ComputeBounds();
 		// Generates per-vertex tangents (MikkTSpace-style accumulation) from UVs.

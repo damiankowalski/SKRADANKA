@@ -147,7 +147,7 @@
   },
   "files": {
     "Male.glb": {
-      "bytes": 7014608,
+      "bytes": 8157872,
       "nodes": [
         "Eyebrows",
         "Eyes",
@@ -169,7 +169,12 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 47637
+      "triangles": 47637,
+      "variants": [
+        "Red",
+        "Green",
+        "Grey"
+      ]
     },
     "Thief.glb": {
       "bytes": 5280320,
@@ -186,7 +191,8 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 30202
+      "triangles": 30202,
+      "variants": []
     }
   }
 }

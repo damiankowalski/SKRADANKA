@@ -112,8 +112,22 @@ namespace Penumbra {
 			uint32_t RigidJoint = 0;         // palette entry used by rigid (non-skinned) primitives
 		};
 
+		// The primitive's material in each of the file's variants (KHR_materials_variants): its own material where no mapping
+		// names the variant. Empty when the file has no variants.
+		std::vector<uint32_t> VariantMaterialsOf(const cgltf_data* data, const cgltf_primitive& primitive, uint32_t materialIndex)
+		{
+			std::vector<uint32_t> result(data->variants_count, materialIndex);
+			for (cgltf_size m = 0; m < primitive.mappings_count; m++)
+			{
+				const cgltf_material_mapping& mapping = primitive.mappings[m];
+				if (mapping.variant < result.size() && mapping.material)
+					result[mapping.variant] = static_cast<uint32_t>(cgltf_material_index(data, mapping.material));
+			}
+			return result;
+		}
+
 		void AppendPrimitive(MeshData& mesh, const cgltf_primitive& primitive, const glm::mat4& world, uint32_t materialIndex,
-			const std::string& nodeName, const PrimitiveSkin* skin)
+			std::vector<uint32_t> variantMaterials, const std::string& nodeName, const PrimitiveSkin* skin)
 		{
 			const cgltf_accessor* positions = nullptr;
 			const cgltf_accessor* normals = nullptr;
@@ -192,6 +206,7 @@ namespace Penumbra {
 			Submesh submesh;
 			submesh.IndexOffset = static_cast<uint32_t>(mesh.Indices.size());
 			submesh.MaterialIndex = materialIndex;
+			submesh.VariantMaterials = std::move(variantMaterials);
 			submesh.Node = nodeName;
 			if (primitive.indices)
 			{
@@ -266,8 +281,10 @@ namespace Penumbra {
 				for (cgltf_size p = 0; p < node->mesh->primitives_count; p++)
 				{
 					const cgltf_primitive& primitive = node->mesh->primitives[p];
-					if (primitive.type == cgltf_primitive_type_triangles)
-						AppendPrimitive(mesh, primitive, world, MaterialOf(data, primitive, defaultMaterial), name, nullptr);
+					if (primitive.type != cgltf_primitive_type_triangles)
+						continue;
+					const uint32_t material = MaterialOf(data, primitive, defaultMaterial);
+					AppendPrimitive(mesh, primitive, world, material, VariantMaterialsOf(data, primitive, material), name, nullptr);
 				}
 			}
 			for (cgltf_size i = 0; i < node->children_count; i++)
@@ -380,7 +397,9 @@ namespace Penumbra {
 							transform = WorldTransform(node);
 							binding.RigidJoint = RigidJoint(node);
 						}
-						AppendPrimitive(m_Mesh, primitive, transform, MaterialOf(m_Data, primitive, m_DefaultMaterial), name, &binding);
+						const uint32_t material = MaterialOf(m_Data, primitive, m_DefaultMaterial);
+						AppendPrimitive(m_Mesh, primitive, transform, material, VariantMaterialsOf(m_Data, primitive, material), name,
+							&binding);
 					}
 				}
 				for (cgltf_size i = 0; i < node->children_count; i++)
@@ -547,6 +566,9 @@ namespace Penumbra {
 			material.AlphaBlend = source.alpha_mode == cgltf_alpha_mode_blend;
 			mesh.Materials.push_back(material);
 		}
+
+		for (cgltf_size i = 0; i < data->variants_count; i++)
+			mesh.Variants.push_back(data->variants[i].name ? data->variants[i].name : std::format("Variant{}", i));
 
 		// Primitives without a material use an appended default material.
 		const uint32_t defaultMaterial = static_cast<uint32_t>(mesh.Materials.size());
