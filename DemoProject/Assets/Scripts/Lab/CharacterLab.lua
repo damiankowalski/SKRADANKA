@@ -1,5 +1,5 @@
 -- The character lab (Scenes/CharacterLab.pscene, docs/CharacterLab.md): every character side by side, to judge
--- their looks and clips in the game's light, and the thief himself (walk, sneak with C, run with Shift, jump).
+-- their looks and clips in the game's light, and the thief himself (walk, sneak with C, run with Shift, sprint with Alt + Shift, jump).
 --
 --   The panel   Tab (on the right): the mouse is free and the thief stands still.
 --               Clips: any clip on every figure (looping or once), at a chosen speed.
@@ -170,7 +170,7 @@ function CharacterLab:on_update(dt)
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn)   C: sneak   Shift: run   Space: jump", 1.8, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
     ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s", self.clip, self.loop and "looping" or "once",
         self.speed, self.light), 1.6, color)
     if self.open then

@@ -335,8 +335,10 @@ default; carpet, grass and moss share seven generated soft steps, the owner's fi
 **The characters, part 1** (2026-12-01, the owner chose Quaternius over MakeHuman after a mock-up of both): KayKit's
 chibi characters are replaced by Quaternius's free CC0 packs, built in Blender by `Tools/ImportCharacters.py`:
 `Thief.glb` (the ranger's outfit in charcoal, hooded) and `Male.glb` (the watch's livery with a pauldron and a hood, the
-peasant's clothes, three hair styles) on one 65-joint rig with Unreal's names, 1.8 m tall, 35 clips from the
-Universal Animation Library under the game's names (two authored: `Look_Around`, `Death_Pose`). Scripts play
+peasant's clothes, three hair styles) on one 65-joint rig with Unreal's names, 1.8 m tall, 36 clips from the
+Universal Animation Library under the game's names (three authored: `Look_Around`, `Death_Pose` and `Run`, the jog
+with a shorter stride). The thief walks (1.6 m/s), runs (Shift, 3 m/s, louder) and sprints (Alt + Shift, 5 m/s, the
+jog, loudest); drives hold keys together (`"LeftShift+W"`). Scripts play
 moving clips at their measured ground speed (`Scripts/AI/Clips.lua`); the ragdoll knows Unreal's bone names as well
 as Blender's; the character lab (`Scenes/CharacterLab.pscene`, `docs/CharacterLab.md`) with a drive. Perception
 needed no retuning: the playtester's Stealth and Mission 1 series came out the same before and after.

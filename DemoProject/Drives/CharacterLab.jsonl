@@ -8,10 +8,15 @@
 {"expect": "drive_player = scene.find('Player'):get_position(); return true"}
 {"hold": "W", "seconds": 1.0}
 {"expect": "return (scene.find('Player'):get_position() - drive_player):length() > 1.0", "message": "W walks the thief"}
-{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Jog' end end", "message": "walking at full pace he jogs"}
-{"hold": "LeftShift+W", "seconds": 0.8}
-{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then local a = c:get('Animator'); return a.Clip == 'Jog' and a.Speed <= 1.5 end end", "message": "Shift runs him as a faster jog, never a sprint"}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Walk' end end", "message": "W: he walks"}
+{"hold": "LeftShift+W", "seconds": 0.6}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then local a = c:get('Animator'); return a.Clip == 'Run' and a.Speed <= 1.7 end end", "message": "Shift: he runs (the jog with a shorter stride)"}
 {"screenshot": "build/drive/CharacterLab/2_run.png"}
+{"expect": "drive_player = scene.find('Player'):get_position(); return true"}
+{"hold": "LeftAlt+LeftShift+S", "seconds": 0.6}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Jog' end end", "message": "Alt + Shift: he sprints"}
+{"expect": "return (scene.find('Player'):get_position() - drive_player):length() > 2.0", "message": "the sprint covers ground fast"}
+{"screenshot": "build/drive/CharacterLab/2a_sprint.png"}
 {"press": "C"}
 {"hold": "S", "seconds": 0.8}
 {"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Crouch_Walk' end end", "message": "C and S: he sneaks back"}

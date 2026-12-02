@@ -92,6 +92,10 @@
       "duration": 1.458,
       "ground_speed": 0.0
     },
+    "Run": {
+      "duration": 0.917,
+      "ground_speed": 1.8
+    },
     "Shoot": {
       "duration": 0.625,
       "ground_speed": 0.0
@@ -143,7 +147,7 @@
   },
   "files": {
     "Male.glb": {
-      "bytes": 6962712,
+      "bytes": 7014608,
       "nodes": [
         "Eyebrows",
         "Eyes",
@@ -168,7 +172,7 @@
       "triangles": 47637
     },
     "Thief.glb": {
-      "bytes": 5228424,
+      "bytes": 5280320,
       "nodes": [
         "Eyebrows",
         "Eyes",

@@ -253,10 +253,11 @@ TEST_SUITE("InputScript")
 		frame();
 		CHECK(Input::IsKeyDown(Key::W));
 		Input::EndFrame();
+		frame(); // the hold's last frame: W stays down, so the scripts of this frame still see it
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
 		frame(); // W up; the pointer goes to the middle of "Effects", in window units
 		CHECK_FALSE(Input::IsKeyDown(Key::W));
-		Input::EndFrame();
-		frame();
 		CHECK(Input::GetMousePosition() == glm::vec2(70.0f, 25.0f));
 		Input::EndFrame();
 		frame(); // the button goes down and up in one frame (a tap), and still counts as pressed

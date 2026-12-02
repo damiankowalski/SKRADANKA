@@ -13,7 +13,7 @@ build\release\bin\PenumbraRuntime.exe --project DemoProject --scene Scenes/Audio
 
 | Station | What you test |
 |---|---|
-| **The floors** | A strip of every floor (stone, wood, a metal grate, gravel, carpet, grass, moss), 4 m each, labelled. Walk, sneak (C), run (Shift), jump (Space). |
+| **The floors** | A strip of every floor (stone, wood, a metal grate, gravel, carpet, grass, moss), 4 m each, labelled. Walk, sneak (C), run (Shift), sprint (Alt + Shift), jump (Space). |
 | **The ledge** | 1.4 m high along the strip's east side, up a ramp from the south: drop onto any floor to hear its landing. |
 | **The wall of doors** | West of the strip. Each door plays one variant of the creak and the thud (its label names them); one plays them as the game does (at random); one plays the old procedural sounds; one is locked (picking, the bolt). F works a door. |
 | **The far doors** | 3, 10 and 25 m east of the strip's end: the same door heard from further away, one at a time or in a cycle (the panel's Doors tab). |

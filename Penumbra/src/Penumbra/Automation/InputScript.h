@@ -64,12 +64,14 @@ namespace Penumbra {
 	private:
 		void Next();
 		void Record(const InputScriptStep& step, bool passed, const std::string& detail);
+		void ReleaseHeld();
 
 	private:
 		std::vector<InputScriptStep> m_Steps;
 		size_t m_Index = 0;
 		int m_Phase = 0;        // frames spent on the current step
 		float m_Elapsed = 0.0f; // seconds spent on the current step
+		std::string m_Release; // keys of the hold that just ended, released at the next update
 		int m_Failures = 0;
 		std::vector<std::string> m_Report;
 	};

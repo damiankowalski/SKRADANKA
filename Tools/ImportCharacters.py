@@ -17,8 +17,8 @@ What it does, per file:
 * recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
   leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
   textures with alpha;
-* the clips in CLIPS under the game's names, plus two it authors: Look_Around (the idle with a slow head-and-chest
-  sweep) and Death_Pose (the death's last frame, held). Scripts/AI/Clips.lua is written with each clip's ground speed
+* the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
+  sweep), Death_Pose (the death's last frame, held) and Run (the jog with a shorter stride, RUN_STRIDE). Scripts/AI/Clips.lua is written with each clip's ground speed
   (measured from the feet), which the scripts scale playback by.
 
 The Blender part runs inside Blender (this same file); the rest is the Python standard library.
@@ -75,7 +75,11 @@ CLIPS = {
     "Sword_Idle": "Sword_Idle",
     "Sword_Attack": "Sword_Attack",
 }
-MOVING = {"Walk", "Walk_Formal", "Jog", "Sprint", "Crouch_Walk", "Walk_Carry"}  # clips whose ground speed counts
+MOVING = {"Walk", "Walk_Formal", "Run", "Jog", "Sprint", "Crouch_Walk", "Walk_Carry"}  # clips whose ground speed counts
+# Run: the jog with a shorter stride (the owner, 2026-12-02: the jog looks like a sprint). Each bone's swing about its
+# mean pose over the cycle is scaled by the first factor whose name starts its name; the rest swing as in the jog.
+RUN_STRIDE = (("thigh", 0.8), ("calf", 0.6), ("foot", 0.7), ("ball", 0.7), ("clavicle", 0.6), ("upperarm", 0.55),
+              ("lowerarm", 0.55), ("hand", 0.7), ("spine", 0.6), ("neck", 0.6), ("Head", 0.6), ("pelvis", 0.6))
 LOOK_AROUND_CYCLES = 4
 LOOK_YAW = math.radians(55.0)
 
@@ -294,6 +298,31 @@ def in_blender(packs, report_path):
                 bone.keyframe_insert("rotation_quaternion", frame=frame)
         return action
 
+    def shorter_stride(rig, source, name, factors):
+        """A new clip from a looping one with each bone's swing about its mean pose scaled down (rotation and, for the
+        pelvis, the bob): the same rhythm, a smaller stride and arm swing."""
+        start, end = frames(source)
+        poses = [sample(rig, source, frame) for frame in range(start, end + 1)]
+        keys = {}
+        means = {}
+        for bone in rig.pose.bones:
+            first = poses[0][bone.name][1]
+            total = Quaternion((0, 0, 0, 0))
+            location = Vector((0, 0, 0))
+            for pose in poses:
+                rotation = pose[bone.name][1]
+                total += rotation if rotation.dot(first) >= 0 else -rotation
+                location += pose[bone.name][0]
+            means[bone.name] = (location / len(poses), total.normalized())
+        for index, pose in enumerate(poses):
+            scaled = {}
+            for bone, (location, rotation) in pose.items():
+                factor = next((f for prefix, f in factors if bone.startswith(prefix)), 1.0)
+                mean_location, mean_rotation = means[bone]
+                scaled[bone] = (mean_location + (location - mean_location) * factor, mean_rotation.slerp(rotation, factor))
+            keys[index] = scaled
+        bake(rig, name, keys)
+
     def author_clips(rig):
         idle = bpy.data.actions["Idle"]
         start, end = frames(idle)
@@ -314,6 +343,7 @@ def in_blender(packs, report_path):
                 pose[bone] = (location, Quaternion(up[bone], yaw * factor) @ rotation)
             keys[frame] = pose
         bake(rig, "Look_Around", keys)
+        shorter_stride(rig, bpy.data.actions["Jog"], "Run", RUN_STRIDE)
         death = bpy.data.actions["Death"]
         last = sample(rig, death, frames(death)[1])
         bake(rig, "Death_Pose", {0: last, 1: last})

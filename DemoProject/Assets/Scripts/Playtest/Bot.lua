@@ -693,7 +693,8 @@ function Bot:tick(dt)
         return
     end
     self:crouch(self.gait == "crouch")
-    if self.gait == "run" then self.down.LeftShift = true end
+    if self.gait == "run" or self.gait == "sprint" then self.down.LeftShift = true end
+    if self.gait == "sprint" then self.down.LeftAlt = true end
     if self:run_step(dt) and not self.finished then
         if self.saved then -- back from a door to the step it interrupted
             self.step, self.saved = self.saved.step, nil

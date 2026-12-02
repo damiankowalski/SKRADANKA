@@ -26,8 +26,9 @@ local Noises = require("Scripts/AI/Noises")
 
 local Player = {
     Properties = {
-        walk_speed = 2.4,
-        run_speed = 5.0,
+        walk_speed = 1.6,   -- W: a walk; Shift: a run; Alt + Shift: a sprint (the owner, 2026-12-02)
+        run_speed = 3.0,
+        sprint_speed = 5.0,
         crouch_speed = 1.2,
         stand_height = 1.8,
         crouch_height = 1.1,
@@ -51,14 +52,14 @@ local ARROWS = {
 
 -- The controls panel (F1).
 local CONTROLS = {
-    { "W A S D", "move" }, { "Shift", "run" }, { "C", "crouch / stand up" }, { "Space", "jump" },
+    { "W A S D", "move" }, { "Shift", "run" }, { "Alt + Shift", "sprint" }, { "C", "crouch / stand up" }, { "Space", "jump" },
     { "Right mouse", "aim the crossbow" }, { "Left mouse", "shoot (while aiming)" }, { "1 - 4", "water / fire / gas / moss bolt" },
     { "Q / E", "lean left / right (standing still)" },
     { "F", "use, take, open, pick up a body" }, { "V", "blackjack (from behind)" }, { "Tab", "objectives" },
     { "Esc", "release the mouse" }, { "F1", "show / hide this" },
 }
 
-local MAX_RATE = 1.5       -- the fastest a clip plays: the run is the jog at most this fast
+local MAX_RATE = 1.7       -- the fastest a clip plays
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls: wider than its near plane
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
@@ -212,7 +213,9 @@ function Player:update_movement(dt)
     self:update_lean(dt, move:length() > 0.01)
     self:update_silhouette()
     local running = self.controls.key("LeftShift") and not self.crouched and not self.carrying
-    local speed = self.crouched and self.crouch_speed or (running and self.run_speed or self.walk_speed)
+    local sprinting = running and self.controls.key("LeftAlt")
+    local speed = self.crouched and self.crouch_speed
+        or (sprinting and self.sprint_speed or (running and self.run_speed or self.walk_speed))
     if self.carrying then speed = speed * CARRY_SLOWDOWN end
 
     local moving = move:length() > 0.01
@@ -227,7 +230,7 @@ function Player:update_movement(dt)
         character.jump(self.entity, 4.5)
     end
 
-    self:update_animation(dt, running)
+    self:update_animation(dt, sprinting and "sprint" or (running and "run" or "walk"))
 
     -- Footsteps make noise guards can hear: running is loud, sneaking is nearly silent, and the
     -- floor matters (carpet and moss muffle, metal rings). See Scripts/AI/Noises.lua.
@@ -235,7 +238,7 @@ function Player:update_movement(dt)
     if moving and grounded then
         self.step_timer = self.step_timer - dt
         if self.step_timer <= 0 then
-            local gait = self.crouched and "crouch" or (running and "run" or "walk")
+            local gait = self.crouched and "crouch" or (sprinting and "sprint" or (running and "run" or "walk"))
             self.step_timer = Noises.footsteps[gait].interval
             local loudness, material = Noises.footstep(self.entity, gait)
             self.last_step = { loudness = loudness, material = material }
@@ -268,10 +271,11 @@ function Player:update_noise_probe()
     end
 end
 
--- Picks the clip from stance and movement; the playback rate follows the ground speed (each clip's own in
--- Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion. A walk faster than a stroll is a jog,
--- and so is the run (Shift, 5 m/s): a faster jog, never the library's sprint (the owner, 2026-12-02).
-function Player:update_animation(dt, running)
+-- Picks the clip from stance, gait ("walk", "run", "sprint") and movement; the playback rate follows the ground speed
+-- (each clip's own in Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion. The run is the jog
+-- with a shorter stride (Run), the sprint the jog itself: never the library's sprint (the owner, 2026-12-02).
+local GAIT_CLIPS = { walk = "Walk", run = "Run", sprint = "Jog" }
+function Player:update_animation(dt, gait)
     if not self.model then return end
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
     if self.shoot_timer > 0 then return end -- let the shot play out
@@ -284,7 +288,7 @@ function Player:update_animation(dt, running)
     elseif self.crouched then
         clip = moving and "Crouch_Walk" or "Crouch_Idle"
     elseif moving then
-        clip = (running or speed > 1.8) and "Jog" or "Walk"
+        clip = GAIT_CLIPS[gait] or "Walk"
     end
     anim.play(self.model, clip, 0.2, true)
     local ground = moving and Clips[clip].ground_speed or 0

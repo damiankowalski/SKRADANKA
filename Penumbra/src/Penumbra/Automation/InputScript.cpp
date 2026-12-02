@@ -183,6 +183,17 @@ namespace Penumbra {
 		m_Index++;
 		m_Phase = 0;
 		m_Elapsed = 0.0f;
+		// The script is over: nothing stays held after it.
+		if (IsDone())
+			ReleaseHeld();
+	}
+
+	void InputScript::ReleaseHeld()
+	{
+		if (m_Release.empty())
+			return;
+		SetKeys(m_Release, false);
+		m_Release.clear();
 	}
 
 	void InputScript::Record(const InputScriptStep& step, bool passed, const std::string& detail)
@@ -194,6 +205,8 @@ namespace Penumbra {
 
 	void InputScript::Update(float dt, Scene& scene, const InputScriptView& view)
 	{
+		// A finished hold kept its keys down through its last frame (the scripts saw them): they go up now.
+		ReleaseHeld();
 		// Steps that take no time run back to back; a step that spans frames returns until it is done.
 		while (!IsDone())
 		{
@@ -226,7 +239,8 @@ namespace Penumbra {
 						SetKeys(step.Text, true);
 						return;
 					}
-					SetKeys(step.Text, false);
+					SetKeys(step.Text, true);
+					m_Release = step.Text;
 					Next();
 					return;
 				case InputScriptStep::Kind::Move:

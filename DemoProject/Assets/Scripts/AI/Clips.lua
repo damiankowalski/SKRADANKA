@@ -25,6 +25,7 @@ return {
     Look_Around = { duration = 10.000, ground_speed = 0.00 },
     PickUp = { duration = 0.833, ground_speed = 0.00 },
     Roll = { duration = 1.458, ground_speed = 0.00 },
+    Run = { duration = 0.917, ground_speed = 1.80 },
     Shoot = { duration = 0.625, ground_speed = 0.00 },
     Sitting_Enter = { duration = 1.292, ground_speed = 0.00 },
     Sitting_Exit = { duration = 1.042, ground_speed = 0.00 },

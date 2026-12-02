@@ -14,7 +14,7 @@ build\release\bin\PenumbraRuntime.exe --project DemoProject --scene Scenes/Chara
 | Part | What you test |
 |---|---|
 | **The figures** | The thief, a watchman, the sergeant and the cook (servants and townsfolk wear the same), 2.5 m apart under a lamp each, facing the start. |
-| **The thief** | Walk (W, A, S, D: a jog at full pace), sneak (C), run (Shift), jump (Space): his clips and how fast his feet go. |
+| **The thief** | Walk (W, A, S, D: 1.6 m/s), run (Shift: 3 m/s, the jog with a shorter stride), sprint (Alt + Shift: 5 m/s, the jog), sneak (C), jump (Space): his clips and how fast his feet go. |
 | **The panel** | Tab: the mouse is free and the thief stands still. **Clips**: any clip on every figure, looping or once, at x0.25 to x2. **Light**: the lamps, the moon only (night, as a guard sees them) or bright. **Turn**: facing you, a side, the back, or spinning. |
 
 Top left: the clip, how it plays, the speed and the light.

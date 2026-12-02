@@ -33,7 +33,8 @@ The game's names, from the library's (`CLIPS` in the import script). The scripts
 | `Idle` | Idle_Loop | `Death` | Death01 |
 | `Walk` | Walk_Loop | `Death_Pose` | Death01's last frame, held (authored) |
 | `Walk_Formal` (the watch's rounds) | Walk_Formal_Loop | `Look_Around` | four idles with a head-and-chest sweep (authored) |
-| `Jog` | Jog_Fwd_Loop | `Interact` | Interact |
+| `Jog` (the thief's sprint) | Jog_Fwd_Loop | `Interact` | Interact |
+| `Run` (the thief's run) | the jog with a shorter stride and arm swing (authored, `RUN_STRIDE`) | | |
 | `Sprint` | Sprint_Loop | `Catch` (a guard seizing the thief) | Punch_Cross |
 | `Crouch_Idle`, `Crouch_Walk` | Crouch_Idle_Loop, Crouch_Fwd_Loop | `Takedown` (the blackjack) | Punch_Jab |
 | `Jump`, `Jump_Start`, `Jump_Land` | Jump_Loop, Jump_Start, Jump_Land | `Shoot` (the hand crossbow) | Pistol_Shoot |
