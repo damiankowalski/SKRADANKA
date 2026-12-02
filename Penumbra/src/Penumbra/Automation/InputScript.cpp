@@ -28,13 +28,38 @@ namespace Penumbra {
 			return glm::vec2(value[0].get<float>(), value[1].get<float>());
 		}
 
+		// The keys of "W" or "LeftShift+W" (held together); empty when a name is not a key.
+		std::vector<KeyCode> KeysOf(std::string_view text)
+		{
+			std::vector<KeyCode> keys;
+			size_t start = 0;
+			while (start <= text.size())
+			{
+				const size_t end = std::min(text.find('+', start), text.size());
+				const std::optional<KeyCode> code = KeyCodeFromName(text.substr(start, end - start));
+				if (!code)
+					return {};
+				keys.push_back(*code);
+				start = end + 1;
+			}
+			return keys;
+		}
+
+		void SetKeys(std::string_view text, bool down)
+		{
+			for (KeyCode code : KeysOf(text))
+				Input::SetKeyState(code, down);
+		}
+
 		std::optional<InputScriptStep> ParseStep(const json& object, std::string& error)
 		{
 			InputScriptStep step;
 			auto key = [&](const char* name) -> bool {
-				if (!object[name].is_string() || !KeyCodeFromName(object[name].get<std::string>()))
+				if (!object[name].is_string() || KeysOf(object[name].get<std::string>()).empty())
 				{
-					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...)", name);
+					error = std::format("'{}' needs a key name (A-Z, 0-9, Tab, Space, Escape, LeftShift, F1...) or keys held "
+										"together (LeftShift+W)",
+						name);
 					return false;
 				}
 				step.Text = object[name].get<std::string>();
@@ -189,7 +214,7 @@ namespace Penumbra {
 					break;
 				case InputScriptStep::Kind::Press:
 					// Down for one frame (key_pressed sees it), up on the next.
-					Input::SetKeyState(*KeyCodeFromName(step.Text), phase == 0);
+					SetKeys(step.Text, phase == 0);
 					if (phase == 0)
 						return;
 					Next();
@@ -198,10 +223,10 @@ namespace Penumbra {
 					m_Elapsed += phase == 0 ? 0.0f : dt;
 					if (m_Elapsed < step.Seconds)
 					{
-						Input::SetKeyState(*KeyCodeFromName(step.Text), true);
+						SetKeys(step.Text, true);
 						return;
 					}
-					Input::SetKeyState(*KeyCodeFromName(step.Text), false);
+					SetKeys(step.Text, false);
 					Next();
 					return;
 				case InputScriptStep::Kind::Move:

@@ -9,10 +9,13 @@
 {"hold": "W", "seconds": 1.0}
 {"expect": "return (scene.find('Player'):get_position() - drive_player):length() > 1.0", "message": "W walks the thief"}
 {"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Jog' end end", "message": "walking at full pace he jogs"}
+{"hold": "LeftShift+W", "seconds": 0.8}
+{"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then local a = c:get('Animator'); return a.Clip == 'Jog' and a.Speed <= 1.5 end end", "message": "Shift runs him as a faster jog, never a sprint"}
+{"screenshot": "build/drive/CharacterLab/2_run.png"}
 {"press": "C"}
 {"hold": "S", "seconds": 0.8}
 {"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return c:get('Animator').Clip == 'Crouch_Walk' end end", "message": "C and S: he sneaks back"}
-{"screenshot": "build/drive/CharacterLab/2_sneak.png"}
+{"screenshot": "build/drive/CharacterLab/2b_sneak.png"}
 {"press": "C"}
 {"frames": 10}
 {"press": "Tab"}

@@ -191,6 +191,33 @@ TEST_SUITE("InputScript")
 		CHECK_FALSE(InputScript::Parse("{\"dance\": 1}\n", error));
 		CHECK_FALSE(InputScript::Parse("{\"click\": [1]}\n", error));
 		CHECK_FALSE(InputScript::Load("no/such/drive.jsonl", error));
+		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+Nope\"}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+\"}\n", error));
+	}
+
+	TEST_CASE("A drive holds keys together: Shift and W for a run")
+	{
+		Input::Reset();
+		Scene scene;
+		scene.OnRuntimeStart();
+		InputScriptView view;
+		std::string error;
+		std::optional<InputScript> script = InputScript::Parse("{\"hold\": \"LeftShift+W\", \"seconds\": 0.1}\n", error);
+		REQUIRE_MESSAGE(script, error);
+		script->Update(0.05f, scene, view);
+		CHECK(Input::IsKeyDown(Key::LeftShift));
+		CHECK(Input::IsKeyDown(Key::W));
+		Input::EndFrame();
+		for (int i = 0; i < 4 && !script->IsDone(); i++)
+		{
+			script->Update(0.05f, scene, view);
+			Input::EndFrame();
+		}
+		CHECK(script->IsDone());
+		CHECK_FALSE(Input::IsKeyDown(Key::LeftShift));
+		CHECK_FALSE(Input::IsKeyDown(Key::W));
+		scene.OnRuntimeStop();
+		Input::Reset();
 	}
 
 	TEST_CASE("A drive presses and holds keys, clicks marked widgets in window units, checks Lua and counts failures")

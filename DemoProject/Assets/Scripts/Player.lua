@@ -58,6 +58,7 @@ local CONTROLS = {
     { "Esc", "release the mouse" }, { "F1", "show / hide this" },
 }
 
+local MAX_RATE = 1.5       -- the fastest a clip plays: the run is the jog at most this fast
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls: wider than its near plane
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
@@ -268,7 +269,8 @@ function Player:update_noise_probe()
 end
 
 -- Picks the clip from stance and movement; the playback rate follows the ground speed (each clip's own in
--- Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion.  A walk faster than a stroll is a jog.
+-- Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion. A walk faster than a stroll is a jog,
+-- and so is the run (Shift, 5 m/s): a faster jog, never the library's sprint (the owner, 2026-12-02).
 function Player:update_animation(dt, running)
     if not self.model then return end
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
@@ -282,11 +284,11 @@ function Player:update_animation(dt, running)
     elseif self.crouched then
         clip = moving and "Crouch_Walk" or "Crouch_Idle"
     elseif moving then
-        clip = running and "Sprint" or (speed > 1.8 and "Jog" or "Walk")
+        clip = (running or speed > 1.8) and "Jog" or "Walk"
     end
     anim.play(self.model, clip, 0.2, true)
     local ground = moving and Clips[clip].ground_speed or 0
-    anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(speed / ground, 2.0)) or 1.0)
+    anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(speed / ground, MAX_RATE)) or 1.0)
 end
 
 -- The over-the-shoulder camera never sees through walls: a sphere wider than the camera's near
