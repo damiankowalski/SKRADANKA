@@ -347,9 +347,12 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
-skinning and attachments alike; the character lab's stand-in props): done in this PR. Next: B. the props in the hands
-(PropGen: the thief's crossbow and blackjack, the watch's swords and lanterns; an arm holding its pose while the body
-walks), C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
+skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done in
+this PR. PropGen's held props (`weapon`: crossbow, blackjack, sword, sword in its scabbard; `lantern`: horn panes that
+glow), pivoted at the grip; sockets (`SOCKETS` in `BuildDemoProject.py`, `Scripts/AI/Sockets.lua`, `Props.lua`); an
+Animator layer (one clip over one bone's subtree, fading in and out: the watchman's arm holds his lantern up, the
+thief's upper body holds the aim while he walks, the crossbow moving from his back into his hand); `FollowRotation`
+off hangs a lantern plumb; a knocked-out guard drops his lantern, lit. Next: C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
 E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
 
 **The prop pipeline, part 2**: beds and cloth, more clutter, the doors on

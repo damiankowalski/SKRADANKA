@@ -735,7 +735,8 @@ TEST_SUITE("World")
 				pushedAway = limbsAfter[i].x - limbsBefore[i].x;
 			}
 		}
-		CHECK(moved > 0.1f);      // the struck limb swung
+		// The struck limb swung (9-15 cm, depending on how the body came to lie: arm raised with a lantern or not).
+		CHECK(moved > 0.05f);
 		CHECK(pushedAway > 0.0f); // away from the shooter
 		CHECK(cloister.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
@@ -1012,7 +1013,8 @@ TEST_SUITE("World")
 					CHECK(Test::Near(mesh->Bounds.Min[axis], bounds["min"][axis].get<float>(), 0.001f));
 					CHECK(Test::Near(mesh->Bounds.Max[axis], bounds["max"][axis].get<float>(), 0.001f));
 				}
-				CHECK(Test::Near(mesh->Bounds.Min.y, 0.0f, 0.002f));
+				if (provenance.value("pivot", "base") == "base") // held props are pivoted at the grip
+					CHECK(Test::Near(mesh->Bounds.Min.y, 0.0f, 0.002f));
 				for (size_t m = 0; m < mesh->Materials.size(); m++)
 				{
 					if (mesh->Materials[m].Name != "wood")

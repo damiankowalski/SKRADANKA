@@ -71,11 +71,15 @@ def main():
     for meta in sorted((ASSETS / "Models" / "Props").glob("*/*.json")):
         provenance = json.loads(meta.read_text(encoding="utf-8"))
         mesh = f"Models/Props/{meta.parent.name}/{provenance['files']['lod0']}"
-        camera, key, fill = camera_for(provenance["bounds"])
+        # A held prop's pivot is its grip: stand it on the floor by its lowest point (a lantern hangs below its bail).
+        lift = -provenance["bounds"]["min"][1] if provenance.get("pivot") == "grip" else 0.0
+        bounds = {key: [v + (lift if i == 1 else 0.0) for i, v in enumerate(provenance["bounds"][key])] for key in ("min", "max")}
+        camera, key, fill = camera_for(bounds)
+        at = [STUDIO_AT[0], round(STUDIO_AT[1] + lift, 4), STUDIO_AT[2]]
         lines += [json.dumps({"cmd": "entity.set", "name": "StudioKey", "components": key}),
                   json.dumps({"cmd": "entity.set", "name": "StudioFill", "components": fill}),
                   json.dumps({"cmd": "entity.create", "name": "StudioProp", "components": {
-                      "Transform": {"Translation": list(STUDIO_AT)}, "Mesh": {"Mesh": mesh, "CastShadows": True}}}),
+                      "Transform": {"Translation": at}, "Mesh": {"Mesh": mesh, "CastShadows": True}}}),
                   json.dumps({"cmd": "simulate", "frames": 2}),
                   json.dumps({"cmd": "render.screenshot", "path": f"docs/art/props/thumbs/{meta.stem}.png",
                               "width": SIZE, "height": SIZE, "camera": camera}),

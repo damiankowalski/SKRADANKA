@@ -31,7 +31,12 @@ namespace Penumbra {
 	{
 		float closest = glm::length(m_Scene.GetWorldPosition(receiver) - point);
 		for (Entity child : receiver.GetChildren())
-			closest = std::min(closest, DistanceToObject(child, point));
+		{
+			// What a character carries on a bone (a lantern held up, a sword at the hip) is not his body: a torch
+			// the lantern passes does not set him alight.
+			if (!child.HasComponent<BoneAttachmentComponent>())
+				closest = std::min(closest, DistanceToObject(child, point));
+		}
 		return closest;
 	}
 

@@ -1,9 +1,10 @@
 -- Shared behaviour helpers for NPC scripts (Guard.lua, Servant.lua): walking along the navmesh,
--- animation, falling when knocked out, and spoken lines ("barks") shown above the head.
+-- animation, falling when knocked out (letting go of a lantern), and spoken lines ("barks") shown above the head.
 -- Use: Actor.init(self) in on_create, then Actor.go(self, ...), Actor.bark(self, ...) etc.
 -- Every call takes the script instance; the state lives in it.
 
 local Clips = require("Scripts/AI/Clips")
+local Props = require("Scripts/AI/Props")
 
 local Actor = {}
 
@@ -15,6 +16,7 @@ function Actor.init(self)
     for _, child in ipairs(self.entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
+    self.lantern = Props.find(self.model, "Lantern") -- held up in the right hand (the arm's layer), or nil
 end
 
 -- Plays a looping clip; moving clips run at a rate matching the ground speed (their own in Scripts/AI/Clips.lua).
@@ -60,6 +62,12 @@ function Actor.down(self, dt)
         if self.model then
             anim.play(self.model, "Death", 0.1, false)
             anim.set_speed(self.model, 1.0)
+            anim.clear_layer(self.model) -- the arm goes limp with the rest of him
+        end
+        -- The lantern falls from his hand and burns on where it lands.
+        if self.lantern then
+            Props.drop(self.lantern)
+            self.lantern = nil
         end
     end
     self.fallen = self.fallen + dt

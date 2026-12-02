@@ -1202,6 +1202,40 @@
       "ID": "1025",
       "Components": {
         "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1024"
+    },
+    {
+      "ID": "1026",
+      "Components": {
+        "Tag": {
           "Tag": "Lookout"
         },
         "Transform": {
@@ -1275,7 +1309,7 @@
       }
     },
     {
-      "ID": "1026",
+      "ID": "1027",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -1314,10 +1348,44 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1025"
+      "Parent": "1026"
     },
     {
-      "ID": "1027",
+      "ID": "1028",
+      "Components": {
+        "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1027"
+    },
+    {
+      "ID": "1029",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -1354,7 +1422,7 @@
       }
     },
     {
-      "ID": "1028",
+      "ID": "1030",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -1385,10 +1453,78 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1027"
+      "Parent": "1029"
     },
     {
-      "ID": "1029",
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Crossbow"
+        },
+        "Transform": {
+          "Translation": [
+            0.02,
+            0.0,
+            -0.21
+          ],
+          "Rotation": [
+            90,
+            0,
+            -20
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_crossbow.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "spine_03",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1030"
+    },
+    {
+      "ID": "1032",
+      "Components": {
+        "Tag": {
+          "Tag": "Blackjack"
+        },
+        "Transform": {
+          "Translation": [
+            -0.18,
+            -0.02,
+            0.06
+          ],
+          "Rotation": [
+            95.8,
+            78.3,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_blackjack.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1030"
+    },
+    {
+      "ID": "1033",
       "Components": {
         "Tag": {
           "Tag": "Navigation"

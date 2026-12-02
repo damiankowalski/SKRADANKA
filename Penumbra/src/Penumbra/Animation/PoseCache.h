@@ -46,6 +46,8 @@ namespace Penumbra {
 			bool HasAnimator = false;
 			std::string Clip, RuntimeClip, PreviousClip;
 			float Time = 0.0f, PreviousTime = 0.0f, Blend = 1.0f;
+			std::string LayerClip, LayerBone;
+			float LayerTime = 0.0f, LayerWeight = 0.0f;
 			std::shared_ptr<const Pose> Override;
 
 			bool operator==(const Key& other) const = default;

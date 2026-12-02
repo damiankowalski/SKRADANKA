@@ -21,8 +21,10 @@ namespace Penumbra {
 		// Runs once per runtime frame, after audio (see Scene::RunRuntimeFrame).
 		static void Update(Scene& scene, float deltaTime);
 
-		// Advances one animator by deltaTime. mesh may be null (the asset failed to load).
+		// Advances one animator by deltaTime (its clip and its layer). mesh may be null (the asset failed to load).
 		static void UpdateAnimator(AnimatorComponent& animator, const MeshData* mesh, float deltaTime);
+		// Advances the layer alone: its clip, time and weight fading towards LayerWeight.
+		static void UpdateLayer(AnimatorComponent& animator, const MeshData* mesh, float deltaTime);
 
 		// Starts a clip. fade < 0 uses the animator's BlendDuration. Replaying the clip that is
 		// already playing does nothing unless it finished (non-looping), then it restarts.

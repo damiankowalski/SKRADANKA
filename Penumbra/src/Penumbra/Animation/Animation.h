@@ -28,6 +28,9 @@ namespace Penumbra::Animation {
 
 	glm::mat4 ToMatrix(const NodeTransform& transform);
 
+	// Blends `layer` into `pose` with `weight` on the node `root` and everything below it; the rest of `pose` stays.
+	void BlendMasked(const Skeleton& skeleton, int32_t root, const Pose& layer, float weight, Pose& pose);
+
 	// Global (mesh space) transforms of every node of the skeleton.
 	void ComputeGlobalTransforms(const Skeleton& skeleton, const Pose& pose, std::vector<glm::mat4>& globals);
 

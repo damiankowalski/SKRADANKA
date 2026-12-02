@@ -259,12 +259,98 @@ KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger
 COOK = male("Peasant", "Hair_Buzzed")
 
 
-def character_model(doc, parent, character):
-    """The visible body: faces -Z like the entity (glTF models face +Z) and is 1.8 m tall."""
+# What characters carry (Models/Props/weapon, lantern: PropGen, pivot at the grip, the grip along +Y) and where: a
+# socket is a bone, an offset in the bone's frame (metres) and a rotation (Euler degrees, X then Y then Z). The hands'
+# Y runs along the fingers and Z is the fist's axis; the pelvis and the chest have X to the left, Y up, Z forward.
+# "plumb": only the bone's position is followed (a lantern hangs straight down). Written to Scripts/AI/Sockets.lua for
+# the game's scripts (Scripts/AI/Props.lua), so scenes and scripts hold props the same way.
+SOCKETS = {
+    "hand_r": {"bone": "hand_r", "offset": (-0.03, 0.085, 0.01), "rotation": (90, 0, 0)},
+    "lantern": {"bone": "middle_01_r", "offset": (0, -0.01, 0), "rotation": (0, 0, 0), "plumb": True},
+    "hip_l": {"bone": "pelvis", "offset": (0.19, 0.0, 0.1), "rotation": (-83.1, -62.4, -90)},
+    "hip_r": {"bone": "pelvis", "offset": (-0.18, -0.02, 0.06), "rotation": (95.8, 78.3, -90)},
+    "back": {"bone": "spine_03", "offset": (0.02, 0.0, -0.21), "rotation": (90, 0, -20)},
+}
+CARRIED = {
+    "crossbow": "Models/Props/weapon/weapon_crossbow.glb",
+    "blackjack": "Models/Props/weapon/weapon_blackjack.glb",
+    "sword": "Models/Props/weapon/weapon_sword.glb",
+    "sword_sheathed": "Models/Props/weapon/weapon_sword_sheathed.glb",
+    "lantern": "Models/Props/lantern/lantern_hand.glb",
+}
+# The lantern's light: a spot from the middle of its panes, the way the carrier faces (the model's +Z) and a little
+# down; the watch's beam, as it was when it hung from the guard himself.
+LANTERN_LIGHT = {"offset": (0, -0.16, 0), "rotation": (-15, 180, 0),
+                 "light": {"Color": [1.0, 0.85, 0.6], "Intensity": 30.0, "Range": 14.0, "InnerAngle": 18.0,
+                           "OuterAngle": 32.0, "CastShadows": True}}
+# The arm that holds a lantern up while the legs walk: the Animator's layer (Idle_Lantern from the right collarbone).
+LANTERN_ARM = {"LayerClip": "Idle_Lantern", "LayerBone": "clavicle_r", "LayerWeight": 1.0, "LayerSpeed": 1.0}
+
+
+def carry(doc, model, prop, socket, name=None):
+    """A prop of CARRIED in a socket of SOCKETS on a character's model; a lantern brings its light."""
+    spec = SOCKETS[socket]
+    entity = doc.add(name or prop.split("_")[0].capitalize(), model,
+                     Transform=transform(spec["offset"], spec["rotation"]),
+                     Mesh={"Mesh": CARRIED[prop], "CastShadows": prop != "lantern"},
+                     BoneAttachment={"Bone": spec["bone"], "FollowRotation": not spec.get("plumb", False)})
+    if prop == "lantern":
+        doc.add("Light", entity, Transform=transform(LANTERN_LIGHT["offset"], LANTERN_LIGHT["rotation"]),
+                SpotLight=dict(LANTERN_LIGHT["light"]))
+    return entity
+
+
+def write_sockets_lua():
+    def vec(v):
+        return f"vec3({', '.join(format(float(c), 'g') for c in v)})"
+    lines = ["-- Written by Tools/BuildDemoProject.py (SOCKETS, CARRIED, LANTERN_LIGHT): do not edit. Where characters carry",
+             "-- their props (Scripts/AI/Props.lua): a bone, an offset in the bone's frame, a rotation (Euler degrees);",
+             "-- plumb: the bone's position only (a lantern hangs straight down).",
+             "return {", "    sockets = {"]
+    for name in sorted(SOCKETS):
+        spec = SOCKETS[name]
+        plumb = ", plumb = true" if spec.get("plumb") else ""
+        lines.append(f'        {name} = {{ bone = "{spec["bone"]}", offset = {vec(spec["offset"])}, '
+                     f'rotation = {vec(spec["rotation"])}{plumb} }},')
+    lines += ["    },", "    meshes = {"]
+    for name in sorted(CARRIED):
+        lines.append(f'        {name} = "{CARRIED[name]}",')
+    light = LANTERN_LIGHT["light"]
+    lines += ["    },", "    lantern_light = {",
+              f'        offset = {vec(LANTERN_LIGHT["offset"])}, rotation = {vec(LANTERN_LIGHT["rotation"])},',
+              "        light = { " + ", ".join(f"{k} = {{ {', '.join(format(c, 'g') for c in v)} }}" if isinstance(v, list)
+                                         else f"{k} = {str(v).lower() if isinstance(v, bool) else format(v, 'g')}"
+                                         for k, v in light.items()) + " },",
+              "    },",
+              "    lantern_arm = { " + ", ".join(f'{k} = {json.dumps(v)}' for k, v in LANTERN_ARM.items()) + " },",
+              "}"]
+    (ASSETS / "Scripts" / "AI" / "Sockets.lua").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def kit_of(character):
+    """What a character carries by default: the thief his crossbow on his back and his blackjack at his hip, the
+    watch their swords; the cook, servants and townsfolk nothing."""
+    if character == THIEF:
+        return [("crossbow", "back"), ("blackjack", "hip_r")]
+    if character in (WATCHMAN, KNIGHT):
+        return [("sword_sheathed", "hip_l")]
+    return []
+
+
+def character_model(doc, parent, character, lantern=False, kit=None):
+    """The visible body: faces -Z like the entity (glTF models face +Z) and is 1.8 m tall. It carries its kit
+    (kit_of) and, with `lantern`, a lit lantern held up in the right hand (the arm's layer)."""
     model, hidden = character
-    doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0)),
-            Mesh={"Mesh": f"Models/Characters/{model}", "HiddenNodes": hidden},
-            Animator={"Clip": "Idle", "BlendDuration": 0.2})
+    animator = {"Clip": "Idle", "BlendDuration": 0.2}
+    if lantern:
+        animator.update(LANTERN_ARM)
+    entity = doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0)),
+                     Mesh={"Mesh": f"Models/Characters/{model}", "HiddenNodes": hidden}, Animator=animator)
+    for prop, socket in (kit_of(character) if kit is None else kit):
+        carry(doc, entity, prop, socket)
+    if lantern:
+        carry(doc, entity, "lantern", "lantern")
+    return entity
 
 
 def add_player(doc, position, yaw=0.0):
@@ -287,11 +373,7 @@ def add_guard(doc, name, position, yaw, waypoints, lantern=False, character=WATC
                     StimResponse=NPC_RESPONSES,
                     Ragdoll={},  # knocked out or killed, the body goes limp (physics)
                     Script={"Script": "Scripts/Guard.lua", "Properties": {"waypoints": ",".join(waypoints), **properties}})
-    character_model(doc, guard, character)
-    if lantern:
-        doc.add("Lantern", guard, Transform=transform((0.25, 1.2, -0.3), (-15, 0, 0)),
-                SpotLight={"Color": [1.0, 0.85, 0.6], "Intensity": 30.0, "Range": 14.0, "InnerAngle": 18.0, "OuterAngle": 32.0,
-                           "CastShadows": True})
+    character_model(doc, guard, character, lantern=lantern)
     return guard
 
 
@@ -1999,7 +2081,8 @@ def build_character_lab():
         x = (index - (len(CHARACTER_LAB_FIGURES) - 1) / 2) * spacing
         figure = doc.add(name, Transform=transform((x, 0, -3.0), (0, 180, 0)),
                          CapsuleCollider={"Radius": 0.3, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
-        character_model(doc, figure, character)
+        # Each carries what he carries in the game (kit_of); the watchman his lantern up as well.
+        character_model(doc, figure, character, lantern=name == "Fig_Watchman")
         lamp(doc, f"{name}_Lamp", (x, 3.2, -1.8), intensity=7.0, light_range=7.0, shadows=False)
     doc.add("Camera", Transform=transform((0, 2.5, 6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 200.0})
     add_player(doc, (0, 0.05, 2.5))
@@ -2016,6 +2099,7 @@ def build_project_file():
 
 if __name__ == "__main__":
     build_project_file()
+    write_sockets_lua()
     build_prefabs()
     build_stealth_level()
     build_menu()

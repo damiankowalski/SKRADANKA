@@ -5,8 +5,10 @@
 --               Clips: any clip on every figure (looping or once), at a chosen speed.
 --               Light: the lamps over the figures, the moon only (night, as a guard sees them), or bright.
 --               Turn: the figures face you, show a side or their back, or spin.
---               Hands: stand-in props hung on the figures' bones (BoneAttachment): a club in the right hand, a lantern
---               with its light in the left, a scabbard at the hip, a cap on the head. They follow every clip.
+--               Hands: what they carry (Scripts/AI/Props.lua): the thief's crossbow on his back and blackjack at his
+--               hip, the watch's swords, the watchman's lantern held up (the arm's layer) whatever the legs do. The thief
+--               can aim (the crossbow in his hand, his upper body holding the shot), the lantern arm can swing free,
+--               and everything can be put away to see the bodies bare.
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -18,18 +20,8 @@ local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, {
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
--- Stand-in props until the real ones (the characters, part 2): bone, mesh, size, offset from the bone, rotation (deg),
--- colour, and a light. A bone's axes come from the skeleton (Unreal's names: hand_r, hand_l, pelvis, Head).
-local STAND_INS = {
-    { name = "Club", bone = "hand_r", mesh = "builtin:cylinder", scale = vec3(0.05, 0.5, 0.05), offset = vec3(0, 0.08, -0.02),
-      rotation = vec3(0, 0, 90), color = { 0.35, 0.22, 0.12 } },
-    { name = "Lantern", bone = "hand_l", mesh = "builtin:cube", scale = vec3(0.14, 0.2, 0.14), offset = vec3(0, 0.08, 0),
-      rotation = vec3(0, 0, 0), color = { 0.9, 0.75, 0.4 }, light = true },
-    { name = "Scabbard", bone = "pelvis", mesh = "builtin:cylinder", scale = vec3(0.05, 0.8, 0.05), offset = vec3(0.2, 0, 0.05),
-      rotation = vec3(0, 0, 160), color = { 0.15, 0.12, 0.1 } },
-    { name = "Cap", bone = "Head", mesh = "builtin:sphere", scale = vec3(0.24, 0.1, 0.26), offset = vec3(0, 0.17, 0.01),
-      rotation = vec3(0, 0, 0), color = { 0.5, 0.15, 0.1 } },
-}
+local Props = require("Scripts/AI/Props")
+local AIM_LAYER = { clip = "Shoot", bone = "spine_02" } -- as Player.lua aims
 local PANEL_W = 600
 local SPIN = 30 -- degrees per second
 
@@ -69,7 +61,8 @@ function CharacterLab:on_create()
     self.open = false
     self.tab = "clips"
     self.scroll = 0
-    self.props = {}      -- stand-ins hung on the figures (Hands)
+    self.carried = "carried" -- Hands: carried, aiming, nothing
+    self.lantern_arm = true  -- the watchman's arm holds the lantern up (its layer)
     game.set("ui_open", false)
 end
 
@@ -122,27 +115,44 @@ function CharacterLab:face()
     for _, figure in ipairs(self.figures) do figure.entity:set_rotation(vec3(0, self.yaw, 0)) end
 end
 
--- Hangs the stand-in props on every figure's bones, or takes them off.
-function CharacterLab:set_props(on)
-    for _, prop in ipairs(self.props) do prop.entity:destroy() end
-    self.props = {}
-    if not on then return end
+-- Every prop the figures carry: { entity, figure, name }.
+function CharacterLab:props()
+    local list = {}
     for _, figure in ipairs(self.figures) do
         if figure.model then
-            for _, item in ipairs(STAND_INS) do
-                local entity = scene.create(figure.entity:get_name() .. "_" .. item.name)
-                entity:add("Mesh", { Mesh = item.mesh })
-                entity:add("Material", { BaseColor = { item.color[1], item.color[2], item.color[3], 1 }, Roughness = 0.7,
-                    EmissiveColor = item.light and { 1.0, 0.8, 0.45 } or { 1, 1, 1 }, EmissiveIntensity = item.light and 2.0 or 0.0 })
-                anim.attach(entity, figure.model, item.bone, item.offset, item.rotation)
-                entity:set_scale(item.scale)
-                if item.light then
-                    local light = scene.create(entity:get_name() .. "_Light")
-                    light:add("PointLight", { Color = { 1.0, 0.8, 0.5 }, Intensity = 2.5, Range = 4.0 })
-                    anim.attach(light, figure.model, item.bone, item.offset - vec3(0, 0.15, 0))
-                    table.insert(self.props, { entity = light, model = figure.model, bone = item.bone })
-                end
-                table.insert(self.props, { entity = entity, model = figure.model, bone = item.bone, name = item.name })
+            for _, child in ipairs(figure.model:children()) do
+                if child:has("BoneAttachment") then table.insert(list, { entity = child, figure = figure, name = child:get_name() }) end
+            end
+        end
+    end
+    return list
+end
+
+-- carried: as in the game; aiming: the thief's crossbow in his hand, his upper body holding the shot; nothing: the
+-- props hidden.
+function CharacterLab:set_carried(mode)
+    self.carried = mode
+    for _, prop in ipairs(self:props()) do Props.show(prop.entity, mode ~= "nothing") end
+    for _, figure in ipairs(self.figures) do
+        local crossbow = Props.find(figure.model, "Crossbow")
+        if crossbow then
+            Props.move(crossbow, figure.model, mode == "aiming" and "hand_r" or "back")
+            if mode == "aiming" then anim.set_layer(figure.model, AIM_LAYER.clip, AIM_LAYER.bone, 1.0, 0)
+            else anim.clear_layer(figure.model) end
+        end
+    end
+end
+
+-- The lantern arm: held up (its layer) or swinging with the walk (the clip alone).
+function CharacterLab:set_lantern_arm(held)
+    self.lantern_arm = held
+    for _, figure in ipairs(self.figures) do
+        if Props.find(figure.model, "Lantern") then
+            if held then
+                local arm = Props.lantern_arm
+                anim.set_layer(figure.model, arm.LayerClip, arm.LayerBone, arm.LayerWeight, arm.LayerSpeed)
+            else
+                anim.clear_layer(figure.model)
             end
         end
     end
@@ -178,10 +188,14 @@ function CharacterLab:draw_turn(panel)
 end
 
 function CharacterLab:draw_hands(panel)
-    panel:label("Stand-in props on the bones (the real ones come next)")
-    if panel:button("nothing", #self.props == 0) then self:set_props(false) end
-    if panel:button("stand-ins", #self.props > 0) then self:set_props(true) end
-    panel:label("Club: hand_r   Lantern: hand_l   Scabbard: pelvis   Cap: Head")
+    panel:label("What they carry")
+    if panel:button("carried", self.carried == "carried") then self:set_carried("carried") end
+    if panel:button("thief aims", self.carried == "aiming") then self:set_carried("aiming") end
+    if panel:button("nothing", self.carried == "nothing") then self:set_carried("nothing") end
+    panel:label("The watchman's lantern arm")
+    if panel:button("held up", self.lantern_arm) then self:set_lantern_arm(true) end
+    if panel:button("swinging", not self.lantern_arm) then self:set_lantern_arm(false) end
+    panel:label("Thief: crossbow (back), blackjack (hip). Watch: swords; the watchman's lantern.")
 end
 
 function CharacterLab:draw_panel()

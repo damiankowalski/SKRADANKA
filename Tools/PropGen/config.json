@@ -81,6 +81,32 @@
 			"roughness": 0.55,
 			"metallic": 0.0,
 			"note": "tallow and beeswax candles"
+		},
+		"leather": {
+			"base_color": [0.11, 0.065, 0.035],
+			"roughness": 0.75,
+			"metallic": 0.0,
+			"note": "dark tanned leather: grips, the blackjack, scabbards (no texture yet)"
+		},
+		"steel": {
+			"base_color": [0.62, 0.63, 0.65],
+			"roughness": 0.35,
+			"metallic": 1.0,
+			"note": "polished steel: blades, the crossbow's prod"
+		},
+		"cord": {
+			"base_color": [0.55, 0.5, 0.4],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "hemp cord: a bowstring, a wrist loop"
+		},
+		"horn": {
+			"base_color": [0.95, 0.78, 0.45],
+			"roughness": 0.6,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.66, 0.3],
+			"emissive_strength": 2.0,
+			"note": "a lantern's horn panes, lit from inside (emissive; the light itself is the lantern's own entity)"
 		}
 	}
 }

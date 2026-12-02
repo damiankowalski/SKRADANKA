@@ -63,7 +63,8 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 `generate.py` checks everything it writes (and `--check` what is there); the tests check the committed files too:
 
 * each `.glb` reads as glTF 2.0; every triangle winds the way its normal points; UVs are numbers;
-* the base lies on the pivot (y = 0 within 2 mm) and the footprint's middle within 15% of the pivot;
+* the base lies on the pivot (y = 0 within 2 mm) and the footprint's middle within 15% of the pivot; a held prop
+  (`PIVOT = "grip"`: its pivot is where the hand closes) has the pivot inside its bounds instead;
 * triangles within the family's size class (config.json `budgets`: clutter 500, furniture 2,000, big 5,000,
   hero 10,000), LOD1 and LOD2 lighter (about 50% and 15%, or under 120 and 64 triangles for light props);
 * every texture a prop names exists inside the project's assets; collision boxes exist;
@@ -89,6 +90,14 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 | wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
+| weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
+| lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
+
+**Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
+along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in
+`Tools/BuildDemoProject.py` (bone, offset, rotation; written to `Scripts/AI/Sockets.lua`), moved between sockets by
+`Scripts/AI/Props.lua`. They are shown on the characters in the character lab (`docs/CharacterLab.md`, Hands), not
+in the prop lab.
 
 A new family: copy the closest script, set `FAMILY`, `BUDGET` and `VARIANTS`, build it from boxes and lathes, add
 it to `families/__init__.py`, run `generate.py`, add it to the prop lab (`PROP_LAB_ROWS` in

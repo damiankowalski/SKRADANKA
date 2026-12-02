@@ -80,6 +80,14 @@ namespace Penumbra {
 		bool Loop = true;
 		bool Playing = true;        // false freezes the current frame
 		float BlendDuration = 0.2f; // seconds of crossfade when Clip changes
+		// A second clip over part of the body: the bone LayerBone and everything below it take LayerClip's pose
+		// (looping, at LayerSpeed; 0 holds its first frame) with LayerWeight, the rest plays Clip. An arm holds a
+		// lantern up while the legs walk; the thief aims with his upper body while he sneaks. Weight changes fade
+		// over BlendDuration.
+		std::string LayerClip;
+		std::string LayerBone;
+		float LayerWeight = 1.0f;
+		float LayerSpeed = 1.0f;
 
 		// Runtime only
 		std::string RuntimeClip;          // clip currently playing (lags Clip by one update)
@@ -90,6 +98,9 @@ namespace Penumbra {
 		float RuntimeFadeDuration = 0.0f; // duration of the current crossfade
 		float RuntimeRequestedFade = -1.0f; // one-shot crossfade override for the next clip change (anim.play)
 		bool RuntimeFinished = false;     // a non-looping clip reached its end
+		std::string RuntimeLayerClip;     // layer clip playing (lags LayerClip by one update)
+		float RuntimeLayerTime = 0.0f;
+		float RuntimeLayerWeight = 0.0f;  // eases towards LayerWeight (0 without a LayerClip)
 		// Not a field (not saved, not in the registry): a pose that replaces the animation while set,
 		// indexed like the skeleton. A ragdoll writes its bodies' pose here (RagdollSystem).
 		std::shared_ptr<const Pose> RuntimePoseOverride;
@@ -103,6 +114,9 @@ namespace Penumbra {
 	struct BoneAttachmentComponent
 	{
 		std::string Bone; // node name in the parent's mesh, e.g. "hand_r"
+		// False: only the bone's position is followed, the entity keeps the parent's rotation (a lantern hangs plumb
+		// whichever way the hand turns).
+		bool FollowRotation = true;
 	};
 
 	// Overrides every material of the mesh. Without it the mesh's own (glTF) materials are used.

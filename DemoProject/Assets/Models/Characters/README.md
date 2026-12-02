@@ -46,9 +46,15 @@ Kept for later: `Idle_Lantern`, `Idle_Torch`, `Idle_FoldArms`, `Idle_Talking`, `
 `Scripts/AI/Clips.lua` gives each moving clip its **ground speed** (m/s at rate 1, measured from the planted foot):
 `Actor.animate` and `Player:update_animation` play a clip at `speed / ground_speed`, so feet do not slide.
 
+## What they carry
+
+Props made by PropGen (`Models/Props/weapon`, `Models/Props/lantern`) hang on bones through sockets (`SOCKETS` in
+`Tools/BuildDemoProject.py`, `Scripts/AI/Sockets.lua`; `Scripts/AI/Props.lua` moves them): the thief's crossbow on
+his back (in his right hand while he aims, his upper body holding the `Shoot` pose over the walk) and blackjack at his
+right hip (in his hand for the swing); the watch's swords at the left hip; a watchman's lantern in his right hand, the
+arm held up by a layer (`Idle_Lantern` over `clavicle_r`), dropped with its light when he falls.
+
 ## Not yet (the characters' package, part 2)
 
-* Nothing in the hands yet. The engine hangs props on bones (`BoneAttachment`, `anim.attach`; stand-ins in the
-  character lab's Hands tab); a crossbow, a blackjack, a lantern and the watch's swords come next.
 * Colour variants of one file (glTF `KHR_materials_variants`), more faces and the female peasant for townsfolk.
 * Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).
