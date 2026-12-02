@@ -17,6 +17,9 @@ What it does, per file:
 * recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
   leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
   textures with alpha;
+* face shapes (shape keys, glTF morph targets; MeshComponent.Shapes in the engine): FACE_SHAPES, offset fields around
+  the head's landmarks (nose, chin, eyes) on every part of the head, beard and hood included (positions only:
+  the offsets are millimetres, the normals stay);
 * material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
   file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
   exported file by add_material_variants;
@@ -111,6 +114,10 @@ CHARACTERS = {
                  }},
 }
 # What each variant colour recolours: the image whose name starts with this (its copy shows the variant).
+# The face's shapes, every character file's (shape keys on the head's parts; MeshComponent.Shapes picks weights): wider
+# jaw, a strong chin, a big nose, heavy brows, full or hollow cheeks, a wider or narrower head, a longer face.
+FACE_SHAPES = ["Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow", "Head_Wide",
+               "Head_Narrow", "Face_Long"]
 VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_1_BaseColor"}
 VARIANT_SEPARATOR = "~"  # a variant's images and materials: "<name>~<variant>"
 BODY = "Superhero_Male_FullBody"
@@ -353,6 +360,88 @@ def in_blender(packs, report_path):
             image.save(quality=88)
             image.name = name
 
+    # -------------------------------------------------------------- faces
+
+    # The face's shapes (shape keys, glTF morph targets; MeshComponent.Shapes in the engine): smooth offset fields around
+    # landmarks found on the head, applied alike to everything on it (face, eyes, brows, hair, beard, hood), so a beard
+    # follows a wider jaw. Weights combine into many faces.
+    def smooth(x):
+        x = np.clip(x, 0.0, 1.0)
+        return x * x * (3 - 2 * x)
+
+    def landmarks(head_points, eyes_centre_z):
+        """From the head's vertices (world, Z up, -Y forward): the centre line's nose tip, the chin, the eyes, the top."""
+        centre = head_points[np.abs(head_points[:, 0]) < 0.012]
+        nose = centre[np.argmin(centre[:, 1])]
+        forward = centre[centre[:, 1] < nose[1] + 0.045]
+        chin_z = forward[:, 2].min()
+        return {"nose": nose, "chin_z": chin_z, "eye_z": eyes_centre_z, "mouth_z": chin_z + (nose[2] - chin_z) * 0.45,
+                "top_z": head_points[:, 2].max(), "half_width": np.abs(head_points[:, 0]).max(),
+                "front_y": nose[1], "back_y": head_points[:, 1].max()}
+
+    def blob(p, centre, radii):
+        d = (p - np.asarray(centre)) / np.asarray(radii)
+        return smooth(1.0 - np.sqrt((d * d).sum(1)))
+
+    def face_offsets(p, L):
+        """name -> offsets (N, 3) in world metres for points p (N, 3)."""
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]
+        nose, chin, eye, mouth, top = L["nose"], L["chin_z"], L["eye_z"], L["mouth_z"], L["top_z"]
+        hw = L["half_width"]
+        # The head and nothing below the neck: full above the chin, gone 5 cm under it.
+        # Nothing wider than the head: a pauldron or a collar on the shoulders stays put.
+        within = smooth((hw * 1.5 - np.abs(x)) / (hw * 0.5))
+        head = smooth((z - (chin - 0.05)) / 0.04) * within
+        lower = smooth((eye - 0.01 - z) / (eye - 0.01 - mouth)) * head      # the lower face, fading in below the eyes
+        front = smooth((nose[1] + 0.16 - y) / 0.12)                         # the front of the head
+        zero = np.zeros_like(x)
+        out = {}
+        out["Jaw_Wide"] = np.stack([x * 0.16 * lower, zero, zero], 1)
+        # Wide and soft, so a beard over the chin moves as the skin under it does; the lips stay.
+        # (Its weight ignores depth: whatever lies in front of the chin, skin or beard, moves the same.)
+        # Everything under the lips and in front of the neck: the chin and a beard's tip alike, the throat not.
+        chin_front = smooth((nose[1] + 0.065 - y) / 0.02)
+        chin_w = smooth(1.0 - np.abs(x) / 0.06) * smooth((mouth - 0.004 - z) / 0.012) * chin_front * head
+        out["Chin_Strong"] = np.stack([zero, -0.012 * chin_w, -0.008 * chin_w], 1)
+        nb = blob(p, (0, nose[1] + 0.012, nose[2] + 0.004), (0.022, 0.03, 0.03))
+        base = np.array([0, nose[1] + 0.03, nose[2] + 0.006])
+        out["Nose_Big"] = (p - base) * 0.75 * nb[:, None]
+        brow = blob(p, (0, nose[1] + 0.025, eye + 0.02), (0.065, 0.045, 0.016))
+        out["Brow_Heavy"] = np.stack([zero, -0.012 * brow, -0.003 * brow], 1)
+        cheek = blob(np.stack([np.abs(x), zero, z], 1), (hw * 0.62, 0, (eye + mouth) / 2 - 0.004), (0.035, 1.0, 0.03)) * front
+        side = np.sign(x)
+        out["Cheeks_Full"] = np.stack([side * 0.014 * cheek, -0.006 * cheek, zero], 1)
+        hollow = blob(np.stack([np.abs(x), zero, z], 1), (hw * 0.7, 0, mouth + 0.006), (0.03, 1.0, 0.025)) * front
+        out["Cheeks_Hollow"] = np.stack([-side * 0.012 * hollow, 0.004 * hollow, zero], 1)
+        out["Head_Wide"] = np.stack([x * 0.08 * head, zero, zero], 1)
+        out["Head_Narrow"] = -out["Head_Wide"]
+        below = np.clip(eye - z, 0, None)
+        out["Face_Long"] = np.stack([zero, zero, -below * 0.12 * head * front], 1)
+        return out
+
+    def add_face_shapes(meshes):
+        """Shape keys FACE_SHAPES on every mesh the fields move (the head's parts), from the Face's landmarks."""
+        def world_points(o):
+            return np.array([o.matrix_world @ v.co for v in o.data.vertices], dtype=np.float64)
+        face = next(o for o in meshes if o.name == "Face")
+        eyes = next(o for o in meshes if o.name == "Eyes")
+        marks = landmarks(world_points(face), world_points(eyes)[:, 2].mean())
+        for o in meshes:
+            offsets = face_offsets(world_points(o), marks)
+            moved = {name: d for name, d in offsets.items() if np.abs(d).max() > 1e-4}
+            if not moved:
+                continue
+            if not o.data.shape_keys:
+                o.shape_key_add(name="Basis")
+            inverse = o.matrix_world.to_3x3().inverted()
+            for name in FACE_SHAPES:
+                if name not in moved:
+                    continue
+                key = o.shape_key_add(name=name)
+                d = moved[name]
+                for i, v in enumerate(o.data.vertices):
+                    key.data[i].co = v.co + inverse @ Vector(d[i])
+
     # -------------------------------------------------------------- clips
 
     def load_library():
@@ -548,11 +637,13 @@ def in_blender(packs, report_path):
             track.mute = True
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+        add_face_shapes(meshes)
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',
                                   export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
-                                  export_morph=False, export_image_format='AUTO', export_cameras=False,
+                                  export_morph=True, export_morph_normal=False, export_morph_animation=False,
+                                  export_image_format='AUTO', export_cameras=False,
                                   export_lights=False, export_extras=False)
         if variant_images:
             mime = {".png": "image/png", ".jpg": "image/jpeg"}

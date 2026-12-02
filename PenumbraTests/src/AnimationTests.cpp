@@ -106,6 +106,36 @@ TEST_SUITE("Animation")
 		CHECK(mesh.FindAnimation("Nope") == nullptr);
 	}
 
+	TEST_CASE("Shapes (glTF morph targets) are one per name across a file's parts and blend in by weight")
+	{
+		Test::TemporaryProject project;
+		project.WriteAsset("Models/Leaning.gltf", Test::MakeSkinnedGltf(true));
+		std::string error;
+		std::optional<MeshData> mesh = GltfImporter::Import(project.GetAssetDirectory() / "Models/Leaning.gltf", error);
+		REQUIRE_MESSAGE(mesh, error);
+		REQUIRE(mesh->Morphs.size() == 1);
+		const MorphTarget& lean = mesh->Morphs[0];
+		CHECK(lean.Name == "Lean");
+		CHECK(mesh->FindMorph("Lean") == 0);
+		CHECK(mesh->FindMorph("Slouch") == -1);
+		// Only the vertices it moves: the bar's top ring (8-11) and the hat's three (12-14).
+		CHECK(lean.Vertices == std::vector<uint32_t>{ 8, 9, 10, 11, 12, 13, 14 });
+		REQUIRE(lean.PositionOffsets.size() == lean.Vertices.size());
+		CHECK(Test::Near(lean.PositionOffsets[0], { 1.0f, 0.0f, 0.0f }));
+
+		const std::vector<Vertex> half = mesh->ApplyMorphs({ { 0u, 0.5f } });
+		REQUIRE(half.size() == mesh->Vertices.size());
+		CHECK(Test::Near(half[8].Position, mesh->Vertices[8].Position + glm::vec3(0.5f, 0.0f, 0.0f)));
+		CHECK(Test::Near(half[13].Position, mesh->Vertices[13].Position + glm::vec3(0.5f, 0.0f, 0.0f)));
+		CHECK(Test::Near(half[0].Position, mesh->Vertices[0].Position));
+		CHECK(Test::Near(glm::length(half[8].Normal), 1.0f));
+		const std::vector<Vertex> none = mesh->ApplyMorphs({});
+		CHECK(Test::Near(none[8].Position, mesh->Vertices[8].Position));
+
+		// A file without shapes has none.
+		CHECK(ImportTestMesh(project).Morphs.empty());
+	}
+
 	TEST_CASE("Broken files are errors and static meshes stay unskinned")
 	{
 		Test::TemporaryProject project;

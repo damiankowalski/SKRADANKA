@@ -358,7 +358,13 @@ PR. The importer reads glTF `KHR_materials_variants` (`MeshData::Variants`, a ma
 `ImportCharacters.py` gives `Male.glb` three colourings (Red, Green, Grey: the livery, the peasant's shirt and the hair
 recoloured in Blender, added to the file by `add_material_variants`, +1.2 MB); the character lab's Colours tab. Next:
 D. the female peasant and more faces for townsfolk, E. armour and hats made in Blender, F. LODs, only if a measurement
-asks for them.
+asks for them. D1, faces: done in this PR, the owner's choice of real face shapes (2026-12-02; the free pack has
+one male and one female head). The engine reads glTF morph targets (`MeshData::Morphs`, one shape per name across a
+file's parts, sparse accessors too) and `MeshComponent.Shapes` blends them in (bind-pose vertices morphed on the CPU when
+the weights change, then skinned on the GPU as before; Lua `mesh.shapes/set_shape/shape`); `ImportCharacters.py` gives
+both files nine face shapes (offset fields around the head's landmarks, the beard and hood following); `FACES` in
+`BuildDemoProject.py` casts a face per character by name; the character lab's Faces tab. Next: D2, the female peasant
+(Female.glb: the outfit, the female head with the same shapes, long hair and buns, the colourings) for townsfolk.
 
 **From the owner's play of part B** (2026-12-02), approved; the order decided with it:
 1. **The crossbow's feel**: done in this PR. A reload after each shot (`reload_time`, 2.5 s; a bar under the

@@ -909,6 +909,42 @@ namespace Penumbra {
 			meshComponent.Variant = variant;
 		});
 		meshTable.set_function("variant", [requireMesh](const ScriptEntity& e) { return requireMesh(e).first.Variant; });
+		// Shapes (glTF morph targets: a face's jaw, nose, age), blended in by weight on skinned meshes.
+		meshTable.set_function("shapes", [requireMesh](const ScriptEntity& e, sol::this_state state) {
+			sol::state_view view(state);
+			sol::table result = view.create_table();
+			if (const std::shared_ptr<const MeshData> mesh = requireMesh(e).second)
+			{
+				for (size_t i = 0; i < mesh->Morphs.size(); i++)
+					result[i + 1] = mesh->Morphs[i].Name;
+			}
+			return result;
+		});
+		// Weight 0 takes the shape off; a name the file does not have is an error.
+		meshTable.set_function("set_shape", [requireMesh](const ScriptEntity& e, const std::string& name, float weight) {
+			auto [meshComponent, mesh] = requireMesh(e);
+			if (mesh && mesh->FindMorph(name) < 0)
+				throw std::runtime_error(std::format("mesh '{}' has no shape '{}'", mesh->Name, name));
+			std::vector<MeshShape>& shapes = meshComponent.Shapes;
+			const auto found = std::find_if(shapes.begin(), shapes.end(), [&](const MeshShape& shape) { return shape.Name == name; });
+			if (weight == 0.0f)
+			{
+				if (found != shapes.end())
+					shapes.erase(found);
+			}
+			else if (found != shapes.end())
+				found->Weight = weight;
+			else
+				shapes.push_back({ name, weight });
+		});
+		meshTable.set_function("shape", [requireMesh](const ScriptEntity& e, const std::string& name) {
+			for (const MeshShape& shape : requireMesh(e).first.Shapes)
+			{
+				if (shape.Name == name)
+					return shape.Weight;
+			}
+			return 0.0f;
+		});
 
 		// --- ui (HUD overlay) -------------------------------------------------------------
 		sol::table ui = lua.create_named_table("ui");

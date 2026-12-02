@@ -126,8 +126,67 @@ namespace Penumbra {
 			return result;
 		}
 
+		// The primitive's morph targets (glTF shapes), its vertices from baseVertex on, merged into the mesh's shapes by name.
+		void AppendMorphs(MeshData& mesh, const cgltf_mesh& source, const cgltf_primitive& primitive, const glm::mat4& world,
+			uint32_t baseVertex, cgltf_size vertexCount)
+		{
+			const glm::mat3 linear(world);
+			const glm::mat3 normalMatrix = glm::transpose(glm::inverse(linear));
+			for (cgltf_size t = 0; t < primitive.targets_count; t++)
+			{
+				const cgltf_morph_target& target = primitive.targets[t];
+				const cgltf_accessor* positions = nullptr;
+				const cgltf_accessor* normals = nullptr;
+				for (cgltf_size a = 0; a < target.attributes_count; a++)
+				{
+					if (target.attributes[a].type == cgltf_attribute_type_position)
+						positions = target.attributes[a].data;
+					else if (target.attributes[a].type == cgltf_attribute_type_normal)
+						normals = target.attributes[a].data;
+				}
+				if (!positions)
+					continue;
+				const std::string name = t < source.target_names_count && source.target_names[t] ? source.target_names[t] : std::format("Morph{}", t);
+				int index = mesh.FindMorph(name);
+				if (index < 0)
+				{
+					index = static_cast<int>(mesh.Morphs.size());
+					mesh.Morphs.push_back(MorphTarget{ .Name = name });
+				}
+				MorphTarget& morph = mesh.Morphs[static_cast<size_t>(index)];
+				// Unpacked whole: shape offsets are often sparse accessors (only the vertices that move), which only
+				// cgltf's unpacking reads.
+				auto unpack = [](const cgltf_accessor* accessor) {
+					std::vector<float> values;
+					if (accessor && accessor->type == cgltf_type_vec3)
+					{
+						values.resize(accessor->count * 3);
+						if (cgltf_accessor_unpack_floats(accessor, values.data(), values.size()) != values.size())
+							values.clear();
+					}
+					return values;
+				};
+				const std::vector<float> positionValues = unpack(positions);
+				const std::vector<float> normalValues = unpack(normals);
+				const cgltf_size count = std::min(vertexCount, positionValues.size() / 3);
+				for (cgltf_size i = 0; i < count; i++)
+				{
+					const glm::vec3 offset = linear * glm::vec3(positionValues[i * 3], positionValues[i * 3 + 1], positionValues[i * 3 + 2]);
+					glm::vec3 normalOffset(0.0f);
+					if (i * 3 + 2 < normalValues.size())
+						normalOffset = normalMatrix * glm::vec3(normalValues[i * 3], normalValues[i * 3 + 1], normalValues[i * 3 + 2]);
+					if (glm::dot(offset, offset) < 1e-14f && glm::dot(normalOffset, normalOffset) < 1e-14f)
+						continue;
+					morph.Vertices.push_back(baseVertex + static_cast<uint32_t>(i));
+					morph.PositionOffsets.push_back(offset);
+					morph.NormalOffsets.push_back(normalOffset);
+				}
+			}
+		}
+
 		void AppendPrimitive(MeshData& mesh, const cgltf_primitive& primitive, const glm::mat4& world, uint32_t materialIndex,
-			std::vector<uint32_t> variantMaterials, const std::string& nodeName, const PrimitiveSkin* skin)
+			std::vector<uint32_t> variantMaterials, const std::string& nodeName, const PrimitiveSkin* skin,
+			const cgltf_mesh* source = nullptr)
 		{
 			const cgltf_accessor* positions = nullptr;
 			const cgltf_accessor* normals = nullptr;
@@ -202,6 +261,9 @@ namespace Penumbra {
 				}
 				mesh.SkinVertices.push_back(skinVertex);
 			}
+
+			if (source)
+				AppendMorphs(mesh, *source, primitive, world, baseVertex, positions->count);
 
 			Submesh submesh;
 			submesh.IndexOffset = static_cast<uint32_t>(mesh.Indices.size());
@@ -284,7 +346,7 @@ namespace Penumbra {
 					if (primitive.type != cgltf_primitive_type_triangles)
 						continue;
 					const uint32_t material = MaterialOf(data, primitive, defaultMaterial);
-					AppendPrimitive(mesh, primitive, world, material, VariantMaterialsOf(data, primitive, material), name, nullptr);
+					AppendPrimitive(mesh, primitive, world, material, VariantMaterialsOf(data, primitive, material), name, nullptr, node->mesh);
 				}
 			}
 			for (cgltf_size i = 0; i < node->children_count; i++)
@@ -399,7 +461,7 @@ namespace Penumbra {
 						}
 						const uint32_t material = MaterialOf(m_Data, primitive, m_DefaultMaterial);
 						AppendPrimitive(m_Mesh, primitive, transform, material, VariantMaterialsOf(m_Data, primitive, material), name,
-							&binding);
+							&binding, node->mesh);
 					}
 				}
 				for (cgltf_size i = 0; i < node->children_count; i++)

@@ -57,7 +57,8 @@ namespace Penumbra::Test {
 	// (origin) and "Upper" (y = 1), a rigid "Hat" triangle on Upper at y = 2, and three clips:
 	// "Bend" (Upper rotates 90 degrees about +Z over 1 s, linear), "Slide" (Root jumps to x = 1 at
 	// 0.5 s, step) and "Grow" (Root scales 1 -> 2 over 1 s, cubic spline with flat tangents).
-	std::string MakeSkinnedGltf();
+	// withShape: a shape "Lean" (morph target) moves the bar's top ring and the hat one unit along +x.
+	std::string MakeSkinnedGltf(bool withShape = false);
 
 	// Runs a started scene for the given simulated time at a fixed 60 Hz frame rate.
 	void Simulate(Scene& scene, float seconds, float frameTime = 1.0f / 60.0f);

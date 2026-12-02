@@ -24,6 +24,20 @@ quaternius.com, is appreciated but not required):
   (outfits 1024 px, skin and hair 512) and stored as JPEG, the hair's (alpha) as PNG;
 * 1.8 m tall at scale 1, facing +Z like every glTF (the scenes turn them 180 degrees).
 
+## Faces
+
+Both files carry nine face shapes (glTF morph targets, Blender shape keys): `Jaw_Wide`, `Chin_Strong`, `Nose_Big`,
+`Brow_Heavy`, `Cheeks_Full`, `Cheeks_Hollow`, `Head_Wide`, `Head_Narrow`, `Face_Long`. A character blends them in with
+`MeshComponent.Shapes` (`{Name, Weight}`; Lua `mesh.set_shape`). `Tools/ImportCharacters.py` makes them (`FACE_SHAPES`,
+`face_offsets`): smooth offset fields around landmarks it finds on the head (the nose tip, the chin, the eyes), applied
+alike to every part of the head (face, eyes, brows, hair, beard, hood), so a beard follows a wider jaw. Positions only,
+millimetres to 3 cm; nothing wider than the head or below the neck moves. About 0.2 MB a file.
+
+The faces characters wear are `FACES` in `Tools/BuildDemoProject.py` (written to `Scripts/AI/Faces.lua`): plain, broad,
+gaunt, heavy, stern, beaky, round. Each guard and servant gets one by the crc32 of its entity's name, so they differ
+and stay the same from build to build; the thief keeps his own. A new face is a line there; a new shape a line in
+`FACE_SHAPES` and `face_offsets`, then the import.
+
 ## Colourings
 
 `Male.glb` carries material variants (glTF `KHR_materials_variants`); a character picks one with
@@ -72,5 +86,5 @@ arm held up by a layer (`Idle_Lantern` over `clavicle_r`), dropped with its ligh
 
 ## Not yet (the characters' package, part 2)
 
-* More faces and the female peasant for townsfolk.
+* The female peasant for townsfolk (part D2).
 * Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).

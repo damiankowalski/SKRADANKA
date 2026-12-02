@@ -114,6 +114,29 @@
 {"click_ui": "default"}
 {"frames": 2}
 {"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; return model('Fig_Watchman'):get('Mesh').Variant == '' and model('Fig_Cook'):get('Mesh').Variant == ''", "message": "default: the files' own colours again"}
+{"click_ui": "Faces"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local w = model('Fig_Watchman'); return #mesh.shapes(w) == 9 and math.abs(mesh.shape(w, 'Jaw_Wide') - 0.8) < 1e-4 and mesh.shape(model('Fig_Thief'), 'Jaw_Wide') == 0", "message": "as cast: nine face shapes, the watchman broad, the thief his own face"}
+{"click_ui": "Nose_Big"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local w = model('Fig_Watchman'); return mesh.shape(w, 'Nose_Big') == 1 and mesh.shape(w, 'Jaw_Wide') == 0 and mesh.shape(model('Fig_Thief'), 'Nose_Big') == 1", "message": "one shape at a time: Nose_Big alone on everyone"}
+{"click_ui": "gaunt"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; return mesh.shape(model('Fig_Cook'), 'Cheeks_Hollow') == 1 and mesh.shape(model('Fig_Cook'), 'Nose_Big') > 0.29", "message": "gaunt on everyone"}
+{"press": "Tab"}
+{"frames": 2}
+{"expect": "scene.find('Player'):set_position(vec3(0, 0.05, -0.6)); return true", "message": "the thief steps up to the figures"}
+{"wait": 0.5}
+{"screenshot": "build/drive/CharacterLab/8_faces_gaunt.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "as cast"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/8_faces_cast.png"}
+{"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
+{"press": "Tab"}
+{"frames": 2}
 {"click_ui": "Turn"}
 {"frames": 2}
 {"click_ui": "side"}

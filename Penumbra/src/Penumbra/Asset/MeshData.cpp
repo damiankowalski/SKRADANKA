@@ -31,6 +31,44 @@ namespace Penumbra {
 		return found == Variants.end() ? -1 : static_cast<int>(found - Variants.begin());
 	}
 
+	int MeshData::FindMorph(std::string_view name) const
+	{
+		for (size_t i = 0; i < Morphs.size(); i++)
+		{
+			if (Morphs[i].Name == name)
+				return static_cast<int>(i);
+		}
+		return -1;
+	}
+
+	std::vector<Vertex> MeshData::ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const
+	{
+		std::vector<Vertex> result = Vertices;
+		std::vector<bool> moved;
+		for (const auto& [index, weight] : weights)
+		{
+			if (index >= Morphs.size() || weight == 0.0f)
+				continue;
+			const MorphTarget& morph = Morphs[index];
+			moved.resize(result.size(), false);
+			for (size_t i = 0; i < morph.Vertices.size(); i++)
+			{
+				const uint32_t vertex = morph.Vertices[i];
+				if (vertex >= result.size())
+					continue;
+				result[vertex].Position += morph.PositionOffsets[i] * weight;
+				result[vertex].Normal += morph.NormalOffsets[i] * weight;
+				moved[vertex] = true;
+			}
+		}
+		for (size_t i = 0; i < moved.size(); i++)
+		{
+			if (moved[i] && glm::dot(result[i].Normal, result[i].Normal) > 1e-12f)
+				result[i].Normal = glm::normalize(result[i].Normal);
+		}
+		return result;
+	}
+
 	uint32_t MeshData::MaterialOf(const Submesh& submesh, int variant) const
 	{
 		if (variant < 0 || static_cast<size_t>(variant) >= submesh.VariantMaterials.size())

@@ -1105,6 +1105,69 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("Characters: both files carry the face shapes, which move the head and nothing below the neck; every cast face exists")
+	{
+		Level lab("Scenes/CharacterLab.pscene");
+		const std::vector<std::string> faceShapes = { "Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow",
+			"Head_Wide", "Head_Narrow", "Face_Long" };
+		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb" })
+		{
+			CAPTURE(file);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
+			REQUIRE(mesh);
+			REQUIRE(mesh->Morphs.size() == faceShapes.size());
+			for (const std::string& name : faceShapes)
+			{
+				CAPTURE(name);
+				const int index = mesh->FindMorph(name);
+				REQUIRE(index >= 0);
+				const MorphTarget& shape = mesh->Morphs[static_cast<size_t>(index)];
+				float largest = 0.0f, lowest = 10.0f;
+				for (size_t i = 0; i < shape.Vertices.size(); i++)
+				{
+					largest = std::max(largest, glm::length(shape.PositionOffsets[i]));
+					lowest = std::min(lowest, mesh->Vertices[shape.Vertices[i]].Position.y);
+				}
+				CHECK(largest > 0.004f);  // visible: millimetres, not microns
+				CHECK(largest < 0.03f);   // a face, not a new head
+				CHECK(lowest > 1.45f);    // the neck at most (the head is 1.54-1.81 m)
+			}
+		}
+		// The faces Scripts/AI/Faces.lua lists use only these shapes.
+		CHECK(lab.Lua(R"(
+			local known = {}
+			for _, name in ipairs({ 'Jaw_Wide', 'Chin_Strong', 'Nose_Big', 'Brow_Heavy', 'Cheeks_Full', 'Cheeks_Hollow', 'Head_Wide', 'Head_Narrow', 'Face_Long' }) do known[name] = true end
+			local ok, count = true, 0
+			for _, face in pairs(require('Scripts/AI/Faces')) do
+				count = count + 1
+				for shape in pairs(face) do ok = ok and known[shape] == true end
+			end
+			return ok and count >= 5)") == "true");
+		// Every character in the levels shows shapes its file has, and the guards do not all look alike.
+		for (const char* path : { "Scenes/Stealth.pscene", "Scenes/Mission1.pscene" })
+		{
+			Level level(path);
+			std::set<std::string> faces;
+			auto view = level.SceneInstance.GetAllEntitiesWith<MeshComponent>();
+			for (entt::entity handle : view)
+			{
+				const MeshComponent& component = view.get<MeshComponent>(handle);
+				if (!component.Mesh.starts_with("Models/Characters/"))
+					continue;
+				const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(component.Mesh);
+				REQUIRE(mesh);
+				std::string face;
+				for (const MeshShape& shape : component.Shapes)
+				{
+					CHECK_MESSAGE(mesh->FindMorph(shape.Name) >= 0, path, ": ", shape.Name);
+					face += shape.Name + std::to_string(shape.Weight);
+				}
+				faces.insert(face);
+			}
+			CHECK_MESSAGE(faces.size() >= 3, path, " has ", faces.size(), " different faces");
+		}
+	}
+
 	TEST_CASE("CharacterLab: Male.glb's colourings recolour the livery, the shirt and the hair, never the face; the panel sets them")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
