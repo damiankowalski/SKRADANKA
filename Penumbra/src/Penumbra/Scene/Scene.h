@@ -12,6 +12,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -26,6 +27,7 @@ namespace Penumbra {
 	class StimSystem;
 	class NavigationSystem;
 	class OverlayList;
+	class PoseCache;
 
 	// Milliseconds each system took in the last runtime frame (Scene::RunRuntimeFrame), for the
 	// runtime's performance monitor. Contacts covers collision callbacks, contact stims and impact noise.
@@ -94,6 +96,14 @@ namespace Penumbra {
 		glm::vec3 GetWorldPosition(Entity entity);
 		glm::quat GetWorldRotation(Entity entity);
 		void SetWorldTransform(Entity entity, const glm::mat4& worldTransform);
+		// The frame an entity's Transform is relative to: its parent's world transform, times the parent's bone when
+		// the entity has a BoneAttachment (identity for a root). Rotation: the same frame's rotation.
+		glm::mat4 GetParentFrame(Entity entity);
+		glm::quat GetParentFrameRotation(Entity entity);
+		// World transform of a node of the entity's skeleton (scale left out); nullopt without that node.
+		std::optional<glm::mat4> GetBoneWorldTransform(Entity entity, std::string_view bone);
+		// Posed skeletons of the scene's meshes (the renderer's skinning, bone attachments).
+		PoseCache& GetPoseCache() { return *m_PoseCache; }
 
 		Entity GetPrimaryCameraEntity();
 		Entity GetEnvironmentEntity();
@@ -213,6 +223,7 @@ namespace Penumbra {
 		Scope<StimSystem> m_StimSystem;
 		Scope<NavigationSystem> m_NavigationSystem;
 		Scope<OverlayList> m_Overlay;
+		Scope<PoseCache> m_PoseCache;
 
 		bool m_IsRunning = false;
 		bool m_IsPaused = false;

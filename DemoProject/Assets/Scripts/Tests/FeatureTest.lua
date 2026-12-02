@@ -165,6 +165,23 @@ local function run(self)
     anim.play(model, "Idle", 0.2, true)
     anim.set_speed(model, 1)
 
+    -- bones: a prop in the thief's right hand follows it, and lets go where it is
+    local bones = {}
+    for _, name in ipairs(anim.bones(model)) do bones[name] = true end
+    test.check(bones["hand_r"] and bones["Head"], "anim.bones")
+    local hand = anim.bone_transform(model, "hand_r")
+    test.check(hand:distance(player:get_position()) < 1.5, "anim.bone_transform")
+    local prop = scene.create("HandProp")
+    anim.attach(prop, model, "hand_r", vec3(0, 0.05, 0))
+    test.check(prop:has("BoneAttachment") and prop:get("BoneAttachment").Bone == "hand_r", "anim.attach")
+    test.check(prop:get_position():distance(hand) < 0.1, "attached props sit on the bone")
+    test.check(not pcall(anim.attach, prop, model, "NoSuchBone"), "unknown bones error")
+    local held = prop:get_position()
+    anim.detach(prop)
+    test.check(prop:parent() == nil and not prop:has("BoneAttachment"), "anim.detach")
+    test.check(prop:get_position():distance(held) < 1e-3, "detached props stay where they were")
+    prop:destroy()
+
     -- ---------------------------------------------------------------- audio
     local speaker = scene.find("Speaker")
     test.check(audio.play(speaker), "audio.play")

@@ -47,13 +47,30 @@
 {"click_ui": "side"}
 {"frames": 2}
 {"expect": "return math.abs(scene.find('Fig_Cook'):get_rotation().y - 90) < 1", "message": "side turns the figures"}
+{"click_ui": "Hands"}
+{"frames": 2}
+{"click_ui": "stand-ins"}
+{"frames": 2}
+{"expect": "return #scene.find('CharacterLab'):script().props == 4 * 5", "message": "stand-ins hang on every figure (four props and the lantern's light)"}
+{"expect": "for _, p in ipairs(scene.find('CharacterLab'):script().props) do if p.entity:get_position():distance((anim.bone_transform(p.model, p.bone))) > 0.6 then return false end end; return true", "message": "every stand-in sits on its bone"}
+{"click_ui": "Clips"}
+{"frames": 2}
+{"click_ui": "Walk"}
+{"wait": 0.6}
+{"expect": "local l = scene.find('CharacterLab'):script(); local p = l.props[1]; return p.name == 'Club' and p.entity:get_position():distance((anim.bone_transform(p.model, 'hand_r'))) < 0.3", "message": "the club stays in the walking hand"}
+{"screenshot": "build/drive/CharacterLab/5_stand_ins_walk.png"}
+{"click_ui": "Hands"}
+{"frames": 2}
+{"click_ui": "nothing"}
+{"frames": 2}
+{"expect": "return #scene.find('CharacterLab'):script().props == 0 and scene.find('Fig_Cook_Club') == nil", "message": "nothing takes the stand-ins off"}
 {"click_ui": "Clips"}
 {"frames": 2}
 {"click_ui": "x1.00"}
 {"frames": 2}
 {"click_ui": "Death"}
 {"wait": 1.0}
-{"screenshot": "build/drive/CharacterLab/5_death_side.png"}
+{"screenshot": "build/drive/CharacterLab/6_death_side.png"}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}

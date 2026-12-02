@@ -2,6 +2,7 @@
 
 #include "Penumbra/Animation/Animation.h"
 #include "Penumbra/Animation/AnimationSystem.h"
+#include "Penumbra/Animation/PoseCache.h"
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Scene/ComponentRegistry.h"
@@ -332,6 +333,158 @@ TEST_SUITE("Animation")
 		Test::Simulate(scene, 0.1f);
 		CHECK(animator.RuntimeClip == "Grow");
 		CHECK_FALSE(animator.Loop);
+		scene.OnRuntimeStop();
+		AssetManager::Clear();
+	}
+
+	TEST_CASE("Bone attachments follow the pose, the ragdoll and the parent, without the bone's scale")
+	{
+		Test::TemporaryProject project;
+		project.WriteAsset("Models/Bar.gltf", Test::MakeSkinnedGltf());
+		AssetManager::Clear();
+
+		Scene scene;
+		Entity bar = scene.CreateEntity("Bar");
+		bar.GetComponent<TransformComponent>().Translation = { 2.0f, 0.0f, 0.0f };
+		bar.AddComponent<MeshComponent>().Mesh = "Models/Bar.gltf";
+		AnimatorComponent& animator = bar.AddComponent<AnimatorComponent>();
+		animator.Clip = "Bend";
+		Entity prop = scene.CreateEntity("Prop");
+		scene.SetParent(prop, bar, false);
+		prop.AddComponent<BoneAttachmentComponent>().Bone = "Upper";
+		prop.GetComponent<TransformComponent>().Translation = { 0.0f, 1.0f, 0.0f };
+
+		// Editor (nothing updated): the authored clip's first frame, the rest pose here. Upper sits at y = 1.
+		CHECK(Test::Near(scene.GetWorldPosition(prop), glm::vec3(2.0f, 2.0f, 0.0f)));
+		REQUIRE(scene.GetBoneWorldTransform(bar, "Upper"));
+		CHECK(Test::Near(glm::vec3((*scene.GetBoneWorldTransform(bar, "Upper"))[3]), glm::vec3(2.0f, 1.0f, 0.0f)));
+		CHECK_FALSE(scene.GetBoneWorldTransform(bar, "Missing"));
+
+		// Bent 90 degrees about +Z at Upper: the prop swings to -x and turns with the bone.
+		animator.RuntimeClip = "Bend";
+		animator.RuntimeTime = 1.0f;
+		CHECK(Test::Near(scene.GetWorldPosition(prop), glm::vec3(1.0f, 1.0f, 0.0f)));
+		const glm::vec3 up = scene.GetWorldRotation(prop) * glm::vec3(0.0f, 1.0f, 0.0f);
+		CHECK(Test::Near(up, glm::vec3(-1.0f, 0.0f, 0.0f)));
+		CHECK(Test::Near(glm::vec3(scene.GetWorldTransform(prop) * glm::vec4(0.0f, 1.0f, 0.0f, 0.0f)), up));
+
+		// The parent's own transform carries the bone along.
+		bar.GetComponent<TransformComponent>().SetEulerDegrees({ 0.0f, 90.0f, 0.0f });
+		const glm::vec3 turned = scene.GetWorldPosition(prop);
+		CHECK(Test::Near(turned, glm::vec3(2.0f, 1.0f, 1.0f)));
+		bar.GetComponent<TransformComponent>().Rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+
+		// SetWorldTransform places the prop relative to the bone: it lands where it was asked to.
+		const glm::mat4 wanted = glm::translate(glm::mat4(1.0f), glm::vec3(0.5f, 3.0f, -1.0f));
+		scene.SetWorldTransform(prop, wanted);
+		CHECK(Test::Near(scene.GetWorldPosition(prop), glm::vec3(0.5f, 3.0f, -1.0f)));
+		prop.GetComponent<TransformComponent>().Translation = { 0.0f, 1.0f, 0.0f };
+		prop.GetComponent<TransformComponent>().Rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+
+		// A ragdoll's pose replaces the animation: the prop follows it (Upper back at rest).
+		auto ragdoll = std::make_shared<Pose>(Animation::RestPose(AssetManager::GetMesh("Models/Bar.gltf")->Skeleton));
+		animator.RuntimePoseOverride = ragdoll;
+		CHECK(Test::Near(scene.GetWorldPosition(prop), glm::vec3(2.0f, 2.0f, 0.0f)));
+		animator.RuntimePoseOverride.reset();
+
+		// Root grown twice its size: Upper moves up to y = 2, the prop keeps its size and its offset in metres.
+		animator.RuntimeClip = "Grow";
+		animator.RuntimeTime = 1.0f;
+		const glm::mat4 grown = scene.GetWorldTransform(prop);
+		CHECK(Test::Near(glm::vec3(grown[3]), glm::vec3(2.0f, 3.0f, 0.0f)));
+		CHECK(glm::length(glm::vec3(grown[0])) == doctest::Approx(1.0f));
+
+		// A bone the mesh does not have: the prop sits on the parent itself.
+		prop.GetComponent<BoneAttachmentComponent>().Bone = "Missing";
+		CHECK(Test::Near(scene.GetWorldPosition(prop), glm::vec3(2.0f, 1.0f, 0.0f)));
+		AssetManager::Clear();
+	}
+
+	TEST_CASE("The pose cache evaluates a skeleton once per animator state")
+	{
+		Test::TemporaryProject project;
+		project.WriteAsset("Models/Bar.gltf", Test::MakeSkinnedGltf());
+		AssetManager::Clear();
+
+		Scene scene;
+		Entity bar = scene.CreateEntity("Bar");
+		bar.AddComponent<MeshComponent>().Mesh = "Models/Bar.gltf";
+		PoseCache& cache = scene.GetPoseCache();
+		CHECK_FALSE(cache.GetGlobals(scene.CreateEntity("Empty"))); // no mesh
+
+		// Without an Animator: the rest pose, matching the skinning the renderer did before the cache.
+		const std::vector<glm::mat4>* rest = cache.GetGlobals(bar);
+		REQUIRE(rest);
+		const MeshData& mesh = *AssetManager::GetMesh("Models/Bar.gltf");
+		REQUIRE(rest->size() == mesh.Skeleton.Nodes.size());
+		std::vector<glm::mat4> skin, expected;
+		Animation::ComputeSkinMatrices(mesh, *rest, skin);
+		AnimationSystem::EvaluateSkinMatrices(mesh, nullptr, expected);
+		for (size_t i = 0; i < skin.size(); i++)
+			CHECK(Test::Near(glm::vec3(skin[i][3]), glm::vec3(expected[i][3])));
+
+		// A new animator state is a new pose; the same state is the same answer.
+		AnimatorComponent& animator = bar.AddComponent<AnimatorComponent>();
+		animator.RuntimeClip = animator.Clip = "Bend";
+		animator.RuntimeTime = 1.0f;
+		const glm::mat4 bent = (*cache.GetGlobals(bar))[static_cast<size_t>(mesh.Skeleton.FindNode("Hat"))];
+		CHECK(Test::Near(glm::vec3(bent[3]), glm::vec3(-1.0f, 1.0f, 0.0f)));
+		CHECK(cache.GetGlobals(bar) == cache.GetGlobals(bar));
+		animator.RuntimeTime = 0.0f;
+		const glm::mat4 straight = (*cache.GetGlobals(bar))[static_cast<size_t>(mesh.Skeleton.FindNode("Hat"))];
+		CHECK(Test::Near(glm::vec3(straight[3]), glm::vec3(0.0f, 2.0f, 0.0f)));
+		AssetManager::Clear();
+	}
+
+	TEST_CASE("Lua: anim.bones, bone_transform, attach and detach")
+	{
+		Test::TemporaryProject project;
+		project.WriteAsset("Models/Bar.gltf", Test::MakeSkinnedGltf());
+		AssetManager::Clear();
+
+		const ComponentInfo* info = ComponentRegistry::Find("BoneAttachment");
+		REQUIRE(info);
+		CHECK(info->Defaults().contains("Bone"));
+
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		Entity bar = scene.CreateEntity("Bar");
+		bar.GetComponent<TransformComponent>().Translation = { 2.0f, 0.0f, 0.0f };
+		bar.AddComponent<MeshComponent>().Mesh = "Models/Bar.gltf";
+		bar.AddComponent<AnimatorComponent>().Clip = "Bend";
+		scene.OnRuntimeStart();
+
+		std::string output;
+		const bool ok = scene.GetScriptEngine()->Execute(R"(
+			local bar = scene.find("Bar")
+			anim.play(bar, "Bend", 0, false) -- bends once and holds
+			local bones = anim.bones(bar)
+			local names = {}
+			for _, name in ipairs(bones) do names[name] = true end
+			assert(names.Root and names.Upper and names.Hat, "bones")
+			local position = anim.bone_transform(bar, "Upper")
+			assert(position:distance(vec3(2, 1, 0)) < 1e-3, "bone_transform " .. tostring(position))
+			assert(not pcall(anim.bone_transform, bar, "Missing"), "unknown bones error")
+
+			local prop = scene.create("Prop")
+			anim.attach(prop, bar, "Upper", vec3(0, 1, 0))
+			assert(prop:parent() == bar or prop:parent().id == bar.id, "attach parents")
+			assert(prop:get("BoneAttachment").Bone == "Upper", "attach adds the component")
+			assert(prop:get_position():distance(vec3(2, 2, 0)) < 1e-3, "attached " .. tostring(prop:get_position()))
+			assert(not pcall(anim.attach, prop, bar, "Missing"), "attaching to an unknown bone errors")
+			assert(not pcall(anim.attach, bar, prop, "Upper"), "a model without bones errors")
+		)", output);
+		REQUIRE_MESSAGE(ok, output);
+
+		// The prop swings with the bend, and detach leaves it where it is, a root again.
+		Test::Simulate(scene, 1.1f);
+		Entity prop = scene.FindEntityByName("Prop");
+		const glm::vec3 swung = scene.GetWorldPosition(prop);
+		CHECK(swung.x < 1.5f);
+		REQUIRE_MESSAGE(scene.GetScriptEngine()->Execute(R"(anim.detach(scene.find("Prop")))", output), output);
+		CHECK_FALSE(prop.GetParent());
+		CHECK_FALSE(prop.HasComponent<BoneAttachmentComponent>());
+		CHECK(Test::Near(scene.GetWorldPosition(prop), swung));
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 	}

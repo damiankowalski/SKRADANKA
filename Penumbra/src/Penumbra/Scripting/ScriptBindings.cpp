@@ -259,8 +259,7 @@ namespace Penumbra {
 				if (glm::length(direction) < Math::Epsilon)
 					return;
 				glm::quat world = Math::LookRotation(direction);
-				if (Entity parent = entity.GetParent())
-					world = glm::inverse(e.SceneRef->GetWorldRotation(parent)) * world;
+				world = glm::inverse(e.SceneRef->GetParentFrameRotation(entity)) * world;
 				entity.GetComponent<TransformComponent>().Rotation = world;
 			},
 			"has", [](const ScriptEntity& e, const std::string& component) { return RequireComponent(component).Has(e.Resolve()); },
@@ -812,6 +811,57 @@ namespace Penumbra {
 					result[i + 1] = mesh->Animations[i].Name;
 			}
 			return result;
+		});
+
+		// Bones (BoneAttachmentComponent): any node of the entity's mesh, with or without an Animator.
+		auto requireSkeleton = [](const ScriptEntity& e) -> std::shared_ptr<const MeshData> {
+			Entity entity = e.Resolve();
+			const MeshComponent* mesh = entity.TryGetComponent<MeshComponent>();
+			std::shared_ptr<const MeshData> data = mesh ? AssetManager::GetMesh(mesh->Mesh) : nullptr;
+			if (!data || data->Skeleton.Nodes.empty())
+				throw std::runtime_error(std::format("'{}' has no mesh with bones", entity.GetName()));
+			return data;
+		};
+		anim.set_function("bones", [requireSkeleton](const ScriptEntity& e, sol::this_state state) {
+			sol::state_view view(state);
+			sol::table result = view.create_table();
+			const std::shared_ptr<const MeshData> mesh = requireSkeleton(e);
+			for (size_t i = 0; i < mesh->Skeleton.Nodes.size(); i++)
+				result[i + 1] = mesh->Skeleton.Nodes[i].Name;
+			return result;
+		});
+		// World position and rotation (Euler degrees) of a bone in its current pose.
+		anim.set_function("bone_transform", [scene, requireSkeleton](const ScriptEntity& e, const std::string& bone) {
+			requireSkeleton(e);
+			const std::optional<glm::mat4> world = scene->GetBoneWorldTransform(e.Resolve(), bone);
+			if (!world)
+				throw std::runtime_error(std::format("'{}' has no bone '{}'", e.Resolve().GetName(), bone));
+			return std::make_tuple(glm::vec3((*world)[3]), Math::EulerDegreesFromQuat(glm::quat_cast(glm::mat3(*world))));
+		});
+		// Hangs prop on a bone of model: prop becomes model's child, its Transform the offset from the bone.
+		anim.set_function("attach", [scene, requireSkeleton](const ScriptEntity& prop, const ScriptEntity& model, const std::string& bone,
+										sol::optional<glm::vec3> offset, sol::optional<glm::vec3> rotationDegrees) {
+			const std::shared_ptr<const MeshData> mesh = requireSkeleton(model);
+			if (mesh->Skeleton.FindNode(bone) < 0)
+				throw std::runtime_error(std::format("'{}' has no bone '{}'", model.Resolve().GetName(), bone));
+			Entity entity = prop.Resolve();
+			Entity parent = model.Resolve();
+			if (entity == parent || scene->IsAncestor(entity, parent))
+				throw std::runtime_error(std::format("cannot attach '{}' to its own descendant", entity.GetName()));
+			scene->SetParent(entity, parent, false);
+			entity.AddOrReplaceComponent<BoneAttachmentComponent>().Bone = bone;
+			TransformComponent& transform = entity.GetComponent<TransformComponent>();
+			transform.Translation = offset.value_or(glm::vec3(0.0f));
+			transform.SetEulerDegrees(rotationDegrees.value_or(glm::vec3(0.0f)));
+		});
+		// Lets go of a prop where it is now (a root entity again, e.g. to give it a body and drop it).
+		anim.set_function("detach", [scene](const ScriptEntity& prop) {
+			Entity entity = prop.Resolve();
+			const glm::mat4 world = scene->GetWorldTransform(entity);
+			scene->Unparent(entity, false);
+			if (entity.HasComponent<BoneAttachmentComponent>())
+				entity.RemoveComponent<BoneAttachmentComponent>();
+			entity.GetComponent<TransformComponent>().SetTransform(world);
 		});
 
 		// --- ui (HUD overlay) -------------------------------------------------------------

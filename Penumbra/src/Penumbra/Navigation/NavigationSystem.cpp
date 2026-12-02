@@ -175,8 +175,7 @@ namespace Penumbra {
 		const float cosine = std::clamp(std::abs(glm::dot(current, target)), 0.0f, 1.0f);
 		const float angle = glm::degrees(2.0f * std::acos(cosine));
 		glm::quat world = angle <= maxDegrees || angle < 1e-3f ? target : glm::slerp(current, target, maxDegrees / angle);
-		if (Entity parent = agent.GetParent())
-			world = glm::inverse(m_Scene.GetWorldRotation(parent)) * world;
+		world = glm::inverse(m_Scene.GetParentFrameRotation(agent)) * world;
 		agent.GetComponent<TransformComponent>().Rotation = glm::normalize(world);
 	}
 
