@@ -66,6 +66,8 @@ namespace Penumbra {
 			v("HiddenNodes", c.HiddenNodes);
 		}
 
+		template<typename V> void VisitFields(BoneAttachmentComponent& c, V&& v) { v("Bone", c.Bone); }
+
 		template<typename V>
 		void VisitFields(AnimatorComponent& c, V&& v)
 		{
@@ -575,6 +577,7 @@ namespace Penumbra {
 			registry.push_back(MakeInfo<CameraComponent>("Camera"));
 			registry.push_back(MakeInfo<MeshComponent>("Mesh"));
 			registry.push_back(MakeInfo<AnimatorComponent>("Animator"));
+			registry.push_back(MakeInfo<BoneAttachmentComponent>("BoneAttachment"));
 			registry.push_back(MakeInfo<MaterialComponent>("Material"));
 			registry.push_back(MakeInfo<DirectionalLightComponent>("DirectionalLight"));
 			registry.push_back(MakeInfo<PointLightComponent>("PointLight"));

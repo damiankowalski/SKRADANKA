@@ -5,6 +5,8 @@
 --               Clips: any clip on every figure (looping or once), at a chosen speed.
 --               Light: the lamps over the figures, the moon only (night, as a guard sees them), or bright.
 --               Turn: the figures face you, show a side or their back, or spin.
+--               Hands: stand-in props hung on the figures' bones (BoneAttachment): a club in the right hand, a lantern
+--               with its light in the left, a scabbard at the hip, a cap on the head. They follow every clip.
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -12,10 +14,22 @@
 local LabUI = require("Scripts/Lab/LabUI")
 local Clips = require("Scripts/AI/Clips")
 
-local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" } }
+local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" } }
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
+-- Stand-in props until the real ones (the characters, part 2): bone, mesh, size, offset from the bone, rotation (deg),
+-- colour, and a light. A bone's axes come from the skeleton (Unreal's names: hand_r, hand_l, pelvis, Head).
+local STAND_INS = {
+    { name = "Club", bone = "hand_r", mesh = "builtin:cylinder", scale = vec3(0.05, 0.5, 0.05), offset = vec3(0, 0.08, -0.02),
+      rotation = vec3(0, 0, 90), color = { 0.35, 0.22, 0.12 } },
+    { name = "Lantern", bone = "hand_l", mesh = "builtin:cube", scale = vec3(0.14, 0.2, 0.14), offset = vec3(0, 0.08, 0),
+      rotation = vec3(0, 0, 0), color = { 0.9, 0.75, 0.4 }, light = true },
+    { name = "Scabbard", bone = "pelvis", mesh = "builtin:cylinder", scale = vec3(0.05, 0.8, 0.05), offset = vec3(0.2, 0, 0.05),
+      rotation = vec3(0, 0, 160), color = { 0.15, 0.12, 0.1 } },
+    { name = "Cap", bone = "Head", mesh = "builtin:sphere", scale = vec3(0.24, 0.1, 0.26), offset = vec3(0, 0.17, 0.01),
+      rotation = vec3(0, 0, 0), color = { 0.5, 0.15, 0.1 } },
+}
 local PANEL_W = 600
 local SPIN = 30 -- degrees per second
 
@@ -55,6 +69,7 @@ function CharacterLab:on_create()
     self.open = false
     self.tab = "clips"
     self.scroll = 0
+    self.props = {}      -- stand-ins hung on the figures (Hands)
     game.set("ui_open", false)
 end
 
@@ -107,6 +122,32 @@ function CharacterLab:face()
     for _, figure in ipairs(self.figures) do figure.entity:set_rotation(vec3(0, self.yaw, 0)) end
 end
 
+-- Hangs the stand-in props on every figure's bones, or takes them off.
+function CharacterLab:set_props(on)
+    for _, prop in ipairs(self.props) do prop.entity:destroy() end
+    self.props = {}
+    if not on then return end
+    for _, figure in ipairs(self.figures) do
+        if figure.model then
+            for _, item in ipairs(STAND_INS) do
+                local entity = scene.create(figure.entity:get_name() .. "_" .. item.name)
+                entity:add("Mesh", { Mesh = item.mesh })
+                entity:add("Material", { BaseColor = { item.color[1], item.color[2], item.color[3], 1 }, Roughness = 0.7,
+                    EmissiveColor = item.light and { 1.0, 0.8, 0.45 } or { 1, 1, 1 }, EmissiveIntensity = item.light and 2.0 or 0.0 })
+                anim.attach(entity, figure.model, item.bone, item.offset, item.rotation)
+                entity:set_scale(item.scale)
+                if item.light then
+                    local light = scene.create(entity:get_name() .. "_Light")
+                    light:add("PointLight", { Color = { 1.0, 0.8, 0.5 }, Intensity = 2.5, Range = 4.0 })
+                    anim.attach(light, figure.model, item.bone, item.offset - vec3(0, 0.15, 0))
+                    table.insert(self.props, { entity = light, model = figure.model, bone = item.bone })
+                end
+                table.insert(self.props, { entity = entity, model = figure.model, bone = item.bone, name = item.name })
+            end
+        end
+    end
+end
+
 -- ---------------------------------------------------------------- the panel
 
 function CharacterLab:draw_clips(panel)
@@ -134,6 +175,13 @@ function CharacterLab:draw_turn(panel)
     for _, turn in ipairs(TURNS) do
         if panel:button(turn[2], self.turn == turn[1]) then self:set_turn(turn[1]) end
     end
+end
+
+function CharacterLab:draw_hands(panel)
+    panel:label("Stand-in props on the bones (the real ones come next)")
+    if panel:button("nothing", #self.props == 0) then self:set_props(false) end
+    if panel:button("stand-ins", #self.props > 0) then self:set_props(true) end
+    panel:label("Club: hand_r   Lantern: hand_l   Scabbard: pelvis   Cap: Head")
 end
 
 function CharacterLab:draw_panel()
@@ -170,7 +218,7 @@ function CharacterLab:on_update(dt)
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
     ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s", self.clip, self.loop and "looping" or "once",
         self.speed, self.light), 1.6, color)
     if self.open then

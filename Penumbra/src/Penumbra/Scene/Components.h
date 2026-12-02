@@ -95,6 +95,16 @@ namespace Penumbra {
 		std::shared_ptr<const Pose> RuntimePoseOverride;
 	};
 
+	// Hangs the entity on a bone (any node) of its parent's skeleton: a crossbow in the hand, a lantern, a sword at the
+	// belt. The entity's Transform is then relative to that bone (its position and rotation; the bone's scale is left
+	// out) and follows the parent's animation and ragdoll everywhere (Scene::GetWorldTransform). The parent needs a
+	// Mesh with that node; without one the entity sits on the parent itself. Not for physics bodies: anim.detach
+	// first, then give the prop a body (dropping it).
+	struct BoneAttachmentComponent
+	{
+		std::string Bone; // node name in the parent's mesh, e.g. "hand_r"
+	};
+
 	// Overrides every material of the mesh. Without it the mesh's own (glTF) materials are used.
 	struct MaterialComponent
 	{
@@ -670,6 +680,6 @@ namespace Penumbra {
 		SphereColliderComponent, CapsuleColliderComponent, MeshColliderComponent, CharacterControllerComponent, ScriptComponent,
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
-		FogOfWarComponent, FogVolumeComponent>;
+		FogOfWarComponent, FogVolumeComponent, BoneAttachmentComponent>;
 
 }

@@ -1,6 +1,7 @@
 #include "pnpch.h"
 #include "Penumbra/ImGui/ComponentInspector.h"
 
+#include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Scene/JsonSerialization.h"
 
 #include <imgui.h>
@@ -67,7 +68,8 @@ namespace Penumbra {
 			return edited;
 		}
 
-		bool EditValue(const std::string& key, const std::string& label, const std::string& path, const std::string& unit, json& value);
+		bool EditValue(const std::string& key, const std::string& label, const std::string& path, const std::string& unit, json& value,
+			const std::vector<std::string>* choices = nullptr);
 
 		bool EditArray(const std::string& key, const std::string& label, const std::string& path, json& value)
 		{
@@ -100,7 +102,9 @@ namespace Penumbra {
 		}
 
 		// `label` is the ImGui label ("##Key" in the field table, the key inside nested objects).
-		bool EditValue(const std::string& key, const std::string& label, const std::string& path, const std::string& unit, json& value)
+		// `choices`: names the entity offers for a string field (an Animator's clips, a BoneAttachment's bones).
+		bool EditValue(const std::string& key, const std::string& label, const std::string& path, const std::string& unit, json& value,
+			const std::vector<std::string>* choices)
 		{
 			bool changed = false;
 			if (value.is_boolean())
@@ -125,11 +129,13 @@ namespace Penumbra {
 			{
 				const auto enumIt = EnumFields().find(path + "." + key);
 				std::string text = value.get<std::string>();
-				if (enumIt != EnumFields().end())
+				if (!choices && enumIt != EnumFields().end())
+					choices = &enumIt->second;
+				if (choices && !choices->empty())
 				{
-					if (ImGui::BeginCombo(label.c_str(), text.c_str()))
+					if (ImGui::BeginCombo(label.c_str(), text.c_str(), ImGuiComboFlags_HeightLarge))
 					{
-						for (const std::string& option : enumIt->second)
+						for (const std::string& option : *choices)
 						{
 							if (ImGui::Selectable(option.c_str(), option == text))
 							{
@@ -218,6 +224,33 @@ namespace Penumbra {
 			return false;
 		}
 
+		// Names to pick a string field from, taken from the entity's mesh: an Animator's clips, the bones of the parent
+		// a BoneAttachment hangs on. Empty: a plain text field.
+		std::vector<std::string> FieldChoices(Entity entity, const ComponentInfo& info, const std::string& field)
+		{
+			std::vector<std::string> result;
+			Entity source = entity;
+			if (info.Name == "BoneAttachment" && field == "Bone")
+				source = entity.GetParent();
+			else if (!(info.Name == "Animator" && field == "Clip"))
+				return result;
+			const MeshComponent* meshComponent = source ? source.TryGetComponent<MeshComponent>() : nullptr;
+			const std::shared_ptr<const MeshData> mesh = meshComponent ? AssetManager::GetMesh(meshComponent->Mesh) : nullptr;
+			if (!mesh)
+				return result;
+			if (info.Name == "Animator")
+			{
+				for (const AnimationClip& clip : mesh->Animations)
+					result.push_back(clip.Name);
+			}
+			else
+			{
+				for (const SkeletonNode& node : mesh->Skeleton.Nodes)
+					result.push_back(node.Name);
+			}
+			return result;
+		}
+
 		// One field's row: the label (tooltip, right-click menu) and its editor. Returns true when `data` changed.
 		bool DrawFieldRow(Entity entity, const ComponentInfo& info, const FieldInfo& field, json& data, bool& applied)
 		{
@@ -245,7 +278,8 @@ namespace Penumbra {
 			}
 			ImGui::TableNextColumn();
 			ImGui::SetNextItemWidth(-FLT_MIN);
-			return EditValue(field.Name, "##" + field.Name, info.Name, field.Unit, value);
+			const std::vector<std::string> choices = FieldChoices(entity, info, field.Name);
+			return EditValue(field.Name, "##" + field.Name, info.Name, field.Unit, value, choices.empty() ? nullptr : &choices);
 		}
 
 	}

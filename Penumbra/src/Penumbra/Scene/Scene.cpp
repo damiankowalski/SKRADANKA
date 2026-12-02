@@ -6,6 +6,7 @@
 #include "Penumbra/AI/FogOfWarSystem.h"
 #include "Penumbra/AI/PerceptionSystem.h"
 #include "Penumbra/Animation/AnimationSystem.h"
+#include "Penumbra/Animation/PoseCache.h"
 #include "Penumbra/Animation/RagdollSystem.h"
 #include "Penumbra/Audio/AudioScene.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
@@ -32,7 +33,7 @@ namespace Penumbra {
 	}
 
 	Scene::Scene()
-		: m_Overlay(CreateScope<OverlayList>())
+		: m_Overlay(CreateScope<OverlayList>()), m_PoseCache(CreateScope<PoseCache>())
 	{
 	}
 
@@ -154,6 +155,7 @@ namespace Penumbra {
 		}
 
 		m_EntityMap.erase(entity.GetUUID());
+		m_PoseCache->Forget(entity.GetHandle());
 		m_Registry.destroy(entity.GetHandle());
 	}
 
@@ -269,38 +271,57 @@ namespace Penumbra {
 			child.GetComponent<TransformComponent>().SetTransform(world);
 	}
 
+	glm::mat4 Scene::GetParentFrame(Entity entity)
+	{
+		Entity parent = entity.GetParent();
+		if (!parent)
+			return glm::mat4(1.0f);
+		glm::mat4 frame = GetWorldTransform(parent);
+		if (const BoneAttachmentComponent* attachment = entity.TryGetComponent<BoneAttachmentComponent>())
+		{
+			if (const std::optional<glm::mat4> bone = m_PoseCache->GetNodeFrame(parent, attachment->Bone))
+				frame = frame * *bone;
+		}
+		return frame;
+	}
+
+	glm::quat Scene::GetParentFrameRotation(Entity entity)
+	{
+		Entity parent = entity.GetParent();
+		if (!parent)
+			return glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+		glm::quat rotation = GetWorldRotation(parent);
+		if (const BoneAttachmentComponent* attachment = entity.TryGetComponent<BoneAttachmentComponent>())
+		{
+			if (const std::optional<glm::mat4> bone = m_PoseCache->GetNodeFrame(parent, attachment->Bone))
+				rotation = rotation * glm::quat_cast(glm::mat3(*bone));
+		}
+		return glm::normalize(rotation);
+	}
+
+	std::optional<glm::mat4> Scene::GetBoneWorldTransform(Entity entity, std::string_view bone)
+	{
+		const std::optional<glm::mat4> frame = m_PoseCache->GetNodeFrame(entity, bone);
+		if (!frame)
+			return std::nullopt;
+		return GetWorldTransform(entity) * *frame;
+	}
+
 	glm::mat4 Scene::GetWorldTransform(Entity entity)
 	{
-		glm::mat4 transform = entity.GetComponent<TransformComponent>().GetTransform();
-		Entity parent = entity.GetParent();
-		while (parent)
-		{
-			transform = parent.GetComponent<TransformComponent>().GetTransform() * transform;
-			parent = parent.GetParent();
-		}
-		return transform;
+		return GetParentFrame(entity) * entity.GetComponent<TransformComponent>().GetTransform();
 	}
 
 	glm::vec3 Scene::GetWorldPosition(Entity entity) { return glm::vec3(GetWorldTransform(entity)[3]); }
 
 	glm::quat Scene::GetWorldRotation(Entity entity)
 	{
-		glm::quat rotation = entity.GetComponent<TransformComponent>().Rotation;
-		Entity parent = entity.GetParent();
-		while (parent)
-		{
-			rotation = parent.GetComponent<TransformComponent>().Rotation * rotation;
-			parent = parent.GetParent();
-		}
-		return glm::normalize(rotation);
+		return glm::normalize(GetParentFrameRotation(entity) * entity.GetComponent<TransformComponent>().Rotation);
 	}
 
 	void Scene::SetWorldTransform(Entity entity, const glm::mat4& worldTransform)
 	{
-		glm::mat4 local = worldTransform;
-		if (Entity parent = entity.GetParent())
-			local = glm::inverse(GetWorldTransform(parent)) * worldTransform;
-		entity.GetComponent<TransformComponent>().SetTransform(local);
+		entity.GetComponent<TransformComponent>().SetTransform(glm::inverse(GetParentFrame(entity)) * worldTransform);
 	}
 
 	Entity Scene::GetPrimaryCameraEntity()

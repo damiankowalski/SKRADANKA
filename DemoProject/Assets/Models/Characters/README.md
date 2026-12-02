@@ -48,7 +48,7 @@ Kept for later: `Idle_Lantern`, `Idle_Torch`, `Idle_FoldArms`, `Idle_Talking`, `
 
 ## Not yet (the characters' package, part 2)
 
-* Nothing in the hands: the engine cannot attach a prop to a bone yet (the KayKit thief's crossbow was part of its
-  mesh). A crossbow, a blackjack, a lantern and the watch's swords come with that.
+* Nothing in the hands yet. The engine hangs props on bones (`BoneAttachment`, `anim.attach`; stand-ins in the
+  character lab's Hands tab); a crossbow, a blackjack, a lantern and the watch's swords come next.
 * Colour variants of one file (glTF `KHR_materials_variants`), more faces and the female peasant for townsfolk.
 * Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).

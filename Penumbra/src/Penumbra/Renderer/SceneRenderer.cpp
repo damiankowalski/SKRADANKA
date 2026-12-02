@@ -3,6 +3,7 @@
 
 #include "Penumbra/AI/FogOfWarSystem.h"
 #include "Penumbra/Animation/AnimationSystem.h"
+#include "Penumbra/Animation/PoseCache.h"
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Core/Timer.h"
@@ -905,7 +906,11 @@ namespace Penumbra {
 			const bool skinned = mesh->IsSkinned() && gpuMesh->SkinBuffer;
 			if (skinned)
 			{
-				AnimationSystem::EvaluateSkinMatrices(*mesh, entity.TryGetComponent<AnimatorComponent>(), jointMatrices);
+				// The scene's pose cache: props on this skeleton's bones asked for the same pose this frame.
+				if (const std::vector<glm::mat4>* globals = scene.GetPoseCache().GetGlobals(entity))
+					Animation::ComputeSkinMatrices(*mesh, *globals, jointMatrices);
+				else
+					AnimationSystem::EvaluateSkinMatrices(*mesh, entity.TryGetComponent<AnimatorComponent>(), jointMatrices);
 				bounds = Animation::ComputeSkinnedBounds(*mesh, jointMatrices);
 			}
 

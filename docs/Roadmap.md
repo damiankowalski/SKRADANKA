@@ -345,9 +345,12 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 
 ## In progress
 
-**The characters, part 2** (next): props in the hands (the engine attaches an entity to a bone: the thief's crossbow
-and blackjack, the watch's swords and lanterns), colour variants of one file (`KHR_materials_variants`), more faces
-and the female peasant for townsfolk, armour and hats made in Blender, LODs.
+**The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
+(`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
+skinning and attachments alike; the character lab's stand-in props): done in this PR. Next: B. the props in the hands
+(PropGen: the thief's crossbow and blackjack, the watch's swords and lanterns; an arm holding its pose while the body
+walks), C. colour variants of one file (`KHR_materials_variants`), D. the female peasant and more faces for townsfolk,
+E. armour and hats made in Blender, F. LODs, only if a measurement asks for them.
 
 **The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
