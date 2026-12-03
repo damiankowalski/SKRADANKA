@@ -4,12 +4,13 @@
 |---|---|
 | `Thief.glb` | The thief: the ranger's outfit recoloured charcoal, its hood, a face (eyes, eyebrows), no pauldron. |
 | `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
+| `Female.glb` | The women (the maid, townswomen): the peasant's dress on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); characters hide the other two (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`). The same variant names as `Male.glb` (the shirt and the hair) and the same face shapes. |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
-Both are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
+All are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
 quaternius.com, is appreciated but not required):
 
-* Universal Base Characters (the head of `Superhero_Male`, its eyes and eyebrows, the hair styles);
+* Universal Base Characters (the heads of `Superhero_Male` and `Superhero_Female`, their eyes and eyebrows, the hair styles);
 * Modular Character Outfits - Fantasy (`Male_Ranger`, `Male_Peasant`);
 * Universal Animation Library 1 and 2 (the clips).
 
@@ -26,7 +27,7 @@ quaternius.com, is appreciated but not required):
 
 ## Faces
 
-Both files carry nine face shapes (glTF morph targets, Blender shape keys): `Jaw_Wide`, `Chin_Strong`, `Nose_Big`,
+Every file carries nine face shapes (glTF morph targets, Blender shape keys): `Jaw_Wide`, `Chin_Strong`, `Nose_Big`,
 `Brow_Heavy`, `Cheeks_Full`, `Cheeks_Hollow`, `Head_Wide`, `Head_Narrow`, `Face_Long`. A character blends them in with
 `MeshComponent.Shapes` (`{Name, Weight}`; Lua `mesh.set_shape`). `Tools/ImportCharacters.py` makes them (`FACE_SHAPES`,
 `face_offsets`): smooth offset fields around landmarks it finds on the head (the nose tip, the chin, the eyes), applied
@@ -40,7 +41,7 @@ and stay the same from build to build; the thief keeps his own. A new face is a 
 
 ## Colourings
 
-`Male.glb` carries material variants (glTF `KHR_materials_variants`); a character picks one with
+`Male.glb` and `Female.glb` carry material variants (glTF `KHR_materials_variants`); a character picks one with
 `MeshComponent.Variant` (Lua `mesh.set_variant`), empty for the file's own look (slate-blue livery, undyed shirt, dark
 brown hair). Each changes three colour images together, the other maps shared:
 
@@ -86,5 +87,4 @@ arm held up by a layer (`Idle_Lantern` over `clavicle_r`), dropped with its ligh
 
 ## Not yet (the characters' package, part 2)
 
-* The female peasant for townsfolk (part D2).
 * Armour (the free outfits have none), hats; LODs (30,000-48,000 triangles a file today).

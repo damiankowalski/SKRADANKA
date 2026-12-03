@@ -250,7 +250,7 @@ def build_prefabs():
 # Skinned, animated characters (Quaternius, CC0; see Models/Characters/README.md): one file carries several
 # outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in a charcoal
 # ranger's outfit and hood. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
-# peasant's clothes, three hair styles and a beard.
+# peasant's clothes, three hair styles and a beard. Female.glb: the peasant's dress and three hair styles.
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
               "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"]
@@ -268,6 +268,18 @@ WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hai
 KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood")
 # The cook, servants and townsfolk: peasant's clothes, buzzed hair.
 COOK = male("Peasant", "Hair_Buzzed")
+FEMALE_PARTS = ["Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Buns",
+                "Hair_BuzzedFemale"]
+
+
+def female(*wearing):
+    """Female.glb showing the parts whose names start with one of `wearing` (and the face, always)."""
+    return ("Female.glb", [part for part in FEMALE_PARTS if not part.startswith(wearing)])
+
+
+# The maid and the townswomen: the peasant's dress, hair in buns; a woman at the tavern lets hers down.
+MAID = female("Peasant", "Hair_Buns")
+TOWNSWOMAN = female("Peasant", "Hair_Long")
 
 
 # Faces: weights of the character files' face shapes (morph targets, Tools/ImportCharacters.py FACE_SHAPES). Each
@@ -463,7 +475,7 @@ def add_purse(doc, npc, value, side=1.0, name="Purse"):
                     mesh="builtin:sphere", parent=npc, pickpocket=True)
 
 
-def add_servant(doc, name, position, yaw, waypoints, bell="Bell", bell_reach=None):
+def add_servant(doc, name, position, yaw, waypoints, bell="Bell", bell_reach=None, character=COOK):
     """A servant doing chores between waypoints; alarmed, he runs to the bell (Scripts/Servant.lua), which calls
     every guard, or those within bell_reach metres of it."""
     properties = {"waypoints": ",".join(waypoints), "bell": bell}
@@ -472,7 +484,7 @@ def add_servant(doc, name, position, yaw, waypoints, bell="Bell", bell_reach=Non
     servant = doc.add(name, Transform=transform(position, (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8},
                       Perception={"FieldOfView": 140.0}, StimResponse=NPC_RESPONSES, Ragdoll={},
                       Script={"Script": "Scripts/Servant.lua", "Properties": properties})
-    character_model(doc, servant, COOK)
+    character_model(doc, servant, character)
     return servant
 
 
@@ -1564,7 +1576,7 @@ def m1_city(doc):
     lamp(doc, "TavernLamp2", (-97, 3.4, -14), intensity=5.0, light_range=7.0)
     npc_figure(doc, "Innkeeper", (-106.3, 0.05, -13), 90)
     npc_figure(doc, "Patron1", (-98.2, 0.05, -12.8), -60)
-    npc_figure(doc, "Patron2", (-97.5, 0.05, -16.9), 150)
+    npc_figure(doc, "Patron2", (-97.5, 0.05, -16.9), 150, TOWNSWOMAN)
 
     # Houses: solid blocks between the streets, lanes and alleys (x0, z0, x1, z1, height).
     blocks = ((-92, -26, -72, -8, 8.0), (-68, -26, -48, -8, 9.0), (-112, 2, -90, 20, 7.0), (-86, 2, -66, 20, 8.5),
@@ -1838,7 +1850,8 @@ def m1_people(doc):
     # The scullion carries the feast's scraps out to the cart and comes back for more.
     # The manor's bell calls the manor's guards (within 60 m: the grounds), not the city watch beyond the wall.
     add_servant(doc, "Scullion", (55, 0.05, 2), 90, waypoints(doc, "WP_Scullion", ((55, 0, 2), (57.5, 0, 14.6))), bell_reach=60.0)
-    add_servant(doc, "Maid", (52, 4.05, 6), 90, waypoints(doc, "WP_Maid", ((52, 4, 6), (77, 4, 6), (66, 4, 1.5))), bell_reach=60.0)
+    add_servant(doc, "Maid", (52, 4.05, 6), 90, waypoints(doc, "WP_Maid", ((52, 4, 6), (77, 4, 6), (66, 4, 1.5))), bell_reach=60.0,
+                character=MAID)
 
     # Loot (about 1,800 in all) and the two items the objectives name.
     add_loot(doc, "AltarCandlestick1", (-6.0, 1.3, -0.6), (0.08, 0.4, 0.08), "altar candlestick", 100, color=SILVER)
@@ -2114,11 +2127,12 @@ def build_audio_lab():
 
 # The character lab's figures: name, label, character.
 CHARACTER_LAB_FIGURES = (("Fig_Thief", "thief", THIEF), ("Fig_Watchman", "watchman", WATCHMAN),
-                         ("Fig_Sergeant", "sergeant", KNIGHT), ("Fig_Cook", "cook, servant", COOK))
+                         ("Fig_Sergeant", "sergeant", KNIGHT), ("Fig_Cook", "cook, servant", COOK),
+                         ("Fig_Maid", "maid, townswoman", MAID))
 
 
 # Their faces: three different ones, the thief his own.
-CHARACTER_LAB_FACES = {"Fig_Watchman": "broad", "Fig_Sergeant": "stern", "Fig_Cook": "heavy"}
+CHARACTER_LAB_FACES = {"Fig_Watchman": "broad", "Fig_Sergeant": "stern", "Fig_Cook": "heavy", "Fig_Maid": "round"}
 
 
 def build_character_lab():

@@ -1060,7 +1060,7 @@ TEST_SUITE("World")
 		Level lab("Scenes/CharacterLab.pscene");
 		lab.Run(0.5f);
 		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
-		CHECK(lab.Lua(labScript + "return #lab.figures") == "4");
+		CHECK(lab.Lua(labScript + "return #lab.figures") == "5");
 		// Scripts/AI/Clips.lua (written with the models by Tools/ImportCharacters.py) lists exactly the models' clips.
 		CHECK(lab.Lua(labScript + R"(
 			local Clips = require('Scripts/AI/Clips')
@@ -1082,7 +1082,7 @@ TEST_SUITE("World")
 		CHECK_FALSE(lab.Entity("Fig_Cook_Lamp").GetComponent<PointLightComponent>().Enabled);
 		CHECK(lab.Lua("return math.abs(scene.find('Fig_Cook'):get_rotation().y) < 0.5") == "true");
 
-		for (const char* name : { "Fig_Thief", "Fig_Watchman", "Fig_Sergeant", "Fig_Cook" })
+		for (const char* name : { "Fig_Thief", "Fig_Watchman", "Fig_Sergeant", "Fig_Cook", "Fig_Maid" })
 		{
 			Entity model;
 			for (Entity child : lab.Entity(name).GetChildren())
@@ -1105,12 +1105,12 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
-	TEST_CASE("Characters: both files carry the face shapes, which move the head and nothing below the neck; every cast face exists")
+	TEST_CASE("Characters: every file carries the face shapes, which move the head and nothing below the neck; every cast face exists")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
 		const std::vector<std::string> faceShapes = { "Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow",
 			"Head_Wide", "Head_Narrow", "Face_Long" };
-		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb" })
+		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb", "Models/Characters/Female.glb" })
 		{
 			CAPTURE(file);
 			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
@@ -1130,7 +1130,7 @@ TEST_SUITE("World")
 				}
 				CHECK(largest > 0.004f);  // visible: millimetres, not microns
 				CHECK(largest < 0.03f);   // a face, not a new head
-				CHECK(lowest > 1.45f);    // the neck at most (the head is 1.54-1.81 m)
+				CHECK(lowest > 1.45f);    // the neck at most (the head is 1.54-1.81 m; the woman's collar 1.49 m)
 			}
 		}
 		// The faces Scripts/AI/Faces.lua lists use only these shapes.
@@ -1143,11 +1143,13 @@ TEST_SUITE("World")
 				for shape in pairs(face) do ok = ok and known[shape] == true end
 			end
 			return ok and count >= 5)") == "true");
-		// Every character in the levels shows shapes its file has, and the guards do not all look alike.
+		// Every character in the levels shows shapes its file has, and the guards do not all look alike; the mission has
+		// women (the maid, a woman at the tavern).
 		for (const char* path : { "Scenes/Stealth.pscene", "Scenes/Mission1.pscene" })
 		{
 			Level level(path);
 			std::set<std::string> faces;
+			int women = 0;
 			auto view = level.SceneInstance.GetAllEntitiesWith<MeshComponent>();
 			for (entt::entity handle : view)
 			{
@@ -1156,6 +1158,7 @@ TEST_SUITE("World")
 					continue;
 				const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(component.Mesh);
 				REQUIRE(mesh);
+				women += component.Mesh == "Models/Characters/Female.glb";
 				std::string face;
 				for (const MeshShape& shape : component.Shapes)
 				{
@@ -1165,39 +1168,46 @@ TEST_SUITE("World")
 				faces.insert(face);
 			}
 			CHECK_MESSAGE(faces.size() >= 3, path, " has ", faces.size(), " different faces");
+			if (std::string_view(path) == "Scenes/Mission1.pscene")
+				CHECK(women == 2);
 		}
 	}
 
-	TEST_CASE("CharacterLab: Male.glb's colourings recolour the livery, the shirt and the hair, never the face; the panel sets them")
+	TEST_CASE("CharacterLab: Male.glb's and Female.glb's colourings recolour the clothes and the hair, never the face; the panel sets them")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
 		lab.Run(0.2f);
-		const std::shared_ptr<const MeshData> male = AssetManager::GetMesh("Models/Characters/Male.glb");
-		REQUIRE(male);
-		REQUIRE(male->Variants == std::vector<std::string>{ "Red", "Green", "Grey" });
-		for (int variant = 0; variant < static_cast<int>(male->Variants.size()); variant++)
+		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Female.glb" })
 		{
-			CAPTURE(male->Variants[static_cast<size_t>(variant)]);
-			for (const Submesh& submesh : male->Submeshes)
+			CAPTURE(file);
+			const std::shared_ptr<const MeshData> male = AssetManager::GetMesh(file);
+			REQUIRE(male);
+			REQUIRE(male->Variants == std::vector<std::string>{ "Red", "Green", "Grey" });
+			for (int variant = 0; variant < static_cast<int>(male->Variants.size()); variant++)
 			{
-				CAPTURE(submesh.Node);
-				const MaterialData& own = male->Materials[submesh.MaterialIndex];
-				const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
-				const bool skin = own.Name.starts_with("MI_Regular_Male") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-				const bool dyed = own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair");
-				if (skin)
-					CHECK(&shown == &own);
-				if (dyed)
+				CAPTURE(male->Variants[static_cast<size_t>(variant)]);
+				for (const Submesh& submesh : male->Submeshes)
 				{
-					// Another colour image, the same normal and roughness maps.
-					CHECK(shown.AlbedoTexture != own.AlbedoTexture);
-					CHECK(shown.NormalTexture == own.NormalTexture);
-					CHECK(shown.MetallicRoughnessTexture == own.MetallicRoughnessTexture);
-					REQUIRE(shown.AlbedoTexture >= 0);
-					const TextureData& image = *male->Textures[static_cast<size_t>(shown.AlbedoTexture)];
-					const TextureData& ownImage = *male->Textures[static_cast<size_t>(own.AlbedoTexture)];
-					CHECK(image.Width == ownImage.Width);
-					CHECK(image.Pixels != ownImage.Pixels);
+					CAPTURE(submesh.Node);
+					const MaterialData& own = male->Materials[submesh.MaterialIndex];
+					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
+					const bool skin = own.Name.starts_with("MI_Regular_Male") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
+					CHECK((skin || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
+					const bool dyed = own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair");
+					if (skin)
+						CHECK(&shown == &own);
+					if (dyed)
+					{
+						// Another colour image, the same normal and roughness maps.
+						CHECK(shown.AlbedoTexture != own.AlbedoTexture);
+						CHECK(shown.NormalTexture == own.NormalTexture);
+						CHECK(shown.MetallicRoughnessTexture == own.MetallicRoughnessTexture);
+						REQUIRE(shown.AlbedoTexture >= 0);
+						const TextureData& image = *male->Textures[static_cast<size_t>(shown.AlbedoTexture)];
+						const TextureData& ownImage = *male->Textures[static_cast<size_t>(own.AlbedoTexture)];
+						CHECK(image.Width == ownImage.Width);
+						CHECK(image.Pixels != ownImage.Pixels);
+					}
 				}
 			}
 		}
@@ -1210,11 +1220,13 @@ TEST_SUITE("World")
 		};
 		CHECK(variantOf("Fig_Watchman") == R"("Grey")");
 		CHECK(variantOf("Fig_Cook") == R"("Grey")");
+		CHECK(variantOf("Fig_Maid") == R"("Grey")");
 		CHECK(variantOf("Fig_Thief") == R"("")");
 		lab.Lua(labScript + "lab:set_variant('mixed')");
 		CHECK(variantOf("Fig_Watchman") == R"("Red")");
 		CHECK(variantOf("Fig_Sergeant") == R"("Green")");
 		CHECK(variantOf("Fig_Cook") == R"("Grey")");
+		CHECK(variantOf("Fig_Maid") == R"("Red")");
 		lab.Lua(labScript + "lab:set_variant('')");
 		CHECK(variantOf("Fig_Sergeant") == R"("")");
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
