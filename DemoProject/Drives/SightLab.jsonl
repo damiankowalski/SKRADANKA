@@ -1,0 +1,53 @@
+# A drive through the sight lab as the owner plays it (PenumbraRuntime --drive, docs/Automation.md). Run it windowed
+# before handing the lab over: it opens the panel, puts the thief on marks, looks through a guard's eyes, crouches.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/SightLab.pscene --drive DemoProject/Drives/SightLab.jsonl
+{"wait": 1.0}
+{"expect": "lab = scene.find('SightLab'):script(); return #lab.corridors == 12 and lab.current == nil", "message": "twelve corridors; the thief starts in the hall"}
+{"screenshot": "build/drive/SightLab/1_hall.png"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"expect": "return game.get('ui_open', false)", "message": "Tab opens the panel"}
+{"screenshot": "build/drive/SightLab/2_panel.png"}
+{"click_ui": "Bay_PlasterWallLit"}
+{"wait": 0.5}
+{"expect": "return lab.current and lab.current.name == 'Bay_PlasterWallLit' and not lab.open and not game.get('ui_open', false)", "message": "a corridor's button puts the thief on its mark and closes the panel"}
+{"expect": "local p = scene.find('Player'):get_position(); return math.abs(p.z + 9) < 0.3", "message": "he stands on the mark, 9 m from the guard"}
+{"wait": 2.0}
+{"expect": "return lab.current.guard:get('Perception').Suspicion > 0.9", "message": "against the lit plaster the guard makes him out"}
+{"press": "R"}
+{"wait": 0.5}
+{"expect": "return lab.guard_view and game.get('ui_open', false)", "message": "R: through the guard's eyes, the thief holds still"}
+{"screenshot": "build/drive/SightLab/3_guard_view_plaster.png"}
+{"press": "R"}
+{"wait": 0.3}
+{"press": "Tab"}
+{"wait": 0.3}
+{"click_ui": "crouch"}
+{"click_ui": "Bay_WoodWallLit"}
+{"wait": 2.5}
+{"expect": "return lab.current.name == 'Bay_WoodWallLit' and lab.crouched and scene.find('Player'):script().crouched", "message": "crouched on the dark wood's mark"}
+{"expect": "return lab.current.guard:get('Perception').Suspicion < 0.05", "message": "against the lit dark wood, crouched, he stays unseen"}
+{"press": "R"}
+{"wait": 0.5}
+{"screenshot": "build/drive/SightLab/4_guard_view_wood_crouched.png"}
+{"press": "C"}
+{"wait": 1.0}
+{"expect": "return not lab.crouched and not scene.find('Player'):script().crouched", "message": "C stands him up in the guard's view too"}
+{"press": "R"}
+{"wait": 0.3}
+{"press": "Tab"}
+{"wait": 0.3}
+{"click_ui": "Bay_Mist"}
+{"wait": 1.5}
+{"press": "R"}
+{"wait": 0.5}
+{"screenshot": "build/drive/SightLab/5_guard_view_mist.png"}
+{"press": "R"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"click_ui": "hall"}
+{"wait": 0.5}
+{"expect": "return lab.current == nil and not lab.guard_view", "message": "hall: back behind the guards"}
+{"hold": "W", "seconds": 0.5}
+{"expect": "return scene.find('Player'):get_position().z < 3.8", "message": "W walks him"}
+{"screenshot": "build/drive/SightLab/6_back_in_hall.png"}

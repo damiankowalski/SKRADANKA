@@ -237,6 +237,8 @@ wall as dark as he is he blends in, against plaster, a lit wall or the sky he is
   20/20 unseen).
 * Tests: `Textures: the mean colour...`, `A model's mean albedo...`, `Dressed as drawn...` (PerceptionTests) and
   `Characters: guards weigh the thief's clothes as drawn...` (LevelTests).
+* To see it for yourself: the sight lab (`docs/SightLab.md`), one corridor per wall and light, with the guard's
+  numbers live and the view through his eyes.
 
 ## Self-shading: a lit body is never flat
 

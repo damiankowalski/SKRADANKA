@@ -381,7 +381,7 @@ skinned to the spine, clavicles, pelvis and thighs (done, #67: the cloak 8,400 t
 thief's looks with and without it in the Wardrobe tab); then the thief seen as he is dressed (below, S); then the
 maid in an ankle-length dress with bare hands instead of the peasant's gloves (M).
 
-**The thief seen as he is dressed** (S, approved 2026-12-03, done in this PR; before the maid's dress): guards weigh the
+**The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a
 mid-grey) that #67's darker outfit did not change. The owner wants the realistic version, a choice for the player:
 which wall to stand against, so that against some walls he is too little visible for a guard to make him out. So:
@@ -397,7 +397,12 @@ wool) or the levels' walls, not a number that disagrees with what is drawn. Out 
 texture's mean colour (`TextureData::MeanColor`) and a mesh's parts by area (`AlbedoCache`). Done: the thief measures
 0.032 in his cloak (black wool's real albedo, after a first cloak darker than coal, 0.022, failed the back lanes 20/20),
 0.031 without it; Stealth's baseline 1/20 → 20/20, Mission1's back lanes 20/20 → 19/20 (suspicion at the ledger in the
-lit library); the walls alone change nothing (`docs/Perception.md`, "Dressed as drawn"). E2 (S-M) headwear: a felt hat,
+lit library); the walls alone change nothing (`docs/Perception.md`, "Dressed as drawn"). Then the sight lab (M, the owner,
+2026-12-03: a corridor with one guard and at its end a wall pale or dark, lit or not; done in this PR): `SightLab`, twelve
+corridors side by side, the thief's mark 9 m in front of each guard and the wall 2 m behind it (plaster, dark wood,
+stone; unlit, the wall lit, the thief lit, both; a lit doorway; lit mist), a panel that puts the thief on a mark, the
+guard's numbers live and the view through his eyes, a playtest route per corridor standing and crouched
+(`docs/SightLab.md`). E2 (S-M) headwear: a felt hat,
 a cap, a kettle helmet for the watch, on the head bone, the hair under them trimmed; E3 (M) armour: a breastplate or
 a gambeson over the livery, checked in every clip for clipping; E4 (M) cloaks skinned to the spine and the thighs,
 which move with the body but do not flutter (cloth simulation is a package of its own, L, not planned); E5 (M, the

@@ -2202,6 +2202,100 @@ def build_character_lab():
     doc.save("Scenes/CharacterLab.pscene")
 
 
+# The sight lab (docs/SightLab.md): one corridor per scenario, side by side, each with one guard at its open end facing
+# in, a mark 9 m in front of him where the thief stands, and 2 m behind the mark the wall the guard sees him against.
+# (name, label, wall, lamps): wall is an AssetGen texture stem (Textures/...); lamps: "wall" washes the end wall only,
+# "thief" lights the mark only, "both" the two. Bay_Doorway adds a lit opening behind the mark, Bay_Mist a bank of mist
+# with a lamp in it. Mean albedos (as guards weigh them): plaster 0.67, stone 0.10, dark wood 0.06; the thief 0.03.
+SIGHT_PLASTER = "Textures/Plaster/plaster_1000"
+SIGHT_STONE = "Textures/StoneWall/stone_wall_1000"
+SIGHT_WOOD = "Textures/WoodPanel/wood_panel_1000"
+SIGHT_BAYS = (
+    ("Bay_PlasterDark", "plaster, no light", SIGHT_PLASTER, ""),
+    ("Bay_PlasterWallLit", "plaster, wall lit", SIGHT_PLASTER, "wall"),
+    ("Bay_PlasterThiefLit", "plaster, thief lit", SIGHT_PLASTER, "thief"),
+    ("Bay_PlasterBothLit", "plaster, both lit", SIGHT_PLASTER, "both"),
+    ("Bay_WoodDark", "dark wood, no light", SIGHT_WOOD, ""),
+    ("Bay_WoodWallLit", "dark wood, wall lit", SIGHT_WOOD, "wall"),
+    ("Bay_WoodThiefLit", "dark wood, thief lit", SIGHT_WOOD, "thief"),
+    ("Bay_WoodBothLit", "dark wood, both lit", SIGHT_WOOD, "both"),
+    ("Bay_StoneWallLit", "stone, wall lit", SIGHT_STONE, "wall"),
+    ("Bay_StoneBothLit", "stone, both lit", SIGHT_STONE, "both"),
+    ("Bay_Doorway", "a lit doorway", SIGHT_WOOD, ""),
+    ("Bay_Mist", "lit mist, dark wood", SIGHT_WOOD, ""),
+)
+SIGHT_BAY_WIDTH = 4.0      # between the dividing walls' centres
+SIGHT_GUARD_Z = 0.0        # the guard, facing -Z down his corridor
+SIGHT_MARK_Z = -9.0        # the thief's mark, 9 m in front of him
+SIGHT_WALL_Z = -11.0       # the end wall's face, 2 m behind the mark
+SIGHT_HEIGHT = 4.0
+
+
+def sight_bay_x(index):
+    return (index - (len(SIGHT_BAYS) - 1) / 2) * SIGHT_BAY_WIDTH
+
+
+def build_sight_lab():
+    """The sight lab: which wall hides the thief and which gives him away, one scenario per corridor (SIGHT_BAYS).
+    The corridors are roofed and dark but for their own lamps; each guard (Sentry.lua, a narrow scan) sees only his
+    own. The lab's panel (Tab) puts the thief on any corridor's mark facing its guard; F1 shows that guard's numbers."""
+    doc = Document("PenumbraScene")
+    add_environment(doc, ambient=0.003, map_intensity=0.05, fog=0.0, moon=0.0)
+    width = SIGHT_BAY_WIDTH * len(SIGHT_BAYS)
+    floor_mat = tiled_material("Textures/StoneFloor/stone_floor_1000", 1.0, (width / 2.0, 18 / 2.0))
+    box(doc, "Ground", (0, -0.5, -4.0), (width + 2, 1, 22), (0.2, 0.2, 0.2), mat=floor_mat, surface="Stone")
+    box(doc, "Roof", (0, SIGHT_HEIGHT + 0.25, -4.0), (width + 2, 0.5, 22), (0.1, 0.1, 0.1))
+    box(doc, "WallBack", (0, SIGHT_HEIGHT / 2, 6.8), (width + 2, SIGHT_HEIGHT, 0.4), (0.12, 0.12, 0.12))
+    for side in (-1, 1):
+        box(doc, f"WallSide{side + 1}", (side * (width / 2 + 0.8), SIGHT_HEIGHT / 2, -4.0), (0.4, SIGHT_HEIGHT, 22), (0.12, 0.12, 0.12))
+    corridor = SIGHT_GUARD_Z + 1.0 - SIGHT_WALL_Z  # from the hall to the end wall
+    centre_z = (SIGHT_GUARD_Z + 1.0 + SIGHT_WALL_Z) / 2
+    for index in range(len(SIGHT_BAYS) + 1):  # the dividers, light- and sight-tight
+        x = (index - len(SIGHT_BAYS) / 2) * SIGHT_BAY_WIDTH
+        box(doc, f"Divider{index}", (x, SIGHT_HEIGHT / 2, centre_z), (0.4, SIGHT_HEIGHT, corridor), (0.12, 0.12, 0.12))
+    # A dim hall behind the guards (they face away from it): where the thief starts and walks between corridors.
+    lamp(doc, "HallLamp", (0, 3.2, 4.0), intensity=3.0, light_range=9.0, shadows=False)
+    labels = []
+    for index, (name, label, wall, lamps) in enumerate(SIGHT_BAYS):
+        x = sight_bay_x(index)
+        bay = doc.add(name, Transform=transform((x, 0, 0)))
+        inner = SIGHT_BAY_WIDTH - 0.4
+        doc.add("EndWall", bay, Transform=transform((0, SIGHT_HEIGHT / 2, SIGHT_WALL_Z - 0.2), scale=(inner, SIGHT_HEIGHT, 0.4)),
+                Mesh={"Mesh": "builtin:cube"}, Material=tiled_material(wall, 1.0, (inner / 2.0, SIGHT_HEIGHT / 2.0)),
+                BoxCollider={}, RigidBody={"Type": "Static"}, Surface={"Material": "Stone"})
+        if name == "Bay_Doorway":  # a lit opening in the end wall, right behind the mark
+            doc.add("Doorway", bay, Transform=transform((0, 1.3, SIGHT_WALL_Z + 0.02), scale=(1.4, 2.6, 0.04)),
+                    Mesh={"Mesh": "builtin:cube"}, Material=material((0.9, 0.75, 0.5), emissive=2.5, emissive_color=(1.0, 0.75, 0.45)),
+                    BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})  # what a guard's ray meets behind the thief
+        if name == "Bay_Mist":  # a bank of mist between the mark and the wall, a lamp in it
+            doc.add("Mist", bay, Transform=transform((0, 1.3, SIGHT_WALL_Z + 0.9)),
+                    FogVolume={"HalfExtents": [1.6, 1.3, 0.8], "Density": 0.3, "EdgeFade": 0.4})
+            doc.add("MistLamp", bay, Transform=transform((0, 1.5, SIGHT_WALL_Z + 0.9)),
+                    PointLight={"Color": [0.6, 0.8, 1.0], "Intensity": 10.0, "Range": 1.6, "Flicker": 0.0, "CastShadows": True})
+        if lamps == "wall":  # a spot under the roof washing the end wall top to bottom; its cone misses the mark
+            light = doc.add(f"{name}_WallLamp", Transform=transform((x, 3.7, SIGHT_WALL_Z + 0.7), (-65, 0, 0)),
+                            SpotLight={"Color": [1.0, 0.8, 0.55], "Intensity": 12.0, "Range": 5.0, "InnerAngle": 25.0,
+                                       "OuterAngle": 35.0, "CastShadows": True})
+            doc.add("Glow", light, Transform=transform(scale=(0.3, 0.12, 0.2)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                    Material=material((1.0, 0.85, 0.6), emissive=5.0, emissive_color=(1.0, 0.8, 0.55)))
+        if lamps == "both":  # a lamp between the mark and the wall: lights the two
+            lamp(doc, f"{name}_Lamp", (x, 2.8, SIGHT_WALL_Z + 1.0), intensity=8.0, light_range=4.0)
+        if lamps == "thief":  # a lamp over the mark: lights the thief and the floor, not the wall 2.6 m from it
+            lamp(doc, f"{name}_MarkLamp", (x, 2.5, SIGHT_MARK_Z + 0.6), intensity=8.0, light_range=2.6)
+        doc.add("Mark", bay, Transform=transform((0, 0.01, SIGHT_MARK_Z), scale=(0.6, 0.02, 0.6)),
+                Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=material((0.25, 0.2, 0.1)))
+        guard = doc.add(f"{name}_Guard", Transform=transform((x, 0.05, SIGHT_GUARD_Z)),
+                        CharacterController={"Radius": 0.3, "Height": 1.8}, Perception={},
+                        Script={"Script": "Scripts/Sentry.lua", "Properties": {"scan_angle": 6.0}})
+        character_model(doc, guard, WATCHMAN)
+        labels.append(f"{name}:{label}")
+    doc.add("Camera", Transform=transform((0, 2.5, 6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 200.0})
+    add_player(doc, (0, 0.05, 4.0))
+    doc.add("SightLab", Transform=transform(), Script={"Script": "Scripts/Lab/SightLab.lua", "Properties": {
+        "bays": ";".join(labels), "mark_z": SIGHT_MARK_Z, "guard_z": SIGHT_GUARD_Z}})
+    doc.save("Scenes/SightLab.pscene")
+
+
 def build_project_file():
     project = {"Name": "Penumbra Demo", "StartScene": "Scenes/Menu.pscene", "AssetDirectory": "Assets",
                "WindowWidth": 1600, "WindowHeight": 900}
@@ -2226,5 +2320,6 @@ if __name__ == "__main__":
     build_audio()
     build_audio_lab()
     build_character_lab()
+    build_sight_lab()
     build_prop_lab()
     print(f"Demo project written to {ROOT}")
