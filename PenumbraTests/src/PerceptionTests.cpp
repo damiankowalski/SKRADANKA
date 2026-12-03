@@ -3,6 +3,8 @@
 #include "Penumbra/AI/PerceptionModel.h"
 #include "Penumbra/AI/LuminanceProvider.h"
 #include "Penumbra/AI/PerceptionSystem.h"
+#include "Penumbra/Asset/AssetManager.h"
+#include "Penumbra/Asset/Importers.h"
 
 using namespace Penumbra;
 
@@ -967,5 +969,111 @@ TEST_SUITE("Perception")
 			CHECK(lab.Player.GetComponent<PerceptionTargetComponent>().RuntimeExposure > 1.0f);
 		}
 		lab.SceneInstance.OnRuntimeStop();
+	}
+
+	TEST_CASE("Textures: the mean colour is taken in linear light, weighted by alpha")
+	{
+		Test::TemporaryProject project;
+		// Half black, half white in sRGB: half the light (0.5 linear), not the 0.73 a mean of sRGB values gives;
+		// mid-grey 128 is 0.216 linear; a transparent texel counts for nothing.
+		const std::vector<uint8_t> checker = { 0, 0, 0, 255, 255, 255, 255, 255 };
+		const std::vector<uint8_t> grey = { 128, 128, 128, 255, 255, 0, 0, 0 };
+		REQUIRE(TextureImporter::WritePNG(project.GetAssetDirectory() / "Checker.png", 2, 1, checker.data(), 8));
+		REQUIRE(TextureImporter::WritePNG(project.GetAssetDirectory() / "Grey.png", 2, 1, grey.data(), 8));
+		const std::shared_ptr<const TextureData> half = AssetManager::GetTexture("Checker.png");
+		const std::shared_ptr<const TextureData> mid = AssetManager::GetTexture("Grey.png");
+		REQUIRE(half);
+		REQUIRE(mid);
+		CHECK(Test::Near(half->MeanColor, glm::vec3(0.5f), 1e-3f));
+		CHECK(Test::Near(mid->MeanColor, glm::vec3(0.2158f), 1e-3f));
+		AssetManager::Clear();
+	}
+
+	TEST_CASE("A model's mean albedo: its parts weighted by area, hidden ones left out, in its variant")
+	{
+		MeshData mesh;
+		// Two flat parts: "Small" 1 m2 in colour 0.2, "Large" 3 m2 in 0.6 (0.9 in the variant "Bright").
+		auto addQuad = [&](float width, const std::string& node, uint32_t material, uint32_t variantMaterial)
+		{
+			const uint32_t base = static_cast<uint32_t>(mesh.Vertices.size());
+			for (const glm::vec3& corner : { glm::vec3(0.0f), glm::vec3(width, 0.0f, 0.0f), glm::vec3(width, 1.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f) })
+			{
+				Vertex vertex;
+				vertex.Position = corner;
+				mesh.Vertices.push_back(vertex);
+			}
+			Submesh submesh;
+			submesh.IndexOffset = static_cast<uint32_t>(mesh.Indices.size());
+			submesh.IndexCount = 6;
+			submesh.MaterialIndex = material;
+			submesh.VariantMaterials = { variantMaterial };
+			submesh.Node = node;
+			for (uint32_t index : { 0u, 1u, 2u, 0u, 2u, 3u })
+				mesh.Indices.push_back(base + index);
+			mesh.Submeshes.push_back(submesh);
+		};
+		for (float grey : { 0.2f, 0.6f, 0.9f })
+		{
+			MaterialData material;
+			material.BaseColor = glm::vec4(glm::vec3(grey), 1.0f);
+			mesh.Materials.push_back(material);
+		}
+		mesh.Variants = { "Bright" };
+		addQuad(1.0f, "Small", 0, 0);
+		addQuad(3.0f, "Large", 1, 2);
+		CHECK(Test::Near(*mesh.MeanAlbedo({}, -1), (0.2f * 1.0f + 0.6f * 3.0f) / 4.0f, 1e-4f));
+		CHECK(Test::Near(*mesh.MeanAlbedo({ "Large" }, -1), 0.2f, 1e-4f));
+		CHECK(Test::Near(*mesh.MeanAlbedo({}, 0), (0.2f * 1.0f + 0.9f * 3.0f) / 4.0f, 1e-4f));
+		CHECK_FALSE(mesh.MeanAlbedo({ "Small", "Large" }, -1).has_value());
+	}
+
+	TEST_CASE("Dressed as drawn: a dark outfit is harder to make out against a dark wall, easier against a pale one")
+	{
+		// The thief wears a model (a child with a Mesh and a Material, as the game's characters do) and guards take
+		// his clothing's albedo from it; the wall behind him is a textured surface, weighed by its texture's mean.
+		auto visibility = [](float outfit, float wallTexel)
+		{
+			StealthLab lab;
+			const uint8_t texel = static_cast<uint8_t>(wallTexel);
+			const std::vector<uint8_t> pixels = { texel, texel, texel, 255 };
+			REQUIRE(TextureImporter::WritePNG(lab.Project.GetAssetDirectory() / "Wall.png", 1, 1, pixels.data(), 4));
+			Entity wall = lab.Wall(-9.5f, 1.0f);
+			wall.GetComponent<MaterialComponent>().AlbedoTexture = "Wall.png";
+			lab.PointLight({ 0.0f, 2.5f, -7.5f }, 12.0f, 8.0f); // lights the thief and the wall alike
+			auto& target = lab.Player.GetComponent<PerceptionTargetComponent>();
+			target.Reflectance = 0.25f;
+			target.ReflectanceFromModel = true;
+			Entity model = lab.SceneInstance.CreateEntity("Model");
+			lab.SceneInstance.SetParent(model, lab.Player);
+			model.AddComponent<MeshComponent>().Mesh = "builtin:cube";
+			model.AddComponent<MaterialComponent>().BaseColor = glm::vec4(glm::vec3(outfit), 1.0f);
+			lab.Start();
+			Test::Simulate(lab.SceneInstance, 0.2f);
+			const VisibilityResult result = lab.Visibility();
+			CHECK(Test::Near(target.RuntimeReflectance, outfit, 1e-4f));
+			lab.SceneInstance.OnRuntimeStop();
+			AssetManager::Clear();
+			return result;
+		};
+		// sRGB 60 is 0.045 linear (dark timber), 200 is 0.58 (plaster).
+		const VisibilityResult darkOnDark = visibility(0.045f, 60.0f);
+		const VisibilityResult paleOnDark = visibility(0.25f, 60.0f);
+		const VisibilityResult darkOnPale = visibility(0.045f, 200.0f);
+		const VisibilityResult paleOnPale = visibility(0.25f, 200.0f);
+		MESSAGE("contrast against the dark wall: dark outfit " << darkOnDark.Contrast << ", mid-grey " << paleOnDark.Contrast
+				<< "; against the pale wall: " << darkOnPale.Contrast << ", " << paleOnPale.Contrast);
+		CHECK(Test::Near(darkOnDark.BackgroundLuminance / darkOnPale.BackgroundLuminance, 0.0452f / 0.5776f, 0.01f));
+		// The same albedo is not the same luminance (a round body lit from above and by the floor against a flat wall),
+		// but the darker outfit is the closer to the dark wall and the farther from the pale one.
+		CHECK(paleOnDark.Contrast > darkOnDark.Contrast * 1.5f);
+		CHECK(paleOnDark.Stimulus > darkOnDark.Stimulus * 1.5f);
+		CHECK(darkOnPale.Contrast > paleOnPale.Contrast * 3.0f);
+		CHECK(darkOnPale.Stimulus > paleOnPale.Stimulus * 3.0f);
+		// Without ReflectanceFromModel the authored Reflectance counts, as before.
+		StealthLab plain;
+		plain.Start();
+		Test::Simulate(plain.SceneInstance, 0.1f);
+		CHECK(plain.Player.GetComponent<PerceptionTargetComponent>().RuntimeReflectance == plain.Player.GetComponent<PerceptionTargetComponent>().Reflectance);
+		plain.SceneInstance.OnRuntimeStop();
 	}
 }

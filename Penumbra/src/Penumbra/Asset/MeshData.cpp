@@ -1,6 +1,8 @@
 #include "pnpch.h"
 #include "Penumbra/Asset/MeshData.h"
 
+#include "Penumbra/Math/Math.h"
+
 namespace Penumbra {
 
 	int32_t Skeleton::FindNode(std::string_view name) const
@@ -39,6 +41,42 @@ namespace Penumbra {
 				return static_cast<int>(i);
 		}
 		return -1;
+	}
+
+	std::optional<float> MeshData::MeanAlbedo(const std::vector<std::string>& hiddenNodes, int variant) const
+	{
+		double totalArea = 0.0, weighted = 0.0;
+		for (const Submesh& submesh : Submeshes)
+		{
+			if (std::find(hiddenNodes.begin(), hiddenNodes.end(), submesh.Node) != hiddenNodes.end())
+				continue;
+			glm::vec3 colour{ 1.0f };
+			const uint32_t materialIndex = MaterialOf(submesh, variant);
+			if (materialIndex < Materials.size())
+			{
+				const MaterialData& material = Materials[materialIndex];
+				colour = glm::vec3(material.BaseColor);
+				if (material.AlbedoTexture >= 0 && static_cast<size_t>(material.AlbedoTexture) < Textures.size() &&
+					Textures[static_cast<size_t>(material.AlbedoTexture)])
+					colour *= Textures[static_cast<size_t>(material.AlbedoTexture)]->MeanColor;
+			}
+			double area = 0.0;
+			const size_t end = std::min<size_t>(static_cast<size_t>(submesh.IndexOffset) + submesh.IndexCount, Indices.size());
+			for (size_t i = submesh.IndexOffset; i + 2 < end; i += 3)
+			{
+				if (Indices[i] >= Vertices.size() || Indices[i + 1] >= Vertices.size() || Indices[i + 2] >= Vertices.size())
+					continue;
+				const glm::vec3& a = Vertices[Indices[i]].Position;
+				const glm::vec3 ab = Vertices[Indices[i + 1]].Position - a;
+				const glm::vec3 ac = Vertices[Indices[i + 2]].Position - a;
+				area += 0.5 * static_cast<double>(glm::length(glm::cross(ab, ac)));
+			}
+			totalArea += area;
+			weighted += area * static_cast<double>(Math::Luminance(colour));
+		}
+		if (totalArea <= 0.0)
+			return std::nullopt;
+		return static_cast<float>(weighted / totalArea);
 	}
 
 	std::vector<Vertex> MeshData::ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Penumbra/AI/AlbedoCache.h"
 #include "Penumbra/Core/UUID.h"
 
 #include <glm/glm.hpp>
@@ -40,7 +41,7 @@ namespace Penumbra {
 
 	struct SurfaceSample
 	{
-		float Albedo = 0.5f;   // luminance of the diffuse colour
+		float Albedo = 0.5f;   // luminance of the diffuse colour, its texture's mean included (AlbedoCache)
 		float Emissive = 0.0f; // emitted luminance
 	};
 
@@ -107,6 +108,7 @@ namespace Penumbra {
 
 	private:
 		Scene& m_Scene;
+		mutable AlbedoCache m_Albedo; // what surfaces look like on average, as drawn
 		std::vector<LightSample> m_Lights;
 		float m_Ambient = 0.0f;
 		float m_SkyLuminance = 0.0f;

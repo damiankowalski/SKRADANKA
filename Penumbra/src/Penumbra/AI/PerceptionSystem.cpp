@@ -378,6 +378,7 @@ namespace Penumbra {
 
 		auto sightFilter = [&](UUID entity) { return IsSightBlocker(entity, bothIgnore); };
 		const TargetLighting& lighting = GetTargetLighting(target);
+		const float reflectance = VisionReflectance(target);
 
 		// What each visible silhouette point offers the eye before the fog: its luminance, the background's
 		// and how far that background lies behind it.
@@ -421,11 +422,11 @@ namespace Penumbra {
 			//    from this observer, plus light bounced up from the floor it stands on.
 			const size_t pointIndex = static_cast<size_t>(&localPoint - targetComponent.SilhouettePoints.data());
 			const float illuminance = lighting.Points[pointIndex].Rounded(-toPoint) + lighting.Bounce;
-			sample.Target = PerceptionModel::SurfaceLuminance(targetComponent.Reflectance, illuminance, targetComponent.Emissive);
+			sample.Target = PerceptionModel::SurfaceLuminance(reflectance, illuminance, targetComponent.Emissive);
 			float bright = 0.0f, dark = 0.0f;
 			lighting.Points[pointIndex].Shading(-toPoint, bright, dark);
-			sample.Bright = PerceptionModel::SurfaceLuminance(targetComponent.Reflectance, bright + lighting.Bounce, targetComponent.Emissive);
-			sample.Dark = PerceptionModel::SurfaceLuminance(targetComponent.Reflectance, dark + lighting.Bounce, targetComponent.Emissive);
+			sample.Bright = PerceptionModel::SurfaceLuminance(reflectance, bright + lighting.Bounce, targetComponent.Emissive);
+			sample.Dark = PerceptionModel::SurfaceLuminance(reflectance, dark + lighting.Bounce, targetComponent.Emissive);
 			sample.Detail = PerceptionModel::DetailFactor(targetComponent.Radius, distance, perception.ReferenceAngularSize);
 
 			// 3. Background luminance: continue the sight line through the target.
@@ -558,6 +559,18 @@ namespace Penumbra {
 		return result;
 	}
 
+	float PerceptionSystem::VisionReflectance(Entity target)
+	{
+		PerceptionTargetComponent* component = target ? target.TryGetComponent<PerceptionTargetComponent>() : nullptr;
+		if (!component)
+			return 0.0f;
+		component->RuntimeReflectance = component->Reflectance;
+		if (component->ReflectanceFromModel)
+			if (std::optional<float> albedo = m_Albedo.OfModel(target))
+				component->RuntimeReflectance = *albedo;
+		return component->RuntimeReflectance;
+	}
+
 	float PerceptionSystem::EnvironmentLuminanceFor(Entity observer, float extraLuminanceSum, uint32_t extraSamples)
 	{
 		const auto& perception = observer.GetComponent<PerceptionComponent>();
@@ -652,7 +665,9 @@ namespace Penumbra {
 				average += point.Average();
 			if (!lighting.Points.empty())
 				average /= static_cast<float>(lighting.Points.size());
+			// The light gem's reference is the authored Reflectance: it tells how lit the body is, whatever it wears.
 			target.RuntimeLightLevel = PerceptionModel::SurfaceLuminance(target.Reflectance, average + lighting.Bounce, 0.0f);
+			VisionReflectance(entity); // RuntimeReflectance shown even when no guard is looking
 			target.RuntimeLightGem = PerceptionModel::LightGem(target.RuntimeLightLevel);
 
 			// Exposure: the strongest stimulus any observer currently registers for this target.

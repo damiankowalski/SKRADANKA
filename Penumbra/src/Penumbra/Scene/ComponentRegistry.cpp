@@ -317,8 +317,10 @@ namespace Penumbra {
 			v("Kind", c.Kind);
 			v("SilhouettePoints", c.SilhouettePoints);
 			v("Reflectance", c.Reflectance);
+			v("ReflectanceFromModel", c.ReflectanceFromModel);
 			v("Radius", c.Radius, "m");
 			v("Emissive", c.Emissive);
+			v("EffectiveReflectance", c.RuntimeReflectance, FieldKind::Runtime);
 			v("LightLevel", c.RuntimeLightLevel, FieldKind::Runtime);
 			v("LightGem", c.RuntimeLightGem, FieldKind::Runtime);
 			v("Exposure", c.RuntimeExposure, FieldKind::Runtime);

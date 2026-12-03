@@ -458,7 +458,9 @@ def add_player(doc, position, yaw=0.0):
     player = doc.add("Player",
                      Transform=transform(position, (0, yaw, 0)),
                      CharacterController={"Radius": 0.3, "Height": 1.8},
-                     PerceptionTarget={"Reflectance": 0.25},
+                     # Guards weigh his clothes as drawn: the mean albedo of the model he wears (cloak, hood, leather);
+                     # 0.25 stays the light gem's reference.
+                     PerceptionTarget={"Reflectance": 0.25, "ReflectanceFromModel": True},
                      AudioListener={},
                      FogOfWar={},  # he sees a cone in front and a little circle around him (docs/FogOfWar.md)
                      Script={"Script": "Scripts/Player.lua"})
@@ -1391,7 +1393,7 @@ def build_mood_lab():
         mood_astral_lamp(doc, f"Astral_{zone}_Lamp{index + 1}", (x, z), shadows=index in (0, 4))
     # The thief in the north corridor, facing west: in the close shot he stands against the lights of
     # the north-east corner. No script, no controller: only the model playing its idle.
-    thief = doc.add("Thief", Transform=transform((5.0, 0.05, -9.6), (0, 90, 0)), PerceptionTarget={"Reflectance": 0.25})
+    thief = doc.add("Thief", Transform=transform((5.0, 0.05, -9.6), (0, 90, 0)), PerceptionTarget={"Reflectance": 0.25, "ReflectanceFromModel": True})
     character_model(doc, thief, THIEF)
     # Mist lying low over the garden (a FogVolume); the variants switch it on.
     doc.add("Mist_Garden", Transform=transform((0, 0.6, 0)),

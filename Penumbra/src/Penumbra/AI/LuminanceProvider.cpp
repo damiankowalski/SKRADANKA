@@ -279,20 +279,18 @@ namespace Penumbra {
 		if (!entity)
 			return sample;
 
+		// The colour as drawn: the material's (or the mesh's parts') base colour times the albedo texture's mean.
+		if (std::optional<float> albedo = m_Albedo.Of(*entity))
+			sample.Albedo = *albedo;
 		if (const MaterialComponent* material = entity->TryGetComponent<MaterialComponent>())
 		{
-			sample.Albedo = Math::Luminance(glm::vec3(material->BaseColor));
 			sample.Emissive = material->EmissiveEnabled ? Math::Luminance(material->EmissiveColor) * material->EmissiveIntensity : 0.0f;
 			return sample;
 		}
 		if (const MeshComponent* meshComponent = entity->TryGetComponent<MeshComponent>())
 		{
 			if (std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(meshComponent->Mesh); mesh && !mesh->Materials.empty())
-			{
-				const MaterialData& material = mesh->Materials.front();
-				sample.Albedo = Math::Luminance(glm::vec3(material.BaseColor));
-				sample.Emissive = Math::Luminance(material.Emissive);
-			}
+				sample.Emissive = Math::Luminance(mesh->Materials.front().Emissive);
 		}
 		return sample;
 	}

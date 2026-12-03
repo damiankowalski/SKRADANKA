@@ -13,10 +13,12 @@ corners, the AI lab guard end to end).
 2. **Luminances** — `L_p`: the target is a rounded body, not a wall: every light contributes
    `E·(1 + cos θ)/2`, where θ is between the light and the direction to the guard (a figure lit from the
    side or behind is still partly visible), plus light bounced up from the floor it stands on
-   (`π·L_floor·½`), × clothing reflectance. The light on the target's points is gathered once and shared
+   (`π·L_floor·½`), × clothing reflectance: `PerceptionTarget.Reflectance`, or with `ReflectanceFromModel` the mean
+   albedo of the model the target wears (see Dressed as drawn below). The light on the target's points is gathered once and shared
    by every guard, refreshed at 20 Hz.
    `L_b`: the sight line continues *through* the target to the first surface (or the sky); its albedo ×
-   incoming light + emission. Both come from `AnalyticLuminanceProvider` (spec approach 1): all enabled
+   incoming light + emission. The albedo is the surface's colour as drawn: base colour × its albedo texture's mean
+   (linear) colour, and for a mesh the area-weighted mean of the parts it shows. Both come from `AnalyticLuminanceProvider` (spec approach 1): all enabled
    lights with the renderer's falloff (`Scene/LightUtils.h` ≡ `shaders/Lighting.hlsli`) and physics shadow rays.
 3. **Contrast** — Weber `C = |L_b − L_p| / max(L_b, L_p, ε)` with `ε = LuminanceFloor` (eye noise floor:
    two black values give ≈ 0 contrast). Points outside the focus cone (`FocusFieldOfView`, 90°) but inside
@@ -208,6 +210,33 @@ and strengths in `Scripts/World/Events.lua`).
 all directions (independent of any guard); `LightGem` maps it to 0..1 on a log scale for the HUD. It tells
 the player how lit they are; whether the silhouette stands out against what is behind them is left to the
 player, as in the brief. `Exposure` (max stimulus B over guards) exists for debugging, not for the HUD.
+
+## Dressed as drawn: which wall to stand against
+
+Guards weigh the thief's clothes and the walls behind him by what is drawn, so where he stands is a choice: against a
+wall as dark as he is he blends in, against plaster, a lit wall or the sky he is a silhouette.
+
+* **Surfaces**: `AlbedoCache` (`AI/AlbedoCache.h`) gives an entity's mean albedo: a `Material`'s base colour × the
+  mean colour of its albedo texture (`TextureData::MeanColor`, sRGB decoded to linear light and weighted by alpha, set
+  when the image loads), else its `Mesh`'s parts (`HiddenNodes` left out, in its `Variant`) weighted by area
+  (`MeshData::MeanAlbedo`). A textured wall counts as dark as its texture looks; before, only its base colour counted
+  (white for most textured materials).
+* **The thief**: `PerceptionTarget.ReflectanceFromModel` takes his clothing's albedo from the model he wears (his own
+  mesh, else his first descendant's): `Thief.glb` in his cloak 0.032 (the old fixed number was 0.25, a mid-grey),
+  0.031 with the cloak off (the cloak is black wool's real albedo, about 0.03; his umber clothes are as dark). `RuntimeReflectance` (`EffectiveReflectance`) shows what vision uses. `Reflectance`
+  stays the fallback and the light gem's reference: the gem tells how lit he is, whatever he wears.
+* **Simplified**: one number for the whole body (the cloak, the face and the hands are not told apart) and one per
+  surface (a texture's pattern is averaged, not sampled where the sight line lands). The same albedo is not the same
+  luminance: a round body lit from above and by the floor against a flat wall differs anyway.
+* Measured (playtester, 20 seeds, Mac release; walls alone, the thief kept at 0.25, change nothing in either level):
+  Stealth's baseline escape 1/20 → 20/20 (GuardB by the lantern at 3 m: peak B 10.4 → 3.6, a lit mid-grey figure
+  against the dark became a dark one); Mission1's back lanes 20/20 → 19/20 (HallGuard makes him out at the ledger in
+  the lit library, B 2.3 → 2.8, and grows suspicious in 19 runs; SquareWatch at the churchyard gate gives the alarm
+  in one). With the cloak darker than coal (0.022) the back lanes failed 20/20 at the library: real black is the
+  thief's best colour, not the darkest number. The perception lab's check holds (LitFront 20/20 seen, DarkBehind
+  20/20 unseen).
+* Tests: `Textures: the mean colour...`, `A model's mean albedo...`, `Dressed as drawn...` (PerceptionTests) and
+  `Characters: guards weigh the thief's clothes as drawn...` (LevelTests).
 
 ## Self-shading: a lit body is never flat
 

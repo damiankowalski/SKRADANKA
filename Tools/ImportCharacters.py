@@ -107,10 +107,11 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # The default look stays the materials' own: the slate-blue livery, the undyed shirt, dark brown hair.
 CHARACTERS = {
     # The thief in dark, earthy colours (the owner, 2026-12-03: less visible in the shadows): umber cloth, the leather
-    # and buckles dulled, a black hood and a black cloak.
+    # and buckles dulled, a black hood and a black cloak. The cloak's colour is black wool's real albedo (about 0.03
+    # linear, 0.2 sRGB): guards weigh the thief by what is drawn, and darker than that is darker than coal.
     "Thief.glb": {"outfits": [("Male_Ranger", ["Acc_Pauldron"])], "hair": [],
                   "green": (28.0, 0.32, 0.5), "rest": (0.7, 0.5), "hood": (None, 0.0, 0.2),
-                  "cloak": {"hem": 0.42, "colour": (0.1, 0.092, 0.085)}},
+                  "cloak": {"hem": 0.42, "colour": (0.21, 0.195, 0.18)}},
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
                  "green": (212.0, 0.55, 0.8),

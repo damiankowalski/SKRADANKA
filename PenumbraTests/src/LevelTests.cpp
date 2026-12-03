@@ -280,6 +280,7 @@ TEST_SUITE("World")
 				 lab.SceneInstance.GetRegistry().view<ScriptComponent>().end()))
 			lab.SceneInstance.GetRegistry().remove<ScriptComponent>(handle);
 		player.GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent().SilhouettePoints;
+		player.GetComponent<PerceptionTargetComponent>().ReflectanceFromModel = false; // calibrated on a mid-grey 0.25 figure
 		player.Transform().Translation = { 9.0f, 0.05f, 2.0f };
 		lab.SceneInstance.OnRuntimeStart();
 		CHECK(lab.SceneInstance.GetPerceptionSystem()->IsFogGlowEnabled());
@@ -305,6 +306,7 @@ TEST_SUITE("World")
 			player.RemoveComponent<ScriptComponent>();
 			lab.Entity("Guard").RemoveComponent<ScriptComponent>();
 			player.GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent().SilhouettePoints;
+			player.GetComponent<PerceptionTargetComponent>().ReflectanceFromModel = false; // calibrated on a mid-grey 0.25 figure
 			lab.Entity("FogLampBetween").GetComponent<PointLightComponent>().Enabled = lampBetween;
 			player.Transform().Translation = spot;
 			lab.SceneInstance.OnRuntimeStart();
@@ -581,6 +583,7 @@ TEST_SUITE("World")
 			player.RemoveComponent<CharacterControllerComponent>();
 			player.RemoveComponent<ScriptComponent>();
 			player.GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent().SilhouettePoints;
+			player.GetComponent<PerceptionTargetComponent>().ReflectanceFromModel = false; // calibrated on a mid-grey 0.25 figure
 			player.Transform().Translation = { 13.0f, 0.05f, 0.0f };
 			lab.Entity("Guard").GetComponent<PerceptionComponent>().SuspicionFloor = floor;
 			lab.SceneInstance.OnRuntimeStart();
@@ -1154,6 +1157,7 @@ TEST_SUITE("World")
 
 	TEST_CASE("Characters: the thief wears a black cloak skinned to the spine and the thighs, and a hood of its own colour")
 	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
 		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Thief.glb");
 		REQUIRE(mesh);
 		REQUIRE(mesh->IsSkinned());
@@ -1216,6 +1220,32 @@ TEST_SUITE("World")
 		CHECK(cloak->MaterialIndex != body->MaterialIndex);
 		CHECK(hood->MaterialIndex != body->MaterialIndex);
 		CHECK(mesh->Materials[cloak->MaterialIndex].Name == "M_Cloak");
+	}
+
+	TEST_CASE("Characters: guards weigh the thief's clothes as drawn (his model's mean albedo), in every level he plays")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Thief.glb");
+		REQUIRE(mesh);
+		const float dressed = mesh->MeanAlbedo({}, -1).value_or(-1.0f);
+		const float cloakOff = mesh->MeanAlbedo({ "Cloak" }, -1).value_or(-1.0f);
+		MESSAGE("the thief's mean albedo: " << dressed << " in his cloak, " << cloakOff << " without it (was a fixed 0.25)");
+		CHECK(dressed > 0.025f); // black wool's real albedo (about 0.03), not darker than coal
+		CHECK(dressed < 0.06f);  // far darker than the old mid-grey 0.25
+		CHECK(cloakOff > 0.0f);
+		CHECK(cloakOff != dressed); // what he wears counts
+
+		for (const char* path : { "Scenes/Stealth.pscene", "Scenes/Mission1.pscene", "Scenes/Cloister.pscene", "Scenes/CharacterLab.pscene" })
+		{
+			CAPTURE(path);
+			Level level(path);
+			Entity player = level.Entity("Player");
+			REQUIRE(player);
+			const auto& target = player.GetComponent<PerceptionTargetComponent>();
+			CHECK(target.ReflectanceFromModel);
+			CHECK(Test::Near(level.SceneInstance.GetPerceptionSystem()->VisionReflectance(player), dressed, 1e-4f));
+			CHECK(target.Reflectance == 0.25f); // the light gem's reference stays
+		}
 	}
 
 	TEST_CASE("Characters: every file carries the face shapes, which move the head and nothing below the neck; every cast face exists")

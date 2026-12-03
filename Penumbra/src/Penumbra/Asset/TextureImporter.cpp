@@ -3,6 +3,9 @@
 
 #include "Penumbra/Core/FileSystem.h"
 
+#include <array>
+#include <cmath>
+
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_FAILURE_USERMSG
 #include <stb_image.h>
@@ -11,6 +14,35 @@
 #include <stb_image_write.h>
 
 namespace Penumbra {
+
+	namespace {
+
+		// The average colour of 8-bit sRGB pixels in linear light, each weighted by its alpha (a cut-out's holes show
+		// nothing).
+		glm::vec3 MeanLinearColor(const std::vector<uint8_t>& pixels)
+		{
+			static const std::array<float, 256> s_Linear = []
+			{
+				std::array<float, 256> table{};
+				for (size_t i = 0; i < table.size(); i++)
+				{
+					const float c = static_cast<float>(i) / 255.0f;
+					table[i] = c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f);
+				}
+				return table;
+			}();
+			glm::dvec3 sum{ 0.0 };
+			double weight = 0.0;
+			for (size_t i = 0; i + 3 < pixels.size(); i += 4)
+			{
+				const double alpha = pixels[i + 3] / 255.0;
+				sum += alpha * glm::dvec3(s_Linear[pixels[i]], s_Linear[pixels[i + 1]], s_Linear[pixels[i + 2]]);
+				weight += alpha;
+			}
+			return weight > 0.0 ? glm::vec3(sum / weight) : glm::vec3(0.0f);
+		}
+
+	}
 
 	std::optional<TextureData> TextureImporter::LoadFromMemory(const uint8_t* data, size_t size, std::string& error)
 	{
@@ -35,6 +67,11 @@ namespace Penumbra {
 			texture.Format = TextureFormat::RGBA32F;
 			texture.Pixels.resize(static_cast<size_t>(width) * height * 16);
 			std::memcpy(texture.Pixels.data(), pixels, texture.Pixels.size());
+			glm::dvec3 sum{ 0.0 };
+			const size_t count = static_cast<size_t>(width) * height;
+			for (size_t i = 0; i < count; i++)
+				sum += glm::dvec3(pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]);
+			texture.MeanColor = count > 0 ? glm::vec3(sum / static_cast<double>(count)) : glm::vec3(0.0f);
 			stbi_image_free(pixels);
 		}
 		else
@@ -48,6 +85,7 @@ namespace Penumbra {
 			texture.Format = TextureFormat::RGBA8;
 			texture.Pixels.assign(pixels, pixels + static_cast<size_t>(width) * height * 4);
 			stbi_image_free(pixels);
+			texture.MeanColor = MeanLinearColor(texture.Pixels);
 		}
 
 		texture.Width = static_cast<uint32_t>(width);
