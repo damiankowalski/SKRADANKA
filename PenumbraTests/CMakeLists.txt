@@ -50,11 +50,17 @@ add_test(NAME Scene.CharacterLabDrive
             --fixed-timestep 0.0166667 --frames 3000 --width 1280 --height 720
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/CharacterLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+# The sight lab driven as the owner plays it: the panel puts the thief on marks, a guard's eyes, crouching.
+add_test(NAME Scene.SightLabDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/SightLab.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 2400 --width 1280 --height 720
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/SightLab.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo PROPERTIES LABELS gpu TIMEOUT 600)
 # The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes,
 # up to 20 on a slow runner (the character lab's timed out at 1200 s twice on 2026-12-03 while the audio lab's,
 # unchanged, took 517 s instead of 297).
-set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive PROPERTIES LABELS gpu TIMEOUT 2400)
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI

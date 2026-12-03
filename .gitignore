@@ -23,3 +23,6 @@ __pycache__/
 
 # The audio lab's candidates (Tools/AudioGen/lab.py copies AudioGen series in for listening in the game)
 /DemoProject/Assets/Audio/Lab/
+
+# macOS Finder metadata
+.DS_Store

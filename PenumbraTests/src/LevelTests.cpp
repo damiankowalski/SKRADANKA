@@ -1374,4 +1374,46 @@ TEST_SUITE("World")
 		CHECK(variantOf("Fig_Sergeant") == R"("")");
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
+
+	TEST_CASE("SightLab: the wall behind the thief decides; a pale lit wall gives him away, a dark one hides him")
+	{
+		// The scenarios with a clear margin (the playtest routes in Playtest/SightLab cover all of them, docs/SightLab.md):
+		// the panel's action puts the thief on a corridor's mark facing its guard; the guard's highest suspicion over
+		// 6 s says whether he made him out.
+		Level lab("Scenes/SightLab.pscene");
+		lab.Lua("scene.find('Player'):script().silhouette_key = nil"); // his own silhouette back (Level clears it)
+		const std::string labScript = "local lab = scene.find('SightLab'):script(); ";
+		REQUIRE(lab.Lua("return #scene.find('SightLab'):script().corridors") == "12");
+		auto suspicion = [&](const std::string& bay, bool crouched) {
+			lab.Lua(labScript + "lab:stance(" + (crouched ? "true" : "false") + "); lab:go('" + bay + "')");
+			const PerceptionComponent& guard = lab.Entity(bay + "_Guard").GetComponent<PerceptionComponent>();
+			float highest = 0.0f;
+			const float dt = 1.0f / 60.0f;
+			for (float t = 0.0f; t < 6.0f; t += dt)
+			{
+				lab.SceneInstance.OnUpdateRuntime(Timestep(dt));
+				highest = std::max(highest, guard.RuntimeSuspicion);
+			}
+			CHECK(lab.Lua(labScript + "return lab.current and lab.current.name") == "\"" + bay + "\"");
+			MESSAGE(bay << (crouched ? " crouched" : " standing") << ": suspicion up to " << highest);
+			return highest;
+		};
+		// Unlit, any wall hides him.
+		CHECK(suspicion("Bay_PlasterDark", false) < 0.05f);
+		CHECK(suspicion("Bay_WoodDark", false) < 0.05f);
+		// A lit pale wall shows his outline, standing or crouched; a lit dark wall does not (crouched).
+		CHECK(suspicion("Bay_PlasterWallLit", false) >= 0.9f);
+		CHECK(suspicion("Bay_PlasterWallLit", true) >= 0.9f);
+		CHECK(suspicion("Bay_WoodWallLit", true) < 0.3f); // a flicker while he crouches down, never made out
+		// Lit himself, standing, before a dark wall: seen.
+		CHECK(suspicion("Bay_PlasterThiefLit", false) >= 0.9f);
+		CHECK(suspicion("Bay_PlasterBothLit", false) >= 0.9f);
+		// A lit doorway or lit mist behind him: seen at once.
+		CHECK(suspicion("Bay_Doorway", true) >= 0.9f);
+		CHECK(suspicion("Bay_Mist", true) >= 0.9f);
+		lab.Lua(labScript + "lab:hall()");
+		lab.SceneInstance.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		CHECK(lab.Lua(labScript + "return lab.current == nil") == "true");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
 }
