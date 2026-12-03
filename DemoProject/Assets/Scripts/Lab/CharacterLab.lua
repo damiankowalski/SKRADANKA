@@ -14,6 +14,9 @@
 --               gives each figure another one, as a crowd would look.
 --               Faces: the face shapes (Mesh.Shapes, morph targets): each figure's own face, every face of
 --               Scripts/AI/Faces.lua on all of them, or one shape at a time at full weight, to judge it.
+--               Wardrobe: the looks of Scripts/AI/Wardrobe.lua (the parts of a file a character shows, Mesh.HiddenNodes):
+--               each figure as cast, or one look on every figure whose file has it (the men's on the men, the
+--               women's on the maid).
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -21,12 +24,13 @@
 local LabUI = require("Scripts/Lab/LabUI")
 local Clips = require("Scripts/AI/Clips")
 
-local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" }, { "faces", "Faces" } }
+local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" }, { "faces", "Faces" }, { "wardrobe", "Wardrobe" } }
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
 local Props = require("Scripts/AI/Props")
 local Faces = require("Scripts/AI/Faces")
+local Wardrobe = require("Scripts/AI/Wardrobe")
 local AIM_LAYER = { clip = "Shoot", bone = "spine_02" } -- as Player.lua aims
 local PANEL_W = 600
 local SPIN = 30 -- degrees per second
@@ -74,9 +78,18 @@ function CharacterLab:on_create()
     for name in pairs(Faces) do table.insert(self.face_names, name) end
     table.sort(self.face_names)
     self.shape_names = {}
+    self.look = "cast"       -- Wardrobe: "cast" (each figure's own parts) or a look of Wardrobe.lua
+    self.look_names = {}
+    for _, file in pairs(Wardrobe) do
+        for name in pairs(file.looks) do table.insert(self.look_names, name) end
+    end
+    table.sort(self.look_names)
     for _, figure in ipairs(self.figures) do
         if figure.model then
             figure.cast = {}
+            local own = figure.model:get("Mesh")
+            figure.file = own.Mesh:match("([^/]+)$")
+            figure.cast_hidden = own.HiddenNodes or {}
             for _, shape in ipairs(figure.model:get("Mesh").Shapes or {}) do figure.cast[shape.Name] = shape.Weight end
             if #self.shape_names == 0 then self.shape_names = mesh.shapes(figure.model) end
         end
@@ -208,6 +221,28 @@ function CharacterLab:set_variant(variant)
     end
 end
 
+-- "cast": each figure's own parts; a look of Wardrobe.lua: those parts on every figure whose file has the look (the
+-- others stay as cast).
+function CharacterLab:set_look(look)
+    self.look = look
+    for _, figure in ipairs(self.figures) do
+        if figure.model then
+            local hidden = figure.cast_hidden
+            local file = Wardrobe[figure.file]
+            local shown = look ~= "cast" and file and file.looks[look]
+            if shown then
+                local wears = {}
+                for _, part in ipairs(shown) do wears[part] = true end
+                hidden = {}
+                for _, part in ipairs(file.parts) do
+                    if not wears[part] then table.insert(hidden, part) end
+                end
+            end
+            figure.model:set("Mesh", { HiddenNodes = hidden })
+        end
+    end
+end
+
 -- "cast": each figure's own face; a name of Faces.lua: that face on everyone; "shape:<name>": that shape alone, at 1.
 function CharacterLab:set_face(face)
     self.face_shown = face
@@ -285,6 +320,15 @@ function CharacterLab:draw_faces(panel)
     panel:label("Walk up to the figures (W) to see them close.")
 end
 
+function CharacterLab:draw_wardrobe(panel)
+    panel:label("Looks (Scripts/AI/Wardrobe.lua)")
+    if panel:button("as cast", self.look == "cast") then self:set_look("cast") end
+    for _, name in ipairs(self.look_names) do
+        if panel:button(name, self.look == name) then self:set_look(name) end
+    end
+    panel:label("A look dresses every figure whose file has it. Colours and faces stay as they are.")
+end
+
 function CharacterLab:draw_panel()
     local panel = self.panel
     local left, top, height = ui.width() - PANEL_W - 10, 70, ui.height() - 90
@@ -319,7 +363,7 @@ function CharacterLab:on_update(dt)
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours, faces)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours, faces, wardrobe)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
     ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s    colours: %s", self.clip,
         self.loop and "looping" or "once", self.speed, self.light, self.variant == "" and "default" or self.variant), 1.6, color)
     if self.open then

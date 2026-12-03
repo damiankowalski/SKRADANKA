@@ -368,8 +368,18 @@ both files nine face shapes (offset fields around the head's landmarks, the bear
 D2, the female peasant: done in this PR. `ImportCharacters.py` builds `Female.glb` (the peasant's dress, the female head
 with its brows and the nine face shapes, `Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`; the variants Red, Green, Grey
 like `Male.glb`'s, the shirt and the hair; 7.1 MB, 26,000 triangles); `BuildDemoProject.py`'s `MAID` and `TOWNSWOMAN`:
-the mission's maid and a woman at the tavern; the character lab's fifth figure. Next: E. armour and hats made in
-Blender.
+the mission's maid and a woman at the tavern; the character lab's fifth figure.
+E, the wardrobe (the owner, 2026-12-03: other hair styles, more clothes, cloaks, hoods; widened from "armour and
+hats"). No other free CC0 pack fits the rig (Quaternius's free packs are all in use; his other outfits are paid), so
+what is new is modelled by script in Blender and skinned to the same skeleton. In parts, one PR each:
+E1 (S-M) what the free packs already hold: the female ranger's outfit and hood in `Female.glb`, hoods on townsfolk,
+and a Wardrobe tab in the character lab that dresses any figure from its file's parts (done in this PR: `Female.glb`
+10.3 MB with the outfit; `WARDROBE` looks in `BuildDemoProject.py`, written to `Scripts/AI/Wardrobe.lua`; a hooded
+townsman at the tavern); E2 (S-M) headwear: a felt hat,
+a cap, a kettle helmet for the watch, on the head bone, the hair under them trimmed; E3 (M) armour: a breastplate or
+a gambeson over the livery, checked in every clip for clipping; E4 (M) cloaks skinned to the spine and the thighs,
+which move with the body but do not flutter (cloth simulation is a package of its own, L, not planned); E5 (M, the
+quality is the risk) new hair styles: a braid, a ponytail, a tonsure.
 
 **From the owner's play of part B** (2026-12-02), approved; the order decided with it:
 1. **The crossbow's feel**: done in this PR. A reload after each shot (`reload_time`, 2.5 s; a bar under the

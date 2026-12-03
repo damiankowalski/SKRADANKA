@@ -137,6 +137,34 @@
 {"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
 {"press": "Tab"}
 {"frames": 2}
+{"click_ui": "Wardrobe"}
+{"click_ui": "townswoman, hooded"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Ranger_Head_Hood') and wears('Fig_Maid', 'Peasant_Body') and not wears('Fig_Cook', 'Ranger_Head_Hood')", "message": "wardrobe: the maid's hood up, the men as cast"}
+{"click_ui": "huntress, hooded"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Ranger_Body') and not wears('Fig_Maid', 'Peasant_Body')", "message": "the huntress: the ranger's outfit on the woman"}
+{"press": "Tab"}
+{"expect": "scene.find('Player'):set_position(vec3(3.75, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
+{"wait": 0.5}
+{"screenshot": "build/drive/CharacterLab/9_wardrobe_huntress.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "townsman, hooded"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Peasant_Body') and wears('Fig_Maid', 'Hair_Buns')", "message": "the townsman's hood on every man, the maid as cast again"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/9_wardrobe_hooded_men.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "as cast"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return not wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Ranger_Body')", "message": "as cast: everyone in their own clothes"}
+{"press": "Tab"}
+{"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
+{"press": "Tab"}
+{"frames": 2}
 {"click_ui": "Turn"}
 {"frames": 2}
 {"click_ui": "side"}

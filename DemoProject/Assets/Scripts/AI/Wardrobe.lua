@@ -1,0 +1,24 @@
+-- Written by Tools/BuildDemoProject.py (WARDROBE): do not edit. Per character file: its parts (mesh nodes a
+-- character shows or hides, Mesh.HiddenNodes) and the looks it can wear, each the parts it shows.
+return {
+    ["Female.glb"] = {
+        parts = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale" },
+        looks = {
+            ["huntress"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Legs", "Hair_Buns" },
+            ["huntress, hooded"] = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Hair_BuzzedFemale" },
+            ["maid"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Buns" },
+            ["townswoman"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Long" },
+            ["townswoman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs" },
+        },
+    },
+    ["Male.glb"] = {
+        parts = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard" },
+        looks = {
+            ["cook"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Buzzed" },
+            ["ranger"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted" },
+            ["sergeant"] = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+            ["townsman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs" },
+            ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard" },
+        },
+    },
+}
