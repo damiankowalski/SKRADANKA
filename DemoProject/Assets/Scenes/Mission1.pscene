@@ -1823,19 +1823,10 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Male.glb",
+          "Mesh": "Models/Characters/Female.glb",
           "HiddenNodes": [
-            "Ranger_Acc_Pauldron",
-            "Ranger_Arms",
-            "Ranger_Arms_Bracer",
-            "Ranger_Body",
-            "Ranger_Body_Belt_1",
-            "Ranger_Body_Belt_2",
-            "Ranger_Feet_Boots",
-            "Ranger_Head_Hood",
-            "Ranger_Legs",
-            "Hair_SimpleParted",
-            "Hair_Beard"
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
           ]
         },
         "Animator": {
@@ -36661,19 +36652,10 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Characters/Male.glb",
+          "Mesh": "Models/Characters/Female.glb",
           "HiddenNodes": [
-            "Ranger_Acc_Pauldron",
-            "Ranger_Arms",
-            "Ranger_Arms_Bracer",
-            "Ranger_Body",
-            "Ranger_Body_Belt_1",
-            "Ranger_Body_Belt_2",
-            "Ranger_Feet_Boots",
-            "Ranger_Head_Hood",
-            "Ranger_Legs",
-            "Hair_SimpleParted",
-            "Hair_Beard"
+            "Hair_Long",
+            "Hair_BuzzedFemale"
           ],
           "Shapes": [
             {

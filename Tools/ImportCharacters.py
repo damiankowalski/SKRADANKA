@@ -12,7 +12,7 @@ What it does, per file:
 
 * the outfit's meshes on its 65-bone rig (Unreal names: pelvis, spine_01..03, Head, upperarm_l...), without the parts
   the file does not carry; the base body cut down to its head (the vertices weighted to Head and neck_01), its eyes
-  and eyebrows; hair styles rigged to the head bone. Mesh nodes are named so characters pick parts with
+  and eyebrows; hair styles rigged to the head bone (Female.glb: the female body's head, its brows and its hair). Mesh nodes are named so characters pick parts with
   MeshComponent.HiddenNodes (Tools/BuildDemoProject.py);
 * recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
   leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
@@ -112,15 +112,25 @@ CHARACTERS = {
                      "Green": {"green": (105.0, 0.5, 0.62), "shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
                      "Grey": {"green": (None, 0.0, 0.72), "shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
                  }},
+    # The townswoman: the peasant dress on the female body's head; the same variant names as Male.glb, so a script
+    # colours either file alike.
+    "Female.glb": {"outfits": [("Female_Peasant", [])], "body": "Superhero_Female_FullBody",
+                   "hair": ["Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"],
+                   "variants": {
+                       "Red": {"shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
+                       "Green": {"shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
+                       "Grey": {"shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
+                   }},
 }
+CLIPS_FROM = "Male.glb"  # the file whose rig measures the clips' ground speeds (Scripts/AI/Clips.lua)
 # What each variant colour recolours: the image whose name starts with this (its copy shows the variant).
 # The face's shapes, every character file's (shape keys on the head's parts; MeshComponent.Shapes picks weights): wider
 # jaw, a strong chin, a big nose, heavy brows, full or hollow cheeks, a wider or narrower head, a longer face.
 FACE_SHAPES = ["Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow", "Head_Wide",
                "Head_Narrow", "Face_Long"]
-VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_1_BaseColor"}
+VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_"}  # hair: T_Hair_<n>_BaseColor
 VARIANT_SEPARATOR = "~"  # a variant's images and materials: "<name>~<variant>"
-BODY = "Superhero_Male_FullBody"
+BODY = "Superhero_Male_FullBody"  # the head's body unless a file names its own ("body")
 
 
 # ------------------------------------------------------------------------------------------------ outside Blender
@@ -571,7 +581,7 @@ def in_blender(packs, report_path):
             if this_rig is not rig:
                 remove([this_rig])
             remove([o for o in bpy.data.objects if o.name.startswith("Icosphere")])
-        body = imported(find(BODY + ".gltf"))
+        body = imported(find(spec.get("body", BODY) + ".gltf"))
         for o in body:
             if o.type != 'MESH' or o.name.startswith("Icosphere"):
                 continue
@@ -608,14 +618,15 @@ def in_blender(packs, report_path):
         variant_images = {}  # variant -> [(the image's exported name, its copy)]
         for variant, colours in spec.get("variants", {}).items():
             for key, target in colours.items():
-                image = next(i for i in loaded if i.name.startswith(VARIANT_IMAGES[key]))
-                stem = image.name[:-4] if image.name.lower().endswith(".png") else image.name
-                duplicate = image.copy()
-                duplicate.name = stem + VARIANT_SEPARATOR + variant
-                changes[key](duplicate, target)
-                variant_images.setdefault(variant, []).append((stem, duplicate))
+                # Every image the colour covers (Female.glb's hair styles use two hair textures).
+                for image in [i for i in loaded if i.name.startswith(VARIANT_IMAGES[key]) and "BaseColor" in i.name]:
+                    stem = image.name[:-4] if image.name.lower().endswith(".png") else image.name
+                    duplicate = image.copy()
+                    duplicate.name = stem + VARIANT_SEPARATOR + variant
+                    changes[key](duplicate, target)
+                    variant_images.setdefault(variant, []).append((stem, duplicate))
         for image in loaded:
-            if image.name.startswith("T_Ranger_BaseColor"):
+            if image.name.startswith("T_Ranger_BaseColor") and "green" in spec:
                 recolor_green(image, spec["green"])
             elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
                 tint(image, HAIR_COLOR)
@@ -660,7 +671,8 @@ def in_blender(packs, report_path):
         for name, spec in CHARACTERS.items():
             clips, info = build(name, spec, Path(report_path).parent, tmp)
             report["files"][name] = info
-            report["clips"] = clips
+            if name == CLIPS_FROM:
+                report["clips"] = clips
     Path(report_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 

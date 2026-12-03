@@ -146,6 +146,27 @@
     }
   },
   "files": {
+    "Female.glb": {
+      "bytes": 7097944,
+      "nodes": [
+        "Eyebrows",
+        "Eyes",
+        "Face",
+        "Hair_Buns",
+        "Hair_BuzzedFemale",
+        "Hair_Long",
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs"
+      ],
+      "triangles": 25856,
+      "variants": [
+        "Red",
+        "Green",
+        "Grey"
+      ]
+    },
     "Male.glb": {
       "bytes": 8417816,
       "nodes": [

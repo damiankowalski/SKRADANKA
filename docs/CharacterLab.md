@@ -13,7 +13,7 @@ build\release\bin\PenumbraRuntime.exe --project DemoProject --scene Scenes/Chara
 
 | Part | What you test |
 |---|---|
-| **The figures** | The thief, a watchman, the sergeant and the cook (servants and townsfolk wear the same), 2.5 m apart under a lamp each, facing the start. |
+| **The figures** | The thief, a watchman, the sergeant, the cook (servants and townsmen wear the same) and the maid (`Female.glb`; townswomen wear the same dress), 2.5 m apart under a lamp each, facing the start. |
 | **The thief** | Walk (W, A, S, D: 1.6 m/s), run (Shift: 3 m/s, the jog with a shorter stride), sprint (Alt + Shift: 5 m/s, the jog), sneak (C), jump (Space): his clips and how fast his feet go. |
 | **The panel** | Tab: the mouse is free and the thief stands still. **Clips**: any clip on every figure, looping or once, at x0.25 to x2. **Light**: the lamps, the moon only (night, as a guard sees them) or bright. **Turn**: facing you, a side, the back, or spinning. **Hands**: what they carry, on their bones (`BoneAttachment`, sockets in `Scripts/AI/Sockets.lua`): the thief's crossbow on his back and blackjack at his right hip, the watch's swords at the left hip, the watchman's lantern held up in his right hand. **carried** as in the game; **thief aims**: the crossbow in his hand, his upper body holding the shot (a layer of `Shoot` over `spine_02`) whatever clip the legs play; **nothing** hides them. The lantern arm: **held up** (a layer of `Idle_Lantern` over `clavicle_r`, the lantern hanging plumb) or **swinging** with the clip. **Colours**: the material variants of the figures' files (`Mesh.Variant`): **default**, **Red**, **Green**, **Grey** (the watch's livery, the peasant's shirt and the hair together; the thief has one look) or **mixed**, each man another one, as a crowd. **Faces**: the face shapes (`Mesh.Shapes`, morph targets): **as cast** (each figure's own face: the watchman broad, the sergeant stern, the cook heavy, the thief his own), every face of `Scripts/AI/Faces.lua` on all of them, or one shape at full weight (`Jaw_Wide`, `Nose_Big`...) to judge it; walk up to them (W) to see. |
 
@@ -29,8 +29,8 @@ Top left: the clip, how it plays, the speed and the light.
 `DemoProject/Drives/CharacterLab.jsonl` drives the lab as the owner plays it (the thief walks, jogs and sneaks, Tab,
 a clip, a speed, the moon, a turn, the props on their bones, the thief aiming on a walk, the lantern arm held and swinging, nothing, the colourings: Red, mixed, default, the faces: as cast, one shape, gaunt, seen close, the death from the side), windowed before a hand-over and headless in CTest
 (`Scene.CharacterLabDrive`). `CharacterLab: every clip plays on every character...` (LevelTests): every clip of
-`Clips.lua` is in both models and plays on every figure, the parts characters hide exist, each is 1.7-2.0 m tall.
-`CharacterLab: Male.glb's colourings...` (LevelTests): every variant gives the livery, shirt and hair another colour
-image (the same normal and roughness maps) and leaves skin and eyes alone; the panel sets them. `Characters: both files
-carry the face shapes...` (LevelTests): nine shapes in each file, millimetres to 3 cm, nothing below the neck moved;
-`Faces.lua` uses only them; the levels' characters show shapes their file has, at least three different faces each.
+`Clips.lua` is in every model and plays on every figure, the parts characters hide exist, each is 1.7-2.0 m tall.
+`CharacterLab: Male.glb's and Female.glb's colourings...` (LevelTests): every variant gives the clothes and hair another colour
+image (the same normal and roughness maps) and leaves skin and eyes alone; the panel sets them. `Characters: every file
+carries the face shapes...` (LevelTests): nine shapes in each file, millimetres to 3 cm, nothing below the neck moved;
+`Faces.lua` uses only them; the levels' characters show shapes their file has, at least three different faces each, the mission two women (the maid, a woman at the tavern).

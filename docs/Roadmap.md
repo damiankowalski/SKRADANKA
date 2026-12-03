@@ -365,6 +365,11 @@ the weights change, then skinned on the GPU as before; Lua `mesh.shapes/set_shap
 both files nine face shapes (offset fields around the head's landmarks, the beard and hood following); `FACES` in
 `BuildDemoProject.py` casts a face per character by name; the character lab's Faces tab. Next: D2, the female peasant
 (Female.glb: the outfit, the female head with the same shapes, long hair and buns, the colourings) for townsfolk.
+D2, the female peasant: done in this PR. `ImportCharacters.py` builds `Female.glb` (the peasant's dress, the female head
+with its brows and the nine face shapes, `Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`; the variants Red, Green, Grey
+like `Male.glb`'s, the shirt and the hair; 7.1 MB, 26,000 triangles); `BuildDemoProject.py`'s `MAID` and `TOWNSWOMAN`:
+the mission's maid and a woman at the tavern; the character lab's fifth figure. Next: E. armour and hats made in
+Blender.
 
 **From the owner's play of part B** (2026-12-02), approved; the order decided with it:
 1. **The crossbow's feel**: done in this PR. A reload after each shot (`reload_time`, 2.5 s; a bar under the
