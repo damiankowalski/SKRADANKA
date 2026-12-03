@@ -395,8 +395,9 @@ measured number makes the game much harder, the owner picks: the cloak's darknes
 wool) or the levels' walls, not a number that disagrees with what is drawn. Out of scope: per-point reflectance
 (cloak, face, hands apart). The owner (2026-12-03): textured walls are coming, so walls count as drawn too: a
 texture's mean colour (`TextureData::MeanColor`) and a mesh's parts by area (`AlbedoCache`). Done: the thief measures
-0.022 in his cloak, 0.031 without it; Stealth's baseline 1/20 → 20/20, Mission1's back lanes 20/20 → 0/20 (seen at
-the ledger in the lit library); the walls alone change nothing (`docs/Perception.md`, "Dressed as drawn"). E2 (S-M) headwear: a felt hat,
+0.032 in his cloak (black wool's real albedo, after a first cloak darker than coal, 0.022, failed the back lanes 20/20),
+0.031 without it; Stealth's baseline 1/20 → 20/20, Mission1's back lanes 20/20 → 19/20 (suspicion at the ledger in the
+lit library); the walls alone change nothing (`docs/Perception.md`, "Dressed as drawn"). E2 (S-M) headwear: a felt hat,
 a cap, a kettle helmet for the watch, on the head bone, the hair under them trimmed; E3 (M) armour: a breastplate or
 a gambeson over the livery, checked in every clip for clipping; E4 (M) cloaks skinned to the spine and the thighs,
 which move with the body but do not flutter (cloth simulation is a package of its own, L, not planned); E5 (M, the

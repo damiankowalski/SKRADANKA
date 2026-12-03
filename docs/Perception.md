@@ -222,17 +222,19 @@ wall as dark as he is he blends in, against plaster, a lit wall or the sky he is
   (`MeshData::MeanAlbedo`). A textured wall counts as dark as its texture looks; before, only its base colour counted
   (white for most textured materials).
 * **The thief**: `PerceptionTarget.ReflectanceFromModel` takes his clothing's albedo from the model he wears (his own
-  mesh, else his first descendant's): `Thief.glb` in his cloak 0.022 (the old fixed number was 0.25, a mid-grey),
-  0.031 with the cloak off. `RuntimeReflectance` (`EffectiveReflectance`) shows what vision uses. `Reflectance`
+  mesh, else his first descendant's): `Thief.glb` in his cloak 0.032 (the old fixed number was 0.25, a mid-grey),
+  0.031 with the cloak off (the cloak is black wool's real albedo, about 0.03; his umber clothes are as dark). `RuntimeReflectance` (`EffectiveReflectance`) shows what vision uses. `Reflectance`
   stays the fallback and the light gem's reference: the gem tells how lit he is, whatever he wears.
 * **Simplified**: one number for the whole body (the cloak, the face and the hands are not told apart) and one per
   surface (a texture's pattern is averaged, not sampled where the sight line lands). The same albedo is not the same
   luminance: a round body lit from above and by the floor against a flat wall differs anyway.
 * Measured (playtester, 20 seeds, Mac release; walls alone, the thief kept at 0.25, change nothing in either level):
-  Stealth's baseline escape 1/20 → 20/20 (GuardB by the lantern at 3 m: peak B 10.4 → 2.6, a lit mid-grey figure
-  against the dark became a dark one); Mission1's back lanes 20/20 → 0/20 (HallGuard sees him at the ledger in the
-  lit library: B 2.3 → 2.8, now long enough to notice). The perception lab's check holds (LitFront 20/20 seen,
-  DarkBehind 20/20 unseen).
+  Stealth's baseline escape 1/20 → 20/20 (GuardB by the lantern at 3 m: peak B 10.4 → 3.6, a lit mid-grey figure
+  against the dark became a dark one); Mission1's back lanes 20/20 → 19/20 (HallGuard makes him out at the ledger in
+  the lit library, B 2.3 → 2.8, and grows suspicious in 19 runs; SquareWatch at the churchyard gate gives the alarm
+  in one). With the cloak darker than coal (0.022) the back lanes failed 20/20 at the library: real black is the
+  thief's best colour, not the darkest number. The perception lab's check holds (LitFront 20/20 seen, DarkBehind
+  20/20 unseen).
 * Tests: `Textures: the mean colour...`, `A model's mean albedo...`, `Dressed as drawn...` (PerceptionTests) and
   `Characters: guards weigh the thief's clothes as drawn...` (LevelTests).
 

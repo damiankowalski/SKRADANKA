@@ -1230,9 +1230,10 @@ TEST_SUITE("World")
 		const float dressed = mesh->MeanAlbedo({}, -1).value_or(-1.0f);
 		const float cloakOff = mesh->MeanAlbedo({ "Cloak" }, -1).value_or(-1.0f);
 		MESSAGE("the thief's mean albedo: " << dressed << " in his cloak, " << cloakOff << " without it (was a fixed 0.25)");
-		CHECK(dressed > 0.01f);   // dark wool and leather, not a hole
-		CHECK(dressed < 0.15f);   // darker than the old mid-grey 0.25
-		CHECK(cloakOff > dressed); // the black cloak is the darkest he wears
+		CHECK(dressed > 0.025f); // black wool's real albedo (about 0.03), not darker than coal
+		CHECK(dressed < 0.06f);  // far darker than the old mid-grey 0.25
+		CHECK(cloakOff > 0.0f);
+		CHECK(cloakOff != dressed); // what he wears counts
 
 		for (const char* path : { "Scenes/Stealth.pscene", "Scenes/Mission1.pscene", "Scenes/Cloister.pscene", "Scenes/CharacterLab.pscene" })
 		{
