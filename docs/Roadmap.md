@@ -377,10 +377,24 @@ and a Wardrobe tab in the character lab that dresses any figure from its file's 
 10.3 MB with the outfit; `WARDROBE` looks in `BuildDemoProject.py`, written to `Scripts/AI/Wardrobe.lua`; a hooded
 townsman at the tavern). From the owner's look at E1 (2026-12-03), next, before E2: the thief in dark, earthy
 colours (umber cloth, dulled leather, a black hood) and a black cloak to below the knees, modelled by script and
-skinned to the spine, clavicles, pelvis and thighs (done in this PR: the cloak 8,400 triangles, `Thief.glb` 5.9 MB;
-the thief's looks with and without it in the Wardrobe tab; perception still reads the thief's fixed
-`PerceptionTarget.Reflectance`, so the darker clothes change his look, not when a guard sees him); then the maid in
-an ankle-length dress with bare hands instead of the peasant's gloves (M). E2 (S-M) headwear: a felt hat,
+skinned to the spine, clavicles, pelvis and thighs (done, #67: the cloak 8,400 triangles, `Thief.glb` 5.9 MB; the
+thief's looks with and without it in the Wardrobe tab); then the thief seen as he is dressed (below, S); then the
+maid in an ankle-length dress with bare hands instead of the peasant's gloves (M).
+
+**The thief seen as he is dressed** (S, approved 2026-12-03, in progress; before the maid's dress): guards weigh the
+thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a
+mid-grey) that #67's darker outfit did not change. The owner wants the realistic version, a choice for the player:
+which wall to stand against, so that against some walls he is too little visible for a guard to make him out. So:
+measure the outfit's mean albedo from `Thief.glb`'s textures (linear, weighted by the area each part covers as a
+guard sees him) and set the thief's reflectance from it in every level; a check that the number follows the file
+(a test that fails when the outfit's colours change and the number does not). Consequences to show the owner with
+the playtester (`Stealth`, `Mission1`, `PerceptionLab`, before and after on the same seeds): a darker thief blends into
+dark wood and shadowed stone and stands out against plaster, lit walls and the sky; Mission1's most common wall
+(stone, albedo 0.19) is about as bright as today's 0.25 thief, so it may hide him less once he is darker. If the
+measured number makes the game much harder, the owner picks: the cloak's darkness (black against dark grey-brown
+wool) or the levels' walls, not a number that disagrees with what is drawn. Out of scope: per-point reflectance
+(cloak, face, hands apart) and textured walls' albedo from their textures (the levels' walls are untextured
+`BaseColor` today, so what guards weigh is what is drawn). E2 (S-M) headwear: a felt hat,
 a cap, a kettle helmet for the watch, on the head bone, the hair under them trimmed; E3 (M) armour: a breastplate or
 a gambeson over the livery, checked in every clip for clipping; E4 (M) cloaks skinned to the spine and the thighs,
 which move with the body but do not flutter (cloth simulation is a package of its own, L, not planned); E5 (M, the
