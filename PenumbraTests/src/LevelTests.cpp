@@ -1152,6 +1152,72 @@ TEST_SUITE("World")
 		CHECK(std::find(patronHidden.begin(), patronHidden.end(), "Peasant_Body") == patronHidden.end());
 	}
 
+	TEST_CASE("Characters: the thief wears a black cloak skinned to the spine and the thighs, and a hood of its own colour")
+	{
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Thief.glb");
+		REQUIRE(mesh);
+		REQUIRE(mesh->IsSkinned());
+		auto submeshOf = [&](const std::string& node) -> const Submesh*
+		{
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == node)
+					return &submesh;
+			return nullptr;
+		};
+		auto verticesOf = [&](const Submesh& submesh)
+		{
+			std::set<uint32_t> vertices(mesh->Indices.begin() + submesh.IndexOffset, mesh->Indices.begin() + submesh.IndexOffset + submesh.IndexCount);
+			return vertices;
+		};
+		const Submesh* cloak = submeshOf("Cloak");
+		const Submesh* body = submeshOf("Ranger_Body");
+		const Submesh* hood = submeshOf("Ranger_Head_Hood");
+		REQUIRE(cloak);
+		REQUIRE(body);
+		REQUIRE(hood);
+
+		// From the neck to below the knees, behind the body, and moved only by the spine, the clavicles, the pelvis and
+		// the thighs (the hem swings with the stride; nothing follows the arms or the calves).
+		const std::set<std::string> carriers = { "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "pelvis", "thigh_l", "thigh_r" };
+		std::set<std::string> used;
+		float top = -10.0f, hem = 10.0f, cloakDepth = 0.0f;
+		const std::set<uint32_t> cloakVertices = verticesOf(*cloak);
+		for (uint32_t v : cloakVertices)
+		{
+			const glm::vec3& position = mesh->Vertices[v].Position;
+			top = std::max(top, position.y);
+			hem = std::min(hem, position.y);
+			cloakDepth += position.z;
+			const SkinVertex& skin = mesh->SkinVertices[v];
+			for (int i = 0; i < 4; i++)
+				if (skin.Weights[i] > 0.0f)
+					used.insert(mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[i]].Node].Name);
+		}
+		cloakDepth /= static_cast<float>(cloakVertices.size());
+		CHECK(top > 1.45f);
+		CHECK(top < 1.65f);
+		CHECK(hem > 0.3f);
+		CHECK(hem < 0.5f);
+		for (const std::string& bone : used)
+		{
+			CAPTURE(bone);
+			CHECK(carriers.count(bone) == 1);
+		}
+		CHECK(used.count("thigh_l") == 1);
+		CHECK(used.count("spine_03") == 1);
+		float bodyDepth = 0.0f;
+		const std::set<uint32_t> bodyVertices = verticesOf(*body);
+		for (uint32_t v : bodyVertices)
+			bodyDepth += mesh->Vertices[v].Position.z;
+		bodyDepth /= static_cast<float>(bodyVertices.size());
+		CHECK(cloakDepth < bodyDepth - 0.03f); // the figure faces +Z: the cloak hangs at the back
+
+		// Its own material, near black; the hood has its own copy of the outfit's material (black, the clothes umber).
+		CHECK(cloak->MaterialIndex != body->MaterialIndex);
+		CHECK(hood->MaterialIndex != body->MaterialIndex);
+		CHECK(mesh->Materials[cloak->MaterialIndex].Name == "M_Cloak");
+	}
+
 	TEST_CASE("Characters: every file carries the face shapes, which move the head and nothing below the neck; every cast face exists")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
