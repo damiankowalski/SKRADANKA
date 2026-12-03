@@ -5129,7 +5129,8 @@
           "Height": 1.8
         },
         "PerceptionTarget": {
-          "Reflectance": 0.25
+          "Reflectance": 0.25,
+          "ReflectanceFromModel": true
         },
         "AudioListener": {},
         "FogOfWar": {},

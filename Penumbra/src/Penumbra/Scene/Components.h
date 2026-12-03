@@ -487,6 +487,11 @@ namespace Penumbra {
 			{ 0.0f, 0.45f, 0.0f },  // knees
 		};
 		float Reflectance = 0.35f; // diffuse albedo of clothing
+		// Take the clothing's albedo from the model the target wears instead (its own Mesh or Material, else its first
+		// descendant's): the mean colour of the parts it shows, as drawn (AlbedoCache), so a darker outfit, a cloak
+		// taken off or another colouring changes how well guards make it out. Reflectance stays the fallback (no
+		// model) and the light gem's reference (the gem tells how lit the thief is, whatever he wears).
+		bool ReflectanceFromModel = false;
 		float Radius = 0.3f;       // used for angular size
 		float Emissive = 0.0f;     // own luminance (a burning arrow glows in the dark)
 
@@ -497,6 +502,7 @@ namespace Penumbra {
 		float RuntimeLightLevel = 0.0f;   // luminance of the body from the light it stands in (independent of observers)
 		float RuntimeLightGem = 0.0f;     // LightLevel mapped to 0..1 for the HUD "light gem"
 		float RuntimeExposure = 0.0f;     // max stimulus B over all observers (>= 1: being noticed)
+		float RuntimeReflectance = 0.35f; // the albedo vision uses: Reflectance, or the model's (ReflectanceFromModel)
 		glm::vec3 RuntimeOrigin{ 0.0f };  // where it was first seen by the engine (an arrow: where it was shot from)
 	};
 

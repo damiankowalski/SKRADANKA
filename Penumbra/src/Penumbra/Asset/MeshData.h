@@ -6,6 +6,7 @@
 
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,9 @@ namespace Penumbra {
 		uint32_t Height = 0;
 		TextureFormat Format = TextureFormat::RGBA8;
 		std::vector<uint8_t> Pixels;
+		// The image's average linear colour (sRGB decoded, weighted by alpha): what a surface wearing it averages to
+		// from afar (perception weighs a wall or a figure by it). Set by TextureImporter.
+		glm::vec3 MeanColor{ 1.0f };
 
 		bool IsValid() const { return Width > 0 && Height > 0 && !Pixels.empty(); }
 		size_t GetBytesPerPixel() const { return Format == TextureFormat::RGBA8 ? 4 : 16; }
@@ -121,6 +125,10 @@ namespace Penumbra {
 		uint32_t MaterialOf(const Submesh& submesh, int variant) const;
 		// Index of the shape with that name, or -1.
 		int FindMorph(std::string_view name) const;
+		// The mean albedo (luminance of base colour x the albedo texture's mean colour) of the parts drawn, weighted by
+		// their surface area: how bright the model's clothes or walls are on average, as perception weighs them.
+		// nullopt when nothing is drawn.
+		std::optional<float> MeanAlbedo(const std::vector<std::string>& hiddenNodes, int variant) const;
 		// The vertices with shapes blended in: (index into Morphs, weight) pairs; normals renormalised.
 		std::vector<Vertex> ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const;
 

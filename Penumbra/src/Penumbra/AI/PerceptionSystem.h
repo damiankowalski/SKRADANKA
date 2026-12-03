@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Penumbra/AI/AlbedoCache.h"
 #include "Penumbra/AI/LuminanceProvider.h"
 #include "Penumbra/Core/Timestep.h"
 #include "Penumbra/Scene/Entity.h"
@@ -102,8 +103,11 @@ namespace Penumbra {
 		// position, one level weaker than the speaker's reaction. Returns those who took it.
 		std::vector<Entity> Shout(Entity speaker, float loudness = 8.0f);
 
-		// Full evaluation of what observer sees of target right now (does not modify state).
+		// Full evaluation of what observer sees of target right now (changes no state but the target's RuntimeReflectance).
 		VisibilityResult ComputeVisibility(Entity observer, Entity target);
+		// The clothing albedo vision weighs a target by: its Reflectance, or with ReflectanceFromModel the mean albedo
+		// of the model it wears (Reflectance when it wears none). Also kept in PerceptionTarget.RuntimeReflectance.
+		float VisionReflectance(Entity target);
 		// Whether the observer's body and the target's are in contact: their capsules (the
 		// character controllers, or the target's Radius) closer than the observer's TouchRange.
 		bool IsTouching(Entity observer, Entity target);
@@ -158,6 +162,7 @@ namespace Penumbra {
 	private:
 		Scene& m_Scene;
 		Scope<LuminanceProvider> m_Provider;
+		AlbedoCache m_Albedo; // the models targets wear (PerceptionTarget.ReflectanceFromModel)
 		std::vector<NoiseEvent> m_PendingNoises;
 		std::vector<NoiseEvent> m_RecentNoises;
 		bool m_IgnoreIntruders = false;

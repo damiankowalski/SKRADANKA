@@ -10877,7 +10877,8 @@
           ]
         },
         "PerceptionTarget": {
-          "Reflectance": 0.25
+          "Reflectance": 0.25,
+          "ReflectanceFromModel": true
         }
       }
     },
