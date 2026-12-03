@@ -250,7 +250,8 @@ def build_prefabs():
 # Skinned, animated characters (Quaternius, CC0; see Models/Characters/README.md): one file carries several
 # outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in a charcoal
 # ranger's outfit and hood. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
-# peasant's clothes, three hair styles and a beard. Female.glb: the peasant's dress and three hair styles.
+# peasant's clothes, three hair styles and a beard. Female.glb: the ranger's outfit (pauldrons, a hood) and the
+# peasant's dress, three hair styles.
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
               "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"]
@@ -268,8 +269,9 @@ WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hai
 KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood")
 # The cook, servants and townsfolk: peasant's clothes, buzzed hair.
 COOK = male("Peasant", "Hair_Buzzed")
-FEMALE_PARTS = ["Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Buns",
-                "Hair_BuzzedFemale"]
+FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
+                "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
+                "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"]
 
 
 def female(*wearing):
@@ -280,6 +282,43 @@ def female(*wearing):
 # The maid and the townswomen: the peasant's dress, hair in buns; a woman at the tavern lets hers down.
 MAID = female("Peasant", "Hair_Buns")
 TOWNSWOMAN = female("Peasant", "Hair_Long")
+# Hoods over the peasant's clothes: townsfolk out at night.
+HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")
+HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood")
+
+# The wardrobe: every look a character file can be dressed in (the character lab's Wardrobe tab), name -> character.
+# Written to Scripts/AI/Wardrobe.lua as, per file, its parts and each look's shown parts.
+WARDROBE = {
+    "watchman": WATCHMAN,
+    "sergeant": KNIGHT,
+    "cook": COOK,
+    "townsman, hooded": HOODED_TOWNSMAN,
+    "ranger": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted"),
+    "maid": MAID,
+    "townswoman": TOWNSWOMAN,
+    "townswoman, hooded": HOODED_TOWNSWOMAN,
+    "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
+    "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
+}
+
+
+def write_wardrobe_lua():
+    parts = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS}
+    lines = ["-- Written by Tools/BuildDemoProject.py (WARDROBE): do not edit. Per character file: its parts (mesh nodes a",
+             "-- character shows or hides, Mesh.HiddenNodes) and the looks it can wear, each the parts it shows.", "return {"]
+    for file in sorted(parts):
+        lines.append(f'    ["{file}"] = {{')
+        lines.append("        parts = { " + ", ".join(f'"{part}"' for part in parts[file]) + " },")
+        lines.append("        looks = {")
+        for look in sorted(WARDROBE):
+            model, hidden = WARDROBE[look]
+            if model == file:
+                shown = ", ".join(f'"{part}"' for part in parts[file] if part not in hidden)
+                lines.append(f'            ["{look}"] = {{ {shown} }},')
+        lines.append("        },")
+        lines.append("    },")
+    lines.append("}")
+    (ASSETS / "Scripts" / "AI" / "Wardrobe.lua").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 # Faces: weights of the character files' face shapes (morph targets, Tools/ImportCharacters.py FACE_SHAPES). Each
@@ -1575,7 +1614,7 @@ def m1_city(doc):
     lamp(doc, "TavernLamp1", (-104, 3.4, -12), intensity=5.0, light_range=7.0)
     lamp(doc, "TavernLamp2", (-97, 3.4, -14), intensity=5.0, light_range=7.0)
     npc_figure(doc, "Innkeeper", (-106.3, 0.05, -13), 90)
-    npc_figure(doc, "Patron1", (-98.2, 0.05, -12.8), -60)
+    npc_figure(doc, "Patron1", (-98.2, 0.05, -12.8), -60, HOODED_TOWNSMAN)  # just in from the night
     npc_figure(doc, "Patron2", (-97.5, 0.05, -16.9), 150, TOWNSWOMAN)
 
     # Houses: solid blocks between the streets, lanes and alleys (x0, z0, x1, z1, height).
@@ -2167,6 +2206,7 @@ if __name__ == "__main__":
     build_project_file()
     write_sockets_lua()
     write_faces_lua()
+    write_wardrobe_lua()
     build_prefabs()
     build_stealth_level()
     build_menu()

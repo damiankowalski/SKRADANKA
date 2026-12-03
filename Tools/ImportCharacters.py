@@ -112,14 +112,15 @@ CHARACTERS = {
                      "Green": {"green": (105.0, 0.5, 0.62), "shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
                      "Grey": {"green": (None, 0.0, 0.72), "shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
                  }},
-    # The townswoman: the peasant dress on the female body's head; the same variant names as Male.glb, so a script
-    # colours either file alike.
-    "Female.glb": {"outfits": [("Female_Peasant", [])], "body": "Superhero_Female_FullBody",
+    # The women: the ranger's outfit (its hood, pauldrons) in the livery's colours and the peasant dress, on the female
+    # body's head; the same colourings as Male.glb, so a script colours either file alike.
+    "Female.glb": {"outfits": [("Female_Ranger", []), ("Female_Peasant", [])], "body": "Superhero_Female_FullBody",
                    "hair": ["Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"],
+                   "green": (212.0, 0.55, 0.8),
                    "variants": {
-                       "Red": {"shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
-                       "Green": {"shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
-                       "Grey": {"shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
+                       "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
+                       "Green": {"green": (105.0, 0.5, 0.62), "shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
+                       "Grey": {"green": (None, 0.0, 0.72), "shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
                    }},
 }
 CLIPS_FROM = "Male.glb"  # the file whose rig measures the clips' ground speeds (Scripts/AI/Clips.lua)

@@ -147,7 +147,7 @@
   },
   "files": {
     "Female.glb": {
-      "bytes": 7097944,
+      "bytes": 10335344,
       "nodes": [
         "Eyebrows",
         "Eyes",
@@ -158,9 +158,18 @@
         "Peasant_Arms",
         "Peasant_Body",
         "Peasant_Feet",
-        "Peasant_Legs"
+        "Peasant_Legs",
+        "Ranger_Acc_Pauldrons",
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet",
+        "Ranger_Head_Hood",
+        "Ranger_Legs"
       ],
-      "triangles": 25856,
+      "triangles": 52822,
       "variants": [
         "Red",
         "Green",

@@ -1105,6 +1105,53 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("CharacterLab: every look of Scripts/AI/Wardrobe.lua names parts its file has; the Wardrobe tab dresses the figures")
+	{
+		Level lab("Scenes/CharacterLab.pscene");
+		lab.Run(0.2f);
+		// Every part the wardrobe lists is a node of its file.
+		for (const char* file : { "Male.glb", "Female.glb" })
+		{
+			CAPTURE(file);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(std::string("Models/Characters/") + file);
+			REQUIRE(mesh);
+			std::string nodes = "{";
+			for (const Submesh& submesh : mesh->Submeshes)
+				nodes += "['" + submesh.Node + "'] = true, ";
+			nodes += "}";
+			CHECK(lab.Lua("local nodes = " + nodes + "; local W = require('Scripts/AI/Wardrobe')['" + file + "']; local ok, looks = #W.parts > 0, 0; "
+						  "for _, part in ipairs(W.parts) do ok = ok and nodes[part] == true end; "
+						  "for _, shown in pairs(W.looks) do looks = looks + 1; for _, part in ipairs(shown) do ok = ok and nodes[part] == true end end; "
+						  "return ok and looks >= 4") == "true");
+		}
+		auto hidden = [&](const char* figure) {
+			return lab.Lua("for _, c in ipairs(scene.find('" + std::string(figure) + "'):children()) do if c:get_name() == 'Model' then "
+						   "local h = {}; for _, n in ipairs(c:get('Mesh').HiddenNodes) do h[n] = true end; "
+						   "return (h.Ranger_Head_Hood and 'hood off' or 'hood on') .. ',' .. (h.Peasant_Body and 'no dress' or 'dress') end end");
+		};
+		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
+		CHECK(hidden("Fig_Maid") == R"("hood off,dress")");
+		lab.Lua(labScript + "lab:set_look('townswoman, hooded')");
+		CHECK(hidden("Fig_Maid") == R"("hood on,dress")");
+		CHECK(hidden("Fig_Cook") == R"("hood off,dress")"); // a women's look leaves the men as cast
+		lab.Lua(labScript + "lab:set_look('huntress, hooded')");
+		CHECK(hidden("Fig_Maid") == R"("hood on,no dress")");
+		lab.Lua(labScript + "lab:set_look('cast')");
+		CHECK(hidden("Fig_Maid") == R"("hood off,dress")");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+
+		// The tavern has a townsman just in from the night, his hood up.
+		Level mission("Scenes/Mission1.pscene");
+		Entity patron;
+		for (Entity child : mission.Entity("Patron1").GetChildren())
+			if (child.GetName() == "Model")
+				patron = child;
+		REQUIRE(patron);
+		const std::vector<std::string>& patronHidden = patron.GetComponent<MeshComponent>().HiddenNodes;
+		CHECK(std::find(patronHidden.begin(), patronHidden.end(), "Ranger_Head_Hood") == patronHidden.end());
+		CHECK(std::find(patronHidden.begin(), patronHidden.end(), "Peasant_Body") == patronHidden.end());
+	}
+
 	TEST_CASE("Characters: every file carries the face shapes, which move the head and nothing below the neck; every cast face exists")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
@@ -1191,7 +1238,7 @@ TEST_SUITE("World")
 					CAPTURE(submesh.Node);
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
-					const bool skin = own.Name.starts_with("MI_Regular_Male") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
+					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
 					CHECK((skin || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					const bool dyed = own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair");
 					if (skin)
