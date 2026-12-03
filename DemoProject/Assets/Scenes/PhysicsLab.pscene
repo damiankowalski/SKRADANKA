@@ -1203,6 +1203,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -1369,6 +1383,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {

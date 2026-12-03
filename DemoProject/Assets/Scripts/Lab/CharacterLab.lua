@@ -12,6 +12,8 @@
 --               Colours: the files' material variants (Mesh.Variant, glTF KHR_materials_variants) on every figure
 --               whose file has them: the watch's livery, the peasant's shirt and the hair in other colours; "mixed"
 --               gives each figure another one, as a crowd would look.
+--               Faces: the face shapes (Mesh.Shapes, morph targets): each figure's own face, every face of
+--               Scripts/AI/Faces.lua on all of them, or one shape at a time at full weight, to judge it.
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -19,11 +21,12 @@
 local LabUI = require("Scripts/Lab/LabUI")
 local Clips = require("Scripts/AI/Clips")
 
-local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" } }
+local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" }, { "faces", "Faces" } }
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
 local Props = require("Scripts/AI/Props")
+local Faces = require("Scripts/AI/Faces")
 local AIM_LAYER = { clip = "Shoot", bone = "spine_02" } -- as Player.lua aims
 local PANEL_W = 600
 local SPIN = 30 -- degrees per second
@@ -66,6 +69,18 @@ function CharacterLab:on_create()
     self.scroll = 0
     self.carried = "carried" -- Hands: carried, aiming, nothing
     self.lantern_arm = true  -- the watchman's arm holds the lantern up (its layer)
+    self.face_shown = "cast"       -- Faces: "cast" (each figure's own), a face of Faces.lua, or "shape:<name>"
+    self.face_names = {}
+    for name in pairs(Faces) do table.insert(self.face_names, name) end
+    table.sort(self.face_names)
+    self.shape_names = {}
+    for _, figure in ipairs(self.figures) do
+        if figure.model then
+            figure.cast = {}
+            for _, shape in ipairs(figure.model:get("Mesh").Shapes or {}) do figure.cast[shape.Name] = shape.Weight end
+            if #self.shape_names == 0 then self.shape_names = mesh.shapes(figure.model) end
+        end
+    end
     self.variant = ""        -- Colours: "" (each file's own), a variant's name, or "mixed"
     self.variants = {}       -- every variant the figures' files have, in their order
     for _, figure in ipairs(self.figures) do
@@ -193,6 +208,22 @@ function CharacterLab:set_variant(variant)
     end
 end
 
+-- "cast": each figure's own face; a name of Faces.lua: that face on everyone; "shape:<name>": that shape alone, at 1.
+function CharacterLab:set_face(face)
+    self.face_shown = face
+    for _, figure in ipairs(self.figures) do
+        if figure.model then
+            local weights = figure.cast
+            if face ~= "cast" then
+                weights = Faces[face] or {}
+                local shape = face:match("^shape:(.+)$")
+                if shape then weights = { [shape] = 1 } end
+            end
+            for _, name in ipairs(mesh.shapes(figure.model)) do mesh.set_shape(figure.model, name, weights[name] or 0) end
+        end
+    end
+end
+
 function CharacterLab:draw_clips(panel)
     panel:label(string.format("Speed: %.2f", self.speed))
     for _, speed in ipairs(SPEEDS) do
@@ -241,6 +272,19 @@ function CharacterLab:draw_colours(panel)
     panel:label("Livery, the peasant's shirt and the hair change together. The thief has one look.")
 end
 
+function CharacterLab:draw_faces(panel)
+    panel:label("Faces (Scripts/AI/Faces.lua)")
+    if panel:button("as cast", self.face_shown == "cast") then self:set_face("cast") end
+    for _, name in ipairs(self.face_names) do
+        if panel:button(name, self.face_shown == name) then self:set_face(name) end
+    end
+    panel:label("One shape at full weight")
+    for _, name in ipairs(self.shape_names) do
+        if panel:button(name, self.face_shown == "shape:" .. name) then self:set_face("shape:" .. name) end
+    end
+    panel:label("Walk up to the figures (W) to see them close.")
+end
+
 function CharacterLab:draw_panel()
     local panel = self.panel
     local left, top, height = ui.width() - PANEL_W - 10, 70, ui.height() - 90
@@ -275,7 +319,7 @@ function CharacterLab:on_update(dt)
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours, faces)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
     ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s    colours: %s", self.clip,
         self.loop and "looping" or "once", self.speed, self.light, self.variant == "" and "default" or self.variant), 1.6, color)
     if self.open then

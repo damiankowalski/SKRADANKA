@@ -1644,6 +1644,24 @@
             "Ranger_Legs",
             "Hair_SimpleParted",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -1724,6 +1742,20 @@
             "Ranger_Legs",
             "Hair_SimpleParted",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -33115,6 +33147,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -33748,6 +33794,20 @@
             "Hair_SimpleParted",
             "Hair_Buzzed",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -34014,6 +34074,24 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -34255,6 +34333,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Nose_Big",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.4
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -34546,6 +34638,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -34888,6 +34994,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -35180,6 +35300,24 @@
             "Hair_SimpleParted",
             "Hair_Buzzed",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
           ]
         },
         "Animator": {
@@ -35446,6 +35584,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": -0.3
+            }
           ]
         },
         "Animator": {
@@ -35662,6 +35814,20 @@
             "Peasant_Feet",
             "Peasant_Legs",
             "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -36280,6 +36446,20 @@
             "Ranger_Legs",
             "Hair_SimpleParted",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
           ]
         },
         "Animator": {
@@ -36494,6 +36674,20 @@
             "Ranger_Legs",
             "Hair_SimpleParted",
             "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": -0.3
+            }
           ]
         },
         "Animator": {

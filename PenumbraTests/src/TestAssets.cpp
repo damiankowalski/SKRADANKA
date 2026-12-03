@@ -67,7 +67,7 @@ namespace Penumbra::Test {
 
 	}
 
-	std::string MakeSkinnedGltf()
+	std::string MakeSkinnedGltf(bool withShape)
 	{
 		constexpr int Float = 5126, UnsignedByte = 5121, UnsignedShort = 5123;
 		GltfBuffer buffer;
@@ -129,6 +129,14 @@ namespace Penumbra::Test {
 		const int growIn = buffer.Add(growTimes, Float, "SCALAR", 2, true);
 		const int growOut = buffer.Add(growValues, Float, "VEC3", 6);
 
+		// The shape: the bar's top ring and the whole hat one unit along +x (the hat's in its own mesh, the same name).
+		// The bar's as a sparse accessor (no data of its own, four moved vertices), as Blender writes shapes.
+		std::vector<glm::vec3> barLean(4, glm::vec3(1.0f, 0.0f, 0.0f)), hatLean(3, glm::vec3(1.0f, 0.0f, 0.0f));
+		std::vector<uint16_t> barLeanIndices = { 8, 9, 10, 11 };
+		const int barLeanValues = withShape ? buffer.Add(barLean, Float, "VEC3", 4) : -1; // its view: the same index
+		const int barLeanIndexView = withShape ? buffer.Add(barLeanIndices, UnsignedShort, "SCALAR", 4) : -1;
+		const int hatLeanAccessor = withShape ? buffer.Add(hatLean, Float, "VEC3", 3) : -1;
+
 		nlohmann::json gltf = {
 			{ "asset", { { "version", "2.0" } } },
 			{ "scene", 0 },
@@ -153,6 +161,16 @@ namespace Penumbra::Test {
 					{ "channels", { { { "sampler", 0 }, { "target", { { "node", 0 }, { "path", "scale" } } } } } } } } },
 		};
 		buffer.Finish(gltf);
+		if (withShape)
+		{
+			gltf["accessors"].push_back({ { "componentType", Float }, { "count", positions.size() }, { "type", "VEC3" },
+				{ "sparse", { { "count", 4 }, { "indices", { { "bufferView", barLeanIndexView }, { "componentType", UnsignedShort } } },
+								{ "values", { { "bufferView", barLeanValues } } } } } });
+			gltf["meshes"][0]["primitives"][0]["targets"] = { { { "POSITION", gltf["accessors"].size() - 1 } } };
+			gltf["meshes"][0]["extras"]["targetNames"] = { "Lean" };
+			gltf["meshes"][1]["primitives"][0]["targets"] = { { { "POSITION", hatLeanAccessor } } };
+			gltf["meshes"][1]["extras"]["targetNames"] = { "Lean" };
+		}
 		return gltf.dump();
 	}
 

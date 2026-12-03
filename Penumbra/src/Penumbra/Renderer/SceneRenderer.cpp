@@ -140,6 +140,11 @@ namespace Penumbra {
 		struct SkinInstance
 		{
 			const MeshData* Source = nullptr;
+			// The mesh's shapes this entity shows ((index into MeshData::Morphs, weight), MeshComponent::Shapes) and its
+			// own bind-pose vertices with them blended in, the skinning's input in place of the mesh's (none: no shapes).
+			std::vector<std::pair<uint32_t, float>> Shapes;
+			nvrhi::BufferHandle ShapedVertices;
+			std::vector<Vertex> PendingShapedVertices; // written before the next skinning
 			nvrhi::BufferHandle Vertices;
 			nvrhi::BufferHandle JointMatrices;
 			nvrhi::BindingSetHandle BindingSet;
@@ -297,7 +302,8 @@ namespace Penumbra {
 		void BuildIBL(const TextureData& equirect);
 
 		void CollectDraws(Scene& scene, const RenderCamera& camera, SceneRendererStatistics& statistics);
-		SkinInstance* GetSkinInstance(const Scene& scene, entt::entity entity, const std::shared_ptr<const MeshData>& mesh, const GpuMesh& gpuMesh);
+		SkinInstance* GetSkinInstance(const Scene& scene, entt::entity entity, const std::shared_ptr<const MeshData>& mesh, const GpuMesh& gpuMesh,
+			const std::vector<MeshShape>& shapes);
 		void RunSkinning();
 		void CollectLights(Scene& scene, const RenderCamera& camera, const SceneRendererSettings& settings, std::vector<ShadowView>& shadowViews);
 		void ComputeCascades(const RenderCamera& camera, const glm::vec3& lightDirection, const SceneRendererSettings& settings);
@@ -924,7 +930,7 @@ namespace Penumbra {
 			nvrhi::IBuffer* vertexBuffer = gpuMesh->VertexBuffer;
 			if (skinned)
 			{
-				SkinInstance* instance = GetSkinInstance(scene, handle, mesh, *gpuMesh);
+				SkinInstance* instance = GetSkinInstance(scene, handle, mesh, *gpuMesh, meshComponent.Shapes);
 				if (!instance)
 					continue;
 				vertexBuffer = instance->Vertices;
@@ -1003,16 +1009,41 @@ namespace Penumbra {
 	}
 
 	SkinInstance* SceneRenderer::Impl::GetSkinInstance(const Scene& scene, entt::entity entity, const std::shared_ptr<const MeshData>& mesh,
-		const GpuMesh& gpuMesh)
+		const GpuMesh& gpuMesh, const std::vector<MeshShape>& shapeWeights)
 	{
+		std::vector<std::pair<uint32_t, float>> shapes;
+		for (const MeshShape& shape : shapeWeights)
+		{
+			const int index = mesh->FindMorph(shape.Name);
+			if (index >= 0 && shape.Weight != 0.0f)
+				shapes.emplace_back(static_cast<uint32_t>(index), shape.Weight);
+		}
+
 		const std::pair<const Scene*, entt::entity> key{ &scene, entity };
 		SkinInstance& instance = SkinInstances[key];
 		instance.LastUsedFrame = FrameIndex;
-		if (instance.Source == mesh.get() && instance.BindingSet)
+		if (instance.Source == mesh.get() && instance.BindingSet && instance.Shapes == shapes)
 			return &instance;
 
 		instance = SkinInstance{};
 		instance.LastUsedFrame = FrameIndex;
+		instance.Shapes = std::move(shapes);
+		if (!instance.Shapes.empty())
+		{
+			nvrhi::BufferDesc shapedDesc;
+			shapedDesc.byteSize = mesh->Vertices.size() * sizeof(Vertex);
+			shapedDesc.structStride = sizeof(Vertex);
+			shapedDesc.debugName = mesh->Name + ".ShapedVertices";
+			shapedDesc.initialState = nvrhi::ResourceStates::ShaderResource;
+			shapedDesc.keepInitialState = true;
+			instance.ShapedVertices = Device->createBuffer(shapedDesc);
+			if (!instance.ShapedVertices)
+			{
+				SkinInstances.erase(key);
+				return nullptr;
+			}
+			instance.PendingShapedVertices = mesh->ApplyMorphs(instance.Shapes);
+		}
 		nvrhi::BufferDesc vertexDesc;
 		vertexDesc.byteSize = mesh->Vertices.size() * sizeof(Vertex);
 		vertexDesc.structStride = sizeof(Vertex);
@@ -1038,7 +1069,8 @@ namespace Penumbra {
 
 		nvrhi::BindingSetDesc desc;
 		desc.bindings = { nvrhi::BindingSetItem::PushConstants(0, sizeof(GPU::SkinningConstants)),
-			nvrhi::BindingSetItem::StructuredBuffer_SRV(0, gpuMesh.VertexBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(1, gpuMesh.SkinBuffer),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(0, instance.ShapedVertices ? instance.ShapedVertices : gpuMesh.VertexBuffer),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(1, gpuMesh.SkinBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(2, instance.JointMatrices), nvrhi::BindingSetItem::StructuredBuffer_UAV(0, instance.Vertices) };
 		instance.BindingSet = Device->createBindingSet(desc, SkinningLayout);
 		instance.Source = mesh.get();
@@ -1051,6 +1083,12 @@ namespace Penumbra {
 		{
 			if (job.JointMatrices.empty())
 				continue;
+			if (!job.Instance->PendingShapedVertices.empty())
+			{
+				std::vector<Vertex>& shaped = job.Instance->PendingShapedVertices;
+				CommandList->writeBuffer(job.Instance->ShapedVertices, shaped.data(), shaped.size() * sizeof(Vertex));
+				shaped = {};
+			}
 			CommandList->writeBuffer(job.Instance->JointMatrices, job.JointMatrices.data(), job.JointMatrices.size() * sizeof(glm::mat4));
 			CommandList->setComputeState(nvrhi::ComputeState().setPipeline(SkinningPipeline).addBindingSet(job.Instance->BindingSet));
 			const GPU::SkinningConstants constants{ job.VertexCount, static_cast<uint32_t>(job.JointMatrices.size()), { 0, 0 } };

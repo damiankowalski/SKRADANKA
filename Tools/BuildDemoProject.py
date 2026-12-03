@@ -10,6 +10,7 @@ import json
 import math
 import random
 import struct
+import zlib
 import wave
 from pathlib import Path
 
@@ -34,6 +35,13 @@ class Document:
         record["Components"].update(components)
         self.entities.append(record)
         return entity_id
+
+    def name_of(self, entity_id):
+        """The Tag of the entity with that id (None when there is none)."""
+        for record in self.entities:
+            if record["ID"] == entity_id:
+                return record["Components"]["Tag"]["Tag"]
+        return None
 
     def save(self, path):
         path = ASSETS / path
@@ -262,6 +270,36 @@ KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger
 COOK = male("Peasant", "Hair_Buzzed")
 
 
+# Faces: weights of the character files' face shapes (morph targets, Tools/ImportCharacters.py FACE_SHAPES). Each
+# character gets one by its entity's name (face_of), so every guard and servant looks a little different and the same
+# in every build; the thief keeps his own. Written to Scripts/AI/Faces.lua (the character lab's Faces tab).
+FACES = {
+    "plain": {},
+    "broad": {"Jaw_Wide": 0.8, "Head_Wide": 0.5, "Brow_Heavy": 0.4},
+    "gaunt": {"Cheeks_Hollow": 1.0, "Face_Long": 0.7, "Head_Narrow": 0.5, "Nose_Big": 0.3},
+    "heavy": {"Cheeks_Full": 1.0, "Jaw_Wide": 0.5, "Nose_Big": 0.5},
+    "stern": {"Chin_Strong": 1.0, "Brow_Heavy": 0.8, "Face_Long": 0.3},
+    "beaky": {"Nose_Big": 1.0, "Head_Narrow": 0.4, "Chin_Strong": 0.4},
+    "round": {"Cheeks_Full": 0.7, "Head_Wide": 0.8, "Chin_Strong": -0.3},
+}
+FACE_NAMES = sorted(FACES)
+
+
+def face_of(name):
+    """A face for an entity's name, the same in every build."""
+    return FACE_NAMES[zlib.crc32(name.encode("utf-8")) % len(FACE_NAMES)]
+
+
+def write_faces_lua():
+    lines = ["-- Written by Tools/BuildDemoProject.py (FACES): do not edit. Faces: weights of the characters' face shapes",
+             "-- (Mesh.Shapes, morph targets of Models/Characters/*.glb, Tools/ImportCharacters.py FACE_SHAPES).", "return {"]
+    for name in FACE_NAMES:
+        weights = ", ".join(f"{shape} = {format(weight, 'g')}" for shape, weight in FACES[name].items())
+        lines.append(f"    {name} = {{ {weights} }}," if weights else f"    {name} = {{}},")
+    lines.append("}")
+    (ASSETS / "Scripts" / "AI" / "Faces.lua").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 # What characters carry (Models/Props/weapon, lantern: PropGen, pivot at the grip, the grip along +Y) and where: a
 # socket is a bone, an offset in the bone's frame (metres) and a rotation (Euler degrees, X then Y then Z). The hands'
 # Y runs along the fingers and Z is the fist's axis; the pelvis and the chest have X to the left, Y up, Z forward.
@@ -340,15 +378,20 @@ def kit_of(character):
     return []
 
 
-def character_model(doc, parent, character, lantern=False, kit=None):
+def character_model(doc, parent, character, lantern=False, kit=None, face=None):
     """The visible body: faces -Z like the entity (glTF models face +Z) and is 1.8 m tall. It carries its kit
-    (kit_of) and, with `lantern`, a lit lantern held up in the right hand (the arm's layer)."""
+    (kit_of) and, with `lantern`, a lit lantern held up in the right hand (the arm's layer). Its face (FACES) is `face`
+    or, for anyone but the thief, the one face_of gives the parent's name."""
     model, hidden = character
     animator = {"Clip": "Idle", "BlendDuration": 0.2}
     if lantern:
         animator.update(LANTERN_ARM)
-    entity = doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0)),
-                     Mesh={"Mesh": f"Models/Characters/{model}", "HiddenNodes": hidden}, Animator=animator)
+    if face is None:
+        face = "plain" if character == THIEF else face_of(doc.name_of(parent))
+    mesh = {"Mesh": f"Models/Characters/{model}", "HiddenNodes": hidden}
+    if FACES[face]:
+        mesh["Shapes"] = [{"Name": shape, "Weight": weight} for shape, weight in FACES[face].items()]
+    entity = doc.add("Model", parent, Transform=transform(rotation=(0, 180, 0)), Mesh=mesh, Animator=animator)
     for prop, socket in (kit_of(character) if kit is None else kit):
         carry(doc, entity, prop, socket)
     if lantern:
@@ -2074,6 +2117,10 @@ CHARACTER_LAB_FIGURES = (("Fig_Thief", "thief", THIEF), ("Fig_Watchman", "watchm
                          ("Fig_Sergeant", "sergeant", KNIGHT), ("Fig_Cook", "cook, servant", COOK))
 
 
+# Their faces: three different ones, the thief his own.
+CHARACTER_LAB_FACES = {"Fig_Watchman": "broad", "Fig_Sergeant": "stern", "Fig_Cook": "heavy"}
+
+
 def build_character_lab():
     """The character lab (docs/CharacterLab.md): every character side by side, 2.5 m apart, under a lamp each, facing
     the thief, who walks among them. The lab's panel (Tab) plays any clip on all of them, at any speed, turns them, and
@@ -2087,7 +2134,7 @@ def build_character_lab():
         figure = doc.add(name, Transform=transform((x, 0, -3.0), (0, 180, 0)),
                          CapsuleCollider={"Radius": 0.3, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
         # Each carries what he carries in the game (kit_of); the watchman his lantern up as well.
-        character_model(doc, figure, character, lantern=name == "Fig_Watchman")
+        character_model(doc, figure, character, lantern=name == "Fig_Watchman", face=CHARACTER_LAB_FACES.get(name))
         lamp(doc, f"{name}_Lamp", (x, 3.2, -1.8), intensity=7.0, light_range=7.0, shadows=False)
     doc.add("Camera", Transform=transform((0, 2.5, 6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 200.0})
     add_player(doc, (0, 0.05, 2.5))
@@ -2105,6 +2152,7 @@ def build_project_file():
 if __name__ == "__main__":
     build_project_file()
     write_sockets_lua()
+    write_faces_lua()
     build_prefabs()
     build_stealth_level()
     build_menu()

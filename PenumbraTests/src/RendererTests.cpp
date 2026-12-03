@@ -283,6 +283,48 @@ TEST_SUITE("Renderer")
 		AssetManager::Clear();
 	}
 
+	TEST_CASE("A skinned mesh draws the shapes its Mesh component blends in")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		fixture.Project.WriteAsset("Models/Leaning.gltf", Test::MakeSkinnedGltf(true));
+		AssetManager::Clear();
+
+		Entity bar = scene.CreateEntity("Bar");
+		MeshComponent& mesh = bar.AddComponent<MeshComponent>();
+		mesh.Mesh = "Models/Leaning.gltf";
+		mesh.HiddenNodes = { "Hat" };
+		auto& material = bar.AddComponent<MaterialComponent>();
+		material.BaseColor = glm::vec4(1.0f, 0.0f, 0.0f, 1.0f);
+		material.EmissiveColor = glm::vec3(1.0f, 0.0f, 0.0f);
+		material.EmissiveIntensity = 2.0f;
+		bar.AddComponent<AnimatorComponent>();
+
+		const RenderCamera camera = fixture.Camera();
+		auto isRed = [&](const std::vector<uint8_t>& pixels, const glm::vec3& world) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, world);
+			const glm::vec3 color = RendererFixture::Pixel(pixels, pixel.x, pixel.y);
+			return color.r > 0.3f && color.r > color.g * 2.0f;
+		};
+		std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+		CHECK(isRed(pixels, { 0.0f, 1.9f, 0.0f }));
+		CHECK_FALSE(isRed(pixels, { 0.95f, 1.9f, 0.0f }));
+
+		// "Lean" at full weight: the top leans a metre to +x, the bottom stays.
+		mesh.Shapes = { { "Lean", 1.0f } };
+		pixels = fixture.RenderFrame(camera);
+		CHECK_FALSE(isRed(pixels, { 0.0f, 1.9f, 0.0f }));
+		CHECK(isRed(pixels, { 0.95f, 1.9f, 0.0f }));
+		CHECK(isRed(pixels, { 0.0f, 0.3f, 0.0f }));
+
+		// Back to none, and a name the file does not have changes nothing.
+		mesh.Shapes = { { "Slouch", 1.0f } };
+		pixels = fixture.RenderFrame(camera);
+		CHECK(isRed(pixels, { 0.0f, 1.9f, 0.0f }));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+		AssetManager::Clear();
+	}
+
 	TEST_CASE("Rendering without environment, lights or meshes is valid")
 	{
 		RendererFixture fixture;

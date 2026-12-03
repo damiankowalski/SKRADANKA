@@ -280,6 +280,8 @@ namespace Penumbra {
 	bool FromJson(const Json& in, StimAction& value, std::string& error);
 	void ToJson(Json& out, const StimResponseRule& value);
 	bool FromJson(const Json& in, StimResponseRule& value, std::string& error);
+	void ToJson(Json& out, const MeshShape& value);
+	bool FromJson(const Json& in, MeshShape& value, std::string& error);
 
 	// --- Containers -----------------------------------------------------------------
 

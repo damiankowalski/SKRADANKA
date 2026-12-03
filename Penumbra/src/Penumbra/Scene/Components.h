@@ -59,6 +59,13 @@ namespace Penumbra {
 		bool Primary = true;
 	};
 
+	// How much of one of a mesh's shapes (glTF morph targets) an entity shows: 0 none, 1 all of it.
+	struct MeshShape
+	{
+		std::string Name;
+		float Weight = 0.0f;
+	};
+
 	// References a mesh asset: a glTF file relative to the project's asset directory,
 	// or a built-in primitive ("builtin:cube", "builtin:sphere", "builtin:plane",
 	// "builtin:capsule", "builtin:cylinder").
@@ -72,6 +79,9 @@ namespace Penumbra {
 		// The file's material variant to draw with (glTF KHR_materials_variants, e.g. a livery's colours); empty or a name
 		// the file does not have: its default materials.
 		std::string Variant;
+		// Shapes of the file (glTF morph targets, e.g. a face's jaw or nose) blended in by weight; names the file does not
+		// have are ignored. Skinned meshes (characters) only.
+		std::vector<MeshShape> Shapes;
 	};
 
 	// Plays the skeletal animation clips of the entity's mesh (a glTF with skins/animations).

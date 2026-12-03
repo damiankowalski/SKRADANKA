@@ -65,6 +65,7 @@ namespace Penumbra {
 			v("Visible", c.Visible);
 			v("HiddenNodes", c.HiddenNodes);
 			v("Variant", c.Variant);
+			v("Shapes", c.Shapes);
 		}
 
 		template<typename V>
@@ -452,6 +453,13 @@ namespace Penumbra {
 
 	// Nested structs used inside vectors.
 	template<typename V>
+	void VisitFields(MeshShape& c, V&& v)
+	{
+		v("Name", c.Name);
+		v("Weight", c.Weight);
+	}
+
+	template<typename V>
 	void VisitFields(StimAction& c, V&& v)
 	{
 		v("Type", c.Type);
@@ -478,6 +486,17 @@ namespace Penumbra {
 	bool FromJson(const json& in, StimAction& value, std::string& error)
 	{
 		return JsonDetail::ReadObject(in, value, error, [](StimAction& target, auto&& visitor) { VisitFields(target, visitor); });
+	}
+
+	void ToJson(json& out, const MeshShape& value)
+	{
+		out = json::object();
+		VisitFields(const_cast<MeshShape&>(value), [&](const char* name, auto& field) { ToJson(out[name], field); });
+	}
+
+	bool FromJson(const json& in, MeshShape& value, std::string& error)
+	{
+		return JsonDetail::ReadObject(in, value, error, [](MeshShape& target, auto&& visitor) { VisitFields(target, visitor); });
 	}
 
 	void ToJson(json& out, const StimResponseRule& value)

@@ -63,6 +63,16 @@ namespace Penumbra {
 		std::string Node; // name of the source node, so parts can be hidden (MeshComponent::HiddenNodes)
 	};
 
+	// A named shape (glTF morph target, a Blender shape key): offsets from the base shape for the vertices it moves.
+	// Shapes with the same name in several parts of a file are one shape (a wider jaw moves the face and the beard).
+	struct MorphTarget
+	{
+		std::string Name;
+		std::vector<uint32_t> Vertices;         // into MeshData::Vertices
+		std::vector<glm::vec3> PositionOffsets; // parallel to Vertices, at weight 1
+		std::vector<glm::vec3> NormalOffsets;
+	};
+
 	struct BoundingBox
 	{
 		glm::vec3 Min{ std::numeric_limits<float>::max() };
@@ -100,6 +110,7 @@ namespace Penumbra {
 		std::vector<SkinJoint> Joints;     // skinning palette
 		std::vector<SkinVertex> SkinVertices; // parallel to Vertices when skinned
 		std::vector<AnimationClip> Animations;
+		std::vector<MorphTarget> Morphs; // shapes (MeshComponent::Shapes blends them in)
 
 		bool IsSkinned() const { return !Joints.empty() && SkinVertices.size() == Vertices.size(); }
 		// Returns nullptr when there is no clip with that name.
@@ -108,6 +119,10 @@ namespace Penumbra {
 		int FindVariant(std::string_view name) const;
 		// The material a submesh draws with in a variant (-1: the default).
 		uint32_t MaterialOf(const Submesh& submesh, int variant) const;
+		// Index of the shape with that name, or -1.
+		int FindMorph(std::string_view name) const;
+		// The vertices with shapes blended in: (index into Morphs, weight) pairs; normals renormalised.
+		std::vector<Vertex> ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const;
 
 		void ComputeBounds();
 		// Generates per-vertex tangents (MikkTSpace-style accumulation) from UVs.
