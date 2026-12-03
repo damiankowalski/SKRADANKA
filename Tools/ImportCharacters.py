@@ -14,15 +14,17 @@ What it does, per file:
   the file does not carry; the base body cut down to its head (the vertices weighted to Head and neck_01), its eyes
   and eyebrows; hair styles rigged to the head bone (Female.glb: the female body's head, its brows and its hair). Mesh nodes are named so characters pick parts with
   MeshComponent.HiddenNodes (Tools/BuildDemoProject.py);
-* recolours the outfit's green cloth (the thief's charcoal, the watch's livery) and tints the hair, which the pack
-  leaves white for tinting; textures are scaled down (outfits 1024, skin and hair 512) and stored as JPEG, except
-  textures with alpha;
+* recolours the outfit's green cloth (the thief's umber with a black hood, the watch's livery), dulls the thief's
+  leather and buckles and tints the hair, which the pack leaves white for tinting; textures are scaled down (outfits
+  1024, skin and hair 512) and stored as JPEG, except textures with alpha;
 * face shapes (shape keys, glTF morph targets; MeshComponent.Shapes in the engine): FACE_SHAPES, offset fields around
   the head's landmarks (nose, chin, eyes) on every part of the head, beard and hood included (positions only:
   the offsets are millimetres, the normals stay);
 * material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
   file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
   exported file by add_material_variants;
+* the thief's cloak (add_cloak): modelled around the figure in the idle, skinned to the spine, clavicles, pelvis and
+  thighs, moved back to the rest pose; it moves with the body and does not flutter;
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
   sweep), Death_Pose (the death's last frame, held) and Run (the jog with a shorter stride, RUN_STRIDE). Scripts/AI/Clips.lua is written with each clip's ground speed
   (measured from the feet), which the scripts scale playback by.
@@ -96,14 +98,19 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 
 # Output file -> its parts. "outfits": (pack file, parts left out); "hair": hair styles; "green": what the outfit's
 # green becomes (hue in degrees or None for grey, saturation and value factors); "variants": the file's material
-# variants, name -> the colours that differ from the default look:
+# variants, name -> the colours that differ from the default look; "rest": saturation and value factors for the
+# ranger texture's other colours (leather, buckles); "hood": the hood's own copy of that texture, its green made this
+# colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
 # The default look stays the materials' own: the slate-blue livery, the undyed shirt, dark brown hair.
 CHARACTERS = {
+    # The thief in dark, earthy colours (the owner, 2026-12-03: less visible in the shadows): umber cloth, the leather
+    # and buckles dulled, a black hood and a black cloak.
     "Thief.glb": {"outfits": [("Male_Ranger", ["Acc_Pauldron"])], "hair": [],
-                  "green": (None, 0.0, 0.62)},
+                  "green": (28.0, 0.32, 0.5), "rest": (0.7, 0.5), "hood": (None, 0.0, 0.2),
+                  "cloak": {"hem": 0.42, "colour": (0.1, 0.092, 0.085)}},
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
                  "green": (212.0, 0.55, 0.8),
@@ -248,7 +255,7 @@ def main():
 def in_blender(packs, report_path):
     import bpy
     import numpy as np
-    from mathutils import Quaternion, Vector
+    from mathutils import Matrix, Quaternion, Vector
 
     def find(name):
         hits = sorted(Path(packs).rglob(name))
@@ -333,13 +340,17 @@ def in_blender(packs, report_path):
         rgba[:, :3] = rgb * (1 - inside[:, None]) + recolored * inside[:, None]
         image.pixels[:] = rgba.ravel()
 
+    def green_mask(rgb):
+        """The green cloth, softly: full inside the hue range, fading over 15 degrees and at low saturation."""
+        h, s, v = hsv(rgb)
+        lo, hi = OUTFIT_GREEN
+        return np.clip(np.minimum(h - lo, hi - h) / 15.0 + 0.5, 0, 1) * np.clip((s - 0.08) / 0.12, 0, 1)
+
     def recolor_green(image, target):
         hue, saturation, value = target
-        h, s, v = hsv(pixels(image)[:, :3])
-        # Green cloth, softly: full inside the range, fading over 15 degrees and at low saturation.
-        lo, hi = OUTFIT_GREEN
-        inside = np.clip(np.minimum(h - lo, hi - h) / 15.0 + 0.5, 0, 1) * np.clip((s - 0.08) / 0.12, 0, 1)
-        recolor(image, inside, hue, s * saturation, v * value)
+        rgb = pixels(image)[:, :3]
+        h, s, v = hsv(rgb)
+        recolor(image, green_mask(rgb), hue, s * saturation, v * value)
 
     def dye_shirt(image, target):
         """The peasant's linen shirt (the texture's only pale, unsaturated cloth; the rest is brown wool and leather)."""
@@ -347,6 +358,33 @@ def in_blender(packs, report_path):
         h, s, v = hsv(pixels(image)[:, :3])
         inside = np.clip((0.3 - s) / 0.08, 0, 1) * np.clip((v - 0.45) / 0.08, 0, 1)
         recolor(image, inside, hue, np.full_like(s, saturation), v * value)
+
+    def dull_rest(image, factors):
+        """Everything but the green cloth (leather, buckles, stitching) less saturated and darker."""
+        saturation, value = factors
+        rgba = pixels(image)
+        rgb = rgba[:, :3]
+        keep = green_mask(rgb)[:, None]
+        grey = rgb.max(axis=1, keepdims=True)
+        dulled = (grey + (rgb - grey) * saturation) * value
+        rgba[:, :3] = rgb * keep + dulled * (1 - keep)
+        image.pixels[:] = rgba.ravel()
+
+    def hood_image(image, target):
+        """The hood's own copy of the outfit texture, its green cloth in the hood's colour."""
+        hood = bpy.data.objects.get("Ranger_Head_Hood")
+        if hood is None:
+            return
+        copy = image.copy()
+        copy.name = "T_Hood_BaseColor"
+        recolor_green(copy, target)
+        for slot in hood.material_slots:
+            material = slot.material.copy()
+            material.name = slot.material.name + "_Hood"
+            for node in material.node_tree.nodes:
+                if node.type == 'TEX_IMAGE' and node.image == image:
+                    node.image = copy
+            slot.material = material
 
     def tint(image, color):
         rgba = pixels(image)
@@ -560,6 +598,172 @@ def in_blender(packs, report_path):
 
     # -------------------------------------------------------------- one file
 
+    # -------------------------------------------------------------- the cloak
+
+    # A cloak over the back and sides, open at the front, from the neck to below the knees. It is shaped around the
+    # figure in its idle (where the arms hang), hangs straight below its widest and flares a little toward the hem, is
+    # skinned to the spine, clavicles, pelvis and thighs (the hem follows the thighs halfway, so it swings with the
+    # stride), and is then moved back to the rest pose by inverting that skinning. No cloth simulation: it moves with
+    # the body and does not flutter.
+    CLOAK_AROUND = ("Ranger_Body", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Legs", "Ranger_Body_Belt_1",
+                    "Ranger_Body_Belt_2")
+
+    def cloak_weights(p):
+        """Bone weights of a point on the cloak, from where it hangs in the idle (the figure facing -Y)."""
+        x, z = p.x, p.z
+        levels = [(1.42, "spine_03"), (1.30, "spine_03"), (1.18, "spine_02"), (1.07, "spine_01"), (0.97, "pelvis")]
+        w = {}
+        if z >= levels[0][0]:
+            w["spine_03"] = 1.0
+        elif z <= levels[-1][0]:
+            w["pelvis"] = 1.0
+        else:
+            for (z0, b0), (z1, b1) in zip(levels, levels[1:]):
+                if z1 <= z <= z0:
+                    t = (z0 - z) / (z0 - z1)
+                    w[b0] = w.get(b0, 0.0) + 1 - t
+                    w[b1] = w.get(b1, 0.0) + t
+                    break
+        # The shoulders carry the top over the clavicles.
+        side = float(smooth((abs(x) - 0.07) / 0.12) * smooth((z - 1.32) / 0.12)) * 0.6
+        if side > 0:
+            w = {b: v * (1 - side) for b, v in w.items()}
+            w["clavicle_l" if x > 0 else "clavicle_r"] = side
+        # Below the hips the hem follows the thighs halfway (the back's centre their average).
+        legs = float(smooth((0.95 - z) / 0.45)) * 0.5
+        if legs > 0:
+            w = {b: v * (1 - legs) for b, v in w.items()}
+            left = 0.5 + 0.5 * max(-1.0, min(1.0, x / 0.14))
+            w["thigh_l"] = legs * left
+            w["thigh_r"] = legs * (1 - left)
+        total = sum(w.values())
+        return {b: v / total for b, v in w.items()}
+
+    def add_cloak(rig, spec, tmp, rings=44, columns=48, margin=0.025, flare=0.05, thickness=0.012):
+        import bmesh
+        scene = bpy.context.scene
+        idle = bpy.data.actions["Idle"]
+        use_action(rig, idle)
+        scene.frame_set(frames(idle)[0])
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        points = []
+        for name in CLOAK_AROUND:
+            o = bpy.data.objects.get(name)
+            if o is None:
+                continue
+            evaluated = o.evaluated_get(depsgraph)
+            mesh = evaluated.to_mesh()
+            points += [tuple(evaluated.matrix_world @ v.co) for v in mesh.vertices]
+            evaluated.to_mesh_clear()
+        P = np.array(points)
+        cy = float(np.median(P[(P[:, 2] > 1.0) & (P[:, 2] < 1.45), 1]))
+        top = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        hem = spec["hem"]
+        zs = np.linspace(top, hem, rings)
+        # Angles from the back (+Y) about the body's vertical axis: 125 degrees each way at the collar, 100 at the hem.
+        ang = np.degrees(np.arctan2(P[:, 0], P[:, 1] - cy))
+        rad = np.hypot(P[:, 0], P[:, 1] - cy)
+        u = np.linspace(-1, 1, columns)
+        radii = np.zeros((rings, columns))
+        thetas = np.zeros((rings, columns))
+        for i, z in enumerate(zs):
+            thetas[i] = u * (125.0 - 25.0 * smooth((top - z) / (top - hem) * 2.5))
+            band = np.abs(P[:, 2] - z) < 0.035
+            for j, th in enumerate(thetas[i]):
+                near = band & (np.abs((ang - th + 180) % 360 - 180) < 9)
+                radii[i, j] = rad[near].max() if near.any() else 0.0
+        for i in range(1, rings):  # hanging: it does not tuck in below its widest
+            radii[i] = np.maximum(radii[i], radii[i - 1])
+        for _ in range(4):
+            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        radii += margin + flare * np.maximum((top - zs)[:, None] - 0.15, 0)
+
+        # A thin shell, so both sides show (the engine culls back faces): the outer sheet, the inner one a little
+        # closer to the body's axis, and the edges between them, built in a fixed order so the file is the same on
+        # every run.
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+
+        def sheet(inset):
+            return [[bm.verts.new(((radii[i, j] - inset) * math.sin(math.radians(thetas[i, j])),
+                                   cy + (radii[i, j] - inset) * math.cos(math.radians(thetas[i, j])), z))
+                     for j in range(columns)] for i, z in enumerate(zs)]
+
+        outer, inner = sheet(0.0), sheet(thickness)
+
+        def quad(corners, cells, smooth_shaded=False):
+            face = bm.faces.new(corners)
+            face.smooth = smooth_shaded  # the sheets smooth, the 12 mm edges sharp
+            for loop, (a, b) in zip(face.loops, cells):
+                loop[uv].uv = (a / (columns - 1) * 2.0, 1.0 - b / (rings - 1) * 2.0)
+
+        for i in range(rings - 1):
+            for j in range(columns - 1):
+                cells = ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))
+                quad([outer[b][a] for a, b in cells], cells, True)
+                quad([inner[b][a] for a, b in reversed(cells)], tuple(reversed(cells)), True)
+        for i in range(rings - 1):  # the front edges
+            quad((outer[i][0], inner[i][0], inner[i + 1][0], outer[i + 1][0]), ((0, i), (0, i), (0, i + 1), (0, i + 1)))
+            last = columns - 1
+            quad((outer[i + 1][last], inner[i + 1][last], inner[i][last], outer[i][last]),
+                 ((last, i + 1), (last, i + 1), (last, i), (last, i)))
+        for j in range(columns - 1):  # the collar and the hem
+            quad((outer[0][j + 1], inner[0][j + 1], inner[0][j], outer[0][j]), ((j + 1, 0), (j + 1, 0), (j, 0), (j, 0)))
+            low = rings - 1
+            quad((outer[low][j], inner[low][j], inner[low][j + 1], outer[low][j + 1]),
+                 ((j, low), (j, low), (j + 1, low), (j + 1, low)))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # a closed shell: every face outward
+        bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='FIXED')
+        mesh = bpy.data.meshes.new("Cloak")
+        bm.to_mesh(mesh)
+        bm.free()
+        cloak = bpy.data.objects.new("Cloak", mesh)
+        scene.collection.objects.link(cloak)
+
+        # Skinned where it hangs in the idle, then moved back to the rest pose: rest = (sum of w * deform)^-1 @ posed.
+        world = rig.matrix_world
+        deform = {b.name: world @ rig.pose.bones[b.name].matrix @ b.matrix_local.inverted() @ world.inverted()
+                  for b in rig.data.bones}
+        groups = {}
+        for v in mesh.vertices:
+            weights = cloak_weights(v.co)
+            blend = Matrix(((0.0,) * 4,) * 4)
+            for bone, weight in weights.items():
+                blend = blend + deform[bone] * weight
+                if bone not in groups:
+                    groups[bone] = cloak.vertex_groups.new(name=bone)
+                groups[bone].add([v.index], weight, 'REPLACE')
+            v.co = blend.inverted() @ v.co
+        use_action(rig, None)
+        cloak.parent = rig
+        cloak.matrix_parent_inverse = rig.matrix_world.inverted()
+        cloak.modifiers.new("Armature", 'ARMATURE').object = rig
+
+        # Dark wool: a faint weave and noise over the colour, so the folds read.
+        size = 256
+        noise = np.random.default_rng(7).normal(0, 1, (size, size))
+        for _ in range(2):
+            noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
+        wave = np.sin(np.arange(size) * math.pi / 2)
+        shade = 1.0 + 0.1 * noise / noise.std() + 0.025 * wave[None, :] * wave[:, None]
+        rgb = np.clip(np.array(spec["colour"])[None, None, :] * shade[:, :, None], 0, 1)
+        image = bpy.data.images.new("T_Cloak_BaseColor", size, size)
+        image.pixels[:] = np.concatenate([rgb, np.ones((size, size, 1))], axis=2).astype(np.float32).ravel()
+        image.filepath_raw = str(Path(tmp) / "T_Cloak_BaseColor.jpg")
+        image.file_format = 'JPEG'
+        image.save(quality=88)
+        material = bpy.data.materials.new("M_Cloak")
+        material.use_nodes = True
+        bsdf = material.node_tree.nodes["Principled BSDF"]
+        texture = material.node_tree.nodes.new("ShaderNodeTexImage")
+        texture.image = image
+        material.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.95
+        bsdf.inputs["Metallic"].default_value = 0.0
+        mesh.materials.append(material)
+        return cloak
+
     def build(name, spec, out_dir, tmp):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         rig = None
@@ -627,6 +831,10 @@ def in_blender(packs, report_path):
                     changes[key](duplicate, target)
                     variant_images.setdefault(variant, []).append((stem, duplicate))
         for image in loaded:
+            if image.name.startswith("T_Ranger_BaseColor") and "rest" in spec:
+                dull_rest(image, spec["rest"])
+            if image.name.startswith("T_Ranger_BaseColor") and "hood" in spec:
+                hood_image(image, spec["hood"])
             if image.name.startswith("T_Ranger_BaseColor") and "green" in spec:
                 recolor_green(image, spec["green"])
             elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
@@ -636,6 +844,8 @@ def in_blender(packs, report_path):
         load_library()
         rig.animation_data_create()
         author_clips(rig)
+        if "cloak" in spec:
+            add_cloak(rig, spec["cloak"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -649,7 +859,7 @@ def in_blender(packs, report_path):
             track.mute = True
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-        add_face_shapes(meshes)
+        add_face_shapes([o for o in meshes if o.name != "Cloak"])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',

@@ -248,8 +248,8 @@ def build_prefabs():
 # --------------------------------------------------------------------------------------------
 
 # Skinned, animated characters (Quaternius, CC0; see Models/Characters/README.md): one file carries several
-# outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in a charcoal
-# ranger's outfit and hood. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
+# outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in the
+# ranger's outfit in dark, earthy colours, a black hood and a black cloak. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
 # peasant's clothes, three hair styles and a beard. Female.glb: the ranger's outfit (pauldrons, a hood) and the
 # peasant's dress, three hair styles.
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
@@ -262,6 +262,8 @@ def male(*wearing):
     return ("Male.glb", [part for part in MALE_PARTS if not part.startswith(wearing)])
 
 
+THIEF_PARTS = ["Cloak", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2",
+               "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs"]
 THIEF = ("Thief.glb", [])
 # A watchman: the livery without the hood, short hair and a beard.
 WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard")
@@ -289,6 +291,8 @@ HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood")
 # The wardrobe: every look a character file can be dressed in (the character lab's Wardrobe tab), name -> character.
 # Written to Scripts/AI/Wardrobe.lua as, per file, its parts and each look's shown parts.
 WARDROBE = {
+    "thief": THIEF,
+    "thief, cloak off": ("Thief.glb", ["Cloak"]),
     "watchman": WATCHMAN,
     "sergeant": KNIGHT,
     "cook": COOK,
@@ -303,7 +307,7 @@ WARDROBE = {
 
 
 def write_wardrobe_lua():
-    parts = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS}
+    parts = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS, "Thief.glb": THIEF_PARTS}
     lines = ["-- Written by Tools/BuildDemoProject.py (WARDROBE): do not edit. Per character file: its parts (mesh nodes a",
              "-- character shows or hides, Mesh.HiddenNodes) and the looks it can wear, each the parts it shows.", "return {"]
     for file in sorted(parts):

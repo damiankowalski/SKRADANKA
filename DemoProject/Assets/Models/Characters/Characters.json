@@ -207,8 +207,9 @@
       ]
     },
     "Thief.glb": {
-      "bytes": 5457544,
+      "bytes": 5872776,
       "nodes": [
+        "Cloak",
         "Eyebrows",
         "Eyes",
         "Face",
@@ -221,7 +222,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 30202,
+      "triangles": 38646,
       "variants": []
     }
   }

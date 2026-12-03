@@ -158,9 +158,12 @@
 {"screenshot": "build/drive/CharacterLab/9_wardrobe_hooded_men.png"}
 {"press": "Tab"}
 {"frames": 2}
+{"click_ui": "thief, cloak off"}
+{"frames": 2}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return not wears('Fig_Thief', 'Cloak') and wears('Fig_Thief', 'Ranger_Head_Hood') and not wears('Fig_Cook', 'Ranger_Head_Hood')", "message": "the thief's cloak off, the others as cast"}
 {"click_ui": "as cast"}
 {"frames": 2}
-{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return not wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Ranger_Body')", "message": "as cast: everyone in their own clothes"}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return not wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Ranger_Body') and wears('Fig_Thief', 'Cloak')", "message": "as cast: everyone in their own clothes"}
 {"press": "Tab"}
 {"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
 {"press": "Tab"}

@@ -21,4 +21,11 @@ return {
             ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard" },
         },
     },
+    ["Thief.glb"] = {
+        parts = { "Cloak", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+        looks = {
+            ["thief"] = { "Cloak", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+            ["thief, cloak off"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+        },
+    },
 }

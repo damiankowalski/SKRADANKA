@@ -375,7 +375,12 @@ what is new is modelled by script in Blender and skinned to the same skeleton. I
 E1 (S-M) what the free packs already hold: the female ranger's outfit and hood in `Female.glb`, hoods on townsfolk,
 and a Wardrobe tab in the character lab that dresses any figure from its file's parts (done in this PR: `Female.glb`
 10.3 MB with the outfit; `WARDROBE` looks in `BuildDemoProject.py`, written to `Scripts/AI/Wardrobe.lua`; a hooded
-townsman at the tavern); E2 (S-M) headwear: a felt hat,
+townsman at the tavern). From the owner's look at E1 (2026-12-03), next, before E2: the thief in dark, earthy
+colours (umber cloth, dulled leather, a black hood) and a black cloak to below the knees, modelled by script and
+skinned to the spine, clavicles, pelvis and thighs (done in this PR: the cloak 8,400 triangles, `Thief.glb` 5.9 MB;
+the thief's looks with and without it in the Wardrobe tab; perception still reads the thief's fixed
+`PerceptionTarget.Reflectance`, so the darker clothes change his look, not when a guard sees him); then the maid in
+an ankle-length dress with bare hands instead of the peasant's gloves (M). E2 (S-M) headwear: a felt hat,
 a cap, a kettle helmet for the watch, on the head bone, the hair under them trimmed; E3 (M) armour: a breastplate or
 a gambeson over the livery, checked in every clip for clipping; E4 (M) cloaks skinned to the spine and the thighs,
 which move with the body but do not flutter (cloth simulation is a package of its own, L, not planned); E5 (M, the
