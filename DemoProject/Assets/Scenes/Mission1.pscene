@@ -1834,6 +1834,14 @@
             "Ranger_Feet",
             "Ranger_Head_Hood",
             "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Hair_Braid",
             "Hair_Buns",
             "Hair_BuzzedFemale"
           ]
@@ -36672,7 +36680,11 @@
             "Ranger_Feet",
             "Ranger_Head_Hood",
             "Ranger_Legs",
-            "Hair_Long",
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Body",
+            "Peasant_Shafts",
+            "Hair_Buns",
             "Hair_BuzzedFemale"
           ],
           "Shapes": [

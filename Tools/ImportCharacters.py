@@ -1,7 +1,9 @@
 """Builds the demo characters from Quaternius's free packs (CC0) in Blender: an outfit, the head of a base body, hair
 and the clips of the Universal Animation Library, one GLB per file in DemoProject/Assets/Models/Characters.
 
-    python Tools/ImportCharacters.py <packs> [--blender <path to Blender>]
+    python Tools/ImportCharacters.py <packs> [--blender <path to Blender>] [--only <file>.glb ...]
+
+--only rebuilds just the named files (the others and their entries in Characters.json stay as they are).
 
 <packs> is the folder the four free packs are unpacked in (any layout under it; files are found by name):
 Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library 1 and 2 (the
@@ -24,7 +26,11 @@ What it does, per file:
   file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
   exported file by add_material_variants;
 * the thief's cloak (add_cloak): modelled around the figure in the idle, skinned to the spine, clavicles, pelvis and
-  thighs, moved back to the rest pose; it moves with the body and does not flutter;
+  thighs, moved back to the rest pose; it moves with the body and does not flutter; the maid's dress (add_dress) alike:
+  two skirts (a green one to mid-calf over a cream one to the ankles) skinned to the pelvis and the thighs, a braided
+  cord belt and a braid over the shoulder; its bodice and sleeves are copies of the female body (dress_from_body);
+* bare hands (Female.glb): the peasant's gloves split off the sleeves into a part of their own (Peasant_Gloves) and the
+  body's forearms and hands kept as another (Hands); the boots' shafts a part of their own (Peasant_Shafts);
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
   sweep), Death_Pose (the death's last frame, held) and Run (the jog with a shorter stride, RUN_STRIDE). Scripts/AI/Clips.lua is written with each clip's ground speed
   (measured from the feet), which the scripts scale playback by.
@@ -100,7 +106,11 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # green becomes (hue in degrees or None for grey, saturation and value factors); "variants": the file's material
 # variants, name -> the colours that differ from the default look; "rest": saturation and value factors for the
 # ranger texture's other colours (leather, buckles); "hood": the hood's own copy of that texture, its green made this
-# colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB);
+# colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB); "bare_hands": the part
+# whose gloves come off into Peasant_Gloves, the body's hands (Hands) shown instead; "dress": the maid's dress
+# (dress_from_body and add_dress: its colours in sRGB, the waist's, the belt's and the hems' heights, the braid's
+# colour and end); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
+# under the skirt: the shoes stay);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
@@ -122,8 +132,17 @@ CHARACTERS = {
                  }},
     # The women: the ranger's outfit (its hood, pauldrons) in the livery's colours and the peasant dress, on the female
     # body's head; the same colourings as Male.glb, so a script colours either file alike.
+    # The maid (the owner, 2026-12-04, after a photo): a green linen dress to mid-calf with short sleeves and a V neck
+    # trimmed in cream embroidery, over a cream underdress with long sleeves to the ankles, a rust cord belt tied in
+    # front, a brown braid over the shoulder, bare hands (Hands; the gloves are Peasant_Gloves) and the shoes only (the
+    # shafts are Peasant_Shafts); townswomen keep the gloves, the boots and the short tunic over leggings.
     "Female.glb": {"outfits": [("Female_Ranger", []), ("Female_Peasant", [])], "body": "Superhero_Female_FullBody",
                    "hair": ["Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"],
+                   "bare_hands": "Peasant_Arms", "boot_shafts": "Peasant_Feet",
+                   "skin": (0.6, 1.22),
+                   "dress": {"green": (0.2, 0.3, 0.28), "cream": (0.84, 0.79, 0.69), "trim": (0.8, 0.71, 0.52),
+                             "trim_motif": (0.42, 0.36, 0.22), "belt": (0.5, 0.24, 0.14), "waist": 1.06,
+                             "belt_at": 1.06, "belt_end": 0.55, "braid": (0.3, 0.2, 0.13), "braid_end": 1.2, "over_hem": 0.34, "under_hem": 0.07},
                    "green": (212.0, 0.55, 0.8),
                    "variants": {
                        "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
@@ -228,7 +247,12 @@ def main():
         at = args.index("--blender")
         blender = args[at + 1] if at + 1 < len(args) else None
         del args[at:at + 2]
-    if len(args) != 1 or not Path(args[0]).is_dir():
+    only = []
+    while "--only" in args:  # rebuild just these files (the others and their report entries stay)
+        at = args.index("--only")
+        only += args[at + 1:at + 2]
+        del args[at:at + 2]
+    if len(args) != 1 or not Path(args[0]).is_dir() or any(name not in CHARACTERS for name in only):
         print(__doc__)
         return 2
     blender = find_blender(blender)
@@ -237,7 +261,7 @@ def main():
         return 1
     report_path = OUTPUT / "Characters.json"
     command = [blender, "-b", "--factory-startup", "--python", str(Path(__file__).resolve()), "--",
-               str(Path(args[0]).resolve()), str(report_path)]
+               str(Path(args[0]).resolve()), str(report_path)] + only
     result = subprocess.run(command)
     if result.returncode != 0 or not report_path.is_file():
         print("Blender failed")
@@ -253,7 +277,7 @@ def main():
 
 # ------------------------------------------------------------------------------------------------ inside Blender
 
-def in_blender(packs, report_path):
+def in_blender(packs, report_path, only=()):
     import bpy
     import numpy as np
     from mathutils import Matrix, Quaternion, Vector
@@ -386,6 +410,14 @@ def in_blender(packs, report_path):
                 if node.type == 'TEX_IMAGE' and node.image == image:
                     node.image = copy
             slot.material = material
+
+    def fairer(image, factors):
+        """The skin fairer: less saturated (the first factor) and lighter (the second), the face, hands and neck alike."""
+        saturation, value = factors
+        rgba = pixels(image)
+        grey = rgba[:, :3].mean(axis=1, keepdims=True)
+        rgba[:, :3] = np.clip((grey + (rgba[:, :3] - grey) * saturation) * value, 0, 1)
+        image.pixels[:] = rgba.ravel()
 
     def tint(image, color):
         rgba = pixels(image)
@@ -640,15 +672,15 @@ def in_blender(packs, report_path):
         total = sum(w.values())
         return {b: v / total for b, v in w.items()}
 
-    def add_cloak(rig, spec, tmp, rings=44, columns=48, margin=0.025, flare=0.05, thickness=0.012):
-        import bmesh
+    def posed_points(rig, names):
+        """World positions (N, 3) of the named meshes' vertices in the idle's first frame (the idle left playing)."""
         scene = bpy.context.scene
         idle = bpy.data.actions["Idle"]
         use_action(rig, idle)
         scene.frame_set(frames(idle)[0])
         depsgraph = bpy.context.evaluated_depsgraph_get()
         points = []
-        for name in CLOAK_AROUND:
+        for name in names:
             o = bpy.data.objects.get(name)
             if o is None:
                 continue
@@ -656,114 +688,535 @@ def in_blender(packs, report_path):
             mesh = evaluated.to_mesh()
             points += [tuple(evaluated.matrix_world @ v.co) for v in mesh.vertices]
             evaluated.to_mesh_clear()
-        P = np.array(points)
-        cy = float(np.median(P[(P[:, 2] > 1.0) & (P[:, 2] < 1.45), 1]))
-        top = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
-        hem = spec["hem"]
-        zs = np.linspace(top, hem, rings)
-        # Angles from the back (+Y) about the body's vertical axis: 125 degrees each way at the collar, 100 at the hem.
-        ang = np.degrees(np.arctan2(P[:, 0], P[:, 1] - cy))
+        return np.array(points)
+
+    def hang(P, cy, zs, thetas, sign, window=9.0):
+        """Radii (rings, columns) of a garment hanging around points P: at each height and angle the farthest point
+        (angles from +Y when sign is 1, from -Y when -1, about the vertical axis through (0, cy)), never tucking in below
+        its widest, then smoothed."""
+        ang = np.degrees(np.arctan2(P[:, 0], sign * (P[:, 1] - cy)))
         rad = np.hypot(P[:, 0], P[:, 1] - cy)
-        u = np.linspace(-1, 1, columns)
+        rings, columns = thetas.shape
         radii = np.zeros((rings, columns))
-        thetas = np.zeros((rings, columns))
         for i, z in enumerate(zs):
-            thetas[i] = u * (125.0 - 25.0 * smooth((top - z) / (top - hem) * 2.5))
             band = np.abs(P[:, 2] - z) < 0.035
             for j, th in enumerate(thetas[i]):
-                near = band & (np.abs((ang - th + 180) % 360 - 180) < 9)
+                near = band & (np.abs((ang - th + 180) % 360 - 180) < window)
                 radii[i, j] = rad[near].max() if near.any() else 0.0
         for i in range(1, rings):  # hanging: it does not tuck in below its widest
             radii[i] = np.maximum(radii[i], radii[i - 1])
-        for _ in range(4):
-            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
-            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
-        radii += margin + flare * np.maximum((top - zs)[:, None] - 0.15, 0)
+        return radii
 
-        # A thin shell, so both sides show (the engine culls back faces): the outer sheet, the inner one a little
-        # closer to the body's axis, and the edges between them, built in a fixed order so the file is the same on
-        # every run.
+    def shell(name, zs, thetas, radii, cy, sign, thickness, closed, uv_of):
+        """A thin shell, so both sides show (the engine culls back faces): the outer sheet, the inner one `thickness`
+        closer to the vertical axis, and the edges between them (the sides unless `closed` all the way round, the top
+        and the bottom), built in a fixed order so the file is the same on every run. uv_of(column, ring) -> (u, v);
+        a closed sheet's last cells reach column `columns` (the first again, its u at the far end)."""
+        import bmesh
+        rings, columns = radii.shape
         bm = bmesh.new()
         uv = bm.loops.layers.uv.new("UVMap")
 
         def sheet(inset):
             return [[bm.verts.new(((radii[i, j] - inset) * math.sin(math.radians(thetas[i, j])),
-                                   cy + (radii[i, j] - inset) * math.cos(math.radians(thetas[i, j])), z))
+                                   cy + sign * (radii[i, j] - inset) * math.cos(math.radians(thetas[i, j])), z))
                      for j in range(columns)] for i, z in enumerate(zs)]
 
         outer, inner = sheet(0.0), sheet(thickness)
 
         def quad(corners, cells, smooth_shaded=False):
             face = bm.faces.new(corners)
-            face.smooth = smooth_shaded  # the sheets smooth, the 12 mm edges sharp
+            face.smooth = smooth_shaded  # the sheets smooth, the edges sharp
             for loop, (a, b) in zip(face.loops, cells):
-                loop[uv].uv = (a / (columns - 1) * 2.0, 1.0 - b / (rings - 1) * 2.0)
+                loop[uv].uv = uv_of(a, b)
 
+        span = columns if closed else columns - 1
         for i in range(rings - 1):
-            for j in range(columns - 1):
+            for j in range(span):
                 cells = ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))
-                quad([outer[b][a] for a, b in cells], cells, True)
-                quad([inner[b][a] for a, b in reversed(cells)], tuple(reversed(cells)), True)
-        for i in range(rings - 1):  # the front edges
-            quad((outer[i][0], inner[i][0], inner[i + 1][0], outer[i + 1][0]), ((0, i), (0, i), (0, i + 1), (0, i + 1)))
-            last = columns - 1
-            quad((outer[i + 1][last], inner[i + 1][last], inner[i][last], outer[i][last]),
-                 ((last, i + 1), (last, i + 1), (last, i), (last, i)))
-        for j in range(columns - 1):  # the collar and the hem
-            quad((outer[0][j + 1], inner[0][j + 1], inner[0][j], outer[0][j]), ((j + 1, 0), (j + 1, 0), (j, 0), (j, 0)))
+                quad([outer[b][a % columns] for a, b in cells], cells, True)
+                quad([inner[b][a % columns] for a, b in reversed(cells)], tuple(reversed(cells)), True)
+        if not closed:
+            for i in range(rings - 1):  # the sides
+                quad((outer[i][0], inner[i][0], inner[i + 1][0], outer[i + 1][0]), ((0, i), (0, i), (0, i + 1), (0, i + 1)))
+                last = columns - 1
+                quad((outer[i + 1][last], inner[i + 1][last], inner[i][last], outer[i][last]),
+                     ((last, i + 1), (last, i + 1), (last, i), (last, i)))
+        for j in range(span):  # the top and the bottom
+            k = (j + 1) % columns
+            quad((outer[0][k], inner[0][k], inner[0][j], outer[0][j]), ((j + 1, 0), (j + 1, 0), (j, 0), (j, 0)))
             low = rings - 1
-            quad((outer[low][j], inner[low][j], inner[low][j + 1], outer[low][j + 1]),
+            quad((outer[low][j], inner[low][j], inner[low][k], outer[low][k]),
                  ((j, low), (j, low), (j + 1, low), (j + 1, low)))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # a closed shell: every face outward
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='FIXED')
-        mesh = bpy.data.meshes.new("Cloak")
+        mesh = bpy.data.meshes.new(name)
         bm.to_mesh(mesh)
         bm.free()
-        cloak = bpy.data.objects.new("Cloak", mesh)
-        scene.collection.objects.link(cloak)
+        garment = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(garment)
+        return garment
 
-        # Skinned where it hangs in the idle, then moved back to the rest pose: rest = (sum of w * deform)^-1 @ posed.
+    def skin_to_rest(garment, rig, weights_of):
+        """Skinned where it hangs in the pose the rig holds (the idle), then moved back to the rest pose by inverting
+        that skinning: rest = (sum of w * deform)^-1 @ posed. Leaves the rig without an action."""
+        mesh = garment.data
         world = rig.matrix_world
         deform = {b.name: world @ rig.pose.bones[b.name].matrix @ b.matrix_local.inverted() @ world.inverted()
                   for b in rig.data.bones}
         groups = {}
         for v in mesh.vertices:
-            weights = cloak_weights(v.co)
+            weights = weights_of(v.co)
             blend = Matrix(((0.0,) * 4,) * 4)
             for bone, weight in weights.items():
                 blend = blend + deform[bone] * weight
                 if bone not in groups:
-                    groups[bone] = cloak.vertex_groups.new(name=bone)
+                    groups[bone] = garment.vertex_groups.new(name=bone)
                 groups[bone].add([v.index], weight, 'REPLACE')
             v.co = blend.inverted() @ v.co
         use_action(rig, None)
-        cloak.parent = rig
-        cloak.matrix_parent_inverse = rig.matrix_world.inverted()
-        cloak.modifiers.new("Armature", 'ARMATURE').object = rig
+        garment.parent = rig
+        garment.matrix_parent_inverse = rig.matrix_world.inverted()
+        garment.modifiers.new("Armature", 'ARMATURE').object = rig
 
-        # Dark wool: a faint weave and noise over the colour, so the folds read.
+    def wool(garment, material_name, image_name, rgb, tmp):
+        """Its material: the colour image `rgb` (rows from the bottom, sRGB 0-1) as cloth (material())."""
+        garment.data.materials.append(material(material_name, image_name, rgb, tmp))
+
+    def add_cloak(rig, spec, tmp, rings=44, columns=48, margin=0.025, flare=0.05, thickness=0.012):
+        P = posed_points(rig, CLOAK_AROUND)
+        cy = float(np.median(P[(P[:, 2] > 1.0) & (P[:, 2] < 1.45), 1]))
+        top = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        hem = spec["hem"]
+        zs = np.linspace(top, hem, rings)
+        # Angles from the back (+Y) about the body's vertical axis: 125 degrees each way at the collar, 100 at the hem.
+        u = np.linspace(-1, 1, columns)
+        thetas = np.array([u * (125.0 - 25.0 * smooth((top - z) / (top - hem) * 2.5)) for z in zs])
+        radii = hang(P, cy, zs, thetas, 1)
+        for _ in range(4):
+            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        radii += margin + flare * np.maximum((top - zs)[:, None] - 0.15, 0)
+        cloak = shell("Cloak", zs, thetas, radii, cy, 1, thickness, False,
+                      lambda a, b: (a / (columns - 1) * 2.0, 1.0 - b / (rings - 1) * 2.0))
+        skin_to_rest(cloak, rig, cloak_weights)
         size = 256
-        noise = np.random.default_rng(7).normal(0, 1, (size, size))
+        wool(cloak, "M_Cloak", "T_Cloak_BaseColor", np.broadcast_to(np.array(spec["colour"]), (size, size, 3)), tmp)
+        return cloak
+
+    # -------------------------------------------------------------- the maid's dress
+
+    # The maid as the owner's photo has her (2026-12-04): a green linen dress to mid-calf, fitted, with short sleeves
+    # and a V neck edged with a cream embroidered band, over a cream linen underdress with long sleeves to the wrists
+    # and a skirt to the ankles; a braided rust cord at the waist, tied in front, its ends hanging to the knees.
+    # The fitted parts are the female body's own surface (its torso, arms, chest) pushed out along the normals, so they
+    # keep its skinning and move exactly as the body does; the skirts are shells round the legs (skirt) and the belt is
+    # a tube. No cloth simulation.
+    DRESS_LEGS = ("Peasant_Legs", "Peasant_Feet")
+
+    def skirt_weights(p, cy):
+        """Bone weights of a point on a skirt, from where it hangs in the idle (the figure facing -Y, its middle at
+        y = cy): the pelvis, and below the hips the thighs more and more (each side its own, the front and back centres
+        both), at the hem 85% in front, where the knees push it when she crouches, runs or jumps, and 30% behind."""
+        front = 0.5 + 0.5 * max(-1.0, min(1.0, (cy - p.y) / 0.12))
+        legs = float(smooth((0.92 - p.z) / 0.6)) * (0.3 + 0.55 * front)
+        left = 0.5 + 0.5 * max(-1.0, min(1.0, p.x / 0.12))
+        w = {"pelvis": 1.0 - legs}
+        if legs > 0:
+            w["thigh_l"] = legs * left
+            w["thigh_r"] = legs * (1 - left)
+        return {b: v for b, v in w.items() if v > 0}
+
+    def material(name, image_name, rgb, tmp, roughness=0.95, grain=0.1):
+        """A rough, not metallic material showing the colour image `rgb` (rows from the bottom, sRGB 0-1) with a faint
+        weave and noise over it, so the folds read."""
+        height, width = rgb.shape[:2]
+        noise = np.random.default_rng(7).normal(0, 1, (height, width))
         for _ in range(2):
             noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
-        wave = np.sin(np.arange(size) * math.pi / 2)
-        shade = 1.0 + 0.1 * noise / noise.std() + 0.025 * wave[None, :] * wave[:, None]
-        rgb = np.clip(np.array(spec["colour"])[None, None, :] * shade[:, :, None], 0, 1)
-        image = bpy.data.images.new("T_Cloak_BaseColor", size, size)
-        image.pixels[:] = np.concatenate([rgb, np.ones((size, size, 1))], axis=2).astype(np.float32).ravel()
-        image.filepath_raw = str(Path(tmp) / "T_Cloak_BaseColor.jpg")
+        across, down = np.sin(np.arange(width) * math.pi / 2), np.sin(np.arange(height) * math.pi / 2)
+        shade = 1.0 + grain * noise / noise.std() + 0.25 * grain * across[None, :] * down[:, None]
+        rgb = np.clip(rgb * shade[:, :, None], 0, 1)
+        image = bpy.data.images.new(image_name, width, height)
+        image.pixels[:] = np.concatenate([rgb, np.ones((height, width, 1))], axis=2).astype(np.float32).ravel()
+        image.filepath_raw = str(Path(tmp) / (image_name + ".jpg"))
         image.file_format = 'JPEG'
         image.save(quality=88)
-        material = bpy.data.materials.new("M_Cloak")
-        material.use_nodes = True
-        bsdf = material.node_tree.nodes["Principled BSDF"]
-        texture = material.node_tree.nodes.new("ShaderNodeTexImage")
+        result = bpy.data.materials.new(name)
+        result.use_nodes = True
+        bsdf = result.node_tree.nodes["Principled BSDF"]
+        texture = result.node_tree.nodes.new("ShaderNodeTexImage")
         texture.image = image
-        material.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
-        bsdf.inputs["Roughness"].default_value = 0.95
+        result.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = 0.0
-        mesh.materials.append(material)
-        return cloak
+        return result
+
+    def plain(colour, size=256):
+        return np.broadcast_to(np.asarray(colour, dtype=np.float64), (size, size, 3)).copy()
+
+    def copy_part(obj, name, keep, planes=()):
+        """A copy of `obj` named `name`, first cut along `planes` ((point, normal) in world space, so its edges run
+        straight there), keeping only the faces keep(face, centre) is true for (a bmesh face, its centre in world space);
+        `obj` stays whole."""
+        import bmesh
+        part = obj.copy()
+        part.data = obj.data.copy()
+        part.name = name
+        part.data.name = name
+        for collection in obj.users_collection:
+            collection.objects.link(part)
+        world = part.matrix_world
+        back, normals = world.inverted(), world.to_3x3().inverted().transposed()
+        bm = bmesh.new()
+        bm.from_mesh(part.data)
+        for point, normal in planes:
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=back @ Vector(point),
+                                   plane_no=(normals @ Vector(normal)).normalized())
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f, world @ f.calc_center_median())], context='FACES')
+        bm.to_mesh(part.data)
+        bm.free()
+        part.data.materials.clear()
+        return part
+
+    def push_out(part, amount_of):
+        """Every vertex moved out along its normal by amount_of(world position) metres (the rest pose)."""
+        world = part.matrix_world
+        turn, back = world.to_3x3(), world.inverted()
+        moves = [(world @ v.co, (turn @ v.normal).normalized()) for v in part.data.vertices]
+        for v, (at, normal) in zip(part.data.vertices, moves):
+            v.co = back @ (at + normal * amount_of(at))
+
+    V_TIP, V_SLOPE, V_HALF = 1.32, 2.2, 0.07  # the V neck: its tip's height, how steeply it rises, its half width
+    TRIM = 0.035  # the V neck's band: how far below its edge it reaches
+    SHORT_SLEEVE, WRIST, HIPS = 0.27, 0.635, 0.84  # where the bodice's sleeves, the long sleeves and the bodice end
+
+    NECK_TOP = V_TIP + V_SLOPE * V_HALF  # the neckline's height round the neck, where the V's sides end
+
+    def neckline(x):
+        """The V neck's height at x on the front of the bodice (the rest pose); None outside the V."""
+        return V_TIP + V_SLOPE * abs(x) if abs(x) < V_HALF else None
+
+    def on_neck(c):
+        """Above the neckline round the neck, front and back (the shoulders' tops outside it stay)."""
+        return c.z > NECK_TOP and abs(c.x) < 0.12
+
+    def v_planes(drop=0.0):
+        """The two planes along the V neck's sides, `drop` metres lower."""
+        return [((0.0, 0.0, V_TIP - drop), (-V_SLOPE, 0.0, 1.0)), ((0.0, 0.0, V_TIP - drop), (V_SLOPE, 0.0, 1.0))]
+
+    def dress_from_body(body, spec, tmp):
+        """The fitted parts, copied from the female body before it is cut down to its head: the bodice with its short
+        sleeves (green, the V neck's band cream), the underdress's long sleeves (cream) and the skin the V neck shows.
+        Their edges are cut straight along planes first (the body is low in polygons)."""
+        def bodice_face(face, c):
+            if c.z < HIPS or abs(c.x) > SHORT_SLEEVE or on_neck(c):
+                return False
+            return not (c.y < 0 and neckline(c.x) is not None and c.z > neckline(c.x))
+
+        ends = [((x, 0, 0), (1, 0, 0)) for x in (SHORT_SLEEVE, -SHORT_SLEEVE)] + [((0, 0, HIPS), (0, 0, 1))]
+        necks = [((0, 0, NECK_TOP), (0, 0, 1)), ((0, 0, NECK_TOP - TRIM), (0, 0, 1))]
+        bodice = copy_part(body, "Dress_Bodice", bodice_face, v_planes() + v_planes(TRIM) + necks + ends)
+        green = material("M_Dress_Green", "T_Dress_Green_BaseColor", plain(spec["green"]), tmp, grain=0.05)
+        size = 128
+        u, v = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        motif = (np.sin(u * 2 * math.pi * 8) * np.sin(v * 2 * math.pi * 8) > 0.55).astype(np.float64)[:, :, None]
+        band = plain(spec["trim"], size) * (1 - motif) + np.asarray(spec["trim_motif"])[None, None, :] * motif
+        trim = material("M_Dress_Trim", "T_Dress_Trim_BaseColor", band, tmp, grain=0.04)
+        bodice.data.materials.append(green)
+        bodice.data.materials.append(trim)
+        world = bodice.matrix_world
+        for p in bodice.data.polygons:  # the band along the V neck and round the neck (cut along its lower edges)
+            c = world @ p.center
+            in_v = c.y < 0 and abs(c.x) < V_HALF + 0.01 and c.z > V_TIP - TRIM + V_SLOPE * abs(c.x)
+            p.material_index = 1 if in_v or (c.z > NECK_TOP - TRIM and abs(c.x) < 0.12) else 0
+        # Close over the body, the short sleeves flaring out over the long ones, a little ease over the hips.
+        push_out(bodice, lambda p: 0.01 + 0.018 * float(smooth((abs(p.x) - 0.16) / 0.11))
+                 + 0.008 * float(smooth((1.0 - p.z) / 0.15)))
+
+        cuffs = [((x, 0, 0), (1, 0, 0)) for x in (0.13, -0.13, WRIST, -WRIST)]
+        sleeves = copy_part(body, "Dress_Sleeves", lambda f, c: 0.13 < abs(c.x) < WRIST and c.z > 1.2, cuffs)
+        push_out(sleeves, lambda p: 0.006 + 0.01 * float(smooth((abs(p.x) - 0.5) / 0.13)))
+        cream = material("M_Dress_Cream", "T_Dress_Cream_BaseColor", plain(spec["cream"]), tmp, grain=0.04)
+        sleeves.data.materials.append(cream)
+
+        head_groups = {body.vertex_groups[n].index for n in ("Head", "neck_01") if n in body.vertex_groups}
+        on_head = [sum(g.weight for g in v.groups if g.group in head_groups) >= 0.5 for v in body.data.vertices]
+
+        def skin_face(face, c):  # the chest in the V neck and the neck below the head part (Face), which keeps the
+            # faces wholly on the head: this one the rest, so they meet (no cuts: the copy keeps the body's indices)
+            return ((c.y < 0 and abs(c.x) < V_HALF + 0.04 and c.z > V_TIP - 0.04) or (on_neck(c) or c.z > NECK_TOP - 0.03
+                    and abs(c.x) < 0.12)) and c.z < 1.6 and not all(on_head[v.index] for v in face.verts)
+
+        skin = copy_part(body, "Dress_Skin", skin_face)
+        skin.data.materials.append(body.data.materials[0])
+        return [bodice, sleeves, skin]
+
+    def skirt(rig, name, around, top, hem, margin, flare, under=None, rings=34, columns=48, thickness=0.008):
+        """A skirt all the way round from `top` to `hem` (m), shaped round the named meshes in the idle (hanging
+        straight below its widest, flaring toward the hem), skinned with skirt_weights. With `under` (another skirt's
+        radius_at) it keeps 1.5 cm clear of that one. Returns the skirt and its radius_at(heights) -> radii per column."""
+        P = posed_points(rig, around)
+        hips = P[(P[:, 2] > 0.8) & (P[:, 2] < 1.0)]
+        cy = float(np.median(hips[:, 1]))
+        zs = np.linspace(top, hem, rings)
+        # Angles from the front (-Y) about the body's vertical axis, all the way round; the seam at the back.
+        thetas = np.tile(np.linspace(-180.0, 180.0, columns, endpoint=False) + 180.0 / columns, (rings, 1))
+        radii = hang(P, cy, zs, thetas, -1, window=360.0 / columns)
+        for _ in range(6):  # smoothed round the ring (it closes) and down
+            radii = (np.roll(radii, 1, 1) + 2 * radii + np.roll(radii, -1, 1)) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        radii = np.maximum.accumulate(radii, axis=0)
+        radii += margin * smooth((top - zs)[:, None] / 0.12) + 0.004 + flare * np.maximum((top - zs)[:, None] - 0.1, 0)
+        if under is not None:
+            radii = np.maximum(radii, under(zs) + 0.015)
+        garment = shell(name, zs, thetas, radii, cy, -1, thickness, True,
+                        lambda a, b: (a / columns, 1.0 - b / (rings - 1)))
+        skin_to_rest(garment, rig, lambda p: skirt_weights(p, cy))
+
+        def radius_at(heights):
+            return np.stack([np.interp(heights, zs[::-1], radii[::-1, j]) for j in range(columns)], 1)
+        return garment, radius_at, cy, columns
+
+    def tube(name, path, radius, closed, sides=8):
+        """A round tube along `path` (world points), closed into a ring or capped at both ends."""
+        import bmesh
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        n = len(path)
+        rings = []
+        for i, p in enumerate(path):
+            ahead = path[(i + 1) % n] if closed or i + 1 < n else p
+            behind = path[i - 1] if closed or i > 0 else p
+            t = (Vector(ahead) - Vector(behind)).normalized()
+            reference = Vector((1, 0, 0)) if abs(t.z) > 0.9 else Vector((0, 0, 1))
+            a = t.cross(reference).normalized()
+            b = t.cross(a)
+            rings.append([bm.verts.new(Vector(p) + radius * (math.cos(k * 2 * math.pi / sides) * a
+                                                             + math.sin(k * 2 * math.pi / sides) * b))
+                          for k in range(sides)])
+        segments = n if closed else n - 1
+        for i in range(segments):
+            j = (i + 1) % n
+            for k in range(sides):
+                m = (k + 1) % sides
+                face = bm.faces.new((rings[i][k], rings[j][k], rings[j][m], rings[i][m]))
+                face.smooth = True
+                for loop, (s, r) in zip(face.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                    loop[uv].uv = (s / segments * 8.0, r / sides)
+        if not closed:
+            for ring in (rings[0], rings[-1]):
+                face = bm.faces.new(ring)
+                for loop in face.loops:
+                    loop[uv].uv = (0.0, 0.0)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        garment = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(garment)
+        return garment
+
+    def add_braid(rig, spec, tmp, rings=40, sides=10):
+        """A braid from behind the left ear over the left shoulder down onto the chest, laid on the bodice in the idle
+        (where the shoulders hang): a tube swelling and narrowing as its plaits cross, skinned to the head at the top,
+        the neck and the left clavicle over the shoulder and the chest below, then moved back to the rest pose."""
+        import bmesh
+        B = posed_points(rig, ("Dress_Bodice",))
+        head = rig.matrix_world @ rig.pose.bones["Head"].head  # the rest pose has it at (0, 0.011, 1.55)
+        neck = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        guide = [head + Vector(d) for d in ((0.06, 0.024, 0.09), (0.085, -0.001, 0.02), (0.105, -0.036, -0.04))]
+        for z in np.linspace(neck - 0.015, neck - 0.015 - (1.47 - spec["braid_end"]), 7):
+            x = 0.11 + 0.01 * (1.47 - z) / 0.25
+            near = B[(np.abs(B[:, 0] - x) < 0.02) & (np.abs(B[:, 2] - z) < 0.02)]
+            y = (near[:, 1].min() if len(near) else guide[-1].y) - 0.014
+            guide.append(Vector((x, min(y, guide[-1].y + 0.01), z)))
+        # The guide resampled evenly along its length.
+        lengths = np.cumsum([0.0] + [(b - a).length for a, b in zip(guide, guide[1:])])
+        path = []
+        for t in np.linspace(0, lengths[-1], rings):
+            k = min(int(np.searchsorted(lengths, t, side="right")) - 1, len(guide) - 2)
+            f = (t - lengths[k]) / (lengths[k + 1] - lengths[k])
+            path.append(guide[k].lerp(guide[k + 1], f))
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        ring_verts = []
+        for i, p in enumerate(path):
+            t = (path[min(i + 1, rings - 1)] - path[max(i - 1, 0)]).normalized()
+            a = t.cross(Vector((0, 1, 0))).normalized()
+            b = t.cross(a)
+            along = i / (rings - 1)
+            radius = (0.021 - 0.007 * along) * (0.8 + 0.2 * abs(math.sin(i * math.pi / 3)))
+            radius = 0.004 if i == rings - 1 else radius
+            ring_verts.append([bm.verts.new(p + radius * (math.cos(k * 2 * math.pi / sides) * a
+                                                          + math.sin(k * 2 * math.pi / sides) * b))
+                               for k in range(sides)])
+        for i in range(rings - 1):
+            for k in range(sides):
+                m = (k + 1) % sides
+                face = bm.faces.new((ring_verts[i][k], ring_verts[i + 1][k], ring_verts[i + 1][m], ring_verts[i][m]))
+                face.smooth = True
+                for loop, (s_, r_) in zip(face.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                    loop[uv].uv = (s_ / (rings - 1) * 6.0, r_ / sides)
+        top = bm.faces.new(ring_verts[0])
+        for loop in top.loops:
+            loop[uv].uv = (0.0, 0.0)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new("Hair_Braid")
+        bm.to_mesh(mesh)
+        bm.free()
+        braid = bpy.data.objects.new("Hair_Braid", mesh)
+        bpy.context.scene.collection.objects.link(braid)
+        def braid_weights(p):  # the head above the shoulders, the chest below
+            up = float(smooth((p.z - (neck - 0.015)) / 0.08))
+            return {b: w for b, w in (("Head", up * up), ("neck_01", up * (1 - up)), ("clavicle_l", up * (1 - up)),
+                                      ("spine_03", (1 - up) * (1 - up))) if w > 0}
+        skin_to_rest(braid, rig, braid_weights)
+        size = 128
+        u, w = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        strands = 0.7 + 0.3 * np.abs(np.sin((u * 4 + w) * 2 * math.pi))  # the plaits winding round
+        braid.data.materials.append(material("M_Hair_Braid", "T_Braid_BaseColor",
+                                             plain(spec["braid"], size) * strands[:, :, None], tmp, roughness=0.7))
+        return braid
+
+    def add_dress(rig, spec, tmp):
+        """The skirts (cream to the ankles, green over it to mid-calf) and the belt, round the figure in the idle."""
+        cream = bpy.data.materials["M_Dress_Cream"]
+        green = bpy.data.materials["M_Dress_Green"]
+        add_braid(rig, spec, tmp)
+        under, under_at, _, _ = skirt(rig, "Dress_Underskirt", DRESS_LEGS, spec["waist"] - 0.08, spec["under_hem"],
+                                      0.02, 0.05)
+        under.data.materials.append(cream)
+        over, over_at, cy, columns = skirt(rig, "Dress_Overskirt", DRESS_LEGS + ("Dress_Bodice",), spec["waist"],
+                                           spec["over_hem"], 0.015, 0.06, under=under_at)
+        over.data.materials.append(green)
+
+        # The belt: a cord round the bodice at the waist, a knot in front and two ends hanging over the skirt.
+        P = posed_points(rig, ("Dress_Bodice",))
+        at = spec["belt_at"]
+        band = P[np.abs(P[:, 2] - at) < 0.02]
+        angles = np.degrees(np.arctan2(band[:, 0], -(band[:, 1] - cy)))
+        reach = np.hypot(band[:, 0], band[:, 1] - cy)
+        ring = []
+        for th in np.linspace(-180.0, 180.0, 48, endpoint=False):
+            near = np.abs((angles - th + 180) % 360 - 180) < 12
+            r = (reach[near].max() if near.any() else reach.max()) + 0.006
+            ring.append((r * math.sin(math.radians(th)), cy - r * math.cos(math.radians(th)), at))
+        cord = 0.0055
+        parts = [tube("Belt_Ring", ring, cord, True)]
+        knot_y = min(p[1] for p in ring) - 0.008
+        front = columns // 2  # the skirt's columns run round from the back: the front's in the middle
+        for side, sway in ((-1, 0.0), (1, 0.01)):
+            path = []
+            for z in np.linspace(at - 0.01, spec["belt_end"], 16):
+                if z > spec["waist"] - 0.03:
+                    y = knot_y
+                else:
+                    y = cy - float(over_at(np.array([z]))[0, front]) - 0.007
+                path.append((side * (0.012 + sway * (at - z)), min(y, knot_y), z))
+            parts.append(tube(f"Belt_End{side}", path, cord, False))
+        knot = tube("Belt_Knot", [(-0.016, knot_y, at), (0.0, knot_y - 0.006, at + 0.004), (0.016, knot_y, at)], 0.011,
+                    False)
+        parts.append(knot)
+        for part in parts[1:]:
+            part.select_set(True)
+        bpy.ops.object.select_all(action='DESELECT')
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        belt = parts[0]
+        belt.name = belt.data.name = "Dress_Belt"
+        posed_points(rig, ())  # the idle again: the weights below are where the belt lies in it
+
+        def belt_weights(p):
+            if p.z > spec["waist"] - 0.03:
+                return {"pelvis": 0.5, "spine_01": 0.5}
+            return skirt_weights(p, cy)
+        skin_to_rest(belt, rig, belt_weights)
+        size = 128
+        u, v = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        braid = 0.75 + 0.25 * np.sin((u * 6 + v) * 2 * math.pi)  # strands winding round
+        belt.data.materials.append(material("M_Dress_Belt", "T_Dress_Belt_BaseColor",
+                                            plain(spec["belt"], size) * braid[:, :, None], tmp))
+
+    # -------------------------------------------------------------- bare hands
+
+    def island_faces(mesh):
+        """The mesh's faces grouped by connectivity (sets of face indices)."""
+        neighbours = {}
+        for p in mesh.polygons:
+            for key in p.edge_keys:
+                neighbours.setdefault(key, []).append(p.index)
+        groups, seen = [], set()
+        for p in mesh.polygons:
+            if p.index in seen:
+                continue
+            group, stack = set(), [p.index]
+            seen.add(p.index)
+            while stack:
+                f = stack.pop()
+                group.add(f)
+                for key in mesh.polygons[f].edge_keys:
+                    for g in neighbours[key]:
+                        if g not in seen:
+                            seen.add(g)
+                            stack.append(g)
+            groups.append(group)
+        return groups
+
+    def split_off(obj, name, keep):
+        """A copy of `obj` named `name` with the faces keep(face) is true for; `obj` keeps the others."""
+        import bmesh
+        part = obj.copy()
+        part.data = obj.data.copy()
+        part.name = name
+        part.data.name = name
+        for collection in obj.users_collection:
+            collection.objects.link(part)
+        for o, wanted in ((part, True), (obj, False)):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bm.faces.ensure_lookup_table()
+            gone = [f for f in bm.faces if keep(f.index) != wanted]
+            bmesh.ops.delete(bm, geom=gone, context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+        return part
+
+    def split_shafts(feet, name, above=0.2):
+        """The boots' shafts (and their straps and turned-down tops) into a part of their own: every face of `feet`
+        wholly above `above` (m), so the shoes stay. Under a long skirt the shafts would show through it where the
+        knees come forward (the run lifts them high)."""
+        world = feet.matrix_world
+        height = [(world @ v.co).z for v in feet.data.vertices]
+        split_off(feet, name, lambda f: min(height[i] for i in feet.data.polygons[f].vertices) > above)
+
+    def split_gloves(arms, rig, name):
+        """The gloves (with their cuffs and buckles) off the sleeves into a part of their own: every island of `arms`
+        lying wholly beyond the elbows (the rest pose holds the arms out along X). Returns the nearest the gloves come
+        to the shoulders (|x|), where a bare forearm has to start."""
+        elbow = abs((rig.matrix_world @ rig.data.bones["lowerarm_l"].head_local).x)
+        world = arms.matrix_world
+        reach = np.array([abs((world @ v.co).x) for v in arms.data.vertices])
+        glove = set()
+        for group in island_faces(arms.data):
+            vertices = {i for f in group for i in arms.data.polygons[f].vertices}
+            if min(reach[list(vertices)]) > elbow:
+                glove |= group
+        if not glove:
+            raise SystemExit(f"{arms.name} has no gloves beyond the elbows")
+        start = min(reach[i] for f in glove for i in arms.data.polygons[f].vertices)
+        split_off(arms, name, lambda f: f in glove)
+        return start
+
+    def hands_of(body, start, overlap=0.03):
+        """The body's forearms and hands from `overlap` inside the sleeves' ends (|x| > start - overlap in the rest
+        pose), as a part of their own: bare hands where the gloves were."""
+        world = body.matrix_world
+        reach = [abs((world @ v.co).x) for v in body.data.vertices]
+        return split_off(body, "Hands",
+                         lambda f: min(reach[i] for i in body.data.polygons[f].vertices) > start - overlap)
 
     def build(name, spec, out_dir, tmp):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -787,11 +1240,21 @@ def in_blender(packs, report_path):
             if this_rig is not rig:
                 remove([this_rig])
             remove([o for o in bpy.data.objects if o.name.startswith("Icosphere")])
+        gloves_start = None
+        if "bare_hands" in spec:
+            gloves_start = split_gloves(bpy.data.objects[spec["bare_hands"]], rig, "Peasant_Gloves")
+        if "boot_shafts" in spec:
+            split_shafts(bpy.data.objects[spec["boot_shafts"]], "Peasant_Shafts")
         body = imported(find(spec.get("body", BODY) + ".gltf"))
         for o in body:
             if o.type != 'MESH' or o.name.startswith("Icosphere"):
                 continue
             if o.name.lower().startswith("superhero"):
+                if "dress" in spec:
+                    for part in dress_from_body(o, spec["dress"], tmp):
+                        attach(part, rig)
+                if gloves_start is not None:
+                    attach(hands_of(o, gloves_start), rig)
                 head_only(o)
                 o.name = "Face"
             attach(o, rig)
@@ -840,6 +1303,8 @@ def in_blender(packs, report_path):
                 recolor_green(image, spec["green"])
             elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
                 tint(image, HAIR_COLOR)
+            elif image.name.startswith("T_Superhero_Female") and "BaseColor" in image.name and "skin" in spec:
+                fairer(image, spec["skin"])
         finish_images(tmp)
 
         load_library()
@@ -847,6 +1312,8 @@ def in_blender(packs, report_path):
         author_clips(rig)
         if "cloak" in spec:
             add_cloak(rig, spec["cloak"], tmp)
+        if "dress" in spec:
+            add_dress(rig, spec["dress"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -860,7 +1327,7 @@ def in_blender(packs, report_path):
             track.mute = True
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-        add_face_shapes([o for o in meshes if o.name != "Cloak"])
+        add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands" and not o.name.startswith("Dress")])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',
@@ -879,8 +1346,12 @@ def in_blender(packs, report_path):
 
     import tempfile
     report = {"files": {}, "clips": {}}
+    if only and Path(report_path).is_file():
+        report = json.loads(Path(report_path).read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
         for name, spec in CHARACTERS.items():
+            if only and name not in only:
+                continue
             clips, info = build(name, spec, Path(report_path).parent, tmp)
             report["files"][name] = info
             if name == CLIPS_FROM:
@@ -894,4 +1365,4 @@ if __name__ == "__main__":
     except ImportError:
         sys.exit(main())
     rest = sys.argv[sys.argv.index("--") + 1:]
-    in_blender(rest[0], rest[1])
+    in_blender(rest[0], rest[1], rest[2:])

@@ -4,7 +4,7 @@
 |---|---|
 | `Thief.glb` | The thief: the ranger's outfit in dark, earthy colours (umber cloth, dulled leather), a black hood and a black cloak (`Cloak`, modelled by `ImportCharacters.py`, skinned to the spine and the thighs: it moves with the body and does not flutter), a face (eyes, eyebrows), no pauldron. |
 | `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
-| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's dress on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
+| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`) and bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
 All are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
@@ -84,6 +84,35 @@ Props made by PropGen (`Models/Props/weapon`, `Models/Props/lantern`) hang on bo
 his back (in his right hand while he aims, his upper body holding the `Shoot` pose over the walk) and blackjack at his
 right hip (in his hand for the swing); the watch's swords at the left hip; a watchman's lantern in his right hand, the
 arm held up by a layer (`Idle_Lantern` over `clavicle_r`), dropped with its light when he falls.
+
+## The maid's dress
+
+The maid (the owner, 2026-12-04, after a photo) wears a green linen dress to mid-calf with short sleeves and a V neck
+trimmed in cream embroidery, over a cream underdress with long sleeves and a skirt to the ankles, a rust braided cord
+belt tied in front with hanging ends, a brown braid over her right shoulder and bare hands; townswomen keep the tunic,
+the gloves and the leggings. `ImportCharacters.py` (`"bare_hands"`, `"boot_shafts"`, `"skin"` and `"dress"` in
+`CHARACTERS`):
+
+* `dress_from_body`: the bodice and sleeves are copies of the female body, so they keep its skinning: `Dress_Bodice`
+  (green, the trim a band along the V and round the neck, `M_Dress_Trim`), `Dress_Sleeves` (cream, to the wrists) and
+  `Dress_Skin` (the skin left in the V and on the neck); each pushed out along its normals, cut straight with planes;
+* `add_dress`: `Dress_Underskirt` (cream, from below the waist to the ankles, 7 cm) and `Dress_Overskirt` (green, from
+  the waist to mid-calf, 34 cm), modelled around the legs in the idle and kept clear of each other, skinned to the
+  pelvis and, below the hips, more and more to the thighs (at the hem 85% in front, where the knees push it when
+  she crouches, runs or jumps, 30% behind); `Dress_Belt` (a cord round the waist, a knot and two ends lying
+  on the skirt); `Hair_Braid` (a tube from the back of the head over the shoulder, skinned to the head, neck and
+  clavicle);
+* `split_gloves`: the peasant's arms are a sleeve and a glove; every mesh island wholly beyond the elbows (the glove
+  and its buckles) becomes `Peasant_Gloves`, so a character shows or hides them;
+* `hands_of`: the female body's forearms and hands from 3 cm inside the sleeves' ends become `Hands` (the face's skin);
+* `split_shafts`: the boots' shafts and straps (every face wholly above 20 cm) become `Peasant_Shafts`, so the maid
+  wears the shoes only: under the skirts the shafts would show through where the knees come forward;
+* `fairer`: the female skin made fairer (the pack's lighter skin is barely lighter); every woman shares it.
+
+Under the skirts she wears the peasant's dark leggings as stockings (`Peasant_Legs`), so wherever the hem lifts (a
+crouch, the run) there are shins above the shoes. No cloth simulation: the skirts do not flutter, the front lifts
+with the knees like a stiff bell, and in the jump a knee can show through at the side. The hair keeps its shared colour (`Hair_Long` is darker
+than the braid). Female.glb is 78,200 triangles, 11.7 MB.
 
 ## Not yet (the characters' package, part 2)
 

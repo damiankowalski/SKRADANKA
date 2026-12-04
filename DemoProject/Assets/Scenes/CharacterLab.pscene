@@ -1092,7 +1092,11 @@
             "Ranger_Feet",
             "Ranger_Head_Hood",
             "Ranger_Legs",
-            "Hair_Long",
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Body",
+            "Peasant_Shafts",
+            "Hair_Buns",
             "Hair_BuzzedFemale"
           ],
           "Shapes": [
