@@ -141,6 +141,7 @@
 {"click_ui": "townswoman, hooded"}
 {"frames": 2}
 {"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Ranger_Head_Hood') and wears('Fig_Maid', 'Peasant_Body') and not wears('Fig_Cook', 'Ranger_Head_Hood')", "message": "wardrobe: the maid's hood up, the men as cast"}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Peasant_Gloves') and wears('Fig_Maid', 'Peasant_Legs') and not wears('Fig_Maid', 'Dress_Overskirt') and not wears('Fig_Maid', 'Hands')", "message": "the townswoman: the tunic, gloves and leggings, no dress"}
 {"click_ui": "huntress, hooded"}
 {"frames": 2}
 {"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Ranger_Body') and not wears('Fig_Maid', 'Peasant_Body')", "message": "the huntress: the ranger's outfit on the woman"}
@@ -152,10 +153,15 @@
 {"frames": 2}
 {"click_ui": "townsman, hooded"}
 {"frames": 2}
-{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Peasant_Body') and wears('Fig_Maid', 'Hair_Buns')", "message": "the townsman's hood on every man, the maid as cast again"}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Cook', 'Ranger_Head_Hood') and wears('Fig_Watchman', 'Peasant_Body') and wears('Fig_Maid', 'Hair_Braid')", "message": "the townsman's hood on every man, the maid as cast again"}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Dress_Bodice') and wears('Fig_Maid', 'Dress_Overskirt') and wears('Fig_Maid', 'Dress_Underskirt') and wears('Fig_Maid', 'Dress_Belt') and wears('Fig_Maid', 'Hair_Braid') and wears('Fig_Maid', 'Hands') and not wears('Fig_Maid', 'Peasant_Gloves') and not wears('Fig_Maid', 'Peasant_Body')", "message": "the maid as cast: the green dress over the cream one, the belt, the braid, bare hands"}
 {"press": "Tab"}
 {"wait": 0.3}
 {"screenshot": "build/drive/CharacterLab/9_wardrobe_hooded_men.png"}
+{"expect": "scene.find('Player'):set_position(vec3(3.75, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
+{"wait": 0.5}
+{"screenshot": "build/drive/CharacterLab/9_wardrobe_maid_dress.png"}
+{"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
 {"press": "Tab"}
 {"frames": 2}
 {"click_ui": "thief, cloak off"}

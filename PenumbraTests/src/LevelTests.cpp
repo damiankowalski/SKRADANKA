@@ -1130,7 +1130,7 @@ TEST_SUITE("World")
 		auto hidden = [&](const char* figure) {
 			return lab.Lua("for _, c in ipairs(scene.find('" + std::string(figure) + "'):children()) do if c:get_name() == 'Model' then "
 						   "local h = {}; for _, n in ipairs(c:get('Mesh').HiddenNodes) do h[n] = true end; "
-						   "return (h.Ranger_Head_Hood and 'hood off' or 'hood on') .. ',' .. (h.Peasant_Body and 'no dress' or 'dress') end end");
+						   "return (h.Ranger_Head_Hood and 'hood off' or 'hood on') .. ',' .. ((h.Peasant_Body and h.Dress_Bodice) and 'no dress' or 'dress') end end");
 		};
 		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
 		CHECK(hidden("Fig_Maid") == R"("hood off,dress")");
@@ -1220,6 +1220,146 @@ TEST_SUITE("World")
 		CHECK(cloak->MaterialIndex != body->MaterialIndex);
 		CHECK(hood->MaterialIndex != body->MaterialIndex);
 		CHECK(mesh->Materials[cloak->MaterialIndex].Name == "M_Cloak");
+	}
+
+	TEST_CASE("Characters: the maid wears the green dress over the cream one, a belt, a braid and bare hands; townswomen keep the tunic and gloves")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Female.glb");
+		REQUIRE(mesh);
+		REQUIRE(mesh->IsSkinned());
+		auto submeshesOf = [&](const std::string& node)
+		{
+			std::vector<const Submesh*> found;
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == node)
+					found.push_back(&submesh);
+			return found;
+		};
+		auto verticesOf = [&](const std::string& node)
+		{
+			std::set<uint32_t> vertices;
+			for (const Submesh* submesh : submeshesOf(node))
+				vertices.insert(mesh->Indices.begin() + submesh->IndexOffset, mesh->Indices.begin() + submesh->IndexOffset + submesh->IndexCount);
+			return vertices;
+		};
+		auto bonesOf = [&](const std::string& node, float atLeast)
+		{
+			std::set<std::string> bones;
+			for (uint32_t v : verticesOf(node))
+			{
+				const SkinVertex& skin = mesh->SkinVertices[v];
+				for (int i = 0; i < 4; i++)
+					if (skin.Weights[i] > atLeast)
+						bones.insert(mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[i]].Node].Name);
+			}
+			return bones;
+		};
+		struct Extent
+		{
+			float Low = 10.0f, High = -10.0f, Back = 10.0f, Front = -10.0f, Side = 0.0f;
+		};
+		auto extentOf = [&](const std::string& node)
+		{
+			Extent extent;
+			for (uint32_t v : verticesOf(node))
+			{
+				const glm::vec3& p = mesh->Vertices[v].Position;
+				extent.Low = std::min(extent.Low, p.y);
+				extent.High = std::max(extent.High, p.y);
+				extent.Back = std::min(extent.Back, p.z);
+				extent.Front = std::max(extent.Front, p.z);
+				extent.Side = std::max(extent.Side, std::abs(p.x));
+			}
+			return extent;
+		};
+		auto materialsOf = [&](const std::string& node)
+		{
+			std::set<std::string> names;
+			for (const Submesh* submesh : submeshesOf(node))
+				names.insert(mesh->Materials[submesh->MaterialIndex].Name);
+			return names;
+		};
+		for (const char* part : { "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Braid", "Hands",
+				 "Peasant_Gloves", "Peasant_Shafts", "Peasant_Arms", "Face" })
+		{
+			CAPTURE(part);
+			REQUIRE(!submeshesOf(part).empty());
+		}
+
+		// The skirts: the cream one to the ankles, the green one over it to mid-calf, both round the front and the back,
+		// moved by the pelvis and the thighs only.
+		const Extent under = extentOf("Dress_Underskirt"), over = extentOf("Dress_Overskirt");
+		CHECK(under.Low > 0.02f);
+		CHECK(under.Low < 0.12f);
+		CHECK(over.Low > 0.25f);
+		CHECK(over.Low < 0.45f);
+		CHECK(over.High > 0.95f);
+		CHECK(over.Front > under.Front); // over it, not inside
+		CHECK(under.Front > 0.12f);      // the figure faces +Z: round the front and the back alike
+		CHECK(under.Back < -0.12f);
+		for (const char* part : { "Dress_Underskirt", "Dress_Overskirt" })
+			for (const std::string& bone : bonesOf(part, 0.0f))
+			{
+				CAPTURE(part);
+				CAPTURE(bone);
+				CHECK((bone == "pelvis" || bone == "thigh_l" || bone == "thigh_r"));
+			}
+		CHECK(materialsOf("Dress_Overskirt") == std::set<std::string>{ "M_Dress_Green" });
+		CHECK(materialsOf("Dress_Underskirt") == std::set<std::string>{ "M_Dress_Cream" });
+
+		// The fitted parts follow the body's skeleton: the bodice (green, its V neck banded) with short sleeves to above
+		// the elbows, the long cream sleeves to the wrists; the skin in the V neck is the face's.
+		CHECK(materialsOf("Dress_Bodice") == std::set<std::string>{ "M_Dress_Green", "M_Dress_Trim" });
+		CHECK(materialsOf("Dress_Sleeves") == std::set<std::string>{ "M_Dress_Cream" });
+		CHECK(materialsOf("Dress_Skin") == materialsOf("Face"));
+		const Extent bodice = extentOf("Dress_Bodice"), sleeves = extentOf("Dress_Sleeves");
+		CHECK(bodice.Side > 0.25f); // the short sleeves (the rest pose holds the arms out along X)
+		CHECK(bodice.Side < 0.32f);
+		CHECK(sleeves.Side > 0.6f); // to the wrists
+		CHECK(bonesOf("Dress_Bodice", 0.5f).count("spine_03") == 1);
+		CHECK(bonesOf("Dress_Bodice", 0.5f).count("lowerarm_l") == 0);
+		CHECK(bonesOf("Dress_Sleeves", 0.5f).count("lowerarm_l") == 1);
+
+		// The belt at the waist, its ends hanging to the knees; the braid from the head down onto the chest.
+		const Extent belt = extentOf("Dress_Belt"), braid = extentOf("Hair_Braid");
+		CHECK(belt.High > 1.0f);
+		CHECK(belt.High < 1.15f);
+		CHECK(belt.Low < 0.65f);
+		CHECK(braid.High > 1.6f);
+		CHECK(braid.Low < 1.3f);
+		CHECK(bonesOf("Hair_Braid", 0.5f).count("Head") == 1);
+		CHECK(bonesOf("Hair_Braid", 0.5f).count("spine_03") == 1);
+
+		// Bare hands: the body's, out at the ends of the arms; the sleeves of the peasant's tunic hold no hand.
+		CHECK(extentOf("Hands").Side > 0.7f);
+		CHECK(materialsOf("Hands") == materialsOf("Face"));
+		CHECK(bonesOf("Hands", 0.5f).count("index_01_r") == 1);
+		CHECK(bonesOf("Peasant_Arms", 0.5f).count("hand_l") == 0);
+		CHECK(bonesOf("Peasant_Gloves", 0.5f).count("hand_l") == 1);
+
+		// In the mission the maid wears the dress, shoes and the braid; the woman at the tavern the tunic, gloves and
+		// boots, no dress.
+		Level mission("Scenes/Mission1.pscene");
+		auto hiddenOf = [&](const char* name)
+		{
+			std::set<std::string> hidden;
+			for (Entity child : mission.Entity(name).GetChildren())
+				if (child.GetName() == "Model")
+					for (const std::string& node : child.GetComponent<MeshComponent>().HiddenNodes)
+						hidden.insert(node);
+			return hidden;
+		};
+		const std::set<std::string> maid = hiddenOf("Maid");
+		for (const char* worn : { "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Braid", "Hands", "Peasant_Feet" })
+			CHECK_MESSAGE(maid.count(worn) == 0, "the maid wears ", worn);
+		for (const char* off : { "Peasant_Body", "Peasant_Arms", "Peasant_Gloves", "Peasant_Legs", "Peasant_Shafts" })
+			CHECK_MESSAGE(maid.count(off) == 1, "the maid does not wear ", off);
+		const std::set<std::string> townswoman = hiddenOf("Patron2");
+		for (const char* worn : { "Peasant_Body", "Peasant_Arms", "Peasant_Gloves", "Peasant_Legs", "Peasant_Shafts" })
+			CHECK_MESSAGE(townswoman.count(worn) == 0, "the townswoman wears ", worn);
+		for (const char* off : { "Dress_Bodice", "Dress_Overskirt", "Hands", "Hair_Braid" })
+			CHECK_MESSAGE(townswoman.count(off) == 1, "the townswoman does not wear ", off);
 	}
 
 	TEST_CASE("Characters: guards weigh the thief's clothes as drawn (his model's mean albedo), in every level he plays")
@@ -1335,7 +1475,10 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					CHECK((skin || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name == "M_Hair_Braid"; // the maid's dress and braid keep theirs
+					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
+					if (ownColour)
+						CHECK(&shown == &own);
 					const bool dyed = own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair");
 					if (skin)
 						CHECK(&shown == &own);

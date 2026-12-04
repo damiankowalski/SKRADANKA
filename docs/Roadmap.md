@@ -379,7 +379,12 @@ townsman at the tavern). From the owner's look at E1 (2026-12-03), next, before 
 colours (umber cloth, dulled leather, a black hood) and a black cloak to below the knees, modelled by script and
 skinned to the spine, clavicles, pelvis and thighs (done, #67: the cloak 8,400 triangles, `Thief.glb` 5.9 MB; the
 thief's looks with and without it in the Wardrobe tab); then the thief seen as he is dressed (below, S); then the
-maid in an ankle-length dress with bare hands instead of the peasant's gloves (M).
+maid in an ankle-length dress with bare hands instead of the peasant's gloves (M; done in this PR: after the owner's photo
+(2026-12-04): a green linen dress to mid-calf with a trimmed V neck over a cream underdress to the ankles, a rust cord
+belt, a brown braid over the shoulder, bare hands and fairer skin; the bodice and sleeves copies of the female body, the
+skirts, belt and braid modelled by script and skinned to the pelvis and thighs; the gloves split off the sleeves into
+`Peasant_Gloves`, the female body's hands as `Hands`; `Female.glb` 78,200 triangles, 11.7 MB; townswomen keep the
+gloves and leggings). Next: E2 headwear, E3 armour, E4 cloaks, E5 hair.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a

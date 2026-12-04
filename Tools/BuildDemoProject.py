@@ -272,8 +272,10 @@ KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger
 # The cook, servants and townsfolk: peasant's clothes, buzzed hair.
 COOK = male("Peasant", "Hair_Buzzed")
 FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
-                "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
-                "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"]
+                "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves",
+                "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves",
+                "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid", "Hair_Buns",
+                "Hair_BuzzedFemale"]
 
 
 def female(*wearing):
@@ -281,8 +283,10 @@ def female(*wearing):
     return ("Female.glb", [part for part in FEMALE_PARTS if not part.startswith(wearing)])
 
 
-# The maid and the townswomen: the peasant's dress, hair in buns; a woman at the tavern lets hers down.
-MAID = female("Peasant", "Hair_Buns")
+# The maid as the owner's photo has her (2026-12-04): a green linen dress to mid-calf over a cream underdress to the
+# ankles, a braided cord at the waist, bare hands, shoes, long hair and a braid over the shoulder. The townswomen: the
+# peasant's tunic over leggings, gloves and boots; a woman at the tavern lets her hair down.
+MAID = female("Dress", "Hands", "Peasant_Feet", "Hair_Long", "Hair_Braid")
 TOWNSWOMAN = female("Peasant", "Hair_Long")
 # Hoods over the peasant's clothes: townsfolk out at night.
 HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")
