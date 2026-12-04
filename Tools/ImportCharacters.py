@@ -29,6 +29,8 @@ What it does, per file:
   thighs, moved back to the rest pose; it moves with the body and does not flutter; the maid's dress (add_dress) alike:
   two skirts (a green one to mid-calf over a cream one to the ankles) skinned to the pelvis and the thighs, a braided
   cord belt and a braid over the shoulder; its bodice and sleeves are copies of the female body (dress_from_body);
+  the woman in white's clothes alike (blouse_from_body, add_blouse): a loose blouse, a long skirt under a sash and
+  long wavy hair (Hair_Loose and a curtain of waves down the back, add_hair_curtain);
 * bare hands (Female.glb): the peasant's gloves split off the sleeves into a part of their own (Peasant_Gloves) and the
   body's forearms and hands kept as another (Hands); the boots' shafts a part of their own (Peasant_Shafts);
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
@@ -109,7 +111,8 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB); "bare_hands": the part
 # whose gloves come off into Peasant_Gloves, the body's hands (Hands) shown instead; "dress": the maid's dress
 # (dress_from_body and add_dress: its colours in sRGB, the waist's, the belt's and the hems' heights, the braid's
-# colour and end); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
+# colour and end); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
+# skirt's, the sash's and the hair's colours in sRGB, the waist's, the sash's, the hem's and the hair's heights); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
 # under the skirt: the shoes stay);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
@@ -143,6 +146,9 @@ CHARACTERS = {
                    "dress": {"green": (0.2, 0.3, 0.28), "cream": (0.84, 0.79, 0.69), "trim": (0.8, 0.71, 0.52),
                              "trim_motif": (0.42, 0.36, 0.22), "belt": (0.5, 0.24, 0.14), "waist": 1.06,
                              "belt_at": 1.06, "belt_end": 0.55, "braid": (0.3, 0.2, 0.13), "braid_end": 1.2, "over_hem": 0.34, "under_hem": 0.07},
+                   "blouse": {"white": (0.86, 0.84, 0.79), "skirt": (0.09, 0.075, 0.066), "sash": (0.04, 0.037, 0.036),
+                              "hair": (0.36, 0.2, 0.11), "waist": 1.06, "sash_top": 1.11, "sash_low": 0.99, "hem": 0.05,
+                              "hair_end": 1.1},
                    "green": (212.0, 0.55, 0.8),
                    "variants": {
                        "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
@@ -819,8 +825,8 @@ def in_blender(packs, report_path, only=()):
         y = cy): the pelvis, and below the hips the thighs more and more (each side its own, the front and back centres
         both), at the hem 85% in front, where the knees push it when she crouches, runs or jumps, and 30% behind."""
         front = 0.5 + 0.5 * max(-1.0, min(1.0, (cy - p.y) / 0.12))
-        legs = float(smooth((0.92 - p.z) / 0.6)) * (0.3 + 0.55 * front)
-        left = 0.5 + 0.5 * max(-1.0, min(1.0, p.x / 0.12))
+        legs = float(smooth((0.95 - p.z) / 0.4)) * (0.3 + 0.68 * front)
+        left = 0.5 + 0.5 * max(-1.0, min(1.0, p.x / 0.07))
         w = {"pelvis": 1.0 - legs}
         if legs > 0:
             w["thigh_l"] = legs * left
@@ -1140,6 +1146,99 @@ def in_blender(packs, report_path, only=()):
         belt.data.materials.append(material("M_Dress_Belt", "T_Dress_Belt_BaseColor",
                                             plain(spec["belt"], size) * braid[:, :, None], tmp))
 
+    # -------------------------------------------------------------- the woman in the white blouse
+
+    # After the owner's second photo (2026-12-04): a loose white linen blouse with a round neck and full sleeves
+    # gathered at the wrists, tucked into a long black skirt under a wide black sash, and long wavy chestnut hair down
+    # her back. The blouse is the female body's surface pushed out (like the maid's bodice), the skirt and the sash are
+    # shells (skirt), the hair the pack's long hair recoloured with a curtain of waves hanging from it down the back.
+    BLOUSE_NECK, BLOUSE_LOW = 1.455, 0.9  # the blouse's round neck and where it ends, tucked into the skirt
+
+    def blouse_from_body(body, spec, tmp):
+        """The blouse, copied from the female body before it is cut down to its head: the body from the hips to a round
+        neck, the sleeves from the shoulders to the wrists, full in the middle and gathered at the cuffs."""
+        white = material("M_Blouse_White", "T_Blouse_White_BaseColor", plain(spec["white"]), tmp, grain=0.06)
+        planes = [((0, 0, BLOUSE_NECK), (0, 0, 1)), ((0, 0, BLOUSE_LOW), (0, 0, 1))]
+        planes += [((x, 0, 0), (1, 0, 0)) for x in (0.13, -0.13)]
+        top = copy_part(body, "Blouse_Body", lambda f, c: BLOUSE_LOW < c.z and abs(c.x) < 0.13
+                        and not (c.z > BLOUSE_NECK and abs(c.x) < 0.12), planes)
+        top.data.materials.append(white)
+        # Loose: it blouses out above the sash.
+        push_out(top, lambda p: 0.012 + 0.016 * float(smooth((p.z - 0.98) / 0.06) * smooth((1.2 - p.z) / 0.08)))
+        cuffs = [((x, 0, 0), (1, 0, 0)) for x in (0.13, -0.13, WRIST, -WRIST)]
+        sleeves = copy_part(body, "Blouse_Sleeves", lambda f, c: 0.13 < abs(c.x) < WRIST and c.z > 1.2, cuffs)
+        sleeves.data.materials.append(white)
+        push_out(sleeves, lambda p: 0.01 + 0.022 * float(smooth((abs(p.x) - 0.15) / 0.14)
+                                                         * smooth((WRIST - 0.03 - abs(p.x)) / 0.08)))
+        return [top, sleeves]
+
+    def add_hair_curtain(rig, spec, tmp, rings=30, columns=36, thickness=0.012):
+        """The long hair: the pack's Hair_Long copied in her own colour (Hair_Loose) and a curtain of waves hanging from
+        under it down the back to `hair_end` (Hair_Loose_Back), laid over the head, the neck and the blouse in the idle,
+        skinned to the head above the shoulders and to the chest below."""
+        cap = bpy.data.objects["Hair_Long"]
+        loose = cap.copy()
+        loose.data = cap.data.copy()
+        loose.name = loose.data.name = "Hair_Loose"
+        for collection in cap.users_collection:
+            collection.objects.link(loose)
+        size = 128
+        u, w = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        strands = 0.8 + 0.2 * np.abs(np.sin(u * 2 * math.pi * 6 + 0.6 * np.sin(w * 2 * math.pi * 3)))
+        hair = material("M_Hair_Loose", "T_Hair_Loose_BaseColor", plain(spec["hair"], size) * strands[:, :, None],
+                        tmp, roughness=0.7, grain=0.05)
+        loose.data.materials.clear()
+        loose.data.materials.append(hair)
+
+        P = posed_points(rig, ("Face", "Hair_Loose", "Blouse_Body"))
+        head = rig.matrix_world @ rig.pose.bones["Head"].head
+        neck = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        cy = float(head.y)
+        top, end = head.z + 0.1, spec["hair_end"]
+        zs = np.linspace(top, end, rings)
+        # Angles from the back (+Y): round the head to its sides at the top, the back only below the shoulders.
+        span = 100.0 - 55.0 * smooth((neck - zs) / 0.1) - 12.0 * smooth((neck - 0.15 - zs) / (neck - 0.15 - end))
+        u = np.linspace(-1, 1, columns)
+        waves = 4.0 * np.sin(2 * math.pi * (zs[:, None] - end) / 0.11 + u[None, :] * 9.0)  # the waves sway sideways
+        thetas = u[None, :] * span[:, None] + waves * smooth((neck + 0.05 - zs) / 0.1)[:, None]
+        radii = hang(P, cy, zs, thetas, 1, window=12.0)
+        for _ in range(3):
+            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        clumps = 0.006 * np.abs(np.sin(u * math.pi * 5))  # locks: ridges down the curtain
+        radii += 0.004 + clumps[None, :] + 0.012 * smooth((neck - zs) / 0.2)[:, None]
+        curtain = shell("Hair_Loose_Back", zs, thetas, radii, cy, 1, thickness, False,
+                        lambda a, b: (a / (columns - 1), 1.0 - b / (rings - 1)))
+        for v in curtain.data.vertices:  # the ends uneven, lock by lock, and shorter at the sides
+            low = float(smooth((end + 0.14 - v.co.z) / 0.14))
+            v.co.z += low * (0.03 * (0.5 + 0.5 * math.sin(v.co.x * 70.0)) + 0.5 * v.co.x * v.co.x / 0.02 * 0.06)
+
+        def hair_weights(p):  # the head above the neck, the chest and the shoulders below
+            up = float(smooth((p.z - (neck - 0.02)) / 0.1))
+            side = max(-1.0, min(1.0, p.x / 0.1))
+            w = {"Head": up * up, "neck_01": up * (1 - up), "spine_03": (1 - up) * (0.6 + 0.4 * (1 - abs(side)))}
+            if side > 0:
+                w["clavicle_l"] = (1 - up) * 0.4 * side
+            elif side < 0:
+                w["clavicle_r"] = (1 - up) * 0.4 * -side
+            total = sum(w.values())
+            return {b: v / total for b, v in w.items() if v > 0}
+        skin_to_rest(curtain, rig, hair_weights)
+        curtain.data.materials.append(hair)
+        return loose, curtain
+
+    def add_blouse(rig, spec, tmp):
+        """The long black skirt over the stockings and the blouse's hem, the sash round its waist and the long hair."""
+        skirt_part, skirt_at, _, _ = skirt(rig, "Blouse_Skirt", DRESS_LEGS + ("Blouse_Body",), spec["waist"],
+                                           spec["hem"], 0.03, 0.05)
+        skirt_part.data.materials.append(material("M_Blouse_Skirt", "T_Blouse_Skirt_BaseColor", plain(spec["skirt"]),
+                                                  tmp, grain=0.12))
+        sash, _, _, _ = skirt(rig, "Blouse_Sash", ("Blouse_Body", "Blouse_Skirt"), spec["sash_top"], spec["sash_low"],
+                              0.0, 0.0, rings=8, thickness=0.006)
+        sash.data.materials.append(material("M_Blouse_Sash", "T_Blouse_Sash_BaseColor", plain(spec["sash"]), tmp,
+                                            roughness=0.6, grain=0.08))
+        add_hair_curtain(rig, spec, tmp)
+
     # -------------------------------------------------------------- bare hands
 
     def island_faces(mesh):
@@ -1253,6 +1352,9 @@ def in_blender(packs, report_path, only=()):
                 if "dress" in spec:
                     for part in dress_from_body(o, spec["dress"], tmp):
                         attach(part, rig)
+                if "blouse" in spec:
+                    for part in blouse_from_body(o, spec["blouse"], tmp):
+                        attach(part, rig)
                 if gloves_start is not None:
                     attach(hands_of(o, gloves_start), rig)
                 head_only(o)
@@ -1314,6 +1416,8 @@ def in_blender(packs, report_path, only=()):
             add_cloak(rig, spec["cloak"], tmp)
         if "dress" in spec:
             add_dress(rig, spec["dress"], tmp)
+        if "blouse" in spec:
+            add_blouse(rig, spec["blouse"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -1327,7 +1431,8 @@ def in_blender(packs, report_path, only=()):
             track.mute = True
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-        add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands" and not o.name.startswith("Dress")])
+        add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
+                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back"))])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',

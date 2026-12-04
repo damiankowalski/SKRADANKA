@@ -1063,7 +1063,7 @@ TEST_SUITE("World")
 		Level lab("Scenes/CharacterLab.pscene");
 		lab.Run(0.5f);
 		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
-		CHECK(lab.Lua(labScript + "return #lab.figures") == "5");
+		CHECK(lab.Lua(labScript + "return #lab.figures") == "6");
 		// Scripts/AI/Clips.lua (written with the models by Tools/ImportCharacters.py) lists exactly the models' clips.
 		CHECK(lab.Lua(labScript + R"(
 			local Clips = require('Scripts/AI/Clips')
@@ -1085,7 +1085,7 @@ TEST_SUITE("World")
 		CHECK_FALSE(lab.Entity("Fig_Cook_Lamp").GetComponent<PointLightComponent>().Enabled);
 		CHECK(lab.Lua("return math.abs(scene.find('Fig_Cook'):get_rotation().y) < 0.5") == "true");
 
-		for (const char* name : { "Fig_Thief", "Fig_Watchman", "Fig_Sergeant", "Fig_Cook", "Fig_Maid" })
+		for (const char* name : { "Fig_Thief", "Fig_Watchman", "Fig_Sergeant", "Fig_Cook", "Fig_Maid", "Fig_Woman" })
 		{
 			Entity model;
 			for (Entity child : lab.Entity(name).GetChildren())
@@ -1361,6 +1361,120 @@ TEST_SUITE("World")
 			CHECK_MESSAGE(townswoman.count(off) == 1, "the townswoman does not wear ", off);
 	}
 
+	TEST_CASE("Characters: the woman in white wears a loose blouse, a long black skirt under a sash and long wavy hair")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Female.glb");
+		REQUIRE(mesh);
+		REQUIRE(mesh->IsSkinned());
+		auto submeshesOf = [&](const std::string& node)
+		{
+			std::vector<const Submesh*> found;
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == node)
+					found.push_back(&submesh);
+			return found;
+		};
+		auto verticesOf = [&](const std::string& node)
+		{
+			std::set<uint32_t> vertices;
+			for (const Submesh* submesh : submeshesOf(node))
+				vertices.insert(mesh->Indices.begin() + submesh->IndexOffset, mesh->Indices.begin() + submesh->IndexOffset + submesh->IndexCount);
+			return vertices;
+		};
+		auto bonesOf = [&](const std::string& node, float atLeast)
+		{
+			std::set<std::string> bones;
+			for (uint32_t v : verticesOf(node))
+			{
+				const SkinVertex& skin = mesh->SkinVertices[v];
+				for (int i = 0; i < 4; i++)
+					if (skin.Weights[i] > atLeast)
+						bones.insert(mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[i]].Node].Name);
+			}
+			return bones;
+		};
+		struct Extent
+		{
+			float Low = 10.0f, High = -10.0f, Back = 10.0f, Front = -10.0f, Side = 0.0f;
+		};
+		auto extentOf = [&](const std::string& node)
+		{
+			Extent extent;
+			for (uint32_t v : verticesOf(node))
+			{
+				const glm::vec3& p = mesh->Vertices[v].Position;
+				extent.Low = std::min(extent.Low, p.y);
+				extent.High = std::max(extent.High, p.y);
+				extent.Back = std::min(extent.Back, p.z);
+				extent.Front = std::max(extent.Front, p.z);
+				extent.Side = std::max(extent.Side, std::abs(p.x));
+			}
+			return extent;
+		};
+		auto materialsOf = [&](const std::string& node)
+		{
+			std::set<std::string> names;
+			for (const Submesh* submesh : submeshesOf(node))
+				names.insert(mesh->Materials[submesh->MaterialIndex].Name);
+			return names;
+		};
+		for (const char* part : { "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Loose", "Hair_Loose_Back" })
+		{
+			CAPTURE(part);
+			REQUIRE(!submeshesOf(part).empty());
+		}
+
+		// The blouse: the body's surface from the hips to a round neck and the full sleeves to the wrists, white.
+		CHECK(materialsOf("Blouse_Body") == std::set<std::string>{ "M_Blouse_White" });
+		CHECK(materialsOf("Blouse_Sleeves") == std::set<std::string>{ "M_Blouse_White" });
+		const Extent top = extentOf("Blouse_Body"), sleeves = extentOf("Blouse_Sleeves");
+		CHECK(top.High < 1.5f);  // a round neck, the neck bare
+		CHECK(top.Low < 0.95f);  // tucked into the skirt
+		CHECK(top.Side < 0.16f); // the sleeves are their own part
+		CHECK(sleeves.Side > 0.6f);
+		CHECK(bonesOf("Blouse_Sleeves", 0.5f).count("lowerarm_l") == 1);
+
+		// The skirt to the ankles round the front and back, the sash over its top; both moved by the pelvis and thighs.
+		const Extent skirt = extentOf("Blouse_Skirt"), sash = extentOf("Blouse_Sash");
+		CHECK(skirt.Low < 0.12f);
+		CHECK(skirt.High > 1.0f);
+		CHECK(skirt.Front > 0.12f);
+		CHECK(skirt.Back < -0.12f);
+		CHECK(sash.High > skirt.High);
+		CHECK(sash.Low > 0.9f);
+		for (const char* part : { "Blouse_Skirt", "Blouse_Sash" })
+			for (const std::string& bone : bonesOf(part, 0.0f))
+			{
+				CAPTURE(part);
+				CAPTURE(bone);
+				CHECK((bone == "pelvis" || bone == "thigh_l" || bone == "thigh_r"));
+			}
+		CHECK(materialsOf("Blouse_Skirt") == std::set<std::string>{ "M_Blouse_Skirt" });
+		CHECK(materialsOf("Blouse_Sash") == std::set<std::string>{ "M_Blouse_Sash" });
+
+		// The hair: the pack's long hair in her own colour, and the waves from under it down the back (behind her: -Z).
+		CHECK(materialsOf("Hair_Loose") == std::set<std::string>{ "M_Hair_Loose" });
+		CHECK(materialsOf("Hair_Loose_Back") == std::set<std::string>{ "M_Hair_Loose" });
+		const Extent back = extentOf("Hair_Loose_Back");
+		CHECK(back.Low < 1.2f);
+		CHECK(back.High > 1.6f);
+		CHECK(back.Back < -0.12f);
+		CHECK(bonesOf("Hair_Loose_Back", 0.5f).count("Head") == 1);
+		CHECK(bonesOf("Hair_Loose_Back", 0.5f).count("spine_03") == 1);
+
+		// In the character lab she wears the blouse, the skirt, the long hair, bare hands, stockings and shoes.
+		std::set<std::string> hidden;
+		for (Entity child : lab.Entity("Fig_Woman").GetChildren())
+			if (child.GetName() == "Model")
+				for (const std::string& node : child.GetComponent<MeshComponent>().HiddenNodes)
+					hidden.insert(node);
+		for (const char* worn : { "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Loose", "Hair_Loose_Back", "Hands", "Peasant_Feet", "Peasant_Legs", "Dress_Skin" })
+			CHECK_MESSAGE(hidden.count(worn) == 0, "she wears ", worn);
+		for (const char* off : { "Peasant_Body", "Peasant_Gloves", "Dress_Bodice", "Dress_Overskirt", "Hair_Long", "Hair_Braid" })
+			CHECK_MESSAGE(hidden.count(off) == 1, "she does not wear ", off);
+	}
+
 	TEST_CASE("Characters: guards weigh the thief's clothes as drawn (his model's mean albedo), in every level he plays")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -1474,7 +1588,7 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name == "M_Hair_Braid"; // the maid's dress and braid keep theirs
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose"; // the maid's dress and braid keep theirs
 					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					if (ownColour)
 						CHECK(&shown == &own);

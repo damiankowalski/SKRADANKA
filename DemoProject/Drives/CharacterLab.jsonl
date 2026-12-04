@@ -2,7 +2,7 @@
 # windowed before handing the lab over: it presses the keys and clicks the panel through the real window.
 #   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/CharacterLab.pscene --drive DemoProject/Drives/CharacterLab.jsonl
 {"wait": 1.0}
-{"expect": "return #scene.find('CharacterLab'):script().figures == 5 and scene.find('Fig_Maid') ~= nil", "message": "five figures stand in the lab, the maid among them"}
+{"expect": "return #scene.find('CharacterLab'):script().figures == 6 and scene.find('Fig_Woman') ~= nil", "message": "six figures stand in the lab, the woman in white among them"}
 {"expect": "local p = scene.find('Player'); for _, c in ipairs(p:children()) do if c:get_name() == 'Model' then return anim.is_playing(c, 'Idle') end end", "message": "the thief stands idle"}
 {"screenshot": "build/drive/CharacterLab/1_start.png"}
 {"expect": "drive_player = scene.find('Player'):get_position(); return true"}
@@ -146,7 +146,7 @@
 {"frames": 2}
 {"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Maid', 'Ranger_Body') and not wears('Fig_Maid', 'Peasant_Body')", "message": "the huntress: the ranger's outfit on the woman"}
 {"press": "Tab"}
-{"expect": "scene.find('Player'):set_position(vec3(3.75, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
+{"expect": "scene.find('Player'):set_position(vec3(2.5, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
 {"wait": 0.5}
 {"screenshot": "build/drive/CharacterLab/9_wardrobe_huntress.png"}
 {"press": "Tab"}
@@ -158,9 +158,13 @@
 {"press": "Tab"}
 {"wait": 0.3}
 {"screenshot": "build/drive/CharacterLab/9_wardrobe_hooded_men.png"}
-{"expect": "scene.find('Player'):set_position(vec3(3.75, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
+{"expect": "scene.find('Player'):set_position(vec3(2.5, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
 {"wait": 0.5}
 {"screenshot": "build/drive/CharacterLab/9_wardrobe_maid_dress.png"}
+{"expect": "scene.find('Player'):set_position(vec3(5.0, 0.05, -1.3)); return true", "message": "the thief steps up to the woman in white"}
+{"wait": 0.5}
+{"expect": "local function model(fig) for _, c in ipairs(scene.find(fig):children()) do if c:get_name() == 'Model' then return c end end end; local function wears(fig, part) for _, n in ipairs(model(fig):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; return wears('Fig_Woman', 'Blouse_Body') and wears('Fig_Woman', 'Blouse_Skirt') and wears('Fig_Woman', 'Hair_Loose_Back') and not wears('Fig_Woman', 'Dress_Bodice')", "message": "the woman in white: the blouse, the skirt, the long hair"}
+{"screenshot": "build/drive/CharacterLab/9c_woman_in_white.png"}
 {"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}
 {"press": "Tab"}
 {"frames": 2}
@@ -184,7 +188,7 @@
 {"frames": 2}
 {"click_ui": "Crouch_Idle"}
 {"press": "Tab"}
-{"expect": "scene.find('Player'):set_position(vec3(3.75, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
+{"expect": "scene.find('Player'):set_position(vec3(2.5, 0.05, -1.3)); return true", "message": "the thief steps up to the maid"}
 {"wait": 1.0}
 {"screenshot": "build/drive/CharacterLab/9b_maid_crouch_side.png"}
 {"expect": "scene.find('Player'):set_position(vec3(0, 0.05, 2.5)); return true", "message": "the thief steps back"}

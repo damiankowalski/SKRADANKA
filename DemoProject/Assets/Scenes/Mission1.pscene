@@ -1841,7 +1841,13 @@
             "Dress_Overskirt",
             "Dress_Underskirt",
             "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
             "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
             "Hair_Buns",
             "Hair_BuzzedFemale"
           ]
@@ -36684,6 +36690,12 @@
             "Peasant_Gloves",
             "Peasant_Body",
             "Peasant_Shafts",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Loose",
+            "Hair_Loose_Back",
             "Hair_Buns",
             "Hair_BuzzedFemale"
           ],
