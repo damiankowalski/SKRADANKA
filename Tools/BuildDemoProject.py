@@ -286,7 +286,7 @@ def female(*wearing):
 # The maid as the owner's photo has her (2026-12-04): a green linen dress to mid-calf over a cream underdress to the
 # ankles, a braided cord at the waist, bare hands, shoes, long hair and a braid over the shoulder. The townswomen: the
 # peasant's tunic over leggings, gloves and boots; a woman at the tavern lets her hair down.
-MAID = female("Dress", "Hands", "Peasant_Feet", "Hair_Long", "Hair_Braid")
+MAID = female("Dress", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Braid")
 TOWNSWOMAN = female("Peasant", "Hair_Long")
 # Hoods over the peasant's clothes: townsfolk out at night.
 HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")

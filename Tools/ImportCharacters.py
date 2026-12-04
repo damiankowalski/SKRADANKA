@@ -814,11 +814,12 @@ def in_blender(packs, report_path, only=()):
     # a tube. No cloth simulation.
     DRESS_LEGS = ("Peasant_Legs", "Peasant_Feet")
 
-    def skirt_weights(p):
-        """Bone weights of a point on a skirt, from where it hangs in the idle (the figure facing -Y): the pelvis, and
-        below the hips the thighs more and more (each side its own, the front and back centres both), up to 45% at the
-        hem; more swings it out like a fan and parts it between the legs in the run."""
-        legs = float(smooth((0.92 - p.z) / 0.6)) * 0.45
+    def skirt_weights(p, cy):
+        """Bone weights of a point on a skirt, from where it hangs in the idle (the figure facing -Y, its middle at
+        y = cy): the pelvis, and below the hips the thighs more and more (each side its own, the front and back centres
+        both), at the hem 85% in front, where the knees push it when she crouches, runs or jumps, and 30% behind."""
+        front = 0.5 + 0.5 * max(-1.0, min(1.0, (cy - p.y) / 0.12))
+        legs = float(smooth((0.92 - p.z) / 0.6)) * (0.3 + 0.55 * front)
         left = 0.5 + 0.5 * max(-1.0, min(1.0, p.x / 0.12))
         w = {"pelvis": 1.0 - legs}
         if legs > 0:
@@ -971,7 +972,7 @@ def in_blender(packs, report_path, only=()):
             radii = np.maximum(radii, under(zs) + 0.015)
         garment = shell(name, zs, thetas, radii, cy, -1, thickness, True,
                         lambda a, b: (a / columns, 1.0 - b / (rings - 1)))
-        skin_to_rest(garment, rig, skirt_weights)
+        skin_to_rest(garment, rig, lambda p: skirt_weights(p, cy))
 
         def radius_at(heights):
             return np.stack([np.interp(heights, zs[::-1], radii[::-1, j]) for j in range(columns)], 1)
@@ -1131,7 +1132,7 @@ def in_blender(packs, report_path, only=()):
         def belt_weights(p):
             if p.z > spec["waist"] - 0.03:
                 return {"pelvis": 0.5, "spine_01": 0.5}
-            return skirt_weights(p)
+            return skirt_weights(p, cy)
         skin_to_rest(belt, rig, belt_weights)
         size = 128
         u, v = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)

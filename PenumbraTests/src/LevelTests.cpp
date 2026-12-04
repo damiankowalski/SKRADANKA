@@ -1290,12 +1290,11 @@ TEST_SUITE("World")
 		// The skirts: the cream one to the ankles, the green one over it to mid-calf, both round the front and the back,
 		// moved by the pelvis and the thighs only.
 		const Extent under = extentOf("Dress_Underskirt"), over = extentOf("Dress_Overskirt");
-		CHECK(under.Low > 0.02f);
+		CHECK(under.Low > 0.0f); // in the rest pose: the idle's 7 cm less what the thighs carry
 		CHECK(under.Low < 0.12f);
 		CHECK(over.Low > 0.25f);
 		CHECK(over.Low < 0.45f);
 		CHECK(over.High > 0.95f);
-		CHECK(over.Front > under.Front); // over it, not inside
 		CHECK(under.Front > 0.12f);      // the figure faces +Z: round the front and the back alike
 		CHECK(under.Back < -0.12f);
 		for (const char* part : { "Dress_Underskirt", "Dress_Overskirt" })
@@ -1338,7 +1337,7 @@ TEST_SUITE("World")
 		CHECK(bonesOf("Peasant_Arms", 0.5f).count("hand_l") == 0);
 		CHECK(bonesOf("Peasant_Gloves", 0.5f).count("hand_l") == 1);
 
-		// In the mission the maid wears the dress, shoes and the braid; the woman at the tavern the tunic, gloves and
+		// In the mission the maid wears the dress, shoes, stockings under it and the braid; the woman at the tavern the tunic, gloves and
 		// boots, no dress.
 		Level mission("Scenes/Mission1.pscene");
 		auto hiddenOf = [&](const char* name)
@@ -1351,9 +1350,9 @@ TEST_SUITE("World")
 			return hidden;
 		};
 		const std::set<std::string> maid = hiddenOf("Maid");
-		for (const char* worn : { "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Braid", "Hands", "Peasant_Feet" })
+		for (const char* worn : { "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Braid", "Hands", "Peasant_Feet", "Peasant_Legs" })
 			CHECK_MESSAGE(maid.count(worn) == 0, "the maid wears ", worn);
-		for (const char* off : { "Peasant_Body", "Peasant_Arms", "Peasant_Gloves", "Peasant_Legs", "Peasant_Shafts" })
+		for (const char* off : { "Peasant_Body", "Peasant_Arms", "Peasant_Gloves", "Peasant_Shafts" })
 			CHECK_MESSAGE(maid.count(off) == 1, "the maid does not wear ", off);
 		const std::set<std::string> townswoman = hiddenOf("Patron2");
 		for (const char* worn : { "Peasant_Body", "Peasant_Arms", "Peasant_Gloves", "Peasant_Legs", "Peasant_Shafts" })

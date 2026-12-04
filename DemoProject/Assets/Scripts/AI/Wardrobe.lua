@@ -6,7 +6,7 @@ return {
         looks = {
             ["huntress"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Legs", "Hair_Buns" },
             ["huntress, hooded"] = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Hair_BuzzedFemale" },
-            ["maid"] = { "Peasant_Feet", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid" },
+            ["maid"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid" },
             ["townswoman"] = { "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hair_Long" },
             ["townswoman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs" },
         },

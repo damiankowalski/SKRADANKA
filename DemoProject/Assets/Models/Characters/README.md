@@ -98,7 +98,8 @@ the gloves and the leggings. `ImportCharacters.py` (`"bare_hands"`, `"boot_shaft
   `Dress_Skin` (the skin left in the V and on the neck); each pushed out along its normals, cut straight with planes;
 * `add_dress`: `Dress_Underskirt` (cream, from below the waist to the ankles, 7 cm) and `Dress_Overskirt` (green, from
   the waist to mid-calf, 34 cm), modelled around the legs in the idle and kept clear of each other, skinned to the
-  pelvis and, below the hips, up to 45% to the thighs; `Dress_Belt` (a cord round the waist, a knot and two ends lying
+  pelvis and, below the hips, more and more to the thighs (at the hem 85% in front, where the knees push it when
+  she crouches, runs or jumps, 30% behind); `Dress_Belt` (a cord round the waist, a knot and two ends lying
   on the skirt); `Hair_Braid` (a tube from the back of the head over the shoulder, skinned to the head, neck and
   clavicle);
 * `split_gloves`: the peasant's arms are a sleeve and a glove; every mesh island wholly beyond the elbows (the glove
@@ -108,8 +109,9 @@ the gloves and the leggings. `ImportCharacters.py` (`"bare_hands"`, `"boot_shaft
   wears the shoes only: under the skirts the shafts would show through where the knees come forward;
 * `fairer`: the female skin made fairer (the pack's lighter skin is barely lighter); every woman shares it.
 
-No cloth simulation: the skirts do not flutter, and in poses the maid does not play (sitting, crouching) the legs show
-through them; in the run the back heel shows behind the hem. The hair keeps its shared colour (`Hair_Long` is darker
+Under the skirts she wears the peasant's dark leggings as stockings (`Peasant_Legs`), so wherever the hem lifts (a
+crouch, the run) there are shins above the shoes. No cloth simulation: the skirts do not flutter, the front lifts
+with the knees like a stiff bell, and in the jump a knee can show through at the side. The hair keeps its shared colour (`Hair_Long` is darker
 than the braid). Female.glb is 78,200 triangles, 11.7 MB.
 
 ## Not yet (the characters' package, part 2)
