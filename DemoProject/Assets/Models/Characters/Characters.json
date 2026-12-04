@@ -147,8 +147,12 @@
   },
   "files": {
     "Female.glb": {
-      "bytes": 11734448,
+      "bytes": 12797020,
       "nodes": [
+        "Blouse_Body",
+        "Blouse_Sash",
+        "Blouse_Skirt",
+        "Blouse_Sleeves",
         "Dress_Belt",
         "Dress_Bodice",
         "Dress_Overskirt",
@@ -162,6 +166,8 @@
         "Hair_Buns",
         "Hair_BuzzedFemale",
         "Hair_Long",
+        "Hair_Loose",
+        "Hair_Loose_Back",
         "Hands",
         "Peasant_Arms",
         "Peasant_Body",
@@ -179,7 +185,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 78230,
+      "triangles": 97344,
       "variants": [
         "Red",
         "Green",

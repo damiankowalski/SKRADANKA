@@ -4,7 +4,7 @@
 |---|---|
 | `Thief.glb` | The thief: the ranger's outfit in dark, earthy colours (umber cloth, dulled leather), a black hood and a black cloak (`Cloak`, modelled by `ImportCharacters.py`, skinned to the spine and the thighs: it moves with the body and does not flutter), a face (eyes, eyebrows), no pauldron. |
 | `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
-| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`) and bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
+| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`); the woman in white's blouse, skirt and sash (`Blouse_*`) and long wavy hair (`Hair_Loose`, `Hair_Loose_Back`); bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
 All are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
@@ -112,7 +112,25 @@ the gloves and the leggings. `ImportCharacters.py` (`"bare_hands"`, `"boot_shaft
 Under the skirts she wears the peasant's dark leggings as stockings (`Peasant_Legs`), so wherever the hem lifts (a
 crouch, the run) there are shins above the shoes. No cloth simulation: the skirts do not flutter, the front lifts
 with the knees like a stiff bell, and in the jump a knee can show through at the side. The hair keeps its shared colour (`Hair_Long` is darker
-than the braid). Female.glb is 78,200 triangles, 11.7 MB.
+than the braid). Female.glb was 78,200 triangles, 11.7 MB, before the woman in white.
+
+## The woman in white
+
+After the owner's second photo (2026-12-04): a loose white linen blouse with a round neck and full sleeves gathered at
+the wrists, a long black skirt to the ankles under a wide black sash, stockings and shoes, and long wavy chestnut hair
+down her back. `ImportCharacters.py` (`"blouse"` in `CHARACTERS`):
+
+* `blouse_from_body`: `Blouse_Body` (the female body from the hips to a round neck, pushed out and blousing above the
+  sash) and `Blouse_Sleeves` (from the shoulders to the wrists, full in the middle, gathered at the cuffs), copies of
+  the body, so they keep its skinning; the neck's skin is the maid's `Dress_Skin`;
+* `add_blouse`: `Blouse_Skirt` and `Blouse_Sash`, shells like the maid's skirts (`skirt`), skinned to the pelvis and
+  the thighs;
+* `add_hair_curtain`: `Hair_Loose` (the pack's `Hair_Long` in her own colour) and `Hair_Loose_Back`, a curtain of waves
+  hanging from under it down the back to 1.1 m, its locks' ends uneven, skinned to the head above the neck and the
+  chest and clavicles below.
+
+No cloth or hair simulation: the hair moves with the head and the chest. In the run the skirt opens between the legs.
+Female.glb with her is 97,300 triangles, 12.8 MB.
 
 ## Not yet (the characters' package, part 2)
 

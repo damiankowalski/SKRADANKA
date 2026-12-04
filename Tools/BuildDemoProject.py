@@ -274,7 +274,8 @@ COOK = male("Peasant", "Hair_Buzzed")
 FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
                 "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves",
                 "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves",
-                "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid", "Hair_Buns",
+                "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves",
+                "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns",
                 "Hair_BuzzedFemale"]
 
 
@@ -288,6 +289,10 @@ def female(*wearing):
 # peasant's tunic over leggings, gloves and boots; a woman at the tavern lets her hair down.
 MAID = female("Dress", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair_Long", "Hair_Braid")
 TOWNSWOMAN = female("Peasant", "Hair_Long")
+# The woman in white, after the owner's second photo (2026-12-04): a loose white linen blouse with full sleeves, a long
+# black skirt under a wide black sash, stockings and shoes, long wavy chestnut hair down her back (the neck's skin is
+# the maid's dress's, which the blouse covers but for the neck).
+WOMAN_IN_WHITE = female("Blouse", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair_Loose", "Dress_Skin")
 # Hoods over the peasant's clothes: townsfolk out at night.
 HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")
 HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood")
@@ -304,6 +309,7 @@ WARDROBE = {
     "ranger": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted"),
     "maid": MAID,
     "townswoman": TOWNSWOMAN,
+    "woman in white": WOMAN_IN_WHITE,
     "townswoman, hooded": HOODED_TOWNSWOMAN,
     "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
     "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
@@ -2177,7 +2183,7 @@ def build_audio_lab():
 # The character lab's figures: name, label, character.
 CHARACTER_LAB_FIGURES = (("Fig_Thief", "thief", THIEF), ("Fig_Watchman", "watchman", WATCHMAN),
                          ("Fig_Sergeant", "sergeant", KNIGHT), ("Fig_Cook", "cook, servant", COOK),
-                         ("Fig_Maid", "maid, townswoman", MAID))
+                         ("Fig_Maid", "maid, townswoman", MAID), ("Fig_Woman", "woman in white", WOMAN_IN_WHITE))
 
 
 # Their faces: three different ones, the thief his own.

@@ -384,7 +384,11 @@ maid in an ankle-length dress with bare hands instead of the peasant's gloves (M
 belt, a brown braid over the shoulder, bare hands and fairer skin; the bodice and sleeves copies of the female body, the
 skirts, belt and braid modelled by script and skinned to the pelvis and thighs; the gloves split off the sleeves into
 `Peasant_Gloves`, the female body's hands as `Hands`; `Female.glb` 78,200 triangles, 11.7 MB; townswomen keep the
-gloves and leggings). Next: E2 headwear, E3 armour, E4 cloaks, E5 hair.
+gloves and leggings; #70). Then the woman in white after the owner's photo 2 (M, approved 2026-12-04; done in this
+PR): a loose white blouse with full sleeves (copies of the female body), a long black skirt under a black sash, long
+wavy chestnut hair (the pack's long hair recoloured and a curtain of waves down the back), a sixth figure in the
+character lab and a Wardrobe look; `Female.glb` 97,300 triangles, 12.8 MB. Next:
+E2 headwear, E3 armour, E4 cloaks, E5 hair.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a

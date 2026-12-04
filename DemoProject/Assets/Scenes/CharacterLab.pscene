@@ -145,7 +145,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -6.25,
             0,
             -3.0
           ],
@@ -281,7 +281,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -6.25,
             3.2,
             -1.8
           ],
@@ -364,7 +364,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -3.75,
             0,
             -3.0
           ],
@@ -564,7 +564,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -3.75,
             3.2,
             -1.8
           ],
@@ -647,7 +647,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -1.25,
             0,
             -3.0
           ],
@@ -771,7 +771,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -1.25,
             3.2,
             -1.8
           ],
@@ -854,7 +854,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            1.25,
             0,
             -3.0
           ],
@@ -948,7 +948,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            1.25,
             3.2,
             -1.8
           ],
@@ -1031,7 +1031,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            3.75,
             0,
             -3.0
           ],
@@ -1096,6 +1096,12 @@
             "Peasant_Gloves",
             "Peasant_Body",
             "Peasant_Shafts",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Loose",
+            "Hair_Loose_Back",
             "Hair_Buns",
             "Hair_BuzzedFemale"
           ],
@@ -1129,7 +1135,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            3.75,
             3.2,
             -1.8
           ],
@@ -1208,6 +1214,194 @@
       "ID": "1029",
       "Components": {
         "Tag": {
+          "Tag": "Fig_Woman"
+        },
+        "Transform": {
+          "Translation": [
+            6.25,
+            0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1030",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Body",
+            "Peasant_Shafts",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1029"
+    },
+    {
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Fig_Woman_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            6.25,
+            3.2,
+            -1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1032",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1031"
+    },
+    {
+      "ID": "1033",
+      "Components": {
+        "Tag": {
           "Tag": "Camera"
         },
         "Transform": {
@@ -1235,7 +1429,7 @@
       }
     },
     {
-      "ID": "1030",
+      "ID": "1034",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -1273,7 +1467,7 @@
       }
     },
     {
-      "ID": "1031",
+      "ID": "1035",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -1304,10 +1498,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1030"
+      "Parent": "1034"
     },
     {
-      "ID": "1032",
+      "ID": "1036",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -1338,10 +1532,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1031"
+      "Parent": "1035"
     },
     {
-      "ID": "1033",
+      "ID": "1037",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -1372,10 +1566,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1031"
+      "Parent": "1035"
     },
     {
-      "ID": "1034",
+      "ID": "1038",
       "Components": {
         "Tag": {
           "Tag": "CharacterLab"
@@ -1400,7 +1594,7 @@
         "Script": {
           "Script": "Scripts/Lab/CharacterLab.lua",
           "Properties": {
-            "figure_names": "Fig_Thief:thief,Fig_Watchman:watchman,Fig_Sergeant:sergeant,Fig_Cook:cook, servant,Fig_Maid:maid, townswoman"
+            "figure_names": "Fig_Thief:thief,Fig_Watchman:watchman,Fig_Sergeant:sergeant,Fig_Cook:cook, servant,Fig_Maid:maid, townswoman,Fig_Woman:woman in white"
           }
         }
       }
