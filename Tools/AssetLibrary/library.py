@@ -25,8 +25,10 @@ REPO = HERE.parent.parent
 ASSETS = REPO / "DemoProject" / "Assets"
 DECISIONS = REPO / "docs" / "assets" / "decisions.json"
 AUDIOGEN_OUT = REPO / "Tools" / "AudioGen" / "out"
+CAST = REPO / "docs" / "art" / "characters" / "cast.json"
+VIEW_ORDER = ("front", "three_quarter", "side", "back")
 
-KINDS = ("texture", "prop", "sound", "model")
+KINDS = ("texture", "prop", "sound", "model", "character")
 STATUSES = ("candidate", "accepted", "change", "archived")
 # A sound candidate's decision as the listening room writes it (Tools/AudioGen/review.py).
 TO_FEEDBACK = {"accepted": "accept", "change": "change", "archived": "reject", "candidate": None}
@@ -165,10 +167,31 @@ def scan_models(used, assets=ASSETS):
     return found
 
 
-def scan(assets=ASSETS, audiogen_out=AUDIOGEN_OUT, decisions_path=DECISIONS):
+def scan_characters(cast_path=CAST):
+    """The cast (Tools/BuildDemoProject.py CAST, written to docs/art/characters/cast.json): one card per character with
+    its pictures from four sides (Turnarounds.jsonl), what it wears and carries, where it stands and its attributes."""
+    data = read_json(cast_path) if Path(cast_path).is_file() else None
+    found = []
+    for member in (data or {}).get("cast", []):
+        views = [{"view": view, "path": member["views"][view]} for view in VIEW_ORDER
+                 if view in member.get("views", {}) and (REPO / member["views"][view]).is_file()]
+        details = {"file": member.get("file"), "face": member.get("face"), "kit": member.get("kit") or None,
+                   "source": member.get("source")}
+        details.update(member.get("attributes") or {})
+        found.append({
+            "id": f"character:{member['id']}", "kind": "character", "name": member.get("name", member["id"]),
+            "group": "cast", "note": member.get("role", ""), "preview": views[0]["path"] if views else "",
+            "views": views, "provenance": rel(cast_path), "in_game": bool(member.get("used_in")),
+            "location": f"Models/Characters/{member.get('file', '')}", "used_in": member.get("used_in", []),
+            "wears": member.get("wears", []), "details": details, "default_status": "candidate"})
+    return found
+
+
+def scan(assets=ASSETS, audiogen_out=AUDIOGEN_OUT, decisions_path=DECISIONS, cast_path=CAST):
     """Every asset with its status: the owner's decision where there is one, else the default of its kind."""
     used = usage_index(assets)
     found = scan_textures(used, assets) + scan_props(used, assets) + scan_sounds(used, assets, audiogen_out) + scan_models(used, assets)
+    found += scan_characters(cast_path)
     decisions = load_decisions(decisions_path)["assets"]
     for asset in found:
         decision = decisions.get(asset["id"])

@@ -54,6 +54,25 @@ class ScanTests(unittest.TestCase):
         ids = [a["id"] for a in self.assets]
         self.assertEqual(len(ids), len(set(ids)), "ids are unique")
 
+    def test_the_cast_has_its_pictures_from_four_sides_and_its_places(self):
+        cast = [a for a in self.assets if a["kind"] == "character"]
+        self.assertIn("character:thief", [a["id"] for a in cast])
+        for member in cast:
+            self.assertEqual([v["view"] for v in member["views"]], list(library.VIEW_ORDER), member["id"])
+            self.assertEqual(member["preview"], member["views"][0]["path"])
+            self.assertTrue(member["note"], "a role")
+        maid = next(a for a in cast if a["id"] == "character:maid")
+        self.assertEqual(maid["location"], "Models/Characters/Female.glb")
+        self.assertIn("Scenes/Mission1.pscene: Maid", maid["used_in"])
+        self.assertIn("Dress_Overskirt", maid["wears"])
+        self.assertTrue(maid["in_game"])
+        white = next(a for a in cast if a["id"] == "character:woman_in_white")
+        self.assertFalse(white["in_game"], "in no level yet")
+        self.assertEqual(library.query(self.assets, kind="character", search="maid")[0]["id"], "character:maid")
+
+    def test_a_missing_cast_file_lists_no_characters(self):
+        self.assertEqual(library.scan_characters(Path(self.temp.name) / "missing.json"), [])
+
     def test_a_prop_has_its_thumbnail_triangles_and_place(self):
         crate = next(a for a in self.assets if a["id"] == "prop:crate_small")
         self.assertEqual(crate["location"], "Models/Props/crate/crate_small.glb")

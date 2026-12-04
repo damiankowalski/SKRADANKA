@@ -1,0 +1,431 @@
+{
+  "cast": [
+    {
+      "id": "thief",
+      "name": "the thief",
+      "role": "The player: a master thief in dark, earthy clothes, a black hood and a black cloak.",
+      "file": "Thief.glb",
+      "wears": [
+        "Cloak",
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet_Boots",
+        "Ranger_Head_Hood",
+        "Ranger_Legs"
+      ],
+      "face": "plain",
+      "kit": [
+        "crossbow (back)",
+        "blackjack (right hip)"
+      ],
+      "source": "Quaternius ranger (CC0), recoloured and cloaked by script (#67)",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Cloister.pscene: Player",
+        "Scenes/Mission1.pscene: Player",
+        "Scenes/Stealth.pscene: Player"
+      ],
+      "lab": {
+        "entity": "Cast_thief",
+        "position": [
+          -10.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_thief",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/thief_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/thief_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/thief_side.png",
+        "back": "docs/art/characters/turnarounds/thief_back.png"
+      }
+    },
+    {
+      "id": "watchman",
+      "name": "a watchman",
+      "role": "The town watch on patrol: the slate-blue livery, a sword, a lantern at night.",
+      "file": "Male.glb",
+      "wears": [
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet_Boots",
+        "Ranger_Legs",
+        "Hair_SimpleParted",
+        "Hair_Beard"
+      ],
+      "face": "broad",
+      "kit": [
+        "sword sheathed (left hip)",
+        "lantern (held up)"
+      ],
+      "source": "Quaternius ranger (CC0) in the livery's colours",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Cloister.pscene: GuardNorth",
+        "Scenes/Mission1.pscene: LaneWatch",
+        "Scenes/Mission1.pscene: StreetWatch",
+        "Scenes/Mission1.pscene: SquareWatch",
+        "Scenes/Mission1.pscene: Sexton",
+        "Scenes/Mission1.pscene: CryptWatch",
+        "Scenes/Mission1.pscene: VineWatch",
+        "Scenes/Mission1.pscene: HallGuard",
+        "Scenes/Mission1.pscene: UpperGuard",
+        "Scenes/Mission1.pscene: YardGuard",
+        "Scenes/Stealth.pscene: GuardA"
+      ],
+      "lab": {
+        "entity": "Cast_watchman",
+        "position": [
+          -7.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_watchman",
+        "position": [
+          6.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/watchman_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/watchman_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/watchman_side.png",
+        "back": "docs/art/characters/turnarounds/watchman_back.png"
+      }
+    },
+    {
+      "id": "sergeant",
+      "name": "the sergeant of the watch",
+      "role": "Leads the watch: pauldrons and the hood up, a sword.",
+      "file": "Male.glb",
+      "wears": [
+        "Ranger_Acc_Pauldron",
+        "Ranger_Arms",
+        "Ranger_Arms_Bracer",
+        "Ranger_Body",
+        "Ranger_Body_Belt_1",
+        "Ranger_Body_Belt_2",
+        "Ranger_Feet_Boots",
+        "Ranger_Head_Hood",
+        "Ranger_Legs"
+      ],
+      "face": "stern",
+      "kit": [
+        "sword sheathed (left hip)"
+      ],
+      "source": "Quaternius ranger (CC0) in the livery's colours",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Cloister.pscene: GuardSouth",
+        "Scenes/Mission1.pscene: SouthWatch",
+        "Scenes/Mission1.pscene: TerraceWatch",
+        "Scenes/Stealth.pscene: GuardB"
+      ],
+      "lab": {
+        "entity": "Cast_sergeant",
+        "position": [
+          -5.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_sergeant",
+        "position": [
+          12.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/sergeant_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/sergeant_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/sergeant_side.png",
+        "back": "docs/art/characters/turnarounds/sergeant_back.png"
+      }
+    },
+    {
+      "id": "cook",
+      "name": "the cook",
+      "role": "The manor's cook; servants, scullions and innkeepers wear the same.",
+      "file": "Male.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hair_Buzzed"
+      ],
+      "face": "heavy",
+      "kit": [],
+      "source": "Quaternius peasant (CC0)",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Mission1.pscene: Innkeeper",
+        "Scenes/Mission1.pscene: Scullion",
+        "Scenes/Stealth.pscene: Cook",
+        "Scenes/Stealth.pscene: Servant"
+      ],
+      "lab": {
+        "entity": "Cast_cook",
+        "position": [
+          -2.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_cook",
+        "position": [
+          18.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/cook_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/cook_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/cook_side.png",
+        "back": "docs/art/characters/turnarounds/cook_back.png"
+      }
+    },
+    {
+      "id": "maid",
+      "name": "the maid",
+      "role": "The manor's maid: a green linen dress over a cream one, a cord belt, a braid.",
+      "file": "Female.glb",
+      "wears": [
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hands",
+        "Dress_Bodice",
+        "Dress_Sleeves",
+        "Dress_Skin",
+        "Dress_Overskirt",
+        "Dress_Underskirt",
+        "Dress_Belt",
+        "Hair_Long",
+        "Hair_Braid"
+      ],
+      "face": "round",
+      "kit": [],
+      "source": "The owner's photo 1 (2026-12-04), modelled by script (#70)",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Mission1.pscene: Maid"
+      ],
+      "lab": {
+        "entity": "Cast_maid",
+        "position": [
+          0.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_maid",
+        "position": [
+          24.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/maid_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/maid_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/maid_side.png",
+        "back": "docs/art/characters/turnarounds/maid_back.png"
+      }
+    },
+    {
+      "id": "townswoman",
+      "name": "a townswoman",
+      "role": "Townsfolk: the peasant's tunic over leggings, gloves and boots, long hair.",
+      "file": "Female.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Gloves",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Shafts",
+        "Peasant_Legs",
+        "Hair_Long"
+      ],
+      "face": "gaunt",
+      "kit": [],
+      "source": "Quaternius peasant (CC0) on the female body",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Mission1.pscene: Patron2"
+      ],
+      "lab": {
+        "entity": "Cast_townswoman",
+        "position": [
+          2.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_townswoman",
+        "position": [
+          30.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/townswoman_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/townswoman_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/townswoman_side.png",
+        "back": "docs/art/characters/turnarounds/townswoman_back.png"
+      }
+    },
+    {
+      "id": "townsman_hooded",
+      "name": "a townsman, hooded",
+      "role": "Townsfolk out at night, the hood up.",
+      "file": "Male.glb",
+      "wears": [
+        "Ranger_Head_Hood",
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs"
+      ],
+      "face": "beaky",
+      "kit": [],
+      "source": "Quaternius peasant and ranger hood (CC0)",
+      "attributes": {},
+      "used_in": [
+        "Scenes/Mission1.pscene: Patron1"
+      ],
+      "lab": {
+        "entity": "Cast_townsman_hooded",
+        "position": [
+          5.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_townsman_hooded",
+        "position": [
+          36.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/townsman_hooded_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/townsman_hooded_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/townsman_hooded_side.png",
+        "back": "docs/art/characters/turnarounds/townsman_hooded_back.png"
+      }
+    },
+    {
+      "id": "townswoman_hooded",
+      "name": "a townswoman, hooded",
+      "role": "Townsfolk out at night, the hood up.",
+      "file": "Female.glb",
+      "wears": [
+        "Ranger_Head_Hood",
+        "Peasant_Arms",
+        "Peasant_Gloves",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Shafts",
+        "Peasant_Legs"
+      ],
+      "face": "plain",
+      "kit": [],
+      "source": "Quaternius peasant and ranger hood (CC0) on the female body",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_townswoman_hooded",
+        "position": [
+          7.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_townswoman_hooded",
+        "position": [
+          42.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/townswoman_hooded_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/townswoman_hooded_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/townswoman_hooded_side.png",
+        "back": "docs/art/characters/turnarounds/townswoman_hooded_back.png"
+      }
+    },
+    {
+      "id": "woman_in_white",
+      "name": "the woman in white",
+      "role": "Not in a level yet: a loose white blouse, a long black skirt under a sash, long wavy hair.",
+      "file": "Female.glb",
+      "wears": [
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hands",
+        "Dress_Skin",
+        "Blouse_Body",
+        "Blouse_Sleeves",
+        "Blouse_Skirt",
+        "Blouse_Sash",
+        "Hair_Loose",
+        "Hair_Loose_Back"
+      ],
+      "face": "plain",
+      "kit": [],
+      "source": "The owner's photo 2 (2026-12-04), modelled by script (#71)",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_woman_in_white",
+        "position": [
+          10.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_woman_in_white",
+        "position": [
+          48.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/woman_in_white_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/woman_in_white_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/woman_in_white_side.png",
+        "back": "docs/art/characters/turnarounds/woman_in_white_back.png"
+      }
+    }
+  ]
+}

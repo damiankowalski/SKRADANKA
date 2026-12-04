@@ -19,6 +19,9 @@ h2{font-size:14px;color:var(--dim);margin:18px 0 8px;font-weight:600;text-transf
 [hidden]{display:none!important}
 .card.accepted{border-top-color:var(--ok)}.card.change{border-top-color:var(--chg)}.card.archived{border-top-color:var(--arc);opacity:.7}
 .thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:#0e1012;display:block}
+.thumb.tall{aspect-ratio:2/3;object-fit:contain}
+.views{display:flex;gap:4px}.views img{flex:1;min-width:0;aspect-ratio:2/3;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:pointer;opacity:.75}
+.views img.on{opacity:1;border-color:#5a6578}
 .nothumb{width:100%;aspect-ratio:2.4;border-radius:5px;background:#0e1012;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:12px}
 audio{width:100%;height:30px}
 .name{font-weight:600;word-break:break-all}.meta{color:var(--dim);font-size:12px}.note{font-size:12px;color:#c9ccd1}
@@ -39,7 +42,8 @@ a{color:#8cb4ea}
 </header>
 <main id="list"></main>
 <script>
-const KIND = {all: "Wszystko", texture: "Tekstury", prop: "Rekwizyty", sound: "Dźwięki", model: "Modele"};
+const KIND = {all: "Wszystko", texture: "Tekstury", prop: "Rekwizyty", sound: "Dźwięki", model: "Modele", character: "Postacie"};
+const VIEW = {front: "przód", three_quarter: "3/4", side: "bok", back: "tył"};
 const STATUS = {candidate: "kandydat", accepted: "zaakceptowany", change: "do poprawy", archived: "archiwum"};
 const BUTTON = {accepted: "✓ akceptuj", change: "↻ popraw", archived: "🗄 archiwum", candidate: "○ kandydat"};
 let assets = [], kind = "all", statuses = new Set();
@@ -116,6 +120,9 @@ function applySoon() { clearTimeout(typing); typing = setTimeout(apply, 120); }
 function card(a) {
   let preview = `<div class="nothumb">brak podglądu</div>`;
   if (a.preview && a.preview.endsWith(".png")) preview = `<img class="thumb" loading="lazy" decoding="async" src="${file(a.preview)}" alt="">`;
+  if (a.kind === "character" && a.views && a.views.length) preview =
+    `<img class="thumb tall main" loading="lazy" decoding="async" src="${file(a.views[0].path)}" alt="">
+     <div class="views">${a.views.map((v, i) => `<img class="${i ? "" : "on"}" loading="lazy" decoding="async" src="${file(v.path)}" title="${VIEW[v.view] || v.view}" alt="${VIEW[v.view] || v.view}">`).join("")}</div>`;
   if (a.preview && a.preview.endsWith(".wav")) preview = `<button class="play" data-src="${esc(file(a.preview))}">▶ odtwórz</button>`;
   const details = Object.entries(a.details || {}).filter(([, v]) => v !== null && v !== "" && v !== undefined)
     .map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join(" / ") : v)}`).join(" · ");
@@ -162,7 +169,12 @@ async function decide(cardEl, status) {
 }
 document.addEventListener("click", e => {
   const k = e.target.closest("[data-k]"), s = e.target.closest("#statuses [data-s]"), b = e.target.closest(".decide button");
-  const p = e.target.closest("button.play");
+  const p = e.target.closest("button.play"), v = e.target.closest(".views img");
+  if (v) {
+    const c = v.closest(".card");
+    c.querySelector("img.main").src = v.src;
+    c.querySelectorAll(".views img").forEach(x => x.classList.toggle("on", x === v));
+  }
   if (k) { kind = k.dataset.k; try { localStorage.setItem("kind", kind); } catch (err) {} apply(); }
   if (s) { statuses.has(s.dataset.s) ? statuses.delete(s.dataset.s) : statuses.add(s.dataset.s); apply(); }
   if (b) decide(b.closest(".card"), b.dataset.s);

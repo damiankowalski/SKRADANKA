@@ -315,6 +315,162 @@ WARDROBE = {
     "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
 }
 
+# The cast: every character of the game, one entry each (the character gallery: Tools/AssetLibrary's Characters tab,
+# the character lab's Cast tab and its second row, docs/art/characters). A character is a look (what it wears), a
+# face (Scripts/AI/Faces.lua: the one it shows in the gallery; in the levels every extra gets the face face_of gives
+# its name), what it carries (kit_of, a lantern) and free attributes, which the owner adds as the game needs them
+# ({"name": "value"}: shown in the gallery and the lab, written to Scripts/AI/Cast.lua for scripts). Changing a look
+# here changes it in every level that uses it; the gallery's pictures follow after Turnarounds.jsonl is run.
+CAST = [
+    {"id": "thief", "name": "the thief", "look": THIEF, "face": "plain",
+     "role": "The player: a master thief in dark, earthy clothes, a black hood and a black cloak.",
+     "source": "Quaternius ranger (CC0), recoloured and cloaked by script (#67)", "attributes": {}},
+    {"id": "watchman", "name": "a watchman", "look": WATCHMAN, "face": "broad", "lantern": True,
+     "role": "The town watch on patrol: the slate-blue livery, a sword, a lantern at night.",
+     "source": "Quaternius ranger (CC0) in the livery's colours", "attributes": {}},
+    {"id": "sergeant", "name": "the sergeant of the watch", "look": KNIGHT, "face": "stern",
+     "role": "Leads the watch: pauldrons and the hood up, a sword.",
+     "source": "Quaternius ranger (CC0) in the livery's colours", "attributes": {}},
+    {"id": "cook", "name": "the cook", "look": COOK, "face": "heavy",
+     "role": "The manor's cook; servants, scullions and innkeepers wear the same.",
+     "source": "Quaternius peasant (CC0)", "attributes": {}},
+    {"id": "maid", "name": "the maid", "look": MAID, "face": "round",
+     "role": "The manor's maid: a green linen dress over a cream one, a cord belt, a braid.",
+     "source": "The owner's photo 1 (2026-12-04), modelled by script (#70)", "attributes": {}},
+    {"id": "townswoman", "name": "a townswoman", "look": TOWNSWOMAN, "face": "gaunt",
+     "role": "Townsfolk: the peasant's tunic over leggings, gloves and boots, long hair.",
+     "source": "Quaternius peasant (CC0) on the female body", "attributes": {}},
+    {"id": "townsman_hooded", "name": "a townsman, hooded", "look": HOODED_TOWNSMAN, "face": "beaky",
+     "role": "Townsfolk out at night, the hood up.",
+     "source": "Quaternius peasant and ranger hood (CC0)", "attributes": {}},
+    {"id": "townswoman_hooded", "name": "a townswoman, hooded", "look": HOODED_TOWNSWOMAN, "face": "plain",
+     "role": "Townsfolk out at night, the hood up.",
+     "source": "Quaternius peasant and ranger hood (CC0) on the female body", "attributes": {}},
+    {"id": "woman_in_white", "name": "the woman in white", "look": WOMAN_IN_WHITE, "face": "plain",
+     "role": "Not in a level yet: a loose white blouse, a long black skirt under a sash, long wavy hair.",
+     "source": "The owner's photo 2 (2026-12-04), modelled by script (#71)", "attributes": {}},
+]
+CAST_ROW_Z = -12.0  # the character lab's second row, the cast, behind the figures
+CAST_SPACING = 2.5
+# The gallery's pictures: the figure turned to each yaw (180 faces the camera), shot from the front, 2:3.
+CAST_VIEWS = (("front", 180.0), ("three_quarter", 135.0), ("side", 90.0), ("back", 0.0))
+CAST_SHOT = {"width": 400, "height": 600, "fov": 30.0, "distance": 4.2, "height_m": 0.95}
+
+
+STUDIO_SPACING = 6.0  # the character studio: far enough apart that no neighbour stands in a picture
+
+
+def cast_x(index):
+    return (index - (len(CAST) - 1) / 2) * CAST_SPACING
+
+
+def build_character_studio():
+    """The character studio (Scenes/CharacterStudio.pscene): where the gallery's pictures are taken
+    (docs/art/characters/Turnarounds.jsonl). Every cast member as in the lab's second row, 6 m apart, under a warm key
+    light, a cool fill and a rim light, on stone, no fog, no player and no panel in the picture."""
+    doc = Document("PenumbraScene")
+    add_environment(doc, ambient=0.1, map_intensity=0.4, fog=0.0, moon=0.2)
+    width = STUDIO_SPACING * len(CAST) + 10
+    box(doc, "Ground", (width / 2 - 8, -0.5, 0), (width, 1, 20), (0.3, 0.3, 0.32), surface="Stone")
+    # A dark backdrop behind them: the night sky's bright lamps would bloom over the figures.
+    box(doc, "Backdrop", (width / 2 - 8, 4.0, -3.0), (width, 9, 0.5), (0.06, 0.06, 0.07))
+    for index, member in enumerate(CAST):
+        x = index * STUDIO_SPACING
+        figure = doc.add(f"Studio_{member['id']}", Transform=transform((x, 0, 0), (0, 180, 0)))
+        character_model(doc, figure, member["look"], lantern=member.get("lantern", False), face=member["face"])
+        for name, offset, colour, intensity in (("Key", (-1.6, 2.6, 2.2), (1.0, 0.9, 0.78), 14.0),
+                                                ("Fill", (1.8, 1.4, 1.8), (0.75, 0.82, 1.0), 5.0),
+                                                ("Rim", (0.4, 2.4, -2.0), (0.9, 0.9, 1.0), 9.0)):
+            doc.add(f"Studio_{member['id']}_{name}", Transform=transform((x + offset[0], offset[1], offset[2])),
+                    PointLight={"Color": list(colour), "Intensity": intensity, "Range": 6.0, "Flicker": 0.0,
+                                "CastShadows": name == "Key"})
+    doc.add("Camera", Transform=transform((0, 1.0, 4.2)), Camera={"VerticalFOV": 30.0, "NearClip": 0.05, "FarClip": 200.0})
+    doc.save("Scenes/CharacterStudio.pscene")
+
+
+def cast_kit(member):
+    """What a cast member carries, as words for the gallery."""
+    where = {"hip_r": "right hip", "hip_l": "left hip"}
+    kit = [f"{prop.replace('_', ' ')} ({where.get(socket, socket)})" for prop, socket in kit_of(member["look"])]
+    return kit + (["lantern (held up)"] if member.get("lantern") else [])
+
+
+def cast_usage():
+    """{cast id: ["Scenes/<scene>: <entity>", ...]}: where every look stands in the levels (the labs and the studio left out)."""
+    looks = {(member["look"][0], tuple(sorted(member["look"][1]))): member["id"] for member in CAST}
+    used = {member["id"]: [] for member in CAST}
+    for path in sorted((ASSETS / "Scenes").glob("*.pscene")):
+        if path.stem.endswith(("Lab", "Studio")) or path.stem == "FeatureTest":
+            continue
+        entities = json.loads(path.read_text(encoding="utf-8"))["Entities"]
+        names = {e["ID"]: e["Components"]["Tag"]["Tag"] for e in entities}
+        for entity in entities:
+            mesh = entity["Components"].get("Mesh", {})
+            if not mesh.get("Mesh", "").startswith("Models/Characters/"):
+                continue
+            key = (mesh["Mesh"].split("/")[-1], tuple(sorted(mesh.get("HiddenNodes", []))))
+            if key in looks:
+                used[looks[key]].append(f"Scenes/{path.name}: {names.get(entity.get('Parent'), '?')}")
+    return used
+
+
+def lua_string(text):
+    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def write_cast():
+    """The cast for the lab (Scripts/AI/Cast.lua), for the asset library (docs/art/characters/cast.json) and the
+    engine commands that shoot every cast member from four sides (docs/art/characters/Turnarounds.jsonl)."""
+    used = cast_usage()
+    art = ROOT.parent / "docs" / "art" / "characters"
+    art.mkdir(parents=True, exist_ok=True)
+    records = []
+    for index, member in enumerate(CAST):
+        file, hidden = member["look"]
+        parts = {"Female.glb": FEMALE_PARTS, "Male.glb": MALE_PARTS, "Thief.glb": THIEF_PARTS}[file]
+        records.append({
+            "id": member["id"], "name": member["name"], "role": member["role"], "file": file,
+            "wears": [part for part in parts if part not in hidden], "face": member["face"], "kit": cast_kit(member),
+            "source": member["source"], "attributes": member["attributes"], "used_in": used[member["id"]],
+            "lab": {"entity": f"Cast_{member['id']}", "position": [cast_x(index), 0.0, CAST_ROW_Z]},
+            "studio": {"entity": f"Studio_{member['id']}", "position": [index * STUDIO_SPACING, 0.0, 0.0]},
+            "views": {view: f"docs/art/characters/turnarounds/{member['id']}_{view}.png" for view, _ in CAST_VIEWS}})
+    (art / "cast.json").write_text(json.dumps({"cast": records}, indent=2) + "\n", encoding="utf-8")
+
+    lines = ["-- Written by Tools/BuildDemoProject.py (CAST): do not edit. Every character of the game, in order: what it",
+             "-- wears, its face, what it carries, where it stands in the levels and the owner's attributes.", "return {"]
+    for record in records:
+        attributes = ", ".join(f"{{ {lua_string(k)}, {lua_string(v)} }}" for k, v in record["attributes"].items())
+        lines += [f"    {{ id = {lua_string(record['id'])}, name = {lua_string(record['name'])}, file = {lua_string(record['file'])},",
+                  f"      entity = {lua_string(record['lab']['entity'])}, face = {lua_string(record['face'])},",
+                  f"      role = {lua_string(record['role'])},",
+                  f"      source = {lua_string(record['source'])},",
+                  "      kit = { " + ", ".join(lua_string(k) for k in record["kit"]) + " },",
+                  "      used_in = { " + ", ".join(lua_string(u) for u in record["used_in"]) + " },",
+                  "      attributes = {" + (f" {attributes} " if attributes else "") + "} },"]
+    lines.append("}")
+    (ASSETS / "Scripts" / "AI" / "Cast.lua").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+    shot = CAST_SHOT
+    commands = ["# The character gallery's pictures (Tools/BuildDemoProject.py writes this file; do not edit): every cast",
+                "# member in the character studio (Scenes/CharacterStudio.pscene), turned to four sides.",
+                "# PenumbraEditor --headless --exec docs/art/characters/Turnarounds.jsonl --project DemoProject",
+                json.dumps({"cmd": "scene.open", "path": "Scenes/CharacterStudio.pscene"}),
+                json.dumps({"cmd": "play"}),
+                json.dumps({"cmd": "simulate", "frames": 30})]
+    for record in records:
+        x, _, z = record["studio"]["position"]
+        camera = {"position": [x, shot["height_m"], z + shot["distance"]], "target": [x, shot["height_m"], z], "fov": shot["fov"]}
+        for view, yaw in CAST_VIEWS:
+            commands += [json.dumps({"cmd": "entity.set", "name": record["studio"]["entity"],
+                                     "components": {"Transform": {"Rotation": [0.0, yaw, 0.0]}}}),
+                         json.dumps({"cmd": "simulate", "frames": 2}),
+                         json.dumps({"cmd": "render.screenshot", "path": record["views"][view], "width": shot["width"],
+                                     "height": shot["height"], "camera": camera})]
+        commands.append(json.dumps({"cmd": "entity.set", "name": record["studio"]["entity"],
+                                    "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}))
+    (art / "Turnarounds.jsonl").write_text("\n".join(commands) + "\n", encoding="utf-8")
+
 
 def write_wardrobe_lua():
     parts = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS, "Thief.glb": THIEF_PARTS}
@@ -2196,7 +2352,7 @@ def build_character_lab():
     switches the light: the lamps, the moon only (how a guard sees them at night), or bright."""
     doc = Document("PenumbraScene")
     add_environment(doc, ambient=0.03, map_intensity=0.2, fog=0.004, moon=0.12)
-    box(doc, "Ground", (0, -0.5, 0), (30, 1, 30), (0.3, 0.3, 0.32), surface="Stone")
+    box(doc, "Ground", (0, -0.5, -4), (34, 1, 38), (0.3, 0.3, 0.32), surface="Stone")
     spacing = 2.5
     for index, (name, _, character) in enumerate(CHARACTER_LAB_FIGURES):
         x = (index - (len(CHARACTER_LAB_FIGURES) - 1) / 2) * spacing
@@ -2205,6 +2361,13 @@ def build_character_lab():
         # Each carries what he carries in the game (kit_of); the watchman his lantern up as well.
         character_model(doc, figure, character, lantern=name == "Fig_Watchman", face=CHARACTER_LAB_FACES.get(name))
         lamp(doc, f"{name}_Lamp", (x, 3.2, -1.8), intensity=7.0, light_range=7.0, shadows=False)
+    # The second row: the cast (CAST), each as it is dressed in the game, with its gallery face and its kit.
+    for index, member in enumerate(CAST):
+        x = cast_x(index)
+        figure = doc.add(f"Cast_{member['id']}", Transform=transform((x, 0, CAST_ROW_Z), (0, 180, 0)),
+                         CapsuleCollider={"Radius": 0.3, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
+        character_model(doc, figure, member["look"], lantern=member.get("lantern", False), face=member["face"])
+        lamp(doc, f"Cast_{member['id']}_Lamp", (x, 3.2, CAST_ROW_Z + 1.2), intensity=7.0, light_range=7.0, shadows=False)
     doc.add("Camera", Transform=transform((0, 2.5, 6.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 200.0})
     add_player(doc, (0, 0.05, 2.5))
     doc.add("CharacterLab", Transform=transform(), Script={"Script": "Scripts/Lab/CharacterLab.lua", "Properties": {
@@ -2332,4 +2495,6 @@ if __name__ == "__main__":
     build_character_lab()
     build_sight_lab()
     build_prop_lab()
+    build_character_studio()
+    write_cast()
     print(f"Demo project written to {ROOT}")
