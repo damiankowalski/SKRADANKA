@@ -431,7 +431,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -721,7 +723,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -939,7 +943,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1131,7 +1137,8 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1324,7 +1331,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ],
           "Shapes": [
             {
@@ -1439,7 +1448,7 @@
         },
         "Transform": {
           "Translation": [
-            -12.5,
+            -15.0,
             0,
             -12.0
           ],
@@ -1575,7 +1584,7 @@
         },
         "Transform": {
           "Translation": [
-            -12.5,
+            -15.0,
             3.2,
             -10.8
           ],
@@ -1658,7 +1667,7 @@
         },
         "Transform": {
           "Translation": [
-            -10.0,
+            -12.5,
             0,
             -12.0
           ],
@@ -1725,7 +1734,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1867,7 +1878,7 @@
         },
         "Transform": {
           "Translation": [
-            -10.0,
+            -12.5,
             3.2,
             -10.8
           ],
@@ -1950,7 +1961,7 @@
         },
         "Transform": {
           "Translation": [
-            -7.5,
+            -10.0,
             0,
             -12.0
           ],
@@ -2015,7 +2026,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2081,7 +2094,7 @@
         },
         "Transform": {
           "Translation": [
-            -7.5,
+            -10.0,
             3.2,
             -10.8
           ],
@@ -2164,7 +2177,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -7.5,
             0,
             -12.0
           ],
@@ -2233,7 +2246,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2265,7 +2280,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -7.5,
             3.2,
             -10.8
           ],
@@ -2348,7 +2363,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -5.0,
             0,
             -12.0
           ],
@@ -2425,7 +2440,8 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2457,7 +2473,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -5.0,
             3.2,
             -10.8
           ],
@@ -2540,7 +2556,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -2.5,
             0,
             -12.0
           ],
@@ -2621,7 +2637,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ],
           "Shapes": [
             {
@@ -2657,7 +2675,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -2.5,
             3.2,
             -10.8
           ],
@@ -2740,7 +2758,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            0.0,
             0,
             -12.0
           ],
@@ -2809,7 +2827,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2841,7 +2861,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            0.0,
             3.2,
             -10.8
           ],
@@ -2924,7 +2944,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            2.5,
             0,
             -12.0
           ],
@@ -3004,7 +3024,9 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Long",
-            "Hair_Under_BuzzedFemale"
+            "Hair_Under_BuzzedFemale",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ]
         },
         "Animator": {
@@ -3022,7 +3044,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            2.5,
             3.2,
             -10.8
           ],
@@ -3105,7 +3127,7 @@
         },
         "Transform": {
           "Translation": [
-            7.5,
+            5.0,
             0,
             -12.0
           ],
@@ -3174,7 +3196,9 @@
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -3210,7 +3234,7 @@
         },
         "Transform": {
           "Translation": [
-            7.5,
+            5.0,
             3.2,
             -10.8
           ],
@@ -3293,7 +3317,7 @@
         },
         "Transform": {
           "Translation": [
-            10.0,
+            7.5,
             0,
             -12.0
           ],
@@ -3371,7 +3395,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ]
         },
         "Animator": {
@@ -3389,7 +3415,7 @@
         },
         "Transform": {
           "Translation": [
-            10.0,
+            7.5,
             3.2,
             -10.8
           ],
@@ -3472,7 +3498,7 @@
         },
         "Transform": {
           "Translation": [
-            12.5,
+            10.0,
             0,
             -12.0
           ],
@@ -3641,7 +3667,7 @@
         },
         "Transform": {
           "Translation": [
-            12.5,
+            10.0,
             3.2,
             -10.8
           ],
@@ -3720,6 +3746,380 @@
       "ID": "1085",
       "Components": {
         "Tag": {
+          "Tag": "Cast_lay_brother"
+        },
+        "Transform": {
+          "Translation": [
+            12.5,
+            0,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1086",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1085"
+    },
+    {
+      "ID": "1087",
+      "Components": {
+        "Tag": {
+          "Tag": "Cast_lay_brother_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            12.5,
+            3.2,
+            -10.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1088",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1087"
+    },
+    {
+      "ID": "1089",
+      "Components": {
+        "Tag": {
+          "Tag": "Cast_townswoman_braid"
+        },
+        "Transform": {
+          "Translation": [
+            15.0,
+            0,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1090",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail"
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1089"
+    },
+    {
+      "ID": "1091",
+      "Components": {
+        "Tag": {
+          "Tag": "Cast_townswoman_braid_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            15.0,
+            3.2,
+            -10.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1092",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1091"
+    },
+    {
+      "ID": "1093",
+      "Components": {
+        "Tag": {
           "Tag": "Camera"
         },
         "Transform": {
@@ -3747,7 +4147,7 @@
       }
     },
     {
-      "ID": "1086",
+      "ID": "1094",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -3785,7 +4185,7 @@
       }
     },
     {
-      "ID": "1087",
+      "ID": "1095",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -3816,10 +4216,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1086"
+      "Parent": "1094"
     },
     {
-      "ID": "1088",
+      "ID": "1096",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -3850,10 +4250,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1087"
+      "Parent": "1095"
     },
     {
-      "ID": "1089",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -3884,10 +4284,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1087"
+      "Parent": "1095"
     },
     {
-      "ID": "1090",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "CharacterLab"

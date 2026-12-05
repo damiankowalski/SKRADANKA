@@ -1650,7 +1650,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1755,7 +1757,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1868,7 +1872,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ]
         },
         "Animator": {
@@ -33188,7 +33194,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -33527,7 +33535,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ]
         },
         "Animator": {
@@ -33851,7 +33861,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -34140,7 +34152,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -34408,7 +34422,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -34722,7 +34738,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -35087,7 +35105,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -35400,7 +35420,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -35693,7 +35715,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -35932,7 +35956,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -36221,7 +36247,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ]
         },
         "Animator": {
@@ -36580,7 +36608,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -36823,7 +36853,8 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {

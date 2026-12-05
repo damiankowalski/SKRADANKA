@@ -257,7 +257,8 @@ def build_prefabs():
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
               "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap",
-              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate", "Cloak"]
+              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate", "Cloak", "Hair_Tonsure",
+              "Hair_Ponytail"]
 
 
 def male(*wearing):
@@ -283,7 +284,8 @@ FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ra
                 "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves",
                 "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves",
                 "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns",
-                "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale", "Cloak"]
+                "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale", "Cloak", "Hair_Ponytail",
+                "Hair_Braid_Back"]
 
 
 def female(*wearing):
@@ -300,6 +302,10 @@ TOWNSWOMAN = female("Peasant", "Hair_Long")
 # black skirt under a wide black sash, stockings and shoes, long wavy chestnut hair down her back (the neck's skin is
 # the maid's dress's, which the blouse covers but for the neck).
 WOMAN_IN_WHITE = female("Blouse", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair_Loose", "Dress_Skin")
+# E5's hair styles: a lay brother's tonsure (the short crop, its crown shaved), a townswoman's braid down the back
+# (her hair drawn back, plaited, a leather band at each end) and the ponytails (drawn back, tied with a band).
+LAY_BROTHER = male("Peasant", "Hair_Tonsure")
+BRAIDED_TOWNSWOMAN = female("Peasant", "Hair_BuzzedFemale", "Hair_Braid_Back")
 # The forest witch, after the owner's photo 3 (2026-12-05): her own file (Witch.glb, ImportCharacters.py add_witch), an
 # olive dress with burlap cuffs, a long skirt under a ragged overskirt, a dark shawl, a deep grey-green hood over grey
 # hair, a rust scarf; bare hands, shoes. She carries her staff with its glowing lantern (kit_of).
@@ -334,6 +340,10 @@ WARDROBE = {
     "maid": MAID,
     "townswoman": TOWNSWOMAN,
     "woman in white": WOMAN_IN_WHITE,
+    "townswoman, braid down the back": BRAIDED_TOWNSWOMAN,
+    "townswoman, ponytail": female("Peasant", "Hair_BuzzedFemale", "Hair_Ponytail"),
+    "townsman, ponytail": male("Peasant", "Hair_Buzzed", "Hair_Ponytail"),
+    "lay brother": LAY_BROTHER,
     "townswoman, hooded": HOODED_TOWNSWOMAN,
     "townswoman, hooded, no cloak": female("Peasant", "Ranger_Head_Hood"),
     "townswoman, felt hat": female("Peasant", "Hat_Felt", "Hair_Under_Long"),
@@ -388,6 +398,12 @@ CAST = [
      "role": "Not in a level yet: an old woman of the woods in a deep hood, a shawl and ragged skirts, a staff with a "
              "glowing lantern.",
      "source": "The owner's photo 3 (2026-12-05), modelled by script; the staff by PropGen", "attributes": {}},
+    {"id": "lay_brother", "name": "a lay brother", "look": LAY_BROTHER, "face": "gaunt",
+     "role": "Not in a level yet: a monastery's lay brother in plain clothes, the crown of his head shaved (a tonsure).",
+     "source": "Quaternius peasant and short crop (CC0); the tonsure cut by script (E5)", "attributes": {}},
+    {"id": "townswoman_braid", "name": "a townswoman with a braid", "look": BRAIDED_TOWNSWOMAN, "face": "plain",
+     "role": "Not in a level yet: townsfolk, her hair drawn back into a braid down her back, tied with leather.",
+     "source": "Quaternius peasant (CC0) on the female body; the braid modelled by script (E5)", "attributes": {}},
 ]
 CAST_ROW_Z = -12.0  # the character lab's second row, the cast, behind the figures
 CAST_SPACING = 2.5

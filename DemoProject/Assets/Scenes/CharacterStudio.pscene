@@ -89,7 +89,7 @@
         },
         "Transform": {
           "Translation": [
-            30.0,
+            36.0,
             -0.5,
             0
           ],
@@ -99,7 +99,7 @@
             0
           ],
           "Scale": [
-            76.0,
+            88.0,
             1,
             20
           ]
@@ -145,7 +145,7 @@
         },
         "Transform": {
           "Translation": [
-            30.0,
+            36.0,
             4.0,
             -3.0
           ],
@@ -155,7 +155,7 @@
             0
           ],
           "Scale": [
-            76.0,
+            88.0,
             9,
             0.5
           ]
@@ -490,7 +490,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -796,7 +798,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1030,7 +1034,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1238,7 +1244,8 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1450,7 +1457,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ],
           "Shapes": [
             {
@@ -1654,7 +1663,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -1865,7 +1876,9 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Long",
-            "Hair_Under_BuzzedFemale"
+            "Hair_Under_BuzzedFemale",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ]
         },
         "Animator": {
@@ -2051,7 +2064,9 @@
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2264,7 +2279,9 @@
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
-            "Cloak"
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
           ]
         },
         "Animator": {
@@ -2652,6 +2669,412 @@
     },
     {
       "ID": "1067",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_lay_brother"
+        },
+        "Transform": {
+          "Translation": [
+            66.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1068",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1067"
+    },
+    {
+      "ID": "1069",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_lay_brother_Key"
+        },
+        "Transform": {
+          "Translation": [
+            64.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1070",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_lay_brother_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            67.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1071",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_lay_brother_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            66.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1072",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_braid"
+        },
+        "Transform": {
+          "Translation": [
+            72.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1073",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail"
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1072"
+    },
+    {
+      "ID": "1074",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_braid_Key"
+        },
+        "Transform": {
+          "Translation": [
+            70.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1075",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_braid_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            73.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1076",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_braid_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            72.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1077",
       "Components": {
         "Tag": {
           "Tag": "Camera"

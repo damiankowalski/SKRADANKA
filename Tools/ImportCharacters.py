@@ -34,6 +34,8 @@ What it does, per file:
 * headwear (add_headwear, HATS): a felt hat, a wool cap and a kettle helmet, surfaces of revolution round the head's
   own outline (its skull and the hair styles that go under them, measured above the eyes), rigid on the head bone;
   the hair under them trimmed (Hair_Under_<style>: the style cut above the hats' rims, so nothing pokes through);
+* hair styles (add_hair_styles, E5): a tonsure (add_tonsure: a style's crown shaved) and ponytails and a braid down
+  the back (add_tail: tubes hanging from a drawn-back style, banded, skinned as what they lie on, in its hair's material);
 * bare hands (Female.glb): the peasant's gloves split off the sleeves into a part of their own (Peasant_Gloves) and the
   body's forearms and hands kept as another (Hands); the boots' shafts a part of their own (Peasant_Shafts);
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
@@ -118,7 +120,10 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # outline fits the hats; Hair_Under_<style> is each cut above the rims); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
 # skirt's, the sash's and the hair's colours in sRGB, the waist's, the sash's, the hem's and the hair's heights); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
 # under the skirt: the shoes stay); "armour": E3's gambeson and breastplate over the ranger (add_armour: the colours in
-# sRGB, the plate's lower edge, its top at the front and the back and under the arms, its metal); "age": lines of age painted into the face's skin (age_face: how strongly);
+# sRGB, the plate's lower edge, its top at the front and the back and under the arms, its metal); "styles": E5's hair
+# styles, part name -> a tonsure ("from": the style shaved, "radius", "back": the patch's size and how far behind the
+# top) or a tail ("cap": the style it grows from, "tie": where it is tied, 0 the cap's lowest point at the back, 1 its
+# top; "end": its end's height; "radius"; "plaited": a braid; "over": what it rests on); "age": lines of age painted into the face's skin (age_face: how strongly);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
@@ -131,6 +136,10 @@ PEASANT_AROUND = ("Peasant_Body", "Peasant_Arms", "Peasant_Legs", "Peasant_Glove
 # How much of a cloak's hem follows the thighs, and how far from the middle a side is all its own thigh's (E4: half
 # and 14 cm let the knees through the cloak four times as often).
 CLOAK_FOLLOW, CLOAK_SPLIT = 0.85, 0.06
+# What a ponytail or a braid rests on down the back (add_tail): the clothes' backs, whichever the file has (not the
+# armour: it would hold the hair a hand off every shirt).
+TAIL_OVER = ("Ranger_Body", "Peasant_Body", "Dress_Bodice", "Blouse_Body")
+TAIL_BONES = ("Head", "neck_01", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "pelvis")
 CHARACTERS = {
     # The thief in dark, earthy colours (the owner, 2026-12-03: less visible in the shadows): umber cloth, the leather
     # and buckles dulled, a black hood and a black cloak. The cloak's colour is black wool's real albedo (about 0.03
@@ -142,6 +151,9 @@ CHARACTERS = {
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
                  "headwear": {"hats": ["Hat_Felt", "Hat_Cap", "Helmet_Kettle"], "fit": ["Hair_SimpleParted", "Hair_Buzzed"]},
                  "cloak": {"hem": 0.42, "colour": (0.29, 0.25, 0.2), "around": CLOAK_AROUND + PEASANT_AROUND},
+                 "styles": {"Hair_Tonsure": {"from": "Hair_Buzzed", "radius": 0.052, "back": 0.012},
+                            "Hair_Ponytail": {"cap": "Hair_Buzzed", "tie": 0.15, "end": 1.4, "radius": 0.022,
+                                              "plaited": False, "over": TAIL_OVER}},
                  "armour": {"gambeson": {"colour": (0.47, 0.4, 0.29)},
                             "breastplate": {"colour": (0.42, 0.43, 0.45), "metallic": 0.85, "roughness": 0.5, "low": 1.08,
                                             "top": 1.45, "sides": 1.32}},
@@ -162,6 +174,10 @@ CHARACTERS = {
                    "bare_hands": "Peasant_Arms", "boot_shafts": "Peasant_Feet",
                    "headwear": {"hats": ["Hat_Felt", "Hat_Cap"], "fit": ["Hair_Long", "Hair_BuzzedFemale"]},
                    "cloak": {"hem": 0.4, "colour": (0.25, 0.27, 0.23), "around": CLOAK_AROUND + PEASANT_AROUND},
+                   "styles": {"Hair_Ponytail": {"cap": "Hair_BuzzedFemale", "tie": 0.55, "end": 1.26, "radius": 0.034,
+                                                "plaited": False, "over": TAIL_OVER},
+                              "Hair_Braid_Back": {"cap": "Hair_BuzzedFemale", "tie": 0.15, "end": 1.02, "radius": 0.03,
+                                                  "plaited": True, "over": TAIL_OVER}},
                    "skin": (0.6, 1.22),
                    "dress": {"green": (0.2, 0.3, 0.28), "cream": (0.84, 0.79, 0.69), "trim": (0.8, 0.71, 0.52),
                              "trim_motif": (0.42, 0.36, 0.22), "belt": (0.5, 0.24, 0.14), "waist": 1.06,
@@ -869,6 +885,31 @@ def in_blender(packs, report_path, only=()):
             points += [tuple(evaluated.matrix_world @ v.co) for v in mesh.vertices]
             evaluated.to_mesh_clear()
         return np.array(points)
+
+    def posed_weights(rig, names, bones):
+        """The named meshes' vertices where they lie in the idle's first frame (N, 3) and each one's weights on `bones`
+        ({bone: weight}, summing to 1; vertices on none of them left out). Leaves the idle playing."""
+        scene = bpy.context.scene
+        idle = bpy.data.actions["Idle"]
+        use_action(rig, idle)
+        scene.frame_set(frames(idle)[0])
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        points, weights = [], []
+        for name in names:
+            o = bpy.data.objects.get(name)
+            if o is None:
+                continue
+            groups = {g.index: g.name for g in o.vertex_groups}
+            evaluated = o.evaluated_get(depsgraph)
+            mesh = evaluated.to_mesh()
+            for v, source in zip(mesh.vertices, o.data.vertices):
+                w = {groups[g.group]: g.weight for g in source.groups if g.weight > 0 and groups[g.group] in bones}
+                total = sum(w.values())
+                if total > 0:
+                    points.append(tuple(evaluated.matrix_world @ v.co))
+                    weights.append({bone: x / total for bone, x in w.items()})
+            evaluated.to_mesh_clear()
+        return np.array(points), weights
 
     def hang(P, cy, zs, thetas, sign, window=9.0):
         """Radii (rings, columns) of a garment hanging around points P: at each height and angle the farthest point
@@ -1617,6 +1658,176 @@ def in_blender(packs, report_path, only=()):
         add_witch_hood(rig, spec, tmp)
         add_witch_scarf(rig, spec, tmp)
 
+    # -------------------------------------------------------------- hair styles (E5)
+
+    def tail_tube(name, path, radii, sides=10, oval=(1.0, 1.0)):
+        """A tube along `path` (world points), its radius radii[i] at each point (times oval[0] sideways and oval[1]
+        front to back, for a hanging tube), capped at both ends; UVs along it and round it (the hair textures are an
+        even colour: anywhere on them shows hair)."""
+        import bmesh
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        n = len(path)
+        rings = []
+        for i, p in enumerate(path):
+            t = (Vector(path[min(i + 1, n - 1)]) - Vector(path[max(i - 1, 0)])).normalized()
+            a = t.cross(Vector((1, 0, 0)) if abs(t.x) < 0.9 else Vector((0, 1, 0))).normalized()
+            b = t.cross(a)
+            rings.append([bm.verts.new(Vector(p) + radii[i] * (oval[1] * math.cos(k * 2 * math.pi / sides) * a
+                                                               + oval[0] * math.sin(k * 2 * math.pi / sides) * b))
+                          for k in range(sides)])
+        for i in range(n - 1):
+            for k in range(sides):
+                m = (k + 1) % sides
+                face = bm.faces.new((rings[i][k], rings[i + 1][k], rings[i + 1][m], rings[i][m]))
+                face.smooth = True
+                for loop, (s, r) in zip(face.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                    loop[uv].uv = (r / sides, s / (n - 1))
+        for ring in (rings[0], rings[-1]):
+            face = bm.faces.new(ring)
+            for loop in face.loops:
+                loop[uv].uv = (0.5, 0.5)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+    def add_tail(rig, name, style, outfits, tmp, rings=36):
+        """A ponytail or a braid (`style`: its cap, where it is tied, its end, plaited or not) hanging from the back of
+        the head over the back in the idle: tied at `tie` (0: the cap's lowest point at the back, 1: its top) by a leather
+        band, falling straight and resting on the back of whatever the outfits wear, skinned to the head where it is
+        tied, then the neck and the spine; drawn with its cap's material, so the colourings dye it with the hair."""
+        cap = bpy.data.objects[style["cap"]]
+        C = posed_points(rig, (style["cap"],))
+        S = posed_points(rig, ("Face", style["cap"]) + tuple(outfits))
+        back = C[np.abs(C[:, 0]) < 0.03]
+        low, top = float(back[:, 2].min()), float(C[:, 2].max())
+        tie_z = low + style["tie"] * (top - low)
+        near = back[np.abs(back[:, 2] - tie_z) < 0.015]
+        tie_y = float(near[:, 1].max())
+        r0 = style["radius"]
+
+        def surface(z):  # the farthest back of the head, the hair and the clothes at height z, in the middle
+            band = S[(np.abs(S[:, 0]) < 0.04) & (np.abs(S[:, 2] - z) < 0.02)]
+            return float(band[:, 1].max()) if len(band) else -1.0
+
+        guide = [Vector((0.0, tie_y - 0.004, tie_z)), Vector((0.0, tie_y + 0.012, tie_z - 0.012)),
+                 Vector((0.0, tie_y + r0 + 0.012, tie_z - 0.04))]
+        zs = np.linspace(tie_z - 0.07, style["end"], 12)
+        depth = r0 * (1.0 if style["plaited"] else 0.8)  # half its thickness front to back (a braid's strands round)
+        floor = np.array([surface(z) + depth + 0.008 for z in zs])  # off the back by its own thickness
+        ys = []
+        for f in floor:  # hanging straight down from the tie (barely moving in) until it rests on the back
+            ys.append(max(f, (ys[-1] if ys else guide[-1].y) - 0.002))
+        ys = np.array(ys)
+        for _ in range(6):  # smoothed (the back's folds are not the hair's), never into the back
+            ys[1:-1] = np.maximum((ys[:-2] + 2 * ys[1:-1] + ys[2:]) / 4, floor[1:-1])
+        guide += [Vector((0.0, float(y), float(z))) for y, z in zip(ys, zs)]
+        lengths = np.cumsum([0.0] + [(b - a).length for a, b in zip(guide, guide[1:])])
+        path = []
+        for d in np.linspace(0, lengths[-1], rings):
+            k = min(int(np.searchsorted(lengths, d, side="right")) - 1, len(guide) - 2)
+            f = (d - lengths[k]) / (lengths[k + 1] - lengths[k])
+            path.append(guide[k].lerp(guide[k + 1], f))
+        hair_material = cap.data.materials[0]
+        band_material = bpy.data.materials.get("M_Hair_Band") or material(
+            "M_Hair_Band", "T_Hair_Band_BaseColor", plain((0.24, 0.15, 0.09), 32), tmp, roughness=0.6)
+
+        def frame(i, points):
+            t = (Vector(points[min(i + 1, len(points) - 1)]) - Vector(points[max(i - 1, 0)])).normalized()
+            a = t.cross(Vector((1, 0, 0)) if abs(t.x) < 0.9 else Vector((0, 1, 0))).normalized()
+            return t, a, t.cross(a)
+
+        def band(label, i, radius):  # a leather band round the hair at path[i]
+            _, a, b = frame(i, path)
+            ring = [path[i] + radius * (math.cos(k * math.pi / 6) * a + math.sin(k * math.pi / 6) * b) for k in range(12)]
+            obj = tube(name + label, ring, 0.0035, True, sides=6)
+            obj.data.materials.append(band_material)
+            return obj
+
+        parts = []
+        if style["plaited"]:
+            # Three strands crossing round the middle (a turn every `pitch`), thinner toward the band at the end, and a
+            # short tuft below it.
+            pitch = 0.08
+            along = np.linspace(0, lengths[-1], rings)
+            start = 3  # from just below the band at the tie
+            for k in range(3):
+                strand, widths = [], []
+                for i in range(start, rings):
+                    s = i / (rings - 1)
+                    _, a, b = frame(i, path)
+                    phase = 2 * math.pi * (along[i] / pitch + k / 3.0)
+                    spread = r0 * 0.5 * (1.0 - 0.35 * s)
+                    strand.append(path[i] + spread * (0.6 * math.cos(phase) * a + math.sin(phase) * b))
+                    widths.append(r0 * 0.62 * (1.0 - 0.35 * s))
+                part = tail_tube(f"{name}_Strand{k}", strand, widths, sides=8)
+                part.data.materials.append(hair_material)
+                parts.append(part)
+            head_part = tail_tube(name + "_Root", path[:start + 1], [r0 * 0.5, r0 * 0.8, r0, r0][:start + 1])
+            head_part.data.materials.append(hair_material)
+            parts.append(head_part)
+            end, t_end = path[-1], (path[-1] - path[-2]).normalized()
+            tuft = [end + t_end * d for d in np.linspace(0.0, 0.07, 6)]
+            tuft_part = tail_tube(name + "_Tuft", tuft, [r0 * 0.4, r0 * 0.55, r0 * 0.7, r0 * 0.65, r0 * 0.45, 0.003])
+            tuft_part.data.materials.append(hair_material)
+            parts += [tuft_part, band("_Band", 1, r0 * 0.6), band("_EndBand", rings - 1, r0 * 0.45)]
+        else:
+            # Gathered at the tie, full just below it, tapering to the end; wider than deep, as hair hangs.
+            radii = []
+            for i in range(rings):
+                s = i / (rings - 1)
+                r = r0 * (0.4 + 0.6 * float(smooth(s / 0.1))) * (1.0 - 0.62 * s ** 1.8)
+                radii.append(0.004 if i == rings - 1 else max(r, 0.005))
+            body = tail_tube(name + "_Body", path, radii, sides=12, oval=(1.3, 0.8))
+            body.data.materials.append(hair_material)
+            parts += [body, band("_Band", 1, radii[1] * 1.3 + 0.002)]
+        bpy.ops.object.select_all(action='DESELECT')
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        tail = parts[0]
+        tail.name = tail.data.name = name
+        # Skinned as what it lies on: each vertex takes the weights of the six vertices of the head, the hair and the
+        # clothes nearest it in the idle, averaged (their head's, neck's, spine's, clavicles' and pelvis's alone: the
+        # hair does not swing with an arm), so it moves with the nape, the collar and the back under it.
+        at, weights = posed_weights(rig, ("Face", style["cap"]) + tuple(outfits), TAIL_BONES)
+
+        def tail_weights(p):
+            blend = {}
+            for nearest in np.argsort(((at - np.array(p)) ** 2).sum(1))[:6]:
+                for bone, w in weights[nearest].items():
+                    blend[bone] = blend.get(bone, 0.0) + w / 6
+            return blend
+        skin_to_rest(tail, rig, tail_weights)
+        return tail
+
+    def add_tonsure(name, style):
+        """The monk's tonsure: `style["from"]` with a round patch shaved off its crown (`radius`, about the crown, a
+        little behind its top)."""
+        hair = bpy.data.objects[style["from"]]
+        H = rest_points([style["from"]])
+        crown = H[np.argmax(H[:, 2])] + np.array([0.0, style["back"], -0.01])
+        radius = style["radius"]
+        part = copy_part(hair, name, lambda face, c: float(np.linalg.norm(np.array(c) - crown)) > radius)
+        for m in hair.data.materials:
+            part.data.materials.append(m)
+        return part
+
+    def add_hair_styles(rig, spec, tmp):
+        made = []
+        for name, style in spec.items():
+            if "from" in style:
+                made.append(add_tonsure(name, style))
+            else:
+                outfits = [o for o in style["over"] if o in bpy.data.objects]
+                made.append(add_tail(rig, name, style, outfits, tmp))
+        return made
+
     # -------------------------------------------------------------- armour (E3)
 
     # E3, approved 2026-12-05: armour over the watch's livery. Both are the ranger's own surface copied and pushed out
@@ -2034,6 +2245,8 @@ def in_blender(packs, report_path, only=()):
             add_witch(rig, spec["witch"], tmp)
         if "armour" in spec:
             add_armour(spec["armour"], tmp)
+        if "styles" in spec:
+            add_hair_styles(rig, spec["styles"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -2048,7 +2261,7 @@ def in_blender(packs, report_path, only=()):
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
         add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
-                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch", "Armour"))])
+                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch", "Armour", "Hair_Ponytail", "Hair_Braid_Back"))])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',

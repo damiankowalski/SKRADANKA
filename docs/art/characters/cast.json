@@ -31,7 +31,7 @@
       "lab": {
         "entity": "Cast_thief",
         "position": [
-          -12.5,
+          -15.0,
           0.0,
           -12.0
         ]
@@ -89,7 +89,7 @@
       "lab": {
         "entity": "Cast_watchman",
         "position": [
-          -10.0,
+          -12.5,
           0.0,
           -12.0
         ]
@@ -141,7 +141,7 @@
       "lab": {
         "entity": "Cast_sergeant",
         "position": [
-          -7.5,
+          -10.0,
           0.0,
           -12.0
         ]
@@ -187,7 +187,7 @@
       "lab": {
         "entity": "Cast_cook",
         "position": [
-          -5.0,
+          -7.5,
           0.0,
           -12.0
         ]
@@ -223,7 +223,8 @@
         "Dress_Underskirt",
         "Dress_Belt",
         "Hair_Long",
-        "Hair_Braid"
+        "Hair_Braid",
+        "Hair_Braid_Back"
       ],
       "face": "round",
       "kit": [],
@@ -235,7 +236,7 @@
       "lab": {
         "entity": "Cast_maid",
         "position": [
-          -2.5,
+          -5.0,
           0.0,
           -12.0
         ]
@@ -279,7 +280,7 @@
       "lab": {
         "entity": "Cast_townswoman",
         "position": [
-          0.0,
+          -2.5,
           0.0,
           -12.0
         ]
@@ -322,7 +323,7 @@
       "lab": {
         "entity": "Cast_townsman_hooded",
         "position": [
-          2.5,
+          0.0,
           0.0,
           -12.0
         ]
@@ -365,7 +366,7 @@
       "lab": {
         "entity": "Cast_townswoman_hooded",
         "position": [
-          5.0,
+          2.5,
           0.0,
           -12.0
         ]
@@ -406,7 +407,7 @@
       "lab": {
         "entity": "Cast_townsman_hat",
         "position": [
-          7.5,
+          5.0,
           0.0,
           -12.0
         ]
@@ -451,7 +452,7 @@
       "lab": {
         "entity": "Cast_woman_in_white",
         "position": [
-          10.0,
+          7.5,
           0.0,
           -12.0
         ]
@@ -501,7 +502,7 @@
       "lab": {
         "entity": "Cast_witch",
         "position": [
-          12.5,
+          10.0,
           0.0,
           -12.0
         ]
@@ -519,6 +520,89 @@
         "three_quarter": "docs/art/characters/turnarounds/witch_three_quarter.png",
         "side": "docs/art/characters/turnarounds/witch_side.png",
         "back": "docs/art/characters/turnarounds/witch_back.png"
+      }
+    },
+    {
+      "id": "lay_brother",
+      "name": "a lay brother",
+      "role": "Not in a level yet: a monastery's lay brother in plain clothes, the crown of his head shaved (a tonsure).",
+      "file": "Male.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hair_Tonsure"
+      ],
+      "face": "gaunt",
+      "kit": [],
+      "source": "Quaternius peasant and short crop (CC0); the tonsure cut by script (E5)",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_lay_brother",
+        "position": [
+          12.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_lay_brother",
+        "position": [
+          66.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/lay_brother_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/lay_brother_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/lay_brother_side.png",
+        "back": "docs/art/characters/turnarounds/lay_brother_back.png"
+      }
+    },
+    {
+      "id": "townswoman_braid",
+      "name": "a townswoman with a braid",
+      "role": "Not in a level yet: townsfolk, her hair drawn back into a braid down her back, tied with leather.",
+      "file": "Female.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Gloves",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Shafts",
+        "Peasant_Legs",
+        "Hair_BuzzedFemale",
+        "Hair_Braid_Back"
+      ],
+      "face": "plain",
+      "kit": [],
+      "source": "Quaternius peasant (CC0) on the female body; the braid modelled by script (E5)",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_townswoman_braid",
+        "position": [
+          15.0,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_townswoman_braid",
+        "position": [
+          72.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/townswoman_braid_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/townswoman_braid_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/townswoman_braid_side.png",
+        "back": "docs/art/characters/turnarounds/townswoman_braid_back.png"
       }
     }
   ]

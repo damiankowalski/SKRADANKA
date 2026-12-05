@@ -268,6 +268,22 @@
 {"screenshot": "build/drive/CharacterLab/13_cast_townswoman_cloak.png"}
 {"press": "Tab"}
 {"frames": 2}
+{"click_ui": "a lay brother"}
+{"frames": 2}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; local function wears(e, part) for _, n in ipairs(model(e):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; local w = scene.find('Cast_lay_brother'); return scene.find('CharacterLab'):script().cast_shown == 'lay_brother' and wears(w, 'Hair_Tonsure') and not wears(w, 'Hair_Buzzed')", "message": "a lay brother: his crown shaved"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/14_cast_lay_brother.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "a townswoman with a braid"}
+{"frames": 2}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; local function wears(e, part) for _, n in ipairs(model(e):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; local w = scene.find('Cast_townswoman_braid'); return scene.find('CharacterLab'):script().cast_shown == 'townswoman_braid' and wears(w, 'Hair_Braid_Back') and wears(w, 'Hair_BuzzedFemale') and not wears(w, 'Hair_Long')", "message": "a townswoman with a braid down her back"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/14_cast_townswoman_braid.png"}
+{"press": "Tab"}
+{"frames": 2}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}
