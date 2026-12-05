@@ -407,7 +407,15 @@ body and sleeves to the elbows pushed out, thicker at the collar and the skirts,
 matte steel breastplate over his (`Armour_Breastplate`: a smooth shell round the chest and the back, a ridge down the
 front, the lower edge flared, skinned as the torso under it); a test poses both in every clip (36 clips, three moments each): the gambeson
 never sinks into the livery; under the plate the torso folds in by up to 2 cm only bent double in the sword's cut and
-a throw, fewer than one sample in a thousand; `Male.glb` +7,750 triangles (61,200). Next: E4 cloaks, E5 hair.
+a throw, fewer than one sample in a thousand; `Male.glb` +7,750 triangles (61,200). Then E4 cloaks (the owner,
+2026-12-05; done in this PR): the thief's cloak builder made general and better, and a cloak in `Male.glb` (brown wool)
+and `Female.glb` (moss-grey wool), shaped round either outfit, worn by the hooded townsfolk out at night. The builder
+no longer sinks into the shoulders (its outline smoothed but never inside the figure) and below the hips follows the
+thighs more (0.85 instead of 0.5, each side its own thigh). A test poses every cloak in every clip and measures the body
+under it against its inner sheet: no cloth simulation, so a knee or a calf swung back hard (a throw, a climb, a sprint)
+passes through for a moment, fewer than one sample in four hundred (the thief's cloak 0.12%, was 0.43%; the man's
+0.16%, the woman's 0.10%). The thief's mean albedo moves from 0.03169 to 0.03173. `Male.glb` and `Female.glb` +8,400
+triangles each. Next: E5 hair.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a

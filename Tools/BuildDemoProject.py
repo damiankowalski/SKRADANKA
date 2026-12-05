@@ -257,7 +257,7 @@ def build_prefabs():
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
               "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap",
-              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate"]
+              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate", "Cloak"]
 
 
 def male(*wearing):
@@ -283,7 +283,7 @@ FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ra
                 "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves",
                 "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves",
                 "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns",
-                "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale"]
+                "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale", "Cloak"]
 
 
 def female(*wearing):
@@ -311,8 +311,9 @@ WITCH = ("Witch.glb", [part for part in WITCH_PARTS
 # Every character file's parts (Mesh.HiddenNodes hides the ones a look does not wear).
 PARTS = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS, "Thief.glb": THIEF_PARTS, "Witch.glb": WITCH_PARTS}
 # Hoods over the peasant's clothes: townsfolk out at night.
-HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")
-HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood")
+# Townsfolk out at night: the hood up and a wool cloak to below the knees (E4).
+HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood", "Cloak")
+HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood", "Cloak")
 
 # The wardrobe: every look a character file can be dressed in (the character lab's Wardrobe tab), name -> character.
 # Written to Scripts/AI/Wardrobe.lua as, per file, its parts and each look's shown parts.
@@ -327,12 +328,14 @@ WARDROBE = {
     "sergeant": KNIGHT,
     "cook": COOK,
     "townsman, hooded": HOODED_TOWNSMAN,
+    "townsman, hooded, no cloak": male("Peasant", "Ranger_Head_Hood"),
     "townsman, felt hat": TOWNSMAN_HAT,
     "ranger": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted"),
     "maid": MAID,
     "townswoman": TOWNSWOMAN,
     "woman in white": WOMAN_IN_WHITE,
     "townswoman, hooded": HOODED_TOWNSWOMAN,
+    "townswoman, hooded, no cloak": female("Peasant", "Ranger_Head_Hood"),
     "townswoman, felt hat": female("Peasant", "Hat_Felt", "Hair_Under_Long"),
     "townswoman, cap": female("Peasant", "Hat_Cap", "Hair_Under_Long"),
     "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
@@ -369,11 +372,12 @@ CAST = [
      "role": "Townsfolk: the peasant's tunic over leggings, gloves and boots, long hair.",
      "source": "Quaternius peasant (CC0) on the female body", "attributes": {}},
     {"id": "townsman_hooded", "name": "a townsman, hooded", "look": HOODED_TOWNSMAN, "face": "beaky",
-     "role": "Townsfolk out at night, the hood up.",
-     "source": "Quaternius peasant and ranger hood (CC0)", "attributes": {}},
+     "role": "Townsfolk out at night, the hood up, a brown wool cloak to below the knees.",
+     "source": "Quaternius peasant and ranger hood (CC0); the cloak modelled by script (E4)", "attributes": {}},
     {"id": "townswoman_hooded", "name": "a townswoman, hooded", "look": HOODED_TOWNSWOMAN, "face": "plain",
-     "role": "Townsfolk out at night, the hood up.",
-     "source": "Quaternius peasant and ranger hood (CC0) on the female body", "attributes": {}},
+     "role": "Townsfolk out at night, the hood up, a moss-grey wool cloak to below the knees.",
+     "source": "Quaternius peasant and ranger hood (CC0) on the female body; the cloak modelled by script (E4)",
+     "attributes": {}},
     {"id": "townsman_hat", "name": "a townsman in a felt hat", "look": TOWNSMAN_HAT, "face": "gaunt",
      "role": "Not in a level yet: townsfolk by day, the peasant's clothes and a broad felt hat.",
      "source": "Quaternius peasant (CC0); the hat modelled by script (E2)", "attributes": {}},

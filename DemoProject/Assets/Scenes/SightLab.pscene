@@ -1319,7 +1319,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -1669,7 +1670,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -2018,7 +2020,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -2367,7 +2370,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -2633,7 +2637,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -2983,7 +2988,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -3332,7 +3338,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -3681,7 +3688,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ]
         },
         "Animator": {
@@ -4017,7 +4025,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -4366,7 +4375,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ],
           "Shapes": [
             {
@@ -4685,7 +4695,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ]
         },
         "Animator": {
@@ -5009,7 +5020,8 @@
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Buzzed",
-            "Armour_Breastplate"
+            "Armour_Breastplate",
+            "Cloak"
           ]
         },
         "Animator": {
