@@ -147,7 +147,7 @@
   },
   "files": {
     "Female.glb": {
-      "bytes": 13619324,
+      "bytes": 13741252,
       "nodes": [
         "Blouse_Body",
         "Blouse_Sash",
@@ -164,11 +164,13 @@
         "Eyes",
         "Face",
         "Hair_Braid",
+        "Hair_Braid_Back",
         "Hair_Buns",
         "Hair_BuzzedFemale",
         "Hair_Long",
         "Hair_Loose",
         "Hair_Loose_Back",
+        "Hair_Ponytail",
         "Hair_Under_BuzzedFemale",
         "Hair_Under_Long",
         "Hands",
@@ -190,7 +192,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 111588,
+      "triangles": 114644,
       "variants": [
         "Red",
         "Green",
@@ -198,7 +200,7 @@
       ]
     },
     "Male.glb": {
-      "bytes": 9649072,
+      "bytes": 9732296,
       "nodes": [
         "Armour_Breastplate",
         "Armour_Gambeson",
@@ -208,7 +210,9 @@
         "Face",
         "Hair_Beard",
         "Hair_Buzzed",
+        "Hair_Ponytail",
         "Hair_SimpleParted",
+        "Hair_Tonsure",
         "Hair_Under_Buzzed",
         "Hair_Under_SimpleParted",
         "Hat_Cap",
@@ -228,7 +232,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 69675,
+      "triangles": 71445,
       "variants": [
         "Red",
         "Green",

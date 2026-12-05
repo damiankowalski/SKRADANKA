@@ -3,8 +3,8 @@
 | File | What it carries |
 |---|---|
 | `Thief.glb` | The thief: the ranger's outfit in dark, earthy colours (umber cloth, dulled leather), a black hood and a black cloak (`Cloak`, modelled by `ImportCharacters.py`, skinned to the spine and the thighs: it moves with the body and does not flutter), a face (eyes, eyebrows), no pauldron. |
-| `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`); headwear modelled by `ImportCharacters.py` (`HATS`): a felt hat (`Hat_Felt`), a red wool cap (`Hat_Cap`) and the watch's kettle helmet (`Helmet_Kettle`), rigid on the head bone, with the hair under them trimmed (`Hair_Under_SimpleParted`, `Hair_Under_Buzzed`). A brown wool cloak (`Cloak`, "Cloaks" below), worn by the hooded townsmen. Armour modelled by `ImportCharacters.py` (`"armour"`, "Armour" below): the watch's quilted gambeson (`Armour_Gambeson`, worn in place of `Ranger_Body`) and the sergeant's steel breastplate (`Armour_Breastplate`, over it). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
-| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`); a moss-grey wool cloak (`Cloak`, "Cloaks" below), worn by the hooded townswomen; the woman in white's blouse, skirt and sash (`Blouse_*`) and long wavy hair (`Hair_Loose`, `Hair_Loose_Back`); the felt hat and the cap over trimmed hair (`Hat_Felt`, `Hat_Cap`, `Hair_Under_Long`, `Hair_Under_BuzzedFemale`); bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
+| `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`); headwear modelled by `ImportCharacters.py` (`HATS`): a felt hat (`Hat_Felt`), a red wool cap (`Hat_Cap`) and the watch's kettle helmet (`Helmet_Kettle`), rigid on the head bone, with the hair under them trimmed (`Hair_Under_SimpleParted`, `Hair_Under_Buzzed`). A brown wool cloak (`Cloak`, "Cloaks" below), worn by the hooded townsmen. A ponytail and a tonsure (`Hair_Ponytail`, `Hair_Tonsure`, "Hair styles" below). Armour modelled by `ImportCharacters.py` (`"armour"`, "Armour" below): the watch's quilted gambeson (`Armour_Gambeson`, worn in place of `Ranger_Body`) and the sergeant's steel breastplate (`Armour_Breastplate`, over it). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
+| `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`); a moss-grey wool cloak (`Cloak`, "Cloaks" below), worn by the hooded townswomen; the woman in white's blouse, skirt and sash (`Blouse_*`) and long wavy hair (`Hair_Loose`, `Hair_Loose_Back`); a ponytail and a braid down the back (`Hair_Ponytail`, `Hair_Braid_Back`, "Hair styles" below); the felt hat and the cap over trimmed hair (`Hat_Felt`, `Hat_Cap`, `Hair_Under_Long`, `Hair_Under_BuzzedFemale`); bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
 | `Witch.glb` | The forest witch ("The forest witch" below): the female head with grey hair and an aged face, her dress, skirts, shawl, hood and scarf (`Witch_*`), bare hands, the peasant's shoes; no variants. |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
@@ -132,6 +132,23 @@ down her back. `ImportCharacters.py` (`"blouse"` in `CHARACTERS`):
 
 No cloth or hair simulation: the hair moves with the head and the chest. In the run the skirt opens between the legs.
 Female.glb with her is 97,300 triangles, 12.8 MB.
+
+## Hair styles
+
+E5 (2026-12-05), `ImportCharacters.py` (`"styles"` in a file's spec):
+
+* `Hair_Tonsure` (`Male.glb`): `Hair_Buzzed` with a round patch shaved off its crown (`add_tonsure`; whole hair
+  cards removed, so its edge follows them). It shows from above, as the game's camera sees it.
+* `Hair_Ponytail` (`Male.glb`, `Female.glb`) and `Hair_Braid_Back` (`Female.glb`): tails worn with the drawn-back
+  style they grow from (`Hair_Buzzed`, `Hair_BuzzedFemale`; a look shows both). Each has a leather band where it is
+  tied (`M_Hair_Band`). The ponytail is an oval tube, full below the band and tapering to its end. The braid is three
+  strands crossing round its middle, with a band and a short tuft at its end (`add_tail`). They hang straight from the
+  tie and rest on the backs of the clothes (`TAIL_OVER`). They are skinned as what they lie on: each vertex takes the
+  head's, neck's, spine's, clavicles' and pelvis's weights of the six nearest vertices of the head, the hair and the
+  clothes (`TAIL_BONES`). They are drawn with their cap's hair material, so the colourings dye them with it.
+
+`LevelTests` poses the tails in every clip: below the band they sink into the tunic or the jerkin in fewer than one
+sample in forty, never by 2.5 cm. No hair simulation: they swing with the head and the back, not on their own.
 
 ## Cloaks
 

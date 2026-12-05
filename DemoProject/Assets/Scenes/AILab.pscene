@@ -1165,7 +1165,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2544,7 +2546,9 @@
             "Hat_Cap",
             "Hair_Under_Buzzed",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -2856,7 +2860,9 @@
             "Hair_Under_SimpleParted",
             "Hair_Under_Buzzed",
             "Armour_Gambeson",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {
@@ -3049,7 +3055,9 @@
             "Hair_Under_SimpleParted",
             "Armour_Gambeson",
             "Armour_Breastplate",
-            "Cloak"
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
           ],
           "Shapes": [
             {

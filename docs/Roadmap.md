@@ -415,7 +415,17 @@ thighs more (0.85 instead of 0.5, each side its own thigh). A test poses every c
 under it against its inner sheet: no cloth simulation, so a knee or a calf swung back hard (a throw, a climb, a sprint)
 passes through for a moment, fewer than one sample in four hundred (the thief's cloak 0.12%, was 0.43%; the man's
 0.16%, the woman's 0.10%). The thief's mean albedo moves from 0.03169 to 0.03173. `Male.glb` and `Female.glb` +8,400
-triangles each. Next: E5 hair.
+triangles each. Then E5 hair (the owner, 2026-12-05; done in this PR, which closes E): a braid down the back and a
+ponytail in `Female.glb`, a ponytail and a tonsure in `Male.glb`, modelled by script. The tails grow from the pack's
+drawn-back styles (`Hair_BuzzedFemale`, `Hair_Buzzed`): a leather band where they are tied, the ponytail an oval tube
+full below the band and tapering, the braid three strands crossing round its middle with a band and a short tuft at
+the end. They hang straight from the tie and rest on the back of whatever the outfits wear, and are skinned as what
+they lie on (the head, the neck, the spine, the clavicles; never an arm), so in every clip they sink into the tunic
+or the jerkin in fewer than one sample in forty, never by 2.5 cm (the ponytails into the tunic not at all). They
+are drawn with their cap's material, so the colourings dye them with the hair. The tonsure is the short crop with a
+patch about 10 cm across shaved off the crown. In the cast: a lay brother and a townswoman with a braid; Wardrobe
+looks for the ponytails. `Male.glb` +1,770 triangles, `Female.glb` +3,060. Without hair simulation the tails swing
+with the head and the back, never on their own.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a

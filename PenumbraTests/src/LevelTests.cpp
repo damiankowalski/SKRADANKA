@@ -156,6 +156,53 @@ namespace {
 		return clipping;
 	}
 
+	// How far vertices lying on the body (a ponytail down the back) sink into it, in every clip at its start, a third
+	// and two thirds through: each against the body's vertex nearest it (within 5 cm; farther they hang free), along
+	// that vertex's normal, posed alike.
+	Clipping SinkingInto(const MeshData& mesh, const std::vector<uint32_t>& vertices, const std::vector<uint32_t>& body)
+	{
+		Clipping clipping;
+		for (const AnimationClip& clip : mesh.Animations)
+			for (float at : { 0.0f, 0.33f, 0.66f })
+			{
+				AnimatorComponent animator;
+				animator.Clip = clip.Name;
+				animator.RuntimeClip = clip.Name;
+				animator.RuntimeTime = clip.Duration * at;
+				std::vector<glm::mat4> skin;
+				AnimationSystem::EvaluateSkinMatrices(mesh, &animator, skin);
+				std::vector<Vertex> under;
+				for (uint32_t v : body)
+					under.push_back(Animation::SkinVertexCPU(mesh.Vertices[v], mesh.SkinVertices[v], skin));
+				for (uint32_t v : vertices)
+				{
+					const glm::vec3 point = Animation::SkinVertexCPU(mesh.Vertices[v], mesh.SkinVertices[v], skin).Position;
+					size_t nearest = 0;
+					float best = 1e9f;
+					for (size_t i = 0; i < under.size(); i++)
+					{
+						const float d = glm::dot(point - under[i].Position, point - under[i].Position);
+						if (d < best)
+						{
+							best = d;
+							nearest = i;
+						}
+					}
+					if (best > 0.05f * 0.05f)
+						continue;
+					const float outside = glm::dot(point - under[nearest].Position, glm::normalize(under[nearest].Normal));
+					clipping.Samples++;
+					clipping.Poking += outside < -0.002f;
+					if (outside < clipping.Deepest)
+					{
+						clipping.Deepest = outside;
+						clipping.Where = clip.Name;
+					}
+				}
+			}
+		return clipping;
+	}
+
 }
 
 TEST_SUITE("World")
@@ -1420,6 +1467,114 @@ TEST_SUITE("World")
 		}
 	}
 
+	TEST_CASE("Characters: the ponytails, the braid down the back and the tonsure; the tails lie on the back in every clip (E5)")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the files are
+		const std::set<std::string> carriers = { "Head", "neck_01", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "pelvis" };
+		for (const auto& [file, part] : std::vector<std::pair<std::string, std::string>>{
+				 { "Models/Characters/Female.glb", "Hair_Ponytail" },
+				 { "Models/Characters/Female.glb", "Hair_Braid_Back" },
+				 { "Models/Characters/Male.glb", "Hair_Ponytail" } })
+		{
+			CAPTURE(file);
+			CAPTURE(part);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
+			REQUIRE(mesh);
+			std::vector<uint32_t> tail = VerticesOf(*mesh, part);
+			REQUIRE(tail.size() > 100);
+			// Down the back (the figure faces +Z), moved only by the head, the neck and the spine (and the clavicles
+			// under them): nothing follows the arms.
+			float top = -10.0f, end = 10.0f, depth = 0.0f, body = 0.0f;
+			for (uint32_t v : tail)
+			{
+				top = std::max(top, mesh->Vertices[v].Position.y);
+				end = std::min(end, mesh->Vertices[v].Position.y);
+				depth += mesh->Vertices[v].Position.z / static_cast<float>(tail.size());
+				const SkinVertex& skin = mesh->SkinVertices[v];
+				for (int k = 0; k < 4; k++)
+					if (skin.Weights[k] > 0.01f)
+					{
+						const std::string& bone = mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[k]].Node].Name;
+						CAPTURE(bone);
+						CHECK(carriers.count(bone) == 1);
+					}
+			}
+			const std::vector<uint32_t> tunic = VerticesOf(*mesh, "Peasant_Body");
+			for (uint32_t v : tunic)
+				body += mesh->Vertices[v].Position.z / static_cast<float>(tunic.size());
+			CHECK(depth < body - 0.05f);
+			CHECK(top - end > 0.25f);
+			// Lying on the back of the tunic and of the ranger's jerkin in every clip: below the band where it is tied
+			// (there it grows out of the hair), it sinks into them in fewer than one sample in forty, never by 2.5 cm.
+			std::erase_if(tail, [&](uint32_t v) { return mesh->Vertices[v].Position.y > top - 0.08f; });
+			for (const char* under : { "Peasant_Body", "Ranger_Body" })
+			{
+				CAPTURE(under);
+				const Clipping sinking = SinkingInto(*mesh, tail, VerticesOf(*mesh, under));
+				CAPTURE(sinking.Deepest);
+				CAPTURE(sinking.Where);
+				CHECK(sinking.Samples > 1000);
+				CHECK(sinking.Poking * 40 < sinking.Samples);
+				CHECK(sinking.Deepest > -0.025f);
+			}
+			// The hair dyed with the hair it grows from in every colouring; its band its own leather.
+			bool dyed = false, band = false;
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == part)
+				{
+					const MaterialData& own = mesh->Materials[submesh.MaterialIndex];
+					if (own.Name == "M_Hair_Band")
+						band = true;
+					else
+					{
+						CHECK(own.Name.starts_with("MI_Hair"));
+						dyed = mesh->MaterialOf(submesh, 0) != submesh.MaterialIndex;
+					}
+				}
+			CHECK(dyed);
+			CHECK(band);
+		}
+
+		// The tonsure: the short crop with its crown shaved, a round patch, the rest of it kept.
+		const std::shared_ptr<const MeshData> male = AssetManager::GetMesh("Models/Characters/Male.glb");
+		REQUIRE(male);
+		const std::vector<uint32_t> crop = VerticesOf(*male, "Hair_Buzzed");
+		const std::vector<uint32_t> tonsure = VerticesOf(*male, "Hair_Tonsure");
+		REQUIRE(!crop.empty());
+		REQUIRE(tonsure.size() * 10 > crop.size() * 6);
+		float top = -10.0f;
+		for (uint32_t v : crop)
+			top = std::max(top, male->Vertices[v].Position.y);
+		auto kept = [&](uint32_t v)
+		{
+			for (uint32_t w : tonsure)
+				if (glm::distance(male->Vertices[w].Position, male->Vertices[v].Position) < 1e-4f)
+					return true;
+			return false;
+		};
+		// What is shaved: a patch on top of the head, at least 6 cm across; the ring round it, lower down, all kept.
+		float left = 1.0f, right = -1.0f, lowest = 10.0f;
+		int sides = 0, sidesKept = 0;
+		for (uint32_t v : crop)
+		{
+			const glm::vec3 p = male->Vertices[v].Position;
+			if (!kept(v))
+			{
+				left = std::min(left, p.x);
+				right = std::max(right, p.x);
+				lowest = std::min(lowest, p.y);
+			}
+			else if (p.y < top - 0.07f)
+				sidesKept++;
+			if (p.y < top - 0.07f)
+				sides++;
+		}
+		REQUIRE(sides > 0);
+		CHECK(right - left > 0.06f);
+		CHECK(lowest > top - 0.06f);
+		CHECK(sidesKept == sides);
+	}
+
 	TEST_CASE("Characters: the maid wears the green dress over the cream one, a belt, a braid and bare hands; townswomen keep the tunic and gloves")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -2097,7 +2252,7 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet") || own.Name.starts_with("M_Armour") || own.Name == "M_Cloak"; // the maid's dress and braid, the hats, the armour and the cloak keep theirs
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet") || own.Name.starts_with("M_Armour") || own.Name == "M_Cloak" || own.Name == "M_Hair_Band"; // the maid's dress and braid, the hats, the armour, the cloak and the hair's bands keep theirs
 					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					if (ownColour)
 						CHECK(&shown == &own);

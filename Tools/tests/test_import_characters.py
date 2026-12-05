@@ -146,6 +146,22 @@ class MaterialVariantTests(unittest.TestCase):
             self.assertTrue(all(part.startswith(("Ranger_", "Peasant_")) for part in around), name)
         self.assertTrue(0.5 < ImportCharacters.CLOAK_FOLLOW <= 1.0)
 
+    def test_every_hair_style_grows_from_a_style_of_its_file_and_hangs_down_the_back(self):
+        styled = {name: spec for name, spec in ImportCharacters.CHARACTERS.items() if "styles" in spec}
+        self.assertEqual(set(styled), {"Male.glb", "Female.glb"})
+        for name, spec in styled.items():
+            for style, s in spec["styles"].items():
+                self.assertTrue(style.startswith("Hair_"), style)
+                base = s.get("from", s.get("cap"))
+                self.assertIn(base, spec["hair"], (name, style))  # the pack's style it is made from
+                if "from" in s:  # a tonsure: a patch a few centimetres across
+                    self.assertTrue(0.03 < s["radius"] < 0.08, style)
+                else:  # a tail: tied on the back of the head, ending above the hips
+                    self.assertTrue(0.0 <= s["tie"] <= 1.0, style)
+                    self.assertTrue(0.9 < s["end"] < 1.45, style)
+                    self.assertTrue(0.01 < s["radius"] < 0.05, style)
+                    self.assertTrue(set(s["over"]) <= set(ImportCharacters.TAIL_OVER), style)
+
 
 if __name__ == "__main__":
     unittest.main()
