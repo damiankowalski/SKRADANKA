@@ -71,4 +71,11 @@ return {
       kit = {  },
       used_in = {  },
       attributes = {} },
+    { id = "witch", name = "the forest witch", file = "Witch.glb",
+      entity = "Cast_witch", face = "crone",
+      role = "Not in a level yet: an old woman of the woods in a deep hood, a shawl and ragged skirts, a staff with a glowing lantern.",
+      source = "The owner's photo 3 (2026-12-05), modelled by script; the staff by PropGen",
+      kit = { "staff (right hand)" },
+      used_in = {  },
+      attributes = {} },
 }

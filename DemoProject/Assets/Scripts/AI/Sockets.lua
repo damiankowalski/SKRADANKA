@@ -8,11 +8,13 @@ return {
         hip_l = { bone = "pelvis", offset = vec3(0.19, 0, 0.1), rotation = vec3(-83.1, -62.4, -90) },
         hip_r = { bone = "pelvis", offset = vec3(-0.18, -0.02, 0.06), rotation = vec3(95.8, 78.3, -90) },
         lantern = { bone = "middle_01_r", offset = vec3(0, -0.01, 0), rotation = vec3(0, 0, 0), plumb = true },
+        staff = { bone = "middle_01_r", offset = vec3(0, 0, 0), rotation = vec3(0, 0, 0), plumb = true },
     },
     meshes = {
         blackjack = "Models/Props/weapon/weapon_blackjack.glb",
         crossbow = "Models/Props/weapon/weapon_crossbow.glb",
         lantern = "Models/Props/lantern/lantern_hand.glb",
+        staff = "Models/Props/staff/staff_witch.glb",
         sword = "Models/Props/weapon/weapon_sword.glb",
         sword_sheathed = "Models/Props/weapon/weapon_sword_sheathed.glb",
     },

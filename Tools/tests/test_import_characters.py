@@ -116,6 +116,24 @@ class MaterialVariantTests(unittest.TestCase):
             self.assertGreater(hat["rim"] + min(p[2] for p in profile), 0.0, name)  # above the eyes
             self.assertLess(hat["rim"], ImportCharacters.HAIR_UNDER_ABOVE + max(h["rim"] for h in ImportCharacters.HATS.values()))
 
+    def test_the_witchs_clothes_hang_in_order_and_her_colours_are_colours(self):
+        spec = ImportCharacters.CHARACTERS["Witch.glb"]
+        witch = spec["witch"]
+        self.assertIn("Hair_Long", spec["hair"])  # the hood is shaped round it
+        # The skirt to the ground, the overskirt over it to below the knees, the shawl's point above the waist's cord at
+        # the back (below it in front: its ends), the scarf's ends on the chest.
+        self.assertLess(witch["hem"], 0.1)
+        self.assertLess(witch["hem"] + 0.2, witch["over_hem"])
+        self.assertLess(witch["over_hem"], witch["shawl_point"])
+        self.assertLess(witch["shawl_point"], witch["shawl_ends"])
+        self.assertLess(witch["shawl_ends"], witch["scarf_end"] + 0.1)
+        self.assertGreater(witch["waist"], 0.95)
+        for name in ("dress", "burlap", "skirt", "overskirt", "cord", "shawl", "hood", "scarf"):
+            self.assertEqual(len(witch[name]), 3, name)
+            self.assertTrue(all(0.0 <= c <= 1.0 for c in witch[name]), name)
+        self.assertTrue(all(0.0 < c <= 1.0 for c in spec["hair_colour"]))
+        self.assertGreater(spec["age"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

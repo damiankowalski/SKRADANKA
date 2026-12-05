@@ -134,3 +134,16 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_back.png", "width": 400, "height": 600, "camera": {"position": [54.0, 0.95, 4.2], "target": [54.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_witch", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/witch_front.png", "width": 400, "height": 600, "camera": {"position": [60.0, 0.95, 4.2], "target": [60.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_witch", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/witch_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [60.0, 0.95, 4.2], "target": [60.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_witch", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/witch_side.png", "width": 400, "height": 600, "camera": {"position": [60.0, 0.95, 4.2], "target": [60.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_witch", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/witch_back.png", "width": 400, "height": 600, "camera": {"position": [60.0, 0.95, 4.2], "target": [60.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_witch", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}

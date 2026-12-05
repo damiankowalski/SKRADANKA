@@ -249,6 +249,32 @@
       ],
       "triangles": 38646,
       "variants": []
+    },
+    "Witch.glb": {
+      "bytes": 6590552,
+      "nodes": [
+        "Eyebrows",
+        "Eyes",
+        "Face",
+        "Hair_Long",
+        "Hands",
+        "Peasant_Arms",
+        "Peasant_Feet",
+        "Peasant_Gloves",
+        "Peasant_Legs",
+        "Peasant_Shafts",
+        "Witch_Cord",
+        "Witch_Cuffs",
+        "Witch_Dress",
+        "Witch_Hood",
+        "Witch_Overskirt",
+        "Witch_Scarf",
+        "Witch_Shawl",
+        "Witch_Skirt",
+        "Witch_Sleeves"
+      ],
+      "triangles": 53944,
+      "variants": []
     }
   }
 }

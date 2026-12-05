@@ -5,6 +5,7 @@
 | `Thief.glb` | The thief: the ranger's outfit in dark, earthy colours (umber cloth, dulled leather), a black hood and a black cloak (`Cloak`, modelled by `ImportCharacters.py`, skinned to the spine and the thighs: it moves with the body and does not flutter), a face (eyes, eyebrows), no pauldron. |
 | `Male.glb` | Every other man: the ranger's outfit in the watch's slate-blue livery (with a pauldron and a hood), the peasant's clothes, the face, three hair styles (`Hair_SimpleParted`, `Hair_Buzzed`, `Hair_Beard`); headwear modelled by `ImportCharacters.py` (`HATS`): a felt hat (`Hat_Felt`), a red wool cap (`Hat_Cap`) and the watch's kettle helmet (`Helmet_Kettle`), rigid on the head bone, with the hair under them trimmed (`Hair_Under_SimpleParted`, `Hair_Under_Buzzed`). Characters hide what they do not wear (`MeshComponent.HiddenNodes`, `Tools/BuildDemoProject.py`: watchman, sergeant, cook). Three colourings, material variants (`MeshComponent.Variant`): `Red`, `Green`, `Grey` (below). |
 | `Female.glb` | The women (the maid, townswomen): the ranger's outfit in the livery's colours (pauldrons, a hood) and the peasant's clothes (a tunic over leggings, its gloves and the boots' shafts parts of their own, `Peasant_Gloves`, `Peasant_Shafts`) on the female head (`Superhero_Female`, its eyes and eyebrows), three hair styles (`Hair_Buns`, `Hair_Long`, `Hair_BuzzedFemale`); the maid's dress (`Dress_*`: a green linen dress to mid-calf over a cream one to the ankles, a cord belt, `ImportCharacters.py`), her braid (`Hair_Braid`); the woman in white's blouse, skirt and sash (`Blouse_*`) and long wavy hair (`Hair_Loose`, `Hair_Loose_Back`); the felt hat and the cap over trimmed hair (`Hat_Felt`, `Hat_Cap`, `Hair_Under_Long`, `Hair_Under_BuzzedFemale`); bare hands (`Hands`, the female body's forearms and hands); characters hide what they do not wear (`BuildDemoProject.py`: `MAID`, `TOWNSWOMAN`, `HOODED_TOWNSWOMAN`). The same variant names as `Male.glb` (the livery, the shirt and the hair) and the same face shapes. |
+| `Witch.glb` | The forest witch ("The forest witch" below): the female head with grey hair and an aged face, her dress, skirts, shawl, hood and scarf (`Witch_*`), bare hands, the peasant's shoes; no variants. |
 | `Characters.json` | The import's report: triangles, size and mesh nodes per file, every clip with its length and ground speed. |
 
 All are built from Quaternius's free "Standard" packs, all **CC0 1.0** (public domain; crediting Quaternius,
@@ -131,6 +132,26 @@ down her back. `ImportCharacters.py` (`"blouse"` in `CHARACTERS`):
 
 No cloth or hair simulation: the hair moves with the head and the chest. In the run the skirt opens between the legs.
 Female.glb with her is 97,300 triangles, 12.8 MB.
+
+## The forest witch
+
+After the owner's photo 3 (2026-12-05): an old woman of the woods. Her own file, `Witch.glb` (53,900 triangles,
+6.6 MB), so her grey hair (`"hair_colour"`), her pale, greyed skin (`"skin"`) and her aged face leave `Female.glb` and
+its colourings alone. `ImportCharacters.py` (`"witch"` and `"age"` in `CHARACTERS`):
+
+* `witch_from_body`: `Witch_Dress` (the body from the hips to a round neck), `Witch_Sleeves` (loose, wider toward the
+  wrists) and `Witch_Cuffs` (frayed burlap over their ends), copies of the female body, so they keep its skinning;
+* `add_witch`: `Witch_Skirt` to the ground, `Witch_Overskirt` over it with a torn, uneven hem, `Witch_Cord` at the
+  waist (shells, `skirt`); `Witch_Shawl`, a triangular shell over the shoulders, its point low on the back, its ends
+  in front (`reach`: a garment shaped vertex by vertex, every column its own length); `Witch_Hood`, a dome over the
+  head and `Hair_Long`, open round the face, falling into a short cape (skinned like long hair); `Witch_Scarf`, wool
+  tubes wound twice round the neck, a knot and two ends;
+* `age_face`: lines of age painted into the skin's colour image where the face maps onto it (crow's feet, sunken eyes,
+  the forehead, the folds from the nose to the mouth and the chin), from the face's landmarks, mirrored.
+
+She carries the PropGen staff (`Models/Props/staff/staff_witch.glb`) upright in the right hand (the `staff` socket),
+its orb lit by a warm point light (`STAFF_LIGHT`). No cloth simulation, no stooped walk (she moves with the women's
+clips), the hand does not close round the staff, which swings with the arm.
 
 ## Not yet (the characters' package, part 2)
 

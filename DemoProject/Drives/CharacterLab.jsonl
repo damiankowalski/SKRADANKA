@@ -225,6 +225,17 @@
 {"screenshot": "build/drive/CharacterLab/10_cast_maid.png"}
 {"press": "Tab"}
 {"frames": 2}
+{"click_ui": "the forest witch"}
+{"frames": 2}
+{"expect": "local l = scene.find('CharacterLab'):script(); local d = scene.find('Player'):get_position() - scene.find('Cast_witch'):get_position(); return l.cast_shown == 'witch' and d.z > 2.5 and d.z < 3.5", "message": "the forest witch: the thief steps up to her in the second row"}
+{"expect": "local function find(e, mesh) if e:has('Mesh') and e:get('Mesh').Mesh == mesh then return e end for _, c in ipairs(e:children()) do local f = find(c, mesh) if f then return f end end end; local s = find(scene.find('Cast_witch'), 'Models/Props/staff/staff_witch.glb'); if not s then return false end; for _, c in ipairs(s:children()) do if c:has('PointLight') then return c:get('PointLight').Enabled and s:get('Mesh').Visible end end; return false", "message": "she holds her staff, its lantern lit"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/11_cast_witch_card.png"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/11_cast_witch.png"}
+{"press": "Tab"}
+{"frames": 2}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}

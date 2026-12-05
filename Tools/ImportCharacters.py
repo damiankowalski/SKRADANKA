@@ -117,7 +117,7 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # colour and end); "headwear": the hats of HATS the file carries and the hair styles that go under them (their
 # outline fits the hats; Hair_Under_<style> is each cut above the rims); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
 # skirt's, the sash's and the hair's colours in sRGB, the waist's, the sash's, the hem's and the hair's heights); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
-# under the skirt: the shoes stay);
+# under the skirt: the shoes stay); "age": lines of age painted into the face's skin (age_face: how strongly);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
@@ -161,6 +161,17 @@ CHARACTERS = {
                        "Green": {"green": (105.0, 0.5, 0.62), "shirt": (85.0, 0.3, 0.85), "hair": (0.42, 0.19, 0.07)},
                        "Grey": {"green": (None, 0.0, 0.72), "shirt": (215.0, 0.25, 0.8), "hair": (0.38, 0.36, 0.34)},
                    }},
+    # The forest witch (the owner, 2026-12-05, after photo 3): her own file, the female body in her clothes (add_witch:
+    # "witch", the colours in sRGB and the heights), the peasant's shoes under the long skirt (the legs only shape it),
+    # bare hands, long hair grey-white ("hair_colour") and the skin pale and greyed.
+    "Witch.glb": {"outfits": [("Female_Peasant", ["Body"])], "body": "Superhero_Female_FullBody", "hair": ["Hair_Long"],
+                  "bare_hands": "Peasant_Arms", "boot_shafts": "Peasant_Feet", "hair_colour": (0.74, 0.72, 0.68),
+                  "skin": (0.45, 1.12), "age": 1.0,
+                  "witch": {"dress": (0.3, 0.3, 0.19), "burlap": (0.5, 0.42, 0.3), "skirt": (0.25, 0.25, 0.16),
+                            "overskirt": (0.29, 0.25, 0.17), "cord": (0.2, 0.14, 0.09), "shawl": (0.17, 0.155, 0.14),
+                            "hood": (0.36, 0.38, 0.32), "scarf": (0.48, 0.22, 0.12), "waist": 1.05, "hem": 0.04,
+                            "over_hem": 0.36, "shawl_point": 0.98, "shawl_ends": 1.2, "hood_cape": 0.16,
+                            "scarf_end": 1.24}},
 }
 CLIPS_FROM = "Male.glb"  # the file whose rig measures the clips' ground speeds (Scripts/AI/Clips.lua)
 # What each variant colour recolours: the image whose name starts with this (its copy shows the variant).
@@ -558,6 +569,97 @@ def in_blender(packs, report_path, only=()):
         out["Face_Long"] = np.stack([zero, zero, -below * 0.12 * head * front], 1)
         return out
 
+    def segment_distance(qx, qz, a, b):
+        """Distance in the x-z plane from points (qx, qz) to the segment a-b (x, z)."""
+        ax, az = a
+        dx, dz = b[0] - ax, b[1] - az
+        s = np.clip(((qx - ax) * dx + (qz - az) * dz) / (dx * dx + dz * dz), 0.0, 1.0)
+        return np.hypot(qx - ax - s * dx, qz - az - s * dz)
+
+    def age_lines(p, L, eye_x):
+        """How much darker (0-1) the skin is at points p (N, 3; world, the rest pose) of an old face: crow's feet from
+        the eyes' outer corners, shadows round sunken eyes, lines across the forehead, folds from the nose to the mouth's
+        corners and on down to the chin, hollows under the cheekbones. Mirrored left and right."""
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+        nose, chin, eye, mouth = L["nose"], L["chin_z"], L["eye_z"], L["mouth_z"]
+        front = smooth((nose[1] + 0.09 - y) / 0.03)
+
+        def line(d, width):
+            return smooth(1.0 - d / width)
+        dark = np.zeros(len(p))
+        # Crow's feet: short lines fanning out from the outer corner.
+        corner = (eye_x + 0.012, eye)
+        r = np.hypot(x - corner[0], z - corner[1])
+        phi = np.arctan2(z - corner[1], x - corner[0])
+        fan = (np.abs(phi) < 0.9) & (r > 0.003) & (r < 0.024)
+        dark += 0.32 * fan * smooth((np.cos(phi * 11.0) - 0.55) / 0.45) * smooth((0.024 - r) / 0.01)
+        # Sunken eyes: a soft shadow round each, deeper below, and a bag's line under it.
+        dark += 0.16 * smooth(1.0 - np.hypot((x - eye_x) / 0.026, (z - eye + 0.004) / 0.02))
+        dark += 0.22 * line(np.abs(z - (eye - 0.016 - 0.12 * (x - eye_x) ** 2 * 40)), 0.0022) \
+            * smooth(1.0 - np.abs(x - eye_x) / 0.016)
+        # The forehead: three lines across, bowing up toward the temples.
+        bow = z - 0.9 * x * x
+        across = smooth((bow - eye - 0.028) / 0.006) * smooth((eye + 0.075 - bow) / 0.008) * smooth((0.055 - x) / 0.015)
+        dark += 0.2 * across * smooth((np.cos(2 * math.pi * (bow - eye) / 0.012) - 0.7) / 0.3)
+        # Between the brows: two short upright furrows.
+        dark += 0.22 * line(np.abs(x - 0.006), 0.0018) * smooth((z - eye - 0.004) / 0.004) \
+            * smooth((eye + 0.028 - z) / 0.006)
+        # From the nose's wings to the mouth's corners, and on down to the chin (marionette lines).
+        wing, lip, low = (0.019, nose[2] - 0.004), (0.03, mouth - 0.002), (0.028, chin + 0.014)
+        dark += 0.38 * line(segment_distance(x, z, wing, lip), 0.0028)
+        dark += 0.26 * line(segment_distance(x, z, lip, low), 0.0024)
+        # Lines over the upper lip.
+        dark += 0.14 * (smooth((z - mouth - 0.004) / 0.003) * smooth((mouth + 0.014 - z) / 0.003)
+                        * smooth((0.02 - x) / 0.006) * smooth((np.cos(x * 2 * math.pi / 0.006) - 0.6) / 0.4))
+        # Hollows under the cheekbones.
+        dark += 0.12 * smooth(1.0 - np.hypot((x - eye_x - 0.006) / 0.022, (z - mouth - 0.016) / 0.016))
+        within = smooth((z - chin + 0.01) / 0.01) * smooth((eye + 0.09 - z) / 0.01)
+        return np.clip(dark * front * within, 0.0, 0.6)
+
+    def age_face(face, eyes, strength):
+        """Lines of age painted into the skin's colour image where the face's surface maps onto it (age_lines, each
+        texel from the point of the face it shows), darker and a little redder; `strength` scales them."""
+        image = next(n.image for n in face.active_material.node_tree.nodes if n.type == 'TEX_IMAGE'
+                     and n.image is not None and "BaseColor" in n.image.name)
+        width, height = image.size
+        world = face.matrix_world
+        mesh = face.data
+        mesh.calc_loop_triangles()
+        uv = mesh.uv_layers.active.data
+        E = np.array([world @ v.co for v in eyes.data.vertices])
+        marks = landmarks(np.array([world @ v.co for v in mesh.vertices]), float(E[:, 2].mean()))
+        eye_x = float(np.abs(E[:, 0]).mean())
+        rgba = pixels(image).reshape(height, width, 4)
+        dark = np.zeros((height, width))
+        for tri in mesh.loop_triangles:
+            corners = np.array([world @ mesh.vertices[i].co for i in tri.vertices])
+            if corners[:, 2].max() < marks["chin_z"] - 0.02 or corners[:, 1].min() > marks["nose"][1] + 0.1:
+                continue
+            q = np.array([uv[i].uv for i in tri.loops]) * (width, height)
+            lo, hi = np.floor(q.min(0)).astype(int), np.ceil(q.max(0)).astype(int)
+            xs, ys = np.meshgrid(np.arange(max(lo[0], 0), min(hi[0] + 1, width)),
+                                 np.arange(max(lo[1], 0), min(hi[1] + 1, height)))
+            if xs.size == 0:
+                continue
+            cx, cy = xs.ravel() + 0.5, ys.ravel() + 0.5
+            (x0, y0), (x1, y1), (x2, y2) = q
+            area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+            if abs(area) < 1e-9:
+                continue
+            b1 = ((cx - x0) * (y2 - y0) - (x2 - x0) * (cy - y0)) / area
+            b2 = ((x1 - x0) * (cy - y0) - (cx - x0) * (y1 - y0)) / area
+            inside = (b1 >= -0.02) & (b2 >= -0.02) & (b1 + b2 <= 1.02)
+            if not inside.any():
+                continue
+            bary = np.stack([1 - b1 - b2, b1, b2], 1)[inside]
+            d = age_lines(bary @ corners, marks, eye_x)
+            px, py = xs.ravel()[inside], ys.ravel()[inside]
+            dark[py, px] = np.maximum(dark[py, px], d)
+        dark = (dark + np.roll(dark, 1, 0) + np.roll(dark, 1, 1) + np.roll(dark, -1, 0) + np.roll(dark, -1, 1)) / 5
+        dark = np.clip(dark * strength, 0, 0.8)[:, :, None]
+        rgba[:, :, :3] *= 1.0 - dark * np.array([0.82, 1.0, 1.0])
+        image.pixels[:] = rgba.ravel()
+
     def add_face_shapes(meshes):
         """Shape keys FACE_SHAPES on every mesh the fields move (the head's parts), from the Face's landmarks."""
         def world_points(o):
@@ -771,7 +873,8 @@ def in_blender(packs, report_path, only=()):
         return radii
 
     def shell(name, zs, thetas, radii, cy, sign, thickness, closed, uv_of):
-        """A thin shell, so both sides show (the engine culls back faces): the outer sheet, the inner one `thickness`
+        """A thin shell, so both sides show (the engine culls back faces): zs the rings' heights (rings,) or every
+        vertex's (rings, columns); the outer sheet, the inner one `thickness`
         closer to the vertical axis, and the edges between them (the sides unless `closed` all the way round, the top
         and the bottom), built in a fixed order so the file is the same on every run. uv_of(column, ring) -> (u, v);
         a closed sheet's last cells reach column `columns` (the first again, its u at the far end)."""
@@ -780,10 +883,13 @@ def in_blender(packs, report_path, only=()):
         bm = bmesh.new()
         uv = bm.loops.layers.uv.new("UVMap")
 
+        heights = np.broadcast_to(np.asarray(zs)[:, None] if np.ndim(zs) == 1 else zs, (rings, columns))
+
         def sheet(inset):
             return [[bm.verts.new(((radii[i, j] - inset) * math.sin(math.radians(thetas[i, j])),
-                                   cy + sign * (radii[i, j] - inset) * math.cos(math.radians(thetas[i, j])), z))
-                     for j in range(columns)] for i, z in enumerate(zs)]
+                                   cy + sign * (radii[i, j] - inset) * math.cos(math.radians(thetas[i, j])),
+                                   heights[i, j]))
+                     for j in range(columns)] for i in range(rings)]
 
         outer, inner = sheet(0.0), sheet(thickness)
 
@@ -1296,6 +1402,197 @@ def in_blender(packs, report_path, only=()):
                                             roughness=0.6, grain=0.08))
         add_hair_curtain(rig, spec, tmp)
 
+    # -------------------------------------------------------------- the forest witch
+
+    # After the owner's photo 3 (2026-12-05): an old woman in layers of worn wool and linen. An olive dress with long
+    # sleeves ending in frayed burlap cuffs, a long skirt to the ground under a shorter, ragged overskirt, a dark knitted
+    # shawl over the shoulders, a deep grey-green hood over long grey hair, a rust scarf wound round the neck and knotted
+    # in front. Her own file (Witch.glb): her hair grey, her skin pale and greyed. The fitted dress is the female body's
+    # surface pushed out (like the maid's bodice); the skirts, the shawl and the hood are shells (shell), the scarf
+    # tubes. No cloth simulation.
+    WITCH_NECK = 1.465  # the dress's round neck
+
+    def weave(colour, size=128, threads=16, contrast=0.22, streaks=0.0):
+        """A coarse woven colour image: threads across and down, and dark streaks (fraying) when `streaks`."""
+        u, v = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        cloth = 1.0 - contrast * 0.5 * (np.abs(np.sin(u * math.pi * threads)) + np.abs(np.sin(v * math.pi * threads)))
+        if streaks:
+            noise = np.random.default_rng(11).random(size)
+            cloth = cloth * (1.0 - streaks * (noise[None, :] > 0.82))
+        return plain(colour, size) * cloth[:, :, None]
+
+    def witch_from_body(body, spec, tmp):
+        """The dress's fitted top, copied from the female body before it is cut down to its head: the body from the
+        hips to a round neck and the long sleeves, loose and wider toward the wrists, and burlap cuffs over their ends."""
+        planes = [((0, 0, WITCH_NECK), (0, 0, 1)), ((0, 0, HIPS), (0, 0, 1))]
+        planes += [((x, 0, 0), (1, 0, 0)) for x in (WRIST, -WRIST, WRIST - 0.075, -WRIST + 0.075)]
+        planes += [((x, 0, 0), (1, 0, 0)) for x in (0.13, -0.13)]
+        cloth = material("M_Witch_Dress", "T_Witch_Dress_BaseColor", weave(spec["dress"], threads=24, contrast=0.12),
+                         tmp, grain=0.07)
+        dress = copy_part(body, "Witch_Dress", lambda f, c: HIPS < c.z < WITCH_NECK and abs(c.x) < 0.13, planes)
+        dress.data.materials.append(cloth)
+        push_out(dress, lambda p: 0.012 + 0.008 * float(smooth((1.0 - p.z) / 0.15)))
+        sleeves = copy_part(body, "Witch_Sleeves", lambda f, c: 0.13 <= abs(c.x) < WRIST - 0.075 and c.z > 1.2, planes)
+        sleeves.data.materials.append(cloth)
+        push_out(sleeves, lambda p: 0.012 + 0.02 * float(smooth((abs(p.x) - 0.2) / 0.3)))
+        cuffs = copy_part(body, "Witch_Cuffs", lambda f, c: WRIST - 0.075 <= abs(c.x) < WRIST and c.z > 1.2, planes)
+        cuffs.data.materials.append(material("M_Witch_Burlap", "T_Witch_Burlap_BaseColor",
+                                             weave(spec["burlap"], threads=10, contrast=0.35, streaks=0.35), tmp,
+                                             grain=0.1))
+        push_out(cuffs, lambda p: 0.028 + 0.008 * float(smooth((abs(p.x) - WRIST + 0.06) / 0.06)))
+        return [dress, sleeves, cuffs]
+
+    def reach(P, cy, Z, T, sign, window, band=0.035):
+        """Radii (rings, columns) of a garment round points P at every vertex's height Z and angle T (degrees from +Y
+        when sign is 1, from -Y when -1): the farthest point near each, never tucking in below its widest."""
+        ang = np.degrees(np.arctan2(P[:, 0], sign * (P[:, 1] - cy)))
+        rad = np.hypot(P[:, 0], P[:, 1] - cy)
+        radii = np.zeros(Z.shape)
+        for i in range(Z.shape[0]):
+            for j in range(Z.shape[1]):
+                near = (np.abs(P[:, 2] - Z[i, j]) < band) & (np.abs((ang - T[i, j] + 180) % 360 - 180) < window)
+                radii[i, j] = rad[near].max() if near.any() else 0.0
+        return np.maximum.accumulate(radii, axis=0)
+
+    def add_witch_shawl(rig, spec, tmp, rings=26, columns=40, thickness=0.01):
+        """A triangular shawl over the shoulders: its point low on the back, its ends hanging down in front."""
+        P = posed_points(rig, ("Witch_Dress", "Witch_Sleeves", "Hair_Long"))
+        cy = float(np.median(P[(P[:, 2] > 1.0) & (P[:, 2] < 1.45), 1]))
+        neck = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        u = np.linspace(-1, 1, columns)
+        top = neck - 0.01 - 0.07 * np.abs(u) ** 2
+        hem = spec["shawl_point"] + (spec["shawl_ends"] - spec["shawl_point"]) * np.abs(u) ** 1.4
+        Z = top[None, :] + (hem - top)[None, :] * np.linspace(0, 1, rings)[:, None]
+        T = np.broadcast_to(u * 155.0, (rings, columns))
+        radii = reach(P, cy, Z, T, 1, 9.0)
+        for _ in range(4):
+            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        radii = np.maximum.accumulate(radii, axis=0) + 0.016 + 0.03 * np.linspace(0, 1, rings)[:, None]
+        shawl = shell("Witch_Shawl", Z, T, radii, cy, 1, thickness, False,
+                      lambda a, b: (a / (columns - 1) * 3.0, 1.0 - b / (rings - 1) * 2.0))
+        skin_to_rest(shawl, rig, cloak_weights)
+        shawl.data.materials.append(material("M_Witch_Shawl", "T_Witch_Shawl_BaseColor",
+                                             weave(spec["shawl"], threads=20, contrast=0.3), tmp, grain=0.07))
+        return shawl
+
+    def add_witch_hood(rig, spec, tmp, rings=40, columns=44, thickness=0.009):
+        """A deep hood: a dome over the head and the hair, open round the face (its edge over the brow, down the
+        cheeks, under the chin), falling into a short cape over the shawl's top, skinned like long hair."""
+        P = posed_points(rig, ("Face", "Hair_Long", "Witch_Shawl", "Witch_Dress"))
+        head = rig.matrix_world @ rig.pose.bones["Head"].head
+        neck = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        eyes = float(posed_points(rig, ("Eyes",))[:, 2].mean())
+        cy = float(head.y) + 0.01
+        centre = eyes + 0.03  # the dome's centre: round the skull and the hair over it
+        crown = P[P[:, 2] > centre]
+        dome = float(np.sqrt(crown[:, 0] ** 2 + (crown[:, 1] - cy) ** 2 + (crown[:, 2] - centre) ** 2).max()) + 0.014
+        top, bottom = centre + dome, neck - spec["hood_cape"]
+        zs = top - (top - bottom) * np.linspace(0, 1, rings) ** 1.15
+        # Open round the face: the half-angle of the gap in front, by height (0: closed over the crown).
+        heights = np.array([eyes + 0.11, eyes + 0.07, eyes, eyes - 0.08, eyes - 0.14, neck - 0.04, bottom])
+        gaps = np.array([0.0, 52.0, 64.0, 58.0, 40.0, 30.0, 24.0])
+        gap = np.interp(zs, heights[::-1], gaps[::-1])
+        u = np.linspace(-1, 1, columns)
+        T = u[None, :] * (180.0 - gap)[:, None]
+        Z = np.broadcast_to(zs[:, None], (rings, columns))
+        radii = reach(P, cy, Z, T, 1, 360.0 / columns * 1.5) + 0.02
+        above = zs > centre
+        radii[above] = np.sqrt(np.maximum(dome ** 2 - (zs[above] - centre) ** 2, 0.0))[:, None]
+        radii[0] = thickness + 0.003
+        radii = np.maximum.accumulate(radii, axis=0)
+        for _ in range(3):
+            radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
+            radii[2:-1] = (radii[1:-2] + 2 * radii[2:-1] + radii[3:]) / 4
+        radii = np.maximum.accumulate(radii, axis=0)
+        radii += 0.012 * smooth((neck - zs) / 0.15)[:, None]  # the cape stands off the shawl
+        hood = shell("Witch_Hood", Z, T, radii, cy, 1, thickness, False,
+                     lambda a, b: (a / (columns - 1) * 2.0, 1.0 - b / (rings - 1) * 2.0))
+
+        def hood_weights(p):  # the head above the neck, the chest and the shoulders below (like long hair)
+            up = float(smooth((p.z - (neck - 0.02)) / 0.1))
+            side = max(-1.0, min(1.0, p.x / 0.1))
+            w = {"Head": up * up, "neck_01": up * (1 - up), "spine_03": (1 - up) * (0.6 + 0.4 * (1 - abs(side)))}
+            if side > 0:
+                w["clavicle_l"] = (1 - up) * 0.4 * side
+            elif side < 0:
+                w["clavicle_r"] = (1 - up) * 0.4 * -side
+            total = sum(w.values())
+            return {b: v / total for b, v in w.items() if v > 0}
+        skin_to_rest(hood, rig, hood_weights)
+        hood.data.materials.append(material("M_Witch_Hood", "T_Witch_Hood_BaseColor",
+                                            weave(spec["hood"], threads=18, contrast=0.16), tmp, grain=0.06))
+        return hood
+
+    def add_witch_scarf(rig, spec, tmp):
+        """A rust wool scarf wound twice round the neck inside the hood, knotted in front, two ends hanging down."""
+        neck = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
+        N = posed_points(rig, ("Face",))
+        D = posed_points(rig, ("Witch_Dress", "Witch_Shawl"))
+        cy = float(np.median(N[np.abs(N[:, 2] - neck) < 0.03, 1]))
+        parts = []
+        for k, (z, thick) in enumerate(((neck - 0.005, 0.017), (neck - 0.04, 0.019))):
+            band = N[np.abs(N[:, 2] - z) < 0.025]
+            r = float(np.hypot(band[:, 0], band[:, 1] - cy).max()) + thick + 0.004 if len(band) else 0.07
+            ring = [(r * math.sin(a) * 1.05, cy - r * math.cos(a), z + 0.008 * math.sin(2 * a + k))
+                    for a in np.linspace(-math.pi, math.pi, 28, endpoint=False)]
+            parts.append(tube(f"Scarf_Ring{k}", ring, thick, True, sides=10))
+        knot_y = min(p[1] for p in ring) - 0.012
+        knot_z = neck - 0.05
+        parts.append(tube("Scarf_Knot", [(0.0, knot_y + 0.004, knot_z + 0.018), (0.014, knot_y - 0.008, knot_z),
+                                         (0.004, knot_y, knot_z - 0.02)], 0.022, False, sides=10))
+        for side, length in ((-1, spec["scarf_end"]), (1, spec["scarf_end"] + 0.07)):
+            path = []
+            for z in np.linspace(knot_z - 0.01, length, 10):
+                x = side * (0.012 + 0.03 * (knot_z - z))
+                near = D[(np.abs(D[:, 0] - x) < 0.03) & (np.abs(D[:, 2] - z) < 0.03)]
+                y = (near[:, 1].min() if len(near) else knot_y) - 0.016
+                path.append((x, min(y, knot_y + 0.01), z))
+            parts.append(tube(f"Scarf_End{side}", path, 0.016, False, sides=8))
+        bpy.ops.object.select_all(action='DESELECT')
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.join()
+        scarf = parts[0]
+        scarf.name = scarf.data.name = "Witch_Scarf"
+        posed_points(rig, ())  # the idle again: the weights below are where the scarf lies in it
+        for v in scarf.data.vertices:  # flattened a little front to back: wool, not rope
+            v.co.y = cy + (v.co.y - cy) * 0.92
+
+        def scarf_weights(p):
+            up = float(smooth((p.z - (neck - 0.09)) / 0.06))
+            return {b: w for b, w in (("neck_01", up), ("spine_03", 1 - up)) if w > 0}
+        skin_to_rest(scarf, rig, scarf_weights)
+        scarf.data.materials.append(material("M_Witch_Scarf", "T_Witch_Scarf_BaseColor",
+                                             weave(spec["scarf"], threads=12, contrast=0.3), tmp, grain=0.12))
+        return scarf
+
+    def add_witch(rig, spec, tmp):
+        """The long skirt, the ragged overskirt, a cord at the waist, the shawl, the hood and the scarf."""
+        under, under_at, cy, columns = skirt(rig, "Witch_Skirt", DRESS_LEGS + ("Witch_Dress",), spec["waist"],
+                                             spec["hem"], 0.03, 0.06)
+        under.data.materials.append(material("M_Witch_Skirt", "T_Witch_Skirt_BaseColor",
+                                             weave(spec["skirt"], threads=24, contrast=0.12), tmp, grain=0.07))
+        over, _, _, _ = skirt(rig, "Witch_Overskirt", DRESS_LEGS + ("Witch_Dress",), spec["waist"] + 0.01,
+                              spec["over_hem"], 0.03, 0.07, under=under_at)
+        # A ragged hem: torn and worn uneven, longer and shorter tongues all round (both sheets alike).
+        for v in over.data.vertices:
+            low = float(smooth((spec["over_hem"] + 0.12 - v.co.z) / 0.12))
+            if low > 0:
+                a = math.atan2(v.co.x, cy - v.co.y)
+                v.co.z += low * (0.035 * (0.5 + 0.5 * math.sin(a * 7.0 + 1.3)) + 0.015 * math.sin(a * 23.0))
+        over.data.materials.append(material("M_Witch_Overskirt", "T_Witch_Overskirt_BaseColor",
+                                            weave(spec["overskirt"], threads=20, contrast=0.18, streaks=0.2), tmp,
+                                            grain=0.08))
+        cord, _, _, _ = skirt(rig, "Witch_Cord", ("Witch_Dress", "Witch_Overskirt"), spec["waist"] + 0.02,
+                              spec["waist"] - 0.005, 0.0, 0.0, rings=4, thickness=0.008)
+        cord.data.materials.append(material("M_Witch_Cord", "T_Witch_Cord_BaseColor", weave(spec["cord"], threads=6),
+                                            tmp, grain=0.1))
+        add_witch_shawl(rig, spec, tmp)
+        add_witch_hood(rig, spec, tmp)
+        add_witch_scarf(rig, spec, tmp)
+
     # -------------------------------------------------------------- headwear
 
     def rest_points(names):
@@ -1521,6 +1818,9 @@ def in_blender(packs, report_path, only=()):
                 if "blouse" in spec:
                     for part in blouse_from_body(o, spec["blouse"], tmp):
                         attach(part, rig)
+                if "witch" in spec:
+                    for part in witch_from_body(o, spec["witch"], tmp):
+                        attach(part, rig)
                 if gloves_start is not None:
                     attach(hands_of(o, gloves_start), rig)
                 head_only(o)
@@ -1570,9 +1870,11 @@ def in_blender(packs, report_path, only=()):
             if image.name.startswith("T_Ranger_BaseColor") and "green" in spec:
                 recolor_green(image, spec["green"])
             elif image.name.startswith("T_Hair") and "BaseColor" in image.name:
-                tint(image, HAIR_COLOR)
+                tint(image, spec.get("hair_colour", HAIR_COLOR))
             elif image.name.startswith("T_Superhero_Female") and "BaseColor" in image.name and "skin" in spec:
                 fairer(image, spec["skin"])
+        if "age" in spec:
+            age_face(bpy.data.objects["Face"], bpy.data.objects["Eyes"], spec["age"])
         finish_images(tmp)
 
         load_library()
@@ -1586,6 +1888,8 @@ def in_blender(packs, report_path, only=()):
             add_blouse(rig, spec["blouse"], tmp)
         if "headwear" in spec:
             add_headwear(rig, spec["headwear"], tmp)
+        if "witch" in spec:
+            add_witch(rig, spec["witch"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -1600,7 +1904,7 @@ def in_blender(packs, report_path, only=()):
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
         add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
-                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back"))])
+                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch"))])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',

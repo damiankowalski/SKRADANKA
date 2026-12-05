@@ -299,6 +299,16 @@ TOWNSWOMAN = female("Peasant", "Hair_Long")
 # black skirt under a wide black sash, stockings and shoes, long wavy chestnut hair down her back (the neck's skin is
 # the maid's dress's, which the blouse covers but for the neck).
 WOMAN_IN_WHITE = female("Blouse", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair_Loose", "Dress_Skin")
+# The forest witch, after the owner's photo 3 (2026-12-05): her own file (Witch.glb, ImportCharacters.py add_witch), an
+# olive dress with burlap cuffs, a long skirt under a ragged overskirt, a dark shawl, a deep grey-green hood over grey
+# hair, a rust scarf; bare hands, shoes. She carries her staff with its glowing lantern (kit_of).
+WITCH_PARTS = ["Peasant_Arms", "Peasant_Gloves", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Hair_Long",
+               "Witch_Dress", "Witch_Sleeves", "Witch_Cuffs", "Witch_Skirt", "Witch_Overskirt", "Witch_Cord", "Witch_Shawl", "Witch_Hood",
+               "Witch_Scarf"]
+WITCH = ("Witch.glb", [part for part in WITCH_PARTS
+                       if not part.startswith(("Witch", "Hands", "Hair_Long", "Peasant_Feet", "Peasant_Legs"))])
+# Every character file's parts (Mesh.HiddenNodes hides the ones a look does not wear).
+PARTS = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS, "Thief.glb": THIEF_PARTS, "Witch.glb": WITCH_PARTS}
 # Hoods over the peasant's clothes: townsfolk out at night.
 HOODED_TOWNSMAN = male("Peasant", "Ranger_Head_Hood")
 HOODED_TOWNSWOMAN = female("Peasant", "Ranger_Head_Hood")
@@ -324,6 +334,8 @@ WARDROBE = {
     "townswoman, cap": female("Peasant", "Hat_Cap", "Hair_Under_Long"),
     "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
     "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
+    "witch": WITCH,
+    "witch, hood down": ("Witch.glb", WITCH[1] + ["Witch_Hood"]),
 }
 
 # The cast: every character of the game, one entry each (the character gallery: Tools/AssetLibrary's Characters tab,
@@ -363,6 +375,10 @@ CAST = [
     {"id": "woman_in_white", "name": "the woman in white", "look": WOMAN_IN_WHITE, "face": "plain",
      "role": "Not in a level yet: a loose white blouse, a long black skirt under a sash, long wavy hair.",
      "source": "The owner's photo 2 (2026-12-04), modelled by script (#71)", "attributes": {}},
+    {"id": "witch", "name": "the forest witch", "look": WITCH, "face": "crone",
+     "role": "Not in a level yet: an old woman of the woods in a deep hood, a shawl and ragged skirts, a staff with a "
+             "glowing lantern.",
+     "source": "The owner's photo 3 (2026-12-05), modelled by script; the staff by PropGen", "attributes": {}},
 ]
 CAST_ROW_Z = -12.0  # the character lab's second row, the cast, behind the figures
 CAST_SPACING = 2.5
@@ -404,7 +420,7 @@ def build_character_studio():
 
 def cast_kit(member):
     """What a cast member carries, as words for the gallery."""
-    where = {"hip_r": "right hip", "hip_l": "left hip"}
+    where = {"hip_r": "right hip", "hip_l": "left hip", "staff": "right hand"}
     kit = [f"{prop.replace('_', ' ')} ({where.get(socket, socket)})" for prop, socket in kit_of(member["look"])]
     return kit + (["lantern (held up)"] if member.get("lantern") else [])
 
@@ -441,7 +457,7 @@ def write_cast():
     records = []
     for index, member in enumerate(CAST):
         file, hidden = member["look"]
-        parts = {"Female.glb": FEMALE_PARTS, "Male.glb": MALE_PARTS, "Thief.glb": THIEF_PARTS}[file]
+        parts = PARTS[file]
         records.append({
             "id": member["id"], "name": member["name"], "role": member["role"], "file": file,
             "wears": [part for part in parts if part not in hidden], "face": member["face"], "kit": cast_kit(member),
@@ -487,7 +503,7 @@ def write_cast():
 
 
 def write_wardrobe_lua():
-    parts = {"Male.glb": MALE_PARTS, "Female.glb": FEMALE_PARTS, "Thief.glb": THIEF_PARTS}
+    parts = PARTS
     lines = ["-- Written by Tools/BuildDemoProject.py (WARDROBE): do not edit. Per character file: its parts (mesh nodes a",
              "-- character shows or hides, Mesh.HiddenNodes) and the looks it can wear, each the parts it shows.", "return {"]
     for file in sorted(parts):
@@ -516,13 +532,17 @@ FACES = {
     "stern": {"Chin_Strong": 1.0, "Brow_Heavy": 0.8, "Face_Long": 0.3},
     "beaky": {"Nose_Big": 1.0, "Head_Narrow": 0.4, "Chin_Strong": 0.4},
     "round": {"Cheeks_Full": 0.7, "Head_Wide": 0.8, "Chin_Strong": -0.3},
+    "crone": {"Cheeks_Hollow": 1.0, "Nose_Big": 1.0, "Chin_Strong": 0.8, "Face_Long": 0.7, "Head_Narrow": 0.3,
+              "Brow_Heavy": 0.5},
 }
 FACE_NAMES = sorted(FACES)
+OWN_FACES = {"crone"}  # one character's own face, never handed to an extra
+EXTRA_FACES = [name for name in FACE_NAMES if name not in OWN_FACES]
 
 
 def face_of(name):
     """A face for an entity's name, the same in every build."""
-    return FACE_NAMES[zlib.crc32(name.encode("utf-8")) % len(FACE_NAMES)]
+    return EXTRA_FACES[zlib.crc32(name.encode("utf-8")) % len(EXTRA_FACES)]
 
 
 def write_faces_lua():
@@ -546,6 +566,7 @@ SOCKETS = {
     "hip_l": {"bone": "pelvis", "offset": (0.19, 0.0, 0.1), "rotation": (-83.1, -62.4, -90)},
     "hip_r": {"bone": "pelvis", "offset": (-0.18, -0.02, 0.06), "rotation": (95.8, 78.3, -90)},
     "back": {"bone": "spine_03", "offset": (0.02, 0.0, -0.21), "rotation": (90, 0, -20)},
+    "staff": {"bone": "middle_01_r", "offset": (0, 0, 0), "rotation": (0, 0, 0), "plumb": True},
 }
 CARRIED = {
     "crossbow": "Models/Props/weapon/weapon_crossbow.glb",
@@ -553,12 +574,18 @@ CARRIED = {
     "sword": "Models/Props/weapon/weapon_sword.glb",
     "sword_sheathed": "Models/Props/weapon/weapon_sword_sheathed.glb",
     "lantern": "Models/Props/lantern/lantern_hand.glb",
+    "staff": "Models/Props/staff/staff_witch.glb",
 }
 # The lantern's light: a spot from the middle of its panes, the way the carrier faces (the model's +Z) and a little
 # down; the watch's beam, as it was when it hung from the guard himself.
 LANTERN_LIGHT = {"offset": (0, -0.16, 0), "rotation": (-15, 180, 0),
                  "light": {"Color": [1.0, 0.85, 0.6], "Intensity": 30.0, "Range": 14.0, "InnerAngle": 18.0,
                            "OuterAngle": 32.0, "CastShadows": True}}
+# The staff's lantern: a soft warm glow from its orb (Tools/PropGen/families/staff.py: 0.78 m above the grip, 0.03 for
+# the cup and the orb's radius 0.045), all round, enough to light her face under the hood.
+STAFF_LIGHT = {"offset": (0, 0.855, 0),
+               "light": {"Color": [1.0, 0.72, 0.38], "Intensity": 2.5, "Range": 4.0, "Flicker": 0.15,
+                         "CastShadows": False}}
 # The arm that holds a lantern up while the legs walk: the Animator's layer (Idle_Lantern from the right collarbone).
 LANTERN_ARM = {"LayerClip": "Idle_Lantern", "LayerBone": "clavicle_r", "LayerWeight": 1.0, "LayerSpeed": 1.0}
 
@@ -573,6 +600,8 @@ def carry(doc, model, prop, socket, name=None):
     if prop == "lantern":
         doc.add("Light", entity, Transform=transform(LANTERN_LIGHT["offset"], LANTERN_LIGHT["rotation"]),
                 SpotLight=dict(LANTERN_LIGHT["light"]))
+    if prop == "staff":
+        doc.add("Light", entity, Transform=transform(STAFF_LIGHT["offset"]), PointLight=dict(STAFF_LIGHT["light"]))
     return entity
 
 
@@ -605,11 +634,13 @@ def write_sockets_lua():
 
 def kit_of(character):
     """What a character carries by default: the thief his crossbow on his back and his blackjack at his hip, the
-    watch their swords; the cook, servants and townsfolk nothing."""
+    watch their swords, the witch her staff; the cook, servants and townsfolk nothing."""
     if character == THIEF:
         return [("crossbow", "back"), ("blackjack", "hip_r")]
     if character in (WATCHMAN, KNIGHT):
         return [("sword_sheathed", "hip_l")]
+    if character == WITCH:
+        return [("staff", "staff")]
     return []
 
 

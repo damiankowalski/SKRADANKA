@@ -89,7 +89,7 @@
         },
         "Transform": {
           "Translation": [
-            27.0,
+            30.0,
             -0.5,
             0
           ],
@@ -99,7 +99,7 @@
             0
           ],
           "Scale": [
-            70.0,
+            76.0,
             1,
             20
           ]
@@ -145,7 +145,7 @@
         },
         "Transform": {
           "Translation": [
-            27.0,
+            30.0,
             4.0,
             -3.0
           ],
@@ -155,7 +155,7 @@
             0
           ],
           "Scale": [
-            70.0,
+            76.0,
             9,
             0.5
           ]
@@ -2366,6 +2366,274 @@
     },
     {
       "ID": "1060",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_witch"
+        },
+        "Transform": {
+          "Translation": [
+            60.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1061",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Witch.glb",
+          "HiddenNodes": [
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Shafts"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.3
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1060"
+    },
+    {
+      "ID": "1062",
+      "Components": {
+        "Tag": {
+          "Tag": "Staff"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/staff/staff_witch.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "middle_01_r",
+          "FollowRotation": false
+        }
+      },
+      "Parent": "1061"
+    },
+    {
+      "ID": "1063",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.855,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.72,
+            0.38
+          ],
+          "Intensity": 2.5,
+          "Range": 4.0,
+          "Flicker": 0.15,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1062"
+    },
+    {
+      "ID": "1064",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_witch_Key"
+        },
+        "Transform": {
+          "Translation": [
+            58.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1065",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_witch_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            61.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1066",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_witch_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            60.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1067",
       "Components": {
         "Tag": {
           "Tag": "Camera"
