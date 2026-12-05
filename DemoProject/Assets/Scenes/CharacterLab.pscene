@@ -1427,7 +1427,7 @@
         },
         "Transform": {
           "Translation": [
-            -11.25,
+            -12.5,
             0,
             -12.0
           ],
@@ -1563,7 +1563,7 @@
         },
         "Transform": {
           "Translation": [
-            -11.25,
+            -12.5,
             3.2,
             -10.8
           ],
@@ -1646,7 +1646,7 @@
         },
         "Transform": {
           "Translation": [
-            -8.75,
+            -10.0,
             0,
             -12.0
           ],
@@ -1850,7 +1850,7 @@
         },
         "Transform": {
           "Translation": [
-            -8.75,
+            -10.0,
             3.2,
             -10.8
           ],
@@ -1933,7 +1933,7 @@
         },
         "Transform": {
           "Translation": [
-            -6.25,
+            -7.5,
             0,
             -12.0
           ],
@@ -2062,7 +2062,7 @@
         },
         "Transform": {
           "Translation": [
-            -6.25,
+            -7.5,
             3.2,
             -10.8
           ],
@@ -2145,7 +2145,7 @@
         },
         "Transform": {
           "Translation": [
-            -3.75,
+            -5.0,
             0,
             -12.0
           ],
@@ -2243,7 +2243,7 @@
         },
         "Transform": {
           "Translation": [
-            -3.75,
+            -5.0,
             3.2,
             -10.8
           ],
@@ -2326,7 +2326,7 @@
         },
         "Transform": {
           "Translation": [
-            -1.25,
+            -2.5,
             0,
             -12.0
           ],
@@ -2434,7 +2434,7 @@
         },
         "Transform": {
           "Translation": [
-            -1.25,
+            -2.5,
             3.2,
             -10.8
           ],
@@ -2517,7 +2517,7 @@
         },
         "Transform": {
           "Translation": [
-            1.25,
+            0.0,
             0,
             -12.0
           ],
@@ -2633,7 +2633,7 @@
         },
         "Transform": {
           "Translation": [
-            1.25,
+            0.0,
             3.2,
             -10.8
           ],
@@ -2716,7 +2716,7 @@
         },
         "Transform": {
           "Translation": [
-            3.75,
+            2.5,
             0,
             -12.0
           ],
@@ -2815,7 +2815,7 @@
         },
         "Transform": {
           "Translation": [
-            3.75,
+            2.5,
             3.2,
             -10.8
           ],
@@ -2898,7 +2898,7 @@
         },
         "Transform": {
           "Translation": [
-            6.25,
+            5.0,
             0,
             -12.0
           ],
@@ -2996,7 +2996,7 @@
         },
         "Transform": {
           "Translation": [
-            6.25,
+            5.0,
             3.2,
             -10.8
           ],
@@ -3079,7 +3079,7 @@
         },
         "Transform": {
           "Translation": [
-            8.75,
+            7.5,
             0,
             -12.0
           ],
@@ -3181,7 +3181,7 @@
         },
         "Transform": {
           "Translation": [
-            8.75,
+            7.5,
             3.2,
             -10.8
           ],
@@ -3264,7 +3264,7 @@
         },
         "Transform": {
           "Translation": [
-            11.25,
+            10.0,
             0,
             -12.0
           ],
@@ -3359,7 +3359,7 @@
         },
         "Transform": {
           "Translation": [
-            11.25,
+            10.0,
             3.2,
             -10.8
           ],
@@ -3438,6 +3438,258 @@
       "ID": "1079",
       "Components": {
         "Tag": {
+          "Tag": "Cast_witch"
+        },
+        "Transform": {
+          "Translation": [
+            12.5,
+            0,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1080",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Witch.glb",
+          "HiddenNodes": [
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Shafts"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.3
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1079"
+    },
+    {
+      "ID": "1081",
+      "Components": {
+        "Tag": {
+          "Tag": "Staff"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/staff/staff_witch.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "middle_01_r",
+          "FollowRotation": false
+        }
+      },
+      "Parent": "1080"
+    },
+    {
+      "ID": "1082",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.855,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.72,
+            0.38
+          ],
+          "Intensity": 2.5,
+          "Range": 4.0,
+          "Flicker": 0.15,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1081"
+    },
+    {
+      "ID": "1083",
+      "Components": {
+        "Tag": {
+          "Tag": "Cast_witch_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            12.5,
+            3.2,
+            -10.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1084",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1083"
+    },
+    {
+      "ID": "1085",
+      "Components": {
+        "Tag": {
           "Tag": "Camera"
         },
         "Transform": {
@@ -3465,7 +3717,7 @@
       }
     },
     {
-      "ID": "1080",
+      "ID": "1086",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -3503,7 +3755,7 @@
       }
     },
     {
-      "ID": "1081",
+      "ID": "1087",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -3534,10 +3786,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1080"
+      "Parent": "1086"
     },
     {
-      "ID": "1082",
+      "ID": "1088",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -3568,10 +3820,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1081"
+      "Parent": "1087"
     },
     {
-      "ID": "1083",
+      "ID": "1089",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -3602,10 +3854,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1081"
+      "Parent": "1087"
     },
     {
-      "ID": "1084",
+      "ID": "1090",
       "Components": {
         "Tag": {
           "Tag": "CharacterLab"

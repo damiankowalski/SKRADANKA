@@ -33,4 +33,11 @@ return {
             ["thief, cloak off"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
         },
     },
+    ["Witch.glb"] = {
+        parts = { "Peasant_Arms", "Peasant_Gloves", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Hair_Long", "Witch_Dress", "Witch_Sleeves", "Witch_Cuffs", "Witch_Skirt", "Witch_Overskirt", "Witch_Cord", "Witch_Shawl", "Witch_Hood", "Witch_Scarf" },
+        looks = {
+            ["witch"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Hair_Long", "Witch_Dress", "Witch_Sleeves", "Witch_Cuffs", "Witch_Skirt", "Witch_Overskirt", "Witch_Cord", "Witch_Shawl", "Witch_Hood", "Witch_Scarf" },
+            ["witch, hood down"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Hair_Long", "Witch_Dress", "Witch_Sleeves", "Witch_Cuffs", "Witch_Skirt", "Witch_Overskirt", "Witch_Cord", "Witch_Shawl", "Witch_Scarf" },
+        },
+    },
 }

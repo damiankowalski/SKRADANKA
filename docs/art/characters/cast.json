@@ -31,7 +31,7 @@
       "lab": {
         "entity": "Cast_thief",
         "position": [
-          -11.25,
+          -12.5,
           0.0,
           -12.0
         ]
@@ -91,7 +91,7 @@
       "lab": {
         "entity": "Cast_watchman",
         "position": [
-          -8.75,
+          -10.0,
           0.0,
           -12.0
         ]
@@ -142,7 +142,7 @@
       "lab": {
         "entity": "Cast_sergeant",
         "position": [
-          -6.25,
+          -7.5,
           0.0,
           -12.0
         ]
@@ -188,7 +188,7 @@
       "lab": {
         "entity": "Cast_cook",
         "position": [
-          -3.75,
+          -5.0,
           0.0,
           -12.0
         ]
@@ -236,7 +236,7 @@
       "lab": {
         "entity": "Cast_maid",
         "position": [
-          -1.25,
+          -2.5,
           0.0,
           -12.0
         ]
@@ -280,7 +280,7 @@
       "lab": {
         "entity": "Cast_townswoman",
         "position": [
-          1.25,
+          0.0,
           0.0,
           -12.0
         ]
@@ -322,7 +322,7 @@
       "lab": {
         "entity": "Cast_townsman_hooded",
         "position": [
-          3.75,
+          2.5,
           0.0,
           -12.0
         ]
@@ -364,7 +364,7 @@
       "lab": {
         "entity": "Cast_townswoman_hooded",
         "position": [
-          6.25,
+          5.0,
           0.0,
           -12.0
         ]
@@ -405,7 +405,7 @@
       "lab": {
         "entity": "Cast_townsman_hat",
         "position": [
-          8.75,
+          7.5,
           0.0,
           -12.0
         ]
@@ -450,7 +450,7 @@
       "lab": {
         "entity": "Cast_woman_in_white",
         "position": [
-          11.25,
+          10.0,
           0.0,
           -12.0
         ]
@@ -468,6 +468,56 @@
         "three_quarter": "docs/art/characters/turnarounds/woman_in_white_three_quarter.png",
         "side": "docs/art/characters/turnarounds/woman_in_white_side.png",
         "back": "docs/art/characters/turnarounds/woman_in_white_back.png"
+      }
+    },
+    {
+      "id": "witch",
+      "name": "the forest witch",
+      "role": "Not in a level yet: an old woman of the woods in a deep hood, a shawl and ragged skirts, a staff with a glowing lantern.",
+      "file": "Witch.glb",
+      "wears": [
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hands",
+        "Hair_Long",
+        "Witch_Dress",
+        "Witch_Sleeves",
+        "Witch_Cuffs",
+        "Witch_Skirt",
+        "Witch_Overskirt",
+        "Witch_Cord",
+        "Witch_Shawl",
+        "Witch_Hood",
+        "Witch_Scarf"
+      ],
+      "face": "crone",
+      "kit": [
+        "staff (right hand)"
+      ],
+      "source": "The owner's photo 3 (2026-12-05), modelled by script; the staff by PropGen",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_witch",
+        "position": [
+          12.5,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_witch",
+        "position": [
+          60.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/witch_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/witch_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/witch_side.png",
+        "back": "docs/art/characters/turnarounds/witch_back.png"
       }
     }
   ]

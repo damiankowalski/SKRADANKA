@@ -92,6 +92,7 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
 | lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
+| staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in

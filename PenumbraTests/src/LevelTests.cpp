@@ -1605,6 +1605,83 @@ TEST_SUITE("World")
 		CHECK(lab.Lua(looks + "return wears('townsman, felt hat', 'Hat_Felt') and wears('watchman, bare-headed', 'Hair_SimpleParted')") == "true");
 	}
 
+	TEST_CASE("Characters: the forest witch's hood closes over her head and leaves her face open, her skirts reach the ground, her staff's lantern glows")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Witch.glb");
+		REQUIRE(mesh);
+		REQUIRE(mesh->IsSkinned());
+		auto verticesOf = [&](const std::string& node)
+		{
+			std::set<uint32_t> vertices;
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == node)
+					vertices.insert(mesh->Indices.begin() + submesh.IndexOffset, mesh->Indices.begin() + submesh.IndexOffset + submesh.IndexCount);
+			return vertices;
+		};
+		auto bounds = [&](const std::string& node)
+		{
+			glm::vec3 low(10.0f), high(-10.0f);
+			for (uint32_t v : verticesOf(node))
+			{
+				low = glm::min(low, mesh->Vertices[v].Position);
+				high = glm::max(high, mesh->Vertices[v].Position);
+			}
+			return std::pair{ low, high };
+		};
+		for (const char* part : { "Witch_Dress", "Witch_Sleeves", "Witch_Cuffs", "Witch_Skirt", "Witch_Overskirt", "Witch_Cord", "Witch_Shawl",
+				 "Witch_Hood", "Witch_Scarf", "Hair_Long", "Hands" })
+			CHECK_MESSAGE(!verticesOf(part).empty(), part);
+		const auto [eyesLow, eyesHigh] = bounds("Eyes");
+		const auto [faceLow, faceHigh] = bounds("Face");
+		const auto [hairLow, hairHigh] = bounds("Hair_Long");
+		// The hood: over the crown and the hair, down onto the shoulders as a short cape.
+		const auto [hoodLow, hoodHigh] = bounds("Witch_Hood");
+		CHECK(hoodHigh.y > std::max(faceHigh.y, hairHigh.y));
+		CHECK(hoodHigh.y < std::max(faceHigh.y, hairHigh.y) + 0.09f); // deep, loose over the hair
+		CHECK(hoodLow.y < eyesLow.y - 0.2f);
+		// Open in front: nothing of it before the face from the brows to the mouth (the model faces +Z).
+		int veiling = 0;
+		for (uint32_t v : verticesOf("Witch_Hood"))
+		{
+			const glm::vec3& p = mesh->Vertices[v].Position;
+			veiling += std::abs(p.x) < 0.035f && p.y > eyesLow.y - 0.07f && p.y < eyesHigh.y + 0.02f && p.z > eyesLow.z - 0.02f;
+		}
+		CHECK(veiling == 0);
+		// The skirt to the ground, the ragged overskirt over it to below the knees, the scarf round the neck under the eyes.
+		CHECK(bounds("Witch_Skirt").first.y < 0.08f);
+		const auto [overLow, overHigh] = bounds("Witch_Overskirt");
+		CHECK(overLow.y > 0.25f);
+		CHECK(overLow.y < 0.45f);
+		const auto [scarfLow, scarfHigh] = bounds("Witch_Scarf");
+		CHECK(scarfLow.y > 1.15f);
+		CHECK(scarfHigh.y < eyesLow.y - 0.05f);
+
+		// In the cast (the lab's second row): her own face, her staff in the right hand, its lantern lit above her head.
+		CHECK(lab.Lua("local f = require('Scripts/AI/Faces').crone; return f ~= nil and f.Cheeks_Hollow > 0 and f.Nose_Big > 0") == "true");
+		CHECK(lab.Lua(R"(
+			for _, c in ipairs(require('Scripts/AI/Cast')) do
+				if c.id == 'witch' then return c.file .. ' ' .. c.face .. ' ' .. table.concat(c.kit, ',') end
+			end
+			return 'missing')") == "\"Witch.glb crone staff (right hand)\"");
+		Entity staff, light;
+		lab.SceneInstance.GetRegistry().view<MeshComponent>().each([&](entt::entity handle, const MeshComponent& component)
+			{
+				Entity entity(handle, &lab.SceneInstance);
+				const Entity model = entity.GetParent();
+				if (component.Mesh == "Models/Props/staff/staff_witch.glb" && model && model.GetParent() && model.GetParent().GetName() == "Cast_witch")
+					staff = entity;
+			});
+		REQUIRE(staff);
+		for (Entity child : staff.GetChildren())
+			if (child.HasComponent<PointLightComponent>())
+				light = child;
+		REQUIRE(light);
+		CHECK(light.GetComponent<PointLightComponent>().Intensity > 0.0f);
+		CHECK(staff.GetComponent<BoneAttachmentComponent>().Bone == "middle_01_r");
+		CHECK_FALSE(staff.GetComponent<BoneAttachmentComponent>().FollowRotation); // upright, whatever the hand does
+	}
+
 	TEST_CASE("Characters: guards weigh the thief's clothes as drawn (his model's mean albedo), in every level he plays")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -1636,7 +1713,8 @@ TEST_SUITE("World")
 		Level lab("Scenes/CharacterLab.pscene");
 		const std::vector<std::string> faceShapes = { "Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow",
 			"Head_Wide", "Head_Narrow", "Face_Long" };
-		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb", "Models/Characters/Female.glb" })
+		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb", "Models/Characters/Female.glb",
+				 "Models/Characters/Witch.glb" })
 		{
 			CAPTURE(file);
 			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
