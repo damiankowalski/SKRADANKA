@@ -25,7 +25,7 @@ What it does, per file:
 * material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
   file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
   exported file by add_material_variants;
-* the thief's cloak (add_cloak): modelled around the figure in the idle, skinned to the spine, clavicles, pelvis and
+* cloaks (add_cloak: the thief's, the townsfolk's in Male.glb and Female.glb): modelled around the figure in the idle, skinned to the spine, clavicles, pelvis and
   thighs, moved back to the rest pose; it moves with the body and does not flutter; the maid's dress (add_dress) alike:
   two skirts (a green one to mid-calf over a cream one to the ankles) skinned to the pelvis and the thighs, a braided
   cord belt and a braid over the shoulder; its bodice and sleeves are copies of the female body (dress_from_body);
@@ -111,7 +111,7 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # green becomes (hue in degrees or None for grey, saturation and value factors); "variants": the file's material
 # variants, name -> the colours that differ from the default look; "rest": saturation and value factors for the
 # ranger texture's other colours (leather, buckles); "hood": the hood's own copy of that texture, its green made this
-# colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB); "bare_hands": the part
+# colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB, the parts it is shaped around); "bare_hands": the part
 # whose gloves come off into Peasant_Gloves, the body's hands (Hands) shown instead; "dress": the maid's dress
 # (dress_from_body and add_dress: its colours in sRGB, the waist's, the belt's and the hems' heights, the braid's
 # colour and end); "headwear": the hats of HATS the file carries and the hair styles that go under them (their
@@ -123,6 +123,14 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
 # The default look stays the materials' own: the slate-blue livery, the undyed shirt, dark brown hair.
+# What a cloak is shaped around (add_cloak): the ranger's outfit, and in the files that carry it the peasant's too, so
+# one cloak fits either (the thief wears the first).
+CLOAK_AROUND = ("Ranger_Body", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Legs", "Ranger_Body_Belt_1",
+                "Ranger_Body_Belt_2")
+PEASANT_AROUND = ("Peasant_Body", "Peasant_Arms", "Peasant_Legs", "Peasant_Gloves")
+# How much of a cloak's hem follows the thighs, and how far from the middle a side is all its own thigh's (E4: half
+# and 14 cm let the knees through the cloak four times as often).
+CLOAK_FOLLOW, CLOAK_SPLIT = 0.85, 0.06
 CHARACTERS = {
     # The thief in dark, earthy colours (the owner, 2026-12-03: less visible in the shadows): umber cloth, the leather
     # and buckles dulled, a black hood and a black cloak. The cloak's colour is black wool's real albedo (about 0.03
@@ -133,6 +141,7 @@ CHARACTERS = {
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
                  "headwear": {"hats": ["Hat_Felt", "Hat_Cap", "Helmet_Kettle"], "fit": ["Hair_SimpleParted", "Hair_Buzzed"]},
+                 "cloak": {"hem": 0.42, "colour": (0.29, 0.25, 0.2), "around": CLOAK_AROUND + PEASANT_AROUND},
                  "armour": {"gambeson": {"colour": (0.47, 0.4, 0.29)},
                             "breastplate": {"colour": (0.42, 0.43, 0.45), "metallic": 0.85, "roughness": 0.5, "low": 1.08,
                                             "top": 1.45, "sides": 1.32}},
@@ -152,6 +161,7 @@ CHARACTERS = {
                    "hair": ["Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"],
                    "bare_hands": "Peasant_Arms", "boot_shafts": "Peasant_Feet",
                    "headwear": {"hats": ["Hat_Felt", "Hat_Cap"], "fit": ["Hair_Long", "Hair_BuzzedFemale"]},
+                   "cloak": {"hem": 0.4, "colour": (0.25, 0.27, 0.23), "around": CLOAK_AROUND + PEASANT_AROUND},
                    "skin": (0.6, 1.22),
                    "dress": {"green": (0.2, 0.3, 0.28), "cream": (0.84, 0.79, 0.69), "trim": (0.8, 0.71, 0.52),
                              "trim_motif": (0.42, 0.36, 0.22), "belt": (0.5, 0.24, 0.14), "waist": 1.06,
@@ -803,15 +813,16 @@ def in_blender(packs, report_path, only=()):
     # -------------------------------------------------------------- the cloak
 
     # A cloak over the back and sides, open at the front, from the neck to below the knees. It is shaped around the
-    # figure in its idle (where the arms hang), hangs straight below its widest and flares a little toward the hem, is
-    # skinned to the spine, clavicles, pelvis and thighs (the hem follows the thighs halfway, so it swings with the
-    # stride), and is then moved back to the rest pose by inverting that skinning. No cloth simulation: it moves with
-    # the body and does not flutter.
-    CLOAK_AROUND = ("Ranger_Body", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Legs", "Ranger_Body_Belt_1",
-                    "Ranger_Body_Belt_2")
+    # figure in its idle (where the arms hang; the parts of its spec's "around"), hangs straight below its widest and
+    # flares a little toward the hem, is skinned to the spine, clavicles, pelvis and thighs (below the hips it follows
+    # the thighs most of the way, each side its own, so the legs swing it rather than through it), and is then moved
+    # back to the rest pose by inverting that skinning. No cloth simulation: it moves with the body and does not flutter.
 
-    def cloak_weights(p):
-        """Bone weights of a point on the cloak, from where it hangs in the idle (the figure facing -Y)."""
+
+    def cloak_weights(p, follow=0.5, split=0.14):
+        """Bone weights of a point on the cloak, from where it hangs in the idle (the figure facing -Y): below the hips
+        `follow` of it moves with the thighs, each side with its own (`split`: how far from the middle a side is all
+        its thigh's)."""
         x, z = p.x, p.z
         levels = [(1.42, "spine_03"), (1.30, "spine_03"), (1.18, "spine_02"), (1.07, "spine_01"), (0.97, "pelvis")]
         w = {}
@@ -832,10 +843,10 @@ def in_blender(packs, report_path, only=()):
             w = {b: v * (1 - side) for b, v in w.items()}
             w["clavicle_l" if x > 0 else "clavicle_r"] = side
         # Below the hips the hem follows the thighs halfway (the back's centre their average).
-        legs = float(smooth((0.95 - z) / 0.45)) * 0.5
+        legs = float(smooth((0.95 - z) / 0.45)) * follow
         if legs > 0:
             w = {b: v * (1 - legs) for b, v in w.items()}
-            left = 0.5 + 0.5 * max(-1.0, min(1.0, x / 0.14))
+            left = 0.5 + 0.5 * max(-1.0, min(1.0, x / split))
             w["thigh_l"] = legs * left
             w["thigh_r"] = legs * (1 - left)
         total = sum(w.values())
@@ -957,7 +968,7 @@ def in_blender(packs, report_path, only=()):
         garment.data.materials.append(material(material_name, image_name, rgb, tmp))
 
     def add_cloak(rig, spec, tmp, rings=44, columns=48, margin=0.025, flare=0.05, thickness=0.012):
-        P = posed_points(rig, CLOAK_AROUND)
+        P = posed_points(rig, spec.get("around", CLOAK_AROUND))
         cy = float(np.median(P[(P[:, 2] > 1.0) & (P[:, 2] < 1.45), 1]))
         top = (rig.matrix_world @ rig.pose.bones["neck_01"].head).z
         hem = spec["hem"]
@@ -965,14 +976,16 @@ def in_blender(packs, report_path, only=()):
         # Angles from the back (+Y) about the body's vertical axis: 125 degrees each way at the collar, 100 at the hem.
         u = np.linspace(-1, 1, columns)
         thetas = np.array([u * (125.0 - 25.0 * smooth((top - z) / (top - hem) * 2.5)) for z in zs])
-        radii = hang(P, cy, zs, thetas, 1)
-        for _ in range(4):
+        raw = hang(P, cy, zs, thetas, 1)
+        radii = raw.copy()
+        for _ in range(8):  # smoothed, but never inside the figure (smoothing alone would cut into the shoulders)
             radii[:, 1:-1] = (radii[:, :-2] + 2 * radii[:, 1:-1] + radii[:, 2:]) / 4
             radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+            radii = np.maximum(radii, raw)
         radii += margin + flare * np.maximum((top - zs)[:, None] - 0.15, 0)
         cloak = shell("Cloak", zs, thetas, radii, cy, 1, thickness, False,
                       lambda a, b: (a / (columns - 1) * 2.0, 1.0 - b / (rings - 1) * 2.0))
-        skin_to_rest(cloak, rig, cloak_weights)
+        skin_to_rest(cloak, rig, lambda q: cloak_weights(q, CLOAK_FOLLOW, CLOAK_SPLIT))
         size = 256
         wool(cloak, "M_Cloak", "T_Cloak_BaseColor", np.broadcast_to(np.array(spec["colour"]), (size, size, 3)), tmp)
         return cloak
