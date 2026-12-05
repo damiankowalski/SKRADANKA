@@ -5,6 +5,7 @@
 // from the environment (height fog) and the fog boxes (Scene/FogUtils.h); the light it sends towards
 // the eye is the fog's own glow (FogColor) plus FogScattering of every lamp's light reaching it
 // (shadowed where the lamp has a shadow map), weighted by a Henyey-Greenstein phase function.
+// A fog volume tints what its fog sends (Color) and may glow on its own (Glow), FogMedium::SampleAt.
 // Output per froxel: rgb = density * radiance scattered towards the eye, a = density. Samples are
 // jittered in depth every frame and blended with last frame's (reprojected), so slices do not band.
 // =============================================================================================
@@ -21,9 +22,10 @@ struct GPUFogVolume
 {
 	float4 CenterDensity;
 	float4 HalfExtentsFade;
-	float4 Row0;
+	float4 Row0; // w: 1 for a sphere
 	float4 Row1;
 	float4 Row2;
+	float4 ColorGlow;
 };
 
 PN_PUSH_CONSTANT ConstantBuffer<FogPush> g_FogPush : register(b0, space1);
@@ -31,24 +33,35 @@ Texture3D<float4> g_FogHistory : register(t0, space1);
 StructuredBuffer<GPUFogVolume> g_FogVolumes : register(t1, space1);
 PN_IMAGE_FORMAT_RGBA16F RWTexture3D<float4> g_FogScatter : register(u0, space1);
 
-// FogMedium::DensityAt: the environment's fog kept out by the strongest Clear volume (negative density), plus the
-// fog boxes.
-float FogDensityAt(float3 position)
+// FogMedium::SampleAt: the environment's fog kept out by the strongest Clear volume (negative density), plus the
+// fog volumes. lit: the density weighted by each part's colour (the environment's is white); glow: the volumes' own
+// light per metre.
+float FogDensityAt(float3 position, out float3 lit, out float3 glow)
 {
 	float added = 0.0;
 	float clear = 0.0;
+	lit = 0.0;
+	glow = 0.0;
 	for (uint i = 0; i < g_View.FogVolumeCount; i++)
 	{
 		GPUFogVolume volume = g_FogVolumes[i];
 		float3 offset = position - volume.CenterDensity.xyz;
 		float3 local = float3(dot(volume.Row0.xyz, offset), dot(volume.Row1.xyz, offset), dot(volume.Row2.xyz, offset));
-		float weight = FogBoxWeight(local, volume.HalfExtentsFade.xyz, volume.HalfExtentsFade.w);
+		float weight = volume.Row0.w > 0.5 ? FogSphereWeight(local, volume.HalfExtentsFade.xyz, volume.HalfExtentsFade.w)
+										   : FogBoxWeight(local, volume.HalfExtentsFade.xyz, volume.HalfExtentsFade.w);
 		if (volume.CenterDensity.w < 0.0)
 			clear = max(clear, weight);
 		else
-			added += volume.CenterDensity.w * weight;
+		{
+			float part = volume.CenterDensity.w * weight;
+			added += part;
+			lit += part * volume.ColorGlow.rgb;
+			glow += part * volume.ColorGlow.rgb * volume.ColorGlow.w;
+		}
 	}
-	return FogGlobalDensity(position.y) * (1.0 - clear) + added;
+	float environment = FogGlobalDensity(position.y) * (1.0 - clear);
+	lit += environment;
+	return environment + added;
 }
 
 // One-tap shadow lookups: the jitter and the temporal blend soften them.
@@ -109,7 +122,8 @@ void CSFogScatter(uint3 id : SV_DispatchThreadID)
 	float3 forward = normalize(centreClip.xyz / centreClip.w - g_View.CameraPosition);
 	float3 position = g_View.CameraPosition + direction * (viewDepth / max(dot(direction, forward), 1e-3));
 
-	float density = FogDensityAt(position);
+	float3 lit, glow;
+	float density = FogDensityAt(position, lit, glow);
 	float4 result = 0.0;
 	if (density > 0.0)
 	{
@@ -146,7 +160,7 @@ void CSFogScatter(uint3 id : SV_DispatchThreadID)
 			}
 			light += lamp.Color * attenuation * shadow * FogPhase(dot(-L, toEye), g_View.FogAnisotropy);
 		}
-		result = float4(density * (g_View.FogColor + g_View.FogScattering * light), density);
+		result = float4(lit * (g_View.FogColor + g_View.FogScattering * light) + glow, density);
 	}
 
 	// Blend with last frame's value for the same point, where it was in view.

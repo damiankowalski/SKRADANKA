@@ -121,6 +121,114 @@ TEST_SUITE("Fog")
 		CHECK(medium.OpticalDepth({ -2.0f, 3.0f, 0.0f }, { 2.0f, 3.0f, 0.0f }) == doctest::Approx(0.0f));
 	}
 
+	TEST_CASE("A sphere fog volume thins smoothly from its middle to nothing at its edge, an ellipsoid turned with its entity")
+	{
+		FogMedium medium;
+		FogBox sphere;
+		sphere.Sphere = true;
+		sphere.Center = { 0.0f, 1.0f, 0.0f };
+		sphere.Rotation = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f)); // its long X axis stands up
+		sphere.HalfExtents = { 2.0f, 1.0f, 1.0f };
+		sphere.Density = 0.5f;
+		sphere.EdgeFade = 1.0f; // the smallest radius: it thins all the way from the middle
+		medium.Boxes.push_back(sphere);
+
+		CHECK(medium.DensityAt({ 0.0f, 1.0f, 0.0f }) == doctest::Approx(0.5f));
+		CHECK(medium.DensityAt({ 0.0f, 2.0f, 0.0f }) == doctest::Approx(0.25f)); // half way up its 2 m radius: smoothstep(0.5)
+		CHECK(medium.DensityAt({ 0.5f, 1.0f, 0.0f }) == doctest::Approx(0.25f)); // half way along a 1 m radius
+		CHECK(medium.DensityAt({ 0.0f, 1.0f, 0.95f }) < 0.005f);                // no step at its edge
+		CHECK(medium.DensityAt({ 0.0f, 1.0f, 1.05f }) == 0.0f);
+		CHECK(medium.DensityAt({ 1.5f, 1.0f, 0.0f }) == 0.0f); // outside the short radius, inside the long one's reach
+		// Smooth: no jump between close points anywhere along a line through it.
+		float largestStep = 0.0f;
+		for (int i = 0; i < 400; i++)
+			largestStep = std::max(largestStep, std::abs(medium.DensityAt({ 0.0f, 1.0f, -1.2f + 0.006f * (i + 1) }) -
+															 medium.DensityAt({ 0.0f, 1.0f, -1.2f + 0.006f * i })));
+		CHECK(largestStep < 0.01f);
+
+		// Clipped as an ellipsoid: a line along its long axis meets it 2 m either side of the middle.
+		float enter = 0.0f, exit = 0.0f;
+		REQUIRE(sphere.Clip({ 0.0f, -4.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 10.0f, enter, exit));
+		CHECK(enter == doctest::Approx(3.0f));
+		CHECK(exit == doctest::Approx(7.0f));
+		CHECK_FALSE(sphere.Clip({ -4.0f, 1.0f, 1.2f }, { 1.0f, 0.0f, 0.0f }, 10.0f, enter, exit));
+
+		// Through its middle the integral is the density over half the chord (the smoothstep averages 1/2), and the
+		// sampled one matches a fine one at a slant.
+		CHECK(medium.OpticalDepth({ -3.0f, 1.0f, 0.0f }, { 3.0f, 1.0f, 0.0f }) == doctest::Approx(0.5f * 1.0f).epsilon(0.02));
+		const glm::vec3 from(-2.0f, -1.0f, -1.5f), to(1.5f, 2.5f, 1.0f);
+		CHECK(medium.OpticalDepth(from, to) == doctest::Approx(NumericOpticalDepth(medium, from, to)).epsilon(0.03));
+	}
+
+	TEST_CASE("A passing cloud fades in, thins over its last third and is gone at the end of its lifetime")
+	{
+		CHECK(FogLifetimeFade(3.0f, 0.0f) == 1.0f); // permanent
+		CHECK(FogLifetimeFade(0.0f, 6.0f) == 0.0f);
+		CHECK(FogLifetimeFade(FogFadeIn * 0.5f, 6.0f) == doctest::Approx(0.5f));
+		CHECK(FogLifetimeFade(2.0f, 6.0f) == doctest::Approx(1.0f));
+		CHECK(FogLifetimeFade(5.0f, 6.0f) == doctest::Approx(0.5f));
+		CHECK(FogLifetimeFade(6.0f, 6.0f) == 0.0f);
+
+		Test::TemporaryProject project;
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		Entity cloud = scene.CreateEntity("Cloud");
+		const UUID id = cloud.GetUUID();
+		auto& volume = cloud.AddComponent<FogVolumeComponent>();
+		volume.Shape = FogVolumeShape::Sphere;
+		volume.Density = 0.4f;
+		volume.Lifetime = 3.0f;
+		auto densityNow = [&] {
+			const FogMedium medium = FogMedium::FromScene(scene);
+			return medium.Boxes.empty() ? 0.0f : medium.Boxes[0].Density;
+		};
+		CHECK(densityNow() == doctest::Approx(0.4f)); // in the editor: at full strength, to be seen and placed
+		scene.OnRuntimeStart();
+		auto run = [&](float seconds) {
+			for (int i = 0; i < static_cast<int>(std::lround(seconds * 60.0f)); i++)
+				scene.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		};
+		run(1.0f);
+		CHECK(densityNow() == doctest::Approx(0.4f).epsilon(0.01));
+		run(1.5f); // 2.5 s: half way through its last second
+		CHECK(densityNow() == doctest::Approx(0.2f).epsilon(0.05));
+		run(0.6f);
+		CHECK_FALSE(scene.TryGetEntityByUUID(id).has_value());
+		CHECK(densityNow() == 0.0f);
+		scene.OnRuntimeStop();
+	}
+
+	TEST_CASE("A fog volume's colour tints the light it sends, its glow shows it in the dark")
+	{
+		FogMedium medium;
+		FogBox cloud;
+		cloud.Sphere = true;
+		cloud.Center = { 0.0f, 1.0f, -5.0f };
+		cloud.HalfExtents = glm::vec3(2.0f);
+		cloud.Density = 0.6f;
+		cloud.EdgeFade = 2.0f;
+		cloud.Color = { 0.5f, 1.0f, 0.4f };
+		cloud.ColorLuminance = Math::Luminance(cloud.Color);
+		cloud.Glow = 0.2f;
+		medium.Boxes.push_back(cloud);
+
+		const FogSample middle = medium.SampleAt(cloud.Center);
+		CHECK(middle.Density == doctest::Approx(0.6f));
+		CHECK(middle.Lit == doctest::Approx(0.6f * cloud.ColorLuminance));
+		CHECK(middle.Glow == doctest::Approx(0.6f * cloud.ColorLuminance * 0.2f));
+
+		// In the dark (no fog colour, no lamps), what it hides it replaces with its own glow: S = L(C) g (1 - T).
+		const glm::vec3 from(0.0f, 1.0f, 0.0f), to(0.0f, 1.0f, -10.0f);
+		const FogPath dark = medium.Integrate(from, to, {});
+		CHECK(dark.Transmittance < 0.4f);
+		CHECK(dark.InScattered == doctest::Approx(cloud.ColorLuminance * 0.2f * (1.0f - dark.Transmittance)).epsilon(0.01));
+		// A white lamp lighting it comes back in its colour.
+		medium.Scattering = 0.5f;
+		medium.Boxes[0].Glow = 0.0f;
+		const FogPath lit = medium.Integrate(from, to, [](const glm::vec3&) { return 1.0f; });
+		CHECK(lit.InScattered == doctest::Approx(cloud.ColorLuminance * 0.5f * (1.0f - lit.Transmittance)).epsilon(0.01));
+	}
+
 	TEST_CASE("The scene's medium: environment fog and enabled fog volumes")
 	{
 		Test::TemporaryProject project;
@@ -272,6 +380,23 @@ TEST_SUITE("Fog")
 		CHECK(clear.FogTransmittance > 0.9f);
 		CHECK(mist.FogTransmittance < 0.05f);
 		CHECK(mist.Stimulus < clear.Stimulus * 0.1f);
+
+		// A gas bolt's cloud between them (Prefabs/GasCloud.pprefab, at full strength): its soft green sphere hides him
+		// about as much as the smoke it replaced did (optical depth 1.5 through its middle).
+		const VisibilityResult gas = visibility([](Scene& scene) {
+			Entity cloud = scene.CreateEntity("GasCloud");
+			cloud.Transform().Translation = { 0.0f, 1.0f, -6.0f };
+			auto& volume = cloud.AddComponent<FogVolumeComponent>();
+			volume.Shape = FogVolumeShape::Sphere;
+			volume.HalfExtents = { 2.5f, 1.8f, 2.5f };
+			volume.Density = 0.6f;
+			volume.EdgeFade = 1.8f;
+			volume.Color = { 0.55f, 1.0f, 0.45f };
+			volume.Glow = 0.08f;
+		});
+		MESSAGE("gas: transmittance ", gas.FogTransmittance, ", stimulus ", gas.Stimulus, " (clear ", clear.Stimulus, ")");
+		CHECK(gas.FogTransmittance < 0.35f);
+		CHECK(gas.Stimulus < clear.Stimulus * 0.5f);
 
 		// Ground fog up to 1 m, very thin above: thick between guard and thief on the ground, less so for a thief
 		// standing 3 m up (his points sit above the layer, the guard's eye at 1.65 m is above it too).

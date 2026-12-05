@@ -30,9 +30,28 @@ namespace Penumbra {
 		return (1.0f - g2) / std::pow(std::max(1.0f + g2 - 2.0f * anisotropy * cosTheta, 1e-4f), 1.5f);
 	}
 
-	// Keep in step with FogBoxWeight in shaders/Fog.hlsli.
+	float FogLifetimeFade(float age, float lifetime)
+	{
+		if (lifetime <= 0.0f)
+			return 1.0f;
+		return std::clamp(age / FogFadeIn, 0.0f, 1.0f) * std::clamp((lifetime - age) / (lifetime / 3.0f), 0.0f, 1.0f);
+	}
+
+	// Keep in step with FogBoxWeight and FogSphereWeight in shaders/Fog.hlsli.
 	float FogBox::Weight(const glm::vec3& point) const
 	{
+		if (Sphere)
+		{
+			const glm::vec3 radii = glm::max(HalfExtents, glm::vec3(1e-4f));
+			const float distance = glm::length((glm::inverse(Rotation) * (point - Center)) / radii);
+			const float depth = (1.0f - distance) * std::min(radii.x, std::min(radii.y, radii.z));
+			if (depth <= 0.0f)
+				return 0.0f;
+			if (EdgeFade <= 0.0f)
+				return 1.0f;
+			const float t = std::clamp(depth / EdgeFade, 0.0f, 1.0f);
+			return t * t * (3.0f - 2.0f * t);
+		}
 		const glm::vec3 local = glm::abs(glm::inverse(Rotation) * (point - Center));
 		const glm::vec3 inside = HalfExtents - local;
 		const float depth = std::min(inside.x, std::min(inside.y, inside.z));
@@ -48,6 +67,22 @@ namespace Penumbra {
 		const glm::vec3 localDirection = toLocal * direction;
 		enter = 0.0f;
 		exit = length;
+		if (Sphere)
+		{
+			// The unit sphere in radius-scaled space: |o + t d| = 1.
+			const glm::vec3 radii = glm::max(HalfExtents, glm::vec3(1e-4f));
+			const glm::vec3 o = localOrigin / radii;
+			const glm::vec3 d = localDirection / radii;
+			const float a = glm::dot(d, d);
+			const float b = glm::dot(o, d);
+			const float discriminant = b * b - a * (glm::dot(o, o) - 1.0f);
+			if (a < 1e-12f || discriminant <= 0.0f)
+				return false;
+			const float root = std::sqrt(discriminant);
+			enter = std::max(enter, (-b - root) / a);
+			exit = std::min(exit, (-b + root) / a);
+			return enter < exit;
+		}
 		for (int axis = 0; axis < 3; axis++)
 		{
 			if (std::abs(localDirection[axis]) < 1e-8f)
@@ -88,15 +123,22 @@ namespace Penumbra {
 		for (auto [handle, volume] : scene.GetRegistry().view<FogVolumeComponent>().each())
 		{
 			const bool clear = volume.Mode == FogVolumeMode::Clear;
-			if (!volume.Enabled || (!clear && volume.Density <= 0.0f))
+			// A passing cloud fades in and out while the game runs (in the editor it shows at full strength).
+			const float fade = scene.IsRunning() ? FogLifetimeFade(volume.RuntimeAge, volume.Lifetime) : 1.0f;
+			const float density = volume.Density * fade;
+			if (!volume.Enabled || (!clear && density <= 0.0f))
 				continue;
 			Entity entity(handle, &scene);
 			FogBox box;
 			box.Center = scene.GetWorldPosition(entity);
 			box.Rotation = glm::normalize(scene.GetWorldRotation(entity));
 			box.HalfExtents = glm::max(volume.HalfExtents, glm::vec3(0.0f));
-			box.Density = volume.Density;
+			box.Density = density;
 			box.EdgeFade = std::max(volume.EdgeFade, 0.0f);
+			box.Sphere = volume.Shape == FogVolumeShape::Sphere;
+			box.Color = glm::max(volume.Color, glm::vec3(0.0f));
+			box.ColorLuminance = Math::Luminance(box.Color);
+			box.Glow = std::max(volume.Glow, 0.0f);
 			if (clear)
 			{
 				box.Density = 0.0f;
@@ -131,6 +173,23 @@ namespace Penumbra {
 		for (const FogBox& box : Boxes)
 			density += box.Density * box.Weight(point);
 		return density;
+	}
+
+	// Keep in step with FogDensityAt in shaders/Fog.hlsl.
+	FogSample FogMedium::SampleAt(const glm::vec3& point) const
+	{
+		FogSample sample;
+		const float environment = GlobalDensityAt(point.y) * (1.0f - ClearAt(point));
+		sample.Density = environment;
+		sample.Lit = environment;
+		for (const FogBox& box : Boxes)
+		{
+			const float part = box.Density * box.Weight(point);
+			sample.Density += part;
+			sample.Lit += part * box.ColorLuminance;
+			sample.Glow += part * box.ColorLuminance * box.Glow;
+		}
+		return sample;
 	}
 
 	float FogMedium::OpticalDepth(const glm::vec3& from, const glm::vec3& to) const
@@ -209,12 +268,14 @@ namespace Penumbra {
 		for (int i = 0; i < steps && path.Transmittance > MinScatterTransmittance; i++)
 		{
 			const glm::vec3 point = from + delta * ((static_cast<float>(i) + 0.5f) / static_cast<float>(steps));
-			const float density = DensityAt(point);
+			const FogSample sample = SampleAt(point);
+			const float density = sample.Density;
 			if (density <= 0.0f)
 				continue;
-			float source = ColorLuminance;
+			float light = ColorLuminance;
 			if (Volumetric && Scattering > 0.0f && lampLight)
-				source += Scattering * lampLight(point);
+				light += Scattering * lampLight(point);
+			const float source = (sample.Lit * light + sample.Glow) / density;
 			const float stepTransmittance = std::exp(-density * step);
 			path.InScattered += path.Transmittance * source * (1.0f - stepTransmittance);
 			path.Transmittance *= stepTransmittance;

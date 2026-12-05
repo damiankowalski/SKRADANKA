@@ -1112,6 +1112,93 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("A gas bolt's mist: a green sphere of fog glowing in the dark with no edge, on screen as for the guards")
+	{
+		// No lamps, no fog colour, no ambient: all that shows is the cloud's own glow, in its colour.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.FogColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		Entity cloud = scene.CreateEntity("Cloud");
+		cloud.Transform().Translation = { 0.0f, 1.0f, -5.0f };
+		auto& mist = cloud.AddComponent<FogVolumeComponent>();
+		mist.Shape = FogVolumeShape::Sphere;
+		mist.HalfExtents = { 2.0f, 1.5f, 2.0f };
+		mist.Density = 0.6f;
+		mist.EdgeFade = 1.5f;
+		mist.Color = { 0.5f, 1.0f, 0.4f };
+		mist.Glow = 0.3f;
+		scene.OnRuntimeStart();
+
+		const glm::vec3 eye(0.0f, 1.0f, 3.0f);
+		const RenderCamera camera = RenderCamera::Perspective(eye, Math::LookRotation(glm::vec3(0.0f, 0.0f, -1.0f)), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.1f, 100.0f);
+		const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+		auto luminanceAt = [&](const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+		const glm::uvec2 middlePixel = RendererFixture::ToPixel(camera, { 0.0f, 1.0f, -5.0f });
+		const glm::vec3 middle = RendererFixture::Pixel(pixels, middlePixel.x, middlePixel.y);
+		MESSAGE("the cloud's middle ", middle.r, " ", middle.g, " ", middle.b);
+		CHECK(Math::Luminance(middle) > 0.1f);
+		CHECK(middle.g > middle.r * 1.2f); // green (after tone mapping and sRGB, which bring the channels closer)
+		CHECK(middle.g > middle.b * 1.2f);
+		// Thinning out towards its side with no edge: brighter inside, nearly nothing by the rim, nothing outside.
+		const float inner = luminanceAt({ 1.0f, 1.0f, -5.0f });
+		const float rim = luminanceAt({ 1.85f, 1.0f, -5.0f });
+		const float outside = luminanceAt({ 2.6f, 1.0f, -5.0f });
+		MESSAGE("inner ", inner, ", rim ", rim, ", outside ", outside);
+		CHECK(inner < Math::Luminance(middle));
+		CHECK(rim < inner * 0.25f);
+		CHECK(outside < 0.01f);
+
+		// The froxels agree with FogMedium: what gets through and the glow on the way.
+		std::vector<glm::vec4> volume;
+		glm::uvec3 size(0);
+		REQUIRE(fixture.Renderer->ReadFogVolume(volume, size));
+		const FogMedium medium = FogMedium::FromScene(scene);
+		REQUIRE(medium.Boxes.size() == 1);
+		const float fogDistance = fixture.Renderer->GetSettings().FogDistance;
+		const glm::mat4 inverseViewProjection = glm::inverse(camera.Projection * camera.View);
+		float worstTransmittance = 0.0f, worstGlow = 0.0f;
+		int glowing = 0;
+		for (const uint32_t column : { 40u, 52u, 64u, 76u, 88u })
+		{
+			for (const uint32_t slice : { 30u, 36u, 42u, 50u })
+			{
+				const uint32_t row = size.y / 2;
+				const glm::vec2 uv = (glm::vec2(column, row) + 0.5f) / glm::vec2(size.x, size.y);
+				const glm::vec4 farPlane = inverseViewProjection * glm::vec4(uv.x * 2.0f - 1.0f, 1.0f - uv.y * 2.0f, 1.0f, 1.0f);
+				const glm::vec3 direction = glm::normalize(glm::vec3(farPlane) / farPlane.w - eye);
+				const float w = static_cast<float>(slice + 1) / static_cast<float>(size.z);
+				const float distance = fogDistance * w * w / glm::dot(direction, glm::vec3(0.0f, 0.0f, -1.0f));
+				const FogPath cpu = medium.Integrate(eye, eye + direction * distance, {});
+				const glm::vec4 gpu = volume[(static_cast<size_t>(slice) * size.y + row) * size.x + column];
+				const float gpuGlow = Math::Luminance(glm::vec3(gpu));
+				CAPTURE(column);
+				CAPTURE(slice);
+				CAPTURE(cpu.InScattered);
+				CAPTURE(gpuGlow);
+				CHECK(std::abs(cpu.Transmittance - gpu.a) <= 0.03f);
+				CHECK(std::abs(cpu.InScattered - gpuGlow) <= std::max(0.1f * gpuGlow, 0.005f));
+				worstTransmittance = std::max(worstTransmittance, std::abs(cpu.Transmittance - gpu.a));
+				if (gpuGlow > 0.01f)
+				{
+					glowing++;
+					worstGlow = std::max(worstGlow, std::abs(cpu.InScattered - gpuGlow) / gpuGlow);
+				}
+			}
+		}
+		MESSAGE("worst glow difference ", worstGlow * 100.0f, "%, worst transmittance difference ", worstTransmittance);
+		CHECK(glowing >= 6);
+		scene.OnRuntimeStop();
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("A Clear fog volume keeps the lit fog out of a room on screen as for the guards; outside it still glows")
 	{
 		// Fog over everything and a lamp in the middle; a long Clear room on the left, from just beside the eye to

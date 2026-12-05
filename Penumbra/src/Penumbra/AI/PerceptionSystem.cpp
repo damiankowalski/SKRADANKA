@@ -307,10 +307,8 @@ namespace Penumbra {
 		for (auto [handle, smoke] : m_Scene.GetRegistry().view<SmokeVolumeComponent>().each())
 		{
 			const glm::vec3 center = m_Scene.GetWorldPosition(Entity(handle, &m_Scene));
-			// Smoke thins out over the last third of its lifetime.
-			float density = smoke.Density;
-			if (smoke.Lifetime > 0.0f)
-				density *= std::clamp((smoke.Lifetime - smoke.RuntimeAge) / (smoke.Lifetime / 3.0f), 0.0f, 1.0f);
+			// Smoke thickens as it bursts and thins out over the last third of its lifetime, as the renderer draws it.
+			const float density = smoke.Density * FogLifetimeFade(smoke.RuntimeAge, smoke.Lifetime);
 			depth += density * Math::SegmentSphereOverlap(from, direction, length, center, smoke.Radius);
 		}
 		return depth;

@@ -18,10 +18,17 @@ gather in places, and guards see through exactly the fog the player sees.
 | `FogAnisotropy` | -0.9..0.9: 0 scatters evenly, higher makes looking into a lamp glare | 0.3 |
 
 **FogVolume** (local fog): a box, `HalfExtents` in metres (rotates with the entity; scale ignored), taking effect
-over `EdgeFade` metres from its sides, `Enabled`. Two modes:
+over `EdgeFade` metres from its sides, `Enabled`. `Shape` `Sphere` makes it an ellipsoid with `HalfExtents` as its
+radii, thinning along a smoothstep over `EdgeFade` metres inside it: with `EdgeFade` at its smallest radius it thins
+all the way from the middle and shows no edge at all (the gas bolt's cloud). An `Add` volume can have a colour of its
+own (`Color`, white by default: it tints the light the fog sends to the eye, the fog's own `FogColor` and the lamps'
+alike) and a `Glow` (luminance of its own light, in its `Color`, so it shows in the dark). `Lifetime` (seconds, 0 =
+permanent) makes it a passing cloud: while the game runs it thickens over half a second, thins over the last third of
+its lifetime and is destroyed with its entity at the end (in the editor it shows at full strength). Two modes:
 
 * `Add` (default): extra fog, `Density` per metre added inside. Mist over a garden, a cellar's haze, a bank of fog in a
-  ravine.
+  ravine. The gas bolt's cloud (`Prefabs/GasCloud.pprefab`): a 2.5 x 1.8 x 2.5 m sphere, density 0.6, pale green with
+  a faint glow, six seconds.
 * `Clear`: an interior. The level's fog (Environment) stays out of it; `Density` is not used. Fog from `Add` volumes
   stays, so a room can still hold its own haze. Where rooms overlap, the stronger one counts (nothing is taken away
   twice).
@@ -45,7 +52,8 @@ Tune live in the runtime: F4 panel, "Fog and volumetric light" (`DebugTools.md`)
 ## How it works
 
 * **Density** (`Scene/FogUtils.h`, `FogMedium`): environment fog with its height profile, times `1 - ClearAt` (the
-  strongest `Clear` volume at the point), plus the `Add` boxes. Perception integrates it along every sight line
+  strongest `Clear` volume at the point), plus the `Add` volumes (`FogMedium::SampleAt` adds what each one's colour and
+  glow make of it). Perception integrates it along every sight line
   (`FogMedium::OpticalDepth`: closed form for the height fog, minus what the `Clear` volumes keep out sampled every
   0.25 m over the parts of the line inside them, 8 samples per box) and the renderer samples the same function
   (`shaders/Fog.hlsli`, `Fog.hlsl`; a `Clear` volume goes to the GPU with a negative density). Change both or neither.
@@ -56,7 +64,9 @@ Tune live in the runtime: F4 panel, "Fog and volumetric light" (`DebugTools.md`)
 * **Froxels** (`shaders/Fog.hlsl`, compute): a grid over the view frustum (160 x 90 columns, 64 slices spaced
   quadratically out to 64 m: `SceneRendererSettings::FogGrid*`, `FogDistance`). Each froxel takes its density and
   the light it sends towards the eye: `FogColor` plus `FogScattering` of every lamp's light reaching it (the same
-  falloff as surfaces, `LightUtils.h`), weighted by a Henyey-Greenstein phase (`FogAnisotropy`). Lamps with a shadow
+  falloff as surfaces, `LightUtils.h`), weighted by a Henyey-Greenstein phase (`FogAnisotropy`), each volume's share
+  of it in that volume's `Color`, plus the volumes' `Glow`. Perception weighs a colour by its luminance: exact for white
+  lamps and fog, close for coloured ones (a GPU test compares the two). Lamps with a shadow
   map shadow the fog (one tap: a wall throws a dark wedge into the glow, a doorway lets a shaft through); lamps
   without one light it at `FogUnshadowedLight` (0.5) of their strength, since they would shine through walls.
 * **Temporal**: froxel samples move inside their slice every frame and blend with last frame's (reprojected, 85%),
@@ -69,7 +79,8 @@ Tune live in the runtime: F4 panel, "Fog and volumetric light" (`DebugTools.md`)
 
 ## What it does not do (yet)
 
-* Smoke volumes (`SmokeVolume`) are drawn their own way, unlit by lamps.
+* Smoke volumes (`SmokeVolume`: the smoke and steam prefabs) are drawn their own way, unlit by lamps; they fade in
+  and out as fog volumes do (`FogLifetimeFade`), for the eye and the guards alike. The gas bolt's cloud is a fog volume.
 * Without volumetric fog (`VolumetricFog` off) only the environment's fog is drawn: volumes of both kinds are
   ignored, on screen and by guards alike.
 * Flames and the HUD are drawn over the fog, unfogged.

@@ -77,6 +77,13 @@ namespace Penumbra {
 	};
 
 	template<>
+	struct EnumNames<FogVolumeShape>
+	{
+		static constexpr std::pair<FogVolumeShape, std::string_view> Values[] = { { FogVolumeShape::Box, "Box" },
+			{ FogVolumeShape::Sphere, "Sphere" } };
+	};
+
+	template<>
 	struct EnumNames<VitalState>
 	{
 		static constexpr std::pair<VitalState, std::string_view> Values[] = {

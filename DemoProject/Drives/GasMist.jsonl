@@ -1,0 +1,22 @@
+# A gas bolt shot as the owner shoots one (PenumbraRuntime --drive, docs/Automation.md): 4 picks the gas bolt, right
+# mouse aims, left shoots. Its cloud is a soft green sphere of fog (no edge) that fades in, thins and is gone in six seconds.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Stealth.pscene --drive DemoProject/Drives/GasMist.jsonl
+{"wait": 1.0}
+{"press": "4"}
+{"wait": 0.2}
+{"expect": "return scene.find('Player'):script().arrow == 4", "message": "4 picks the gas bolt"}
+{"hold": "MouseRight", "seconds": 0.6}
+{"screenshot": "build/drive/GasMist/1_aim.png"}
+{"press": "MouseRight+MouseLeft"}
+{"wait": 1.5}
+{"expect": "cloud = scene.find('GasCloud'); return cloud ~= nil and cloud:get('FogVolume').Shape == 'Sphere' and cloud:get('Mesh') == nil", "message": "the bolt bursts into a sphere of fog, no mesh"}
+{"expect": "return #cloud:children() == 0", "message": "no haze mesh under it either"}
+{"screenshot": "build/drive/GasMist/2_cloud.png"}
+{"wait": 2.0}
+{"screenshot": "build/drive/GasMist/3_cloud.png"}
+{"wait": 1.5}
+{"expect": "return cloud:get('FogVolume').Age > 4.5", "message": "it is thinning (its last third)"}
+{"screenshot": "build/drive/GasMist/4_thinning.png"}
+{"wait": 1.5}
+{"expect": "return scene.find('GasCloud') == nil", "message": "after six seconds the cloud is gone"}
+{"screenshot": "build/drive/GasMist/5_gone.png"}

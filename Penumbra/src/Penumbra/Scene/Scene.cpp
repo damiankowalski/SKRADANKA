@@ -544,6 +544,15 @@ namespace Penumbra {
 			if (smoke.RuntimeAge >= smoke.Lifetime)
 				DestroyEntity(Entity(entity, this));
 		}
+		// Fog volumes with a lifetime are passing clouds (a gas bolt's): they fade (FogLifetimeFade) and go the same way.
+		for (auto [entity, fog] : m_Registry.view<FogVolumeComponent>().each())
+		{
+			if (fog.Lifetime <= 0.0f)
+				continue;
+			fog.RuntimeAge += ts;
+			if (fog.RuntimeAge >= fog.Lifetime)
+				DestroyEntity(Entity(entity, this));
+		}
 	}
 
 	void Scene::OnViewportResize(uint32_t width, uint32_t height)

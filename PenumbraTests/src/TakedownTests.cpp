@@ -2,6 +2,7 @@
 
 #include "Penumbra/AI/PerceptionSystem.h"
 #include "Penumbra/Project/Project.h"
+#include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 
@@ -165,6 +166,16 @@ TEST_SUITE("World")
 		lab.Run(0.5f);
 		CHECK(lab.Vital("Servant") == "\"Unconscious\"");
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+
+		// Its mist is a sphere of fog (no mesh with an edge), there for the eyes and the guards alike, gone with the stim.
+		auto mists = [&] {
+			const FogMedium medium = FogMedium::FromScene(lab.SceneInstance);
+			return std::count_if(medium.Boxes.begin(), medium.Boxes.end(), [](const FogBox& box) { return box.Sphere; });
+		};
+		CHECK(mists() == 1);
+		lab.Run(6.0f);
+		CHECK(mists() == 0);
+		CHECK(lab.Lua("return scene.find('GasCloud') == nil") == "true");
 	}
 
 	TEST_CASE("Plain bolts wound a guard and tell him where they came from; the third kills")
