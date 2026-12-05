@@ -391,13 +391,13 @@ character lab and a Wardrobe look; `Female.glb` 97,300 triangles, 12.8 MB. Then 
 2026-12-04; done, #72): the cast of the levels in one list (`CAST` in `BuildDemoProject.py`, `Scripts/AI/Cast.lua`,
 `docs/art/characters/cast.json`) with free-form attributes per character; a Characters kind in the asset library with
 engine pictures from four sides taken in a studio scene (`CharacterStudio`) and the owner's decisions; a second row in
-the character lab and a Cast tab that steps up to each one. Then E2, headwear (the owner chose it, 2026-12-05; done in
-this PR): a broad felt hat, a red wool cap and the watch's kettle helmet (`Male.glb`; the hat and the cap also in
+the character lab and a Cast tab that steps up to each one. Then E2, headwear (the owner chose it, 2026-12-05; done,
+#73): a broad felt hat, a red wool cap and the watch's kettle helmet (`Male.glb`; the hat and the cap also in
 `Female.glb`), turned round each file's own head and hair by `ImportCharacters.py`, rigid on the head bone, the hair
 under them trimmed (`Hair_Under_<style>`); the watchmen wear the helmet (the sergeant keeps his hood), the cook, the
 servants and the innkeeper the cap, a townsman in a felt hat joins the cast; Wardrobe looks for each; `Male.glb` +5,500
 triangles. Then the forest witch after the owner's photo 3 (the owner asked for the best the engine can do today,
-2026-12-05; done in the PR after E2): her own file (`Witch.glb`, 53,900 triangles, 6.6 MB): an olive dress with burlap cuffs, a long skirt under
+2026-12-05; done in this PR): her own file (`Witch.glb`, 53,900 triangles, 6.6 MB): an olive dress with burlap cuffs, a long skirt under
 a ragged overskirt, a dark shawl, a deep grey-green hood open round the face, a rust scarf knotted in front, grey hair,
 pale skin with lines of age painted into it by script, a crone's face (`crone`, never handed to extras); a PropGen
 staff (`staff_witch`: a knotted shaft, a brass lantern with a glowing horn orb) carried upright in the right hand, a
