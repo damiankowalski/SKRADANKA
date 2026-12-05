@@ -476,6 +476,9 @@
           "Mesh": "Models/Characters/Male.glb",
           "HiddenNodes": [
             "Ranger_Acc_Pauldron",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
             "Ranger_Head_Hood",
             "Peasant_Arms",
             "Peasant_Body",
@@ -485,7 +488,8 @@
             "Hair_Buzzed",
             "Hat_Felt",
             "Hat_Cap",
-            "Hair_Under_Buzzed"
+            "Hair_Under_Buzzed",
+            "Armour_Breastplate"
           ],
           "Shapes": [
             {
@@ -789,7 +793,8 @@
             "Hat_Cap",
             "Helmet_Kettle",
             "Hair_Under_SimpleParted",
-            "Hair_Under_Buzzed"
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson"
           ],
           "Shapes": [
             {
@@ -1020,7 +1025,9 @@
             "Hair_Beard",
             "Hat_Felt",
             "Helmet_Kettle",
-            "Hair_Under_SimpleParted"
+            "Hair_Under_SimpleParted",
+            "Armour_Gambeson",
+            "Armour_Breastplate"
           ],
           "Shapes": [
             {
@@ -1640,7 +1647,9 @@
             "Hat_Cap",
             "Helmet_Kettle",
             "Hair_Under_SimpleParted",
-            "Hair_Under_Buzzed"
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate"
           ],
           "Shapes": [
             {
@@ -2034,7 +2043,9 @@
             "Hair_Beard",
             "Hat_Cap",
             "Helmet_Kettle",
-            "Hair_Under_Buzzed"
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate"
           ],
           "Shapes": [
             {

@@ -54,26 +54,24 @@
     {
       "id": "watchman",
       "name": "a watchman",
-      "role": "The town watch on patrol: the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
+      "role": "The town watch on patrol: a quilted gambeson over the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
       "file": "Male.glb",
       "wears": [
         "Ranger_Arms",
         "Ranger_Arms_Bracer",
-        "Ranger_Body",
-        "Ranger_Body_Belt_1",
-        "Ranger_Body_Belt_2",
         "Ranger_Feet_Boots",
         "Ranger_Legs",
         "Hair_Beard",
         "Helmet_Kettle",
-        "Hair_Under_SimpleParted"
+        "Hair_Under_SimpleParted",
+        "Armour_Gambeson"
       ],
       "face": "broad",
       "kit": [
         "sword sheathed (left hip)",
         "lantern (held up)"
       ],
-      "source": "Quaternius ranger (CC0) in the livery's colours; the helmet modelled by script (E2)",
+      "source": "Quaternius ranger (CC0) in the livery's colours; the helmet (E2) and the gambeson (E3) modelled by script",
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardNorth",
@@ -114,7 +112,7 @@
     {
       "id": "sergeant",
       "name": "the sergeant of the watch",
-      "role": "Leads the watch: pauldrons and the hood up, a sword.",
+      "role": "Leads the watch: a steel breastplate over the livery, a pauldron and the hood up, a sword.",
       "file": "Male.glb",
       "wears": [
         "Ranger_Acc_Pauldron",
@@ -125,13 +123,14 @@
         "Ranger_Body_Belt_2",
         "Ranger_Feet_Boots",
         "Ranger_Head_Hood",
-        "Ranger_Legs"
+        "Ranger_Legs",
+        "Armour_Breastplate"
       ],
       "face": "stern",
       "kit": [
         "sword sheathed (left hip)"
       ],
-      "source": "Quaternius ranger (CC0) in the livery's colours",
+      "source": "Quaternius ranger (CC0) in the livery's colours; the breastplate modelled by script (E3)",
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardSouth",

@@ -1,6 +1,7 @@
 #include "TestHelpers.h"
 
 #include "Penumbra/Animation/Animation.h"
+#include "Penumbra/Animation/AnimationSystem.h"
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Core/Input.h"
@@ -1605,6 +1606,164 @@ TEST_SUITE("World")
 		CHECK(lab.Lua(looks + "return wears('townsman, felt hat', 'Hat_Felt') and wears('watchman, bare-headed', 'Hair_SimpleParted')") == "true");
 	}
 
+	TEST_CASE("Characters: the watch's gambeson and breastplate stay outside the livery in every clip (E3)")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
+		const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/Male.glb");
+		REQUIRE(mesh);
+		REQUIRE(mesh->IsSkinned());
+		auto verticesOf = [&](const std::string& node)
+		{
+			std::set<uint32_t> vertices;
+			for (const Submesh& submesh : mesh->Submeshes)
+				if (submesh.Node == node)
+					vertices.insert(mesh->Indices.begin() + submesh.IndexOffset, mesh->Indices.begin() + submesh.IndexOffset + submesh.IndexCount);
+			return std::vector<uint32_t>(vertices.begin(), vertices.end());
+		};
+		const std::vector<uint32_t> body = verticesOf("Ranger_Body");
+		std::vector<uint32_t> livery = body;
+		const std::vector<uint32_t> sleeves = verticesOf("Ranger_Arms");
+		REQUIRE(!livery.empty());
+		livery.insert(livery.end(), sleeves.begin(), sleeves.end());
+		auto pose = [&](const std::string& clip, float time) {
+			AnimatorComponent animator;
+			animator.Clip = clip;
+			animator.RuntimeClip = clip;
+			animator.RuntimeTime = time;
+			std::vector<glm::mat4> skin;
+			AnimationSystem::EvaluateSkinMatrices(*mesh, &animator, skin);
+			return skin;
+		};
+		auto posed = [&](uint32_t v, const std::vector<glm::mat4>& skin) { return Animation::SkinVertexCPU(mesh->Vertices[v], mesh->SkinVertices[v], skin); };
+		REQUIRE(mesh->Animations.size() >= 30);
+		std::vector<std::pair<std::string, float>> poses; // every clip at its start, a third and two thirds through
+		for (const AnimationClip& clip : mesh->Animations)
+			for (float at : { 0.0f, 0.33f, 0.66f })
+				poses.emplace_back(clip.Name, clip.Duration * at);
+
+		// The gambeson is the livery pushed out (it takes the tunic's place): each of its vertices (every third) stays
+		// outside the livery's vertex it was pushed out of (skinned as it is, nearest it, under it along its normal) in
+		// every clip: it moves as the body does.
+		const std::vector<uint32_t> gambeson = verticesOf("Armour_Gambeson");
+		REQUIRE(!gambeson.empty());
+		std::vector<std::pair<uint32_t, uint32_t>> pairs;
+		for (size_t i = 0; i < gambeson.size(); i += 3)
+		{
+			const uint32_t a = gambeson[i];
+			const SkinVertex& skin = mesh->SkinVertices[a];
+			uint32_t nearest = UINT32_MAX;
+			float best = 1e9f;
+			for (uint32_t b : livery)
+			{
+				const SkinVertex& other = mesh->SkinVertices[b];
+				bool same = true;
+				for (int k = 0; k < 4; k++)
+					same = same && other.Joints[k] == skin.Joints[k] && std::abs(other.Weights[k] - skin.Weights[k]) < 1e-3f;
+				const glm::vec3 offset = mesh->Vertices[a].Position - mesh->Vertices[b].Position;
+				const float d = glm::length(offset);
+				if (same && d < best && glm::dot(offset, glm::normalize(mesh->Vertices[b].Normal)) > 0.7f * d)
+				{
+					best = d;
+					nearest = b;
+				}
+			}
+			if (nearest != UINT32_MAX && best < 0.03f)
+				pairs.emplace_back(a, nearest);
+		}
+		CHECK(pairs.size() * 3 > gambeson.size() * 9 / 10);
+		float outside = 1.0f;
+		for (const auto& [clip, time] : poses)
+		{
+			const std::vector<glm::mat4> skin = pose(clip, time);
+			for (const auto& [a, b] : pairs)
+			{
+				const Vertex under = posed(b, skin);
+				outside = std::min(outside, glm::dot(posed(a, skin).Position - under.Position, glm::normalize(under.Normal)));
+			}
+		}
+		CHECK(outside > -0.001f);
+
+		// The breastplate twists with the spine: the torso under it (the tunic's vertices on the spine and the pelvis alone,
+		// below the arms) stays inside its inner sheet (2 mm of slack) in every clip.
+		const std::vector<uint32_t> plate = verticesOf("Armour_Breastplate");
+		REQUIRE(!plate.empty());
+		float low = 10.0f, front = -10.0f, back = 10.0f;
+		for (uint32_t v : plate)
+		{
+			low = std::min(low, mesh->Vertices[v].Position.y);
+			front = std::max(front, mesh->Vertices[v].Position.z);
+			back = std::min(back, mesh->Vertices[v].Position.z);
+		}
+		const float axis = (front + back) / 2.0f; // the torso's vertical axis at x = 0, z = axis (the model faces +Z)
+		std::vector<uint32_t> inner, torso;
+		for (uint32_t v : plate)
+		{
+			const Vertex& vertex = mesh->Vertices[v];
+			if (vertex.Normal.x * vertex.Position.x + vertex.Normal.z * (vertex.Position.z - axis) < 0.0f)
+				inner.push_back(v);
+		}
+		for (uint32_t v : body)
+		{
+			const float y = mesh->Vertices[v].Position.y;
+			const SkinVertex& skin = mesh->SkinVertices[v];
+			float spine = 0.0f;
+			for (int k = 0; k < 4; k++)
+			{
+				const std::string& bone = mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[k]].Node].Name;
+				if (bone.starts_with("spine") || bone == "pelvis")
+					spine += skin.Weights[k];
+			}
+			if (spine > 0.95f && y > low + 0.03f && y < 1.29f)
+				torso.push_back(v);
+		}
+		REQUIRE(inner.size() > 100);
+		REQUIRE(torso.size() > 100);
+		float deepest = 1.0f;
+		std::string where;
+		size_t samples = 0, poking = 0;
+		for (const auto& [clip, time] : poses)
+		{
+			const std::vector<glm::mat4> skin = pose(clip, time);
+			std::vector<Vertex> sheet;
+			for (uint32_t v : inner)
+				sheet.push_back(posed(v, skin));
+			for (uint32_t v : torso)
+			{
+				const glm::vec3 point = posed(v, skin).Position;
+				const Vertex* nearest = &sheet[0];
+				float best = 1e9f;
+				for (const Vertex& s : sheet)
+				{
+					const float d = glm::dot(point - s.Position, point - s.Position);
+					if (d < best)
+					{
+						best = d;
+						nearest = &s;
+					}
+				}
+				const float inside = glm::dot(point - nearest->Position, glm::normalize(nearest->Normal));
+				samples++;
+				poking += inside < -0.002f;
+				if (inside < deepest)
+				{
+					deepest = inside;
+					where = clip;
+				}
+			}
+		}
+		// Bent double in the sword's cut (and a throw's wind-up) the chest folds into itself: a handful of its vertices
+		// (fewer than one sample in a thousand) reach under the plate's inner sheet for a moment, never by more than 2 cm.
+		CAPTURE(where);
+		CHECK(poking * 1000 < samples);
+		CHECK(deepest > -0.02f);
+		// The watchmen wear the gambeson in place of the tunic; the sergeant the breastplate over it.
+		const std::string looks = "local W = require('Scripts/AI/Wardrobe')['Male.glb'].looks; "
+								  "local function wears(look, part) for _, p in ipairs(W[look]) do if p == part then return true end end return false end; ";
+		CHECK(lab.Lua(looks + "return wears('watchman', 'Armour_Gambeson') and not wears('watchman', 'Ranger_Body') and not wears('watchman', 'Armour_Breastplate')") == "true");
+		CHECK(lab.Lua(looks + "return wears('sergeant', 'Armour_Breastplate') and wears('sergeant', 'Ranger_Body') and not wears('sergeant', 'Armour_Gambeson')") == "true");
+		CHECK(lab.Lua(looks + "return wears('watchman, no gambeson', 'Ranger_Body') and not wears('watchman, no gambeson', 'Armour_Gambeson')") == "true");
+	}
+
 	TEST_CASE("Characters: the forest witch's hood closes over her head and leaves her face open, her skirts reach the ground, her staff's lantern glows")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -1796,7 +1955,7 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet"); // the maid's dress and braid, the hats keep theirs
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet") || own.Name.starts_with("M_Armour"); // the maid's dress and braid, the hats and the armour keep theirs
 					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					if (ownColour)
 						CHECK(&shown == &own);

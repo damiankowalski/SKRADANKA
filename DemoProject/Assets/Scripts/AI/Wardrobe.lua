@@ -15,15 +15,16 @@ return {
         },
     },
     ["Male.glb"] = {
-        parts = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap", "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed" },
+        parts = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap", "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate" },
         looks = {
             ["cook"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hat_Cap", "Hair_Under_Buzzed" },
             ["ranger"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted" },
-            ["sergeant"] = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+            ["sergeant"] = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Armour_Breastplate" },
             ["townsman, felt hat"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hat_Felt", "Hair_Under_SimpleParted" },
             ["townsman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs" },
-            ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_Beard", "Helmet_Kettle", "Hair_Under_SimpleParted" },
+            ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_Beard", "Helmet_Kettle", "Hair_Under_SimpleParted", "Armour_Gambeson" },
             ["watchman, bare-headed"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard" },
+            ["watchman, no gambeson"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_Beard", "Helmet_Kettle", "Hair_Under_SimpleParted" },
         },
     },
     ["Thief.glb"] = {
