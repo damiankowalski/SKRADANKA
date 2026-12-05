@@ -197,8 +197,10 @@
       ]
     },
     "Male.glb": {
-      "bytes": 8849096,
+      "bytes": 9322076,
       "nodes": [
+        "Armour_Breastplate",
+        "Armour_Gambeson",
         "Eyebrows",
         "Eyes",
         "Face",
@@ -224,7 +226,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 53477,
+      "triangles": 61231,
       "variants": [
         "Red",
         "Green",

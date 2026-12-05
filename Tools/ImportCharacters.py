@@ -117,7 +117,8 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # colour and end); "headwear": the hats of HATS the file carries and the hair styles that go under them (their
 # outline fits the hats; Hair_Under_<style> is each cut above the rims); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
 # skirt's, the sash's and the hair's colours in sRGB, the waist's, the sash's, the hem's and the hair's heights); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
-# under the skirt: the shoes stay); "age": lines of age painted into the face's skin (age_face: how strongly);
+# under the skirt: the shoes stay); "armour": E3's gambeson and breastplate over the ranger (add_armour: the colours in
+# sRGB, the plate's lower edge, its top at the front and the back and under the arms, its metal); "age": lines of age painted into the face's skin (age_face: how strongly);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
 #   "shirt": the peasant's undyed linen shirt dyed (hue in degrees, saturation, value factor);
 #   "hair": the hair's tint (RGB factors on the pack's white hair).
@@ -132,6 +133,9 @@ CHARACTERS = {
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
                  "headwear": {"hats": ["Hat_Felt", "Hat_Cap", "Helmet_Kettle"], "fit": ["Hair_SimpleParted", "Hair_Buzzed"]},
+                 "armour": {"gambeson": {"colour": (0.47, 0.4, 0.29)},
+                            "breastplate": {"colour": (0.42, 0.43, 0.45), "metallic": 0.85, "roughness": 0.5, "low": 1.08,
+                                            "top": 1.45, "sides": 1.32}},
                  "green": (212.0, 0.55, 0.8),
                  "variants": {
                      "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
@@ -1048,11 +1052,18 @@ def in_blender(packs, report_path, only=()):
         part.data.materials.clear()
         return part
 
-    def push_out(part, amount_of):
-        """Every vertex moved out along its normal by amount_of(world position) metres (the rest pose)."""
+    def push_out(part, amount_of, weld=False):
+        """Every vertex moved out along its normal by amount_of(world position) metres (the rest pose). `weld`: vertices
+        at one place (a mesh's hard edges and seams) move along their mean normal, so the surface does not open there."""
         world = part.matrix_world
         turn, back = world.to_3x3(), world.inverted()
         moves = [(world @ v.co, (turn @ v.normal).normalized()) for v in part.data.vertices]
+        if weld:
+            mean = {}
+            for at, normal in moves:
+                key = tuple(round(c, 4) for c in at)
+                mean[key] = mean.get(key, Vector((0, 0, 0))) + normal
+            moves = [(at, mean[tuple(round(c, 4) for c in at)].normalized()) for at, _ in moves]
         for v, (at, normal) in zip(part.data.vertices, moves):
             v.co = back @ (at + normal * amount_of(at))
 
@@ -1442,7 +1453,7 @@ def in_blender(packs, report_path, only=()):
         push_out(cuffs, lambda p: 0.028 + 0.008 * float(smooth((abs(p.x) - WRIST + 0.06) / 0.06)))
         return [dress, sleeves, cuffs]
 
-    def reach(P, cy, Z, T, sign, window, band=0.035):
+    def reach(P, cy, Z, T, sign, window, band=0.035, hanging=True):
         """Radii (rings, columns) of a garment round points P at every vertex's height Z and angle T (degrees from +Y
         when sign is 1, from -Y when -1): the farthest point near each, never tucking in below its widest."""
         ang = np.degrees(np.arctan2(P[:, 0], sign * (P[:, 1] - cy)))
@@ -1452,7 +1463,7 @@ def in_blender(packs, report_path, only=()):
             for j in range(Z.shape[1]):
                 near = (np.abs(P[:, 2] - Z[i, j]) < band) & (np.abs((ang - T[i, j] + 180) % 360 - 180) < window)
                 radii[i, j] = rad[near].max() if near.any() else 0.0
-        return np.maximum.accumulate(radii, axis=0)
+        return np.maximum.accumulate(radii, axis=0) if hanging else radii
 
     def add_witch_shawl(rig, spec, tmp, rings=26, columns=40, thickness=0.01):
         """A triangular shawl over the shoulders: its point low on the back, its ends hanging down in front."""
@@ -1592,6 +1603,124 @@ def in_blender(packs, report_path, only=()):
         add_witch_shawl(rig, spec, tmp)
         add_witch_hood(rig, spec, tmp)
         add_witch_scarf(rig, spec, tmp)
+
+    # -------------------------------------------------------------- armour (E3)
+
+    # E3, approved 2026-12-05: armour over the watch's livery. Both are the ranger's own surface copied and pushed out
+    # (copy_part, push_out), so they keep its skinning and move with the body in every clip without cutting into it:
+    # Armour_Gambeson, a quilted padded jacket in place of the tunic (the whole of it, collar and skirt, so nothing of
+    # the tunic shows through: a look wearing it hides Ranger_Body) with sleeves to the elbows, its UVs wrapped round
+    # the body (wrap_uv) so the quilting runs evenly. Armour_Breastplate is a smooth steel shell round the torso, front
+    # and back from the collar to the waist and lower under the arms, a ridge down the front, its lower edge flaring
+    # over the belts; skinned as the torso under it (the spine and the pelvis), so it twists with the body.
+    ARMOUR_NECK, ARMOUR_ELBOW = 1.455, 0.47
+
+    def wrap_uv(part, tile):
+        """UVs from the rest pose: round the torso (the angle about the vertical axis by the height) and round the arms
+        (the angle about the arm by the distance along it), `tile` metres per repeat. A face's corners take the angle
+        nearest its centre's, so none spans the seam behind."""
+        world = part.matrix_world
+        layer = part.data.uv_layers.active.data
+
+        def near(angle, centre):
+            return angle + 2 * math.pi * round((centre - angle) / (2 * math.pi))
+        for poly in part.data.polygons:
+            c = world @ poly.center
+            torso = abs(c.x) < 0.2
+            middle = math.atan2(c.x, -c.y) if torso else math.atan2(c.z - 1.45, c.y)
+            for li in poly.loop_indices:
+                p = world @ part.data.vertices[part.data.loops[li].vertex_index].co
+                if torso:
+                    layer[li].uv = (near(math.atan2(p.x, -p.y), middle) * 0.16 / tile, p.z / tile)
+                else:
+                    layer[li].uv = (near(math.atan2(p.z - 1.45, p.y), middle) * 0.06 / tile, abs(p.x) / tile)
+
+    def quilting(colour, size=128, diamonds=4):
+        """A quilted cloth's colour image: diamonds of stitching, each puffed (lighter in its middle)."""
+        u, v = np.meshgrid((np.arange(size) + 0.5) / size, (np.arange(size) + 0.5) / size)
+        a = np.abs(np.sin(math.pi * diamonds * (u + v)))
+        b = np.abs(np.sin(math.pi * diamonds * (u - v)))
+        stitch = np.minimum(a, b)
+        shade = 0.72 + 0.28 * np.sqrt(stitch)
+        shade = np.where(stitch < 0.06, 0.55, shade)
+        return plain(colour, size) * shade[:, :, None]
+
+    def add_armour(spec, tmp):
+        body, arms = bpy.data.objects["Ranger_Body"], bpy.data.objects["Ranger_Arms"]
+        made = []
+        if "gambeson" in spec:
+            g = spec["gambeson"]
+            jacket = copy_part(body, "Armour_Gambeson", lambda f, c: True)
+            sleeves = copy_part(arms, "Armour_Gambeson_Sleeves", lambda f, c: abs(c.x) < ARMOUR_ELBOW,
+                                [((x, 0, 0), (1, 0, 0)) for x in (ARMOUR_ELBOW, -ARMOUR_ELBOW)])
+            cloth = material("M_Armour_Gambeson", "T_Armour_Gambeson_BaseColor", quilting(g["colour"]), tmp, grain=0.05)
+            push_out(jacket, lambda p: 0.004 + 0.012 * float(smooth((ARMOUR_NECK - p.z) / 0.04))
+                     + 0.005 * float(smooth((1.3 - p.z) / 0.2)), weld=True)
+            push_out(sleeves, lambda p: 0.014, weld=True)
+            for part in (jacket, sleeves):
+                wrap_uv(part, 0.24)
+                part.data.materials.append(cloth)
+            bpy.ops.object.select_all(action='DESELECT')
+            jacket.select_set(True)
+            sleeves.select_set(True)
+            bpy.context.view_layer.objects.active = jacket
+            bpy.ops.object.join()
+            made.append(jacket)
+        if "breastplate" in spec:
+            made.append(add_breastplate(spec["breastplate"], tmp))
+        return made
+
+    def add_breastplate(b, tmp, rings=20, columns=48, thickness=0.006):
+        rig = bpy.data.objects["Armature"]
+        P = rest_points(["Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2"])
+        P = P[np.abs(P[:, 0]) < 0.2]
+        cy = float(np.median(P[(P[:, 2] > 1.1) & (P[:, 2] < 1.4), 1]))
+        # Angles from the front (-Y), all the way round; the top high at the front and the back, low under the arms.
+        T = np.tile(np.linspace(-180.0, 180.0, columns, endpoint=False) + 180.0 / columns, (rings, 1))
+        across = np.cos(np.radians(T[0])) ** 2
+        top = b["sides"] + (b["top"] - b["sides"]) * across
+        Z = top[None, :] + (b["low"] - top)[None, :] * np.linspace(0, 1, rings)[:, None]
+        radii = reach(P, cy, Z, T, -1, 360.0 / columns * 1.5, band=0.03, hanging=False)
+        for _ in range(10):  # smooth: plate, not cloth
+            radii = (np.roll(radii, 1, 1) + 2 * radii + np.roll(radii, -1, 1)) / 4
+            radii[1:-1] = (radii[:-2] + 2 * radii[1:-1] + radii[2:]) / 4
+        front = np.cos(np.radians(T)) > 0
+        ridge = 0.01 * smooth(1.0 - np.abs(T) / 14.0) * front
+        flare = 0.014 * smooth((b["low"] + 0.06 - Z) / 0.06)
+        # Room under the arms: the chest's sides move most when the shoulders swing (a sword's cut), so the plate stands
+        # off them more there than at the front and the back.
+        sides = 0.015 * np.sin(np.radians(T)) ** 2 * smooth((Z - 1.15) / 0.1)
+        radii = radii + 0.02 + ridge + flare + sides
+        plate = shell("Armour_Breastplate", Z, T, radii, cy, -1, thickness, True,
+                      lambda a, r: (a / columns, 1.0 - r / (rings - 1)))
+        # Skinned as the torso under it: each vertex takes the spine's and the pelvis's weights of the tunic's vertices
+        # nearest it (the eight nearest, averaged, so the plate stays smooth; the arms' left out, so it does not bend with
+        # them), so it twists with the body in every clip.
+        body = bpy.data.objects["Ranger_Body"]
+        names = {g.index: g.name for g in body.vertex_groups}
+        world = body.matrix_world
+        torso = []
+        for v in body.data.vertices:
+            weights = {names[g.group]: g.weight for g in v.groups
+                       if names[g.group].startswith("spine") or names[g.group] == "pelvis"}
+            total = sum(weights.values())
+            if total > 0.5:
+                torso.append((np.array(world @ v.co), {b: w / total for b, w in weights.items()}))
+        at = np.array([p for p, _ in torso])
+        for v in plate.data.vertices:
+            blend = {}
+            for nearest in np.argsort(((at - np.array(v.co)) ** 2).sum(1))[:8]:
+                for bone, w in torso[nearest][1].items():
+                    blend[bone] = blend.get(bone, 0.0) + w / 8
+            for bone, w in blend.items():
+                group = plate.vertex_groups.get(bone) or plate.vertex_groups.new(name=bone)
+                group.add([v.index], w, 'REPLACE')
+        plate.parent = rig
+        plate.matrix_parent_inverse = rig.matrix_world.inverted()
+        plate.modifiers.new("Armature", 'ARMATURE').object = rig
+        plate.data.materials.append(material("M_Armour_Steel", "T_Armour_Steel_BaseColor", plain(b["colour"]), tmp,
+                                             roughness=b["roughness"], grain=0.015, metallic=b["metallic"]))
+        return plate
 
     # -------------------------------------------------------------- headwear
 
@@ -1890,6 +2019,8 @@ def in_blender(packs, report_path, only=()):
             add_headwear(rig, spec["headwear"], tmp)
         if "witch" in spec:
             add_witch(rig, spec["witch"], tmp)
+        if "armour" in spec:
+            add_armour(spec["armour"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)
@@ -1904,7 +2035,7 @@ def in_blender(packs, report_path, only=()):
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
         add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
-                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch"))])
+                        and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch", "Armour"))])
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',

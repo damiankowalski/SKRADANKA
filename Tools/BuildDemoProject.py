@@ -257,7 +257,7 @@ def build_prefabs():
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
               "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap",
-              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed"]
+              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed", "Armour_Gambeson", "Armour_Breastplate"]
 
 
 def male(*wearing):
@@ -268,11 +268,12 @@ def male(*wearing):
 THIEF_PARTS = ["Cloak", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2",
                "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs"]
 THIEF = ("Thief.glb", [])
-# A watchman: the livery without the hood, the watch's kettle helmet over short hair, a beard.
-WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Helmet_Kettle", "Hair_Under_SimpleParted",
-                "Hair_Beard")
-# The sergeant of the watch: the pauldron and the hood up.
-KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood")
+# A watchman: a quilted gambeson in place of the livery's tunic (E3), the livery's sleeves, the watch's kettle helmet over short hair, a beard.
+WATCHMAN = male("Ranger_Arms", "Ranger_Feet", "Ranger_Legs", "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Beard",
+                "Armour_Gambeson")
+# The sergeant of the watch: a steel breastplate over the livery (E3), the pauldron and the hood up.
+KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood",
+              "Armour_Breastplate")
 # The cook, servants and the innkeeper: peasant's clothes, a red wool cap over buzzed hair.
 COOK = male("Peasant", "Hat_Cap", "Hair_Under_Buzzed")
 # A townsman in a felt hat.
@@ -319,6 +320,8 @@ WARDROBE = {
     "thief": THIEF,
     "thief, cloak off": ("Thief.glb", ["Cloak"]),
     "watchman": WATCHMAN,
+    "watchman, no gambeson": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Helmet_Kettle",
+                                  "Hair_Under_SimpleParted", "Hair_Beard"),
     "watchman, bare-headed": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted",
                                   "Hair_Beard"),
     "sergeant": KNIGHT,
@@ -349,11 +352,13 @@ CAST = [
      "role": "The player: a master thief in dark, earthy clothes, a black hood and a black cloak.",
      "source": "Quaternius ranger (CC0), recoloured and cloaked by script (#67)", "attributes": {}},
     {"id": "watchman", "name": "a watchman", "look": WATCHMAN, "face": "broad", "lantern": True,
-     "role": "The town watch on patrol: the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
-     "source": "Quaternius ranger (CC0) in the livery's colours; the helmet modelled by script (E2)", "attributes": {}},
+     "role": "The town watch on patrol: a quilted gambeson over the slate-blue livery, a kettle helmet, a sword, a "
+             "lantern at night.",
+     "source": "Quaternius ranger (CC0) in the livery's colours; the helmet (E2) and the gambeson (E3) modelled by script",
+     "attributes": {}},
     {"id": "sergeant", "name": "the sergeant of the watch", "look": KNIGHT, "face": "stern",
-     "role": "Leads the watch: pauldrons and the hood up, a sword.",
-     "source": "Quaternius ranger (CC0) in the livery's colours", "attributes": {}},
+     "role": "Leads the watch: a steel breastplate over the livery, a pauldron and the hood up, a sword.",
+     "source": "Quaternius ranger (CC0) in the livery's colours; the breastplate modelled by script (E3)", "attributes": {}},
     {"id": "cook", "name": "the cook", "look": COOK, "face": "heavy",
      "role": "The manor's cook in a red wool cap; servants, scullions and innkeepers wear the same.",
      "source": "Quaternius peasant (CC0); the cap modelled by script (E2)", "attributes": {}},

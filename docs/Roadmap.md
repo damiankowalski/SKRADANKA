@@ -401,7 +401,13 @@ triangles. Then the forest witch after the owner's photo 3 (the owner asked for 
 a ragged overskirt, a dark shawl, a deep grey-green hood open round the face, a rust scarf knotted in front, grey hair,
 pale skin with lines of age painted into it by script, a crone's face (`crone`, never handed to extras); a PropGen
 staff (`staff_witch`: a knotted shaft, a brass lantern with a glowing horn orb) carried upright in the right hand, a
-warm point light in its orb. In the cast and the gallery, not in a level yet. Next: E3 armour, E4 cloaks, E5 hair.
+warm point light in its orb. In the cast and the gallery, not in a level yet. Then E3 armour (the owner, 2026-12-05;
+done in this PR): the watchmen wear a quilted ochre gambeson in place of the tunic (`Armour_Gambeson`: the livery's
+body and sleeves to the elbows pushed out, thicker at the collar and the skirts, quilted diamonds), the sergeant a
+matte steel breastplate over his (`Armour_Breastplate`: a smooth shell round the chest and the back, a ridge down the
+front, the lower edge flared, skinned as the torso under it); a test poses both in every clip (36 clips, three moments each): the gambeson
+never sinks into the livery; under the plate the torso folds in by up to 2 cm only bent double in the sword's cut and
+a throw, fewer than one sample in a thousand; `Male.glb` +7,750 triangles (61,200). Next: E4 cloaks, E5 hair.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a
