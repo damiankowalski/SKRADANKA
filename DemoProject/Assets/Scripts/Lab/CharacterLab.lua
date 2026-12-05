@@ -48,6 +48,15 @@ local CharacterLab = {
     }
 }
 
+-- The meshes and lights under `entity` that are on (the second row's parts, which the Cast tab shows and hides).
+local function collect_shown(entity, parts)
+    if entity:has("Mesh") and entity:get("Mesh").Visible then table.insert(parts, { entity = entity, component = "Mesh", field = "Visible" }) end
+    for _, light in ipairs({ "PointLight", "SpotLight" }) do
+        if entity:has(light) and entity:get(light).Enabled then table.insert(parts, { entity = entity, component = light, field = "Enabled" }) end
+    end
+    for _, child in ipairs(entity:children()) do collect_shown(child, parts) end
+end
+
 function CharacterLab:on_create()
     self.figures = {}
     for entry in string.gmatch(self.figure_names, "[^,]+") do
@@ -114,9 +123,16 @@ function CharacterLab:on_create()
     self.cast = {}           -- Cast: the second row, Cast.lua's characters with their entities
     for _, member in ipairs(Cast) do
         local entity = scene.find(member.entity)
-        if entity then table.insert(self.cast, { member = member, entity = entity }) end
+        if entity then
+            local entry = { member = member, entity = entity, parts = {} }
+            collect_shown(entity, entry.parts)
+            local lamp = scene.find(member.entity .. "_Lamp")
+            if lamp then collect_shown(lamp, entry.parts) end
+            table.insert(self.cast, entry)
+        end
     end
     self.cast_shown = nil    -- the id of the cast member the thief stepped up to
+    self:set_cast_visible(false)
     game.set("ui_open", false)
 end
 
@@ -256,11 +272,22 @@ function CharacterLab:set_look(look)
     end
 end
 
+-- The second row is drawn only while the Cast tab is chosen: the other tabs act on the figures in front, and nine
+-- more skinned characters with their lamps cost every frame (the CI's software renderer took twice as long).
+function CharacterLab:set_cast_visible(on)
+    self.cast_visible = on
+    for _, entry in ipairs(self.cast) do
+        for _, part in ipairs(entry.parts) do part.entity:set(part.component, { [part.field] = on }) end
+    end
+end
+
 -- Steps the thief up to a cast member (its id in Cast.lua), facing it; returns false for an unknown id.
 function CharacterLab:show_cast(id)
     for _, entry in ipairs(self.cast) do
         if entry.member.id == id then
             self.cast_shown = id
+            self.tab = "cast"
+            self:set_cast_visible(true)
             local player = scene.find("Player")
             if player then
                 player:set_position(entry.entity:get_position() + vec3(CAST_ASIDE, 0.05, CAST_STEP))
@@ -400,6 +427,7 @@ function CharacterLab:draw_panel()
         if panel:button(tab[2], self.tab == tab[1]) then
             self.tab = tab[1]
             self.scroll = 0
+            self:set_cast_visible(self.tab == "cast")
         end
     end
     local list_top = top + 50
@@ -423,7 +451,7 @@ function CharacterLab:on_update(dt)
     for _, figure in ipairs(self.figures) do
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
-    for _, entry in ipairs(self.cast) do
+    for _, entry in ipairs(self.cast_visible and self.cast or {}) do
         ui.world_text(entry.entity:get_position() + vec3(-0.4, 2.2, 0), entry.member.name, 0.12, { 0.8, 0.85, 0.95, 1 })
     end
     local color = { 0.82, 0.82, 0.8, 0.92 }

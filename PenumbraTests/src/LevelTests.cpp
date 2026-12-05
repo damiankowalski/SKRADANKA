@@ -1120,8 +1120,16 @@ TEST_SUITE("World")
 					  "ok = ok and dressed and #m.role > 0 end; return ok") == "true");
 		CHECK(lab.Lua(labScript + "return #lab.cast == #require('Scripts/AI/Cast')") == "true");
 
+		// The second row is drawn only on the Cast tab: hidden until then, its lamps out (every frame's cost).
+		const std::string castShown = "local function shown(e) if e:has('Mesh') and e:get('Mesh').Visible then return true end "
+									  "if e:has('PointLight') and e:get('PointLight').Enabled then return true end "
+									  "for _, c in ipairs(e:children()) do if shown(c) then return true end end return false end; ";
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Cast_maid')) or shown(scene.find('Cast_maid_Lamp'))") == "false");
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Fig_Maid'))") == "true");
+
 		// The Cast tab: the thief steps up to the maid, 3 m in front of her and a step to the left.
 		CHECK(lab.Lua(labScript + "return lab:show_cast('maid')") == "true");
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Cast_maid')) and shown(scene.find('Cast_maid_Lamp'))") == "true");
 		CHECK(lab.Lua(labScript + "return lab:show_cast('nobody')") == "false");
 		lab.Run(0.2f);
 		CHECK(lab.Lua("local d = scene.find('Player'):get_position() - scene.find('Cast_maid'):get_position(); "
