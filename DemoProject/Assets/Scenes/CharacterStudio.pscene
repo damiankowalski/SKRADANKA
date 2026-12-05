@@ -1,0 +1,2163 @@
+{
+  "Format": "PenumbraScene",
+  "Version": 1,
+  "Entities": [
+    {
+      "ID": "1000",
+      "Components": {
+        "Tag": {
+          "Tag": "Environment"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Environment": {
+          "EnvironmentMap": "Environment/NightSky_1k.hdr",
+          "EnvironmentIntensity": 0.4,
+          "SkyboxIntensity": 0.6,
+          "AmbientColor": [
+            0.1,
+            0.1,
+            0.13999999999999999
+          ],
+          "Exposure": 1.4,
+          "FogDensity": 0.0,
+          "FogColor": [
+            0.02,
+            0.025,
+            0.035
+          ],
+          "SSAOEnabled": true,
+          "BloomIntensity": 0.05
+        }
+      }
+    },
+    {
+      "ID": "1001",
+      "Components": {
+        "Tag": {
+          "Tag": "Moon"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            -35,
+            140,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "DirectionalLight": {
+          "Color": [
+            0.55,
+            0.65,
+            1.0
+          ],
+          "Intensity": 0.2,
+          "CastShadows": true,
+          "ShadowSoftness": 1.5
+        }
+      }
+    },
+    {
+      "ID": "1002",
+      "Components": {
+        "Tag": {
+          "Tag": "Ground"
+        },
+        "Transform": {
+          "Translation": [
+            24.0,
+            -0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            64.0,
+            1,
+            20
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.3,
+            0.3,
+            0.32,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1003",
+      "Components": {
+        "Tag": {
+          "Tag": "Backdrop"
+        },
+        "Transform": {
+          "Translation": [
+            24.0,
+            4.0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            64.0,
+            9,
+            0.5
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.06,
+            0.06,
+            0.07,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1004",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_thief"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1005",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Thief.glb",
+          "HiddenNodes": []
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1004"
+    },
+    {
+      "ID": "1006",
+      "Components": {
+        "Tag": {
+          "Tag": "Crossbow"
+        },
+        "Transform": {
+          "Translation": [
+            0.02,
+            0.0,
+            -0.21
+          ],
+          "Rotation": [
+            90,
+            0,
+            -20
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_crossbow.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "spine_03",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1005"
+    },
+    {
+      "ID": "1007",
+      "Components": {
+        "Tag": {
+          "Tag": "Blackjack"
+        },
+        "Transform": {
+          "Translation": [
+            -0.18,
+            -0.02,
+            0.06
+          ],
+          "Rotation": [
+            95.8,
+            78.3,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_blackjack.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1005"
+    },
+    {
+      "ID": "1008",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_thief_Key"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1009",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_thief_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            1.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1010",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_thief_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            0.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1011",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_watchman"
+        },
+        "Transform": {
+          "Translation": [
+            6.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1012",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Head_Hood",
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2,
+          "LayerClip": "Idle_Lantern",
+          "LayerBone": "clavicle_r",
+          "LayerWeight": 1.0,
+          "LayerSpeed": 1.0
+        }
+      },
+      "Parent": "1011"
+    },
+    {
+      "ID": "1013",
+      "Components": {
+        "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1012"
+    },
+    {
+      "ID": "1014",
+      "Components": {
+        "Tag": {
+          "Tag": "Lantern"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.01,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_hand.glb",
+          "CastShadows": false
+        },
+        "BoneAttachment": {
+          "Bone": "middle_01_r",
+          "FollowRotation": false
+        }
+      },
+      "Parent": "1012"
+    },
+    {
+      "ID": "1015",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.16,
+            0
+          ],
+          "Rotation": [
+            -15,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "SpotLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.6
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "InnerAngle": 18.0,
+          "OuterAngle": 32.0,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1014"
+    },
+    {
+      "ID": "1016",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_watchman_Key"
+        },
+        "Transform": {
+          "Translation": [
+            4.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1017",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_watchman_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            7.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1018",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_watchman_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            6.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1019",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_sergeant"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1020",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Peasant_Arms",
+            "Peasant_Body",
+            "Peasant_Feet",
+            "Peasant_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1019"
+    },
+    {
+      "ID": "1021",
+      "Components": {
+        "Tag": {
+          "Tag": "Sword"
+        },
+        "Transform": {
+          "Translation": [
+            0.19,
+            0.0,
+            0.1
+          ],
+          "Rotation": [
+            -83.1,
+            -62.4,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_sword_sheathed.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1020"
+    },
+    {
+      "ID": "1022",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_sergeant_Key"
+        },
+        "Transform": {
+          "Translation": [
+            10.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1023",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_sergeant_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            13.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1024",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_sergeant_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            12.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1025",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_cook"
+        },
+        "Transform": {
+          "Translation": [
+            18.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1026",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1025"
+    },
+    {
+      "ID": "1027",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_cook_Key"
+        },
+        "Transform": {
+          "Translation": [
+            16.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1028",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_cook_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            19.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1029",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_cook_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            18.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1030",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_maid"
+        },
+        "Transform": {
+          "Translation": [
+            24.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Body",
+            "Peasant_Shafts",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": -0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1030"
+    },
+    {
+      "ID": "1032",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_maid_Key"
+        },
+        "Transform": {
+          "Translation": [
+            22.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1033",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_maid_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            25.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1034",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_maid_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            24.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1035",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman"
+        },
+        "Transform": {
+          "Translation": [
+            30.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1036",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1035"
+    },
+    {
+      "ID": "1037",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_Key"
+        },
+        "Transform": {
+          "Translation": [
+            28.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1038",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            31.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1039",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            30.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1040",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hooded"
+        },
+        "Transform": {
+          "Translation": [
+            36.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1041",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard"
+          ],
+          "Shapes": [
+            {
+              "Name": "Nose_Big",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.4
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": 0.4
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1040"
+    },
+    {
+      "ID": "1042",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hooded_Key"
+        },
+        "Transform": {
+          "Translation": [
+            34.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1043",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hooded_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            37.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1044",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hooded_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            36.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1045",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_hooded"
+        },
+        "Transform": {
+          "Translation": [
+            42.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1046",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1045"
+    },
+    {
+      "ID": "1047",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_hooded_Key"
+        },
+        "Transform": {
+          "Translation": [
+            40.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1048",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_hooded_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            43.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1049",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townswoman_hooded_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            42.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1050",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_woman_in_white"
+        },
+        "Transform": {
+          "Translation": [
+            48.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1051",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Peasant_Arms",
+            "Peasant_Gloves",
+            "Peasant_Body",
+            "Peasant_Shafts",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Buns",
+            "Hair_BuzzedFemale"
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1050"
+    },
+    {
+      "ID": "1052",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_woman_in_white_Key"
+        },
+        "Transform": {
+          "Translation": [
+            46.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1053",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_woman_in_white_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            49.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1054",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_woman_in_white_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            48.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1055",
+      "Components": {
+        "Tag": {
+          "Tag": "Camera"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.0,
+            4.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Camera": {
+          "VerticalFOV": 30.0,
+          "NearClip": 0.05,
+          "FarClip": 200.0
+        }
+      }
+    }
+  ]
+}

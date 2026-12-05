@@ -197,6 +197,21 @@
 {"click_ui": "Death"}
 {"wait": 1.0}
 {"screenshot": "build/drive/CharacterLab/6_death_side.png"}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; return not model(scene.find('Cast_maid')):get('Mesh').Visible and not scene.find('Cast_maid_Lamp'):get('PointLight').Enabled", "message": "the second row is not drawn until the Cast tab"}
+{"click_ui": "Cast"}
+{"frames": 2}
+{"expect": "return #scene.find('CharacterLab'):script().cast == 9", "message": "the Cast tab lists the nine people of Scripts/AI/Cast.lua"}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; return model(scene.find('Cast_maid')):get('Mesh').Visible and scene.find('Cast_watchman_Lamp'):get('PointLight').Enabled", "message": "the Cast tab shows the second row and its lamps"}
+{"click_ui": "the maid"}
+{"frames": 2}
+{"expect": "local l = scene.find('CharacterLab'):script(); local d = scene.find('Player'):get_position() - scene.find('Cast_maid'):get_position(); return l.cast_shown == 'maid' and math.abs(d.x + 0.8) < 0.1 and d.z > 2.5 and d.z < 3.5", "message": "the maid: the thief steps up to her in the second row"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/10_cast_maid_card.png"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/10_cast_maid.png"}
+{"press": "Tab"}
+{"frames": 2}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}

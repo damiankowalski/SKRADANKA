@@ -26,4 +26,5 @@ python3 Tools/AssetLibrary/library.py serve                            # the own
    new series; `promote.py` reads the sound candidates' decisions). Links in a note are references to read for
    wording and intent; never copy licensed content.
 3. Record a decision (`library.py set`) only when the owner gave it in the conversation.
-4. After new props, render their thumbnails (`Tools/PropGen/thumbnails.py`, then the `.jsonl` in the editor).
+4. After new props, render their thumbnails (`Tools/PropGen/thumbnails.py`, then the `.jsonl` in the editor);
+   after a character changes, its four pictures (`BuildDemoProject.py`, then `docs/art/characters/Turnarounds.jsonl`).

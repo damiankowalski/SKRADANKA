@@ -1,0 +1,123 @@
+# The character gallery's pictures (Tools/BuildDemoProject.py writes this file; do not edit): every cast
+# member in the character studio (Scenes/CharacterStudio.pscene), turned to four sides.
+# PenumbraEditor --headless --exec docs/art/characters/Turnarounds.jsonl --project DemoProject
+{"cmd": "scene.open", "path": "Scenes/CharacterStudio.pscene"}
+{"cmd": "play"}
+{"cmd": "simulate", "frames": 30}
+{"cmd": "entity.set", "name": "Studio_thief", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/thief_front.png", "width": 400, "height": 600, "camera": {"position": [0.0, 0.95, 4.2], "target": [0.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_thief", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/thief_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [0.0, 0.95, 4.2], "target": [0.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_thief", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/thief_side.png", "width": 400, "height": 600, "camera": {"position": [0.0, 0.95, 4.2], "target": [0.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_thief", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/thief_back.png", "width": 400, "height": 600, "camera": {"position": [0.0, 0.95, 4.2], "target": [0.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_thief", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_watchman", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/watchman_front.png", "width": 400, "height": 600, "camera": {"position": [6.0, 0.95, 4.2], "target": [6.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_watchman", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/watchman_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [6.0, 0.95, 4.2], "target": [6.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_watchman", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/watchman_side.png", "width": 400, "height": 600, "camera": {"position": [6.0, 0.95, 4.2], "target": [6.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_watchman", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/watchman_back.png", "width": 400, "height": 600, "camera": {"position": [6.0, 0.95, 4.2], "target": [6.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_watchman", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_sergeant", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/sergeant_front.png", "width": 400, "height": 600, "camera": {"position": [12.0, 0.95, 4.2], "target": [12.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_sergeant", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/sergeant_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [12.0, 0.95, 4.2], "target": [12.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_sergeant", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/sergeant_side.png", "width": 400, "height": 600, "camera": {"position": [12.0, 0.95, 4.2], "target": [12.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_sergeant", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/sergeant_back.png", "width": 400, "height": 600, "camera": {"position": [12.0, 0.95, 4.2], "target": [12.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_sergeant", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_cook", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/cook_front.png", "width": 400, "height": 600, "camera": {"position": [18.0, 0.95, 4.2], "target": [18.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_cook", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/cook_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [18.0, 0.95, 4.2], "target": [18.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_cook", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/cook_side.png", "width": 400, "height": 600, "camera": {"position": [18.0, 0.95, 4.2], "target": [18.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_cook", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/cook_back.png", "width": 400, "height": 600, "camera": {"position": [18.0, 0.95, 4.2], "target": [18.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_cook", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_maid", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/maid_front.png", "width": 400, "height": 600, "camera": {"position": [24.0, 0.95, 4.2], "target": [24.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_maid", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/maid_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [24.0, 0.95, 4.2], "target": [24.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_maid", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/maid_side.png", "width": 400, "height": 600, "camera": {"position": [24.0, 0.95, 4.2], "target": [24.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_maid", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/maid_back.png", "width": 400, "height": 600, "camera": {"position": [24.0, 0.95, 4.2], "target": [24.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_maid", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_townswoman", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_front.png", "width": 400, "height": 600, "camera": {"position": [30.0, 0.95, 4.2], "target": [30.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [30.0, 0.95, 4.2], "target": [30.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_side.png", "width": 400, "height": 600, "camera": {"position": [30.0, 0.95, 4.2], "target": [30.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_back.png", "width": 400, "height": 600, "camera": {"position": [30.0, 0.95, 4.2], "target": [30.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_townsman_hooded", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hooded_front.png", "width": 400, "height": 600, "camera": {"position": [36.0, 0.95, 4.2], "target": [36.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hooded", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hooded_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [36.0, 0.95, 4.2], "target": [36.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hooded", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hooded_side.png", "width": 400, "height": 600, "camera": {"position": [36.0, 0.95, 4.2], "target": [36.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hooded", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hooded_back.png", "width": 400, "height": 600, "camera": {"position": [36.0, 0.95, 4.2], "target": [36.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hooded", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_hooded_front.png", "width": 400, "height": 600, "camera": {"position": [42.0, 0.95, 4.2], "target": [42.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_hooded_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [42.0, 0.95, 4.2], "target": [42.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_hooded_side.png", "width": 400, "height": 600, "camera": {"position": [42.0, 0.95, 4.2], "target": [42.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_hooded_back.png", "width": 400, "height": 600, "camera": {"position": [42.0, 0.95, 4.2], "target": [42.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_front.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_side.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_back.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}

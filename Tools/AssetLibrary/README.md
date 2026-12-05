@@ -21,6 +21,10 @@ Python's standard library only: nothing to install, on the Mac and on Windows.
 | sound | `Assets/Audio/Generated/*.json` (AudioGen, the owner accepted them), `Assets/Audio/*.wav` (procedural placeholders) | a player | accepted / candidate |
 | sound candidate | `Tools/AudioGen/out/<series>/series.json` (local only) | a player | the listening room's verdict |
 | model | `Assets/Models/Characters/*.glb` | none yet | accepted |
+| character | `docs/art/characters/cast.json` (`CAST` in `BuildDemoProject.py`: the people of the levels) | engine pictures from four sides (front, 3/4, side, back), `docs/art/characters/turnarounds` | candidate |
+
+A character's card shows its role, file, face, what it carries, where it comes from, the levels it stands in and its
+own attributes (free-form, added in `CAST`).
 
 Nothing is copied: the library reads what the tools leave. "Used in" comes from every scene, prefab and script that
 names the asset's path.
@@ -48,6 +52,9 @@ listening to one series in order.
 * New assets appear by themselves once their tool writes them; props need a thumbnail: run
   `python3 Tools/PropGen/thumbnails.py`, then `PenumbraEditor --headless --exec docs/art/props/Thumbnails.jsonl
   --project DemoProject` (a new prop needs its place in the prop lab first).
+* Characters' pictures: after a change to a character (its file, look, face or a new cast member), run
+  `python3 Tools/BuildDemoProject.py`, then `PenumbraEditor --headless --exec docs/art/characters/Turnarounds.jsonl
+  --project DemoProject` (the studio, `Scenes/CharacterStudio.pscene`: a dark backdrop, three lights, no player).
 
 ## The page's server
 

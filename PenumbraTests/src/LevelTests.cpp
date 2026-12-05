@@ -1108,6 +1108,61 @@ TEST_SUITE("World")
 		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("CharacterLab: the cast (Scripts/AI/Cast.lua) stands in the second row and in the studio as in the levels; the Cast tab steps up to one")
+	{
+		Level lab("Scenes/CharacterLab.pscene");
+		lab.Run(0.2f);
+		const std::string labScript = "local lab = scene.find('CharacterLab'):script(); ";
+		// Every cast member stands in the lab's second row, dressed; the lab found them all.
+		CHECK(lab.Lua("local Cast = require('Scripts/AI/Cast'); local ok = #Cast >= 9; "
+					  "for _, m in ipairs(Cast) do local e = scene.find(m.entity); local dressed = false; "
+					  "if e then for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then dressed = c:get('Mesh').Mesh == 'Models/Characters/' .. m.file end end end; "
+					  "ok = ok and dressed and #m.role > 0 end; return ok") == "true");
+		CHECK(lab.Lua(labScript + "return #lab.cast == #require('Scripts/AI/Cast')") == "true");
+
+		// The second row is drawn only on the Cast tab: hidden until then, its lamps out (every frame's cost).
+		const std::string castShown = "local function shown(e) if e:has('Mesh') and e:get('Mesh').Visible then return true end "
+									  "if e:has('PointLight') and e:get('PointLight').Enabled then return true end "
+									  "for _, c in ipairs(e:children()) do if shown(c) then return true end end return false end; ";
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Cast_maid')) or shown(scene.find('Cast_maid_Lamp'))") == "false");
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Fig_Maid'))") == "true");
+
+		// The Cast tab: the thief steps up to the maid, 3 m in front of her and a step to the left.
+		CHECK(lab.Lua(labScript + "return lab:show_cast('maid')") == "true");
+		CHECK(lab.Lua(castShown + "return shown(scene.find('Cast_maid')) and shown(scene.find('Cast_maid_Lamp'))") == "true");
+		CHECK(lab.Lua(labScript + "return lab:show_cast('nobody')") == "false");
+		lab.Run(0.2f);
+		CHECK(lab.Lua("local d = scene.find('Player'):get_position() - scene.find('Cast_maid'):get_position(); "
+					  "return math.abs(d.x + 0.8) < 0.3 and d.z > 2.5 and d.z < 3.5") == "true");
+		CHECK(lab.SceneInstance.GetScriptEngine()->GetErrors().empty());
+
+		// The maid in the cast wears what the maid in the mission wears; she stands in the mission.
+		auto hiddenOf = [](Scene& scene, const char* name)
+		{
+			std::vector<std::string> hidden;
+			Entity entity = scene.FindEntityByName(name);
+			REQUIRE_MESSAGE(entity, name);
+			for (Entity child : entity.GetChildren())
+				if (child.GetName() == "Model")
+					hidden = child.GetComponent<MeshComponent>().HiddenNodes;
+			std::sort(hidden.begin(), hidden.end());
+			return hidden;
+		};
+		Level mission("Scenes/Mission1.pscene");
+		CHECK(hiddenOf(lab.SceneInstance, "Cast_maid") == hiddenOf(mission.SceneInstance, "Maid"));
+		CHECK(lab.Lua("for _, m in ipairs(require('Scripts/AI/Cast')) do if m.id == 'maid' then "
+					  "for _, place in ipairs(m.used_in) do if place == 'Scenes/Mission1.pscene: Maid' then return true end end end end; return false") == "true");
+
+		// The studio the gallery's pictures are taken in (no player: only loaded) has every cast member, dressed as in
+		// the lab.
+		Scene studio;
+		std::string error;
+		studio.SetAudioDeviceEnabled(false);
+		REQUIRE_MESSAGE(SceneSerializer::Deserialize(studio, Project::GetAssetDirectory() / "Scenes/CharacterStudio.pscene", error), error);
+		CHECK(hiddenOf(studio, "Studio_maid") == hiddenOf(lab.SceneInstance, "Cast_maid"));
+		CHECK(hiddenOf(studio, "Studio_thief") == hiddenOf(lab.SceneInstance, "Cast_thief"));
+	}
+
 	TEST_CASE("CharacterLab: every look of Scripts/AI/Wardrobe.lua names parts its file has; the Wardrobe tab dresses the figures")
 	{
 		Level lab("Scenes/CharacterLab.pscene");

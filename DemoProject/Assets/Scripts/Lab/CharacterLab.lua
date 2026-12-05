@@ -17,6 +17,10 @@
 --               Wardrobe: the looks of Scripts/AI/Wardrobe.lua (the parts of a file a character shows, Mesh.HiddenNodes):
 --               each figure as cast, or one look on every figure whose file has it (the men's on the men, the
 --               women's on the maid).
+--               Cast: every character of the game (Scripts/AI/Cast.lua, CAST in Tools/BuildDemoProject.py), the
+--               second row behind the figures: pick one and the thief steps up to it; its card says who it is, what
+--               it wears and carries, where it stands in the levels and the owner's attributes. The same cast with
+--               pictures from four sides and the owner's decisions: the asset library's Characters (Tools/AssetLibrary).
 --
 -- Adding to it: a new character is a line in CHARACTER_LAB_FIGURES (Tools/BuildDemoProject.py); new clips appear
 -- by themselves (Scripts/AI/Clips.lua, written by Tools/ImportCharacters.py).
@@ -24,13 +28,16 @@
 local LabUI = require("Scripts/Lab/LabUI")
 local Clips = require("Scripts/AI/Clips")
 
-local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" }, { "faces", "Faces" }, { "wardrobe", "Wardrobe" } }
+local TABS = { { "clips", "Clips" }, { "light", "Light" }, { "turn", "Turn" }, { "hands", "Hands" }, { "colours", "Colours" }, { "faces", "Faces" }, { "wardrobe", "Wardrobe" }, { "cast", "Cast" } }
 local LIGHTS = { { "lamps", "lamps" }, { "moon", "moon only" }, { "bright", "bright" } }
 local TURNS = { { "front", "facing you", 180 }, { "side", "side", 90 }, { "back", "back", 0 }, { "spin", "spin", nil } }
 local SPEEDS = { 0.25, 0.5, 1.0, 1.5, 2.0 }
 local Props = require("Scripts/AI/Props")
 local Faces = require("Scripts/AI/Faces")
 local Wardrobe = require("Scripts/AI/Wardrobe")
+local Cast = require("Scripts/AI/Cast")
+local CAST_STEP = 3.0 -- how far in front of a cast member the thief stands
+local CAST_ASIDE = -0.8 -- and a step to the left, so the camera over his shoulder sees the one he stepped up to
 local AIM_LAYER = { clip = "Shoot", bone = "spine_02" } -- as Player.lua aims
 local PANEL_W = 600
 local SPIN = 30 -- degrees per second
@@ -40,6 +47,15 @@ local CharacterLab = {
         figure_names = "Fig_Thief:thief",  -- entity:label, comma-separated (BuildDemoProject.py writes it)
     }
 }
+
+-- The meshes and lights under `entity` that are on (the second row's parts, which the Cast tab shows and hides).
+local function collect_shown(entity, parts)
+    if entity:has("Mesh") and entity:get("Mesh").Visible then table.insert(parts, { entity = entity, component = "Mesh", field = "Visible" }) end
+    for _, light in ipairs({ "PointLight", "SpotLight" }) do
+        if entity:has(light) and entity:get(light).Enabled then table.insert(parts, { entity = entity, component = light, field = "Enabled" }) end
+    end
+    for _, child in ipairs(entity:children()) do collect_shown(child, parts) end
+end
 
 function CharacterLab:on_create()
     self.figures = {}
@@ -104,6 +120,19 @@ function CharacterLab:on_create()
             if not known then table.insert(self.variants, name) end
         end
     end
+    self.cast = {}           -- Cast: the second row, Cast.lua's characters with their entities
+    for _, member in ipairs(Cast) do
+        local entity = scene.find(member.entity)
+        if entity then
+            local entry = { member = member, entity = entity, parts = {} }
+            collect_shown(entity, entry.parts)
+            local lamp = scene.find(member.entity .. "_Lamp")
+            if lamp then collect_shown(lamp, entry.parts) end
+            table.insert(self.cast, entry)
+        end
+    end
+    self.cast_shown = nil    -- the id of the cast member the thief stepped up to
+    self:set_cast_visible(false)
     game.set("ui_open", false)
 end
 
@@ -243,6 +272,37 @@ function CharacterLab:set_look(look)
     end
 end
 
+-- The second row is drawn only while the Cast tab is chosen: the other tabs act on the figures in front, and nine
+-- more skinned characters with their lamps cost every frame (the CI's software renderer took twice as long).
+function CharacterLab:set_cast_visible(on)
+    self.cast_visible = on
+    for _, entry in ipairs(self.cast) do
+        for _, part in ipairs(entry.parts) do part.entity:set(part.component, { [part.field] = on }) end
+    end
+end
+
+-- Steps the thief up to a cast member (its id in Cast.lua), facing it; returns false for an unknown id.
+function CharacterLab:show_cast(id)
+    for _, entry in ipairs(self.cast) do
+        if entry.member.id == id then
+            self.cast_shown = id
+            self.tab = "cast"
+            self:set_cast_visible(true)
+            local player = scene.find("Player")
+            if player then
+                player:set_position(entry.entity:get_position() + vec3(CAST_ASIDE, 0.05, CAST_STEP))
+                local thief = player:script()
+                if thief then
+                    thief.yaw = 0
+                    thief.pitch = -5
+                end
+            end
+            return true
+        end
+    end
+    return false
+end
+
 -- "cast": each figure's own face; a name of Faces.lua: that face on everyone; "shape:<name>": that shape alone, at 1.
 function CharacterLab:set_face(face)
     self.face_shown = face
@@ -329,6 +389,34 @@ function CharacterLab:draw_wardrobe(panel)
     panel:label("A look dresses every figure whose file has it. Colours and faces stay as they are.")
 end
 
+function CharacterLab:draw_cast(panel)
+    panel:label("The cast (Scripts/AI/Cast.lua): pick one to step up to it")
+    for _, entry in ipairs(self.cast) do
+        if panel:button(entry.member.name, self.cast_shown == entry.member.id) then self:show_cast(entry.member.id) end
+    end
+    local shown = nil
+    for _, entry in ipairs(self.cast) do
+        if entry.member.id == self.cast_shown then shown = entry.member end
+    end
+    if not shown then
+        panel:label("The second row, behind the figures. Pictures and decisions: the asset library's Characters.")
+        return
+    end
+    local bright = { 0.95, 0.92, 0.85, 1 }
+    panel:label(shown.name, bright)
+    panel:label(shown.role)
+    panel:label("File: " .. shown.file .. "    face: " .. shown.face)
+    panel:label("Carries: " .. (#shown.kit > 0 and table.concat(shown.kit, ", ") or "nothing"))
+    panel:label("Source: " .. shown.source)
+    if #shown.used_in == 0 then
+        panel:label("In no level yet.")
+    else
+        panel:label("Stands in:")
+        for _, place in ipairs(shown.used_in) do panel:label("  " .. place) end
+    end
+    for _, attribute in ipairs(shown.attributes) do panel:label(attribute[1] .. ": " .. attribute[2]) end
+end
+
 function CharacterLab:draw_panel()
     local panel = self.panel
     local left, top, height = ui.width() - PANEL_W - 10, 70, ui.height() - 90
@@ -339,6 +427,7 @@ function CharacterLab:draw_panel()
         if panel:button(tab[2], self.tab == tab[1]) then
             self.tab = tab[1]
             self.scroll = 0
+            self:set_cast_visible(self.tab == "cast")
         end
     end
     local list_top = top + 50
@@ -362,8 +451,11 @@ function CharacterLab:on_update(dt)
     for _, figure in ipairs(self.figures) do
         ui.world_text(figure.entity:get_position() + vec3(-0.4, 2.2, 0), figure.label, 0.15, { 0.9, 0.88, 0.8, 1 })
     end
+    for _, entry in ipairs(self.cast_visible and self.cast or {}) do
+        ui.world_text(entry.entity:get_position() + vec3(-0.4, 2.2, 0), entry.member.name, 0.12, { 0.8, 0.85, 0.95, 1 })
+    end
     local color = { 0.82, 0.82, 0.8, 0.92 }
-    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours, faces, wardrobe)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
+    ui.text(20, 14, "Character Lab   Tab: the panel (clips, light, turn, hands, colours, faces, wardrobe, cast)   C: sneak   Shift: run   Alt + Shift: sprint   Space: jump", 1.8, color)
     ui.text(20, 40, string.format("clip: %s (%s)    speed: x%.2f    light: %s    colours: %s", self.clip,
         self.loop and "looping" or "once", self.speed, self.light, self.variant == "" and "default" or self.variant), 1.6, color)
     if self.open then
