@@ -134,6 +134,18 @@ class MaterialVariantTests(unittest.TestCase):
         self.assertTrue(all(0.0 < c <= 1.0 for c in spec["hair_colour"]))
         self.assertGreater(spec["age"], 0.0)
 
+    def test_every_cloak_reaches_below_the_knees_in_a_colour_round_parts_of_the_outfits(self):
+        cloaks = {name: spec["cloak"] for name, spec in ImportCharacters.CHARACTERS.items() if "cloak" in spec}
+        self.assertEqual(set(cloaks), {"Thief.glb", "Male.glb", "Female.glb"})
+        for name, cloak in cloaks.items():
+            self.assertTrue(0.3 < cloak["hem"] < 0.5, name)  # below the knees, above the boots' tops
+            self.assertEqual(len(cloak["colour"]), 3, name)
+            self.assertTrue(all(0.0 < c <= 1.0 for c in cloak["colour"]), name)
+            around = cloak.get("around", ImportCharacters.CLOAK_AROUND)
+            self.assertIn("Ranger_Body", around, name)
+            self.assertTrue(all(part.startswith(("Ranger_", "Peasant_")) for part in around), name)
+        self.assertTrue(0.5 < ImportCharacters.CLOAK_FOLLOW <= 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

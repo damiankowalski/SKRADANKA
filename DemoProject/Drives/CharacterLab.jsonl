@@ -252,6 +252,22 @@
 {"screenshot": "build/drive/CharacterLab/12_cast_sergeant.png"}
 {"press": "Tab"}
 {"frames": 2}
+{"click_ui": "a townsman, hooded"}
+{"frames": 2}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; local function wears(e, part) for _, n in ipairs(model(e):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; local w = scene.find('Cast_townsman_hooded'); return scene.find('CharacterLab'):script().cast_shown == 'townsman_hooded' and wears(w, 'Cloak') and wears(w, 'Ranger_Head_Hood') and wears(w, 'Peasant_Body')", "message": "a townsman out at night: the hood up, a brown wool cloak"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/13_cast_townsman_cloak.png"}
+{"press": "Tab"}
+{"frames": 2}
+{"click_ui": "a townswoman, hooded"}
+{"frames": 2}
+{"expect": "local function model(e) for _, c in ipairs(e:children()) do if c:get_name() == 'Model' then return c end end end; local function wears(e, part) for _, n in ipairs(model(e):get('Mesh').HiddenNodes) do if n == part then return false end end return true end; local w = scene.find('Cast_townswoman_hooded'); return scene.find('CharacterLab'):script().cast_shown == 'townswoman_hooded' and wears(w, 'Cloak') and wears(w, 'Ranger_Head_Hood') and wears(w, 'Peasant_Body')", "message": "a townswoman out at night: the hood up, a moss-grey wool cloak"}
+{"press": "Tab"}
+{"wait": 0.3}
+{"screenshot": "build/drive/CharacterLab/13_cast_townswoman_cloak.png"}
+{"press": "Tab"}
+{"frames": 2}
 {"press": "Tab"}
 {"frames": 2}
 {"expect": "return not scene.find('CharacterLab'):script().open and not game.get('ui_open')", "message": "Tab closes the panel"}

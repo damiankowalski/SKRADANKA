@@ -29,7 +29,7 @@ Top left: the clip, how it plays, the speed and the light.
 ## Tests
 
 `DemoProject/Drives/CharacterLab.jsonl` drives the lab as the owner plays it (the thief walks, jogs and sneaks, Tab,
-a clip, a speed, the moon, a turn, the props on their bones, the thief aiming on a walk, the lantern arm held and swinging, nothing, the colourings: Red, mixed, default, the faces: as cast, one shape, gaunt, seen close, the wardrobe: the maid hooded, the huntress, the men hooded, as cast with the helmet and the cap, the felt hats, the death from the side, the Cast tab: the second row appears, the thief steps up to the maid and to the forest witch, her staff lit, to a watchman in his gambeson and the sergeant in his breastplate), windowed before a hand-over and headless in CTest
+a clip, a speed, the moon, a turn, the props on their bones, the thief aiming on a walk, the lantern arm held and swinging, nothing, the colourings: Red, mixed, default, the faces: as cast, one shape, gaunt, seen close, the wardrobe: the maid hooded, the huntress, the men hooded, as cast with the helmet and the cap, the felt hats, the death from the side, the Cast tab: the second row appears, the thief steps up to the maid and to the forest witch, her staff lit, to a watchman in his gambeson and the sergeant in his breastplate, to the hooded townsman and townswoman in their cloaks), windowed before a hand-over and headless in CTest
 (`Scene.CharacterLabDrive`). `CharacterLab: every clip plays on every character...` (LevelTests): every clip of
 `Clips.lua` is in every model and plays on every figure, the parts characters hide exist, each is 1.7-2.0 m tall.
 `CharacterLab: Male.glb's and Female.glb's colourings...` (LevelTests): every variant gives the clothes and hair another colour

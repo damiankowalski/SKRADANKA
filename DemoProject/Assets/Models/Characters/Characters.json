@@ -147,12 +147,13 @@
   },
   "files": {
     "Female.glb": {
-      "bytes": 13288928,
+      "bytes": 13619324,
       "nodes": [
         "Blouse_Body",
         "Blouse_Sash",
         "Blouse_Skirt",
         "Blouse_Sleeves",
+        "Cloak",
         "Dress_Belt",
         "Dress_Bodice",
         "Dress_Overskirt",
@@ -189,7 +190,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 103144,
+      "triangles": 111588,
       "variants": [
         "Red",
         "Green",
@@ -197,10 +198,11 @@
       ]
     },
     "Male.glb": {
-      "bytes": 9322076,
+      "bytes": 9649072,
       "nodes": [
         "Armour_Breastplate",
         "Armour_Gambeson",
+        "Cloak",
         "Eyebrows",
         "Eyes",
         "Face",
@@ -226,7 +228,7 @@
         "Ranger_Head_Hood",
         "Ranger_Legs"
       ],
-      "triangles": 61231,
+      "triangles": 69675,
       "variants": [
         "Red",
         "Green",
@@ -234,7 +236,7 @@
       ]
     },
     "Thief.glb": {
-      "bytes": 5877228,
+      "bytes": 5875356,
       "nodes": [
         "Cloak",
         "Eyebrows",

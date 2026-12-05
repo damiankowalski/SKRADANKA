@@ -67,6 +67,95 @@ namespace {
 		void Run(float seconds) { Test::Simulate(SceneInstance, seconds); }
 	};
 
+	// The vertices of a skinned file's part (its node's name).
+	std::vector<uint32_t> VerticesOf(const MeshData& mesh, const std::string& node)
+	{
+		std::set<uint32_t> vertices;
+		for (const Submesh& submesh : mesh.Submeshes)
+			if (submesh.Node == node)
+				vertices.insert(mesh.Indices.begin() + submesh.IndexOffset, mesh.Indices.begin() + submesh.IndexOffset + submesh.IndexCount);
+		return std::vector<uint32_t>(vertices.begin(), vertices.end());
+	}
+
+	// How far a body pokes through a garment over it, in every clip at its start, a third and two thirds through: each
+	// of the body's vertices against the garment's inner sheet (its vertices whose normal faces the vertical axis at
+	// x = 0, z = axis; its edges left out) nearest it, posed alike.
+	struct Clipping
+	{
+		float Deepest = 1.0f; // the farthest a body vertex lies outside the inner sheet's inner side (negative: through it)
+		std::string Where;    // the clip it happens in
+		size_t Samples = 0;   // body vertices measured, all poses together
+		size_t Poking = 0;    // of them, those more than 2 mm through
+	};
+
+	Clipping GarmentClipping(const MeshData& mesh, const std::string& garment, const std::vector<uint32_t>& body, float axis)
+	{
+		// The inner sheet: vertices facing the axis. The edges (the hem, the sides, the collar) face neither way; a body
+		// vertex nearest the sheet within 4 cm of them is leaving past the edge (a knee from under the hem), not through.
+		std::vector<uint32_t> inner, edges;
+		for (uint32_t v : VerticesOf(mesh, garment))
+		{
+			const Vertex& vertex = mesh.Vertices[v];
+			const glm::vec2 radial = glm::normalize(glm::vec2(vertex.Position.x, vertex.Position.z - axis));
+			const glm::vec3 normal = glm::normalize(vertex.Normal);
+			const float facing = glm::dot(glm::vec2(normal.x, normal.z), radial);
+			if (facing < -0.5f)
+				inner.push_back(v);
+			else if (facing < 0.5f)
+				edges.push_back(v);
+		}
+		std::vector<bool> nearEdge(inner.size(), false);
+		for (size_t i = 0; i < inner.size(); i++)
+			for (uint32_t e : edges)
+				if (glm::distance(mesh.Vertices[inner[i]].Position, mesh.Vertices[e].Position) < 0.04f)
+				{
+					nearEdge[i] = true;
+					break;
+				}
+		Clipping clipping;
+		if (inner.empty())
+			return clipping;
+		for (const AnimationClip& clip : mesh.Animations)
+			for (float at : { 0.0f, 0.33f, 0.66f })
+			{
+				AnimatorComponent animator;
+				animator.Clip = clip.Name;
+				animator.RuntimeClip = clip.Name;
+				animator.RuntimeTime = clip.Duration * at;
+				std::vector<glm::mat4> skin;
+				AnimationSystem::EvaluateSkinMatrices(mesh, &animator, skin);
+				std::vector<Vertex> sheet;
+				for (uint32_t v : inner)
+					sheet.push_back(Animation::SkinVertexCPU(mesh.Vertices[v], mesh.SkinVertices[v], skin));
+				for (uint32_t v : body)
+				{
+					const glm::vec3 point = Animation::SkinVertexCPU(mesh.Vertices[v], mesh.SkinVertices[v], skin).Position;
+					size_t nearest = 0;
+					float best = 1e9f;
+					for (size_t i = 0; i < sheet.size(); i++)
+					{
+						const float d = glm::dot(point - sheet[i].Position, point - sheet[i].Position);
+						if (d < best)
+						{
+							best = d;
+							nearest = i;
+						}
+					}
+					if (nearEdge[nearest])
+						continue;
+					const float inside = glm::dot(point - sheet[nearest].Position, glm::normalize(sheet[nearest].Normal));
+					clipping.Samples++;
+					clipping.Poking += inside < -0.002f;
+					if (inside < clipping.Deepest)
+					{
+						clipping.Deepest = inside;
+						clipping.Where = clip.Name;
+					}
+				}
+			}
+		return clipping;
+	}
+
 }
 
 TEST_SUITE("World")
@@ -1278,6 +1367,59 @@ TEST_SUITE("World")
 		CHECK(mesh->Materials[cloak->MaterialIndex].Name == "M_Cloak");
 	}
 
+	TEST_CASE("Characters: cloaks move with the body in every clip, the legs through them only rarely (E4)")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the files are
+		// Each file's cloak and the body under it in the look that wears it: the thief's outfit, the townsfolk's tunic.
+		const std::vector<std::pair<std::string, std::vector<std::string>>> files = {
+			{ "Models/Characters/Thief.glb", { "Ranger_Body", "Ranger_Legs", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2" } },
+			{ "Models/Characters/Male.glb", { "Peasant_Body", "Peasant_Legs" } },
+			{ "Models/Characters/Female.glb", { "Peasant_Body", "Peasant_Legs" } },
+		};
+		for (const auto& [file, under] : files)
+		{
+			CAPTURE(file);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
+			REQUIRE(mesh);
+			REQUIRE(mesh->IsSkinned());
+			const std::vector<uint32_t> cloak = VerticesOf(*mesh, "Cloak");
+			REQUIRE(!cloak.empty());
+			float axis = 0.0f, top = -10.0f, hem = 10.0f;
+			int count = 0;
+			for (uint32_t v : VerticesOf(*mesh, under[0]))
+				if (mesh->Vertices[v].Position.y > 1.0f && mesh->Vertices[v].Position.y < 1.4f)
+				{
+					axis += mesh->Vertices[v].Position.z;
+					count++;
+				}
+			REQUIRE(count > 0);
+			axis /= static_cast<float>(count);
+			for (uint32_t v : cloak)
+			{
+				top = std::max(top, mesh->Vertices[v].Position.y);
+				hem = std::min(hem, mesh->Vertices[v].Position.y);
+			}
+			CHECK(hem < 0.5f); // below the knees
+			// The body it covers: within 70 degrees of the back (the figure faces +Z), from the shoulders to the hem.
+			std::vector<uint32_t> body;
+			for (const std::string& part : under)
+				for (uint32_t v : VerticesOf(*mesh, part))
+				{
+					const glm::vec3 p = mesh->Vertices[v].Position;
+					if (std::abs(glm::degrees(std::atan2(p.x, axis - p.z))) < 70.0f && p.y > hem + 0.05f && p.y < top - 0.15f)
+						body.push_back(v);
+				}
+			REQUIRE(body.size() > 300);
+			// Without cloth it cannot give way: where a knee or a calf swings back hard (a throw, a climb, a sprint) it
+			// passes through the cloth for a moment; fewer than one sample in four hundred.
+			const Clipping clipping = GarmentClipping(*mesh, "Cloak", body, axis);
+			CAPTURE(clipping.Deepest);
+			CAPTURE(clipping.Where);
+			CHECK(clipping.Samples > body.size() * mesh->Animations.size() * 2);
+			CHECK(clipping.Poking * 400 < clipping.Samples);
+		}
+	}
+
 	TEST_CASE("Characters: the maid wears the green dress over the cream one, a belt, a braid and bare hands; townswomen keep the tunic and gloves")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -1955,7 +2097,7 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet") || own.Name.starts_with("M_Armour"); // the maid's dress and braid, the hats and the armour keep theirs
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet") || own.Name.starts_with("M_Armour") || own.Name == "M_Cloak"; // the maid's dress and braid, the hats, the armour and the cloak keep theirs
 					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					if (ownColour)
 						CHECK(&shown == &own);

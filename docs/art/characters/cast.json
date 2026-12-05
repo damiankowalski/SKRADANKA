@@ -302,18 +302,19 @@
     {
       "id": "townsman_hooded",
       "name": "a townsman, hooded",
-      "role": "Townsfolk out at night, the hood up.",
+      "role": "Townsfolk out at night, the hood up, a brown wool cloak to below the knees.",
       "file": "Male.glb",
       "wears": [
         "Ranger_Head_Hood",
         "Peasant_Arms",
         "Peasant_Body",
         "Peasant_Feet",
-        "Peasant_Legs"
+        "Peasant_Legs",
+        "Cloak"
       ],
       "face": "beaky",
       "kit": [],
-      "source": "Quaternius peasant and ranger hood (CC0)",
+      "source": "Quaternius peasant and ranger hood (CC0); the cloak modelled by script (E4)",
       "attributes": {},
       "used_in": [
         "Scenes/Mission1.pscene: Patron1"
@@ -344,7 +345,7 @@
     {
       "id": "townswoman_hooded",
       "name": "a townswoman, hooded",
-      "role": "Townsfolk out at night, the hood up.",
+      "role": "Townsfolk out at night, the hood up, a moss-grey wool cloak to below the knees.",
       "file": "Female.glb",
       "wears": [
         "Ranger_Head_Hood",
@@ -353,11 +354,12 @@
         "Peasant_Body",
         "Peasant_Feet",
         "Peasant_Shafts",
-        "Peasant_Legs"
+        "Peasant_Legs",
+        "Cloak"
       ],
       "face": "plain",
       "kit": [],
-      "source": "Quaternius peasant and ranger hood (CC0) on the female body",
+      "source": "Quaternius peasant and ranger hood (CC0) on the female body; the cloak modelled by script (E4)",
       "attributes": {},
       "used_in": [],
       "lab": {
