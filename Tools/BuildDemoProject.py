@@ -251,10 +251,13 @@ def build_prefabs():
 # outfits, hair styles and parts, each character hides the ones it does not wear. Thief.glb: the thief in the
 # ranger's outfit in dark, earthy colours, a black hood and a black cloak. Male.glb: the ranger's outfit in the watch's livery (with a pauldron and a hood) and the
 # peasant's clothes, three hair styles and a beard. Female.glb: the ranger's outfit (pauldrons, a hood) and the
-# peasant's dress, three hair styles.
+# peasant's dress, three hair styles. Headwear (Male.glb and Female.glb, modelled by ImportCharacters.py): a felt hat
+# (Hat_Felt), a wool cap (Hat_Cap) and, on the men, the watch's kettle helmet (Helmet_Kettle); under them the hair is
+# Hair_Under_<style> (the style trimmed below the hats' rims) instead of the style itself.
 MALE_PARTS = ["Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
               "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body",
-              "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"]
+              "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap",
+              "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed"]
 
 
 def male(*wearing):
@@ -265,18 +268,21 @@ def male(*wearing):
 THIEF_PARTS = ["Cloak", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2",
                "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs"]
 THIEF = ("Thief.glb", [])
-# A watchman: the livery without the hood, short hair and a beard.
-WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard")
+# A watchman: the livery without the hood, the watch's kettle helmet over short hair, a beard.
+WATCHMAN = male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Helmet_Kettle", "Hair_Under_SimpleParted",
+                "Hair_Beard")
 # The sergeant of the watch: the pauldron and the hood up.
 KNIGHT = male("Ranger_Acc", "Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Ranger_Head_Hood")
-# The cook, servants and townsfolk: peasant's clothes, buzzed hair.
-COOK = male("Peasant", "Hair_Buzzed")
+# The cook, servants and the innkeeper: peasant's clothes, a red wool cap over buzzed hair.
+COOK = male("Peasant", "Hat_Cap", "Hair_Under_Buzzed")
+# A townsman in a felt hat.
+TOWNSMAN_HAT = male("Peasant", "Hat_Felt", "Hair_Under_SimpleParted")
 FEMALE_PARTS = ["Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1",
                 "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves",
                 "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves",
                 "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves",
                 "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns",
-                "Hair_BuzzedFemale"]
+                "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale"]
 
 
 def female(*wearing):
@@ -303,14 +309,19 @@ WARDROBE = {
     "thief": THIEF,
     "thief, cloak off": ("Thief.glb", ["Cloak"]),
     "watchman": WATCHMAN,
+    "watchman, bare-headed": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted",
+                                  "Hair_Beard"),
     "sergeant": KNIGHT,
     "cook": COOK,
     "townsman, hooded": HOODED_TOWNSMAN,
+    "townsman, felt hat": TOWNSMAN_HAT,
     "ranger": male("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_SimpleParted"),
     "maid": MAID,
     "townswoman": TOWNSWOMAN,
     "woman in white": WOMAN_IN_WHITE,
     "townswoman, hooded": HOODED_TOWNSWOMAN,
+    "townswoman, felt hat": female("Peasant", "Hat_Felt", "Hair_Under_Long"),
+    "townswoman, cap": female("Peasant", "Hat_Cap", "Hair_Under_Long"),
     "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
     "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
 }
@@ -326,14 +337,14 @@ CAST = [
      "role": "The player: a master thief in dark, earthy clothes, a black hood and a black cloak.",
      "source": "Quaternius ranger (CC0), recoloured and cloaked by script (#67)", "attributes": {}},
     {"id": "watchman", "name": "a watchman", "look": WATCHMAN, "face": "broad", "lantern": True,
-     "role": "The town watch on patrol: the slate-blue livery, a sword, a lantern at night.",
-     "source": "Quaternius ranger (CC0) in the livery's colours", "attributes": {}},
+     "role": "The town watch on patrol: the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
+     "source": "Quaternius ranger (CC0) in the livery's colours; the helmet modelled by script (E2)", "attributes": {}},
     {"id": "sergeant", "name": "the sergeant of the watch", "look": KNIGHT, "face": "stern",
      "role": "Leads the watch: pauldrons and the hood up, a sword.",
      "source": "Quaternius ranger (CC0) in the livery's colours", "attributes": {}},
     {"id": "cook", "name": "the cook", "look": COOK, "face": "heavy",
-     "role": "The manor's cook; servants, scullions and innkeepers wear the same.",
-     "source": "Quaternius peasant (CC0)", "attributes": {}},
+     "role": "The manor's cook in a red wool cap; servants, scullions and innkeepers wear the same.",
+     "source": "Quaternius peasant (CC0); the cap modelled by script (E2)", "attributes": {}},
     {"id": "maid", "name": "the maid", "look": MAID, "face": "round",
      "role": "The manor's maid: a green linen dress over a cream one, a cord belt, a braid.",
      "source": "The owner's photo 1 (2026-12-04), modelled by script (#70)", "attributes": {}},
@@ -346,6 +357,9 @@ CAST = [
     {"id": "townswoman_hooded", "name": "a townswoman, hooded", "look": HOODED_TOWNSWOMAN, "face": "plain",
      "role": "Townsfolk out at night, the hood up.",
      "source": "Quaternius peasant and ranger hood (CC0) on the female body", "attributes": {}},
+    {"id": "townsman_hat", "name": "a townsman in a felt hat", "look": TOWNSMAN_HAT, "face": "gaunt",
+     "role": "Not in a level yet: townsfolk by day, the peasant's clothes and a broad felt hat.",
+     "source": "Quaternius peasant (CC0); the hat modelled by script (E2)", "attributes": {}},
     {"id": "woman_in_white", "name": "the woman in white", "look": WOMAN_IN_WHITE, "face": "plain",
      "role": "Not in a level yet: a loose white blouse, a long black skirt under a sash, long wavy hair.",
      "source": "The owner's photo 2 (2026-12-04), modelled by script (#71)", "attributes": {}},

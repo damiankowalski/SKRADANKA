@@ -108,16 +108,29 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townswoman_hooded_back.png", "width": 400, "height": 600, "camera": {"position": [42.0, 0.95, 4.2], "target": [42.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_townswoman_hooded", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "entity.set", "name": "Studio_townsman_hat", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hat_front.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hat", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hat_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hat", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hat_side.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hat", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/townsman_hat_back.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "entity.set", "name": "Studio_townsman_hat", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}
 {"cmd": "simulate", "frames": 2}
-{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_front.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_front.png", "width": 400, "height": 600, "camera": {"position": [54.0, 0.95, 4.2], "target": [54.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 135.0, 0.0]}}}
 {"cmd": "simulate", "frames": 2}
-{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_three_quarter.png", "width": 400, "height": 600, "camera": {"position": [54.0, 0.95, 4.2], "target": [54.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 90.0, 0.0]}}}
 {"cmd": "simulate", "frames": 2}
-{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_side.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_side.png", "width": 400, "height": 600, "camera": {"position": [54.0, 0.95, 4.2], "target": [54.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 0.0, 0.0]}}}
 {"cmd": "simulate", "frames": 2}
-{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_back.png", "width": 400, "height": 600, "camera": {"position": [48.0, 0.95, 4.2], "target": [48.0, 0.95, 0.0], "fov": 30.0}}
+{"cmd": "render.screenshot", "path": "docs/art/characters/turnarounds/woman_in_white_back.png", "width": 400, "height": 600, "camera": {"position": [54.0, 0.95, 4.2], "target": [54.0, 0.95, 0.0], "fov": 30.0}}
 {"cmd": "entity.set", "name": "Studio_woman_in_white", "components": {"Transform": {"Rotation": [0.0, 180.0, 0.0]}}}

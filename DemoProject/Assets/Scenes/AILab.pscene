@@ -1158,7 +1158,11 @@
             "Ranger_Head_Hood",
             "Ranger_Legs",
             "Hair_SimpleParted",
-            "Hair_Beard"
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted"
           ],
           "Shapes": [
             {
@@ -2528,7 +2532,11 @@
             "Peasant_Body",
             "Peasant_Feet",
             "Peasant_Legs",
-            "Hair_Buzzed"
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {
@@ -2833,7 +2841,12 @@
             "Peasant_Legs",
             "Hair_SimpleParted",
             "Hair_Buzzed",
-            "Hair_Beard"
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {
@@ -3019,7 +3032,11 @@
             "Ranger_Head_Hood",
             "Ranger_Legs",
             "Hair_SimpleParted",
-            "Hair_Beard"
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted"
           ],
           "Shapes": [
             {

@@ -2,24 +2,28 @@
 -- character shows or hides, Mesh.HiddenNodes) and the looks it can wear, each the parts it shows.
 return {
     ["Female.glb"] = {
-        parts = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns", "Hair_BuzzedFemale" },
+        parts = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns", "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale" },
         looks = {
             ["huntress"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Legs", "Hair_Buns" },
             ["huntress, hooded"] = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Hair_BuzzedFemale" },
             ["maid"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid" },
             ["townswoman"] = { "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hair_Long" },
+            ["townswoman, cap"] = { "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hat_Cap", "Hair_Under_Long" },
+            ["townswoman, felt hat"] = { "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hat_Felt", "Hair_Under_Long" },
             ["townswoman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs" },
             ["woman in white"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Dress_Skin", "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Loose", "Hair_Loose_Back" },
         },
     },
     ["Male.glb"] = {
-        parts = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard" },
+        parts = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard", "Hat_Felt", "Hat_Cap", "Helmet_Kettle", "Hair_Under_SimpleParted", "Hair_Under_Buzzed" },
         looks = {
-            ["cook"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hair_Buzzed" },
+            ["cook"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hat_Cap", "Hair_Under_Buzzed" },
             ["ranger"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted" },
             ["sergeant"] = { "Ranger_Acc_Pauldron", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Head_Hood", "Ranger_Legs" },
+            ["townsman, felt hat"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs", "Hat_Felt", "Hair_Under_SimpleParted" },
             ["townsman, hooded"] = { "Ranger_Head_Hood", "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Legs" },
-            ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard" },
+            ["watchman"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_Beard", "Helmet_Kettle", "Hair_Under_SimpleParted" },
+            ["watchman, bare-headed"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet_Boots", "Ranger_Legs", "Hair_SimpleParted", "Hair_Beard" },
         },
     },
     ["Thief.glb"] = {

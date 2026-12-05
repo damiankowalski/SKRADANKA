@@ -1,4 +1,4 @@
-"""Tools/ImportCharacters.py outside Blender: the material variants it adds to an exported GLB."""
+"""Tools/ImportCharacters.py outside Blender: the material variants it adds to an exported GLB; the hats' table."""
 
 import json
 import struct
@@ -97,6 +97,24 @@ class MaterialVariantTests(unittest.TestCase):
                 self.assertNotIn(ImportCharacters.VARIANT_SEPARATOR, variant)
                 for key in colours:
                     self.assertIn(key, ImportCharacters.VARIANT_IMAGES, variant)
+
+    def test_every_hat_is_a_closed_profile_over_the_head_with_its_colours(self):
+        for spec in ImportCharacters.CHARACTERS.values():
+            headwear = spec.get("headwear")
+            if not headwear:
+                continue
+            self.assertIn(headwear["fit"][0], spec["hair"])  # the styles it trims are the file's own
+            for name in headwear["hats"]:
+                self.assertIn(name, ImportCharacters.HATS)
+        for name, hat in ImportCharacters.HATS.items():
+            profile = hat["profile"]
+            poles = [p for p in profile if p[0] == 0 and p[1] == 0]
+            self.assertEqual(len(poles), 1, name)  # one pole: the crown's top
+            self.assertEqual(poles[0][2], max(p[2] for p in profile), name)
+            self.assertTrue(all(p[1] >= 0 and p[0] >= 0 for p in profile), name)  # never inside the head's outline
+            self.assertTrue(all(p[3] in hat["colours"] for p in profile), name)
+            self.assertGreater(hat["rim"] + min(p[2] for p in profile), 0.0, name)  # above the eyes
+            self.assertLess(hat["rim"], ImportCharacters.HAIR_UNDER_ABOVE + max(h["rim"] for h in ImportCharacters.HATS.values()))
 
 
 if __name__ == "__main__":

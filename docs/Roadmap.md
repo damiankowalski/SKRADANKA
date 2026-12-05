@@ -388,11 +388,15 @@ gloves and leggings; #70). Then the woman in white after the owner's photo 2 (M,
 #71): a loose white blouse with full sleeves (copies of the female body), a long black skirt under a black sash, long
 wavy chestnut hair (the pack's long hair recoloured and a curtain of waves down the back), a sixth figure in the
 character lab and a Wardrobe look; `Female.glb` 97,300 triangles, 12.8 MB. Then the character gallery (M, approved
-2026-12-04; done in this PR): the cast of the levels in one list (`CAST` in `BuildDemoProject.py`, `Scripts/AI/Cast.lua`,
+2026-12-04; done, #72): the cast of the levels in one list (`CAST` in `BuildDemoProject.py`, `Scripts/AI/Cast.lua`,
 `docs/art/characters/cast.json`) with free-form attributes per character; a Characters kind in the asset library with
 engine pictures from four sides taken in a studio scene (`CharacterStudio`) and the owner's decisions; a second row in
-the character lab and a Cast tab that steps up to each one. Next:
-E2 headwear, E3 armour, E4 cloaks, E5 hair.
+the character lab and a Cast tab that steps up to each one. Then E2, headwear (the owner chose it, 2026-12-05; done in
+this PR): a broad felt hat, a red wool cap and the watch's kettle helmet (`Male.glb`; the hat and the cap also in
+`Female.glb`), turned round each file's own head and hair by `ImportCharacters.py`, rigid on the head bone, the hair
+under them trimmed (`Hair_Under_<style>`); the watchmen wear the helmet (the sergeant keeps his hood), the cook, the
+servants and the innkeeper the cap, a townsman in a felt hat joins the cast; Wardrobe looks for each; `Male.glb` +5,500
+triangles. Next: E3 armour, E4 cloaks, E5 hair.
 
 **The thief seen as he is dressed** (S, approved 2026-12-03, done, #68; before the maid's dress): guards weigh the
 thief against what is behind him, but his clothing is one fixed number (`PerceptionTarget.Reflectance` 0.25, a
