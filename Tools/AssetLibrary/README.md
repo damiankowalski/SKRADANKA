@@ -20,7 +20,7 @@ Python's standard library only: nothing to install, on the Mac and on Windows.
 | prop | `Assets/Models/Props/<family>/*.json` (PropGen) | an engine thumbnail, `docs/art/props/thumbs` | candidate |
 | sound | `Assets/Audio/Generated/*.json` (AudioGen, the owner accepted them), `Assets/Audio/*.wav` (procedural placeholders) | a player | accepted / candidate |
 | sound candidate | `Tools/AudioGen/out/<series>/series.json` (local only) | a player | the listening room's verdict |
-| model | `Assets/Models/Characters/*.glb` | none yet | accepted |
+| model | `Assets/Models/Characters/*.glb` | the gallery's front pictures of the cast made from the file (below) | accepted |
 | character | `docs/art/characters/cast.json` (`CAST` in `BuildDemoProject.py`: the people of the levels) | engine pictures from four sides (front, 3/4, side, back), `docs/art/characters/turnarounds` | candidate |
 
 A character's card shows its role, file, face, what it carries, where it comes from, the levels it stands in and its

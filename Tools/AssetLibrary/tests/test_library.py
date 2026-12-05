@@ -70,6 +70,16 @@ class ScanTests(unittest.TestCase):
         self.assertFalse(white["in_game"], "in no level yet")
         self.assertEqual(library.query(self.assets, kind="character", search="maid")[0]["id"], "character:maid")
 
+    def test_a_character_file_shows_the_cast_made_from_it(self):
+        models = {a["id"]: a for a in self.assets if a["kind"] == "model"}
+        female = models["model:Female"]
+        self.assertIn("the maid", [v["label"] for v in female["views"]])
+        self.assertEqual(female["preview"], female["views"][0]["path"])
+        self.assertTrue(all(v["path"].endswith("_front.png") for v in female["views"]))
+        for model in models.values():
+            self.assertTrue(model["preview"], model["id"])  # every file has someone in the cast
+        self.assertEqual(library.scan_models({}, cast_path=Path(self.temp.name) / "missing.json")[0]["preview"], "")
+
     def test_a_missing_cast_file_lists_no_characters(self):
         self.assertEqual(library.scan_characters(Path(self.temp.name) / "missing.json"), [])
 
