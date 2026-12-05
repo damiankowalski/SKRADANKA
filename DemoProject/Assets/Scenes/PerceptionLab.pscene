@@ -1921,7 +1921,11 @@
             "Peasant_Body",
             "Peasant_Feet",
             "Peasant_Legs",
-            "Hair_Buzzed"
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {

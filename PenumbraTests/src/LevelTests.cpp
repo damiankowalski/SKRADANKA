@@ -1530,6 +1530,81 @@ TEST_SUITE("World")
 			CHECK_MESSAGE(hidden.count(off) == 1, "she does not wear ", off);
 	}
 
+	TEST_CASE("Characters: the felt hat, the cap and the watch's kettle helmet sit on the head bone above the eyes, the hair trimmed under them")
+	{
+		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the files are
+		const std::vector<std::pair<std::string, std::vector<std::string>>> files = {
+			{ "Male.glb", { "Hat_Felt", "Hat_Cap", "Helmet_Kettle" } }, { "Female.glb", { "Hat_Felt", "Hat_Cap" } } };
+		const std::map<std::string, std::vector<std::string>> trimmed = {
+			{ "Male.glb", { "Hair_Under_SimpleParted", "Hair_Under_Buzzed" } }, { "Female.glb", { "Hair_Under_Long", "Hair_Under_BuzzedFemale" } } };
+		for (const auto& [file, hats] : files)
+		{
+			CAPTURE(file);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh("Models/Characters/" + file);
+			REQUIRE(mesh);
+			REQUIRE(mesh->IsSkinned());
+			auto verticesOf = [&](const std::string& node)
+			{
+				std::set<uint32_t> vertices;
+				for (const Submesh& submesh : mesh->Submeshes)
+					if (submesh.Node == node)
+						vertices.insert(mesh->Indices.begin() + submesh.IndexOffset, mesh->Indices.begin() + submesh.IndexOffset + submesh.IndexCount);
+				return vertices;
+			};
+			auto heights = [&](const std::string& node)
+			{
+				float low = 10.0f, high = -10.0f;
+				for (uint32_t v : verticesOf(node))
+				{
+					low = std::min(low, mesh->Vertices[v].Position.y);
+					high = std::max(high, mesh->Vertices[v].Position.y);
+				}
+				return std::pair{ low, high };
+			};
+			const auto [eyesLow, eyesHigh] = heights("Eyes");
+			REQUIRE(eyesHigh > eyesLow);
+			const auto [faceLow, faceHigh] = heights("Face");
+			float lowestHat = 10.0f;
+			for (const std::string& hat : hats)
+			{
+				CAPTURE(hat);
+				REQUIRE(!verticesOf(hat).empty());
+				// Rigid on the head: every vertex follows the head bone and nothing else.
+				std::set<std::string> bones;
+				for (uint32_t v : verticesOf(hat))
+				{
+					const SkinVertex& skin = mesh->SkinVertices[v];
+					for (int i = 0; i < 4; i++)
+						if (skin.Weights[i] > 0.0f)
+							bones.insert(mesh->Skeleton.Nodes[mesh->Joints[skin.Joints[i]].Node].Name);
+				}
+				CHECK(bones == std::set<std::string>{ "Head" });
+				// Above the eyes (the brims' edges too), over the top of the head, at most 13 cm above it.
+				const auto [low, high] = heights(hat);
+				CHECK(low > eyesHigh); // the helmet's brim, sloping down, ends 6 cm in front just above them: it shades the eyes
+				CHECK(high > faceHigh + 0.02f);
+				CHECK(high < faceHigh + 0.13f);
+				lowestHat = std::min(lowestHat, low);
+			}
+			// The hair under them ends a little above every hat's rim, inside it, and goes on below (it shows under the brim).
+			for (const std::string& hair : trimmed.at(file))
+			{
+				CAPTURE(hair);
+				const auto [low, high] = heights(hair);
+				CHECK(high > lowestHat + 0.02f);
+				CHECK(high < eyesHigh + 0.085f);
+				CHECK(low < eyesLow);
+			}
+		}
+
+		// Who wears them: the watch's helmet over the watchman's trimmed hair, the cook's cap, the felt hat on a townsman.
+		const std::string looks = "local W = require('Scripts/AI/Wardrobe')['Male.glb'].looks; "
+								  "local function wears(look, part) for _, p in ipairs(W[look]) do if p == part then return true end end return false end; ";
+		CHECK(lab.Lua(looks + "return wears('watchman', 'Helmet_Kettle') and wears('watchman', 'Hair_Under_SimpleParted') and not wears('watchman', 'Hair_SimpleParted')") == "true");
+		CHECK(lab.Lua(looks + "return wears('cook', 'Hat_Cap') and wears('cook', 'Hair_Under_Buzzed') and not wears('cook', 'Hair_Buzzed')") == "true");
+		CHECK(lab.Lua(looks + "return wears('townsman, felt hat', 'Hat_Felt') and wears('watchman, bare-headed', 'Hair_SimpleParted')") == "true");
+	}
+
 	TEST_CASE("Characters: guards weigh the thief's clothes as drawn (his model's mean albedo), in every level he plays")
 	{
 		Level lab("Scenes/CharacterLab.pscene"); // the demo project, where the file is
@@ -1643,7 +1718,7 @@ TEST_SUITE("World")
 					const MaterialData& own = male->Materials[submesh.MaterialIndex];
 					const MaterialData& shown = male->Materials[male->MaterialOf(submesh, variant)];
 					const bool skin = own.Name.starts_with("MI_Regular_") || own.Name.starts_with("MI_Superhero") || own.Name == "MI_Eyes";
-					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose"; // the maid's dress and braid keep theirs
+					const bool ownColour = own.Name.starts_with("M_Dress") || own.Name.starts_with("M_Blouse") || own.Name == "M_Hair_Braid" || own.Name == "M_Hair_Loose" || own.Name.starts_with("M_Hat") || own.Name.starts_with("M_Helmet"); // the maid's dress and braid, the hats keep theirs
 					CHECK((skin || ownColour || own.Name.starts_with("MI_Ranger") || own.Name.starts_with("MI_Peasant") || own.Name.starts_with("MI_Hair")));
 					if (ownColour)
 						CHECK(&shown == &own);

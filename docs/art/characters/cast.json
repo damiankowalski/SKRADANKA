@@ -31,7 +31,7 @@
       "lab": {
         "entity": "Cast_thief",
         "position": [
-          -10.0,
+          -11.25,
           0.0,
           -12.0
         ]
@@ -54,7 +54,7 @@
     {
       "id": "watchman",
       "name": "a watchman",
-      "role": "The town watch on patrol: the slate-blue livery, a sword, a lantern at night.",
+      "role": "The town watch on patrol: the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
       "file": "Male.glb",
       "wears": [
         "Ranger_Arms",
@@ -64,15 +64,16 @@
         "Ranger_Body_Belt_2",
         "Ranger_Feet_Boots",
         "Ranger_Legs",
-        "Hair_SimpleParted",
-        "Hair_Beard"
+        "Hair_Beard",
+        "Helmet_Kettle",
+        "Hair_Under_SimpleParted"
       ],
       "face": "broad",
       "kit": [
         "sword sheathed (left hip)",
         "lantern (held up)"
       ],
-      "source": "Quaternius ranger (CC0) in the livery's colours",
+      "source": "Quaternius ranger (CC0) in the livery's colours; the helmet modelled by script (E2)",
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardNorth",
@@ -90,7 +91,7 @@
       "lab": {
         "entity": "Cast_watchman",
         "position": [
-          -7.5,
+          -8.75,
           0.0,
           -12.0
         ]
@@ -141,7 +142,7 @@
       "lab": {
         "entity": "Cast_sergeant",
         "position": [
-          -5.0,
+          -6.25,
           0.0,
           -12.0
         ]
@@ -164,18 +165,19 @@
     {
       "id": "cook",
       "name": "the cook",
-      "role": "The manor's cook; servants, scullions and innkeepers wear the same.",
+      "role": "The manor's cook in a red wool cap; servants, scullions and innkeepers wear the same.",
       "file": "Male.glb",
       "wears": [
         "Peasant_Arms",
         "Peasant_Body",
         "Peasant_Feet",
         "Peasant_Legs",
-        "Hair_Buzzed"
+        "Hat_Cap",
+        "Hair_Under_Buzzed"
       ],
       "face": "heavy",
       "kit": [],
-      "source": "Quaternius peasant (CC0)",
+      "source": "Quaternius peasant (CC0); the cap modelled by script (E2)",
       "attributes": {},
       "used_in": [
         "Scenes/Mission1.pscene: Innkeeper",
@@ -186,7 +188,7 @@
       "lab": {
         "entity": "Cast_cook",
         "position": [
-          -2.5,
+          -3.75,
           0.0,
           -12.0
         ]
@@ -234,7 +236,7 @@
       "lab": {
         "entity": "Cast_maid",
         "position": [
-          0.0,
+          -1.25,
           0.0,
           -12.0
         ]
@@ -278,7 +280,7 @@
       "lab": {
         "entity": "Cast_townswoman",
         "position": [
-          2.5,
+          1.25,
           0.0,
           -12.0
         ]
@@ -320,7 +322,7 @@
       "lab": {
         "entity": "Cast_townsman_hooded",
         "position": [
-          5.0,
+          3.75,
           0.0,
           -12.0
         ]
@@ -362,7 +364,7 @@
       "lab": {
         "entity": "Cast_townswoman_hooded",
         "position": [
-          7.5,
+          6.25,
           0.0,
           -12.0
         ]
@@ -380,6 +382,47 @@
         "three_quarter": "docs/art/characters/turnarounds/townswoman_hooded_three_quarter.png",
         "side": "docs/art/characters/turnarounds/townswoman_hooded_side.png",
         "back": "docs/art/characters/turnarounds/townswoman_hooded_back.png"
+      }
+    },
+    {
+      "id": "townsman_hat",
+      "name": "a townsman in a felt hat",
+      "role": "Not in a level yet: townsfolk by day, the peasant's clothes and a broad felt hat.",
+      "file": "Male.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Legs",
+        "Hat_Felt",
+        "Hair_Under_SimpleParted"
+      ],
+      "face": "gaunt",
+      "kit": [],
+      "source": "Quaternius peasant (CC0); the hat modelled by script (E2)",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_townsman_hat",
+        "position": [
+          8.75,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_townsman_hat",
+        "position": [
+          48.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/townsman_hat_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/townsman_hat_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/townsman_hat_side.png",
+        "back": "docs/art/characters/turnarounds/townsman_hat_back.png"
       }
     },
     {
@@ -407,7 +450,7 @@
       "lab": {
         "entity": "Cast_woman_in_white",
         "position": [
-          10.0,
+          11.25,
           0.0,
           -12.0
         ]
@@ -415,7 +458,7 @@
       "studio": {
         "entity": "Studio_woman_in_white",
         "position": [
-          48.0,
+          54.0,
           0.0,
           0.0
         ]

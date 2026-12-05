@@ -120,9 +120,9 @@ function applySoon() { clearTimeout(typing); typing = setTimeout(apply, 120); }
 function card(a) {
   let preview = `<div class="nothumb">brak podglądu</div>`;
   if (a.preview && a.preview.endsWith(".png")) preview = `<img class="thumb" loading="lazy" decoding="async" src="${file(a.preview)}" alt="">`;
-  if (a.kind === "character" && a.views && a.views.length) preview =
+  if (a.views && a.views.length) preview =
     `<img class="thumb tall main" loading="lazy" decoding="async" src="${file(a.views[0].path)}" alt="">
-     <div class="views">${a.views.map((v, i) => `<img class="${i ? "" : "on"}" loading="lazy" decoding="async" src="${file(v.path)}" title="${VIEW[v.view] || v.view}" alt="${VIEW[v.view] || v.view}">`).join("")}</div>`;
+     <div class="views">${a.views.map((v, i) => `<img class="${i ? "" : "on"}" loading="lazy" decoding="async" src="${file(v.path)}" title="${esc(v.label || VIEW[v.view] || v.view)}" alt="${esc(v.label || VIEW[v.view] || v.view)}">`).join("")}</div>`;
   if (a.preview && a.preview.endsWith(".wav")) preview = `<button class="play" data-src="${esc(file(a.preview))}">▶ odtwórz</button>`;
   const details = Object.entries(a.details || {}).filter(([, v]) => v !== null && v !== "" && v !== undefined)
     .map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join(" / ") : v)}`).join(" · ");

@@ -89,7 +89,7 @@
         },
         "Transform": {
           "Translation": [
-            24.0,
+            27.0,
             -0.5,
             0
           ],
@@ -99,7 +99,7 @@
             0
           ],
           "Scale": [
-            64.0,
+            70.0,
             1,
             20
           ]
@@ -145,7 +145,7 @@
         },
         "Transform": {
           "Translation": [
-            24.0,
+            27.0,
             4.0,
             -3.0
           ],
@@ -155,7 +155,7 @@
             0
           ],
           "Scale": [
-            64.0,
+            70.0,
             9,
             0.5
           ]
@@ -481,7 +481,11 @@
             "Peasant_Body",
             "Peasant_Feet",
             "Peasant_Legs",
-            "Hair_Buzzed"
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {
@@ -780,7 +784,12 @@
             "Peasant_Legs",
             "Hair_SimpleParted",
             "Hair_Buzzed",
-            "Hair_Beard"
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {
@@ -1007,7 +1016,11 @@
             "Ranger_Head_Hood",
             "Ranger_Legs",
             "Hair_SimpleParted",
-            "Hair_Beard"
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted"
           ],
           "Shapes": [
             {
@@ -1210,7 +1223,11 @@
             "Hair_Loose",
             "Hair_Loose_Back",
             "Hair_Buns",
-            "Hair_BuzzedFemale"
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale"
           ],
           "Shapes": [
             {
@@ -1417,7 +1434,11 @@
             "Hair_Loose",
             "Hair_Loose_Back",
             "Hair_Buns",
-            "Hair_BuzzedFemale"
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale"
           ],
           "Shapes": [
             {
@@ -1614,7 +1635,12 @@
             "Ranger_Legs",
             "Hair_SimpleParted",
             "Hair_Buzzed",
-            "Hair_Beard"
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed"
           ],
           "Shapes": [
             {
@@ -1821,7 +1847,11 @@
             "Hair_Loose",
             "Hair_Loose_Back",
             "Hair_Buns",
-            "Hair_BuzzedFemale"
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale"
           ]
         },
         "Animator": {
@@ -1943,7 +1973,7 @@
       "ID": "1050",
       "Components": {
         "Tag": {
-          "Tag": "Studio_woman_in_white"
+          "Tag": "Studio_townsman_hat"
         },
         "Transform": {
           "Translation": [
@@ -1966,6 +1996,207 @@
     },
     {
       "ID": "1051",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_Buzzed"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1050"
+    },
+    {
+      "ID": "1052",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hat_Key"
+        },
+        "Transform": {
+          "Translation": [
+            46.4,
+            2.6,
+            2.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.9,
+            0.78
+          ],
+          "Intensity": 14.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1053",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hat_Fill"
+        },
+        "Transform": {
+          "Translation": [
+            49.8,
+            1.4,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.75,
+            0.82,
+            1.0
+          ],
+          "Intensity": 5.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1054",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_townsman_hat_Rim"
+        },
+        "Transform": {
+          "Translation": [
+            48.4,
+            2.4,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Intensity": 9.0,
+          "Range": 6.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1055",
+      "Components": {
+        "Tag": {
+          "Tag": "Studio_woman_in_white"
+        },
+        "Transform": {
+          "Translation": [
+            54.0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1056",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -2011,7 +2242,11 @@
             "Hair_Long",
             "Hair_Braid",
             "Hair_Buns",
-            "Hair_BuzzedFemale"
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale"
           ]
         },
         "Animator": {
@@ -2019,17 +2254,17 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1050"
+      "Parent": "1055"
     },
     {
-      "ID": "1052",
+      "ID": "1057",
       "Components": {
         "Tag": {
           "Tag": "Studio_woman_in_white_Key"
         },
         "Transform": {
           "Translation": [
-            46.4,
+            52.4,
             2.6,
             2.2
           ],
@@ -2058,14 +2293,14 @@
       }
     },
     {
-      "ID": "1053",
+      "ID": "1058",
       "Components": {
         "Tag": {
           "Tag": "Studio_woman_in_white_Fill"
         },
         "Transform": {
           "Translation": [
-            49.8,
+            55.8,
             1.4,
             1.8
           ],
@@ -2094,14 +2329,14 @@
       }
     },
     {
-      "ID": "1054",
+      "ID": "1059",
       "Components": {
         "Tag": {
           "Tag": "Studio_woman_in_white_Rim"
         },
         "Transform": {
           "Translation": [
-            48.4,
+            54.4,
             2.4,
             -2.0
           ],
@@ -2130,7 +2365,7 @@
       }
     },
     {
-      "ID": "1055",
+      "ID": "1060",
       "Components": {
         "Tag": {
           "Tag": "Camera"

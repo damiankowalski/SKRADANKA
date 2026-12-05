@@ -31,6 +31,9 @@ What it does, per file:
   cord belt and a braid over the shoulder; its bodice and sleeves are copies of the female body (dress_from_body);
   the woman in white's clothes alike (blouse_from_body, add_blouse): a loose blouse, a long skirt under a sash and
   long wavy hair (Hair_Loose and a curtain of waves down the back, add_hair_curtain);
+* headwear (add_headwear, HATS): a felt hat, a wool cap and a kettle helmet, surfaces of revolution round the head's
+  own outline (its skull and the hair styles that go under them, measured above the eyes), rigid on the head bone;
+  the hair under them trimmed (Hair_Under_<style>: the style cut above the hats' rims, so nothing pokes through);
 * bare hands (Female.glb): the peasant's gloves split off the sleeves into a part of their own (Peasant_Gloves) and the
   body's forearms and hands kept as another (Hands); the boots' shafts a part of their own (Peasant_Shafts);
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
@@ -111,7 +114,8 @@ HAIR_COLOR = (0.16, 0.11, 0.075)
 # colour; "cloak": a cloak modelled here (add_cloak: the hem's height, its colour in sRGB); "bare_hands": the part
 # whose gloves come off into Peasant_Gloves, the body's hands (Hands) shown instead; "dress": the maid's dress
 # (dress_from_body and add_dress: its colours in sRGB, the waist's, the belt's and the hems' heights, the braid's
-# colour and end); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
+# colour and end); "headwear": the hats of HATS the file carries and the hair styles that go under them (their
+# outline fits the hats; Hair_Under_<style> is each cut above the rims); "blouse": the woman in white's clothes (blouse_from_body and add_blouse: the blouse's, the
 # skirt's, the sash's and the hair's colours in sRGB, the waist's, the sash's, the hem's and the hair's heights); "skin": saturation and value factors making the female skin fairer; "boot_shafts": the part whose boots' shafts come off into Peasant_Shafts (hidden
 # under the skirt: the shoes stay);
 #   "green": the ranger outfit's green, as above (the watch's livery: another house, another town);
@@ -127,6 +131,7 @@ CHARACTERS = {
                   "cloak": {"hem": 0.42, "colour": (0.21, 0.195, 0.18)}},
     "Male.glb": {"outfits": [("Male_Ranger", []), ("Male_Peasant", [])],
                  "hair": ["Hair_SimpleParted", "Hair_Buzzed", "Hair_Beard"],
+                 "headwear": {"hats": ["Hat_Felt", "Hat_Cap", "Helmet_Kettle"], "fit": ["Hair_SimpleParted", "Hair_Buzzed"]},
                  "green": (212.0, 0.55, 0.8),
                  "variants": {
                      "Red": {"green": (354.0, 0.62, 0.72), "shirt": (8.0, 0.38, 0.85), "hair": (0.05, 0.04, 0.035)},
@@ -142,6 +147,7 @@ CHARACTERS = {
     "Female.glb": {"outfits": [("Female_Ranger", []), ("Female_Peasant", [])], "body": "Superhero_Female_FullBody",
                    "hair": ["Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"],
                    "bare_hands": "Peasant_Arms", "boot_shafts": "Peasant_Feet",
+                   "headwear": {"hats": ["Hat_Felt", "Hat_Cap"], "fit": ["Hair_Long", "Hair_BuzzedFemale"]},
                    "skin": (0.6, 1.22),
                    "dress": {"green": (0.2, 0.3, 0.28), "cream": (0.84, 0.79, 0.69), "trim": (0.8, 0.71, 0.52),
                              "trim_motif": (0.42, 0.36, 0.22), "belt": (0.5, 0.24, 0.14), "waist": 1.06,
@@ -165,6 +171,51 @@ FACE_SHAPES = ["Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full
 VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_"}  # hair: T_Hair_<n>_BaseColor
 VARIANT_SEPARATOR = "~"  # a variant's images and materials: "<name>~<variant>"
 BODY = "Superhero_Male_FullBody"  # the head's body unless a file names its own ("body")
+
+# Headwear (E2, approved 2026-12-02; add_headwear): name -> where it sits and what it looks like. "rim": the inside of
+# its lower edge, metres above the eyes; "profile": a closed loop (scale, offset, height, colour, smooth) round which
+# the shape is turned: at each angle about the head's vertical axis the radius is scale x the head's outline there
+# (skull and hair at the rim, "fit" in a file's "headwear") + offset metres, at height metres above the rim; it runs
+# out along the brim's edge, over the top to the crown's pole and back down the inside; "smooth" shades the faces up to
+# the next point smooth (a brim's edge is sharp); "colours": sRGB of each colour named in the profile; "metallic",
+# "roughness".
+HATS = {
+    # A broad felt hat with a low, rounded crown and a dark band, the brim wide and dipping a little at its edge.
+    "Hat_Felt": {"rim": 0.05, "roughness": 0.95, "metallic": 0.0,
+                 "colours": {"felt": (0.23, 0.17, 0.12), "band": (0.1, 0.075, 0.06)},
+                 "profile": [(1, 0.086, -0.014, "felt", False), (1, 0.082, -0.009, "felt", True),
+                             (1, 0.045, -0.003, "felt", True), (1, 0.014, 0.003, "felt", True),
+                             (1, 0.014, 0.007, "band", True), (1, 0.014, 0.026, "felt", True),
+                             (0.99, 0.014, 0.050, "felt", True), (0.93, 0.012, 0.077, "felt", True),
+                             (0.78, 0.010, 0.099, "felt", True), (0.5, 0.006, 0.112, "felt", True),
+                             (0, 0, 0.117, "felt", True), (0.45, 0.0015, 0.107, "felt", True),
+                             (0.75, 0.003, 0.093, "felt", True), (0.92, 0.004, 0.070, "felt", True),
+                             (1, 0.004, 0.0, "felt", True), (1, 0.035, -0.006, "felt", True),
+                             (1, 0.082, -0.018, "felt", False)]},
+    # A close, rounded wool cap, madder red, with a rolled brim: the cook's, servants' and anyone's at work.
+    "Hat_Cap": {"rim": 0.035, "roughness": 0.97, "metallic": 0.0,
+                "colours": {"wool": (0.46, 0.22, 0.16), "roll": (0.38, 0.18, 0.13)},
+                "profile": [(1, 0.010, -0.006, "roll", True), (1, 0.017, 0.002, "roll", True),
+                            (1, 0.017, 0.018, "roll", True), (1, 0.011, 0.026, "wool", True),
+                            (1, 0.016, 0.040, "wool", True), (0.96, 0.018, 0.062, "wool", True),
+                            (0.84, 0.016, 0.083, "wool", True), (0.6, 0.011, 0.098, "wool", True),
+                            (0.3, 0.006, 0.105, "wool", True), (0, 0, 0.107, "wool", True),
+                            (0.28, 0.002, 0.098, "wool", True), (0.58, 0.004, 0.090, "wool", True),
+                            (0.82, 0.005, 0.074, "wool", True), (0.95, 0.005, 0.050, "wool", True),
+                            (1, 0.005, 0.025, "wool", True), (1, 0.004, -0.002, "roll", True)]},
+    # The watch's kettle helmet: a steel bowl with a broad brim sloping down, its edge rolled.
+    "Helmet_Kettle": {"rim": 0.06, "roughness": 0.42, "metallic": 0.9,
+                      "colours": {"steel": (0.5, 0.51, 0.53)},
+                      "profile": [(1, 0.064, -0.038, "steel", False), (1, 0.066, -0.032, "steel", True),
+                                  (1, 0.040, -0.016, "steel", True), (1, 0.013, 0.0, "steel", True),
+                                  (0.995, 0.013, 0.035, "steel", True), (0.92, 0.012, 0.072, "steel", True),
+                                  (0.70, 0.010, 0.100, "steel", True), (0.35, 0.006, 0.115, "steel", True),
+                                  (0, 0, 0.119, "steel", True), (0.33, 0.0025, 0.112, "steel", True),
+                                  (0.68, 0.004, 0.094, "steel", True), (0.90, 0.005, 0.066, "steel", True),
+                                  (0.99, 0.006, 0.030, "steel", True), (1, 0.006, -0.004, "steel", True),
+                                  (1, 0.038, -0.021, "steel", True), (1, 0.061, -0.039, "steel", False)]},
+}
+HAIR_UNDER_ABOVE = 0.012  # Hair_Under_<style>: the style cut this far above the highest rim (inside every hat)
 
 
 # ------------------------------------------------------------------------------------------------ outside Blender
@@ -515,7 +566,13 @@ def in_blender(packs, report_path, only=()):
         eyes = next(o for o in meshes if o.name == "Eyes")
         marks = landmarks(world_points(face), world_points(eyes)[:, 2].mean())
         for o in meshes:
-            offsets = face_offsets(world_points(o), marks)
+            if o.name in HATS:  # rigid: a wider head wears a wider hat, nothing else bends it
+                x = world_points(o)[:, 0]
+                zero = np.zeros_like(x)
+                wide = np.stack([x * 0.08, zero, zero], 1)
+                offsets = {"Head_Wide": wide, "Head_Narrow": -wide}
+            else:
+                offsets = face_offsets(world_points(o), marks)
             moved = {name: d for name, d in offsets.items() if np.abs(d).max() > 1e-4}
             if not moved:
                 continue
@@ -833,7 +890,7 @@ def in_blender(packs, report_path, only=()):
             w["thigh_r"] = legs * (1 - left)
         return {b: v for b, v in w.items() if v > 0}
 
-    def material(name, image_name, rgb, tmp, roughness=0.95, grain=0.1):
+    def material(name, image_name, rgb, tmp, roughness=0.95, grain=0.1, metallic=0.0):
         """A rough, not metallic material showing the colour image `rgb` (rows from the bottom, sRGB 0-1) with a faint
         weave and noise over it, so the folds read."""
         height, width = rgb.shape[:2]
@@ -855,7 +912,7 @@ def in_blender(packs, report_path, only=()):
         texture.image = image
         result.node_tree.links.new(texture.outputs["Color"], bsdf.inputs["Base Color"])
         bsdf.inputs["Roughness"].default_value = roughness
-        bsdf.inputs["Metallic"].default_value = 0.0
+        bsdf.inputs["Metallic"].default_value = metallic
         return result
 
     def plain(colour, size=256):
@@ -1239,6 +1296,115 @@ def in_blender(packs, report_path, only=()):
                                             roughness=0.6, grain=0.08))
         add_hair_curtain(rig, spec, tmp)
 
+    # -------------------------------------------------------------- headwear
+
+    def rest_points(names):
+        """World positions (N, 3) of the named meshes' vertices in the rest pose."""
+        points = []
+        for name in names:
+            o = bpy.data.objects.get(name)
+            if o is not None:
+                points += [tuple(o.matrix_world @ v.co) for v in o.data.vertices]
+        return np.array(points)
+
+    def head_outline(P, cy, low, high, columns):
+        """The head's radius (columns,) about the vertical axis through (0, cy) at each angle (0: the front, -Y; turning
+        toward +X): the farthest of points P between the heights low and high, smoothed round the head."""
+        ang = np.degrees(np.arctan2(P[:, 0], cy - P[:, 1]))
+        rad = np.hypot(P[:, 0], P[:, 1] - cy)
+        band = (P[:, 2] >= low) & (P[:, 2] <= high)
+        step = 360.0 / columns
+        outline = np.zeros(columns)
+        for j in range(columns):
+            near = band & (np.abs((ang - j * step + 180) % 360 - 180) < step * 1.5)
+            outline[j] = rad[near].max() if near.any() else 0.0
+        for j in np.nonzero(outline == 0)[0]:  # nothing there: its neighbours'
+            outline[j] = max(outline[j - 1], outline[(j + 1) % columns])
+        for _ in range(3):
+            outline = (np.roll(outline, 1) + 2 * outline + np.roll(outline, -1)) / 4
+        return outline
+
+    def profile_v(profile, radius):
+        """v (rings + 1,) along a closed profile, by its length at a typical radius (the last is the first again: 1)."""
+        points = [(s * radius + o, h) for s, o, h, _, _ in profile]
+        lengths = [math.dist(points[i], points[(i + 1) % len(points)]) for i in range(len(points))]
+        total = sum(lengths)
+        return [sum(lengths[:i]) / total for i in range(len(points) + 1)]
+
+    def lathe(name, outline, cy, base, profile):
+        """A closed surface turned round the vertical axis through (0, cy): ring i of the profile (scale, offset,
+        height, colour, smooth) at radius scale * outline + offset, height base + height. A ring of scale and offset 0
+        is the pole (its vertices merge). u runs round, v along the profile by length (profile_v)."""
+        import bmesh
+        columns = len(outline)
+        rings = len(profile)
+        v_of = profile_v(profile, float(outline.mean()))
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        verts = []
+        for s, o, h, _, _ in profile:
+            ring = []
+            for j in range(columns):
+                theta = 2 * math.pi * j / columns
+                r = s * outline[j] + o
+                ring.append(bm.verts.new((r * math.sin(theta), cy - r * math.cos(theta), base + h)))
+            verts.append(ring)
+        for i in range(rings):
+            k = i + 1
+            for j in range(columns):
+                cells = ((j, i), (j + 1, i), (j + 1, k), (j, k))
+                face = bm.faces.new([verts[b % rings][a % columns] for a, b in cells])
+                face.smooth = profile[i][4]
+                for loop, (a, b) in zip(face.loops, cells):
+                    loop[uv].uv = (a / columns, v_of[b])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)  # the poles
+        bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-6)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='FIXED')
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+    def hat_image(spec, radius, size=256):
+        """The hat's colour image (rows from the bottom): each profile segment's rows in its colour."""
+        v_of = profile_v(spec["profile"], radius)
+        rgb = np.zeros((size, size, 3))
+        for i, (_, _, _, colour, _) in enumerate(spec["profile"]):
+            rgb[int(v_of[i] * size):int(math.ceil(v_of[i + 1] * size))] = spec["colours"][colour]
+        return rgb
+
+    def add_headwear(rig, spec, tmp, columns=48):
+        """The file's hats (HATS) round its head's outline, rigid on the head bone, and Hair_Under_<style>: each style
+        that goes under them cut above the highest rim."""
+        eyes = float(rest_points(["Eyes"])[:, 2].mean())
+        skull = rest_points(["Face"])
+        fit = np.concatenate([skull, rest_points(spec["fit"])])
+        made = []
+        for name in spec["hats"]:
+            hat = HATS[name]
+            rim = eyes + hat["rim"]
+            at_rim = skull[np.abs(skull[:, 2] - rim) < 0.01]
+            cy = float((at_rim[:, 1].min() + at_rim[:, 1].max()) / 2)
+            outline = head_outline(fit, cy, rim - 0.005, rim + 0.06, columns)
+            obj = lathe(name, outline, cy, rim, hat["profile"])
+            obj.data.materials.append(material("M_" + name, "T_" + name + "_BaseColor",
+                                               hat_image(hat, float(outline.mean())), tmp, roughness=hat["roughness"],
+                                               grain=0.015 if hat["metallic"] else 0.1, metallic=hat["metallic"]))
+            attach(obj, rig)  # every vertex on the head bone
+            made.append(obj)
+        cut = eyes + max(HATS[name]["rim"] for name in spec["hats"]) + HAIR_UNDER_ABOVE
+        for style in spec["fit"]:
+            hair = bpy.data.objects[style]
+            under = copy_part(hair, "Hair_Under_" + style.split("_", 1)[1], lambda face, c: c.z < cut,
+                              planes=(((0.0, 0.0, cut), (0.0, 0.0, 1.0)),))
+            for m in hair.data.materials:  # copy_part leaves the materials out; the faces keep their indices
+                under.data.materials.append(m)
+            made.append(under)
+        return made
+
     # -------------------------------------------------------------- bare hands
 
     def island_faces(mesh):
@@ -1418,6 +1584,8 @@ def in_blender(packs, report_path, only=()):
             add_dress(rig, spec["dress"], tmp)
         if "blouse" in spec:
             add_blouse(rig, spec["blouse"], tmp)
+        if "headwear" in spec:
+            add_headwear(rig, spec["headwear"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             duration, ground = measure(rig, action)

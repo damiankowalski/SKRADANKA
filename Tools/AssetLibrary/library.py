@@ -156,14 +156,20 @@ def scan_sounds(used, assets=ASSETS, audiogen_out=AUDIOGEN_OUT):
     return found
 
 
-def scan_models(used, assets=ASSETS):
+def scan_models(used, assets=ASSETS, cast_path=CAST):
+    """The character files; each shows the cast made from it (their gallery pictures from the front, one per character)."""
+    data = read_json(cast_path) if Path(cast_path).is_file() else None
     found = []
     for glb in sorted((assets / "Models" / "Characters").glob("*.glb")):
         path = f"Models/Characters/{glb.name}"
+        views = [{"view": member["id"], "label": member.get("name", member["id"]), "path": member["views"]["front"]}
+                 for member in (data or {}).get("cast", []) if member.get("file") == glb.name
+                 and "front" in member.get("views", {}) and (REPO / member["views"]["front"]).is_file()]
         found.append({
             "id": f"model:{glb.stem}", "kind": "model", "name": glb.stem, "group": "characters",
-            "note": "Quaternius (CC0), DemoProject/Assets/Models/Characters/README.md", "preview": "", "provenance": "",
-            "in_game": True, "location": path, "used_in": used_by(used, path), "details": {}, "default_status": "accepted"})
+            "note": "Quaternius (CC0), DemoProject/Assets/Models/Characters/README.md", "preview": views[0]["path"] if views else "",
+            "views": views, "provenance": "", "in_game": True, "location": path, "used_in": used_by(used, path),
+            "details": {"characters": ", ".join(v["label"] for v in views) or None}, "default_status": "accepted"})
     return found
 
 
@@ -190,7 +196,7 @@ def scan_characters(cast_path=CAST):
 def scan(assets=ASSETS, audiogen_out=AUDIOGEN_OUT, decisions_path=DECISIONS, cast_path=CAST):
     """Every asset with its status: the owner's decision where there is one, else the default of its kind."""
     used = usage_index(assets)
-    found = scan_textures(used, assets) + scan_props(used, assets) + scan_sounds(used, assets, audiogen_out) + scan_models(used, assets)
+    found = scan_textures(used, assets) + scan_props(used, assets) + scan_sounds(used, assets, audiogen_out) + scan_models(used, assets, cast_path)
     found += scan_characters(cast_path)
     decisions = load_decisions(decisions_path)["assets"]
     for asset in found:
