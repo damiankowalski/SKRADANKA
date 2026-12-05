@@ -879,11 +879,14 @@ namespace Penumbra {
 		// furniture (not characters, loose objects or the player himself) block his eye.
 		FogOfWarSystem* fog = scene.IsRunning() ? scene.GetFogOfWarSystem() : nullptr;
 		const bool fogActive = fog && fog->GetView().has_value();
+		// Walls and furniture hide what lies behind them; characters do not (their bodies are skinned and left out), nor
+		// does anything they carry on a bone (a staff, a sword), which the physics rays of FogOfWarSystem never meet.
 		auto isSightBlocker = [&](Entity entity) {
 			for (Entity current = entity; current; current = current.GetParent())
 			{
 				if (current.GetUUID() == fog->GetView()->Viewer || current.HasComponent<PerceptionComponent>() ||
-					current.HasComponent<CharacterControllerComponent>() || current.HasComponent<RagdollComponent>())
+					current.HasComponent<CharacterControllerComponent>() || current.HasComponent<RagdollComponent>() ||
+					current.HasComponent<BoneAttachmentComponent>())
 					return false;
 				if (const RigidBodyComponent* body = current.TryGetComponent<RigidBodyComponent>();
 					body && (body->TransparentToSight || body->IsTrigger || body->Type == RigidBodyType::Dynamic))

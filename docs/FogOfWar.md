@@ -23,7 +23,8 @@ out there. Darkwood is the reference (a top-down 2D game). Penumbra's fog keeps 
   CharacterController crouches, following the crouch at `EyeSpeed` (12 per second, the pace of the player's
   camera) rather than in the frame the capsule changes: the view behind a crate darkens as he gets down. Floors,
   walls, closed doors and furniture block it. Characters, bodies, loose (dynamic) objects, triggers and bodies
-  marked `TransparentToSight` (grates, glass) do not, and neither does the thief himself.
+  marked `TransparentToSight` (grates, glass) do not, nor what characters carry on a bone (`BoneAttachment`: a
+  staff, a sword), and neither does the thief himself.
 * **over low things**: a surface counts as seen when the space above it is, up to `SeeOverHeight` (1 m) and never
   above the eye. Standing behind a crate lower than his eyes he sees the floor beyond it (he would see anyone
   standing there); crouched below its top, or behind a wall taller than his eyes, he does not. Characters are

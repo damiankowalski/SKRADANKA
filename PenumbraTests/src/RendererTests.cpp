@@ -1263,6 +1263,51 @@ TEST_SUITE("Renderer")
 		scene.OnRuntimeStop();
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
+
+	TEST_CASE("Fog of war: what a character carries on a bone never hides what lies behind it, a post there does")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		Test::CreateBox(scene, "Floor", { 0.0f, -0.5f, 0.0f }, { 20.0f, 0.5f, 20.0f }, glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
+		Entity beyond = Test::CreateBox(scene, "Beyond", { 0.0f, 0.5f, -5.0f }, glm::vec3(0.5f), glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 1.0f);
+		beyond.GetComponent<MaterialComponent>().EmissiveColor = { 0.0f, 1.0f, 0.0f };
+		// A tall pole between the thief and the box, taller than his eyes, held by someone who is not a guard (no
+		// collider: the physics rays of FogOfWarSystem do not meet it either way).
+		Entity holder = scene.CreateEntity("Holder");
+		holder.Transform().Translation = { 0.0f, 0.0f, -2.5f };
+		Entity pole = Test::CreateBox(scene, "Pole", { 0.0f, 1.0f, 0.0f }, { 0.25f, 1.0f, 0.1f }, glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
+		pole.RemoveComponent<BoxColliderComponent>();
+		scene.SetParent(pole, holder, false);
+
+		Entity thief = scene.CreateEntity("Thief");
+		thief.Transform().Translation = { 0.0f, 0.05f, 0.0f };
+		thief.AddComponent<CharacterControllerComponent>();
+		auto& fog = thief.AddComponent<FogOfWarComponent>();
+		fog.Brightness = 0.2f;
+		fog.Saturation = 0.0f;
+		const glm::vec3 eye(0.0f, 9.0f, 4.0f), target(0.0f, 0.0f, -4.0f);
+		Entity cameraEntity = scene.CreateEntity("Camera");
+		cameraEntity.Transform().Translation = eye;
+		cameraEntity.Transform().Rotation = Math::LookRotation(target - eye);
+		cameraEntity.AddComponent<CameraComponent>();
+		const RenderCamera camera = RenderCamera::Perspective(eye, Math::LookRotation(target - eye), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.1f, 100.0f);
+		const glm::uvec2 pixel = RendererFixture::ToPixel(camera, { 0.0f, 1.0f, -5.0f });
+
+		scene.OnRuntimeStart();
+		scene.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		// A post standing there: the box behind it is out of sight, grey.
+		const glm::vec3 hidden = RendererFixture::Pixel(fixture.RenderFrame(camera), pixel.x, pixel.y);
+		CHECK(hidden.g < 0.4f);
+		// The same pole carried (on a bone of its holder's body): the box is seen, green.
+		pole.AddComponent<BoneAttachmentComponent>().Bone = "hand_r";
+		scene.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		const glm::vec3 seen = RendererFixture::Pixel(fixture.RenderFrame(camera), pixel.x, pixel.y);
+		CHECK(seen.g > 0.5f);
+		CHECK(seen.g > seen.r + 0.4f);
+		scene.OnRuntimeStop();
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
 }
 
 TEST_SUITE("Renderer")
