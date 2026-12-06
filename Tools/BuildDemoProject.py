@@ -782,19 +782,46 @@ def add_bell(doc, position, name="Bell"):
     return bell
 
 
-def add_door(doc, name, hinge, yaw, width=1.2, height=2.2, label="door", locked=False, key="", key_label="key", pins=6):
+# The plank doors' colour as perception reads it: the mean linear albedo of their board sheets (Tools/PropGen config.json:
+# wood planks_1000, wood_dark planks_1002), measured as for the walls (docs/Perception.md, "Dressed as drawn").
+DOOR_ALBEDO = {"wood": (0.174, 0.110, 0.061), "wood_dark": (0.108, 0.105, 0.093)}
+
+
+def door_variant(width, locked=False, back=False):
+    """The plank door (Tools/PropGen/families/door.py) made for a leaf this wide: 1.4 m leaves the house door, 1.2 m
+    ones the inner door (dark boards when locked: cellars, storerooms), the second leaf of a pair its mirror."""
+    if width >= 1.3:
+        return "house"
+    if back:
+        return "inner_back"
+    return "inner_dark" if locked else "inner"
+
+
+def add_door(doc, name, hinge, yaw, width=1.2, height=2.2, label="door", locked=False, key="", key_label="key", pins=6,
+             back=False):
     """A hinged door (Scripts/World/Door.lua) standing at its hinge; the closed panel runs along the
-    entity's +X. The panel is kinematic (the navmesh runs through the doorway) and lets sound
-    through muffled (Surface.SoundLoss); the Lock child is where the lockpicking bar hangs."""
+    entity's +X. The panel is a plank door from PropGen (door_variant), its front facing the entity's -Z
+    (`back`: the second leaf of a pair, turned half round, keeps its front on the same side as the first),
+    fitted to the leaf; it is kinematic (the navmesh runs through the doorway) and lets sound through muffled
+    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar hangs."""
     door = doc.add(name, Transform=transform(hinge, rotation=(0, yaw, 0)),
                    Script={"Script": "Scripts/World/Door.lua", "Properties": {
                        "label": label, "width": width, "locked": locked, "key": key, "key_label": key_label, "pins": pins}})
-    doc.add("Panel", door, Transform=transform((width / 2, height / 2, 0), scale=(width - 0.02, height, 0.08)),
-            Mesh={"Mesh": "builtin:cube"}, Material=material((0.26, 0.17, 0.1), roughness=0.9),
-            BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]}, RigidBody={"Type": "Kinematic"},
-            Surface={"Material": "Wood", "NoiseModifier": 0.5, "SoundLoss": 2.5})
-    doc.add("Lock", door, Transform=transform((width - 0.15, 1.0, 0), scale=(0.06, 0.1, 0.12)),
-            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.45, 0.4, 0.3), roughness=0.4, metallic=0.8))
+    variant = door_variant(width, locked, back)
+    provenance = prop_provenance("door", variant)
+    size = [high - low for low, high in zip(provenance["bounds"]["min"], provenance["bounds"]["max"])]
+    # The panel is the leaf's slab as it always was (8 cm thick, 2 cm short of the far jamb): its collision is what
+    # guards, the thief and the lamps' shadow rays meet, and its colour is the model's as drawn (the oak boards'
+    # mean albedo; perception reads the surface it hits). The model hangs in it, fitted to the leaf.
+    panel_size = (width - 0.02, height, 0.08)
+    panel = doc.add("Panel", door, Transform=transform((width / 2, height / 2, 0), scale=panel_size),
+                    Material=material(DOOR_ALBEDO[provenance["parameters"]["material"]], roughness=0.9),
+                    BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]}, RigidBody={"Type": "Kinematic"},
+                    Surface={"Material": "Wood", "NoiseModifier": 0.5, "SoundLoss": 2.5})
+    doc.add("Leaf", panel, Transform=transform((0, -0.5, 0), scale=(panel_size[0] / size[0] / panel_size[0],
+                                                                      height / size[1] / panel_size[1], 1.0 / panel_size[2])),
+            Mesh={"Mesh": f"{PROPS}/door/{provenance['files']['lod0']}"})
+    doc.add("Lock", door, Transform=transform((width - 0.16, 0.95, 0)))
     return door
 
 
@@ -1362,10 +1389,10 @@ def add_double_door(doc, name, center, axis, label="garden door"):
     x, z = center
     if axis == "x":
         add_door(doc, name + "Left", (x - 1.2, 0, z), 0, label=label)
-        add_door(doc, name + "Right", (x + 1.2, 0, z), 180, label=label)
+        add_door(doc, name + "Right", (x + 1.2, 0, z), 180, label=label, back=True)
     else:
         add_door(doc, name + "Left", (x, 0, z + 1.2), 90, label=label)
-        add_door(doc, name + "Right", (x, 0, z - 1.2), -90, label=label)
+        add_door(doc, name + "Right", (x, 0, z - 1.2), -90, label=label, back=True)
 
 
 # Generated stone walls (Tools/AssetGen, provenance .json beside each; docs/art/mood/README.md, v3). One tile
@@ -1788,10 +1815,10 @@ def double_door_in_plan(doc, name, x, z, axis, label, y=0.0):
     """Two 1.2 m leaves in a 2.4 m gap centred at (x, z), as add_double_door, at height y."""
     if axis == "x":
         add_door(doc, name + "Left", (x - 1.2, y, z), 0, label=label)
-        add_door(doc, name + "Right", (x + 1.2, y, z), 180, label=label)
+        add_door(doc, name + "Right", (x + 1.2, y, z), 180, label=label, back=True)
     else:
         add_door(doc, name + "Left", (x, y, z + 1.2), 90, label=label)
-        add_door(doc, name + "Right", (x, y, z - 1.2), -90, label=label)
+        add_door(doc, name + "Right", (x, y, z - 1.2), -90, label=label, back=True)
 
 
 def lamp(doc, name, position, intensity=10.0, light_range=8.0, colour=(1.0, 0.8, 0.55), glow=True, shadows=True):
@@ -2216,7 +2243,7 @@ def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, sh
     return prop
 
 
-PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf"]), ("shelf", ["kitchen", "cellar", "low"]),
+PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "inner_dark"]), ("shelf", ["kitchen", "cellar", "low"]),
                  ("wine_rack", ["wall", "barrel"]), ("crate", ["small", "large", "long", "banded"]),
                  ("barrel", ["wine", "water", "keg"]), ("chest", ["travel", "strongbox", "dowry"]),
                  ("table", ["kitchen", "small", "feast"]), ("chair", ["plain", "slatted"]),

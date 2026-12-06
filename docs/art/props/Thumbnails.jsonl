@@ -150,6 +150,24 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_house.png", "width": 256, "height": 256, "camera": {"position": [201.412, 2.91, 196.564], "target": [199.996, 1.09, 200.0], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.57, 4.729, 197.17]}, "PointLight": {"Intensity": 61.908, "Range": 15.629}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.636, 2.303, 197.979]}, "PointLight": {"Intensity": 11.881, "Range": 13.008}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/door/door_inner.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_inner.png", "width": 256, "height": 256, "camera": {"position": [201.412, 2.91, 196.564], "target": [199.996, 1.09, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.57, 4.729, 197.169]}, "PointLight": {"Intensity": 61.908, "Range": 15.629}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.636, 2.303, 197.978]}, "PointLight": {"Intensity": 11.881, "Range": 13.008}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/door/door_inner_back.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_inner_back.png", "width": 256, "height": 256, "camera": {"position": [201.412, 2.91, 196.563], "target": [199.996, 1.09, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.57, 4.729, 197.17]}, "PointLight": {"Intensity": 61.908, "Range": 15.629}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.636, 2.303, 197.979]}, "PointLight": {"Intensity": 11.881, "Range": 13.008}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/door/door_inner_dark.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/door_inner_dark.png", "width": 256, "height": 256, "camera": {"position": [201.412, 2.91, 196.564], "target": [199.996, 1.09, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.364, 5.138, 196.93]}, "PointLight": {"Intensity": 72.481, "Range": 16.956}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.945, 2.506, 197.807]}, "PointLight": {"Intensity": 13.879, "Range": 14.113}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/door/door_leaf.glb", "CastShadows": true}}}
