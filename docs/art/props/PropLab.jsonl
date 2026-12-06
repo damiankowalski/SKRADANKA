@@ -1,7 +1,8 @@
 # Prop lab: renders Scenes/PropLab.pscene, every family of generated props (Tools/PropGen) under the game's light.
 # Rows from the back (-Z) to the front: doors, shelves, wine racks, crates, barrels, chests, tables, chairs, stools,
 # benches, pottery, buckets, candlesticks (2.2 m apart, Tools/BuildDemoProject.py PROP_LAB_ROWS); behind the doors
-# the architecture kit's corner (walls, timber, stairs).
+# the architecture kit's corner (walls, timber, stairs); east of the rows the architecture court (arches, vaults,
+# columns, a roof put together from its pieces, fences, floors).
 # Run from the repository root:
 #   PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProject
 {"cmd": "scene.open", "path": "Scenes/PropLab.pscene"}
@@ -14,3 +15,8 @@
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_clutter.png", "width": 1280, "height": 720, "camera": {"position": [0.0, 1.0, 15.6], "target": [0.0, 0.25, 10.0], "fov": 55}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_close.png", "width": 1280, "height": 720, "camera": {"position": [-1.6, 1.3, -0.3], "target": [-1.2, 0.4, -2.2], "fov": 50}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_kit.png", "width": 1280, "height": 720, "camera": {"position": [1.0, 2.4, -14.6], "target": [0.0, 1.6, -23.0], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_court.png", "width": 1600, "height": 900, "camera": {"position": [22.0, 12.0, 20.0], "target": [22.0, 1.0, -4.0], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_arches.png", "width": 1280, "height": 720, "camera": {"position": [22.0, 2.2, -8.5], "target": [22.0, 2.2, -15.0], "fov": 75}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_vault.png", "width": 1280, "height": 720, "camera": {"position": [17.0, 1.6, -3.0], "target": [17.0, 4.5, -9.0], "fov": 75}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_columns_roof.png", "width": 1280, "height": 720, "camera": {"position": [20.0, 3.0, 5.0], "target": [21.0, 1.5, 0.0], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_fences_floors.png", "width": 1280, "height": 720, "camera": {"position": [18.0, 3.5, 15.5], "target": [19.0, 0.3, 7.0], "fov": 70}}

@@ -11,8 +11,9 @@ The tool, its rules and its checks: `Tools/PropGen/README.md`. Read it first. Wh
 ## When
 
 * A prop or a family of props the levels need, a new variant (another size, the dark boards), or a change to one.
-* Anywhere: the kit is Python's standard library, no install. Blender only for what the README's "Blender" section
-  names, and only once it is installed with the owner's approval.
+* Anywhere: the kit is Python's standard library, no install. Blender 4.5 LTS (on the owner's Mac) only for what the
+  README's "Blender" section names: families with `ENGINE = "blender"` (bevelled stone: arch, vault, column). Without
+  Blender those are skipped and checked against their scripts' hash; never install or upgrade Blender unasked.
 
 ## How
 

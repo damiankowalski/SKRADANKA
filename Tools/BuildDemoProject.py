@@ -2289,7 +2289,54 @@ def build_prop_lab():
     lamps = [(x, round(z, 3)) for z in (-depth / 3, 0, depth / 3) for x in (-4.5, 4.5)]
     for index, (x, z) in enumerate(lamps):
         lamp(doc, f"Lamp{index + 1}", (x, 3.2, z), intensity=14.0, light_range=9.0)
+    add_architecture_court(doc)
     doc.save("Scenes/PropLab.pscene")
+
+
+# The prop lab's architecture court (props part 2, R2), east of the rows: the arches in a row at the back, a ribbed
+# vault on two walls and the other vaults, columns, a gabled roof put together from its pieces (two gables, two
+# slopes, the ridge), the fences, and the floors laid flat at the front.
+COURT_X = 22.0
+ROOF_PITCH = math.radians(40.0)  # Tools/PropGen/families/roof.py
+
+
+def add_architecture_court(doc):
+    x0 = COURT_X
+    box(doc, "CourtFloor", (x0, -0.5, -3.0), (22, 1, 32), (0.3, 0.3, 0.3), surface="Stone",
+        mat=tiled_material("Textures/StoneFloor/stone_floor_1000", 1.0, (16, 11)))
+    for name, x in (("round", -5.0), ("pointed", 0.0), ("passage", 5.0)):
+        add_prop(doc, "arch", name, (x0 + x, 0, -15.0), name=f"Court_arch_{name}")
+    # A ribbed vault on two stone walls 3 m apart (the vault's bed on the walls' tops), and the others on the floor.
+    for side in (-1, 1):
+        add_prop(doc, "wall", "stone_4m", (x0 - 5.0 + side * 1.65, 0, -7.0), yaw=90, name=f"Court_vault_wall{side + 1}")
+    add_prop(doc, "vault", "barrel_ribbed", (x0 - 5.0, 4.0, -7.0), name="Court_vault_ribbed")
+    add_prop(doc, "vault", "barrel", (x0 + 1.0, 0, -7.0), name="Court_vault_barrel")
+    add_prop(doc, "vault", "crypt", (x0 + 6.0, 0, -7.0), name="Court_vault_crypt")
+    for name, x in (("round", -8.0), ("crypt", -6.5), ("pier", -5.0)):
+        add_prop(doc, "column", name, (x0 + x, 0, 0.0), name=f"Court_column_{name}")
+    # The roof: gables 4 m apart (a slope's width), the slopes on their bargeboards, the ridge's cap over the slopes'
+    # top edges. Numbers from roof.py: rafters 0.14 and shingles 0.05 deep, bargeboards 0.16, slopes 4 m long.
+    roof_x, roof_z = x0 + 3.0, 0.0
+    depth, run = 0.19, 4.0
+    eave = -(run * math.cos(ROOF_PITCH) - depth * math.sin(ROOF_PITCH)) / 2   # the slope's eave, in its own Z
+    reach = -eave - run * math.cos(ROOF_PITCH)                                   # its pivot from the ridge, across
+    lift = (3.0 - run * math.cos(ROOF_PITCH)) * math.tan(ROOF_PITCH) + 0.16 / math.cos(ROOF_PITCH)
+    for side in (-1, 1):
+        add_prop(doc, "roof", "gable", (roof_x, 0, roof_z + side * 2.0), name=f"Court_gable{side + 1}")
+        add_prop(doc, "roof", "slope", (round(roof_x - side * reach, 4), round(lift, 4), roof_z), yaw=-90 * side,
+                 name=f"Court_slope{side + 1}")
+    top = lift + run * math.sin(ROOF_PITCH) + depth * math.cos(ROOF_PITCH)       # the slopes' top edge
+    cap = 0.25 + 0.05 / 2 + math.sin(ROOF_PITCH) * 0.2 - 0.02                    # the ridge cap's middle, in its piece
+    add_prop(doc, "roof", "ridge", (roof_x, round(top + 0.05 / 2 / math.cos(ROOF_PITCH) - cap - 0.03, 4), roof_z), yaw=90,
+             name="Court_ridge")
+    for name, x in (("picket", -8.5), ("rail", -6.2), ("railing", -3.9), ("trellis", -0.8)):
+        add_prop(doc, "fence", name, (x0 + x, 0, 6.0), name=f"Court_fence_{name}")
+    for name, x, z in (("boards", -8.0, 10.0), ("boards_dark", -3.5, 10.0), ("tiles", 0.5, 10.0), ("flags", 4.5, 9.0),
+                       ("cobble", 8.5, 9.0)):
+        add_prop(doc, "floor", name, (x0 + x, 0, z), name=f"Court_floor_{name}")
+    for index, (x, z) in enumerate(((-5.0, -12.0), (3.0, -12.0), (-5.0, -4.0), (4.0, -4.0), (-5.0, 4.0), (4.0, 4.0),
+                                    (0.0, 10.0))):
+        lamp(doc, f"CourtLamp{index + 1}", (x0 + x, 3.4, z), intensity=16.0, light_range=10.0)
 
 
 # --------------------------------------------------------------------------------------------
