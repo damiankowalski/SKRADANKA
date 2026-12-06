@@ -305,11 +305,11 @@ class BlenderFamilyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.built = {name: blender.build_family(FAMILIES[name], SETTINGS["materials"], BLENDER)
-                     for name in ("arch", "vault", "column")}
+                     for name, module in FAMILIES.items() if generate.in_blender(module)}
 
     def test_bevelled_blocks_are_heavier_up_close_and_the_same_size(self):
-        for name, props in self.built.items():
-            for variant, prop in props.items():
+        for name in ("arch", "vault", "column"):
+            for variant, prop in self.built[name].items():
                 with self.subTest(prop=f"{name}_{variant}"):
                     self.assertGreater(prop.triangles(0), prop.triangles(1))
                     for a, b in zip(prop.bounds(0), prop.bounds(1)):
@@ -350,6 +350,17 @@ class BlenderFamilyTests(unittest.TestCase):
                     for n in face.vertex_normals:
                         self.assertAlmostEqual(math.sqrt(sum(c * c for c in n)), 1.0, places=4)
             self.assertAlmostEqual(high[1], r + FAMILIES["vault"].SHELL, places=3)
+
+
+    def test_a_baskets_inside_faces_its_axis_and_its_floor_faces_up(self):
+        for variant, prop in self.built["basket"].items():
+            for part in prop.parts:
+                for face in part.faces:
+                    centre = [sum(p[i] for p in face.points) / len(face.points) for i in range(3)]
+                    if part.name == "inside":
+                        self.assertLess(centre[0] * face.normal[0] + centre[2] * face.normal[2], 0, variant)
+                    elif part.name in ("floor", "foot"):
+                        self.assertAlmostEqual(face.normal[1], 1.0 if part.name == "floor" else -1.0, places=5)
 
 
 class CommittedPropsTests(unittest.TestCase):

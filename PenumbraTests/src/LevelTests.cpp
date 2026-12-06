@@ -1196,6 +1196,12 @@ TEST_SUITE("World")
 		const auto wall = scene.GetPhysicsWorld()->Raycast(arch + glm::vec3(0.0f, 3.5f, -2.0f), { 0.0f, 0.0f, 1.0f }, 4.0f);
 		REQUIRE(wall.has_value());
 		CHECK(Test::Near(wall->Distance, 2.0f - 0.15f, 0.02f));
+		// The clutter corner (props part 3): a plate lies on the feast table's top (0.78 m), 2 cm of pewter on it.
+		const glm::vec3 plate = scene.GetWorldPosition(scene.FindEntityByName("Clutter_tableware_plate_-9"));
+		CHECK(Test::Near(plate.y, 0.78f, 0.001f));
+		const auto onPlate = scene.GetPhysicsWorld()->Raycast(plate + glm::vec3(0.0f, 1.0f, 0.0f), { 0.0f, -1.0f, 0.0f }, 2.0f);
+		REQUIRE(onPlate.has_value());
+		CHECK(Test::Near(onPlate->Distance, 1.0f - 0.02f, 0.005f));
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 		Project::Unload();

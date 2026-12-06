@@ -2290,7 +2290,47 @@ def build_prop_lab():
     for index, (x, z) in enumerate(lamps):
         lamp(doc, f"Lamp{index + 1}", (x, 3.2, z), intensity=14.0, light_range=9.0)
     add_architecture_court(doc)
+    add_clutter_corner(doc)
     doc.save("Scenes/PropLab.pscene")
+
+
+# The prop lab's clutter corner (props part 2, R3), west of the rows: a feast table laid with pewter, bottles, cutlery
+# and candles, a small table with books, bookcases along the back, baskets and tools at the front.
+CLUTTER_X = -22.0
+
+
+def add_clutter_corner(doc):
+    x0 = CLUTTER_X
+    box(doc, "ClutterFloor", (x0, -0.5, -2.0), (12, 1, 14), (0.3, 0.3, 0.3), surface="Stone",
+        mat=tiled_material("Textures/StoneFloor/stone_floor_1000", 1.0, (7, 6)))
+    for name, x in (("tall", -2.2), ("tall_empty", -1.1), ("low", 0.1)):
+        add_prop(doc, "bookcase", name, (x0 + x, 0, -6.0), yaw=180, name=f"Clutter_bookcase_{name}")
+    top = prop_provenance("bookcase", "low")["bounds"]["max"][1]
+    add_prop(doc, "book", "standing", (x0 + 0.3, top, -6.0), yaw=180, name="Clutter_book_standing")
+    table = prop_provenance("table", "feast")["bounds"]["max"][1]
+    tx, tz = x0, -3.0
+    add_prop(doc, "table", "feast", (tx, 0, tz), name="Clutter_table")
+    laid = [("tableware", "plate", -0.9, 0.22, 0), ("tableware", "plate", -0.3, 0.22, 0), ("tableware", "plate", 0.3, 0.22, 0),
+            ("tableware", "trencher", 0.9, 0.22, 0), ("tableware", "goblet", -0.9, -0.05, 0), ("tableware", "goblet", 0.3, -0.05, 0),
+            ("cutlery", "knife", -0.6, 0.25, 90), ("cutlery", "spoon", 0.0, 0.25, 90), ("tableware", "platter", -0.1, -0.2, 0),
+            ("bottle", "wine", 0.6, -0.15, 0), ("bottle", "squat", 0.75, -0.25, 0), ("bottle", "tall", 0.5, -0.3, 0),
+            ("candle", "cluster", -0.55, -0.25, 0), ("cutlery", "ladle", 1.05, -0.2, 30)]
+    for family, variant, x, z, yaw in laid:
+        add_prop(doc, family, variant, (round(tx + x, 3), table, round(tz + z, 3)), yaw=yaw,
+                 name=f"Clutter_{family}_{variant}_{round(x * 10)}")
+    small = prop_provenance("table", "small")["bounds"]["max"][1]
+    sx, sz = x0 + 3.2, -3.0
+    add_prop(doc, "table", "small", (sx, 0, sz), name="Clutter_table_small")
+    for variant, x, z, yaw in (("open", -0.15, 0.05, 0), ("stack", 0.28, -0.1, 0), ("lying", 0.25, 0.15, 20)):
+        add_prop(doc, "book", variant, (round(sx + x, 3), small, round(sz + z, 3)), yaw=yaw, name=f"Clutter_book_{variant}")
+    for variant, x in (("chamberstick", -0.35), ("stub", 0.0)):
+        add_prop(doc, "candle", variant, (round(sx + x, 3), small, round(sz - 0.2, 3)), name=f"Clutter_candle_{variant}")
+    for variant, x in (("round", -3.5), ("laundry", -2.6), ("bread", -1.6)):
+        add_prop(doc, "basket", variant, (x0 + x, 0, 0.5), name=f"Clutter_basket_{variant}")
+    for variant, x in (("broom", 0.5), ("spade", 1.1), ("pitchfork", 1.7), ("hoe", 2.3)):
+        add_prop(doc, "tool", variant, (x0 + x, 0, 0.5), name=f"Clutter_tool_{variant}")
+    for index, (x, z) in enumerate(((-1.5, -4.5), (2.0, -2.0), (-1.0, 1.0))):
+        lamp(doc, f"ClutterLamp{index + 1}", (x0 + x, 2.6, z), intensity=10.0, light_range=8.0)
 
 
 # The prop lab's architecture court (props part 2, R2), east of the rows: the arches in a row at the back, a ribbed

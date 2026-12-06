@@ -498,7 +498,12 @@ chamfered pier); and in the kit floors (boards, flags, cobbles, tiles), roof pie
 ridge, a half-timbered gable) and fences (pickets, post and rail, an iron railing, the vineyard's trellis). Five new
 material sheets in `config.json` (dressed stone, flags, cobbles, tiles, shingles). The prop lab's architecture court
 puts them together (a roof from its pieces, a vault on two walls); a test walks through the round arch. The levels
-use them when their places are dressed (MissionOne.md), not in this PR.
+use them when their places are dressed (MissionOne.md), not in this PR. R3 done: the clutter, all from scripts with no download (the owner's
+choice): books (standing, lying, a stack, open), bookcases filled with books of mixed sizes and dyes, pewter
+tableware and a wooden trencher, corked bottles of dark glass, candles (a stub, a cluster, a chamberstick), cutlery,
+willow baskets built in Blender (round with a handle, laundry, bread; rods swept as tubes) and yard tools (broom,
+spade, pitchfork, hoe). Plain-colour materials for leather, paper, pewter, glass, wicker and straw. The prop lab's
+clutter corner lays a feast table with them; a test checks a plate lies on it.
 
 ## Known bugs
 

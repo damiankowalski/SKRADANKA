@@ -12,7 +12,7 @@ engine's: metres, Y up, the pivot at the middle of the base.
 UVs are in metres of the material's texture (`metres_per_repeat`), from the prop's own coordinates, so blocks of one
 wall continue each other's stones: "box" projects each face along its main axis; ("arc", cx, cy, radius) unrolls a
 surface curved around a line along Z (a vault: U around the curve, V along Z); ("lathe", radius) one turned around
-the vertical axis (a column's shaft).
+the vertical axis (a column's shaft); ("tube", radius) a rod swept along a path, for untextured materials.
 """
 
 import importlib.util
@@ -78,13 +78,52 @@ class Kit:
         bm.normal_update()
         self._add(bm, rotation((0, 0, 0)), (0, 0, 0), material, lods, name, uv, smooth)
 
-    def lathe(self, profile, segments, material, lods=(0, 1, 2), name="lathe", smooth=True):
+    def lathe(self, profile, segments, material, lods=(0, 1, 2), name="lathe", smooth=True, inside=False):
         """A surface turned around the vertical axis: `profile` [(radius, height), ...] from the bottom up, in
-        `segments` sides, shaded round (a column's shaft, its base and capital). Open at both ends."""
+        `segments` sides, shaded round (a column's shaft, its base and capital). Open at both ends. `inside` turns its
+        faces towards the axis (the inner wall of a basket)."""
         angles = [2 * math.pi * (segments - s) / segments for s in range(segments + 1)]
+        if inside:
+            angles.reverse()
         rows = [[(r * math.cos(a), h, r * math.sin(a)) for a in angles] for r, h in profile]
         radius = sum(r for r, _ in profile) / len(profile)
         self.surface(rows, material, lods, name, uv=("lathe", radius), smooth=smooth)
+
+    def disc(self, radius, height, segments, material, up=True, lods=(0, 1, 2), name="disc"):
+        """A flat round face at `height`, facing up (a basket's floor seen from inside) or down (its foot)."""
+        angles = [2 * math.pi * s / segments for s in range(segments)]
+        ring = [(radius * math.cos(a), height, radius * math.sin(a)) for a in angles]
+        bm = bmesh.new()
+        verts = [bm.verts.new(p) for p in (ring if not up else list(reversed(ring)))]
+        bm.faces.new(verts)
+        bm.normal_update()
+        self._add(bm, rotation((0, 0, 0)), (0, 0, 0), material, lods, name, "box")
+
+    def tube(self, path, radius, sides, material, lods=(0, 1, 2), name="tube", closed=False):
+        """A round rod swept along `path` [(x, y, z), ...] (a basket's handle and rim, a bent willow), shaded round.
+        `closed` joins the path's end to its start (a ring)."""
+        points = list(path) + ([path[0]] if closed else [])
+        count = len(points)
+        rows = []
+        normal = None
+        for i, p in enumerate(points):
+            before = points[i - 1] if i > 0 else (points[-2] if closed else p)
+            after = points[i + 1] if i + 1 < count else (points[1] if closed else p)
+            t = _normalize(tuple(a - b for a, b in zip(after, before)))
+            if normal is None:
+                reference = (0.0, 1.0, 0.0) if abs(t[1]) < 0.9 else (1.0, 0.0, 0.0)
+                normal = _normalize(_cross(t, reference))
+            else:
+                # Carry the frame along the path (no twist): the last normal made square to the new tangent.
+                dot = sum(a * b for a, b in zip(normal, t))
+                normal = _normalize(tuple(n - dot * c for n, c in zip(normal, t)))
+            b = _cross(t, normal)
+            ring = []
+            for k in range(sides + 1):
+                a = 2 * math.pi * (k % sides) / sides
+                ring.append(tuple(p[j] + radius * (math.cos(a) * normal[j] + math.sin(a) * b[j]) for j in range(3)))
+            rows.append(ring)
+        self.surface(rows, material, lods, name, uv=("tube", radius), smooth=True)
 
     def collide(self, centre, half_extents):
         """A collision box (the engine's BoxCollider, axis-aligned), in the prop's space."""
@@ -125,6 +164,15 @@ class Kit:
         self.parts.append({"material": material, "lods": list(lods), "name": name, "faces": faces})
 
 
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _normalize(a):
+    length = math.sqrt(sum(c * c for c in a)) or 1.0
+    return tuple(c / length for c in a)
+
+
 def uvs_of(points, normal, uv, per_metre):
     if uv == "box":
         axis = max(range(3), key=lambda i: abs(normal[i]))
@@ -139,6 +187,9 @@ def uvs_of(points, normal, uv, per_metre):
         _, radius = uv
         angles = [math.atan2(p[2], p[0]) for p in points]
         return [(a * radius * per_metre, p[1] * per_metre) for a, p in zip(unwrap(angles), points)]
+    if kind == "tube":
+        # Untextured rods (wicker, iron): any steady numbers do; along the rod by its length, round by the angle.
+        return [((p[0] + p[2]) * per_metre, p[1] * per_metre) for p in points]
     raise ValueError(f"unknown UV mapping {uv!r}")
 
 

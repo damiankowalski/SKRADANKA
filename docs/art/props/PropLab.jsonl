@@ -2,7 +2,8 @@
 # Rows from the back (-Z) to the front: doors, shelves, wine racks, crates, barrels, chests, tables, chairs, stools,
 # benches, pottery, buckets, candlesticks (2.2 m apart, Tools/BuildDemoProject.py PROP_LAB_ROWS); behind the doors
 # the architecture kit's corner (walls, timber, stairs); east of the rows the architecture court (arches, vaults,
-# columns, a roof put together from its pieces, fences, floors).
+# columns, a roof put together from its pieces, fences, floors); west of them the clutter corner (a laid feast table,
+# books, bookcases, baskets, tools).
 # Run from the repository root:
 #   PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProject
 {"cmd": "scene.open", "path": "Scenes/PropLab.pscene"}
@@ -20,3 +21,6 @@
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_vault.png", "width": 1280, "height": 720, "camera": {"position": [17.0, 1.6, -3.0], "target": [17.0, 4.5, -9.0], "fov": 75}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_columns_roof.png", "width": 1280, "height": 720, "camera": {"position": [20.0, 3.0, 5.0], "target": [21.0, 1.5, 0.0], "fov": 70}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_fences_floors.png", "width": 1280, "height": 720, "camera": {"position": [18.0, 3.5, 15.5], "target": [19.0, 0.3, 7.0], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_clutter_table.png", "width": 1280, "height": 720, "camera": {"position": [-22.0, 1.6, -1.6], "target": [-22.0, 0.75, -3.1], "fov": 60}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_books.png", "width": 1280, "height": 720, "camera": {"position": [-18.8, 1.3, -2.2], "target": [-18.8, 0.75, -3.1], "fov": 55}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_clutter_corner.png", "width": 1280, "height": 720, "camera": {"position": [-22.5, 1.4, 3.0], "target": [-22.5, 0.4, 0.5], "fov": 70}}
