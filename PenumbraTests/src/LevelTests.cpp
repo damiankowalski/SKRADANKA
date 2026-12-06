@@ -1202,6 +1202,11 @@ TEST_SUITE("World")
 		const auto onPlate = scene.GetPhysicsWorld()->Raycast(plate + glm::vec3(0.0f, 1.0f, 0.0f), { 0.0f, -1.0f, 0.0f }, 2.0f);
 		REQUIRE(onPlate.has_value());
 		CHECK(Test::Near(onPlate->Distance, 1.0f - 0.02f, 0.005f));
+		// The bedchamber (props part 4): the grand bed stops a ray at its mattress's top (0.38 m rails + 0.22 m).
+		const glm::vec3 bed = scene.GetWorldPosition(scene.FindEntityByName("Bedchamber_bed_grand"));
+		const auto onBed = scene.GetPhysicsWorld()->Raycast(bed + glm::vec3(0.0f, 2.0f, 0.3f), { 0.0f, -1.0f, 0.0f }, 3.0f);
+		REQUIRE(onBed.has_value());
+		CHECK(Test::Near(onBed->Distance, 2.0f - 0.6f, 0.005f));
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 		Project::Unload();

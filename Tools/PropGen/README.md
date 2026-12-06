@@ -2,7 +2,7 @@
 
 Builds the props the world is furnished with (crates, barrels, chests, tables, chairs, stools, benches, shelves,
 wine racks, plank doors, pottery, buckets, candlesticks, books and bookcases, tableware, bottles, candles, cutlery,
-baskets, tools) and the architecture kit (walls with doorways and windows,
+baskets, tools, beds, cloth, sacks, curtains) and the architecture kit (walls with doorways and windows,
 timber, stairs, floors, roof pieces, arches, vaults, columns, fences) from scripts: one Python file per family of objects, with parameters per variant. The
 scripts are the source; the generated `.glb` files and their provenance are committed, like the demo's scenes. Agents:
 `.claude/skills/penumbra-generate-props`. Why this way: `docs/research/MissionOne.md`, "Filling the world with 3D
@@ -22,7 +22,7 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -47,7 +47,8 @@ and their committed files checked.
   drawn, so a vessel without its inside shows the far half of its wall missing.
 * **Materials** are the generated texture sheets in `Assets/Textures` (config.json `materials`: oak boards, tarred
   boards, rusted iron, light and dark stone, lime plaster, dressed stone, flags, cobbles, tiles, shingles; clay,
-  glaze, wax, leather in four dyes, paper, pewter, bottle glass, wicker and straw are plain colours until they have
+  glaze, wax, leather in four dyes, paper, pewter, bottle glass, wicker, straw, linen, ticking, wool in two dyes,
+  sacking and velvet are plain colours until they have
   sheets of their own; the engine draws no transparency, so glass is opaque and dark). A `.glb` refers to them by relative URI, never embeds them: the engine loads a sheet once
   and every prop shares it (`AssetManager`), in memory and on the GPU.
 * **UVs** are in metres of the texture (`metres_per_repeat`), along the wood's grain (`grain`, default the
@@ -100,6 +101,10 @@ and their committed files checked.
 | cutlery | knife, spoon, ladle | 48-120 / 36-72 / 24-40 |
 | basket (Blender) | round (a handle over it), laundry (side grips), bread | 444-1052 / 176-400 / 16 |
 | tool | broom, spade, pitchfork, hoe (standing on their working end) | 46-138 / 46-114 / 22-54 |
+| bed (Blender) | plain (plank frame, headboard), grand (dark wood, footboard, two pillows), pallet (straw on the floor) | 1072-1468 / 368-476 / 54-118 |
+| cloth (Blender) | tablecloth_feast, tablecloth_kitchen (fitted to those tables, to the floor), blanket_folded, pillow, rug | 48-1584 / 16-476 / 10-48 |
+| sack (Blender) | grain, flour (tied with a cord), open (rolled mouth, grain inside) | 360-388 / 140-176 / 32-44 |
+| curtain (Blender) | window, tied (drawn back with a cord), doorway (sacking) | 1100-1756 / 380-604 / 52-76 |
 | wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
@@ -138,12 +143,13 @@ Most families need no Blender: boards, beams, staves and iron are boxes and lath
 with UVs on the texture's boards, in a few milliseconds and the same bytes every time, and which CI checks on
 Windows without installing anything. Blender 4.5 LTS (the one `Tools/ImportCharacters.py` uses, in the application's
 usual place or `$BLENDER`) builds what the kit does not: stone blocks with bevelled edges, which catch the light
-along every joint, and from R4 on the soft shapes of beds and cloth.
+along every joint, and the soft shapes of beds and cloth, modelled in their resting shape (no cloth simulation).
 
 * **A Blender family** says `ENGINE = "blender"` and builds with the kit in `propgen/blender_kit.py`: `block`, `prism`
   (a convex polygon extruded: a voussoir, a keystone), `lathe` (also facing inwards), `disc`, `tube` (a round rod
-  swept along a path: a basket's handle and rim) and `surface` (a curved sheet, shaded round with Blender's vertex
-  normals), each with a `bevel` for LOD0 (the other levels get the plain block), and `collide`.
+  swept along a path: a basket's handle and rim), `surface` (a curved sheet, shaded round with Blender's vertex
+  normals), `polygon` (a flat cap), `cushion` (a stuffed shape bulging from a seam: pillows, mattresses), `drape`
+  (cloth laid over a top and falling over its edges in folds: blankets, tablecloths) and `sheet` (cloth with a back), each with a `bevel` for LOD0 (the other levels get the plain block), and `collide`.
   UVs are metres of the texture in the prop's own coordinates: "box" projects each face along its main axis, so the
   stones of a wall and its voussoirs run on; "arc" unrolls a vault around its curve; "lathe" a column's shaft.
 * **How it runs**: `generate.py` starts Blender once per family (`--background --factory-startup`, about 1.5 s),
@@ -162,16 +168,19 @@ along every joint, and from R4 on the soft shapes of beds and cloth.
 `Tools.PropGen` (CTest, any Python 3): the kit (faces out, UVs along the grain, a board on one texture board,
 lathes and caps, prisms, the Blender kit's UVs, the seed), the Blender families where Blender is (bevelled LOD0 the
 size of LOD1, faces wound with their normals, an arch's opening free up to its springing, a vault's intrados facing
-its axis, a basket's inside facing its axis), the writer and reader (round trip, float32 bounds, URIs not embedded, the same bytes
+its axis, a basket's inside facing its axis, a tablecloth clear of its table, a bed's blanket and pillows above its
+mattress), the writer and reader (round trip, float32 bounds, URIs not embedded, the same bytes
 twice, broken files rejected), the checks (a good prop passes; off the pivot, inside out, over budget, heavy LODs and
 a missing texture fail), and the committed props (all pass, all match their scripts). In the engine,
 `PropLab: every generated prop loads...` (LevelTests): triangles and bounds as the provenance says, one oak sheet
 shared by every prop, collision boxes in place, the court's round arch passable under its springing and solid above,
-a plate lying on the feast table in the clutter corner.
+a plate lying on the feast table in the clutter corner, the grand bed solid up to its mattress's top.
 
 **The architecture court** in the prop lab (east of the rows, `add_architecture_court`) puts the kit together: the
 arches in a row, the ribbed vault on two walls, a roof from two gables, two slopes and the ridge, columns, fences and
 the floors (`docs/art/props/proplab_court.png`, `_arches`, `_vault`, `_columns_roof`, `_fences_floors`). **The
 clutter corner** west of the rows (`add_clutter_corner`) lays the feast table with pewter, bottles, cutlery and
 candles, puts books on a small table and bookcases behind, baskets and tools in front (`proplab_clutter_table.png`,
-`_books`, `_clutter_corner`).
+`_books`, `_clutter_corner`). **The bedchamber** south of it (`add_bedchamber`) puts the beds against a plaster wall
+with curtains at its window, a chest with a folded blanket and a pillow, a rug, the tables under their cloths and
+sacks (`proplab_bedchamber.png`, `_beds`, `_cloth`).

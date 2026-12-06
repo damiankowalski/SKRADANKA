@@ -3,7 +3,7 @@
 		"version": "4.5 LTS",
 		"source": "blender.org, in the application's usual place or $BLENDER (Tools/ImportCharacters.py uses the same)",
 		"license": "GPL-3.0-or-later covers Blender itself; what it makes is the owner's",
-		"families": "the ones whose script says ENGINE = \"blender\": arch, vault, column, basket"
+		"families": "the ones whose script says ENGINE = \"blender\": arch, vault, column, basket, bed, cloth, sack, curtain"
 	},
 	"output": "DemoProject/Assets/Models/Props",
 	"budgets": {
@@ -182,6 +182,42 @@
 			"roughness": 0.9,
 			"metallic": 0.0,
 			"note": "broom twigs and straw"
+		},
+		"linen": {
+			"base_color": [0.58, 0.54, 0.46],
+			"roughness": 0.85,
+			"metallic": 0.0,
+			"note": "bleached linen: sheets, pillows, a feast's tablecloth (no texture yet)"
+		},
+		"ticking": {
+			"base_color": [0.5, 0.45, 0.36],
+			"roughness": 0.85,
+			"metallic": 0.0,
+			"note": "unbleached ticking: mattresses, a kitchen tablecloth"
+		},
+		"wool_red": {
+			"base_color": [0.28, 0.06, 0.04],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "madder-red wool: blankets, rugs"
+		},
+		"wool_grey": {
+			"base_color": [0.22, 0.21, 0.19],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "undyed grey wool: a poor bed's blanket"
+		},
+		"burlap": {
+			"base_color": [0.36, 0.27, 0.16],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "coarse sacking: sacks, a straw pallet, a doorway's curtain"
+		},
+		"velvet_red": {
+			"base_color": [0.2, 0.025, 0.03],
+			"roughness": 0.8,
+			"metallic": 0.0,
+			"note": "deep red velvet: the manor's curtains"
 		},
 		"steel": {
 			"base_color": [0.62, 0.63, 0.65],

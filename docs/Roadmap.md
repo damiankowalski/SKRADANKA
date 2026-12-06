@@ -503,7 +503,14 @@ choice): books (standing, lying, a stack, open), bookcases filled with books of 
 tableware and a wooden trencher, corked bottles of dark glass, candles (a stub, a cluster, a chamberstick), cutlery,
 willow baskets built in Blender (round with a handle, laundry, bread; rods swept as tubes) and yard tools (broom,
 spade, pitchfork, hoe). Plain-colour materials for leather, paper, pewter, glass, wicker and straw. The prop lab's
-clutter corner lays a feast table with them; a test checks a plate lies on it.
+clutter corner lays a feast table with them; a test checks a plate lies on it. R4 done, which finishes props part 2:
+beds and cloth built in Blender in their resting shape (no cloth simulation), with new kit pieces for stuffed shapes
+(`cushion`) and cloth laid over a top and falling in folds (`drape`): beds (a plank bed, a grand bed with a
+footboard and two pillows, a straw pallet; mattress, blanket over it, pillows with a hollow), tablecloths fitted to
+the feast and kitchen tables falling to the floor over their long sides, a folded blanket, a pillow, a rug, sacks
+(tied grain and flour, an open one with grain) and curtains (a window's, one tied back, a sacking doorway's).
+Plain-colour linen, ticking, wool, sacking and velvet. The prop lab's bedchamber puts them together; a test checks
+the grand bed is solid up to its mattress.
 
 ## Known bugs
 

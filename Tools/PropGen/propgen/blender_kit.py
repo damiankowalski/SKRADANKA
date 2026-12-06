@@ -13,6 +13,8 @@ UVs are in metres of the material's texture (`metres_per_repeat`), from the prop
 wall continue each other's stones: "box" projects each face along its main axis; ("arc", cx, cy, radius) unrolls a
 surface curved around a line along Z (a vault: U around the curve, V along Z); ("lathe", radius) one turned around
 the vertical axis (a column's shaft); ("tube", radius) a rod swept along a path, for untextured materials.
+Soft things (cushions, mattresses, cloth laid over a top or hung from a rod) are modelled in their resting shape: no
+cloth simulation.
 """
 
 import importlib.util
@@ -124,6 +126,95 @@ class Kit:
                 ring.append(tuple(p[j] + radius * (math.cos(a) * normal[j] + math.sin(a) * b[j]) for j in range(3)))
             rows.append(ring)
         self.surface(rows, material, lods, name, uv=("tube", radius), smooth=True)
+
+    def polygon(self, points, material, lods=(0, 1, 2), name="cap"):
+        """A flat face through `points` [(x, y, z), ...], counter-clockwise seen from the side it faces (a sack's
+        bottom and its tied top)."""
+        bm = bmesh.new()
+        bm.faces.new([bm.verts.new(p) for p in points])
+        bm.normal_update()
+        self._add(bm, rotation((0, 0, 0)), (0, 0, 0), material, lods, name, "box")
+
+    def sheet(self, rows, material, lods=(0, 1, 2), name="sheet", both=True):
+        """Cloth: surface() shaded round and, with `both`, its back as well (the same points facing the other way), so
+        a curtain or a tablecloth's hang has an inside."""
+        self.surface(rows, material, lods, name)
+        if both:
+            self.surface([list(reversed(row)) for row in rows], material, lods, name)
+
+    def cushion(self, centre, size, material, power=4.0, grid=(8, 6), sag=0.0, lods=(0, 1, 2), name="cushion"):
+        """A soft stuffed shape `size` (x, y, z) around `centre`: a top and a bottom that bulge from a seam round its
+        middle, |x|^p + ... rounded by `power` (2: a pillow, 6: a mattress's flat top and steep sides). `grid`
+        samples across x and z, bunched at the rim where it rounds; `sag` dents the top's middle (a head's hollow)."""
+        hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+
+        def samples(n):
+            return [math.sin(math.pi / 2 * (2 * k / n - 1)) for k in range(n + 1)]
+
+        def bulge(t):
+            return max(1.0 - abs(t) ** power, 0.0) ** (1.0 / power)
+
+        xs, zs = samples(grid[0]), samples(grid[1])
+        for side in (1, -1):
+            rows = []
+            for tz in zs:
+                row = []
+                for tx in (list(reversed(xs)) if side == 1 else xs):
+                    lift = hy * bulge(tx) * bulge(tz) - (sag * (1 - tx * tx) * (1 - tz * tz) if side == 1 else 0.0)
+                    row.append((centre[0] + hx * tx, centre[1] + side * lift, centre[2] + hz * tz))
+                rows.append(row)
+            self.surface(rows, material, lods, name)
+
+    def drape(self, top, height, drops, material, radius=0.03, folds=(0.02, 0.3), spacing=0.25, bend=3, hang=3,
+              at=(0.0, 0.0), lods=(0, 1, 2), name="cloth", both=True):
+        """Cloth laid flat over a top `top` (x, z size, centred on `at`) at `height`, hanging over its edges by `drops`
+        (-x, +x, -z, +z: metres below the top; 0 ends the cloth at that edge). It bends over each edge round `radius`
+        and falls straight, its corners lower than its sides as a square cloth's are, in folds (amplitude, period) that
+        only ever push outwards and deepen towards the hem;
+        what would reach below the floor (y = 0) lies on it instead. `spacing`: samples across the top (metres, or
+        (along x, along z): fine along a side whose fall has folds); `bend`, `hang`: samples round the edge and down the fall."""
+        hx, hz = top[0] / 2, top[1] / 2
+        r = min([radius] + [d for d in drops if d > 0])
+        quarter = r * math.pi / 2
+        longest = max(max(drops) - r, 1e-6)
+
+        def outward(drop):
+            if drop <= 0:
+                return []
+            steps = [quarter * k / bend for k in range(1, bend + 1)]
+            fall = drop - r
+            return steps + ([quarter + fall * k / hang for k in range(1, hang + 1)] if fall > 1e-6 else [])
+
+        steps = spacing if isinstance(spacing, (tuple, list)) else (spacing, spacing)
+
+        def axis(half, low, high, step):
+            count = max(1, math.ceil(2 * half / step))
+            inner = [-half + 2 * half * k / count for k in range(count + 1)]
+            return [-half - d for d in reversed(outward(low))] + inner + [half + d for d in outward(high)]
+
+        def place(u, v):
+            cu, cv = max(-hx, min(hx, u)), max(-hz, min(hz, v))
+            length = math.hypot(u - cu, v - cv)
+            if length < 1e-9:
+                return (at[0] + u, height, at[1] + v)
+            du, dv = (u - cu) / length, (v - cv) / length
+            d = length
+            if d <= quarter:
+                out, down = r * math.sin(d / r), r * (1 - math.cos(d / r))
+            else:
+                fall = d - quarter
+                wave = 2 * math.pi * (cu + cv + 0.3 * (du + dv)) / folds[1]
+                # A corner falls as a cone, spreading as it hangs, its folds taken up by the spread.
+                corner = 2 * abs(du * dv)
+                out = r + 0.3 * fall * corner + folds[0] * (1 - corner) * min(fall / longest, 1.0) * (1 + math.sin(wave)) / 2
+                down = r + fall
+                if down > height:  # on the floor: what is left lies outwards
+                    out, down = out + down - height, height
+            return (at[0] + cu + du * out, height - down, at[1] + cv + dv * out)
+
+        us, vs = axis(hx, drops[0], drops[1], steps[0]), axis(hz, drops[2], drops[3], steps[1])
+        rows = [[place(u, v) for u in reversed(us)] for v in vs]
+        self.sheet(rows, material, lods, name, both)
 
     def collide(self, centre, half_extents):
         """A collision box (the engine's BoxCollider, axis-aligned), in the prop's space."""
