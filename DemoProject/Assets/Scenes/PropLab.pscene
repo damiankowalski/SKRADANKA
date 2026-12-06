@@ -10193,6 +10193,2694 @@
         }
       },
       "Parent": "1297"
+    },
+    {
+      "ID": "1299",
+      "Components": {
+        "Tag": {
+          "Tag": "ClutterFloor"
+        },
+        "Transform": {
+          "Translation": [
+            -22.0,
+            -0.5,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12,
+            1,
+            14
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneFloor/stone_floor_1000_albedo.png",
+          "NormalTexture": "Textures/StoneFloor/stone_floor_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneFloor/stone_floor_1000_mr.png",
+          "UVScale": [
+            7,
+            6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1300",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bookcase_tall"
+        },
+        "Transform": {
+          "Translation": [
+            -24.2,
+            0,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bookcase/bookcase_tall.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1301",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.975,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.46,
+            0.975,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1300"
+    },
+    {
+      "ID": "1302",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bookcase_tall_empty"
+        },
+        "Transform": {
+          "Translation": [
+            -23.1,
+            0,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bookcase/bookcase_tall_empty.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1303",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.975,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.46,
+            0.975,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1302"
+    },
+    {
+      "ID": "1304",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bookcase_low"
+        },
+        "Transform": {
+          "Translation": [
+            -21.9,
+            0,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bookcase/bookcase_low.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1305",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.475,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.46,
+            0.475,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1304"
+    },
+    {
+      "ID": "1306",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_book_standing"
+        },
+        "Transform": {
+          "Translation": [
+            -21.7,
+            0.95,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_standing.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1307",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.12,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.02,
+            0.12,
+            0.085
+          ]
+        }
+      },
+      "Parent": "1306"
+    },
+    {
+      "ID": "1308",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_table"
+        },
+        "Transform": {
+          "Translation": [
+            -22.0,
+            0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_feast.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1309",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7575,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.3,
+            0.0225,
+            0.475
+          ]
+        }
+      },
+      "Parent": "1308"
+    },
+    {
+      "ID": "1310",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.1925,
+            0.3675,
+            -0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1308"
+    },
+    {
+      "ID": "1311",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.1925,
+            0.3675,
+            0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1308"
+    },
+    {
+      "ID": "1312",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            1.1925,
+            0.3675,
+            -0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1308"
+    },
+    {
+      "ID": "1313",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            1.1925,
+            0.3675,
+            0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1308"
+    },
+    {
+      "ID": "1314",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_plate_-9"
+        },
+        "Transform": {
+          "Translation": [
+            -22.9,
+            0.78,
+            -2.78
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_plate.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1315",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.12,
+            0.01,
+            0.12
+          ]
+        }
+      },
+      "Parent": "1314"
+    },
+    {
+      "ID": "1316",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_plate_-3"
+        },
+        "Transform": {
+          "Translation": [
+            -22.3,
+            0.78,
+            -2.78
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_plate.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1317",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.12,
+            0.01,
+            0.12
+          ]
+        }
+      },
+      "Parent": "1316"
+    },
+    {
+      "ID": "1318",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_plate_3"
+        },
+        "Transform": {
+          "Translation": [
+            -21.7,
+            0.78,
+            -2.78
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_plate.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1319",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.12,
+            0.01,
+            0.12
+          ]
+        }
+      },
+      "Parent": "1318"
+    },
+    {
+      "ID": "1320",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_trencher_9"
+        },
+        "Transform": {
+          "Translation": [
+            -21.1,
+            0.78,
+            -2.78
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_trencher.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1321",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.009,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.13,
+            0.009,
+            0.104
+          ]
+        }
+      },
+      "Parent": "1320"
+    },
+    {
+      "ID": "1322",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_goblet_-9"
+        },
+        "Transform": {
+          "Translation": [
+            -22.9,
+            0.78,
+            -3.05
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_goblet.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1323",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.085,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.085,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1322"
+    },
+    {
+      "ID": "1324",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_goblet_3"
+        },
+        "Transform": {
+          "Translation": [
+            -21.7,
+            0.78,
+            -3.05
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_goblet.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1325",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.085,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.085,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1324"
+    },
+    {
+      "ID": "1326",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_cutlery_knife_-6"
+        },
+        "Transform": {
+          "Translation": [
+            -22.6,
+            0.78,
+            -2.75
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cutlery/cutlery_knife.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1327",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0184,
+            0.007,
+            -0.0005
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1234,
+            0.007,
+            0.0115
+          ]
+        }
+      },
+      "Parent": "1326"
+    },
+    {
+      "ID": "1328",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_cutlery_spoon_0"
+        },
+        "Transform": {
+          "Translation": [
+            -22.0,
+            0.78,
+            -2.75
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cutlery/cutlery_spoon.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1329",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.011,
+            0.0062,
+            -0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.076,
+            0.0062,
+            0.0234
+          ]
+        }
+      },
+      "Parent": "1328"
+    },
+    {
+      "ID": "1330",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tableware_platter_-1"
+        },
+        "Transform": {
+          "Translation": [
+            -22.1,
+            0.78,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_platter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1331",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.013,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.013,
+            0.21
+          ]
+        }
+      },
+      "Parent": "1330"
+    },
+    {
+      "ID": "1332",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bottle_wine_6"
+        },
+        "Transform": {
+          "Translation": [
+            -21.4,
+            0.78,
+            -3.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_wine.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1333",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1535,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.036,
+            0.1535,
+            0.036
+          ]
+        }
+      },
+      "Parent": "1332"
+    },
+    {
+      "ID": "1334",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bottle_squat_8"
+        },
+        "Transform": {
+          "Translation": [
+            -21.25,
+            0.78,
+            -3.25
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1335",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0985,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.058,
+            0.0985,
+            0.058
+          ]
+        }
+      },
+      "Parent": "1334"
+    },
+    {
+      "ID": "1336",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_bottle_tall_5"
+        },
+        "Transform": {
+          "Translation": [
+            -21.5,
+            0.78,
+            -3.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_tall.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1337",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1835,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.03,
+            0.1835,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1336"
+    },
+    {
+      "ID": "1338",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_candle_cluster_-6"
+        },
+        "Transform": {
+          "Translation": [
+            -22.55,
+            0.78,
+            -3.25
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_cluster.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1339",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.108,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.11,
+            0.108,
+            0.11
+          ]
+        }
+      },
+      "Parent": "1338"
+    },
+    {
+      "ID": "1340",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_cutlery_ladle_10"
+        },
+        "Transform": {
+          "Translation": [
+            -20.95,
+            0.78,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            30,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cutlery/cutlery_ladle.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1341",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0214,
+            0.015,
+            -0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1714,
+            0.015,
+            0.0439
+          ]
+        }
+      },
+      "Parent": "1340"
+    },
+    {
+      "ID": "1342",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_table_small"
+        },
+        "Transform": {
+          "Translation": [
+            -18.8,
+            0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_small.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1343",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7175,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.45,
+            0.0225,
+            0.3
+          ]
+        }
+      },
+      "Parent": "1342"
+    },
+    {
+      "ID": "1344",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1342"
+    },
+    {
+      "ID": "1345",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1342"
+    },
+    {
+      "ID": "1346",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1342"
+    },
+    {
+      "ID": "1347",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1342"
+    },
+    {
+      "ID": "1348",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_book_open"
+        },
+        "Transform": {
+          "Translation": [
+            -18.95,
+            0.74,
+            -2.95
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_open.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1349",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.0189,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2099,
+            0.0179,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1348"
+    },
+    {
+      "ID": "1350",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_book_stack"
+        },
+        "Transform": {
+          "Translation": [
+            -18.52,
+            0.74,
+            -3.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_stack.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1351",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.0957,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1385,
+            0.0957,
+            0.107
+          ]
+        }
+      },
+      "Parent": "1350"
+    },
+    {
+      "ID": "1352",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_book_lying"
+        },
+        "Transform": {
+          "Translation": [
+            -18.55,
+            0.74,
+            -2.85
+          ],
+          "Rotation": [
+            0,
+            20,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_lying.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1353",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.025,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.14,
+            0.025,
+            0.1
+          ]
+        }
+      },
+      "Parent": "1352"
+    },
+    {
+      "ID": "1354",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_candle_chamberstick"
+        },
+        "Transform": {
+          "Translation": [
+            -19.15,
+            0.74,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_chamberstick.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1355",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0139,
+            0.085,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0939,
+            0.085,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1354"
+    },
+    {
+      "ID": "1356",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_candle_stub"
+        },
+        "Transform": {
+          "Translation": [
+            -18.8,
+            0.74,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_stub.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1357",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.032,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.032,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1356"
+    },
+    {
+      "ID": "1358",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_basket_round"
+        },
+        "Transform": {
+          "Translation": [
+            -25.5,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/basket/basket_round.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1359",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.17,
+            0.2,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1358"
+    },
+    {
+      "ID": "1360",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_basket_laundry"
+        },
+        "Transform": {
+          "Translation": [
+            -24.6,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/basket/basket_laundry.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1361",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.285,
+            0.225,
+            0.24
+          ]
+        }
+      },
+      "Parent": "1360"
+    },
+    {
+      "ID": "1362",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_basket_bread"
+        },
+        "Transform": {
+          "Translation": [
+            -23.6,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/basket/basket_bread.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1363",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.04,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2,
+            0.04,
+            0.2
+          ]
+        }
+      },
+      "Parent": "1362"
+    },
+    {
+      "ID": "1364",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tool_broom"
+        },
+        "Transform": {
+          "Translation": [
+            -21.5,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tool/tool_broom.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1365",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.84,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.11,
+            0.84,
+            0.11
+          ]
+        }
+      },
+      "Parent": "1364"
+    },
+    {
+      "ID": "1366",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tool_spade"
+        },
+        "Transform": {
+          "Translation": [
+            -20.9,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tool/tool_spade.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1367",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.7175,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.095,
+            0.7175,
+            0.024
+          ]
+        }
+      },
+      "Parent": "1366"
+    },
+    {
+      "ID": "1368",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tool_pitchfork"
+        },
+        "Transform": {
+          "Translation": [
+            -20.3,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tool/tool_pitchfork.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1369",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.875,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.07,
+            0.875,
+            0.02
+          ]
+        }
+      },
+      "Parent": "1368"
+    },
+    {
+      "ID": "1370",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter_tool_hoe"
+        },
+        "Transform": {
+          "Translation": [
+            -19.7,
+            0,
+            0.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tool/tool_hoe.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1371",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.725,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.725,
+            0.0199
+          ]
+        }
+      },
+      "Parent": "1370"
+    },
+    {
+      "ID": "1372",
+      "Components": {
+        "Tag": {
+          "Tag": "ClutterLamp1"
+        },
+        "Transform": {
+          "Translation": [
+            -23.5,
+            2.6,
+            -4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1373",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1372"
+    },
+    {
+      "ID": "1374",
+      "Components": {
+        "Tag": {
+          "Tag": "ClutterLamp2"
+        },
+        "Transform": {
+          "Translation": [
+            -20.0,
+            2.6,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1375",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1374"
+    },
+    {
+      "ID": "1376",
+      "Components": {
+        "Tag": {
+          "Tag": "ClutterLamp3"
+        },
+        "Transform": {
+          "Translation": [
+            -23.0,
+            2.6,
+            1.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1377",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1376"
     }
   ]
 }
