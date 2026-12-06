@@ -475,9 +475,21 @@ quality is the risk) new hair styles: a braid, a ponytail, a tonsure.
    now fading in and out the same way for the eye and the guards (`FogLifetimeFade`; the guards' smoke had no
    fade-in). A drive (`DemoProject/Drives/GasMist.jsonl`) shoots one in the Stealth level.
 
-**The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
-the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0
-meshes, with the official MCP for live sessions.
+**The prop pipeline, part 2** (the owner, 2026-12-06), one PR each in this order: R1 (S-M) the doors on the levels'
+doorways; R2 (M-L) the rest of the architecture kit (floors, roof pieces, arches and vaults, columns, fences), the first
+family built in Blender (4.5 LTS, already on the Mac for the characters, run headless by the family's script); R3 (M)
+clutter (books and bookcases, plates, cups, jugs, bottles, candles, cutlery, baskets, tools; CC0 pieces only with the
+owner's approval of each download); R4 (M) beds and cloth (frames, mattresses, blankets, pillows, a tablecloth, sacks,
+curtains; soft shapes modelled, no cloth simulation). The official Blender MCP (Blender 5.1 or newer, a new install)
+waits until a family needs tuning by eye with the owner watching: it drives the same `bpy` as the scripts, so it makes
+no better models, and what is worked out in it has to go back into a script anyway. R1 done in this PR: the 42 hinged
+doors of Stealth, Mission 1, the audio lab and the cloister (and the mood lab) are PropGen's plank doors instead of
+grey slabs, fitted to their leaves (`door_variant`: three new variants, `inner`, `inner_dark` for locked doors and
+`inner_back` for a pair's second leaf, its front on the other side so both leaves show their straps together), hung
+in the leaf's old 8 cm slab, which keeps the collision and takes the boards' drawn colour; a test checks every door of
+every level. The playtester showed why the slab stays: with the model's own collision box (half a centimetre thicker)
+Mission 1's back lanes went from 19/20 to 0/20, a lamp's shadow ray grazing the church door's edge 127 s in and the
+run diverging from there. With the slab it is 19/20 again; the route's margin is that thin.
 
 ## Known bugs
 

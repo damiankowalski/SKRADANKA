@@ -1397,14 +1397,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1439,12 +1436,12 @@
       "ID": "1032",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1453,37 +1450,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1031"
+    },
+    {
+      "ID": "1033",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
       "Parent": "1030"
     },
     {
-      "ID": "1033",
+      "ID": "1034",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_01_Lintel"
@@ -1535,7 +1540,7 @@
       }
     },
     {
-      "ID": "1034",
+      "ID": "1035",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_01_Lamp"
@@ -1571,7 +1576,7 @@
       }
     },
     {
-      "ID": "1035",
+      "ID": "1036",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_02"
@@ -1609,7 +1614,7 @@
       }
     },
     {
-      "ID": "1036",
+      "ID": "1037",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1631,14 +1636,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1667,18 +1669,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1035"
+      "Parent": "1036"
     },
     {
-      "ID": "1037",
+      "ID": "1038",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1687,37 +1689,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1037"
+    },
+    {
+      "ID": "1039",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1035"
+      "Parent": "1036"
     },
     {
-      "ID": "1038",
+      "ID": "1040",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_02_Lintel"
@@ -1769,7 +1779,7 @@
       }
     },
     {
-      "ID": "1039",
+      "ID": "1041",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_02_Lamp"
@@ -1805,7 +1815,7 @@
       }
     },
     {
-      "ID": "1040",
+      "ID": "1042",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_03"
@@ -1843,7 +1853,7 @@
       }
     },
     {
-      "ID": "1041",
+      "ID": "1043",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1865,14 +1875,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1901,18 +1908,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1040"
+      "Parent": "1042"
     },
     {
-      "ID": "1042",
+      "ID": "1044",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1921,37 +1928,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1043"
+    },
+    {
+      "ID": "1045",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1042"
     },
     {
-      "ID": "1043",
+      "ID": "1046",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_03_Lintel"
@@ -2003,7 +2018,7 @@
       }
     },
     {
-      "ID": "1044",
+      "ID": "1047",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_03_Lamp"
@@ -2039,7 +2054,7 @@
       }
     },
     {
-      "ID": "1045",
+      "ID": "1048",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_04"
@@ -2077,7 +2092,7 @@
       }
     },
     {
-      "ID": "1046",
+      "ID": "1049",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2099,14 +2114,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2135,18 +2147,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1045"
+      "Parent": "1048"
     },
     {
-      "ID": "1047",
+      "ID": "1050",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2155,37 +2167,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1049"
+    },
+    {
+      "ID": "1051",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1045"
+      "Parent": "1048"
     },
     {
-      "ID": "1048",
+      "ID": "1052",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_04_Lintel"
@@ -2237,7 +2257,7 @@
       }
     },
     {
-      "ID": "1049",
+      "ID": "1053",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_04_Lamp"
@@ -2273,7 +2293,7 @@
       }
     },
     {
-      "ID": "1050",
+      "ID": "1054",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_05"
@@ -2311,7 +2331,7 @@
       }
     },
     {
-      "ID": "1051",
+      "ID": "1055",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2333,14 +2353,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2369,18 +2386,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1050"
+      "Parent": "1054"
     },
     {
-      "ID": "1052",
+      "ID": "1056",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2389,37 +2406,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1055"
+    },
+    {
+      "ID": "1057",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1050"
+      "Parent": "1054"
     },
     {
-      "ID": "1053",
+      "ID": "1058",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_05_Lintel"
@@ -2471,7 +2496,7 @@
       }
     },
     {
-      "ID": "1054",
+      "ID": "1059",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_05_Lamp"
@@ -2507,7 +2532,7 @@
       }
     },
     {
-      "ID": "1055",
+      "ID": "1060",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Game"
@@ -2545,7 +2570,7 @@
       }
     },
     {
-      "ID": "1056",
+      "ID": "1061",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2567,14 +2592,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2603,18 +2625,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1055"
+      "Parent": "1060"
     },
     {
-      "ID": "1057",
+      "ID": "1062",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2623,37 +2645,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1061"
+    },
+    {
+      "ID": "1063",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1055"
+      "Parent": "1060"
     },
     {
-      "ID": "1058",
+      "ID": "1064",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Game_Lintel"
@@ -2705,7 +2735,7 @@
       }
     },
     {
-      "ID": "1059",
+      "ID": "1065",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Game_Lamp"
@@ -2741,7 +2771,7 @@
       }
     },
     {
-      "ID": "1060",
+      "ID": "1066",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Old"
@@ -2779,7 +2809,7 @@
       }
     },
     {
-      "ID": "1061",
+      "ID": "1067",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2801,14 +2831,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2837,18 +2864,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1060"
+      "Parent": "1066"
     },
     {
-      "ID": "1062",
+      "ID": "1068",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2857,37 +2884,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1067"
+    },
+    {
+      "ID": "1069",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1060"
+      "Parent": "1066"
     },
     {
-      "ID": "1063",
+      "ID": "1070",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Old_Lintel"
@@ -2939,7 +2974,7 @@
       }
     },
     {
-      "ID": "1064",
+      "ID": "1071",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Old_Lamp"
@@ -2975,7 +3010,7 @@
       }
     },
     {
-      "ID": "1065",
+      "ID": "1072",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Locked"
@@ -3013,7 +3048,7 @@
       }
     },
     {
-      "ID": "1066",
+      "ID": "1073",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -3035,14 +3070,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.108,
+            0.105,
+            0.093,
             1.0
           ],
           "Roughness": 0.9,
@@ -3071,18 +3103,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1065"
+      "Parent": "1072"
     },
     {
-      "ID": "1067",
+      "ID": "1074",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -3091,37 +3123,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_dark.glb"
+        }
+      },
+      "Parent": "1073"
+    },
+    {
+      "ID": "1075",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1065"
+      "Parent": "1072"
     },
     {
-      "ID": "1068",
+      "ID": "1076",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Locked_Lintel"
@@ -3173,7 +3213,7 @@
       }
     },
     {
-      "ID": "1069",
+      "ID": "1077",
       "Components": {
         "Tag": {
           "Tag": "LabDoor_Locked_Lamp"
@@ -3209,7 +3249,7 @@
       }
     },
     {
-      "ID": "1070",
+      "ID": "1078",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_00"
@@ -3261,7 +3301,7 @@
       }
     },
     {
-      "ID": "1071",
+      "ID": "1079",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_01"
@@ -3313,7 +3353,7 @@
       }
     },
     {
-      "ID": "1072",
+      "ID": "1080",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_02"
@@ -3365,7 +3405,7 @@
       }
     },
     {
-      "ID": "1073",
+      "ID": "1081",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_03"
@@ -3417,7 +3457,7 @@
       }
     },
     {
-      "ID": "1074",
+      "ID": "1082",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_04"
@@ -3469,7 +3509,7 @@
       }
     },
     {
-      "ID": "1075",
+      "ID": "1083",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_05"
@@ -3521,7 +3561,7 @@
       }
     },
     {
-      "ID": "1076",
+      "ID": "1084",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_06"
@@ -3573,7 +3613,7 @@
       }
     },
     {
-      "ID": "1077",
+      "ID": "1085",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_07"
@@ -3625,7 +3665,7 @@
       }
     },
     {
-      "ID": "1078",
+      "ID": "1086",
       "Components": {
         "Tag": {
           "Tag": "DoorWall_08"
@@ -3677,7 +3717,7 @@
       }
     },
     {
-      "ID": "1079",
+      "ID": "1087",
       "Components": {
         "Tag": {
           "Tag": "Door_3m"
@@ -3713,7 +3753,7 @@
       }
     },
     {
-      "ID": "1080",
+      "ID": "1088",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -3735,14 +3775,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -3771,18 +3808,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1079"
+      "Parent": "1087"
     },
     {
-      "ID": "1081",
+      "ID": "1089",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.25,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -3791,37 +3828,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.7230657989877078,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_house.glb"
+        }
+      },
+      "Parent": "1088"
+    },
+    {
+      "ID": "1090",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.24,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1079"
+      "Parent": "1087"
     },
     {
-      "ID": "1082",
+      "ID": "1091",
       "Components": {
         "Tag": {
           "Tag": "Door_3m_JambN"
@@ -3873,7 +3918,7 @@
       }
     },
     {
-      "ID": "1083",
+      "ID": "1092",
       "Components": {
         "Tag": {
           "Tag": "Door_3m_JambS"
@@ -3925,7 +3970,7 @@
       }
     },
     {
-      "ID": "1084",
+      "ID": "1093",
       "Components": {
         "Tag": {
           "Tag": "Door_3m_Lintel"
@@ -3977,7 +4022,7 @@
       }
     },
     {
-      "ID": "1085",
+      "ID": "1094",
       "Components": {
         "Tag": {
           "Tag": "Door_3m_Lamp"
@@ -4013,7 +4058,7 @@
       }
     },
     {
-      "ID": "1086",
+      "ID": "1095",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -4057,10 +4102,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1085"
+      "Parent": "1094"
     },
     {
-      "ID": "1087",
+      "ID": "1096",
       "Components": {
         "Tag": {
           "Tag": "Door_10m"
@@ -4096,7 +4141,7 @@
       }
     },
     {
-      "ID": "1088",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -4118,14 +4163,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -4154,18 +4196,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1087"
+      "Parent": "1096"
     },
     {
-      "ID": "1089",
+      "ID": "1098",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.25,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -4174,37 +4216,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.7230657989877078,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_house.glb"
+        }
+      },
+      "Parent": "1097"
+    },
+    {
+      "ID": "1099",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.24,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1087"
+      "Parent": "1096"
     },
     {
-      "ID": "1090",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "Door_10m_JambN"
@@ -4256,7 +4306,7 @@
       }
     },
     {
-      "ID": "1091",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Door_10m_JambS"
@@ -4308,7 +4358,7 @@
       }
     },
     {
-      "ID": "1092",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Door_10m_Lintel"
@@ -4360,7 +4410,7 @@
       }
     },
     {
-      "ID": "1093",
+      "ID": "1103",
       "Components": {
         "Tag": {
           "Tag": "Door_10m_Lamp"
@@ -4396,7 +4446,7 @@
       }
     },
     {
-      "ID": "1094",
+      "ID": "1104",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -4440,10 +4490,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1093"
+      "Parent": "1103"
     },
     {
-      "ID": "1095",
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "Door_25m"
@@ -4479,7 +4529,7 @@
       }
     },
     {
-      "ID": "1096",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -4501,14 +4551,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -4537,18 +4584,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1095"
+      "Parent": "1105"
     },
     {
-      "ID": "1097",
+      "ID": "1107",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.25,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -4557,37 +4604,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.7230657989877078,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_house.glb"
+        }
+      },
+      "Parent": "1106"
+    },
+    {
+      "ID": "1108",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.24,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1095"
+      "Parent": "1105"
     },
     {
-      "ID": "1098",
+      "ID": "1109",
       "Components": {
         "Tag": {
           "Tag": "Door_25m_JambN"
@@ -4639,7 +4694,7 @@
       }
     },
     {
-      "ID": "1099",
+      "ID": "1110",
       "Components": {
         "Tag": {
           "Tag": "Door_25m_JambS"
@@ -4691,7 +4746,7 @@
       }
     },
     {
-      "ID": "1100",
+      "ID": "1111",
       "Components": {
         "Tag": {
           "Tag": "Door_25m_Lintel"
@@ -4743,7 +4798,7 @@
       }
     },
     {
-      "ID": "1101",
+      "ID": "1112",
       "Components": {
         "Tag": {
           "Tag": "Door_25m_Lamp"
@@ -4779,7 +4834,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1113",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -4823,10 +4878,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1101"
+      "Parent": "1112"
     },
     {
-      "ID": "1103",
+      "ID": "1114",
       "Components": {
         "Tag": {
           "Tag": "Ambience"
@@ -4858,7 +4913,7 @@
       }
     },
     {
-      "ID": "1104",
+      "ID": "1115",
       "Components": {
         "Tag": {
           "Tag": "Hearth"
@@ -4892,7 +4947,7 @@
       }
     },
     {
-      "ID": "1105",
+      "ID": "1116",
       "Components": {
         "Tag": {
           "Tag": "HearthStones"
@@ -4942,10 +4997,10 @@
           ]
         }
       },
-      "Parent": "1104"
+      "Parent": "1115"
     },
     {
-      "ID": "1106",
+      "ID": "1117",
       "Components": {
         "Tag": {
           "Tag": "HearthFlame"
@@ -4985,10 +5040,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1104"
+      "Parent": "1115"
     },
     {
-      "ID": "1107",
+      "ID": "1118",
       "Components": {
         "Tag": {
           "Tag": "Mist"
@@ -5022,7 +5077,7 @@
       }
     },
     {
-      "ID": "1108",
+      "ID": "1119",
       "Components": {
         "Tag": {
           "Tag": "AudioLab"

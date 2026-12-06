@@ -83,7 +83,7 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 | bench | long, short | 96 / 72 / 36 |
 | shelf | cellar, kitchen, low | 108-156 / 72-108 / 36-48 |
 | wine_rack | barrel, wall | 288-1032 / 144-312 / 60 |
-| door | cellar, house, leaf | 336-372 / 72 / 12 |
+| door | cellar, house, leaf, inner, inner_back, inner_dark | 336-372 / 72 / 12 |
 | pottery | bowl, jug, mug, storage_jar | 412-476 / 180-236 / 20-32 |
 | bucket | washtub, well | 212-236 / 60-68 / 16 |
 | candlestick | pricket, table | 126 / 74 / 20 |
@@ -104,6 +104,14 @@ A new family: copy the closest script, set `FAMILY`, `BUDGET` and `VARIANTS`, bu
 it to `families/__init__.py`, run `generate.py`, add it to the prop lab (`PROP_LAB_ROWS` in
 `Tools/BuildDemoProject.py`), render the lab and look at it. Real sizes: a chair's seat at 45 cm, a table at 76 cm,
 a door the thief walks through at 1.4 m.
+
+**The levels' doors** are these plank doors: `add_door` in `Tools/BuildDemoProject.py` gives every hinged door
+(`Scripts/World/Door.lua`) the model made for its leaf (`door_variant`: `house` for 1.4 m leaves, `inner` for 1.2 m
+ones, `inner_dark` when locked, `inner_back` for the second leaf of a pair, whose front is on +Z so that both leaves
+show their straps on the same side), fitted to the leaf by a scale within a few percent. The kinematic panel stays the
+8 cm slab it always was (what guards, the thief and the lamps' shadow rays meet), coloured as the boards are drawn
+(`DOOR_ALBEDO`, their sheets' mean linear albedo) for perception; the model hangs in it as its `Leaf`, drawn only. A
+test walks every door of every level (`LevelTests`, "Every level's doors").
 
 ## Blender
 

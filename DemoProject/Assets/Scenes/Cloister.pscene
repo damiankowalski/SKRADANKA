@@ -694,14 +694,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -736,12 +733,12 @@
       "ID": "1015",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -750,37 +747,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1014"
+    },
+    {
+      "ID": "1016",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
       "Parent": "1013"
     },
     {
-      "ID": "1016",
+      "ID": "1017",
       "Components": {
         "Tag": {
           "Tag": "DoorNorthRight"
@@ -816,7 +821,7 @@
       }
     },
     {
-      "ID": "1017",
+      "ID": "1018",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -838,14 +843,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -874,18 +876,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1016"
+      "Parent": "1017"
     },
     {
-      "ID": "1018",
+      "ID": "1019",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -894,37 +896,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_back.glb"
+        }
+      },
+      "Parent": "1018"
+    },
+    {
+      "ID": "1020",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1016"
+      "Parent": "1017"
     },
     {
-      "ID": "1019",
+      "ID": "1021",
       "Components": {
         "Tag": {
           "Tag": "InnerSouthA"
@@ -976,7 +986,7 @@
       }
     },
     {
-      "ID": "1020",
+      "ID": "1022",
       "Components": {
         "Tag": {
           "Tag": "InnerSouthB"
@@ -1028,7 +1038,7 @@
       }
     },
     {
-      "ID": "1021",
+      "ID": "1023",
       "Components": {
         "Tag": {
           "Tag": "InnerSouthLintel"
@@ -1080,7 +1090,7 @@
       }
     },
     {
-      "ID": "1022",
+      "ID": "1024",
       "Components": {
         "Tag": {
           "Tag": "DoorSouthLeft"
@@ -1116,7 +1126,7 @@
       }
     },
     {
-      "ID": "1023",
+      "ID": "1025",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1138,14 +1148,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1174,18 +1181,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1022"
+      "Parent": "1024"
     },
     {
-      "ID": "1024",
+      "ID": "1026",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1194,37 +1201,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1025"
+    },
+    {
+      "ID": "1027",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1022"
+      "Parent": "1024"
     },
     {
-      "ID": "1025",
+      "ID": "1028",
       "Components": {
         "Tag": {
           "Tag": "DoorSouthRight"
@@ -1260,7 +1275,7 @@
       }
     },
     {
-      "ID": "1026",
+      "ID": "1029",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1282,14 +1297,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1318,18 +1330,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1025"
+      "Parent": "1028"
     },
     {
-      "ID": "1027",
+      "ID": "1030",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1338,37 +1350,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_back.glb"
+        }
+      },
+      "Parent": "1029"
+    },
+    {
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1025"
+      "Parent": "1028"
     },
     {
-      "ID": "1028",
+      "ID": "1032",
       "Components": {
         "Tag": {
           "Tag": "InnerWestA"
@@ -1420,7 +1440,7 @@
       }
     },
     {
-      "ID": "1029",
+      "ID": "1033",
       "Components": {
         "Tag": {
           "Tag": "InnerWestB"
@@ -1472,7 +1492,7 @@
       }
     },
     {
-      "ID": "1030",
+      "ID": "1034",
       "Components": {
         "Tag": {
           "Tag": "InnerWestLintel"
@@ -1524,7 +1544,7 @@
       }
     },
     {
-      "ID": "1031",
+      "ID": "1035",
       "Components": {
         "Tag": {
           "Tag": "DoorWestLeft"
@@ -1560,7 +1580,7 @@
       }
     },
     {
-      "ID": "1032",
+      "ID": "1036",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1582,14 +1602,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1618,18 +1635,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1031"
+      "Parent": "1035"
     },
     {
-      "ID": "1033",
+      "ID": "1037",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1638,37 +1655,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1036"
+    },
+    {
+      "ID": "1038",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1031"
+      "Parent": "1035"
     },
     {
-      "ID": "1034",
+      "ID": "1039",
       "Components": {
         "Tag": {
           "Tag": "DoorWestRight"
@@ -1704,7 +1729,7 @@
       }
     },
     {
-      "ID": "1035",
+      "ID": "1040",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -1726,14 +1751,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -1762,18 +1784,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1034"
+      "Parent": "1039"
     },
     {
-      "ID": "1036",
+      "ID": "1041",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -1782,37 +1804,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_back.glb"
+        }
+      },
+      "Parent": "1040"
+    },
+    {
+      "ID": "1042",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1034"
+      "Parent": "1039"
     },
     {
-      "ID": "1037",
+      "ID": "1043",
       "Components": {
         "Tag": {
           "Tag": "InnerEastA"
@@ -1864,7 +1894,7 @@
       }
     },
     {
-      "ID": "1038",
+      "ID": "1044",
       "Components": {
         "Tag": {
           "Tag": "InnerEastB"
@@ -1916,7 +1946,7 @@
       }
     },
     {
-      "ID": "1039",
+      "ID": "1045",
       "Components": {
         "Tag": {
           "Tag": "InnerEastLintel"
@@ -1968,7 +1998,7 @@
       }
     },
     {
-      "ID": "1040",
+      "ID": "1046",
       "Components": {
         "Tag": {
           "Tag": "DoorEastLeft"
@@ -2004,7 +2034,7 @@
       }
     },
     {
-      "ID": "1041",
+      "ID": "1047",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2026,14 +2056,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2062,18 +2089,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1042",
+      "ID": "1048",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2082,37 +2109,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner.glb"
+        }
+      },
+      "Parent": "1047"
+    },
+    {
+      "ID": "1049",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1043",
+      "ID": "1050",
       "Components": {
         "Tag": {
           "Tag": "DoorEastRight"
@@ -2148,7 +2183,7 @@
       }
     },
     {
-      "ID": "1044",
+      "ID": "1051",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -2170,14 +2205,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -2206,18 +2238,18 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1043"
+      "Parent": "1050"
     },
     {
-      "ID": "1045",
+      "ID": "1052",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -2226,37 +2258,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_back.glb"
+        }
+      },
+      "Parent": "1051"
+    },
+    {
+      "ID": "1053",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
-      "Parent": "1043"
+      "Parent": "1050"
     },
     {
-      "ID": "1046",
+      "ID": "1054",
       "Components": {
         "Tag": {
           "Tag": "OuterNorth"
@@ -2308,7 +2348,7 @@
       }
     },
     {
-      "ID": "1047",
+      "ID": "1055",
       "Components": {
         "Tag": {
           "Tag": "OuterSouth"
@@ -2360,7 +2400,7 @@
       }
     },
     {
-      "ID": "1048",
+      "ID": "1056",
       "Components": {
         "Tag": {
           "Tag": "OuterWestA"
@@ -2412,7 +2452,7 @@
       }
     },
     {
-      "ID": "1049",
+      "ID": "1057",
       "Components": {
         "Tag": {
           "Tag": "OuterWestB"
@@ -2464,7 +2504,7 @@
       }
     },
     {
-      "ID": "1050",
+      "ID": "1058",
       "Components": {
         "Tag": {
           "Tag": "OuterEastA"
@@ -2516,7 +2556,7 @@
       }
     },
     {
-      "ID": "1051",
+      "ID": "1059",
       "Components": {
         "Tag": {
           "Tag": "OuterEastB"
@@ -2568,7 +2608,7 @@
       }
     },
     {
-      "ID": "1052",
+      "ID": "1060",
       "Components": {
         "Tag": {
           "Tag": "RoofNorth"
@@ -2620,7 +2660,7 @@
       }
     },
     {
-      "ID": "1053",
+      "ID": "1061",
       "Components": {
         "Tag": {
           "Tag": "RoofSouth"
@@ -2672,7 +2712,7 @@
       }
     },
     {
-      "ID": "1054",
+      "ID": "1062",
       "Components": {
         "Tag": {
           "Tag": "RoofWest"
@@ -2724,7 +2764,7 @@
       }
     },
     {
-      "ID": "1055",
+      "ID": "1063",
       "Components": {
         "Tag": {
           "Tag": "RoofEast"
@@ -2776,7 +2816,7 @@
       }
     },
     {
-      "ID": "1056",
+      "ID": "1064",
       "Components": {
         "Tag": {
           "Tag": "WestWingNorth"
@@ -2828,7 +2868,7 @@
       }
     },
     {
-      "ID": "1057",
+      "ID": "1065",
       "Components": {
         "Tag": {
           "Tag": "WestWingSouth"
@@ -2880,7 +2920,7 @@
       }
     },
     {
-      "ID": "1058",
+      "ID": "1066",
       "Components": {
         "Tag": {
           "Tag": "WestWingEnd"
@@ -2932,7 +2972,7 @@
       }
     },
     {
-      "ID": "1059",
+      "ID": "1067",
       "Components": {
         "Tag": {
           "Tag": "WestWingRoof"
@@ -2984,7 +3024,7 @@
       }
     },
     {
-      "ID": "1060",
+      "ID": "1068",
       "Components": {
         "Tag": {
           "Tag": "EastWingNorth"
@@ -3036,7 +3076,7 @@
       }
     },
     {
-      "ID": "1061",
+      "ID": "1069",
       "Components": {
         "Tag": {
           "Tag": "EastWingSouth"
@@ -3088,7 +3128,7 @@
       }
     },
     {
-      "ID": "1062",
+      "ID": "1070",
       "Components": {
         "Tag": {
           "Tag": "EastWingEnd"
@@ -3140,7 +3180,7 @@
       }
     },
     {
-      "ID": "1063",
+      "ID": "1071",
       "Components": {
         "Tag": {
           "Tag": "EastWingRoof"
@@ -3192,432 +3232,6 @@
       }
     },
     {
-      "ID": "1064",
-      "Components": {
-        "Tag": {
-          "Tag": "Torch"
-        },
-        "Transform": {
-          "Translation": [
-            10.5,
-            0,
-            10.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "StimResponse": {
-          "Rules": [
-            {
-              "Stim": "Water",
-              "Threshold": 0.3,
-              "Once": false,
-              "Actions": [
-                {
-                  "Type": "DisableLights"
-                },
-                {
-                  "Type": "PlaySound",
-                  "Asset": "Audio/Hiss.wav",
-                  "Value": 0.7
-                },
-                {
-                  "Type": "SpawnPrefab",
-                  "Asset": "Prefabs/Steam.pprefab"
-                }
-              ]
-            },
-            {
-              "Stim": "Fire",
-              "Threshold": 0.3,
-              "Once": false,
-              "Actions": [
-                {
-                  "Type": "EnableLights"
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1065",
-      "Components": {
-        "Tag": {
-          "Tag": "Pole"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.6,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.08,
-            1.2,
-            0.08
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cylinder"
-        },
-        "Material": {
-          "BaseColor": [
-            0.25,
-            0.16,
-            0.1,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      },
-      "Parent": "1064"
-    },
-    {
-      "ID": "1066",
-      "Components": {
-        "Tag": {
-          "Tag": "Wrap"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.22,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.13,
-            0.16,
-            0.13
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cylinder",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            0.08,
-            0.06,
-            0.04,
-            1.0
-          ],
-          "Roughness": 1.0,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1064"
-    },
-    {
-      "ID": "1067",
-      "Components": {
-        "Tag": {
-          "Tag": "Flame"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.28,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Flame": {
-          "Height": 0.5,
-          "Radius": 0.11,
-          "Intensity": 4.5
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.55,
-            0.25
-          ],
-          "Intensity": 11.0,
-          "Range": 10.0,
-          "Flicker": 0.18,
-          "CastShadows": true
-        },
-        "StimSource": {
-          "Stim": "Fire",
-          "Delivery": "Continuous",
-          "Radius": 0.5,
-          "Intensity": 1.0
-        },
-        "SphereCollider": {
-          "Radius": 1.2
-        },
-        "RigidBody": {
-          "Type": "Static",
-          "IsTrigger": true
-        }
-      },
-      "Parent": "1064"
-    },
-    {
-      "ID": "1068",
-      "Components": {
-        "Tag": {
-          "Tag": "Torch"
-        },
-        "Transform": {
-          "Translation": [
-            -10.5,
-            0,
-            10.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "StimResponse": {
-          "Rules": [
-            {
-              "Stim": "Water",
-              "Threshold": 0.3,
-              "Once": false,
-              "Actions": [
-                {
-                  "Type": "DisableLights"
-                },
-                {
-                  "Type": "PlaySound",
-                  "Asset": "Audio/Hiss.wav",
-                  "Value": 0.7
-                },
-                {
-                  "Type": "SpawnPrefab",
-                  "Asset": "Prefabs/Steam.pprefab"
-                }
-              ]
-            },
-            {
-              "Stim": "Fire",
-              "Threshold": 0.3,
-              "Once": false,
-              "Actions": [
-                {
-                  "Type": "EnableLights"
-                }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1069",
-      "Components": {
-        "Tag": {
-          "Tag": "Pole"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.6,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.08,
-            1.2,
-            0.08
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cylinder"
-        },
-        "Material": {
-          "BaseColor": [
-            0.25,
-            0.16,
-            0.1,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      },
-      "Parent": "1068"
-    },
-    {
-      "ID": "1070",
-      "Components": {
-        "Tag": {
-          "Tag": "Wrap"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.22,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.13,
-            0.16,
-            0.13
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cylinder",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            0.08,
-            0.06,
-            0.04,
-            1.0
-          ],
-          "Roughness": 1.0,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1068"
-    },
-    {
-      "ID": "1071",
-      "Components": {
-        "Tag": {
-          "Tag": "Flame"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.28,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Flame": {
-          "Height": 0.5,
-          "Radius": 0.11,
-          "Intensity": 4.5
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.55,
-            0.25
-          ],
-          "Intensity": 11.0,
-          "Range": 10.0,
-          "Flicker": 0.18,
-          "CastShadows": true
-        },
-        "StimSource": {
-          "Stim": "Fire",
-          "Delivery": "Continuous",
-          "Radius": 0.5,
-          "Intensity": 1.0
-        },
-        "SphereCollider": {
-          "Radius": 1.2
-        },
-        "RigidBody": {
-          "Type": "Static",
-          "IsTrigger": true
-        }
-      },
-      "Parent": "1068"
-    },
-    {
       "ID": "1072",
       "Components": {
         "Tag": {
@@ -3627,7 +3241,7 @@
           "Translation": [
             10.5,
             0,
-            -10.5
+            10.5
           ],
           "Rotation": [
             0,
@@ -3812,7 +3426,7 @@
           "Intensity": 11.0,
           "Range": 10.0,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": true
         },
         "StimSource": {
           "Stim": "Fire",
@@ -3840,7 +3454,7 @@
           "Translation": [
             -10.5,
             0,
-            -10.5
+            10.5
           ],
           "Rotation": [
             0,
@@ -4025,7 +3639,7 @@
           "Intensity": 11.0,
           "Range": 10.0,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": true
         },
         "StimSource": {
           "Stim": "Fire",
@@ -4051,9 +3665,9 @@
         },
         "Transform": {
           "Translation": [
-            17,
+            10.5,
             0,
-            -1.2
+            -10.5
           ],
           "Rotation": [
             0,
@@ -4264,9 +3878,9 @@
         },
         "Transform": {
           "Translation": [
-            -17,
+            -10.5,
             0,
-            1.2
+            -10.5
           ],
           "Rotation": [
             0,
@@ -4473,6 +4087,432 @@
       "ID": "1088",
       "Components": {
         "Tag": {
+          "Tag": "Torch"
+        },
+        "Transform": {
+          "Translation": [
+            17,
+            0,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "StimResponse": {
+          "Rules": [
+            {
+              "Stim": "Water",
+              "Threshold": 0.3,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "DisableLights"
+                },
+                {
+                  "Type": "PlaySound",
+                  "Asset": "Audio/Hiss.wav",
+                  "Value": 0.7
+                },
+                {
+                  "Type": "SpawnPrefab",
+                  "Asset": "Prefabs/Steam.pprefab"
+                }
+              ]
+            },
+            {
+              "Stim": "Fire",
+              "Threshold": 0.3,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "EnableLights"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1089",
+      "Components": {
+        "Tag": {
+          "Tag": "Pole"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.6,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.08,
+            1.2,
+            0.08
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder"
+        },
+        "Material": {
+          "BaseColor": [
+            0.25,
+            0.16,
+            0.1,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "Parent": "1088"
+    },
+    {
+      "ID": "1090",
+      "Components": {
+        "Tag": {
+          "Tag": "Wrap"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.22,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.13,
+            0.16,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.08,
+            0.06,
+            0.04,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1088"
+    },
+    {
+      "ID": "1091",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.28,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.5,
+          "Radius": 0.11,
+          "Intensity": 4.5
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 11.0,
+          "Range": 10.0,
+          "Flicker": 0.18,
+          "CastShadows": false
+        },
+        "StimSource": {
+          "Stim": "Fire",
+          "Delivery": "Continuous",
+          "Radius": 0.5,
+          "Intensity": 1.0
+        },
+        "SphereCollider": {
+          "Radius": 1.2
+        },
+        "RigidBody": {
+          "Type": "Static",
+          "IsTrigger": true
+        }
+      },
+      "Parent": "1088"
+    },
+    {
+      "ID": "1092",
+      "Components": {
+        "Tag": {
+          "Tag": "Torch"
+        },
+        "Transform": {
+          "Translation": [
+            -17,
+            0,
+            1.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "StimResponse": {
+          "Rules": [
+            {
+              "Stim": "Water",
+              "Threshold": 0.3,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "DisableLights"
+                },
+                {
+                  "Type": "PlaySound",
+                  "Asset": "Audio/Hiss.wav",
+                  "Value": 0.7
+                },
+                {
+                  "Type": "SpawnPrefab",
+                  "Asset": "Prefabs/Steam.pprefab"
+                }
+              ]
+            },
+            {
+              "Stim": "Fire",
+              "Threshold": 0.3,
+              "Once": false,
+              "Actions": [
+                {
+                  "Type": "EnableLights"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1093",
+      "Components": {
+        "Tag": {
+          "Tag": "Pole"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.6,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.08,
+            1.2,
+            0.08
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder"
+        },
+        "Material": {
+          "BaseColor": [
+            0.25,
+            0.16,
+            0.1,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "Parent": "1092"
+    },
+    {
+      "ID": "1094",
+      "Components": {
+        "Tag": {
+          "Tag": "Wrap"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.22,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.13,
+            0.16,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.08,
+            0.06,
+            0.04,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1092"
+    },
+    {
+      "ID": "1095",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.28,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.5,
+          "Radius": 0.11,
+          "Intensity": 4.5
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 11.0,
+          "Range": 10.0,
+          "Flicker": 0.18,
+          "CastShadows": false
+        },
+        "StimSource": {
+          "Stim": "Fire",
+          "Delivery": "Continuous",
+          "Radius": 0.5,
+          "Intensity": 1.0
+        },
+        "SphereCollider": {
+          "Radius": 1.2
+        },
+        "RigidBody": {
+          "Type": "Static",
+          "IsTrigger": true
+        }
+      },
+      "Parent": "1092"
+    },
+    {
+      "ID": "1096",
+      "Components": {
+        "Tag": {
           "Tag": "WP_NE"
         },
         "Transform": {
@@ -4495,7 +4535,7 @@
       }
     },
     {
-      "ID": "1089",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "WP_SE"
@@ -4520,7 +4560,7 @@
       }
     },
     {
-      "ID": "1090",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "WP_SW"
@@ -4545,7 +4585,7 @@
       }
     },
     {
-      "ID": "1091",
+      "ID": "1099",
       "Components": {
         "Tag": {
           "Tag": "WP_NW"
@@ -4570,7 +4610,7 @@
       }
     },
     {
-      "ID": "1092",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "GuardNorth"
@@ -4660,7 +4700,7 @@
       }
     },
     {
-      "ID": "1093",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4728,10 +4768,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "1092"
+      "Parent": "1100"
     },
     {
-      "ID": "1094",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -4762,10 +4802,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1093"
+      "Parent": "1101"
     },
     {
-      "ID": "1095",
+      "ID": "1103",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -4796,10 +4836,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "1093"
+      "Parent": "1101"
     },
     {
-      "ID": "1096",
+      "ID": "1104",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -4834,10 +4874,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1095"
+      "Parent": "1103"
     },
     {
-      "ID": "1097",
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "GuardSouth"
@@ -4927,7 +4967,7 @@
       }
     },
     {
-      "ID": "1098",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4989,10 +5029,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1097"
+      "Parent": "1105"
     },
     {
-      "ID": "1099",
+      "ID": "1107",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -5023,10 +5063,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1098"
+      "Parent": "1106"
     },
     {
-      "ID": "1100",
+      "ID": "1108",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -5052,7 +5092,7 @@
       }
     },
     {
-      "ID": "1101",
+      "ID": "1109",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -5090,7 +5130,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1110",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -5121,10 +5161,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1101"
+      "Parent": "1109"
     },
     {
-      "ID": "1103",
+      "ID": "1111",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -5155,10 +5195,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1102"
+      "Parent": "1110"
     },
     {
-      "ID": "1104",
+      "ID": "1112",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -5189,10 +5229,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1102"
+      "Parent": "1110"
     },
     {
-      "ID": "1105",
+      "ID": "1113",
       "Components": {
         "Tag": {
           "Tag": "Goal"
@@ -5231,7 +5271,7 @@
       }
     },
     {
-      "ID": "1106",
+      "ID": "1114",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -5262,7 +5302,7 @@
       }
     },
     {
-      "ID": "1107",
+      "ID": "1115",
       "Components": {
         "Tag": {
           "Tag": "Ambience"

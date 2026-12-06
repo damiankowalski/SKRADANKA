@@ -3406,14 +3406,11 @@
             0.08
           ]
         },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
         "Material": {
           "BaseColor": [
-            0.26,
-            0.17,
-            0.1,
+            0.108,
+            0.105,
+            0.093,
             1.0
           ],
           "Roughness": 0.9,
@@ -3448,12 +3445,12 @@
       "ID": "1067",
       "Components": {
         "Tag": {
-          "Tag": "Lock"
+          "Tag": "Leaf"
         },
         "Transform": {
           "Translation": [
-            1.05,
-            1.0,
+            0,
+            -0.5,
             0
           ],
           "Rotation": [
@@ -3462,37 +3459,45 @@
             0
           ],
           "Scale": [
-            0.06,
-            0.1,
-            0.12
+            0.84530853761623,
+            0.45871559633027514,
+            12.5
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
+          "Mesh": "Models/Props/door/door_inner_dark.glb"
+        }
+      },
+      "Parent": "1066"
+    },
+    {
+      "ID": "1068",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
         },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.4,
-            0.3,
-            1.0
+        "Transform": {
+          "Translation": [
+            1.04,
+            0.95,
+            0
           ],
-          "Roughness": 0.4,
-          "Metallic": 0.8,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
             1,
             1,
             1
-          ],
-          "Translucent": false
+          ]
         }
       },
       "Parent": "1065"
     },
     {
-      "ID": "1068",
+      "ID": "1069",
       "Components": {
         "Tag": {
           "Tag": "HallFogClear"
@@ -3526,7 +3531,7 @@
       }
     },
     {
-      "ID": "1069",
+      "ID": "1070",
       "Components": {
         "Tag": {
           "Tag": "CellarFogClear"
@@ -3560,7 +3565,7 @@
       }
     },
     {
-      "ID": "1070",
+      "ID": "1071",
       "Components": {
         "Tag": {
           "Tag": "WP_A1"
@@ -3585,7 +3590,7 @@
       }
     },
     {
-      "ID": "1071",
+      "ID": "1072",
       "Components": {
         "Tag": {
           "Tag": "WP_A2"
@@ -3610,7 +3615,7 @@
       }
     },
     {
-      "ID": "1072",
+      "ID": "1073",
       "Components": {
         "Tag": {
           "Tag": "WP_A3"
@@ -3635,7 +3640,7 @@
       }
     },
     {
-      "ID": "1073",
+      "ID": "1074",
       "Components": {
         "Tag": {
           "Tag": "WP_A4"
@@ -3660,7 +3665,7 @@
       }
     },
     {
-      "ID": "1074",
+      "ID": "1075",
       "Components": {
         "Tag": {
           "Tag": "WP_A5"
@@ -3685,7 +3690,7 @@
       }
     },
     {
-      "ID": "1075",
+      "ID": "1076",
       "Components": {
         "Tag": {
           "Tag": "WP_B1"
@@ -3710,7 +3715,7 @@
       }
     },
     {
-      "ID": "1076",
+      "ID": "1077",
       "Components": {
         "Tag": {
           "Tag": "WP_B2"
@@ -3735,7 +3740,7 @@
       }
     },
     {
-      "ID": "1077",
+      "ID": "1078",
       "Components": {
         "Tag": {
           "Tag": "GuardA"
@@ -3824,7 +3829,7 @@
       }
     },
     {
-      "ID": "1078",
+      "ID": "1079",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -3888,10 +3893,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1077"
+      "Parent": "1078"
     },
     {
-      "ID": "1079",
+      "ID": "1080",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -3922,10 +3927,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1078"
+      "Parent": "1079"
     },
     {
-      "ID": "1080",
+      "ID": "1081",
       "Components": {
         "Tag": {
           "Tag": "GuardB"
@@ -4014,7 +4019,7 @@
       }
     },
     {
-      "ID": "1081",
+      "ID": "1082",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4080,10 +4085,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "1080"
+      "Parent": "1081"
     },
     {
-      "ID": "1082",
+      "ID": "1083",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -4114,10 +4119,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1081"
+      "Parent": "1082"
     },
     {
-      "ID": "1083",
+      "ID": "1084",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -4148,10 +4153,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "1081"
+      "Parent": "1082"
     },
     {
-      "ID": "1084",
+      "ID": "1085",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -4186,10 +4191,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1083"
+      "Parent": "1084"
     },
     {
-      "ID": "1085",
+      "ID": "1086",
       "Components": {
         "Tag": {
           "Tag": "HallCarpet"
@@ -4245,7 +4250,7 @@
       }
     },
     {
-      "ID": "1086",
+      "ID": "1087",
       "Components": {
         "Tag": {
           "Tag": "Grate"
@@ -4301,7 +4306,7 @@
       }
     },
     {
-      "ID": "1087",
+      "ID": "1088",
       "Components": {
         "Tag": {
           "Tag": "Lawn"
@@ -4357,7 +4362,7 @@
       }
     },
     {
-      "ID": "1088",
+      "ID": "1089",
       "Components": {
         "Tag": {
           "Tag": "Bucket"
@@ -4420,7 +4425,7 @@
       }
     },
     {
-      "ID": "1089",
+      "ID": "1090",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -4446,7 +4451,7 @@
       }
     },
     {
-      "ID": "1090",
+      "ID": "1091",
       "Components": {
         "Tag": {
           "Tag": "Cook"
@@ -4480,7 +4485,7 @@
       }
     },
     {
-      "ID": "1091",
+      "ID": "1092",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4546,10 +4551,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1090"
+      "Parent": "1091"
     },
     {
-      "ID": "1092",
+      "ID": "1093",
       "Components": {
         "Tag": {
           "Tag": "KitchenZone"
@@ -4582,7 +4587,7 @@
       }
     },
     {
-      "ID": "1093",
+      "ID": "1094",
       "Components": {
         "Tag": {
           "Tag": "WP_S1"
@@ -4607,7 +4612,7 @@
       }
     },
     {
-      "ID": "1094",
+      "ID": "1095",
       "Components": {
         "Tag": {
           "Tag": "WP_S2"
@@ -4632,7 +4637,7 @@
       }
     },
     {
-      "ID": "1095",
+      "ID": "1096",
       "Components": {
         "Tag": {
           "Tag": "WP_S3"
@@ -4657,7 +4662,7 @@
       }
     },
     {
-      "ID": "1096",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "Servant"
@@ -4749,7 +4754,7 @@
       }
     },
     {
-      "ID": "1097",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4815,10 +4820,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1096"
+      "Parent": "1097"
     },
     {
-      "ID": "1098",
+      "ID": "1099",
       "Components": {
         "Tag": {
           "Tag": "Bell"
@@ -4855,7 +4860,7 @@
       }
     },
     {
-      "ID": "1099",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -4898,10 +4903,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1098"
+      "Parent": "1099"
     },
     {
-      "ID": "1100",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "BellBody"
@@ -4944,10 +4949,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1098"
+      "Parent": "1099"
     },
     {
-      "ID": "1101",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Lightning"
@@ -4982,7 +4987,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1103",
       "Components": {
         "Tag": {
           "Tag": "Rain"
@@ -5013,7 +5018,7 @@
       }
     },
     {
-      "ID": "1103",
+      "ID": "1104",
       "Components": {
         "Tag": {
           "Tag": "World"
@@ -5049,7 +5054,7 @@
       }
     },
     {
-      "ID": "1104",
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "Gate"
@@ -5088,7 +5093,7 @@
       }
     },
     {
-      "ID": "1105",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "GateArch"
@@ -5140,7 +5145,7 @@
       }
     },
     {
-      "ID": "1106",
+      "ID": "1107",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -5178,7 +5183,7 @@
       }
     },
     {
-      "ID": "1107",
+      "ID": "1108",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -5209,10 +5214,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1106"
+      "Parent": "1107"
     },
     {
-      "ID": "1108",
+      "ID": "1109",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -5243,10 +5248,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1107"
+      "Parent": "1108"
     },
     {
-      "ID": "1109",
+      "ID": "1110",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -5277,10 +5282,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1107"
+      "Parent": "1108"
     },
     {
-      "ID": "1110",
+      "ID": "1111",
       "Components": {
         "Tag": {
           "Tag": "Ambience"
@@ -5312,7 +5317,7 @@
       }
     },
     {
-      "ID": "1111",
+      "ID": "1112",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -5343,7 +5348,7 @@
       }
     },
     {
-      "ID": "1112",
+      "ID": "1113",
       "Components": {
         "Tag": {
           "Tag": "HallTable"
@@ -5399,7 +5404,7 @@
       }
     },
     {
-      "ID": "1113",
+      "ID": "1114",
       "Components": {
         "Tag": {
           "Tag": "GoldGoblet"
@@ -5461,7 +5466,7 @@
       }
     },
     {
-      "ID": "1114",
+      "ID": "1115",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate"
@@ -5523,7 +5528,7 @@
       }
     },
     {
-      "ID": "1115",
+      "ID": "1116",
       "Components": {
         "Tag": {
           "Tag": "Candlestick"
@@ -5585,7 +5590,7 @@
       }
     },
     {
-      "ID": "1116",
+      "ID": "1117",
       "Components": {
         "Tag": {
           "Tag": "Chest"
@@ -5641,7 +5646,7 @@
       }
     },
     {
-      "ID": "1117",
+      "ID": "1118",
       "Components": {
         "Tag": {
           "Tag": "JewelBox"
@@ -5703,7 +5708,7 @@
       }
     },
     {
-      "ID": "1118",
+      "ID": "1119",
       "Components": {
         "Tag": {
           "Tag": "Coins"
@@ -5765,7 +5770,7 @@
       }
     },
     {
-      "ID": "1119",
+      "ID": "1120",
       "Components": {
         "Tag": {
           "Tag": "SilverRing"
@@ -5827,7 +5832,7 @@
       }
     },
     {
-      "ID": "1120",
+      "ID": "1121",
       "Components": {
         "Tag": {
           "Tag": "Emerald"
@@ -5889,7 +5894,7 @@
       }
     },
     {
-      "ID": "1121",
+      "ID": "1122",
       "Components": {
         "Tag": {
           "Tag": "CellarShelf"
@@ -5945,7 +5950,7 @@
       }
     },
     {
-      "ID": "1122",
+      "ID": "1123",
       "Components": {
         "Tag": {
           "Tag": "Wine"
@@ -6007,7 +6012,7 @@
       }
     },
     {
-      "ID": "1123",
+      "ID": "1124",
       "Components": {
         "Tag": {
           "Tag": "Strongbox"
@@ -6069,7 +6074,7 @@
       }
     },
     {
-      "ID": "1124",
+      "ID": "1125",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -6122,10 +6127,10 @@
           }
         }
       },
-      "Parent": "1077"
+      "Parent": "1078"
     },
     {
-      "ID": "1125",
+      "ID": "1126",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -6178,10 +6183,10 @@
           }
         }
       },
-      "Parent": "1080"
+      "Parent": "1081"
     },
     {
-      "ID": "1126",
+      "ID": "1127",
       "Components": {
         "Tag": {
           "Tag": "CellarKey"
@@ -6234,7 +6239,7 @@
           }
         }
       },
-      "Parent": "1080"
+      "Parent": "1081"
     }
   ]
 }

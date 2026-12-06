@@ -182,7 +182,7 @@
         },
         "Transform": {
           "Translation": [
-            -1.763,
+            -4.738,
             0,
             -13.2
           ],
@@ -248,7 +248,7 @@
         },
         "Transform": {
           "Translation": [
-            0.32,
+            -2.655,
             0,
             -13.2
           ],
@@ -314,7 +314,7 @@
         },
         "Transform": {
           "Translation": [
-            2.083,
+            -0.892,
             0,
             -13.2
           ],
@@ -376,6 +376,204 @@
       "ID": "1010",
       "Components": {
         "Tag": {
+          "Tag": "door_inner"
+        },
+        "Transform": {
+          "Translation": [
+            0.871,
+            0,
+            -13.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/door/door_inner.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1011",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.09,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.59,
+            1.09,
+            0.0425
+          ]
+        }
+      },
+      "Parent": "1010"
+    },
+    {
+      "ID": "1012",
+      "Components": {
+        "Tag": {
+          "Tag": "door_inner_back"
+        },
+        "Transform": {
+          "Translation": [
+            2.854,
+            0,
+            -13.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/door/door_inner_back.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1013",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.09,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.59,
+            1.09,
+            0.0425
+          ]
+        }
+      },
+      "Parent": "1012"
+    },
+    {
+      "ID": "1014",
+      "Components": {
+        "Tag": {
+          "Tag": "door_inner_dark"
+        },
+        "Transform": {
+          "Translation": [
+            4.837,
+            0,
+            -13.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/door/door_inner_dark.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1015",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.09,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.59,
+            1.09,
+            0.0425
+          ]
+        }
+      },
+      "Parent": "1014"
+    },
+    {
+      "ID": "1016",
+      "Components": {
+        "Tag": {
           "Tag": "shelf_kitchen"
         },
         "Transform": {
@@ -397,204 +595,6 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shelf/shelf_kitchen.glb",
-          "CastShadows": true
-        },
-        "Surface": {
-          "Material": "Wood",
-          "NoiseModifier": 0.5
-        }
-      }
-    },
-    {
-      "ID": "1011",
-      "Components": {
-        "Tag": {
-          "Tag": "Collider0"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.9,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.6,
-            0.9,
-            0.175
-          ]
-        }
-      },
-      "Parent": "1010"
-    },
-    {
-      "ID": "1012",
-      "Components": {
-        "Tag": {
-          "Tag": "shelf_cellar"
-        },
-        "Transform": {
-          "Translation": [
-            0.1,
-            0,
-            -11.0
-          ],
-          "Rotation": [
-            0,
-            0.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/shelf/shelf_cellar.glb",
-          "CastShadows": true
-        },
-        "Surface": {
-          "Material": "Wood",
-          "NoiseModifier": 0.5
-        }
-      }
-    },
-    {
-      "ID": "1013",
-      "Components": {
-        "Tag": {
-          "Tag": "Collider0"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.0,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.8,
-            1.0,
-            0.225
-          ]
-        }
-      },
-      "Parent": "1012"
-    },
-    {
-      "ID": "1014",
-      "Components": {
-        "Tag": {
-          "Tag": "shelf_low"
-        },
-        "Transform": {
-          "Translation": [
-            2.2,
-            0,
-            -11.0
-          ],
-          "Rotation": [
-            0,
-            0.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/shelf/shelf_low.glb",
-          "CastShadows": true
-        },
-        "Surface": {
-          "Material": "Wood",
-          "NoiseModifier": 0.5
-        }
-      }
-    },
-    {
-      "ID": "1015",
-      "Components": {
-        "Tag": {
-          "Tag": "Collider0"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.45,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.45,
-            0.16
-          ]
-        }
-      },
-      "Parent": "1014"
-    },
-    {
-      "ID": "1016",
-      "Components": {
-        "Tag": {
-          "Tag": "wine_rack_wall"
-        },
-        "Transform": {
-          "Translation": [
-            -1.5,
-            0,
-            -8.8
-          ],
-          "Rotation": [
-            0,
-            0.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/wine_rack/wine_rack_wall.glb",
           "CastShadows": true
         },
         "Surface": {
@@ -628,9 +628,9 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.7,
+            0.6,
             0.9,
-            0.18
+            0.175
           ]
         }
       },
@@ -638,6 +638,204 @@
     },
     {
       "ID": "1018",
+      "Components": {
+        "Tag": {
+          "Tag": "shelf_cellar"
+        },
+        "Transform": {
+          "Translation": [
+            0.1,
+            0,
+            -11.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shelf/shelf_cellar.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1019",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.8,
+            1.0,
+            0.225
+          ]
+        }
+      },
+      "Parent": "1018"
+    },
+    {
+      "ID": "1020",
+      "Components": {
+        "Tag": {
+          "Tag": "shelf_low"
+        },
+        "Transform": {
+          "Translation": [
+            2.2,
+            0,
+            -11.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shelf/shelf_low.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1021",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.45,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.45,
+            0.16
+          ]
+        }
+      },
+      "Parent": "1020"
+    },
+    {
+      "ID": "1022",
+      "Components": {
+        "Tag": {
+          "Tag": "wine_rack_wall"
+        },
+        "Transform": {
+          "Translation": [
+            -1.5,
+            0,
+            -8.8
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wine_rack/wine_rack_wall.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1023",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.9,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.7,
+            0.9,
+            0.18
+          ]
+        }
+      },
+      "Parent": "1022"
+    },
+    {
+      "ID": "1024",
       "Components": {
         "Tag": {
           "Tag": "wine_rack_barrel"
@@ -670,7 +868,7 @@
       }
     },
     {
-      "ID": "1019",
+      "ID": "1025",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -700,10 +898,10 @@
           ]
         }
       },
-      "Parent": "1018"
+      "Parent": "1024"
     },
     {
-      "ID": "1020",
+      "ID": "1026",
       "Components": {
         "Tag": {
           "Tag": "crate_small"
@@ -736,7 +934,7 @@
       }
     },
     {
-      "ID": "1021",
+      "ID": "1027",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -766,10 +964,10 @@
           ]
         }
       },
-      "Parent": "1020"
+      "Parent": "1026"
     },
     {
-      "ID": "1022",
+      "ID": "1028",
       "Components": {
         "Tag": {
           "Tag": "crate_large"
@@ -802,7 +1000,7 @@
       }
     },
     {
-      "ID": "1023",
+      "ID": "1029",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -832,10 +1030,10 @@
           ]
         }
       },
-      "Parent": "1022"
+      "Parent": "1028"
     },
     {
-      "ID": "1024",
+      "ID": "1030",
       "Components": {
         "Tag": {
           "Tag": "crate_long"
@@ -868,7 +1066,7 @@
       }
     },
     {
-      "ID": "1025",
+      "ID": "1031",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -898,10 +1096,10 @@
           ]
         }
       },
-      "Parent": "1024"
+      "Parent": "1030"
     },
     {
-      "ID": "1026",
+      "ID": "1032",
       "Components": {
         "Tag": {
           "Tag": "crate_banded"
@@ -934,7 +1132,7 @@
       }
     },
     {
-      "ID": "1027",
+      "ID": "1033",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -964,10 +1162,10 @@
           ]
         }
       },
-      "Parent": "1026"
+      "Parent": "1032"
     },
     {
-      "ID": "1028",
+      "ID": "1034",
       "Components": {
         "Tag": {
           "Tag": "barrel_wine"
@@ -1000,7 +1198,7 @@
       }
     },
     {
-      "ID": "1029",
+      "ID": "1035",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1030,10 +1228,10 @@
           ]
         }
       },
-      "Parent": "1028"
+      "Parent": "1034"
     },
     {
-      "ID": "1030",
+      "ID": "1036",
       "Components": {
         "Tag": {
           "Tag": "barrel_water"
@@ -1066,7 +1264,7 @@
       }
     },
     {
-      "ID": "1031",
+      "ID": "1037",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1096,10 +1294,10 @@
           ]
         }
       },
-      "Parent": "1030"
+      "Parent": "1036"
     },
     {
-      "ID": "1032",
+      "ID": "1038",
       "Components": {
         "Tag": {
           "Tag": "barrel_keg"
@@ -1132,7 +1330,7 @@
       }
     },
     {
-      "ID": "1033",
+      "ID": "1039",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1162,10 +1360,10 @@
           ]
         }
       },
-      "Parent": "1032"
+      "Parent": "1038"
     },
     {
-      "ID": "1034",
+      "ID": "1040",
       "Components": {
         "Tag": {
           "Tag": "chest_travel"
@@ -1198,7 +1396,7 @@
       }
     },
     {
-      "ID": "1035",
+      "ID": "1041",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1228,10 +1426,10 @@
           ]
         }
       },
-      "Parent": "1034"
+      "Parent": "1040"
     },
     {
-      "ID": "1036",
+      "ID": "1042",
       "Components": {
         "Tag": {
           "Tag": "chest_strongbox"
@@ -1264,7 +1462,7 @@
       }
     },
     {
-      "ID": "1037",
+      "ID": "1043",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1294,10 +1492,10 @@
           ]
         }
       },
-      "Parent": "1036"
+      "Parent": "1042"
     },
     {
-      "ID": "1038",
+      "ID": "1044",
       "Components": {
         "Tag": {
           "Tag": "chest_dowry"
@@ -1330,7 +1528,7 @@
       }
     },
     {
-      "ID": "1039",
+      "ID": "1045",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1360,10 +1558,10 @@
           ]
         }
       },
-      "Parent": "1038"
+      "Parent": "1044"
     },
     {
-      "ID": "1040",
+      "ID": "1046",
       "Components": {
         "Tag": {
           "Tag": "table_kitchen"
@@ -1396,7 +1594,7 @@
       }
     },
     {
-      "ID": "1041",
+      "ID": "1047",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1426,10 +1624,10 @@
           ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1042",
+      "ID": "1048",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -1459,10 +1657,10 @@
           ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1043",
+      "ID": "1049",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -1492,10 +1690,10 @@
           ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1044",
+      "ID": "1050",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -1525,10 +1723,10 @@
           ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1045",
+      "ID": "1051",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -1558,10 +1756,10 @@
           ]
         }
       },
-      "Parent": "1040"
+      "Parent": "1046"
     },
     {
-      "ID": "1046",
+      "ID": "1052",
       "Components": {
         "Tag": {
           "Tag": "table_small"
@@ -1594,7 +1792,7 @@
       }
     },
     {
-      "ID": "1047",
+      "ID": "1053",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1624,10 +1822,10 @@
           ]
         }
       },
-      "Parent": "1046"
+      "Parent": "1052"
     },
     {
-      "ID": "1048",
+      "ID": "1054",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -1657,10 +1855,10 @@
           ]
         }
       },
-      "Parent": "1046"
+      "Parent": "1052"
     },
     {
-      "ID": "1049",
+      "ID": "1055",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -1690,10 +1888,10 @@
           ]
         }
       },
-      "Parent": "1046"
+      "Parent": "1052"
     },
     {
-      "ID": "1050",
+      "ID": "1056",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -1723,10 +1921,10 @@
           ]
         }
       },
-      "Parent": "1046"
+      "Parent": "1052"
     },
     {
-      "ID": "1051",
+      "ID": "1057",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -1756,10 +1954,10 @@
           ]
         }
       },
-      "Parent": "1046"
+      "Parent": "1052"
     },
     {
-      "ID": "1052",
+      "ID": "1058",
       "Components": {
         "Tag": {
           "Tag": "table_feast"
@@ -1792,7 +1990,7 @@
       }
     },
     {
-      "ID": "1053",
+      "ID": "1059",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -1822,10 +2020,10 @@
           ]
         }
       },
-      "Parent": "1052"
+      "Parent": "1058"
     },
     {
-      "ID": "1054",
+      "ID": "1060",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -1855,10 +2053,10 @@
           ]
         }
       },
-      "Parent": "1052"
+      "Parent": "1058"
     },
     {
-      "ID": "1055",
+      "ID": "1061",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -1888,10 +2086,10 @@
           ]
         }
       },
-      "Parent": "1052"
+      "Parent": "1058"
     },
     {
-      "ID": "1056",
+      "ID": "1062",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -1921,10 +2119,10 @@
           ]
         }
       },
-      "Parent": "1052"
+      "Parent": "1058"
     },
     {
-      "ID": "1057",
+      "ID": "1063",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -1954,10 +2152,10 @@
           ]
         }
       },
-      "Parent": "1052"
+      "Parent": "1058"
     },
     {
-      "ID": "1058",
+      "ID": "1064",
       "Components": {
         "Tag": {
           "Tag": "chair_plain"
@@ -1990,7 +2188,7 @@
       }
     },
     {
-      "ID": "1059",
+      "ID": "1065",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2020,10 +2218,10 @@
           ]
         }
       },
-      "Parent": "1058"
+      "Parent": "1064"
     },
     {
-      "ID": "1060",
+      "ID": "1066",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -2053,10 +2251,10 @@
           ]
         }
       },
-      "Parent": "1058"
+      "Parent": "1064"
     },
     {
-      "ID": "1061",
+      "ID": "1067",
       "Components": {
         "Tag": {
           "Tag": "chair_slatted"
@@ -2089,7 +2287,7 @@
       }
     },
     {
-      "ID": "1062",
+      "ID": "1068",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2119,10 +2317,10 @@
           ]
         }
       },
-      "Parent": "1061"
+      "Parent": "1067"
     },
     {
-      "ID": "1063",
+      "ID": "1069",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -2152,10 +2350,10 @@
           ]
         }
       },
-      "Parent": "1061"
+      "Parent": "1067"
     },
     {
-      "ID": "1064",
+      "ID": "1070",
       "Components": {
         "Tag": {
           "Tag": "stool_milking"
@@ -2188,7 +2386,7 @@
       }
     },
     {
-      "ID": "1065",
+      "ID": "1071",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2218,10 +2416,10 @@
           ]
         }
       },
-      "Parent": "1064"
+      "Parent": "1070"
     },
     {
-      "ID": "1066",
+      "ID": "1072",
       "Components": {
         "Tag": {
           "Tag": "stool_tavern"
@@ -2254,7 +2452,7 @@
       }
     },
     {
-      "ID": "1067",
+      "ID": "1073",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2284,10 +2482,10 @@
           ]
         }
       },
-      "Parent": "1066"
+      "Parent": "1072"
     },
     {
-      "ID": "1068",
+      "ID": "1074",
       "Components": {
         "Tag": {
           "Tag": "bench_short"
@@ -2320,7 +2518,7 @@
       }
     },
     {
-      "ID": "1069",
+      "ID": "1075",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2350,10 +2548,10 @@
           ]
         }
       },
-      "Parent": "1068"
+      "Parent": "1074"
     },
     {
-      "ID": "1070",
+      "ID": "1076",
       "Components": {
         "Tag": {
           "Tag": "bench_long"
@@ -2386,7 +2584,7 @@
       }
     },
     {
-      "ID": "1071",
+      "ID": "1077",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2416,10 +2614,10 @@
           ]
         }
       },
-      "Parent": "1070"
+      "Parent": "1076"
     },
     {
-      "ID": "1072",
+      "ID": "1078",
       "Components": {
         "Tag": {
           "Tag": "pottery_jug"
@@ -2452,7 +2650,7 @@
       }
     },
     {
-      "ID": "1073",
+      "ID": "1079",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2482,10 +2680,10 @@
           ]
         }
       },
-      "Parent": "1072"
+      "Parent": "1078"
     },
     {
-      "ID": "1074",
+      "ID": "1080",
       "Components": {
         "Tag": {
           "Tag": "pottery_mug"
@@ -2518,7 +2716,7 @@
       }
     },
     {
-      "ID": "1075",
+      "ID": "1081",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2548,10 +2746,10 @@
           ]
         }
       },
-      "Parent": "1074"
+      "Parent": "1080"
     },
     {
-      "ID": "1076",
+      "ID": "1082",
       "Components": {
         "Tag": {
           "Tag": "pottery_bowl"
@@ -2584,7 +2782,7 @@
       }
     },
     {
-      "ID": "1077",
+      "ID": "1083",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2614,10 +2812,10 @@
           ]
         }
       },
-      "Parent": "1076"
+      "Parent": "1082"
     },
     {
-      "ID": "1078",
+      "ID": "1084",
       "Components": {
         "Tag": {
           "Tag": "pottery_storage_jar"
@@ -2650,7 +2848,7 @@
       }
     },
     {
-      "ID": "1079",
+      "ID": "1085",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2680,10 +2878,10 @@
           ]
         }
       },
-      "Parent": "1078"
+      "Parent": "1084"
     },
     {
-      "ID": "1080",
+      "ID": "1086",
       "Components": {
         "Tag": {
           "Tag": "bucket_well"
@@ -2716,7 +2914,7 @@
       }
     },
     {
-      "ID": "1081",
+      "ID": "1087",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2746,10 +2944,10 @@
           ]
         }
       },
-      "Parent": "1080"
+      "Parent": "1086"
     },
     {
-      "ID": "1082",
+      "ID": "1088",
       "Components": {
         "Tag": {
           "Tag": "bucket_washtub"
@@ -2782,7 +2980,7 @@
       }
     },
     {
-      "ID": "1083",
+      "ID": "1089",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2812,10 +3010,10 @@
           ]
         }
       },
-      "Parent": "1082"
+      "Parent": "1088"
     },
     {
-      "ID": "1084",
+      "ID": "1090",
       "Components": {
         "Tag": {
           "Tag": "candlestick_table"
@@ -2848,7 +3046,7 @@
       }
     },
     {
-      "ID": "1085",
+      "ID": "1091",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2878,10 +3076,10 @@
           ]
         }
       },
-      "Parent": "1084"
+      "Parent": "1090"
     },
     {
-      "ID": "1086",
+      "ID": "1092",
       "Components": {
         "Tag": {
           "Tag": "candlestick_pricket"
@@ -2914,7 +3112,7 @@
       }
     },
     {
-      "ID": "1087",
+      "ID": "1093",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -2944,10 +3142,10 @@
           ]
         }
       },
-      "Parent": "1086"
+      "Parent": "1092"
     },
     {
-      "ID": "1088",
+      "ID": "1094",
       "Components": {
         "Tag": {
           "Tag": "Kit_stone_4m"
@@ -2980,7 +3178,7 @@
       }
     },
     {
-      "ID": "1089",
+      "ID": "1095",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3010,10 +3208,10 @@
           ]
         }
       },
-      "Parent": "1088"
+      "Parent": "1094"
     },
     {
-      "ID": "1090",
+      "ID": "1096",
       "Components": {
         "Tag": {
           "Tag": "Kit_stone_door"
@@ -3046,7 +3244,7 @@
       }
     },
     {
-      "ID": "1091",
+      "ID": "1097",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3076,10 +3274,10 @@
           ]
         }
       },
-      "Parent": "1090"
+      "Parent": "1096"
     },
     {
-      "ID": "1092",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -3109,10 +3307,10 @@
           ]
         }
       },
-      "Parent": "1090"
+      "Parent": "1096"
     },
     {
-      "ID": "1093",
+      "ID": "1099",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -3142,10 +3340,10 @@
           ]
         }
       },
-      "Parent": "1090"
+      "Parent": "1096"
     },
     {
-      "ID": "1094",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "Kit_stone_window"
@@ -3178,7 +3376,7 @@
       }
     },
     {
-      "ID": "1095",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3208,10 +3406,10 @@
           ]
         }
       },
-      "Parent": "1094"
+      "Parent": "1100"
     },
     {
-      "ID": "1096",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -3241,10 +3439,10 @@
           ]
         }
       },
-      "Parent": "1094"
+      "Parent": "1100"
     },
     {
-      "ID": "1097",
+      "ID": "1103",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -3274,10 +3472,10 @@
           ]
         }
       },
-      "Parent": "1094"
+      "Parent": "1100"
     },
     {
-      "ID": "1098",
+      "ID": "1104",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -3307,10 +3505,10 @@
           ]
         }
       },
-      "Parent": "1094"
+      "Parent": "1100"
     },
     {
-      "ID": "1099",
+      "ID": "1105",
       "Components": {
         "Tag": {
           "Tag": "Kit_stone_2m"
@@ -3343,7 +3541,7 @@
       }
     },
     {
-      "ID": "1100",
+      "ID": "1106",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3373,10 +3571,10 @@
           ]
         }
       },
-      "Parent": "1099"
+      "Parent": "1105"
     },
     {
-      "ID": "1101",
+      "ID": "1107",
       "Components": {
         "Tag": {
           "Tag": "Kit_plaster_4m"
@@ -3409,7 +3607,7 @@
       }
     },
     {
-      "ID": "1102",
+      "ID": "1108",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3439,10 +3637,10 @@
           ]
         }
       },
-      "Parent": "1101"
+      "Parent": "1107"
     },
     {
-      "ID": "1103",
+      "ID": "1109",
       "Components": {
         "Tag": {
           "Tag": "Kit_plaster_window"
@@ -3475,7 +3673,7 @@
       }
     },
     {
-      "ID": "1104",
+      "ID": "1110",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3505,10 +3703,10 @@
           ]
         }
       },
-      "Parent": "1103"
+      "Parent": "1109"
     },
     {
-      "ID": "1105",
+      "ID": "1111",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -3538,10 +3736,10 @@
           ]
         }
       },
-      "Parent": "1103"
+      "Parent": "1109"
     },
     {
-      "ID": "1106",
+      "ID": "1112",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -3571,10 +3769,10 @@
           ]
         }
       },
-      "Parent": "1103"
+      "Parent": "1109"
     },
     {
-      "ID": "1107",
+      "ID": "1113",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -3604,10 +3802,10 @@
           ]
         }
       },
-      "Parent": "1103"
+      "Parent": "1109"
     },
     {
-      "ID": "1108",
+      "ID": "1114",
       "Components": {
         "Tag": {
           "Tag": "Kit_post_braced"
@@ -3640,7 +3838,7 @@
       }
     },
     {
-      "ID": "1109",
+      "ID": "1115",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3670,10 +3868,10 @@
           ]
         }
       },
-      "Parent": "1108"
+      "Parent": "1114"
     },
     {
-      "ID": "1110",
+      "ID": "1116",
       "Components": {
         "Tag": {
           "Tag": "Kit_post"
@@ -3706,7 +3904,7 @@
       }
     },
     {
-      "ID": "1111",
+      "ID": "1117",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3736,10 +3934,10 @@
           ]
         }
       },
-      "Parent": "1110"
+      "Parent": "1116"
     },
     {
-      "ID": "1112",
+      "ID": "1118",
       "Components": {
         "Tag": {
           "Tag": "Kit_beam"
@@ -3772,7 +3970,7 @@
       }
     },
     {
-      "ID": "1113",
+      "ID": "1119",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3802,10 +4000,10 @@
           ]
         }
       },
-      "Parent": "1112"
+      "Parent": "1118"
     },
     {
-      "ID": "1114",
+      "ID": "1120",
       "Components": {
         "Tag": {
           "Tag": "Kit_beam_long"
@@ -3838,7 +4036,7 @@
       }
     },
     {
-      "ID": "1115",
+      "ID": "1121",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3868,10 +4066,10 @@
           ]
         }
       },
-      "Parent": "1114"
+      "Parent": "1120"
     },
     {
-      "ID": "1116",
+      "ID": "1122",
       "Components": {
         "Tag": {
           "Tag": "Kit_stairs_storey"
@@ -3904,7 +4102,7 @@
       }
     },
     {
-      "ID": "1117",
+      "ID": "1123",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -3934,10 +4132,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1118",
+      "ID": "1124",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -3967,10 +4165,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1119",
+      "ID": "1125",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -4000,10 +4198,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1120",
+      "ID": "1126",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -4033,10 +4231,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1121",
+      "ID": "1127",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -4066,10 +4264,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1122",
+      "ID": "1128",
       "Components": {
         "Tag": {
           "Tag": "Collider5"
@@ -4099,10 +4297,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1123",
+      "ID": "1129",
       "Components": {
         "Tag": {
           "Tag": "Collider6"
@@ -4132,10 +4330,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1124",
+      "ID": "1130",
       "Components": {
         "Tag": {
           "Tag": "Collider7"
@@ -4165,10 +4363,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1125",
+      "ID": "1131",
       "Components": {
         "Tag": {
           "Tag": "Collider8"
@@ -4198,10 +4396,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1126",
+      "ID": "1132",
       "Components": {
         "Tag": {
           "Tag": "Collider9"
@@ -4231,10 +4429,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1127",
+      "ID": "1133",
       "Components": {
         "Tag": {
           "Tag": "Collider10"
@@ -4264,10 +4462,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1128",
+      "ID": "1134",
       "Components": {
         "Tag": {
           "Tag": "Collider11"
@@ -4297,10 +4495,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1129",
+      "ID": "1135",
       "Components": {
         "Tag": {
           "Tag": "Collider12"
@@ -4330,10 +4528,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1130",
+      "ID": "1136",
       "Components": {
         "Tag": {
           "Tag": "Collider13"
@@ -4363,10 +4561,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1131",
+      "ID": "1137",
       "Components": {
         "Tag": {
           "Tag": "Collider14"
@@ -4396,10 +4594,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1132",
+      "ID": "1138",
       "Components": {
         "Tag": {
           "Tag": "Collider15"
@@ -4429,10 +4627,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1133",
+      "ID": "1139",
       "Components": {
         "Tag": {
           "Tag": "Collider16"
@@ -4462,10 +4660,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1134",
+      "ID": "1140",
       "Components": {
         "Tag": {
           "Tag": "Collider17"
@@ -4495,10 +4693,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1135",
+      "ID": "1141",
       "Components": {
         "Tag": {
           "Tag": "Collider18"
@@ -4528,10 +4726,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1136",
+      "ID": "1142",
       "Components": {
         "Tag": {
           "Tag": "Collider19"
@@ -4561,10 +4759,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1137",
+      "ID": "1143",
       "Components": {
         "Tag": {
           "Tag": "Collider20"
@@ -4594,10 +4792,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1138",
+      "ID": "1144",
       "Components": {
         "Tag": {
           "Tag": "Collider21"
@@ -4627,10 +4825,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1139",
+      "ID": "1145",
       "Components": {
         "Tag": {
           "Tag": "Collider22"
@@ -4660,10 +4858,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1140",
+      "ID": "1146",
       "Components": {
         "Tag": {
           "Tag": "Collider23"
@@ -4693,10 +4891,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1141",
+      "ID": "1147",
       "Components": {
         "Tag": {
           "Tag": "Collider24"
@@ -4726,10 +4924,10 @@
           ]
         }
       },
-      "Parent": "1116"
+      "Parent": "1122"
     },
     {
-      "ID": "1142",
+      "ID": "1148",
       "Components": {
         "Tag": {
           "Tag": "Kit_stairs_cellar"
@@ -4762,7 +4960,7 @@
       }
     },
     {
-      "ID": "1143",
+      "ID": "1149",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -4792,10 +4990,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1144",
+      "ID": "1150",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -4825,10 +5023,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1145",
+      "ID": "1151",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -4858,10 +5056,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1146",
+      "ID": "1152",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -4891,10 +5089,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1147",
+      "ID": "1153",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -4924,10 +5122,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1148",
+      "ID": "1154",
       "Components": {
         "Tag": {
           "Tag": "Collider5"
@@ -4957,10 +5155,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1149",
+      "ID": "1155",
       "Components": {
         "Tag": {
           "Tag": "Collider6"
@@ -4990,10 +5188,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1150",
+      "ID": "1156",
       "Components": {
         "Tag": {
           "Tag": "Collider7"
@@ -5023,10 +5221,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1151",
+      "ID": "1157",
       "Components": {
         "Tag": {
           "Tag": "Collider8"
@@ -5056,10 +5254,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1152",
+      "ID": "1158",
       "Components": {
         "Tag": {
           "Tag": "Collider9"
@@ -5089,10 +5287,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1153",
+      "ID": "1159",
       "Components": {
         "Tag": {
           "Tag": "Collider10"
@@ -5122,10 +5320,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1154",
+      "ID": "1160",
       "Components": {
         "Tag": {
           "Tag": "Collider11"
@@ -5155,10 +5353,10 @@
           ]
         }
       },
-      "Parent": "1142"
+      "Parent": "1148"
     },
     {
-      "ID": "1155",
+      "ID": "1161",
       "Components": {
         "Tag": {
           "Tag": "Kit_stairs_short"
@@ -5191,7 +5389,7 @@
       }
     },
     {
-      "ID": "1156",
+      "ID": "1162",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -5221,10 +5419,10 @@
           ]
         }
       },
-      "Parent": "1155"
+      "Parent": "1161"
     },
     {
-      "ID": "1157",
+      "ID": "1163",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -5254,10 +5452,10 @@
           ]
         }
       },
-      "Parent": "1155"
+      "Parent": "1161"
     },
     {
-      "ID": "1158",
+      "ID": "1164",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -5287,10 +5485,10 @@
           ]
         }
       },
-      "Parent": "1155"
+      "Parent": "1161"
     },
     {
-      "ID": "1159",
+      "ID": "1165",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -5320,10 +5518,10 @@
           ]
         }
       },
-      "Parent": "1155"
+      "Parent": "1161"
     },
     {
-      "ID": "1160",
+      "ID": "1166",
       "Components": {
         "Tag": {
           "Tag": "KitLamp1"
@@ -5333,255 +5531,6 @@
             -3.0,
             3.0,
             -22.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Intensity": 14.0,
-          "Range": 9.0,
-          "Flicker": 0.05,
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1161",
-      "Components": {
-        "Tag": {
-          "Tag": "Glow"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.18,
-            0.24,
-            0.18
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            1.0,
-            0.85,
-            0.6,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 5.0,
-          "EmissiveColor": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1160"
-    },
-    {
-      "ID": "1162",
-      "Components": {
-        "Tag": {
-          "Tag": "KitLamp2"
-        },
-        "Transform": {
-          "Translation": [
-            4.0,
-            3.0,
-            -22.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Intensity": 14.0,
-          "Range": 9.0,
-          "Flicker": 0.05,
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1163",
-      "Components": {
-        "Tag": {
-          "Tag": "Glow"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.18,
-            0.24,
-            0.18
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            1.0,
-            0.85,
-            0.6,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 5.0,
-          "EmissiveColor": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1162"
-    },
-    {
-      "ID": "1164",
-      "Components": {
-        "Tag": {
-          "Tag": "Lamp1"
-        },
-        "Transform": {
-          "Translation": [
-            -4.5,
-            3.2,
-            -8.8
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Intensity": 14.0,
-          "Range": 9.0,
-          "Flicker": 0.05,
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1165",
-      "Components": {
-        "Tag": {
-          "Tag": "Glow"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.18,
-            0.24,
-            0.18
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            1.0,
-            0.85,
-            0.6,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 5.0,
-          "EmissiveColor": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1164"
-    },
-    {
-      "ID": "1166",
-      "Components": {
-        "Tag": {
-          "Tag": "Lamp2"
-        },
-        "Transform": {
-          "Translation": [
-            4.5,
-            3.2,
-            -8.8
           ],
           "Rotation": [
             0,
@@ -5658,13 +5607,13 @@
       "ID": "1168",
       "Components": {
         "Tag": {
-          "Tag": "Lamp3"
+          "Tag": "KitLamp2"
         },
         "Transform": {
           "Translation": [
-            -4.5,
-            3.2,
-            0
+            4.0,
+            3.0,
+            -22.0
           ],
           "Rotation": [
             0,
@@ -5741,13 +5690,13 @@
       "ID": "1170",
       "Components": {
         "Tag": {
-          "Tag": "Lamp4"
+          "Tag": "Lamp1"
         },
         "Transform": {
           "Translation": [
-            4.5,
+            -4.5,
             3.2,
-            0
+            -8.8
           ],
           "Rotation": [
             0,
@@ -5824,13 +5773,13 @@
       "ID": "1172",
       "Components": {
         "Tag": {
-          "Tag": "Lamp5"
+          "Tag": "Lamp2"
         },
         "Transform": {
           "Translation": [
-            -4.5,
+            4.5,
             3.2,
-            8.8
+            -8.8
           ],
           "Rotation": [
             0,
@@ -5907,13 +5856,13 @@
       "ID": "1174",
       "Components": {
         "Tag": {
-          "Tag": "Lamp6"
+          "Tag": "Lamp3"
         },
         "Transform": {
           "Translation": [
-            4.5,
+            -4.5,
             3.2,
-            8.8
+            0
           ],
           "Rotation": [
             0,
@@ -5985,6 +5934,255 @@
         }
       },
       "Parent": "1174"
+    },
+    {
+      "ID": "1176",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp4"
+        },
+        "Transform": {
+          "Translation": [
+            4.5,
+            3.2,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 14.0,
+          "Range": 9.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1177",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1176"
+    },
+    {
+      "ID": "1178",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp5"
+        },
+        "Transform": {
+          "Translation": [
+            -4.5,
+            3.2,
+            8.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 14.0,
+          "Range": 9.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1179",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1178"
+    },
+    {
+      "ID": "1180",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp6"
+        },
+        "Transform": {
+          "Translation": [
+            4.5,
+            3.2,
+            8.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 14.0,
+          "Range": 9.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1181",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1180"
     }
   ]
 }

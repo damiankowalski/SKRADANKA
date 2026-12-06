@@ -1195,6 +1195,50 @@ TEST_SUITE("World")
 		Project::Unload();
 	}
 
+	TEST_CASE("Every level's doors are PropGen's plank doors fitted to their doorways; a pair shows its fronts on one side")
+	{
+		for (const char* scenePath : { "Scenes/Stealth.pscene", "Scenes/Mission1.pscene", "Scenes/AudioLab.pscene", "Scenes/Cloister.pscene" })
+		{
+			CAPTURE(scenePath);
+			Level level(scenePath);
+			level.Run(0.1f);
+			// Each door: its leaf is a door model, and a ray along the doorway's middle, a metre in front, meets it.
+			// A pair's second leaf (turned half round) uses the mirrored model, so both fronts face the same way.
+			const std::string report = level.Lua(R"(
+				local doors, problems, fronts = 0, {}, {}
+				for _, e in ipairs(scene.entities_with('Script')) do
+					local d = e:script()
+					if d and d.is_door then
+						doors = doors + 1
+						local name = e:get_name()
+						local leaf = d.panel and d.panel:children()[1]
+						local mesh = leaf and leaf:get('Mesh').Mesh or ''
+						if not mesh:find('^Models/Props/door/door_') then table.insert(problems, name .. ': ' .. mesh) end
+						local f = d:facing()
+						local hit = physics.raycast(d:center() + vec3(0, 1.2, 0) + f * 1.0, f * -1, 2.0)
+						if not hit or hit.entity:get_name() ~= 'Panel' or hit.entity:parent():get_name() ~= name then
+							table.insert(problems, name .. ': the ray misses its leaf')
+						elseif math.abs(hit.distance - 0.96) > 0.03 then
+							table.insert(problems, name .. ': its front at ' .. hit.distance)
+						end
+						fronts[name] = mesh:find('inner_back') and f * -1 or f
+					end
+				end
+				for name, front in pairs(fronts) do
+					local pair = name:match('^(.*)Right$')
+					if pair and fronts[pair .. 'Left'] and front:dot(fronts[pair .. 'Left']) < 0.99 then
+						table.insert(problems, name .. ': its front faces away from its pair')
+					end
+				end
+				return doors .. ' doors; ' .. table.concat(problems, ', ')
+			)");
+			MESSAGE(report);
+			REQUIRE(report.find(" doors; ") != std::string::npos);
+			CHECK(report.substr(report.find(" doors; ") + 8) == "\""); // nothing after the count but the closing quote
+			CHECK(std::stoi(report.substr(1)) > 0);
+		}
+	}
+
 	TEST_CASE("CharacterLab: every clip plays on every character; the parts characters hide exist; they stand 1.8 m tall")
 	{
 		Level lab("Scenes/CharacterLab.pscene");
