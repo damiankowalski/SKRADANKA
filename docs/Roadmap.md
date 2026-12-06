@@ -466,7 +466,14 @@ quality is the risk) new hair styles: a braid, a ponytail, a tonsure.
    translucent sphere. A FogVolume grows a sphere shape, a tint of its own and a density that fades over its
    lifetime (`Scene/FogUtils.h` and the fog shaders together, both backends), the gas cloud uses it, and the
    perception's smoke (`SmokeVolume`) follows the same density, so guards see through it what the player sees.
-   Risk: the tint is new to the fog's lighting (one colour per volume in the froxel pass).
+   Risk: the tint is new to the fog's lighting (one colour per volume in the froxel pass). Done in this PR: a
+   FogVolume's `Shape` (`Sphere`: an ellipsoid thinning along a smoothstep, no edge), `Color` (tints the light its fog
+   sends, each volume's share of a froxel in its own colour), `Glow` (its own light, seen in the dark) and `Lifetime`
+   (fades in over 0.5 s, thins over its last third, destroyed at the end), in `FogUtils` and the fog shaders together;
+   the gas cloud is a 2.5 x 1.8 x 2.5 m pale green sphere of fog (density 0.6: as much as the old smoke through its
+   middle) with no mesh, so the guards see it through `FogMedium`, glow included. Smoke and steam keep `SmokeVolume`,
+   now fading in and out the same way for the eye and the guards (`FogLifetimeFade`; the guards' smoke had no
+   fade-in). A drive (`DemoProject/Drives/GasMist.jsonl`) shoots one in the Stealth level.
 
 **The prop pipeline, part 2**: beds and cloth, more clutter, the doors on
 the blockout's doorways, the rest of the kit (floors, roofs, arches); Blender for bevels, booleans and cleaning AI or CC0

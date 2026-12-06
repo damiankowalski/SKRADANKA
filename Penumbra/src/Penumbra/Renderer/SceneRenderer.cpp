@@ -1560,9 +1560,10 @@ namespace Penumbra {
 				GPU::FogVolume gpu;
 				gpu.CenterDensity = glm::vec4(box.Center, clear ? -1.0f : box.Density); // negative: a Clear volume
 				gpu.HalfExtentsFade = glm::vec4(box.HalfExtents, box.EdgeFade);
-				gpu.Row0 = glm::vec4(toLocal[0][0], toLocal[1][0], toLocal[2][0], 0.0f);
+				gpu.Row0 = glm::vec4(toLocal[0][0], toLocal[1][0], toLocal[2][0], box.Sphere ? 1.0f : 0.0f);
 				gpu.Row1 = glm::vec4(toLocal[0][1], toLocal[1][1], toLocal[2][1], 0.0f);
 				gpu.Row2 = glm::vec4(toLocal[0][2], toLocal[1][2], toLocal[2][2], 0.0f);
+				gpu.ColorGlow = glm::vec4(box.Color, box.Glow);
 				boxes.push_back(gpu);
 			};
 			for (const FogBox& box : fogMedium.Boxes)
@@ -1694,10 +1695,7 @@ namespace Penumbra {
 		{
 			const glm::vec3 center = scene.GetWorldPosition(Entity(handle, &scene));
 			// Temporary smoke billows in over half a second and thins out over the last third of its life.
-			float fade = 1.0f;
-			if (smoke.Lifetime > 0.0f && scene.IsRunning())
-				fade = std::clamp((smoke.Lifetime - smoke.RuntimeAge) / (smoke.Lifetime / 3.0f), 0.0f, 1.0f) *
-					   std::clamp(smoke.RuntimeAge / 0.5f, 0.0f, 1.0f);
+			const float fade = scene.IsRunning() ? FogLifetimeFade(smoke.RuntimeAge, smoke.Lifetime) : 1.0f;
 			GPU::PostConstants constants;
 			constants.Params0 = glm::vec4(center, smoke.Radius);
 			constants.Params1 = glm::vec4(smoke.Density, fade, 0.0f, 0.0f);

@@ -62,16 +62,17 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(ViewConstants) == 800, "ViewConstants must match Common.hlsli");
 
-	// A local fog box (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
+	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume
 	{
 		glm::vec4 CenterDensity;     // xyz centre, w density (negative: a Clear volume, FogVolumeMode::Clear)
 		glm::vec4 HalfExtentsFade;   // xyz half extents, w edge fade
-		glm::vec4 Row0;
+		glm::vec4 Row0;              // w: 1 for a sphere (FogVolumeShape::Sphere)
 		glm::vec4 Row1;
 		glm::vec4 Row2;
+		glm::vec4 ColorGlow;         // rgb colour, w glow
 	};
-	static_assert(sizeof(FogVolume) == 80, "FogVolume must match Fog.hlsl");
+	static_assert(sizeof(FogVolume) == 96, "FogVolume must match Fog.hlsl");
 
 	struct Light
 	{

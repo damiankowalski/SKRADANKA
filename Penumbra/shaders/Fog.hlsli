@@ -43,6 +43,17 @@ float FogBoxWeight(float3 local, float3 halfExtents, float edgeFade)
 	return edgeFade <= 0.0 ? 1.0 : saturate(depth / edgeFade);
 }
 
+// A sphere fog volume (FogVolumeShape::Sphere, an ellipsoid with these radii): thins smoothly from the middle, so it
+// shows no edge. Keep in step with FogBox::Weight.
+float FogSphereWeight(float3 local, float3 radii, float edgeFade)
+{
+	radii = max(radii, 1e-4);
+	float depth = (1.0 - length(local / radii)) * min(radii.x, min(radii.y, radii.z));
+	if (depth <= 0.0)
+		return 0.0;
+	return edgeFade <= 0.0 ? 1.0 : smoothstep(0.0, 1.0, depth / edgeFade);
+}
+
 // --- Light (FogPhase in FogUtils.h) ------------------------------------------------------------------
 
 // Henyey-Greenstein, scaled so scattering the same way in every direction gives 1.

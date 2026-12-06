@@ -214,13 +214,16 @@ def build_prefabs():
     doc.save("Prefabs/MossPatch.pprefab")
 
     # The cloud: a continuous Gas stim for a few seconds (NPCs with a Gas -> Knockout rule fall
-    # asleep in it), a little smoke for the eyes and a faint green haze for the player.
+    # asleep in it) and a soft greenish mist with no edge: a sphere fog volume, drawn by the volumetric
+    # fog and seen through by guards the same way (Scene/FogUtils.h). Through its middle it hides as
+    # much as the smoke it replaces (optical depth 1.5: half the density over the 5 m chord is lost to
+    # the soft falloff, so twice the density); its faint glow shows it in the dark. It fades in, thins
+    # over its last two seconds and is gone (the stim with it) after six.
     doc = Document("PenumbraPrefab")
-    cloud = doc.add("GasCloud", Transform=transform(),
-                    StimSource={"Stim": "Gas", "Delivery": "Continuous", "Radius": 2.5, "Intensity": 1.0},
-                    SmokeVolume={"Radius": 2.5, "Density": 0.3, "Lifetime": 6.0})
-    doc.add("Haze", cloud, Transform=transform(scale=(4.5, 3.0, 4.5)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
-            Material=material((0.45, 0.75, 0.35, 0.18), emissive=0.15, emissive_color=(0.4, 0.8, 0.3), translucent=True))
+    doc.add("GasCloud", Transform=transform(),
+            StimSource={"Stim": "Gas", "Delivery": "Continuous", "Radius": 2.5, "Intensity": 1.0},
+            FogVolume={"Mode": "Add", "Shape": "Sphere", "HalfExtents": [2.5, 1.8, 2.5], "Density": 0.6,
+                       "EdgeFade": 1.8, "Color": [0.55, 1.0, 0.45], "Glow": 0.08, "Lifetime": 6.0})
     doc.save("Prefabs/GasCloud.pprefab")
 
     doc = Document("PenumbraPrefab")

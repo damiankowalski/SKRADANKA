@@ -26,6 +26,12 @@ namespace Penumbra {
 	// Keep in step with FogPhase in shaders/Fog.hlsli.
 	float FogPhase(float cosTheta, float anisotropy);
 
+	// 0..1: how much of a passing cloud is there `age` seconds into a `lifetime` (0 = permanent: always 1). It thickens
+	// over FogFadeIn seconds and thins over the last third of its lifetime. Fog volumes and smoke (SmokeVolume) both
+	// fade this way, for the renderer and for perception.
+	constexpr float FogFadeIn = 0.5f;
+	float FogLifetimeFade(float age, float lifetime);
+
 	// What the fog does to a sight line: how much of what lies behind it gets through, and the light it
 	// adds on the way (luminance, the units of PerceptionModel::SurfaceLuminance).
 	struct FogPath
@@ -38,14 +44,28 @@ namespace Penumbra {
 	{
 		glm::vec3 Center{ 0.0f };
 		glm::quat Rotation{ 1.0f, 0.0f, 0.0f, 0.0f }; // box space to world
-		glm::vec3 HalfExtents{ 1.0f };
-		float Density = 0.0f;
+		glm::vec3 HalfExtents{ 1.0f };                // a sphere's radii (an ellipsoid)
+		float Density = 0.0f;                         // already faded over its lifetime (FogLifetimeFade)
 		float EdgeFade = 1.0f;
+		bool Sphere = false;                          // FogVolumeShape::Sphere
+		glm::vec3 Color{ 1.0f };                      // tints the light it sends (the renderer's colour)
+		float ColorLuminance = 1.0f;                  // luminance of Color (white: 1), what perception uses
+		float Glow = 0.0f;                            // its own light, luminance (before Color)
 
-		// 0..1: 1 deep inside, falling to 0 at the sides over EdgeFade metres.
+		// 0..1: 1 deep inside, falling to 0 at the sides over EdgeFade metres (a sphere: along a smoothstep, so it has
+		// no visible edge).
 		float Weight(const glm::vec3& point) const;
-		// The part of the segment from + direction * [0, length] inside the box, if any.
+		// The part of the segment from + direction * [0, length] inside the box (or sphere), if any.
 		bool Clip(const glm::vec3& from, const glm::vec3& direction, float length, float& enter, float& exit) const;
+	};
+
+	// The fog at a point: its extinction, that extinction weighted by each part's colour (luminance; the environment's
+	// fog counts as white), and the light the volumes give off themselves (per metre, like the scatter pass's rgb).
+	struct FogSample
+	{
+		float Density = 0.0f;
+		float Lit = 0.0f;
+		float Glow = 0.0f;
 	};
 
 	struct FogMedium
@@ -74,6 +94,8 @@ namespace Penumbra {
 		float ClearAt(const glm::vec3& point) const;
 		// Extinction per metre at a point: environment * (1 - ClearAt) + boxes.
 		float DensityAt(const glm::vec3& point) const;
+		// DensityAt with the colour and glow of what makes it up (FogDensityAt in shaders/Fog.hlsl).
+		FogSample SampleAt(const glm::vec3& point) const;
 		// Integral of DensityAt along the segment: exact for the environment's part, numerical
 		// (BoxSamples midpoints over the part inside each box) for the boxes, and for what the Clear volumes
 		// take away (steps of at most ClearStep metres over the parts inside any of them).
@@ -84,7 +106,8 @@ namespace Penumbra {
 		// S += T * source * (1 - exp(-density * step)), T *= exp(-density * step). The source is the
 		// fog's own glow plus Scattering times lampLight(point), the luminance the lamps send from that
 		// point towards `from` (phase and shadows included; only called where there is fog, and only
-		// with Volumetric).
+		// with Volumetric), tinted by the volumes' colours there, plus their Glow (SampleAt). A colour is
+		// taken by its luminance: exact for white lamps and fog, close for coloured ones.
 		FogPath Integrate(const glm::vec3& from, const glm::vec3& to, const std::function<float(const glm::vec3&)>& lampLight) const;
 
 		static constexpr int BoxSamples = 8;

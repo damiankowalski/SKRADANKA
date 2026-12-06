@@ -277,7 +277,9 @@ from the eye to the thief's point, `T2` and `S2` from the point on to the backgr
 Contrast and threshold use `L_p'` and `L_b'`. So a dark thief against fog lit by a lamp behind him stands out (`S2`
 brightens his background, he stays dark); bright fog between guard and thief hides him (`S1` adds the same light to
 both and the contrast falls); dark fog changes little; without fog `T = 1` and `S = 0` and nothing changes. Smoke
-(`SmokeVolume`, drawn unlit) still only multiplies the contrast by `exp(−optical depth)`.
+(`SmokeVolume`, drawn unlit) still only multiplies the contrast by `exp(−optical depth)`, fading in as it bursts and out
+over the last third of its lifetime as it is drawn (`FogLifetimeFade`). The gas bolt's cloud is a fog volume (a green
+sphere with a faint glow, `docs/Fog.md`): guards see through it, glow included, what the player sees.
 
 * **The glow** is integrated on the CPU (`FogMedium::Integrate`): steps of at most 0.75 m (at most 64, stopping once
   almost nothing gets through), each adding `T · source · (1 − e^(−σ·step))` exactly as `shaders/FogIntegrate.hlsl`

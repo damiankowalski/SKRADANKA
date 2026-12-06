@@ -205,6 +205,7 @@ namespace Penumbra {
 	private:
 		void DestroyEntityImmediate(Entity entity);
 		void FlushPendingDestroys();
+		// Ages smoke and fog volumes that have a lifetime, and destroys them at its end.
 		void UpdateSmokeVolumes(Timestep ts);
 		// Dynamic objects with a Surface ImpactLoudness make a noise (and sound) when they hit something.
 		void EmitImpactNoise(UUID object, UUID other, const glm::vec3& point, float speed);

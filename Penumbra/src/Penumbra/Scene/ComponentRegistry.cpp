@@ -410,10 +410,15 @@ namespace Penumbra {
 		void VisitFields(FogVolumeComponent& c, V&& v)
 		{
 			v("Mode", c.Mode);
+			v("Shape", c.Shape);
 			v("HalfExtents", c.HalfExtents, "m");
 			v("Density", c.Density);
 			v("EdgeFade", c.EdgeFade, "m");
+			v("Color", c.Color);
+			v("Glow", c.Glow);
+			v("Lifetime", c.Lifetime, "s");
 			v("Enabled", c.Enabled);
+			v("Age", c.RuntimeAge, FieldKind::Runtime);
 		}
 
 		template<typename V>

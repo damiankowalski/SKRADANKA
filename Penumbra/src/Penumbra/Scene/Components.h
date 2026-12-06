@@ -561,17 +561,30 @@ namespace Penumbra {
 		Clear    // an interior: the environment's fog is gone inside (other volumes' fog stays)
 	};
 
-	// Local fog: a box of extra fog (mist over a garden, a cellar's haze) added to the environment's, or (Clear) a
-	// room that keeps the level's fog out. It takes effect over EdgeFade metres from its sides (in a doorway the fog
-	// creeps in that far). Rotates with the entity; HalfExtents are metres (scale ignored). Lit like the rest of the
-	// fog and seen through the same way by guards (Scene/FogUtils.h).
+	enum class FogVolumeShape : uint8_t
+	{
+		Box = 0, // HalfExtents are the box's half sizes; the fog thins over EdgeFade metres inside its sides
+		Sphere   // HalfExtents are the radii of an ellipsoid; the fog thins smoothly over EdgeFade metres inside it
+	};
+
+	// Local fog: a box or sphere of extra fog (mist over a garden, a cellar's haze, a gas bolt's cloud) added to the
+	// environment's, or (Clear) a room that keeps the level's fog out. It takes effect over EdgeFade metres from its sides
+	// (in a doorway the fog creeps in that far). Rotates with the entity; HalfExtents are metres (scale ignored). Lit like
+	// the rest of the fog and seen through the same way by guards (Scene/FogUtils.h).
 	struct FogVolumeComponent
 	{
 		FogVolumeMode Mode = FogVolumeMode::Add;
+		FogVolumeShape Shape = FogVolumeShape::Box;
 		glm::vec3 HalfExtents{ 5.0f, 1.0f, 5.0f };
 		float Density = 0.1f; // extinction per metre added inside (Add)
 		float EdgeFade = 1.0f;
+		glm::vec3 Color{ 1.0f }; // tints the light this fog sends to the eye (Add; white: as the environment's fog)
+		float Glow = 0.0f;       // light of its own (luminance, in Color): seen in the dark (Add)
+		float Lifetime = 0.0f;  // seconds, 0 = permanent; else it fades in, thins over its last third and is destroyed
 		bool Enabled = true;
+
+		// Runtime only
+		float RuntimeAge = 0.0f;
 	};
 
 	// Smoke / fog volume that flattens contrast along sight lines passing through it.

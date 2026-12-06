@@ -31,59 +31,25 @@
           "Radius": 2.5,
           "Intensity": 1.0
         },
-        "SmokeVolume": {
-          "Radius": 2.5,
-          "Density": 0.3,
+        "FogVolume": {
+          "Mode": "Add",
+          "Shape": "Sphere",
+          "HalfExtents": [
+            2.5,
+            1.8,
+            2.5
+          ],
+          "Density": 0.6,
+          "EdgeFade": 1.8,
+          "Color": [
+            0.55,
+            1.0,
+            0.45
+          ],
+          "Glow": 0.08,
           "Lifetime": 6.0
         }
       }
-    },
-    {
-      "ID": "1001",
-      "Components": {
-        "Tag": {
-          "Tag": "Haze"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            4.5,
-            3.0,
-            4.5
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:sphere",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            0.45,
-            0.75,
-            0.35,
-            0.18
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.15,
-          "EmissiveColor": [
-            0.4,
-            0.8,
-            0.3
-          ],
-          "Translucent": true
-        }
-      },
-      "Parent": "1000"
     }
   ]
 }
