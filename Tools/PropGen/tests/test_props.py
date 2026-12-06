@@ -362,6 +362,38 @@ class BlenderFamilyTests(unittest.TestCase):
                     elif part.name in ("floor", "foot"):
                         self.assertAlmostEqual(face.normal[1], 1.0 if part.name == "floor" else -1.0, places=5)
 
+    def test_a_tablecloth_never_cuts_into_its_table_and_stays_on_the_floor(self):
+        for variant, prop in self.built["cloth"].items():
+            parameters = FAMILIES["cloth"].VARIANTS[variant]
+            if parameters["kind"] != "tablecloth":
+                continue
+            (length, width), height = parameters["size"], parameters["height"]
+            table = FAMILIES["table"].VARIANTS[variant.split("_")[1]]
+            self.assertEqual((table["length"], table["width"], table["height"]), (length, width, height), variant)
+            for lod in range(3):
+                for part in prop.parts:
+                    if lod not in part.lods:
+                        continue
+                    for face in part.faces:
+                        for x, y, z in face.points:
+                            self.assertGreaterEqual(y, -1e-6, variant)
+                            if abs(x) < length / 2 - 1e-3 and abs(z) < width / 2 - 1e-3:
+                                self.assertGreater(y, height, f"{variant} LOD{lod} at {(x, y, z)}")
+
+    def test_a_beds_blanket_and_pillows_lie_above_its_mattress(self):
+        for variant, prop in self.built["bed"].items():
+            parameters = FAMILIES["bed"].VARIANTS[variant]
+            top = parameters["rails"] + parameters["mattress"]
+            hw, hl = parameters["width"] / 2 - 0.02, parameters["length"] / 2 - 0.055  # bed.py: the mattress
+            for part in prop.parts:
+                if part.name not in ("blanket", "pillow", "turndown"):
+                    continue
+                for face in part.faces:
+                    for x, y, z in face.points:
+                        # Over the mattress's flat top (away from where it rounds) nothing sinks below it.
+                        if abs(x) < hw - 0.06 and abs(z) < hl - 0.06:
+                            self.assertGreater(y, top - 0.025, f"{variant}: {part.name} at {(x, y, z)}")
+
 
 class CommittedPropsTests(unittest.TestCase):
     def test_every_committed_prop_passes_the_checks(self):
