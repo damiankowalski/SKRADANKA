@@ -12881,6 +12881,2397 @@
         }
       },
       "Parent": "1376"
+    },
+    {
+      "ID": "1378",
+      "Components": {
+        "Tag": {
+          "Tag": "BedchamberFloor"
+        },
+        "Transform": {
+          "Translation": [
+            -22.0,
+            -0.5,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12,
+            1,
+            10
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1000_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1000_mr.png",
+          "UVScale": [
+            5,
+            6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1379",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_plaster_4m_-4"
+        },
+        "Transform": {
+          "Translation": [
+            -26.0,
+            0,
+            5.4
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1380",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1379"
+    },
+    {
+      "ID": "1381",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_plaster_window_-1"
+        },
+        "Transform": {
+          "Translation": [
+            -23.0,
+            0,
+            5.4
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_window.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1382",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.7,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1381"
+    },
+    {
+      "ID": "1383",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.7,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1381"
+    },
+    {
+      "ID": "1384",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1381"
+    },
+    {
+      "ID": "1385",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            0.5,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1381"
+    },
+    {
+      "ID": "1386",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_plaster_4m_2"
+        },
+        "Transform": {
+          "Translation": [
+            -20.0,
+            0,
+            5.4
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1387",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1386"
+    },
+    {
+      "ID": "1388",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_plaster_window_5"
+        },
+        "Transform": {
+          "Translation": [
+            -17.0,
+            0,
+            5.4
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_window.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1389",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.7,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1388"
+    },
+    {
+      "ID": "1390",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.7,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1388"
+    },
+    {
+      "ID": "1391",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1388"
+    },
+    {
+      "ID": "1392",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            0.5,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1388"
+    },
+    {
+      "ID": "1393",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_bed_grand"
+        },
+        "Transform": {
+          "Translation": [
+            -26.0,
+            0,
+            6.585
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bed/bed_grand.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1394",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.3,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.75,
+            0.3,
+            1.025
+          ]
+        }
+      },
+      "Parent": "1393"
+    },
+    {
+      "ID": "1395",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.95,
+            -0.99
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.75,
+            0.35,
+            0.035
+          ]
+        }
+      },
+      "Parent": "1393"
+    },
+    {
+      "ID": "1396",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.675,
+            0.99
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.75,
+            0.075,
+            0.035
+          ]
+        }
+      },
+      "Parent": "1393"
+    },
+    {
+      "ID": "1397",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_bed_plain"
+        },
+        "Transform": {
+          "Translation": [
+            -21.3,
+            0,
+            6.551
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bed/bed_plain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1398",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.23,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.45,
+            0.23,
+            0.975
+          ]
+        }
+      },
+      "Parent": "1397"
+    },
+    {
+      "ID": "1399",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.655,
+            -0.94
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.45,
+            0.195,
+            0.035
+          ]
+        }
+      },
+      "Parent": "1397"
+    },
+    {
+      "ID": "1400",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_bed_pallet"
+        },
+        "Transform": {
+          "Translation": [
+            -17.0,
+            0,
+            6.532
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bed/bed_pallet.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1401",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            0.07,
+            0.95
+          ]
+        }
+      },
+      "Parent": "1400"
+    },
+    {
+      "ID": "1402",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_curtain_window"
+        },
+        "Transform": {
+          "Translation": [
+            -23.75,
+            0,
+            5.64
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_window.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1403",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.32,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.68,
+            0.02,
+            0.02
+          ]
+        }
+      },
+      "Parent": "1402"
+    },
+    {
+      "ID": "1404",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_curtain_tied"
+        },
+        "Transform": {
+          "Translation": [
+            -22.25,
+            0,
+            5.706
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1405",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.32,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.68,
+            0.02,
+            0.02
+          ]
+        }
+      },
+      "Parent": "1404"
+    },
+    {
+      "ID": "1406",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_curtain_doorway"
+        },
+        "Transform": {
+          "Translation": [
+            -19.4,
+            0,
+            5.64
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_doorway.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1407",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.02,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.58,
+            0.02,
+            0.02
+          ]
+        }
+      },
+      "Parent": "1406"
+    },
+    {
+      "ID": "1408",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_chest"
+        },
+        "Transform": {
+          "Translation": [
+            -26.0,
+            0,
+            7.986
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chest/chest_dowry.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1409",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.275,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            0.275,
+            0.275
+          ]
+        }
+      },
+      "Parent": "1408"
+    },
+    {
+      "ID": "1410",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_blanket_folded"
+        },
+        "Transform": {
+          "Translation": [
+            -26.25,
+            0.561,
+            7.986
+          ],
+          "Rotation": [
+            0,
+            8,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cloth/cloth_blanket_folded.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1411",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.06,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.25,
+            0.06,
+            0.18
+          ]
+        }
+      },
+      "Parent": "1410"
+    },
+    {
+      "ID": "1412",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_pillow"
+        },
+        "Transform": {
+          "Translation": [
+            -25.7,
+            0.561,
+            7.986
+          ],
+          "Rotation": [
+            0,
+            -6,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cloth/cloth_pillow.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1413",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            0.075,
+            0.19
+          ]
+        }
+      },
+      "Parent": "1412"
+    },
+    {
+      "ID": "1414",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_rug"
+        },
+        "Transform": {
+          "Translation": [
+            -26.0,
+            0,
+            9.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cloth/cloth_rug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1415",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.006,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.8,
+            0.006,
+            0.5
+          ]
+        }
+      },
+      "Parent": "1414"
+    },
+    {
+      "ID": "1416",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_table_feast"
+        },
+        "Transform": {
+          "Translation": [
+            -24.0,
+            0,
+            12.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_feast.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1417",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7575,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.3,
+            0.0225,
+            0.475
+          ]
+        }
+      },
+      "Parent": "1416"
+    },
+    {
+      "ID": "1418",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.1925,
+            0.3675,
+            -0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1416"
+    },
+    {
+      "ID": "1419",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.1925,
+            0.3675,
+            0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1416"
+    },
+    {
+      "ID": "1420",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            1.1925,
+            0.3675,
+            -0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1416"
+    },
+    {
+      "ID": "1421",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            1.1925,
+            0.3675,
+            0.3675
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3675,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1416"
+    },
+    {
+      "ID": "1422",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_tablecloth_feast"
+        },
+        "Transform": {
+          "Translation": [
+            -24.0,
+            0,
+            12.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cloth/cloth_tablecloth_feast.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1423",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.39,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.31,
+            0.39,
+            0.485
+          ]
+        }
+      },
+      "Parent": "1422"
+    },
+    {
+      "ID": "1424",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_table_kitchen"
+        },
+        "Transform": {
+          "Translation": [
+            -19.5,
+            0,
+            12.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_kitchen.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1425",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.8,
+            0.0225,
+            0.4
+          ]
+        }
+      },
+      "Parent": "1424"
+    },
+    {
+      "ID": "1426",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1424"
+    },
+    {
+      "ID": "1427",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1424"
+    },
+    {
+      "ID": "1428",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1424"
+    },
+    {
+      "ID": "1429",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1424"
+    },
+    {
+      "ID": "1430",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_tablecloth_kitchen"
+        },
+        "Transform": {
+          "Translation": [
+            -19.5,
+            0,
+            12.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cloth/cloth_tablecloth_kitchen.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1431",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.38,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.81,
+            0.38,
+            0.41
+          ]
+        }
+      },
+      "Parent": "1430"
+    },
+    {
+      "ID": "1432",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_jug"
+        },
+        "Transform": {
+          "Translation": [
+            -19.8,
+            0.766,
+            12.4
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1433",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1432"
+    },
+    {
+      "ID": "1434",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_plate"
+        },
+        "Transform": {
+          "Translation": [
+            -19.2,
+            0.766,
+            12.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_plate.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1435",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.12,
+            0.01,
+            0.12
+          ]
+        }
+      },
+      "Parent": "1434"
+    },
+    {
+      "ID": "1436",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_sack_grain"
+        },
+        "Transform": {
+          "Translation": [
+            -17.4,
+            0,
+            9.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sack/sack_grain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1437",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.35,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.35,
+            0.1575
+          ]
+        }
+      },
+      "Parent": "1436"
+    },
+    {
+      "ID": "1438",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_sack_flour"
+        },
+        "Transform": {
+          "Translation": [
+            -16.8,
+            0,
+            9.3
+          ],
+          "Rotation": [
+            0,
+            30,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sack/sack_flour.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1439",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.25,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.18,
+            0.25,
+            0.144
+          ]
+        }
+      },
+      "Parent": "1438"
+    },
+    {
+      "ID": "1440",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_sack_open"
+        },
+        "Transform": {
+          "Translation": [
+            -17.1,
+            0,
+            9.9
+          ],
+          "Rotation": [
+            0,
+            -20,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sack/sack_open.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1441",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.24,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.24,
+            0.24,
+            0.192
+          ]
+        }
+      },
+      "Parent": "1440"
+    },
+    {
+      "ID": "1442",
+      "Components": {
+        "Tag": {
+          "Tag": "BedchamberLamp1"
+        },
+        "Transform": {
+          "Translation": [
+            -25.5,
+            2.6,
+            8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1443",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1442"
+    },
+    {
+      "ID": "1444",
+      "Components": {
+        "Tag": {
+          "Tag": "BedchamberLamp2"
+        },
+        "Transform": {
+          "Translation": [
+            -20.5,
+            2.6,
+            8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1445",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1444"
+    },
+    {
+      "ID": "1446",
+      "Components": {
+        "Tag": {
+          "Tag": "BedchamberLamp3"
+        },
+        "Transform": {
+          "Translation": [
+            -22.0,
+            2.6,
+            12.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 10.0,
+          "Range": 8.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1447",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1446"
     }
   ]
 }

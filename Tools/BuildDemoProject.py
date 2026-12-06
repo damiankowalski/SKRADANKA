@@ -2291,6 +2291,7 @@ def build_prop_lab():
         lamp(doc, f"Lamp{index + 1}", (x, 3.2, z), intensity=14.0, light_range=9.0)
     add_architecture_court(doc)
     add_clutter_corner(doc)
+    add_bedchamber(doc)
     doc.save("Scenes/PropLab.pscene")
 
 
@@ -2331,6 +2332,49 @@ def add_clutter_corner(doc):
         add_prop(doc, "tool", variant, (x0 + x, 0, 0.5), name=f"Clutter_tool_{variant}")
     for index, (x, z) in enumerate(((-1.5, -4.5), (2.0, -2.0), (-1.0, 1.0))):
         lamp(doc, f"ClutterLamp{index + 1}", (x0 + x, 2.6, z), intensity=10.0, light_range=8.0)
+
+
+# The prop lab's bedchamber (props part 2, R4), south of the clutter corner: beds against a plaster wall with
+# curtains at its window, a dowry chest with a folded blanket, a rug, tables under their cloths, and sacks.
+BEDCHAMBER_Z = 5.4  # the back wall's middle
+
+
+def add_bedchamber(doc):
+    x0, wall = CLUTTER_X, BEDCHAMBER_Z
+    box(doc, "BedchamberFloor", (x0, -0.5, 10.0), (12, 1, 10), (0.3, 0.3, 0.3), surface="Wood",
+        mat=tiled_material("Textures/Planks/planks_1000", 1.0, (5, 6)))
+    for name, x in (("plaster_4m", -4.0), ("plaster_window", -1.0), ("plaster_4m", 2.0), ("plaster_window", 5.0)):
+        add_prop(doc, "wall", name, (x0 + x, 0, wall), name=f"Bedchamber_{name}_{round(x)}")
+    front = wall + 0.15  # the wall's room side; the beds' heads and the curtains' rods against it
+
+    def at_wall(family, variant, x, gap=0.01, yaw=0.0):
+        depth = prop_provenance(family, variant)["bounds"]["max"][2]
+        add_prop(doc, family, variant, (x0 + x, 0, round(front + gap + depth, 3)), yaw=yaw, name=f"Bedchamber_{family}_{variant}")
+
+    at_wall("bed", "grand", -4.0)
+    at_wall("bed", "plain", 0.7)
+    at_wall("bed", "pallet", 5.0)
+    # The window's curtains (their fronts face -Z, so turned to face the room): one hanging, one tied back.
+    at_wall("curtain", "window", -1.75, gap=0.06, yaw=180)
+    at_wall("curtain", "tied", -0.25, gap=0.06, yaw=180)
+    at_wall("curtain", "doorway", 2.6, gap=0.06, yaw=180)
+    foot = front + prop_provenance("bed", "grand")["bounds"]["max"][2] * 2
+    chest = prop_provenance("chest", "dowry")["bounds"]["max"]
+    add_prop(doc, "chest", "dowry", (x0 - 4.0, 0, round(foot + 0.1 + chest[2], 3)), name="Bedchamber_chest")
+    add_prop(doc, "cloth", "blanket_folded", (x0 - 4.25, chest[1], round(foot + 0.1 + chest[2], 3)), yaw=8,
+             name="Bedchamber_blanket_folded")
+    add_prop(doc, "cloth", "pillow", (x0 - 3.7, chest[1], round(foot + 0.1 + chest[2], 3)), yaw=-6, name="Bedchamber_pillow")
+    add_prop(doc, "cloth", "rug", (x0 - 4.0, 0, round(foot + 1.6, 3)), name="Bedchamber_rug")
+    for table, x in (("feast", -2.0), ("kitchen", 2.5)):
+        add_prop(doc, "table", table, (x0 + x, 0, 12.5), name=f"Bedchamber_table_{table}")
+        add_prop(doc, "cloth", f"tablecloth_{table}", (x0 + x, 0, 12.5), name=f"Bedchamber_tablecloth_{table}")
+    top = prop_provenance("cloth", "tablecloth_kitchen")["bounds"]["max"][1]
+    add_prop(doc, "pottery", "jug", (x0 + 2.2, top, 12.4), name="Bedchamber_jug")
+    add_prop(doc, "tableware", "plate", (x0 + 2.8, top, 12.6), name="Bedchamber_plate")
+    for variant, x, z, yaw in (("grain", 4.6, 9.0, 0), ("flour", 5.2, 9.3, 30), ("open", 4.9, 9.9, -20)):
+        add_prop(doc, "sack", variant, (x0 + x, 0, z), yaw=yaw, name=f"Bedchamber_sack_{variant}")
+    for index, (x, z) in enumerate(((-3.5, 8.0), (1.5, 8.0), (0.0, 12.0))):
+        lamp(doc, f"BedchamberLamp{index + 1}", (x0 + x, 2.6, z), intensity=10.0, light_range=8.0)
 
 
 # The prop lab's architecture court (props part 2, R2), east of the rows: the arches in a row at the back, a ribbed
