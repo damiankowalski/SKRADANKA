@@ -571,6 +571,35 @@ The player character's jitter (Known bugs) waits for the owner to narrow it down
 **Later, discussed**: a full-screen map on a key (S as a static picture, M drawn from the level; the picture can
 come from AssetGen, see below).
 
+### Discussed: 2D art beyond tiling materials (the owner, 2026-12-06)
+
+**Open: the owner wants a talk about priorities** before the next package starts: the engine for a big map, AssetGen
+2D (below), Pixal3D, or the mission's places first. Remind the owner of it.
+
+AssetGen today makes only tileable PBR materials. What the mission also needs, none of it in the engine or the tools
+yet:
+
+* **Pictures in the UI** (S-M, engine): Lua draws only text and rectangles (`ui.text`, `ui.rect`); an image
+  (`ui.image`, a texture in screen space, both backends) is needed for menus, the HUD, inventory icons, the map and
+  readables.
+* **Non-tiling pictures** (S): paintings and portraits for the manor's walls, tapestries, the tavern's sign, posters,
+  the loading screen, the menu's background, readables' paper (Manuel's note first). On walls they are a texture on a
+  flat prop, which works today. Risk: faces in portraits and lettering on signs may come out poorly from the local
+  models; the first tries show it.
+* The items already under "art pipeline" below: the full-screen map's picture, concept art of places, img2img
+  variations (wet, mossy, dirty), emissive textures (lit windows), inventory icons with background removal
+  (BiRefNet), better height maps, upscaling.
+
+Proposed as one package, **AssetGen 2D** (M, about 2-3 PRs): 1. `ui.image` and non-tiling pictures with the same
+catalog and provenance as the materials; 2. inventory icons with background removal (a new model: the owner's
+approval before the download); 3. img2img variations and emissive textures, when the places are built.
+
+**An image studio for the owner** (discussed 2026-12-06, not approved yet): a local web page started by a script, in
+which the owner makes pictures himself as well as the agent: a Polish description translated to an editable English
+prompt, variants, favourites, edits of a chosen picture that change only what is asked (FLUX.2 klein's edit mode)
+instead of starting again, every version kept, and a picture saved as final (into the game's catalog with its
+provenance) or put aside for later. On the models already on the Mac (Z-Image Turbo, FLUX.2 klein 4B).
+
 ### Later, discussed: fog for interiors, cellars and horror
 
 Each package needs the owner's approval before its brief. All three change `FogMedium::DensityAt` and the shaders
