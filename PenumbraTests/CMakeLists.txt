@@ -58,9 +58,11 @@ add_test(NAME Scene.SightLabDrive
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo PROPERTIES LABELS gpu TIMEOUT 600)
 # A gas bolt shot in the Stealth level as the owner shoots one: its cloud is a sphere of fog that fades and is gone.
+# Small and short (the drive needs about 520 frames): on WARP the whole level is drawn every frame, and the Windows
+# debug job is near its 90-minute limit.
 add_test(NAME Scene.GasMistDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/Stealth.pscene --headless --warp
-            --fixed-timestep 0.0166667 --frames 900 --width 1280 --height 720
+            --fixed-timestep 0.0166667 --frames 660 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/GasMist.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes,
