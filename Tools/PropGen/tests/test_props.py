@@ -14,12 +14,13 @@ sys.path.insert(0, str(HERE))
 
 import generate  # noqa: E402
 from families import FAMILIES  # noqa: E402
-from propgen import check, glb  # noqa: E402
+from propgen import blender, blender_kit, check, glb  # noqa: E402
 from propgen.mesh import Prop  # noqa: E402
 
 SETTINGS = generate.config()
 ASSETS = generate.REPO / "DemoProject" / "Assets"
 SCRATCH = generate.REPO / "build" / "PropGenTests"
+BLENDER = blender.find()
 
 
 def scratch():
@@ -136,6 +137,31 @@ class MeshTests(unittest.TestCase):
         self.assertTrue(all(abs(n[1]) < 1e-9 for n in belly))
         primitive = prop.primitives(0)["clay"]
         self.assertIn(part.faces[0].vertex_normals[0], primitive[1])
+
+    def test_a_prism_faces_out_and_its_front_continues_the_props_coordinates(self):
+        prop = Prop(SETTINGS["materials"], 1)
+        prop.prism([(-3.0, 0.0), (3.0, 0.0), (0.0, 2.5)], 0.3, "plaster")
+        self.assertTrue(facing_out(prop))
+        self.assertEqual(prop.triangles(), 1 + 1 + 3 * 2)
+        front = next(f for f in prop.parts[0].faces if f.normal == (0.0, 0.0, 1.0))
+        per_metre = 1.0 / SETTINGS["materials"]["plaster"]["metres_per_repeat"]
+        for point, uv in zip(front.points, front.uvs):
+            self.assertAlmostEqual(uv[0], point[0] * per_metre)
+            self.assertAlmostEqual(uv[1], point[1] * per_metre)
+
+    def test_blender_uvs_follow_a_vaults_curve_and_a_shafts_turn(self):
+        # A vault's face over the crown: U runs on around the curve; a lathe's face across the seam stays whole.
+        per_metre = 0.5
+        points = [(0.1, 1.5 * math.cos(0.1), 0.0), (-0.1, 1.5 * math.cos(0.1), 0.0), (-0.1, 1.5, 1.0)]
+        uvs = blender_kit.uvs_of(points, (0, -1, 0), ("arc", 0, 0, 1.5), per_metre)
+        self.assertLess(uvs[0][0], uvs[1][0])
+        self.assertAlmostEqual(uvs[2][1], 1.0 * per_metre)
+        seam = [(1.0, 0.0, -0.01), (1.0, 1.0, 0.01)]
+        uvs = blender_kit.uvs_of(seam, (1, 0, 0), ("lathe", 1.0), 1.0)
+        self.assertLess(abs(uvs[0][0] - uvs[1][0]), 0.1)
+        # Box: each face along its main axis, in the prop's own metres.
+        uvs = blender_kit.uvs_of([(2.0, 1.0, 0.5)], (0.1, 0.2, 0.9), "box", 0.5)
+        self.assertEqual(uvs, [(1.0, 0.5)])
 
     def test_the_same_seed_builds_the_same_prop(self):
         a, b = (generate.build(FAMILIES["barrel"], "wine", SETTINGS)[0] for _ in range(2))
@@ -272,16 +298,75 @@ class FamilyTests(unittest.TestCase):
             self.assertEqual(caps, [], variant)
 
 
+@unittest.skipUnless(BLENDER, "Blender is not installed: the Blender families' committed files are checked instead")
+class BlenderFamilyTests(unittest.TestCase):
+    """The Blender families, built through Blender (on the owner's Mac; CI has no Blender)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.built = {name: blender.build_family(FAMILIES[name], SETTINGS["materials"], BLENDER)
+                     for name in ("arch", "vault", "column")}
+
+    def test_bevelled_blocks_are_heavier_up_close_and_the_same_size(self):
+        for name, props in self.built.items():
+            for variant, prop in props.items():
+                with self.subTest(prop=f"{name}_{variant}"):
+                    self.assertGreater(prop.triangles(0), prop.triangles(1))
+                    for a, b in zip(prop.bounds(0), prop.bounds(1)):
+                        for i in range(3):
+                            self.assertAlmostEqual(a[i], b[i], places=3)
+
+    def test_every_face_winds_with_its_normal(self):
+        for name, props in self.built.items():
+            for variant, prop in props.items():
+                for part in prop.parts:
+                    for face in part.faces:
+                        self.assertTrue(winds_with(face), f"{name}_{variant}: {part.name}")
+
+    def test_an_arch_leaves_its_opening_free_up_to_the_springing(self):
+        for variant, prop in self.built["arch"].items():
+            parameters = FAMILIES["arch"].VARIANTS[variant]
+            half, low = parameters["span"] / 2 - 0.01, parameters["springing"]
+            for centre, extents in prop.collision:
+                # No collision box reaches into the doorway below the springing.
+                overlaps_x = centre[0] - extents[0] < half and centre[0] + extents[0] > -half
+                self.assertFalse(overlaps_x and centre[1] - extents[1] < low - 0.001, f"{variant}: {centre} {extents}")
+            for part in prop.parts:
+                for face in part.faces:
+                    for p in face.points:
+                        self.assertFalse(abs(p[0]) < half and p[1] < low - 0.01, f"{variant}: {part.name} at {p}")
+
+    def test_a_vault_sits_on_its_springing_and_its_intrados_faces_the_axis(self):
+        for variant, prop in self.built["vault"].items():
+            low, high = prop.bounds(0)
+            self.assertAlmostEqual(low[1], 0.0, places=4)
+            r = FAMILIES["vault"].VARIANTS[variant]["span"] / 2
+            for part in prop.parts:
+                if part.name != "intrados":
+                    continue
+                for face in part.faces:
+                    centre = [sum(p[i] for p in face.points) / len(face.points) for i in range(3)]
+                    self.assertLess(centre[0] * face.normal[0] + centre[1] * face.normal[1], 0, variant)
+                    for n in face.vertex_normals:
+                        self.assertAlmostEqual(math.sqrt(sum(c * c for c in n)), 1.0, places=4)
+            self.assertAlmostEqual(high[1], r + FAMILIES["vault"].SHELL, places=3)
+
+
 class CommittedPropsTests(unittest.TestCase):
     def test_every_committed_prop_passes_the_checks(self):
         self.assertEqual(check.check_folder(generate.REPO / SETTINGS["output"], SETTINGS, ASSETS), [])
 
     def test_the_committed_props_are_what_the_scripts_make(self):
         # Like the demo's scenes: the scripts are the source, the files must be regenerated after a change.
+        # Blender families only where the Blender that made them is (the owner's Mac): elsewhere their sources' hash is
+        # checked below.
         out = generate.REPO / SETTINGS["output"]
+        same_blender = BLENDER and blender.version(BLENDER) == json.loads(
+            (out / "arch" / "arch_round.json").read_text(encoding="utf-8"))["blender"]
+        names = [name for name, module in FAMILIES.items() if same_blender or not generate.in_blender(module)]
         with scratch() as folder:
             fresh = Path(folder) / "Assets" / "Models" / "Props"
-            generate.generate(list(FAMILIES), SETTINGS, ASSETS, fresh)
+            generate.generate(names, SETTINGS, ASSETS, fresh, BLENDER if same_blender else None)
             for path in sorted(fresh.rglob("*")):
                 if path.is_dir():
                     continue
@@ -298,8 +383,22 @@ class CommittedPropsTests(unittest.TestCase):
                     self.assertEqual(json.loads(path.read_text()), json.loads(committed.read_text()),
                                      f"{committed.name} is stale: run Tools/PropGen/generate.py")
 
+    def test_a_blender_familys_files_were_made_from_its_current_script(self):
+        # Without Blender a Blender family cannot be rebuilt here; its provenance must name today's sources.
+        out = generate.REPO / SETTINGS["output"]
+        for name, module in FAMILIES.items():
+            if not generate.in_blender(module):
+                continue
+            expected = generate.source_hash(*generate.sources(module))
+            for variant in module.VARIANTS:
+                provenance = json.loads((out / name / f"{name}_{variant}.json").read_text(encoding="utf-8"))
+                self.assertEqual(provenance["source_hash"], expected,
+                                 f"{name}_{variant} is stale: run Tools/PropGen/generate.py {name} (needs Blender)")
+                self.assertTrue(provenance["blender"].startswith("Blender 4.5"), provenance["blender"])
+
     def test_every_family_is_well_formed(self):
         for name, module in FAMILIES.items():
+            self.assertIn(getattr(module, "ENGINE", "kit"), ("kit", "blender"))
             self.assertEqual(name, module.FAMILY)
             self.assertIn(module.BUDGET, SETTINGS["budgets"])
             self.assertTrue(module.VARIANTS, name)

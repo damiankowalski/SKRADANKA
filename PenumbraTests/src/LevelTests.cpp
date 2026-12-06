@@ -1190,6 +1190,12 @@ TEST_SUITE("World")
 		REQUIRE(hit.has_value());
 		CAPTURE(hit->Distance);
 		CHECK(Test::Near(hit->Distance, 1.5f - 0.35f, 0.02f));
+		// The court's round arch (props part 2): the thief walks through its opening, the wall over it stops a ray.
+		const glm::vec3 arch = scene.GetWorldPosition(scene.FindEntityByName("Court_arch_round"));
+		CHECK_FALSE(scene.GetPhysicsWorld()->Raycast(arch + glm::vec3(0.0f, 1.5f, -2.0f), { 0.0f, 0.0f, 1.0f }, 4.0f).has_value());
+		const auto wall = scene.GetPhysicsWorld()->Raycast(arch + glm::vec3(0.0f, 3.5f, -2.0f), { 0.0f, 0.0f, 1.0f }, 4.0f);
+		REQUIRE(wall.has_value());
+		CHECK(Test::Near(wall->Distance, 2.0f - 0.15f, 0.02f));
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 		Project::Unload();

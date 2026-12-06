@@ -7,7 +7,9 @@
 
 Per variant: <family>_<variant>.glb (LOD0), _lod1.glb, _lod2.glb and <family>_<variant>.json (the provenance: the
 script, its parameters, triangles per LOD, bounds, collision boxes, materials). Python's standard library only: no
-Blender, no packages. The output is deterministic, so a regeneration that changes nothing changes no file.
+Blender, no packages, except for the families built in Blender (ENGINE = "blender": bevelled stone), which run
+Blender without a window (propgen/blender.py); without Blender those are skipped and their committed files only
+checked. The output is deterministic, so a regeneration that changes nothing changes no file.
 """
 
 import argparse
@@ -20,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from families import FAMILIES  # noqa: E402
-from propgen import check, glb  # noqa: E402
+from propgen import blender, check, glb  # noqa: E402
 from propgen.mesh import Prop  # noqa: E402
 
 REPO = HERE.parent.parent
@@ -49,14 +51,34 @@ def build(module, variant, settings):
     return prop, parameters
 
 
-def generate(names, settings, assets, out_root):
+def in_blender(module):
+    return getattr(module, "ENGINE", "kit") == "blender"
+
+
+def sources(module):
+    """The files a family's props are made from (their hash goes into the provenance)."""
+    kit = HERE / "propgen"
+    return [module.__file__, kit / "mesh.py"] + ([kit / "blender_kit.py"] if in_blender(module) else [])
+
+
+def generate(names, settings, assets, out_root, blender_executable=None):
+    """Builds the families `names` into `out_root`. Blender families need `blender_executable`."""
     written = []
     for name in names:
         module = FAMILIES[name]
         folder = out_root / module.FAMILY
         folder.mkdir(parents=True, exist_ok=True)
+        made_in = {}
+        if in_blender(module):
+            if not blender_executable:
+                raise RuntimeError(f"{name} is built in Blender, which was not found (set $BLENDER)")
+            built = blender.build_family(module, settings["materials"], blender_executable)
+            made_in = {"blender": blender.version(blender_executable)}
         for variant in module.VARIANTS:
-            prop, parameters = build(module, variant, settings)
+            if in_blender(module):
+                prop, parameters = built[variant], module.VARIANTS[variant]
+            else:
+                prop, parameters = build(module, variant, settings)
             stem = f"{module.FAMILY}_{variant}"
             files = {}
             for lod in range(len(settings["lods"])):
@@ -71,7 +93,8 @@ def generate(names, settings, assets, out_root):
                 "variant": variant,
                 "script": f"Tools/PropGen/families/{Path(module.__file__).name}",
                 "parameters": parameters,
-                "source_hash": source_hash(module.__file__, HERE / "propgen" / "mesh.py"),
+                "source_hash": source_hash(*sources(module)),
+                **made_in,
                 "budget": module.BUDGET,
                 **({"pivot": module.PIVOT} if getattr(module, "PIVOT", "base") != "base" else {}),
                 "triangles": [prop.triangles(lod) for lod in range(len(settings["lods"]))],
@@ -104,7 +127,16 @@ def main():
     if unknown:
         parser.error(f"unknown families: {', '.join(unknown)}")
     if not args.check:
-        generate(args.families or list(FAMILIES), settings, assets, out_root)
+        names = args.families or list(FAMILIES)
+        executable = blender.find()
+        if not executable:
+            skipped = [name for name in names if in_blender(FAMILIES[name])]
+            if args.families and skipped:
+                parser.error(f"Blender was not found (set $BLENDER): {', '.join(skipped)} cannot be built")
+            if skipped:
+                print(f"Blender not found: skipping {', '.join(skipped)} (their committed files are checked)")
+            names = [name for name in names if name not in skipped]
+        generate(names, settings, assets, out_root, executable)
     problems = check.check_folder(out_root, settings, assets)
     for problem in problems:
         print("PROBLEM", problem)

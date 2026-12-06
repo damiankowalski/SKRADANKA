@@ -1,8 +1,9 @@
 {
 	"blender": {
-		"version": "5.3.0",
-		"source": "Homebrew cask blender (the blender.org build)",
-		"license": "GPL-3.0-or-later covers Blender itself; what it makes is the owner's"
+		"version": "4.5 LTS",
+		"source": "blender.org, in the application's usual place or $BLENDER (Tools/ImportCharacters.py uses the same)",
+		"license": "GPL-3.0-or-later covers Blender itself; what it makes is the owner's",
+		"families": "the ones whose script says ENGINE = \"blender\": arch, vault, column"
 	},
 	"output": "DemoProject/Assets/Models/Props",
 	"budgets": {
@@ -63,6 +64,46 @@
 			"metres_per_repeat": 2.0,
 			"base_color": [1.0, 1.0, 1.0],
 			"note": "lime plaster over the walls of houses"
+		},
+		"dressed": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 2.5,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "dressed sandstone blocks: voussoirs, quoins, columns"
+		},
+		"flags": {
+			"albedo": "Textures/StoneFloor/stone_floor_1000_albedo.png",
+			"normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
+			"metallic_roughness": "Textures/StoneFloor/stone_floor_1000_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "stone flags on floors"
+		},
+		"cobble": {
+			"albedo": "Textures/Cobblestone/cobblestone_1001_albedo.png",
+			"normal": "Textures/Cobblestone/cobblestone_1001_normal.png",
+			"metallic_roughness": "Textures/Cobblestone/cobblestone_1001_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "cobbles: streets and yards"
+		},
+		"tiles": {
+			"albedo": "Textures/CeramicTiles/ceramic_tiles_1000_albedo.png",
+			"normal": "Textures/CeramicTiles/ceramic_tiles_1000_normal.png",
+			"metallic_roughness": "Textures/CeramicTiles/ceramic_tiles_1000_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "terracotta floor tiles"
+		},
+		"shingles": {
+			"albedo": "Textures/Roof/roof_tiles_1003_albedo.png",
+			"normal": "Textures/Roof/roof_tiles_1003_normal.png",
+			"metallic_roughness": "Textures/Roof/roof_tiles_1003_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "wooden shingles, the levels' roofing; their rows run across V"
 		},
 		"clay": {
 			"base_color": [0.46, 0.25, 0.16],

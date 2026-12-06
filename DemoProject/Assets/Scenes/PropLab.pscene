@@ -6183,6 +6183,4016 @@
         }
       },
       "Parent": "1180"
+    },
+    {
+      "ID": "1182",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtFloor"
+        },
+        "Transform": {
+          "Translation": [
+            22.0,
+            -0.5,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            22,
+            1,
+            32
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneFloor/stone_floor_1000_albedo.png",
+          "NormalTexture": "Textures/StoneFloor/stone_floor_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneFloor/stone_floor_1000_mr.png",
+          "UVScale": [
+            16,
+            11
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1183",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_arch_round"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/arch/arch_round.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1184",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.4,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1185",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            1.4,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1186",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1187",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.2,
+            3.3464,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.6536,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1188",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.2,
+            3.3464,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.6536,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1189",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.6,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1183"
+    },
+    {
+      "ID": "1190",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_arch_pointed"
+        },
+        "Transform": {
+          "Translation": [
+            22.0,
+            0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/arch/arch_pointed.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1191",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.4,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1192",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            1.4,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1193",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1194",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.2,
+            3.5292,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.4708,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1195",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.2,
+            3.5292,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            0.4708,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1196",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.6,
+            3.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.21,
+            1.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1197",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_arch_passage"
+        },
+        "Transform": {
+          "Translation": [
+            27.0,
+            0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/arch/arch_passage.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1198",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1199",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            1.6,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.4,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1200",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.9,
+            2.9,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.31,
+            1.1,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1201",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3,
+            3.4196,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.31,
+            0.5804,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1202",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3,
+            3.4196,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.31,
+            0.5804,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1203",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.9,
+            2.9,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.31,
+            1.1,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1197"
+    },
+    {
+      "ID": "1204",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_vault_wall0"
+        },
+        "Transform": {
+          "Translation": [
+            15.35,
+            0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_stone_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1205",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1204"
+    },
+    {
+      "ID": "1206",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_vault_wall2"
+        },
+        "Transform": {
+          "Translation": [
+            18.65,
+            0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_stone_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1207",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1206"
+    },
+    {
+      "ID": "1208",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_vault_ribbed"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            4.0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/vault/vault_barrel_ribbed.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1209",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.5929,
+            0.3444,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2071,
+            0.3444,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1210",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.3618,
+            0.9234,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3012,
+            0.3494,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1211",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.9234,
+            1.3618,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3494,
+            0.3012,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1212",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3444,
+            1.5929,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3444,
+            0.2071,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1213",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3444,
+            1.5929,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3444,
+            0.2071,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1214",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.9234,
+            1.3618,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3494,
+            0.3012,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1215",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider6"
+        },
+        "Transform": {
+          "Translation": [
+            1.3618,
+            0.9234,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3012,
+            0.3494,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1216",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider7"
+        },
+        "Transform": {
+          "Translation": [
+            1.5929,
+            0.3444,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2071,
+            0.3444,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1217",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_vault_barrel"
+        },
+        "Transform": {
+          "Translation": [
+            23.0,
+            0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/vault/vault_barrel.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1218",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.5929,
+            0.3444,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2071,
+            0.3444,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1219",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.3618,
+            0.9234,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3012,
+            0.3494,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1220",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.9234,
+            1.3618,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3494,
+            0.3012,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1221",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3444,
+            1.5929,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3444,
+            0.2071,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1222",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3444,
+            1.5929,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3444,
+            0.2071,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1223",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.9234,
+            1.3618,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3494,
+            0.3012,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1224",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider6"
+        },
+        "Transform": {
+          "Translation": [
+            1.3618,
+            0.9234,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3012,
+            0.3494,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1225",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider7"
+        },
+        "Transform": {
+          "Translation": [
+            1.5929,
+            0.3444,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2071,
+            0.3444,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1217"
+    },
+    {
+      "ID": "1226",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_vault_crypt"
+        },
+        "Transform": {
+          "Translation": [
+            28.0,
+            0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/vault/vault_crypt.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1227",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.3043,
+            0.287,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1957,
+            0.287,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1228",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.1172,
+            0.7599,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2686,
+            0.3007,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1229",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.7599,
+            1.1172,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3007,
+            0.2686,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1230",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            -0.287,
+            1.3043,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.287,
+            0.1957,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1231",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.287,
+            1.3043,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.287,
+            0.1957,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1232",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider5"
+        },
+        "Transform": {
+          "Translation": [
+            0.7599,
+            1.1172,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3007,
+            0.2686,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1233",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider6"
+        },
+        "Transform": {
+          "Translation": [
+            1.1172,
+            0.7599,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2686,
+            0.3007,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1234",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider7"
+        },
+        "Transform": {
+          "Translation": [
+            1.3043,
+            0.287,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1957,
+            0.287,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1235",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_column_round"
+        },
+        "Transform": {
+          "Translation": [
+            14.0,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/column/column_round.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1236",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.125,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3,
+            0.125,
+            0.3
+          ]
+        }
+      },
+      "Parent": "1235"
+    },
+    {
+      "ID": "1237",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.8,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.2,
+            1.8,
+            0.2
+          ]
+        }
+      },
+      "Parent": "1235"
+    },
+    {
+      "ID": "1238",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.52,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.31,
+            0.08,
+            0.31
+          ]
+        }
+      },
+      "Parent": "1235"
+    },
+    {
+      "ID": "1239",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_column_crypt"
+        },
+        "Transform": {
+          "Translation": [
+            15.5,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/column/column_crypt.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1240",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.125,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.42,
+            0.125,
+            0.42
+          ]
+        }
+      },
+      "Parent": "1239"
+    },
+    {
+      "ID": "1241",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.2,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.28,
+            1.2,
+            0.28
+          ]
+        }
+      },
+      "Parent": "1239"
+    },
+    {
+      "ID": "1242",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.32,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.434,
+            0.08,
+            0.434
+          ]
+        }
+      },
+      "Parent": "1239"
+    },
+    {
+      "ID": "1243",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_column_pier"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/column/column_pier.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1244",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.125,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.375,
+            0.125,
+            0.375
+          ]
+        }
+      },
+      "Parent": "1243"
+    },
+    {
+      "ID": "1245",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.8,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.25,
+            1.8,
+            0.25
+          ]
+        }
+      },
+      "Parent": "1243"
+    },
+    {
+      "ID": "1246",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.52,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3875,
+            0.08,
+            0.3875
+          ]
+        }
+      },
+      "Parent": "1243"
+    },
+    {
+      "ID": "1247",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_gable0"
+        },
+        "Transform": {
+          "Translation": [
+            25.0,
+            0,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/roof/roof_gable.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1248",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.3147,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1247"
+    },
+    {
+      "ID": "1249",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.944,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.25,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1247"
+    },
+    {
+      "ID": "1250",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.5733,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.5,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1247"
+    },
+    {
+      "ID": "1251",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.2026,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.75,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1247"
+    },
+    {
+      "ID": "1252",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_slope0"
+        },
+        "Transform": {
+          "Translation": [
+            23.4068,
+            0.155,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/roof/roof_slope.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1253",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5013,
+            -1.0214
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1252"
+    },
+    {
+      "ID": "1254",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.3583,
+            -0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1252"
+    },
+    {
+      "ID": "1255",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.2154,
+            1.0214
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1252"
+    },
+    {
+      "ID": "1256",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_gable2"
+        },
+        "Transform": {
+          "Translation": [
+            25.0,
+            0,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/roof/roof_gable.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1257",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.3147,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1256"
+    },
+    {
+      "ID": "1258",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.944,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.25,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1256"
+    },
+    {
+      "ID": "1259",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.5733,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.5,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1256"
+    },
+    {
+      "ID": "1260",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.2026,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.75,
+            0.3147,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1256"
+    },
+    {
+      "ID": "1261",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_slope2"
+        },
+        "Transform": {
+          "Translation": [
+            26.5932,
+            0.155,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/roof/roof_slope.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1262",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5013,
+            -1.0214
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1261"
+    },
+    {
+      "ID": "1263",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.3583,
+            -0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1261"
+    },
+    {
+      "ID": "1264",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.2154,
+            1.0214
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.5013,
+            0.4496
+          ]
+        }
+      },
+      "Parent": "1261"
+    },
+    {
+      "ID": "1265",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_ridge"
+        },
+        "Transform": {
+          "Translation": [
+            25.0,
+            2.4908,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/roof/roof_ridge.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1266",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.2656,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.2656,
+            0.3225
+          ]
+        }
+      },
+      "Parent": "1265"
+    },
+    {
+      "ID": "1267",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_fence_picket"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/fence/fence_picket.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1268",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.55,
+            0.0013
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.0,
+            0.55,
+            0.0513
+          ]
+        }
+      },
+      "Parent": "1267"
+    },
+    {
+      "ID": "1269",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_fence_rail"
+        },
+        "Transform": {
+          "Translation": [
+            15.8,
+            0,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/fence/fence_rail.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1270",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.6,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.0,
+            0.6,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1269"
+    },
+    {
+      "ID": "1271",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_fence_railing"
+        },
+        "Transform": {
+          "Translation": [
+            18.1,
+            0,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/fence/fence_railing.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1272",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.6,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.0,
+            0.6,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1271"
+    },
+    {
+      "ID": "1273",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_fence_trellis"
+        },
+        "Transform": {
+          "Translation": [
+            21.2,
+            0,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/fence/fence_trellis.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1274",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.9,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.5,
+            0.9,
+            0.045
+          ]
+        }
+      },
+      "Parent": "1273"
+    },
+    {
+      "ID": "1275",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_floor_boards"
+        },
+        "Transform": {
+          "Translation": [
+            14.0,
+            0,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/floor/floor_boards.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1276",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.02,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.02,
+            0.998
+          ]
+        }
+      },
+      "Parent": "1275"
+    },
+    {
+      "ID": "1277",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_floor_boards_dark"
+        },
+        "Transform": {
+          "Translation": [
+            18.5,
+            0,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/floor/floor_boards_dark.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1278",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.02,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.02,
+            0.998
+          ]
+        }
+      },
+      "Parent": "1277"
+    },
+    {
+      "ID": "1279",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_floor_tiles"
+        },
+        "Transform": {
+          "Translation": [
+            22.5,
+            0,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/floor/floor_tiles.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1280",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.025,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.0,
+            0.025,
+            1.0
+          ]
+        }
+      },
+      "Parent": "1279"
+    },
+    {
+      "ID": "1281",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_floor_flags"
+        },
+        "Transform": {
+          "Translation": [
+            26.5,
+            0,
+            9.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/floor/floor_flags.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1282",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.05,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1281"
+    },
+    {
+      "ID": "1283",
+      "Components": {
+        "Tag": {
+          "Tag": "Court_floor_cobble"
+        },
+        "Transform": {
+          "Translation": [
+            30.5,
+            0,
+            9.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/floor/floor_cobble.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1284",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.05,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            0.05,
+            2.0
+          ]
+        }
+      },
+      "Parent": "1283"
+    },
+    {
+      "ID": "1285",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp1"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            3.4,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1286",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1285"
+    },
+    {
+      "ID": "1287",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp2"
+        },
+        "Transform": {
+          "Translation": [
+            25.0,
+            3.4,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1288",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1287"
+    },
+    {
+      "ID": "1289",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp3"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            3.4,
+            -4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1290",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1289"
+    },
+    {
+      "ID": "1291",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp4"
+        },
+        "Transform": {
+          "Translation": [
+            26.0,
+            3.4,
+            -4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1292",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1291"
+    },
+    {
+      "ID": "1293",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp5"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            3.4,
+            4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1294",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1293"
+    },
+    {
+      "ID": "1295",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp6"
+        },
+        "Transform": {
+          "Translation": [
+            26.0,
+            3.4,
+            4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1296",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1295"
+    },
+    {
+      "ID": "1297",
+      "Components": {
+        "Tag": {
+          "Tag": "CourtLamp7"
+        },
+        "Transform": {
+          "Translation": [
+            22.0,
+            3.4,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 16.0,
+          "Range": 10.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1298",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1297"
     }
   ]
 }

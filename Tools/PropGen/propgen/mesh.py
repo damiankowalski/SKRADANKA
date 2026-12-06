@@ -219,6 +219,30 @@ class Prop:
         self.parts.append(part)
         return part
 
+    def prism(self, polygon, depth, material, z=0.0, lods=(0, 1, 2), name="prism"):
+        """A convex polygon `polygon` [(x, y), ...] (counter-clockwise seen from +Z) extruded along Z over `depth`
+        metres around `z`: a gable's triangle. Its front and back take the prop's own coordinates (like `aligned`
+        boxes), its sides run along each edge."""
+        part = Part(material, lods, name)
+        per_metre = 1.0 / self.materials[material].get("metres_per_repeat", 1.0)
+        front, back = z + depth / 2, z - depth / 2
+        ring = [(x, y) for x, y in polygon]
+        part.faces.append(Face([(x, y, front) for x, y in ring], (0.0, 0.0, 1.0),
+                               [(x * per_metre, y * per_metre) for x, y in ring]))
+        part.faces.append(Face([(x, y, back) for x, y in reversed(ring)], (0.0, 0.0, -1.0),
+                               [(-x * per_metre, y * per_metre) for x, y in reversed(ring)]))
+        along = 0.0
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            length = math.hypot(x1 - x0, y1 - y0)
+            normal = ((y1 - y0) / length, -(x1 - x0) / length, 0.0)
+            points = [(x0, y0, front), (x0, y0, back), (x1, y1, back), (x1, y1, front)]
+            uvs = [(along * per_metre, front * per_metre), (along * per_metre, back * per_metre),
+                   ((along + length) * per_metre, back * per_metre), ((along + length) * per_metre, front * per_metre)]
+            part.faces.append(Face(points, normal, uvs))
+            along += length
+        self.parts.append(part)
+        return part
+
     def collide(self, centre, half_extents):
         """A collision box (the engine's BoxCollider), in the prop's space."""
         self.collision.append((tuple(centre), tuple(half_extents)))

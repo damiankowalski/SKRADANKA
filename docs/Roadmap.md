@@ -489,7 +489,16 @@ grey slabs, fitted to their leaves (`door_variant`: three new variants, `inner`,
 in the leaf's old 8 cm slab, which keeps the collision and takes the boards' drawn colour; a test checks every door of
 every level. The playtester showed why the slab stays: with the model's own collision box (half a centimetre thicker)
 Mission 1's back lanes went from 19/20 to 0/20, a lamp's shadow ray grazing the church door's edge 127 s in and the
-run diverging from there. With the slab it is 19/20 again; the route's margin is that thin.
+run diverging from there. With the slab it is 19/20 again; the route's margin is that thin. R2 done: six families of the architecture kit,
+the first three built in Blender 4.5 through PropGen (`ENGINE = "blender"`: Blender runs once per family without a
+window and hands back faces, which PropGen writes and checks like every other prop; without Blender, in CI, their
+scripts' hash is checked): arches (round, pointed, a wide passage; dressed voussoirs and quoins with bevelled edges in
+rubble walls), barrel vaults (plain, with a dressed rib, the crypt's narrower one) and columns (round, crypt, a
+chamfered pier); and in the kit floors (boards, flags, cobbles, tiles), roof pieces (a shingled slope on rafters, the
+ridge, a half-timbered gable) and fences (pickets, post and rail, an iron railing, the vineyard's trellis). Five new
+material sheets in `config.json` (dressed stone, flags, cobbles, tiles, shingles). The prop lab's architecture court
+puts them together (a roof from its pieces, a vault on two walls); a test walks through the round arch. The levels
+use them when their places are dressed (MissionOne.md), not in this PR.
 
 ## Known bugs
 

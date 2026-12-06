@@ -1,8 +1,8 @@
 # PropGen: procedural props
 
 Builds the props the world is furnished with (crates, barrels, chests, tables, chairs, stools, benches, shelves,
-wine racks, plank doors, pottery, buckets, candlesticks) and the start of the architecture kit (walls with doorways
-and windows, timber, stairs) from scripts: one Python file per family of objects, with parameters per variant. The
+wine racks, plank doors, pottery, buckets, candlesticks) and the architecture kit (walls with doorways and windows,
+timber, stairs, floors, roof pieces, arches, vaults, columns, fences) from scripts: one Python file per family of objects, with parameters per variant. The
 scripts are the source; the generated `.glb` files and their provenance are committed, like the demo's scenes. Agents:
 `.claude/skills/penumbra-generate-props`. Why this way: `docs/research/MissionOne.md`, "Filling the world with 3D
 objects".
@@ -20,13 +20,16 @@ The thumbnails feed the asset library (`Tools/AssetLibrary`), where the owner ac
 changes. Each prop is shot alone in a studio the commands set up far from the prop lab (a stone floor, a key and a
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
-Python's standard library only: no Blender, no packages, nothing to install; it runs on the Mac and on Windows.
+Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
+in Blender (arch, vault, column: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+and their committed files checked.
 
 ## What lives where
 
 | What | Where | In git |
 |---|---|---|
 | The kit: `propgen/mesh.py` (parts, UVs, LODs), `propgen/glb.py` (writer, reader), `propgen/check.py` | `Tools/PropGen/` | yes |
+| The Blender half: `propgen/blender.py` (finds and runs Blender), `propgen/blender_kit.py` (runs inside it) | `Tools/PropGen/` | yes |
 | Families: `families/<family>.py` (`FAMILY`, `BUDGET`, `VARIANTS`, `build`) | `Tools/PropGen/families/` | yes |
 | Budgets, LOD ratios, the materials (texture sheets) | `Tools/PropGen/config.json` | yes |
 | Props: `<family>_<variant>.glb` (LOD0), `_lod1.glb`, `_lod2.glb`, `.json` (provenance) | `DemoProject/Assets/Models/Props/<family>/` | yes, generated |
@@ -35,8 +38,8 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 
 ## How a prop is made
 
-* **Parts**: boxes (`Prop.box`: a board, a leg, a strap; turned by Euler degrees) and solids of revolution
-  (`Prop.lathe`: a barrel's staves, its heads and hoops), in metres, Y up, with the pivot at the middle of the base.
+* **Parts**: boxes (`Prop.box`: a board, a leg, a strap; turned by Euler degrees), solids of revolution
+  (`Prop.lathe`: a barrel's staves, its heads and hoops) and extruded convex polygons (`Prop.prism`: a gable), in metres, Y up, with the pivot at the middle of the base.
   Boards are flat-shaded; thrown pottery is shaded round (`smooth=True`), or it reads as faceted "low poly".
 * **Open vessels** (buckets, the washtub, pottery) are open at the top with a wall of real thickness: an inner
   wall (`inside=True`, faces turned towards the axis, its floor facing up) and the rim's top. Only outer faces are
@@ -90,6 +93,12 @@ Python's standard library only: no Blender, no packages, nothing to install; it 
 | wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
+| floor | boards, boards_dark (4 x 2 m), flags, cobble (4 x 4 m), tiles (2 x 2 m) | 12-120 / 12 / 12 |
+| roof | slope (4 m of shingles on rafters, 40 degrees), ridge, gable (6 m, plaster in a timber frame) | 36-84 / 36-44 / 8-12 |
+| arch (Blender) | round, pointed (1.6 m openings in 4 m walls), passage (2.4 m, dark stone) | 904-1016 / 360-408 / 120-132 |
+| vault (Blender) | barrel (3 m span), barrel_ribbed (4 m long, a dressed rib), crypt (2.4 m span) | 196-592 / 100-208 / 52 |
+| column (Blender) | round (3.6 m), crypt (2.4 m, stout), pier (square, chamfered) | 220-344 / 60-184 / 36 |
+| fence | picket, rail, railing (iron, spiked) (2 m), trellis (the vineyard's posts and wires, 3 m) | 60-360 / 60-204 / 24-60 |
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
 | lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
 | staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
@@ -115,18 +124,39 @@ test walks every door of every level (`LevelTests`, "Every level's doors").
 
 ## Blender
 
-Not needed for these families: boards, beams, staves and iron are boxes and lathes, which the kit builds exactly,
+Most families need no Blender: boards, beams, staves and iron are boxes and lathes, which the kit builds exactly,
 with UVs on the texture's boards, in a few milliseconds and the same bytes every time, and which CI checks on
-Windows without installing anything. Blender (approved by the owner, not installed yet) comes in where a family
-needs modelling the kit does not do: bevels and booleans for the architecture kit's arches and openings, cleaning
-AI or CC0 meshes (Pixal3D's hero props: scale, pivot, decimation, LODs), and the official Blender MCP for live
-sessions with the owner. Its scripts then write into the same folders with the same provenance and checks.
+Windows without installing anything. Blender 4.5 LTS (the one `Tools/ImportCharacters.py` uses, in the application's
+usual place or `$BLENDER`) builds what the kit does not: stone blocks with bevelled edges, which catch the light
+along every joint, and from R4 on the soft shapes of beds and cloth.
+
+* **A Blender family** says `ENGINE = "blender"` and builds with the kit in `propgen/blender_kit.py`: `block`, `prism`
+  (a convex polygon extruded: a voussoir, a keystone), `lathe` and `surface` (a curved sheet, shaded round with
+  Blender's vertex normals), each with a `bevel` for LOD0 (the other levels get the plain block), and `collide`.
+  UVs are metres of the texture in the prop's own coordinates: "box" projects each face along its main axis, so the
+  stones of a wall and its voussoirs run on; "arc" unrolls a vault around its curve; "lathe" a column's shaft.
+* **How it runs**: `generate.py` starts Blender once per family (`--background --factory-startup`, about 1.5 s),
+  which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
+  do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
+  version; the output is the same bytes on every run.
+* **Without Blender** (CI, Windows): Blender families are skipped by `generate.py`, and the tests check that their
+  provenance names today's scripts (`source_hash`): changing a Blender family's script without regenerating it on
+  a machine with Blender fails the build. With Blender (the owner's Mac) the tests rebuild them and compare.
+* **Blender MCP** (the official server needs Blender 5.1 or newer) waits until a family needs tuning by eye with the
+  owner watching (`docs/Roadmap.md`, props part 2): it drives the same `bpy`, and what is worked out there goes back
+  into the family's script.
 
 ## Tests
 
 `Tools.PropGen` (CTest, any Python 3): the kit (faces out, UVs along the grain, a board on one texture board,
-lathes and caps, the seed), the writer and reader (round trip, float32 bounds, URIs not embedded, the same bytes
+lathes and caps, prisms, the Blender kit's UVs, the seed), the Blender families where Blender is (bevelled LOD0 the
+size of LOD1, faces wound with their normals, an arch's opening free up to its springing, a vault's intrados facing
+its axis), the writer and reader (round trip, float32 bounds, URIs not embedded, the same bytes
 twice, broken files rejected), the checks (a good prop passes; off the pivot, inside out, over budget, heavy LODs and
 a missing texture fail), and the committed props (all pass, all match their scripts). In the engine,
 `PropLab: every generated prop loads...` (LevelTests): triangles and bounds as the provenance says, one oak sheet
-shared by every prop, collision boxes in place.
+shared by every prop, collision boxes in place, the court's round arch passable under its springing and solid above.
+
+**The architecture court** in the prop lab (east of the rows, `add_architecture_court`) puts the kit together: the
+arches in a row, the ribbed vault on two walls, a roof from two gables, two slopes and the ridge, columns, fences and
+the floors (`docs/art/props/proplab_court.png`, `_arches`, `_vault`, `_columns_roof`, `_fences_floors`).
