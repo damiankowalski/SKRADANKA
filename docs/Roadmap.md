@@ -590,15 +590,21 @@ yet:
   variations (wet, mossy, dirty), emissive textures (lit windows), inventory icons with background removal
   (BiRefNet), better height maps, upscaling.
 
-Proposed as one package, **AssetGen 2D** (M, about 2-3 PRs): 1. `ui.image` and non-tiling pictures with the same
-catalog and provenance as the materials; 2. inventory icons with background removal (a new model: the owner's
+Proposed as one package, **AssetGen 2D** (M, about 2-3 PRs): 1. `ui.image` (the non-tiling pictures themselves
+come from ArtStudio, below); 2. inventory icons with background removal (a new model: the owner's
 approval before the download); 3. img2img variations and emissive textures, when the places are built.
 
-**An image studio for the owner** (discussed 2026-12-06, not approved yet): a local web page started by a script, in
-which the owner makes pictures himself as well as the agent: a Polish description translated to an editable English
-prompt, variants, favourites, edits of a chosen picture that change only what is asked (FLUX.2 klein's edit mode)
-instead of starting again, every version kept, and a picture saved as final (into the game's catalog with its
-provenance) or put aside for later. On the models already on the Mac (Z-Image Turbo, FLUX.2 klein 4B).
+**ArtStudio, the image studio** (the owner, 2026-12-06; done in this PR, `Tools/ArtStudio/README.md`): a local
+page started by `Tools/ArtStudio/start.command`, in which the owner makes pictures himself and agents make them from
+the command line (`penumbra-generate-picture`), into one gallery outside git (`~/AI/pracownia`). A Polish description
+is translated online to an editable English prompt; kinds with the world's style and size (a painting, a portrait, a
+tapestry, a sign, paper, concept art, a loading screen, an icon, free); series of up to 8 variants; favourites,
+"to fix later" and rejected (never deleted); edits of a chosen picture that change only what is asked (FLUX.2 klein's
+edit mode) and similar variants (Z-Image image to image), every version kept as a tree; a picture saved as final into
+`DemoProject/Assets/Textures/Pictures/` with its provenance (every step's model, revision, licence, prompts, seed).
+On the models already on the Mac (Z-Image Turbo, FLUX.2 klein 4B, both Apache-2.0), offline, one at a time. Later,
+each with the owner's approval: masks, upscaling (SeedVR2), background removal for icons (BiRefNet), final pictures in
+the asset library.
 
 ### Later, discussed: fog for interiors, cellars and horror
 
