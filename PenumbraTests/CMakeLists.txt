@@ -65,10 +65,17 @@ add_test(NAME Scene.GasMistDrive
             --fixed-timestep 0.0166667 --frames 660 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/GasMist.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+# The picture lab driven as the owner looks at it: the gallery, a menu over a picture, the inventory's icons, a note.
+# Only the HUD over an empty scene, and a few frames: cheap on WARP.
+add_test(NAME Scene.PictureLabDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/PictureLab.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 120 --width 1280 --height 720
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/PictureLab.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes,
 # up to 20 on a slow runner (the character lab's timed out at 1200 s twice on 2026-12-03 while the audio lab's,
 # unchanged, took 517 s instead of 297).
-set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive PROPERTIES LABELS gpu TIMEOUT 2400)
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI

@@ -1,5 +1,6 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 #include "Penumbra/UI/Overlay.h"
@@ -317,6 +318,45 @@ TEST_SUITE("Scripting")
 		Input::SetMousePosition({ 300.0f, 200.0f });
 		CHECK(fixture.Run("local x, y = ui.mouse(); return x == 300 and y == 200") == "true");
 		Input::Reset();
+		fixture.SceneInstance.OnRuntimeStop();
+	}
+
+	TEST_CASE("ui.image puts a picture on the HUD in the order of the script's rectangles")
+	{
+		ScriptFixture fixture;
+		const std::vector<uint8_t> texels(4 * 2 * 4, 255);
+		REQUIRE(TextureImporter::WritePNG(fixture.Project.GetAssetDirectory() / "UiImagePicture.png", 4, 2, texels.data(), 4 * 4));
+		fixture.SceneInstance.OnRuntimeStart();
+
+		CHECK(fixture.Run("local w, h = ui.image_size('UiImagePicture.png'); return w == 4 and h == 2") == "true");
+		CHECK(fixture.Run("return ui.image_size('UiImageMissing.png') == nil") == "true");
+
+		const OverlayList& overlay = fixture.SceneInstance.GetOverlay();
+		fixture.Run("ui.rect(0, 0, 50, 50)");
+		CHECK(fixture.Run("return ui.image('UiImagePicture.png', 10, 20)") == "true"); // its own size
+		CHECK(fixture.Run("return ui.image('UiImagePicture.png', 5, 6, 100, 40, {1, 1, 1, 0.5}, {0.5, 0, 1, 1})") == "true");
+		fixture.Run("ui.rect(0, 0, 10, 10)");
+		CHECK(fixture.Run("return ui.image('UiImageMissing.png', 0, 0)") == "false"); // nothing drawn, no error
+
+		REQUIRE(overlay.GetImages().size() == 2);
+		const OverlayImage& own = overlay.GetImages()[0];
+		CHECK(own.Position == glm::vec2(10.0f, 20.0f));
+		CHECK(own.Size == glm::vec2(4.0f, 2.0f));
+		CHECK(own.UvMin == glm::vec2(0.0f));
+		CHECK(own.UvMax == glm::vec2(1.0f));
+		const OverlayImage& part = overlay.GetImages()[1];
+		CHECK(part.Size == glm::vec2(100.0f, 40.0f));
+		CHECK(part.Color.a == doctest::Approx(0.5f));
+		CHECK(part.UvMin == glm::vec2(0.5f, 0.0f));
+		CHECK(part.UvMax == glm::vec2(1.0f, 1.0f));
+
+		// One layer in call order: rectangle, picture, picture, rectangle.
+		const std::vector<OverlayQuad>& quads = overlay.GetQuads();
+		REQUIRE(quads.size() == 4);
+		CHECK_FALSE(quads[0].IsImage);
+		CHECK((quads[1].IsImage && quads[1].Index == 0));
+		CHECK((quads[2].IsImage && quads[2].Index == 1));
+		CHECK((!quads[3].IsImage && quads[3].Index == 1));
 		fixture.SceneInstance.OnRuntimeStop();
 	}
 

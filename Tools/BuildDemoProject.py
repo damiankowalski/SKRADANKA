@@ -2700,6 +2700,33 @@ def build_sight_lab():
     doc.save("Scenes/SightLab.pscene")
 
 
+# The picture lab's stand-ins until ArtStudio's final pictures exist (Textures/Pictures): material previews.
+PICTURE_LAB_STAND_INS = ["Wallpaper", "Rug", "StoneWall", "PolishedWood", "Brick", "WoodPanel", "Metal", "Roof"]
+
+
+def build_picture_lab():
+    """The picture lab: what ui.image does with the game's pictures, for the owner to look at. Four views switched by
+    the panel (or 1-4): every picture in a grid, a menu over a full-screen picture, an inventory row of icons and a
+    sheet of paper with writing over it. It shows ArtStudio's final pictures (Textures/Pictures) once there are any,
+    material previews until then."""
+    doc = Document("PenumbraScene")
+    finals = sorted(f"Textures/Pictures/{path.name}" for path in (ASSETS / "Textures" / "Pictures").glob("*.png"))
+    stand_ins = []
+    for folder in PICTURE_LAB_STAND_INS:
+        previews = sorted((ASSETS / "Textures" / folder).glob("*_preview.png"))
+        if previews:
+            stand_ins.append(f"Textures/{folder}/{previews[0].name}")
+    pictures = finals or stand_ins
+    paper = sorted((ASSETS / "Textures" / "Plaster").glob("*_preview.png"))
+    doc.add("Camera", Transform=transform((0, 1.6, 4.0)), Camera={"VerticalFOV": 60.0})
+    doc.add("PictureLab", Transform=transform(), Script={"Script": "Scripts/Lab/PictureLab.lua", "Properties": {
+        "pictures": ",".join(pictures),
+        "stand_ins": not finals,
+        "paper": f"Textures/Plaster/{paper[0].name}" if paper else pictures[0],
+    }})
+    doc.save("Scenes/PictureLab.pscene")
+
+
 def build_project_file():
     project = {"Name": "Penumbra Demo", "StartScene": "Scenes/Menu.pscene", "AssetDirectory": "Assets",
                "WindowWidth": 1600, "WindowHeight": 900}
@@ -2725,6 +2752,7 @@ if __name__ == "__main__":
     build_audio_lab()
     build_character_lab()
     build_sight_lab()
+    build_picture_lab()
     build_prop_lab()
     build_character_studio()
     write_cast()

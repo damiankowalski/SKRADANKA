@@ -958,6 +958,41 @@ namespace Penumbra {
 		ui.set_function("rect", [scene](float x, float y, float w, float h, sol::optional<sol::table> color) {
 			scene->GetOverlay().AddRect({ { x, y }, { w, h }, ColorFrom(color) });
 		});
+		// A picture (a texture asset) on the pixel HUD, in the same layer and order as ui.rect. Without w/h it keeps the
+		// image's own size in logical pixels; uv = { u0, v0, u1, v1 } draws a part of it. False (and nothing drawn) when
+		// the file cannot be loaded: the asset manager logs why, once.
+		ui.set_function("image", [scene](const std::string& path, float x, float y, sol::optional<float> w, sol::optional<float> h,
+									 sol::optional<sol::table> color, sol::optional<sol::table> uv) {
+			std::shared_ptr<const TextureData> texture = AssetManager::GetTexture(path);
+			if (!texture || !texture->IsValid())
+				return false;
+			OverlayImage image;
+			image.Position = { x, y };
+			image.Size = { w.value_or(static_cast<float>(texture->Width)), h.value_or(static_cast<float>(texture->Height)) };
+			image.Texture = std::move(texture);
+			image.Color = ColorFrom(color);
+			if (uv)
+			{
+				const sol::table& table = *uv;
+				image.UvMin = { table.get_or(1, 0.0f), table.get_or(2, 0.0f) };
+				image.UvMax = { table.get_or(3, 1.0f), table.get_or(4, 1.0f) };
+			}
+			scene->GetOverlay().AddImage(image);
+			return true;
+		});
+		// A picture's size in pixels (width, height), or nil when it cannot be loaded.
+		ui.set_function("image_size", [](const std::string& path, sol::this_state state) {
+			sol::variadic_results results;
+			const std::shared_ptr<const TextureData> texture = AssetManager::GetTexture(path);
+			if (!texture || !texture->IsValid())
+			{
+				results.push_back(sol::make_object(state, sol::lua_nil));
+				return results;
+			}
+			results.push_back(sol::make_object(state, static_cast<double>(texture->Width)));
+			results.push_back(sol::make_object(state, static_cast<double>(texture->Height)));
+			return results;
+		});
 		// World-space HUD, depth tested (docs/ScriptingAPI.md): sizes in metres, facing the camera.
 		ui.set_function("world_rect", [scene](const glm::vec3& center, float width, float height, sol::optional<sol::table> color) {
 			scene->GetOverlay().AddWorldRect({ center, { width, height }, ColorFrom(color) });
