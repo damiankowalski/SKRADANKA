@@ -1435,6 +1435,7 @@ namespace Penumbra {
 			impl.AssetGeneration = AssetManager::GetGeneration();
 			impl.Device->waitForIdle();
 			impl.MaterialSets.clear();
+			impl.PostSets.clear(); // HUD pictures are bound through them
 			impl.SkinInstances.clear();
 			impl.Cache->CollectGarbage();
 		}
@@ -1756,6 +1757,25 @@ namespace Penumbra {
 
 		// --- Debug lines and HUD -------------------------------------------------------------------
 		std::vector<GPU::OverlayVertex> hud, world;
+		// The pixel HUD in draws: consecutive quads sharing a picture (or none: flat rectangles and text) go together.
+		struct HudBatch
+		{
+			size_t First = 0, Count = 0;
+			nvrhi::ITexture* Image = nullptr;
+		};
+		std::vector<HudBatch> hudBatches;
+		auto hudQuad = [&](const glm::vec2& min, const glm::vec2& max, const glm::vec4& color, const glm::vec2& uvMin, const glm::vec2& uvMax,
+						   nvrhi::ITexture* image) {
+			if (hudBatches.empty() || hudBatches.back().Image != image)
+				hudBatches.push_back({ hud.size(), 0, image });
+			const GPU::OverlayVertex a{ glm::vec3(min, 0.0f), color, uvMin };
+			const GPU::OverlayVertex b{ glm::vec3(max.x, min.y, 0.0f), color, { uvMax.x, uvMin.y } };
+			const GPU::OverlayVertex c{ glm::vec3(max, 0.0f), color, uvMax };
+			const GPU::OverlayVertex d{ glm::vec3(min.x, max.y, 0.0f), color, { uvMin.x, uvMax.y } };
+			for (const GPU::OverlayVertex& v : { a, b, c, a, c, d })
+				hud.push_back(v);
+			hudBatches.back().Count += 6;
+		};
 		if (m_Settings.DrawOverlay)
 		{
 			const OverlayList& overlay = scene.GetOverlay();
@@ -1788,13 +1808,19 @@ namespace Penumbra {
 				worldQuad(rect.Center, -rect.Size * 0.5f, rect.Size * 0.5f, rect.Color);
 			// The pixel HUD is authored in logical pixels (OverlayScaleFor): larger on tall screens.
 			const float uiScale = scene.GetUIScale();
-			for (const OverlayRect& rect : overlay.GetRects())
+			// Rectangles and pictures in the script's order; a flat rectangle's texture coordinates are negative (PSOverlay).
+			for (const OverlayQuad& quad : overlay.GetQuads())
 			{
-				const glm::vec2 position = rect.Position * uiScale, size = rect.Size * uiScale;
-				const glm::vec3 a(position, 0.0f), b(position.x + size.x, position.y, 0.0f);
-				const glm::vec3 c(position + size, 0.0f), d(position.x, position.y + size.y, 0.0f);
-				for (const glm::vec3& p : { a, b, c, a, c, d })
-					hud.push_back({ p, rect.Color });
+				if (!quad.IsImage)
+				{
+					const OverlayRect& rect = overlay.GetRects()[quad.Index];
+					hudQuad(rect.Position * uiScale, (rect.Position + rect.Size) * uiScale, rect.Color, glm::vec2(-1.0f), glm::vec2(-1.0f), nullptr);
+					continue;
+				}
+				const OverlayImage& image = overlay.GetImages()[quad.Index];
+				// Pictures are stored as authored (sRGB) and the output is display-encoded: uploaded as plain UNORM.
+				if (nvrhi::ITexture* texture = impl.Cache->GetTexture(image.Texture, false, commandList))
+					hudQuad(image.Position * uiScale, (image.Position + image.Size) * uiScale, image.Color, image.UvMin, image.UvMax, texture);
 			}
 			for (const OverlayWorldText& text : overlay.GetWorldTexts())
 			{
@@ -1807,15 +1833,8 @@ namespace Penumbra {
 			for (const OverlayText& text : overlay.GetTexts())
 			{
 				for (const HudFont::Quad& quad : font.Layout(text.Text))
-				{
-					const glm::vec2 min = (text.Position + quad.Min * text.Scale) * uiScale, max = (text.Position + quad.Max * text.Scale) * uiScale;
-					const GPU::OverlayVertex a{ glm::vec3(min, 0.0f), text.Color, quad.UvMin };
-					const GPU::OverlayVertex b{ glm::vec3(max.x, min.y, 0.0f), text.Color, { quad.UvMax.x, quad.UvMin.y } };
-					const GPU::OverlayVertex c{ glm::vec3(max, 0.0f), text.Color, quad.UvMax };
-					const GPU::OverlayVertex d{ glm::vec3(min.x, max.y, 0.0f), text.Color, { quad.UvMin.x, quad.UvMax.y } };
-					for (const GPU::OverlayVertex& v : { a, b, c, a, c, d })
-						hud.push_back(v);
-				}
+					hudQuad((text.Position + quad.Min * text.Scale) * uiScale, (text.Position + quad.Max * text.Scale) * uiScale, text.Color, quad.UvMin,
+						quad.UvMax, nullptr);
 			}
 		}
 		const std::vector<GPU::OverlayVertex>& lines = m_DebugDraw.GetVertices();
@@ -1840,26 +1859,28 @@ namespace Penumbra {
 				commandList->writeBuffer(impl.OverlayBuffer, hud.data(), hud.size() * sizeof(GPU::OverlayVertex),
 					(lines.size() + world.size()) * sizeof(GPU::OverlayVertex));
 
-			// t0: the HUD font's distance field (Effects.hlsl, PSOverlay).
+			// t0: the HUD font's distance field, t1: a picture (Effects.hlsl, PSOverlay; Params0.x = 1 draws the picture).
 			nvrhi::ITexture* fontAtlas = impl.Cache->GetTexture(HudFont::Get().GetAtlas(), false, commandList);
-			auto drawOverlay = [&](nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer, size_t first, size_t count) {
+			auto drawOverlay = [&](nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer, size_t first, size_t count,
+								   nvrhi::ITexture* image) {
 				nvrhi::GraphicsState state;
 				state.pipeline = pipeline;
 				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(m_Width, m_Height);
-				state.bindings = { impl.GetPostSet({ fontAtlas }) };
+				state.bindings = { impl.GetPostSet({ fontAtlas }, { image }) };
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(impl.OverlayBuffer).setSlot(0).setOffset(0) };
 				commandList->setGraphicsState(state);
-				const GPU::PostConstants constants;
+				GPU::PostConstants constants;
+				constants.Params0.x = image ? 1.0f : 0.0f;
 				commandList->setPushConstants(&constants, sizeof(constants));
 				commandList->draw(nvrhi::DrawArguments().setVertexCount(static_cast<uint32_t>(count)).setStartVertexLocation(static_cast<uint32_t>(first)));
 			};
 			if (!lines.empty())
-				drawOverlay(impl.Overlay3DPipeline, impl.OutputDepthFramebuffer, 0, lines.size());
+				drawOverlay(impl.Overlay3DPipeline, impl.OutputDepthFramebuffer, 0, lines.size(), nullptr);
 			if (!world.empty())
-				drawOverlay(impl.OverlayWorldPipeline, impl.OutputDepthFramebuffer, lines.size(), world.size());
-			if (!hud.empty())
-				drawOverlay(impl.Overlay2DPipeline, impl.OutputFramebuffer, lines.size() + world.size(), hud.size());
+				drawOverlay(impl.OverlayWorldPipeline, impl.OutputDepthFramebuffer, lines.size(), world.size(), nullptr);
+			for (const HudBatch& batch : hudBatches)
+				drawOverlay(impl.Overlay2DPipeline, impl.OutputFramebuffer, lines.size() + world.size() + batch.First, batch.Count, batch.Image);
 		}
 		m_DebugDraw.Clear();
 

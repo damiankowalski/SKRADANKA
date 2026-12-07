@@ -1,0 +1,67 @@
+{
+  "Format": "PenumbraScene",
+  "Version": 1,
+  "Entities": [
+    {
+      "ID": "1000",
+      "Components": {
+        "Tag": {
+          "Tag": "Camera"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.6,
+            4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Camera": {
+          "VerticalFOV": 60.0
+        }
+      }
+    },
+    {
+      "ID": "1001",
+      "Components": {
+        "Tag": {
+          "Tag": "PictureLab"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/Lab/PictureLab.lua",
+          "Properties": {
+            "pictures": "Textures/Wallpaper/wallpaper_2002_preview.png,Textures/Rug/rug_1001_preview.png,Textures/StoneWall/stone_wall_1000_preview.png,Textures/PolishedWood/polished_wood_1002_preview.png,Textures/Brick/brick_1001_preview.png,Textures/WoodPanel/wood_panel_1000_preview.png,Textures/Metal/metal_1000_preview.png,Textures/Roof/roof_tiles_1003_preview.png",
+            "stand_ins": true,
+            "paper": "Textures/Plaster/plaster_1000_preview.png"
+          }
+        }
+      }
+    }
+  ]
+}

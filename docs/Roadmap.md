@@ -573,15 +573,16 @@ come from AssetGen, see below).
 
 ### Discussed: 2D art beyond tiling materials (the owner, 2026-12-06)
 
-**Open: the owner wants a talk about priorities** before the next package starts: the engine for a big map, AssetGen
-2D (below), Pixal3D, or the mission's places first. Remind the owner of it.
+**The owner chose AssetGen 2D next** (2026-12-07), in this order: `ui.image`, the mission's first pictures from
+ArtStudio, icons with background removal, material variations and emissive textures with the places.
 
 AssetGen today makes only tileable PBR materials. What the mission also needs, none of it in the engine or the tools
 yet:
 
-* **Pictures in the UI** (S-M, engine): Lua draws only text and rectangles (`ui.text`, `ui.rect`); an image
-  (`ui.image`, a texture in screen space, both backends) is needed for menus, the HUD, inventory icons, the map and
-  readables.
+* **Pictures in the UI**: done in this PR. `ui.image(path, x, y, w?, h?, color?, uv?)` and `ui.image_size(path)`
+  draw any texture asset on the pixel HUD (both backends, the bytes as authored), in one layer with `ui.rect` in the
+  script's order, text above; the picture lab (`Scenes/PictureLab.pscene`, drive `Drives/PictureLab.jsonl`) shows a
+  gallery, a menu over a picture, an inventory row and a note, on material previews until ArtStudio's finals exist.
 * **Non-tiling pictures** (S): paintings and portraits for the manor's walls, tapestries, the tavern's sign, posters,
   the loading screen, the menu's background, readables' paper (Manuel's note first). On walls they are a texture on a
   flat prop, which works today. Risk: faces in portraits and lettering on signs may come out poorly from the local

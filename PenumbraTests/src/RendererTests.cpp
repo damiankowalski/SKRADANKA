@@ -824,6 +824,58 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("HUD pictures: drawn as authored, in the script's order, cropped and tinted")
+	{
+		RendererFixture fixture;
+		// Left half red, right half blue, written in sRGB as an artist's file is: the HUD shows the bytes unchanged.
+		std::vector<uint8_t> texels(16 * 8 * 4);
+		for (uint32_t y = 0; y < 8; y++)
+			for (uint32_t x = 0; x < 16; x++)
+			{
+				uint8_t* texel = &texels[(y * 16 + x) * 4];
+				texel[0] = x < 8 ? 200 : 0;
+				texel[1] = 0;
+				texel[2] = x < 8 ? 0 : 200;
+				texel[3] = 255;
+			}
+		REQUIRE(TextureImporter::WritePNG(fixture.Project.GetAssetDirectory() / "HudPicture.png", 16, 8, texels.data(), 16 * 4));
+		const std::shared_ptr<const TextureData> picture = AssetManager::GetTexture("HudPicture.png");
+		REQUIRE(picture);
+
+		OverlayList& overlay = fixture.SceneInstance.GetOverlay();
+		auto image = [&](glm::vec2 position, glm::vec2 size, glm::vec4 color = glm::vec4(1.0f), glm::vec2 uvMin = glm::vec2(0.0f),
+						 glm::vec2 uvMax = glm::vec2(1.0f)) {
+			OverlayImage result;
+			result.Position = position;
+			result.Size = size;
+			result.Texture = picture;
+			result.Color = color;
+			result.UvMin = uvMin;
+			result.UvMax = uvMax;
+			overlay.AddImage(result);
+		};
+		overlay.Clear();
+		overlay.AddRect({ { 0.0f, 0.0f }, { 160.0f, 40.0f }, { 0.0f, 1.0f, 0.0f, 1.0f } }); // a green panel under the picture
+		image({ 0.0f, 0.0f }, { 160.0f, 40.0f });
+		image({ 0.0f, 60.0f }, { 80.0f, 40.0f }, glm::vec4(1.0f), { 0.5f, 0.0f }, { 1.0f, 1.0f }); // only the blue half
+		image({ 200.0f, 60.0f }, { 80.0f, 40.0f });
+		overlay.AddRect({ { 200.0f, 60.0f }, { 40.0f, 40.0f }, { 0.0f, 0.0f, 0.0f, 0.5f } }); // a dimming panel over it
+		image({ 0.0f, 120.0f }, { 160.0f, 40.0f }, { 1.0f, 1.0f, 1.0f, 0.5f }); // half transparent over the scene
+		const std::vector<uint8_t> pixels = fixture.RenderFrame(fixture.Camera());
+		CHECK(fixture.Device->GetErrorCount() == 0);
+
+		const float authored = 200.0f / 255.0f;
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 40, 20), glm::vec3(authored, 0.0f, 0.0f), 0.02f));  // over the panel
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 120, 20), glm::vec3(0.0f, 0.0f, authored), 0.02f));
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 10, 80), glm::vec3(0.0f, 0.0f, authored), 0.02f));  // cropped: blue throughout
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 70, 80), glm::vec3(0.0f, 0.0f, authored), 0.02f));
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 220, 80), glm::vec3(authored * 0.5f, 0.0f, 0.0f), 0.03f)); // dimmed after
+		CHECK(Test::Near(RendererFixture::Pixel(pixels, 260, 80), glm::vec3(0.0f, 0.0f, authored), 0.02f));
+		const glm::vec3 faded = RendererFixture::Pixel(pixels, 40, 140);
+		CHECK(faded.r > 0.3f);
+		CHECK(faded.r < authored - 0.05f); // the scene shows through
+	}
+
 	TEST_CASE("Volumetric fog glows round a lamp, and a lamp's shadow keeps the fog dark behind a wall")
 	{
 		// A dark, foggy void: a lamp ahead of the camera, a wall to its right (edge-on to the camera) that

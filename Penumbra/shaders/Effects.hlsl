@@ -8,6 +8,7 @@
 // =============================================================================================
 
 Texture2D<float> g_SceneDepth : register(t0);
+Texture2D<float4> g_OverlayImage : register(t1); // a HUD picture (PSOverlay)
 
 float4 PSSmoke(FullscreenOutput input) : SV_Target0
 {
@@ -184,6 +185,9 @@ OverlayOutput VSOverlay3D(OverlayVertex input)
 
 float4 PSOverlay(OverlayOutput input) : SV_Target0
 {
+	// A picture (ui.image, Params0.x = 1): its texels times the colour.
+	if (g_Post.Params0.x > 0.5)
+		return g_OverlayImage.Sample(g_LinearClamp, input.TexCoord) * input.Color;
 	// Sampled outside the branch: the derivatives need every pixel of the quad.
 	float distance = g_SceneDepth.Sample(g_LinearClamp, saturate(input.TexCoord));
 	float edge = max(fwidth(distance), 1e-4) * 0.7;

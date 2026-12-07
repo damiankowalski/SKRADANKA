@@ -1,0 +1,28 @@
+{"frames": 3}
+{"expect": "lab = scene.find('PictureLab'):script(); return #lab.list >= 4", "message": "the lab has pictures"}
+{"expect": "return lab.view == 1 and lab.drawn == #lab.list", "message": "the gallery draws every picture"}
+{"screenshot": "build/drive/PictureLab/1_gallery.png"}
+{"click_ui": "Picture3"}
+{"frames": 2}
+{"expect": "return lab.current == 3", "message": "a click in the gallery picks a picture"}
+{"press": "Right"}
+{"frames": 1}
+{"expect": "return lab.current == 4", "message": "Right picks the next one"}
+{"click_ui": "Menu"}
+{"frames": 2}
+{"expect": "return lab.view == 2 and lab.drawn == 1", "message": "the menu: one picture under it"}
+{"screenshot": "build/drive/PictureLab/2_menu.png"}
+{"press": "3"}
+{"frames": 2}
+{"expect": "return lab.view == 3 and lab.drawn == 8", "message": "the inventory: an icon in each of 8 slots"}
+{"click_ui": "Slot5"}
+{"frames": 2}
+{"expect": "return lab.slot == 5", "message": "a click picks a slot"}
+{"screenshot": "build/drive/PictureLab/3_inventory.png"}
+{"click_ui": "Note"}
+{"frames": 2}
+{"expect": "return lab.view == 4 and lab.drawn == 2", "message": "the note: a sheet over a darkened picture"}
+{"screenshot": "build/drive/PictureLab/4_note.png"}
+{"press": "1"}
+{"frames": 2}
+{"expect": "return lab.view == 1", "message": "1 goes back to the gallery"}
