@@ -571,6 +571,41 @@ The player character's jitter (Known bugs) waits for the owner to narrow it down
 **Later, discussed**: a full-screen map on a key (S as a static picture, M drawn from the level; the picture can
 come from AssetGen, see below).
 
+### Discussed: 2D art beyond tiling materials (the owner, 2026-12-06)
+
+**Open: the owner wants a talk about priorities** before the next package starts: the engine for a big map, AssetGen
+2D (below), Pixal3D, or the mission's places first. Remind the owner of it.
+
+AssetGen today makes only tileable PBR materials. What the mission also needs, none of it in the engine or the tools
+yet:
+
+* **Pictures in the UI** (S-M, engine): Lua draws only text and rectangles (`ui.text`, `ui.rect`); an image
+  (`ui.image`, a texture in screen space, both backends) is needed for menus, the HUD, inventory icons, the map and
+  readables.
+* **Non-tiling pictures** (S): paintings and portraits for the manor's walls, tapestries, the tavern's sign, posters,
+  the loading screen, the menu's background, readables' paper (Manuel's note first). On walls they are a texture on a
+  flat prop, which works today. Risk: faces in portraits and lettering on signs may come out poorly from the local
+  models; the first tries show it.
+* The items already under "art pipeline" below: the full-screen map's picture, concept art of places, img2img
+  variations (wet, mossy, dirty), emissive textures (lit windows), inventory icons with background removal
+  (BiRefNet), better height maps, upscaling.
+
+Proposed as one package, **AssetGen 2D** (M, about 2-3 PRs): 1. `ui.image` (the non-tiling pictures themselves
+come from ArtStudio, below); 2. inventory icons with background removal (a new model: the owner's
+approval before the download); 3. img2img variations and emissive textures, when the places are built.
+
+**ArtStudio, the image studio** (the owner, 2026-12-06; done in this PR, `Tools/ArtStudio/README.md`): a local
+page started by `Tools/ArtStudio/start.command`, in which the owner makes pictures himself and agents make them from
+the command line (`penumbra-generate-picture`), into one gallery outside git (`~/AI/pracownia`). A Polish description
+is translated online to an editable English prompt; kinds with the world's style and size (a painting, a portrait, a
+tapestry, a sign, paper, concept art, a loading screen, an icon, free); series of up to 8 variants; favourites,
+"to fix later" and rejected (never deleted); edits of a chosen picture that change only what is asked (FLUX.2 klein's
+edit mode) and similar variants (Z-Image image to image), every version kept as a tree; a picture saved as final into
+`DemoProject/Assets/Textures/Pictures/` with its provenance (every step's model, revision, licence, prompts, seed).
+On the models already on the Mac (Z-Image Turbo, FLUX.2 klein 4B, both Apache-2.0), offline, one at a time. Later,
+each with the owner's approval: masks, upscaling (SeedVR2), background removal for icons (BiRefNet), final pictures in
+the asset library.
+
 ### Later, discussed: fog for interiors, cellars and horror
 
 Each package needs the owner's approval before its brief. All three change `FogMedium::DensityAt` and the shaders

@@ -126,6 +126,12 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/AssetLibrary/tests"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     set_tests_properties(Tools.AssetLibrary PROPERTIES TIMEOUT 300)
+    # ArtStudio (Tools/ArtStudio): the pictures' store and versions, final pictures' provenance, requests turned into
+    # mflux runs, the queue on a fake mflux, the page's server. No model.
+    add_test(NAME Tools.ArtStudio
+        COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/ArtStudio/tests"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(Tools.ArtStudio PROPERTIES TIMEOUT 300)
     # The character import's work outside Blender (Tools/ImportCharacters.py): the material variants it adds.
     add_test(NAME Tools.ImportCharacters
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/tests"

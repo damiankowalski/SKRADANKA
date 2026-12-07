@@ -1,0 +1,116 @@
+{
+	"version": "1.0",
+	"port": 8770,
+	"data_home_default": "~/AI/pracownia",
+	"hf_home_default": "~/AI/huggingface",
+	"mflux_bin": "../AssetGen/.venv/bin",
+	"finals_dir": "DemoProject/Assets/Textures/Pictures",
+	"models": {
+		"z-image-turbo": {
+			"label": "Z-Image Turbo",
+			"id": "Tongyi-MAI/Z-Image-Turbo",
+			"revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+			"license": "Apache-2.0",
+			"base_model": "z-image-turbo",
+			"generate": "mflux-generate-z-image-turbo",
+			"quantize": 8,
+			"saved": "~/AI/models/z-image-turbo-q8",
+			"steps": 9
+		},
+		"flux2-klein-4b": {
+			"label": "FLUX.2 klein 4B",
+			"id": "black-forest-labs/FLUX.2-klein-4B",
+			"revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+			"license": "Apache-2.0",
+			"base_model": "flux2-klein-4b",
+			"generate": "mflux-generate-flux2",
+			"edit": "mflux-generate-flux2-edit",
+			"quantize": 8,
+			"steps": 4
+		}
+	},
+	"edit_model": "flux2-klein-4b",
+	"edit_suffix": "Keep everything else in the image exactly as it is.",
+	"kinds": [
+		{
+			"id": "painting",
+			"label": "Obraz na ścianę",
+			"width": 832,
+			"height": 1024,
+			"model": "z-image-turbo",
+			"style": "An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it."
+		},
+		{
+			"id": "portrait",
+			"label": "Portret",
+			"width": 832,
+			"height": 1088,
+			"model": "z-image-turbo",
+			"style": "An oil portrait painted by an old master, a dark plain background, soft light from one side, visible brushstrokes, muted earthy colours, medieval clothing. The painting fills the whole image: no frame, no wall around it."
+		},
+		{
+			"id": "landscape",
+			"label": "Obraz poziomy (pejzaż)",
+			"width": 1216,
+			"height": 832,
+			"model": "z-image-turbo",
+			"style": "An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it."
+		},
+		{
+			"id": "tapestry",
+			"label": "Gobelin",
+			"width": 832,
+			"height": 1216,
+			"model": "z-image-turbo",
+			"style": "A medieval woven tapestry, wool threads, faded reds, greens and ochres, a decorative border, seen straight on in flat even light. The tapestry fills the whole image: no wall around it."
+		},
+		{
+			"id": "sign",
+			"label": "Szyld",
+			"width": 1024,
+			"height": 640,
+			"model": "z-image-turbo",
+			"style": "A hand-painted wooden shop sign of a medieval town, weathered boards, a painted emblem, flaking paint, seen straight on in flat even light. The sign fills the whole image."
+		},
+		{
+			"id": "paper",
+			"label": "Kartka / pergamin",
+			"width": 832,
+			"height": 1088,
+			"model": "z-image-turbo",
+			"style": "An old sheet of paper seen straight from above, filling the whole image edge to edge, handwritten brown ink, stains and creases, flat even light, no shadows."
+		},
+		{
+			"id": "concept",
+			"label": "Concept art miejsca",
+			"width": 1344,
+			"height": 768,
+			"model": "z-image-turbo",
+			"style": "Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster."
+		},
+		{
+			"id": "loading",
+			"label": "Ekran ładowania",
+			"width": 1536,
+			"height": 864,
+			"model": "z-image-turbo",
+			"style": "A wide cinematic painting for a dark medieval stealth game, night, torchlight, fog, deep shadows, muted earthy colours, calm empty space on one side."
+		},
+		{
+			"id": "icon",
+			"label": "Ikona przedmiotu",
+			"width": 1024,
+			"height": 1024,
+			"model": "z-image-turbo",
+			"style": "A single object, centred and whole, on a plain flat neutral grey background, painterly game inventory icon, soft even light, no text."
+		},
+		{
+			"id": "free",
+			"label": "Dowolna grafika",
+			"width": 1024,
+			"height": 1024,
+			"model": "z-image-turbo",
+			"style": ""
+		}
+	]
+}
