@@ -15028,6 +15028,348 @@
       "ID": "1442",
       "Components": {
         "Tag": {
+          "Tag": "Bedchamber_picture_mayor_portrait"
+        },
+        "Transform": {
+          "Translation": [
+            -26.55,
+            1.4,
+            5.5745
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/frame/frame_portrait_gilt.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1443",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.515,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.415,
+            0.515,
+            0.0225
+          ]
+        }
+      },
+      "Parent": "1442"
+    },
+    {
+      "ID": "1444",
+      "Components": {
+        "Tag": {
+          "Tag": "Canvas"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.515,
+            0.013
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.65,
+            0.85,
+            0.002
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Pictures/mayor_portrait.png"
+        }
+      },
+      "Parent": "1442"
+    },
+    {
+      "ID": "1445",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_picture_feast_still_life"
+        },
+        "Transform": {
+          "Translation": [
+            -25.45,
+            1.45,
+            5.5745
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/frame/frame_painting_oak.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1446",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.439,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.37,
+            0.439,
+            0.0225
+          ]
+        }
+      },
+      "Parent": "1445"
+    },
+    {
+      "ID": "1447",
+      "Components": {
+        "Tag": {
+          "Tag": "Canvas"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.439,
+            0.013
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.6,
+            0.738,
+            0.002
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Pictures/feast_still_life.png"
+        }
+      },
+      "Parent": "1445"
+    },
+    {
+      "ID": "1448",
+      "Components": {
+        "Tag": {
+          "Tag": "Bedchamber_picture_manor_vineyard"
+        },
+        "Transform": {
+          "Translation": [
+            -21.0,
+            1.35,
+            5.5745
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/frame/frame_landscape_dark.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1449",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.456,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.63,
+            0.456,
+            0.0225
+          ]
+        }
+      },
+      "Parent": "1448"
+    },
+    {
+      "ID": "1450",
+      "Components": {
+        "Tag": {
+          "Tag": "Canvas"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.456,
+            0.013
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.1,
+            0.752,
+            0.002
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Pictures/manor_vineyard.png"
+        }
+      },
+      "Parent": "1448"
+    },
+    {
+      "ID": "1451",
+      "Components": {
+        "Tag": {
           "Tag": "BedchamberLamp1"
         },
         "Transform": {
@@ -15061,7 +15403,7 @@
       }
     },
     {
-      "ID": "1443",
+      "ID": "1452",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -15105,10 +15447,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1442"
+      "Parent": "1451"
     },
     {
-      "ID": "1444",
+      "ID": "1453",
       "Components": {
         "Tag": {
           "Tag": "BedchamberLamp2"
@@ -15144,7 +15486,7 @@
       }
     },
     {
-      "ID": "1445",
+      "ID": "1454",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -15188,10 +15530,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1444"
+      "Parent": "1453"
     },
     {
-      "ID": "1446",
+      "ID": "1455",
       "Components": {
         "Tag": {
           "Tag": "BedchamberLamp3"
@@ -15227,7 +15569,7 @@
       }
     },
     {
-      "ID": "1447",
+      "ID": "1456",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -15271,7 +15613,7 @@
           "Translucent": false
         }
       },
-      "Parent": "1446"
+      "Parent": "1455"
     }
   ]
 }
