@@ -32538,21 +32538,22 @@
           ],
           "Scale": [
             0.25,
-            0.35,
-            0.02
+            0.33,
+            0.004
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cube"
+          "Mesh": "builtin:cube",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
-            0.85,
-            0.8,
-            0.65,
+            1,
+            1,
+            1,
             1.0
           ],
-          "Roughness": 0.85,
+          "Roughness": 0.95,
           "Metallic": 0.0,
           "EmissiveIntensity": 0.0,
           "EmissiveColor": [
@@ -32560,7 +32561,24 @@
             1,
             1
           ],
-          "Translucent": false
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Pictures/note_paper.png"
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Readable.lua",
+          "Properties": {
+            "title": "note",
+            "text": "To whoever leaves the kitchen last: the cart with the feast's leftovers already stinks up the whole house. Ring the bell by the back door and the guards will take it out past the gate.",
+            "signature": "Manuel",
+            "paper": "Textures/Pictures/note_paper.png"
+          }
         }
       }
     },

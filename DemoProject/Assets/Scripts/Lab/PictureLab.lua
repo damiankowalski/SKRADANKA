@@ -4,13 +4,13 @@
 -- views use. It shows ArtStudio's final pictures (Textures/Pictures) once there are any, material previews until then.
 
 local LabUI = require("Scripts/Lab/LabUI")
+local Paper = require("Scripts/World/Paper")
 
 local PictureLab = { Properties = { pictures = "", stand_ins = true, paper = "" } }
 
 local VIEWS = { "Gallery", "Menu", "Inventory", "Note" }
 local TEXT = { 0.92, 0.92, 0.9, 1 }
 local DIM = { 0.65, 0.65, 0.62, 1 }
-local INK = { 0.24, 0.15, 0.08, 0.95 }
 
 local function split(text)
     local list = {}
@@ -22,22 +22,6 @@ end
 
 local NOTE = "To whoever leaves the kitchen last: the cart with the feast's leftovers already stinks up the whole "
     .. "house. Ring the bell by the back door and the guards will take it out past the gate."
-
--- Words in lines no wider than width at scale (ui.text_width).
-local function wrap(text, width, scale)
-    local lines, line = {}, ""
-    for word in string.gmatch(text, "%S+") do
-        local candidate = line == "" and word or line .. " " .. word
-        if line ~= "" and ui.text_width(candidate, scale) > width then
-            lines[#lines + 1] = line
-            line = word
-        else
-            line = candidate
-        end
-    end
-    if line ~= "" then lines[#lines + 1] = line end
-    return lines
-end
 
 local function stem(path)
     return path:match("([^/]+)%.png$") or path
@@ -149,18 +133,11 @@ function PictureLab:note()
     local h = math.min(760, ui.height() - top - 40)
     local w = h * 0.77
     local x, y = (ui.width() - w) / 2, top + (ui.height() - top - h) / 2
-    self:image(self.paper ~= "" and self.paper or path, x, y, w, h, true, { 1, 0.93, 0.8, 1 })
-    -- Manuel's note (docs/research/MissionOne.md, "The way out"), wrapped to the sheet's width.
-    local scale, margin = 2.2, w * 0.1
-    local lines = wrap(NOTE, w - 2 * margin, scale)
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = "Manuel"
-    self.note_fits = true -- every line inside the sheet's margins (the drive checks it)
-    for index, line in ipairs(lines) do
-        if ui.text_width(line, scale) > w - 2 * margin then self.note_fits = false end
-        local lx = index == #lines and x + w - margin - ui.text_width(line, scale) or x + margin
-        ui.text(lx, y + h * 0.14 + (index - 1) * 40, line, scale, INK)
-    end
+    -- Manuel's note on the paper, as a readable shows it (Scripts/World/Paper.lua).
+    local paper = self.paper ~= "" and self.paper or path
+    local fits = Paper.draw(paper, NOTE, "Manuel", x, y, w, h)
+    if paper and ui.image_size(paper) then self.drawn = self.drawn + 1 end
+    self.note_fits = fits -- every line inside the sheet's margins (the drive checks it)
 end
 
 function PictureLab:on_update(dt)

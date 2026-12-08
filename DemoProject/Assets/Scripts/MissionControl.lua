@@ -116,7 +116,8 @@ end
 function MissionControl:on_update(dt)
     if self.mission.state == "running" then
         self:watch_npcs()
-        self:draw_hud(dt)
+        -- A note held up to the eyes (Scripts/World/Readable.lua) covers the screen: the HUD's text would lie on it.
+        if not game.get("reading", false) then self:draw_hud(dt) end
         return
     end
     -- Over: the thief stands still (Player.lua) and the summary shows how it went.

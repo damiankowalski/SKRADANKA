@@ -1,0 +1,27 @@
+# A drive through reading Manuel's note in the first mission as the owner does it (PenumbraRuntime --drive,
+# docs/Automation.md): the thief in the kitchen before the note, F reads it, W does not walk him off, F puts it down,
+# F reads it again and Esc puts it down. Run it windowed before handing it over:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Mission1.pscene --drive DemoProject/Drives/ManuelsNote.jsonl
+{"wait": 0.5}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(55.7, 0.05, 8.3)); local s = p:script(); s.yaw = 180; s.pitch = -13; note = scene.find('ManuelsNote'):script(); return note ~= nil", "message": "the thief stands in the kitchen before Manuel's note"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script():interaction_prompt() == '[F] read the note'", "message": "the prompt offers to read it"}
+{"screenshot": "build/drive/ManuelsNote/1_kitchen.png"}
+{"press": "F"}
+{"wait": 0.2}
+{"expect": "return note.open and note.fits and game.get('ui_open', false)", "message": "F holds the note up, every line on the sheet"}
+{"expect": "return game.get('reading', false)", "message": "the mission's HUD steps aside while he reads"}
+{"screenshot": "build/drive/ManuelsNote/2_reading.png"}
+{"expect": "standing = scene.find('Player'):get_position(); return true", "message": "where he stands while reading"}
+{"hold": "W", "seconds": 0.5}
+{"expect": "return scene.find('Player'):get_position():distance(standing) < 0.05", "message": "W does not walk him away while he reads"}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return not note.open and not game.get('ui_open', false) and note.times_read == 1", "message": "F puts it down, and does not pick it up again"}
+{"press": "F"}
+{"wait": 0.2}
+{"expect": "return note.open and note.times_read == 2", "message": "F reads it again"}
+{"press": "Escape"}
+{"wait": 0.3}
+{"expect": "return not note.open and not game.get('ui_open', false)", "message": "Esc puts it down too"}
+{"screenshot": "build/drive/ManuelsNote/3_put_down.png"}
