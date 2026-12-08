@@ -1,0 +1,49 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "tavern_sign_boar",
+  "source_id": "20261207-210337-6a99",
+  "kind": "sign",
+  "width": 887,
+  "height": 461,
+  "date": "2026-12-08T13:53:47",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A painted wooden hanging tavern sign with no lettering: a black boar with a foaming tankard on a weathered dark green board, an iron frame, flaking paint, wood grain, plain background around the sign. A hand-painted wooden shop sign of a medieval town, weathered boards, a painted emblem, flaking paint, seen straight on in flat even light. The sign fills the whole image.",
+      "prompt_pl": "",
+      "seed": 1691487155,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1024,
+      "height": 640
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "Replace the glass beer mug with a wooden tankard bound with iron hoops, the foam spilling over it, painted in the same flat sign-painter style. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 578503349,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1024,
+      "height": 640
+    },
+    {
+      "op": "crop",
+      "box": [
+        71,
+        125,
+        958,
+        586
+      ],
+      "note": "the board only: the white background and the chains above it cut off",
+      "width": 887,
+      "height": 461
+    }
+  ]
+}
