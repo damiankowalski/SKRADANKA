@@ -1,0 +1,36 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "note_paper",
+  "source_id": "20261207-204539-11ed",
+  "kind": "paper",
+  "width": 764,
+  "height": 1018,
+  "date": "2026-12-08T13:53:47",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A blank sheet of cheap rough paper, slightly crumpled, stained with grease and a wine ring, torn pin hole at the top, edges darkened, nothing written on it, seen straight on, filling the whole image. An old sheet of paper seen straight from above, filling the whole image edge to edge, handwritten brown ink, stains and creases, flat even light, no shadows.",
+      "prompt_pl": "",
+      "seed": 2097452966,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1088
+    },
+    {
+      "op": "crop",
+      "box": [
+        34,
+        34,
+        798,
+        1052
+      ],
+      "note": "the sheet only: the white background and the cut corners around it cut off",
+      "width": 764,
+      "height": 1018
+    }
+  ]
+}

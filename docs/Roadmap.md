@@ -579,14 +579,17 @@ ArtStudio, icons with background removal, material variations and emissive textu
 AssetGen today makes only tileable PBR materials. What the mission also needs, none of it in the engine or the tools
 yet:
 
-* **Pictures in the UI**: done in this PR. `ui.image(path, x, y, w?, h?, color?, uv?)` and `ui.image_size(path)`
+* **Pictures in the UI**: done (#84). `ui.image(path, x, y, w?, h?, color?, uv?)` and `ui.image_size(path)`
   draw any texture asset on the pixel HUD (both backends, the bytes as authored), in one layer with `ui.rect` in the
   script's order, text above; the picture lab (`Scenes/PictureLab.pscene`, drive `Drives/PictureLab.jsonl`) shows a
   gallery, a menu over a picture, an inventory row and a note, on material previews until ArtStudio's finals exist.
-* **Non-tiling pictures** (S): paintings and portraits for the manor's walls, tapestries, the tavern's sign, posters,
-  the loading screen, the menu's background, readables' paper (Manuel's note first). On walls they are a texture on a
-  flat prop, which works today. Risk: faces in portraits and lettering on signs may come out poorly from the local
-  models; the first tries show it.
+* **Non-tiling pictures**: the first six done in this PR (`DemoProject/Assets/Textures/Pictures`, each with its
+  `.json` provenance), chosen by the owner from ArtStudio's candidates on 2026-12-08: the mayor's portrait, the manor
+  and its vineyard, a feast still life (the manor's walls), the tavern's sign (a boar with a tankard, no lettering:
+  the models fail at it), the paper of Manuel's note (blank: the game writes the text) and the loading screen (a night
+  street toward the manor). The sign and the paper are cropped to the board and the sheet. The picture lab shows
+  them, and its note view Manuel's note on the paper. Faces came out clean; lettering was avoided. Hanging them in
+  the levels (a texture on a flat prop) comes with the places.
 * The items already under "art pipeline" below: the full-screen map's picture, concept art of places, img2img
   variations (wet, mossy, dirty), emissive textures (lit windows), inventory icons with background removal
   (BiRefNet), better height maps, upscaling.

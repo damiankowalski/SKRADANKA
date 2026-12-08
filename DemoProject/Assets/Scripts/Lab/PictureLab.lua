@@ -20,6 +20,25 @@ local function split(text)
     return list
 end
 
+local NOTE = "To whoever leaves the kitchen last: the cart with the feast's leftovers already stinks up the whole "
+    .. "house. Ring the bell by the back door and the guards will take it out past the gate."
+
+-- Words in lines no wider than width at scale (ui.text_width).
+local function wrap(text, width, scale)
+    local lines, line = {}, ""
+    for word in string.gmatch(text, "%S+") do
+        local candidate = line == "" and word or line .. " " .. word
+        if line ~= "" and ui.text_width(candidate, scale) > width then
+            lines[#lines + 1] = line
+            line = word
+        else
+            line = candidate
+        end
+    end
+    if line ~= "" then lines[#lines + 1] = line end
+    return lines
+end
+
 local function stem(path)
     return path:match("([^/]+)%.png$") or path
 end
@@ -131,17 +150,16 @@ function PictureLab:note()
     local w = h * 0.77
     local x, y = (ui.width() - w) / 2, top + (ui.height() - top - h) / 2
     self:image(self.paper ~= "" and self.paper or path, x, y, w, h, true, { 1, 0.93, 0.8, 1 })
-    local lines = {
-        "Manuel,",
-        "",
-        "the key is under the third stair,",
-        "the guard at the gate drinks after midnight.",
-        "Burn this note.",
-        "",
-        "                                   - A.",
-    }
+    -- Manuel's note (docs/research/MissionOne.md, "The way out"), wrapped to the sheet's width.
+    local scale, margin = 2.2, w * 0.1
+    local lines = wrap(NOTE, w - 2 * margin, scale)
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = "Manuel"
+    self.note_fits = true -- every line inside the sheet's margins (the drive checks it)
     for index, line in ipairs(lines) do
-        ui.text(x + 60, y + 80 + (index - 1) * 44, line, 2.4, INK)
+        if ui.text_width(line, scale) > w - 2 * margin then self.note_fits = false end
+        local lx = index == #lines and x + w - margin - ui.text_width(line, scale) or x + margin
+        ui.text(lx, y + h * 0.14 + (index - 1) * 40, line, scale, INK)
     end
 end
 

@@ -1,0 +1,37 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "loading_manor_night",
+  "source_id": "20261207-210906-4bef",
+  "kind": "loading",
+  "width": 1536,
+  "height": 864,
+  "date": "2026-12-08T13:53:47",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Night view over a dark medieval city street toward a lit manor on a hill, street lanterns glowing in mist, a lone hooded figure in the shadow of an archway in the foreground, wet cobblestones, cold moonlight. A wide cinematic painting for a dark medieval stealth game, night, torchlight, fog, deep shadows, muted earthy colours, calm empty space on one side.",
+      "prompt_pl": "",
+      "seed": 2026528185,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1536,
+      "height": 864
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "Replace the castle on the hill with a large two-storey stone and timber manor house with tall chimneys and warm lit windows, surrounded by a garden wall. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 1578746094,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1536,
+      "height": 864
+    }
+  ]
+}

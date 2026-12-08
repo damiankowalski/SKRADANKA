@@ -2717,12 +2717,14 @@ def build_picture_lab():
         if previews:
             stand_ins.append(f"Textures/{folder}/{previews[0].name}")
     pictures = finals or stand_ins
-    paper = sorted((ASSETS / "Textures" / "Plaster").glob("*_preview.png"))
+    # The note's sheet: Manuel's paper once it is final, a plaster preview until then.
+    paper = sorted((ASSETS / "Textures" / "Pictures").glob("note_paper.png")) or \
+        sorted((ASSETS / "Textures" / "Plaster").glob("*_preview.png"))
     doc.add("Camera", Transform=transform((0, 1.6, 4.0)), Camera={"VerticalFOV": 60.0})
     doc.add("PictureLab", Transform=transform(), Script={"Script": "Scripts/Lab/PictureLab.lua", "Properties": {
         "pictures": ",".join(pictures),
         "stand_ins": not finals,
-        "paper": f"Textures/Plaster/{paper[0].name}" if paper else pictures[0],
+        "paper": paper[0].relative_to(ASSETS).as_posix() if paper else pictures[0],
     }})
     doc.save("Scenes/PictureLab.pscene")
 

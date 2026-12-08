@@ -56,9 +56,9 @@
         "Script": {
           "Script": "Scripts/Lab/PictureLab.lua",
           "Properties": {
-            "pictures": "Textures/Wallpaper/wallpaper_2002_preview.png,Textures/Rug/rug_1001_preview.png,Textures/StoneWall/stone_wall_1000_preview.png,Textures/PolishedWood/polished_wood_1002_preview.png,Textures/Brick/brick_1001_preview.png,Textures/WoodPanel/wood_panel_1000_preview.png,Textures/Metal/metal_1000_preview.png,Textures/Roof/roof_tiles_1003_preview.png",
-            "stand_ins": true,
-            "paper": "Textures/Plaster/plaster_1000_preview.png"
+            "pictures": "Textures/Pictures/feast_still_life.png,Textures/Pictures/loading_manor_night.png,Textures/Pictures/manor_vineyard.png,Textures/Pictures/mayor_portrait.png,Textures/Pictures/note_paper.png,Textures/Pictures/tavern_sign_boar.png",
+            "stand_ins": false,
+            "paper": "Textures/Pictures/note_paper.png"
           }
         }
       }

@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "feast_still_life",
+  "source_id": "20261207-202830-044c",
+  "kind": "painting",
+  "width": 832,
+  "height": 1024,
+  "date": "2026-12-08T13:53:46",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Still life on a dark wooden table: a roast pheasant on a pewter platter, a loaf of bread, grapes, a cut pie, a silver goblet of red wine, a guttering candle, a dark background. An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 1850527952,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1024
+    }
+  ]
+}

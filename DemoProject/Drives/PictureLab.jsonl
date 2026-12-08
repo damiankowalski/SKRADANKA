@@ -22,6 +22,7 @@
 {"click_ui": "Note"}
 {"frames": 2}
 {"expect": "return lab.view == 4 and lab.drawn == 2", "message": "the note: a sheet over a darkened picture"}
+{"expect": "return lab.note_fits", "message": "the note's lines stay on the sheet"}
 {"screenshot": "build/drive/PictureLab/4_note.png"}
 {"press": "1"}
 {"frames": 2}

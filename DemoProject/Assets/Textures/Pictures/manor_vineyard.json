@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "manor_vineyard",
+  "source_id": "20261207-201858-25b0",
+  "kind": "landscape",
+  "width": 1216,
+  "height": 832,
+  "date": "2026-12-08T13:53:46",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A manor house of stone and timber on a gentle hill at dusk, rows of grapevines in the foreground, a low stone wall, a small church tower and city walls in the distance, warm light in a few windows. An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 475883731,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1216,
+      "height": 832
+    }
+  ]
+}

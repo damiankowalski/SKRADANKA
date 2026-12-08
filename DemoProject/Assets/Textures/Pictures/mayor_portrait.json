@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "mayor_portrait",
+  "source_id": "20261207-200732-6ad2",
+  "kind": "portrait",
+  "width": 832,
+  "height": 1088,
+  "date": "2026-12-08T13:53:46",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Portrait of a wealthy middle-aged city mayor, stout, grey-streaked beard, stern self-satisfied look, dark red velvet robe with a fur collar, a heavy gold chain of office on his chest, one hand resting on a closed ledger. An oil portrait painted by an old master, a dark plain background, soft light from one side, visible brushstrokes, muted earthy colours, medieval clothing. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 2027397766,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1088
+    }
+  ]
+}
