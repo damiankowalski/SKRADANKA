@@ -46,7 +46,7 @@ and their committed files checked.
   wall (`inside=True`, faces turned towards the axis, its floor facing up) and the rim's top. Only outer faces are
   drawn, so a vessel without its inside shows the far half of its wall missing.
 * **Materials** are the generated texture sheets in `Assets/Textures` (config.json `materials`: oak boards, tarred
-  boards, rusted iron, light and dark stone, lime plaster, dressed stone, flags, cobbles, tiles, shingles; clay,
+  boards, polished ebony, rusted iron, light and dark stone, lime plaster, dressed stone, flags, cobbles, tiles, shingles; clay,
   glaze, wax, leather in four dyes, paper, pewter, bottle glass, wicker, straw, linen, ticking, wool in two dyes,
   sacking and velvet are plain colours until they have
   sheets of their own; the engine draws no transparency, so glass is opaque and dark). A `.glb` refers to them by relative URI, never embeds them: the engine loads a sheet once
@@ -105,6 +105,7 @@ and their committed files checked.
 | cloth (Blender) | tablecloth_feast, tablecloth_kitchen (fitted to those tables, to the floor), blanket_folded, pillow, rug | 48-1584 / 16-476 / 10-48 |
 | sack (Blender) | grain, flour (tied with a cord), open (rolled mouth, grain inside) | 360-388 / 140-176 / 32-44 |
 | curtain (Blender) | window, tied (drawn back with a cord), doorway (sacking) | 1100-1756 / 380-604 / 52-76 |
+| frame | portrait_gilt, landscape_dark (ebony, a brass lip), painting_oak: picture frames for ArtStudio's pictures, which hang in them as a canvas (`add_picture`) | 156 / 60 / 12 |
 | wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
@@ -183,4 +184,9 @@ clutter corner** west of the rows (`add_clutter_corner`) lays the feast table wi
 candles, puts books on a small table and bookcases behind, baskets and tools in front (`proplab_clutter_table.png`,
 `_books`, `_clutter_corner`). **The bedchamber** south of it (`add_bedchamber`) puts the beds against a plaster wall
 with curtains at its window, a chest with a folded blanket and a pillow, a rug, the tables under their cloths and
-sacks (`proplab_bedchamber.png`, `_beds`, `_cloth`).
+sacks (`proplab_bedchamber.png`, `_beds`, `_cloth`), and the game's pictures in their frames on its wall (`_pictures`, `_picture_frame`).
+
+**Pictures on walls**: a frame is a prop without its picture; `add_picture(doc, picture, position, yaw)` in
+`Tools/BuildDemoProject.py` hangs a frame (`PICTURE_FRAMES`: which frame a picture takes) with its back on a wall's
+face and puts a thin canvas (the built-in cube, the picture as its albedo) in the opening. The opening is the
+picture's shape (the frame's `canvas`), so one frame serves every picture of that shape.

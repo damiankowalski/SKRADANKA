@@ -588,8 +588,11 @@ yet:
   and its vineyard, a feast still life (the manor's walls), the tavern's sign (a boar with a tankard, no lettering:
   the models fail at it), the paper of Manuel's note (blank: the game writes the text) and the loading screen (a night
   street toward the manor). The sign and the paper are cropped to the board and the sheet. The picture lab shows
-  them, and its note view Manuel's note on the paper. Faces came out clean; lettering was avoided. Hanging them in
-  the levels (a texture on a flat prop) comes with the places.
+  them, and its note view Manuel's note on the paper (#85). Faces came out clean; lettering was avoided.
+  **Pictures on walls**: done in this PR. PropGen's `frame` family (portrait and landscape in polished ebony with a
+  brass lip, a smaller oak one), `add_picture` in `BuildDemoProject.py` hangs a frame on a wall with the picture as a
+  canvas in its opening (no engine change: the canvas's material wears the picture); the prop lab's bedchamber shows
+  the portrait, the still life and the vineyard. The levels hang them when the places are built.
 * The items already under "art pipeline" below: the full-screen map's picture, concept art of places, img2img
   variations (wet, mossy, dirty), emissive textures (lit windows), inventory icons with background removal
   (BiRefNet), better height maps, upscaling.

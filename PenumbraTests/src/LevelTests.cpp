@@ -1207,6 +1207,31 @@ TEST_SUITE("World")
 		const auto onBed = scene.GetPhysicsWorld()->Raycast(bed + glm::vec3(0.0f, 2.0f, 0.3f), { 0.0f, -1.0f, 0.0f }, 3.0f);
 		REQUIRE(onBed.has_value());
 		CHECK(Test::Near(onBed->Distance, 2.0f - 0.6f, 0.005f));
+		// The pictures on the bedchamber's wall: each frame's canvas wears its picture, is the picture's shape, sits in
+		// the middle of the frame's opening and stands in front of the wall's face (5.55 m), inside the frame's depth.
+		for (const char* picture : { "mayor_portrait", "feast_still_life", "manor_vineyard" })
+		{
+			CAPTURE(picture);
+			const Entity frame = scene.FindEntityByName(std::string("Bedchamber_picture_") + picture);
+			REQUIRE(frame);
+			Entity canvas;
+			for (Entity child : frame.GetChildren())
+				if (child.GetName() == "Canvas")
+					canvas = child;
+			REQUIRE(canvas);
+			const std::string path = canvas.GetComponent<MaterialComponent>().AlbedoTexture;
+			CHECK(path == std::string("Textures/Pictures/") + picture + ".png");
+			const std::shared_ptr<const TextureData> texture = AssetManager::GetTexture(path);
+			REQUIRE(texture);
+			REQUIRE(texture->IsValid());
+			const glm::vec3 size = canvas.GetComponent<TransformComponent>().Scale;
+			CHECK(Test::Near(size.x / size.y, float(texture->Width) / float(texture->Height), 0.01f));
+			const glm::vec3 framePosition = scene.GetWorldPosition(frame);
+			const glm::vec3 canvasPosition = scene.GetWorldPosition(canvas);
+			CHECK(Test::Near(canvasPosition.x, framePosition.x, 0.001f));
+			CHECK(canvasPosition.z > 5.55f);
+			CHECK(canvasPosition.z < framePosition.z + 0.03f);
+		}
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
 		Project::Unload();

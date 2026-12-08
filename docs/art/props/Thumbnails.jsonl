@@ -444,6 +444,24 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/floor_tiles.png", "width": 256, "height": 256, "camera": {"position": [201.307, 1.705, 196.826], "target": [200.0, 0.025, 200.0], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.522, 2.673, 198.27]}, "PointLight": {"Intensity": 24.366, "Range": 9.523}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [202.217, 1.195, 198.763]}, "PointLight": {"Intensity": 4.788, "Range": 7.926}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/frame/frame_landscape_dark.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/frame_landscape_dark.png", "width": 256, "height": 256, "camera": {"position": [200.862, 1.565, 197.901], "target": [200.0, 0.456, 199.995], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.915, 2.066, 198.729]}, "PointLight": {"Intensity": 14.134, "Range": 6.987}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.627, 0.981, 199.091]}, "PointLight": {"Intensity": 2.855, "Range": 5.816}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/frame/frame_painting_oak.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/frame_painting_oak.png", "width": 256, "height": 256, "camera": {"position": [200.633, 1.252, 198.458], "target": [200.0, 0.439, 199.995], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.759, 2.377, 198.547]}, "PointLight": {"Intensity": 17.829, "Range": 7.996}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.862, 1.136, 198.96]}, "PointLight": {"Intensity": 3.553, "Range": 6.655}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/frame/frame_portrait_gilt.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/frame_portrait_gilt.png", "width": 256, "height": 256, "camera": {"position": [200.724, 1.446, 198.236], "target": [200.0, 0.515, 199.995], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.551, 0.804, 199.476]}, "PointLight": {"Intensity": 4.244, "Range": 2.892}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.673, 0.355, 199.626]}, "PointLight": {"Intensity": 0.986, "Range": 2.407}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.261, 200.0]}, "Mesh": {"Mesh": "Models/Props/lantern/lantern_hand.glb", "CastShadows": true}}}

@@ -33,6 +33,15 @@
 			"boards_per_repeat": 8,
 			"note": "tarred boards, as wood"
 		},
+		"wood_ebony": {
+			"albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",
+			"normal": "Textures/PolishedWood/polished_wood_1002_normal.png",
+			"metallic_roughness": "Textures/PolishedWood/polished_wood_1002_mr.png",
+			"metres_per_repeat": 1.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"boards_per_repeat": 8,
+			"note": "dark polished wood (the materials' ebony): picture frames, the manor's fine furniture"
+		},
 		"iron": {
 			"albedo": "Textures/Metal/metal_1000_albedo.png",
 			"normal": "Textures/Metal/metal_1000_normal.png",

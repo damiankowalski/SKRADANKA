@@ -2243,6 +2243,32 @@ def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, sh
     return prop
 
 
+# The game's final pictures (ArtStudio, Textures/Pictures) and the frame each hangs in (Tools/PropGen frame).
+PICTURE_FRAMES = {"mayor_portrait": "portrait_gilt", "manor_vineyard": "landscape_dark", "feast_still_life": "painting_oak"}
+
+
+def add_picture(doc, picture, position, yaw=0.0, name=None, parent=None):
+    """A framed picture on a wall: `position` is the middle of the frame's bottom edge on the wall's face, `yaw` turns
+    the frame's front (-Z) towards the room. The frame is a PropGen prop; the picture is a thin canvas in its opening,
+    the opening's size (the frame's `canvas`) and the picture's shape the same."""
+    variant = PICTURE_FRAMES[picture]
+    provenance = prop_provenance("frame", variant)
+    width, height = provenance["parameters"]["canvas"]
+    rail = provenance["parameters"]["rail"]
+    back = provenance["bounds"]["max"][2]  # the back board's face, against the wall
+    # The frame's pivot sits half its depth off the wall (2 mm more, so the back does not flicker in the wall).
+    yaw_rad = math.radians(yaw)
+    off = back + 0.002
+    x, y, z = position
+    frame = add_prop(doc, "frame", variant, (round(x - math.sin(yaw_rad) * off, 4), y, round(z - math.cos(yaw_rad) * off, 4)),
+                     yaw=yaw, name=name or f"Picture_{picture}", parent=parent, shadows=False)
+    canvas = material((1, 1, 1), roughness=0.9)
+    canvas["AlbedoTexture"] = f"Textures/Pictures/{picture}.png"
+    doc.add("Canvas", frame, Transform=transform((0, round(rail + height / 2, 4), round(back - 0.0095, 4)), scale=(width, height, 0.002)),
+            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=canvas)
+    return frame
+
+
 PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "inner_dark"]), ("shelf", ["kitchen", "cellar", "low"]),
                  ("wine_rack", ["wall", "barrel"]), ("crate", ["small", "large", "long", "banded"]),
                  ("barrel", ["wine", "water", "keg"]), ("chest", ["travel", "strongbox", "dowry"]),
@@ -2373,6 +2399,9 @@ def add_bedchamber(doc):
     add_prop(doc, "tableware", "plate", (x0 + 2.8, top, 12.6), name="Bedchamber_plate")
     for variant, x, z, yaw in (("grain", 4.6, 9.0, 0), ("flour", 5.2, 9.3, 30), ("open", 4.9, 9.9, -20)):
         add_prop(doc, "sack", variant, (x0 + x, 0, z), yaw=yaw, name=f"Bedchamber_sack_{variant}")
+    # The pictures on the wall, their fronts turned to the room: above the grand bed and the plain one.
+    for picture, x, y in (("mayor_portrait", -4.55, 1.4), ("feast_still_life", -3.45, 1.45), ("manor_vineyard", 1.0, 1.35)):
+        add_picture(doc, picture, (x0 + x, y, front), yaw=180, name=f"Bedchamber_picture_{picture}")
     for index, (x, z) in enumerate(((-3.5, 8.0), (1.5, 8.0), (0.0, 12.0))):
         lamp(doc, f"BedchamberLamp{index + 1}", (x0 + x, 2.6, z), intensity=10.0, light_range=8.0)
 
