@@ -108,6 +108,7 @@ namespace Penumbra {
 			{ "triangles", render.Triangles },
 			{ "lights", render.Lights },
 			{ "shadow_views", render.ShadowViews },
+			{ "shadow_copies", render.ShadowCopies },
 			{ "left_out_lamps", render.LeftOutLamps },
 			{ "culled", render.CulledObjects },
 			{ "resident_mb", round2(static_cast<double>(summary.ResidentBytes) / (1024.0 * 1024.0)) },

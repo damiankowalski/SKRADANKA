@@ -45,12 +45,13 @@ def run(args):
         command += ["--width", str(args.width), "--height", str(args.height)]
     if not args.vsync:
         command.append("--no-vsync")
-    if args.notarget:
-        command += ["--debug-ui", "notarget"]
+    tools = (["notarget"] if args.notarget else []) + [tool for tool in args.debug_ui.split(",") if tool]
+    if tools:
+        command += ["--debug-ui", ",".join(tools)]
     print(f"Benchmarking {args.scene} along {args.route} in a window (the bot plays; this takes minutes)")
     started = time.monotonic()
     result = subprocess.run(command, capture_output=True, text=True, errors="replace")
-    info = {"scene": args.scene, "route": args.route, "notarget": args.notarget, "command": command, "exit": result.returncode, "wall": round(time.monotonic() - started, 1),
+    info = {"scene": args.scene, "route": args.route, "notarget": args.notarget, "debug_ui": args.debug_ui, "command": command, "exit": result.returncode, "wall": round(time.monotonic() - started, 1),
             "platform": platform.platform(), "machine": platform.machine(), "commit": commit(), "config": args.config}
     (out / "series.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     if result.returncode != 0:
@@ -196,6 +197,8 @@ def main():
     parser.add_argument("--vsync", action="store_true", help="wait for vertical blank (default: off, to measure)")
     parser.add_argument("--notarget", action="store_true",
                         help="the guards ignore the thief: the route is walked to its end whatever the level's light")
+    parser.add_argument("--debug-ui", default="",
+                        help="more of the runtime's testing tools, e.g. noshadowcache (the run before a renderer change)")
     parser.add_argument("--out", default="", help="output folder (default: out/benchmark/<level>/<date-time>)")
     run(parser.parse_args())
 

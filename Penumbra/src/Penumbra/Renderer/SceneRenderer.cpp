@@ -115,6 +115,7 @@ namespace Penumbra {
 			bool CastShadows = true;
 			bool Translucent = false;
 			bool SightBlocker = false; // drawn into the fog of war's eye map
+			bool Moving = false;       // skinned, or moved lately (ShadowMotion): drawn over the lamps' still shadow layer
 			float CameraDistance = 0.0f;
 		};
 
@@ -125,6 +126,11 @@ namespace Penumbra {
 			nvrhi::ITexture* Texture = nullptr;
 			uint32_t Slice = 0;
 			uint32_t Resolution = 0;
+			// A lamp's cached map (ShadowSlots.h): its still layer and how this frame brings it up to date. Without a
+			// still layer (the cascades, the eye map) every caster is drawn into Texture.
+			nvrhi::IFramebuffer* StillFramebuffer = nullptr;
+			nvrhi::ITexture* StillTexture = nullptr;
+			ShadowRefresh Refresh = ShadowRefresh::Full;
 		};
 
 		struct SampledTexture
@@ -249,6 +255,12 @@ namespace Penumbra {
 
 		nvrhi::TextureHandle CascadeShadows, SpotShadows, PointShadows, EyeDepth;
 		std::vector<nvrhi::FramebufferHandle> CascadeFramebuffers, SpotFramebuffers, PointFramebuffers, EyeFramebuffers;
+		// The lamps' still shadow layers, slice for slice beside SpotShadows and PointShadows (ShadowRefresh).
+		nvrhi::TextureHandle SpotStillShadows, PointStillShadows;
+		std::vector<nvrhi::FramebufferHandle> SpotStillFramebuffers, PointStillFramebuffers;
+		ShadowMotion Motion;
+		const Scene* MotionScene = nullptr;
+		bool StillLayers = true; // SceneRendererSettings::ShadowStillLayers this frame
 		nvrhi::BindingSetHandle ShadowSet;
 
 		nvrhi::TextureHandle Depth, Normals, AO, AOTemp, HDR, Bloom, FogMask, FogMaskTemp;
@@ -307,7 +319,8 @@ namespace Penumbra {
 		void CreateShadersAndLayouts();
 		void CreatePipelines();
 		void CreateShadowMaps(const SceneRendererSettings& settings);
-		uint64_t ShadowCasters(const glm::vec3& position, float range) const;
+		// The still and the moving shadow casters in a lamp's reach, hashed (ShadowContent without its pose).
+		std::pair<uint64_t, uint64_t> ShadowCasters(const glm::vec3& position, float range) const;
 		void CreateTargets(uint32_t width, uint32_t height, nvrhi::TextureHandle& output);
 		void CreateBRDFLut();
 		void CreateFogVolumes(const SceneRendererSettings& settings);
@@ -567,9 +580,10 @@ namespace Penumbra {
 		PN_CORE_VERIFY(FogIntegratePipeline, "Failed to create the fog integrate pipeline");
 	}
 
-	uint64_t SceneRenderer::Impl::ShadowCasters(const glm::vec3& position, float range) const
+	std::pair<uint64_t, uint64_t> SceneRenderer::Impl::ShadowCasters(const glm::vec3& position, float range) const
 	{
-		uint64_t hash = 1469598103934665603ull;
+		uint64_t still = 1469598103934665603ull, moving = 1469598103934665603ull;
+		bool anyMoving = false;
 		for (size_t i = 0; i < Draws.size(); i++)
 		{
 			const DrawItem& draw = Draws[i];
@@ -578,13 +592,15 @@ namespace Penumbra {
 			const glm::vec3 closest = glm::clamp(position, DrawBounds[i].first, DrawBounds[i].second);
 			if (glm::dot(closest - position, closest - position) > range * range)
 				continue;
+			uint64_t& hash = draw.Moving ? moving : still;
+			anyMoving = anyMoving || draw.Moving;
 			HashBytes(hash, &draw.World, sizeof(draw.World));
 			HashBytes(hash, &draw.Mesh, sizeof(draw.Mesh));
 			HashBytes(hash, &draw.IndexOffset, sizeof(draw.IndexOffset));
 			if (draw.VertexBuffer != draw.Mesh->VertexBuffer.Get()) // a skinned body: posed anew every frame
 				HashBytes(hash, &FrameIndex, sizeof(FrameIndex));
 		}
-		return hash;
+		return { still, anyMoving ? moving : 0 };
 	}
 
 	void SceneRenderer::Impl::CreateShadowMaps(const SceneRendererSettings& settings)
@@ -613,6 +629,10 @@ namespace Penumbra {
 		CascadeShadows = create("CascadeShadows", settings.CascadeResolution, GPU::MaxCascades, nvrhi::TextureDimension::Texture2DArray, CascadeFramebuffers);
 		SpotShadows = create("SpotShadows", settings.SpotShadowResolution, GPU::MaxSpotShadows, nvrhi::TextureDimension::Texture2DArray, SpotFramebuffers);
 		PointShadows = create("PointShadows", settings.PointShadowResolution, GPU::MaxPointShadows * 6, nvrhi::TextureDimension::TextureCubeArray, PointFramebuffers);
+		SpotStillShadows = create("SpotStillShadows", settings.SpotShadowResolution, GPU::MaxSpotShadows, nvrhi::TextureDimension::Texture2DArray,
+			SpotStillFramebuffers);
+		PointStillShadows = create("PointStillShadows", settings.PointShadowResolution, GPU::MaxPointShadows * 6,
+			nvrhi::TextureDimension::TextureCubeArray, PointStillFramebuffers);
 		PointShadowCache.assign(GPU::MaxPointShadows, {});
 		SpotShadowCache.assign(GPU::MaxSpotShadows, {});
 		EyeDepth = create("EyeDepth", settings.EyeMapResolution, 6, nvrhi::TextureDimension::TextureCube, EyeFramebuffers);
@@ -889,6 +909,13 @@ namespace Penumbra {
 	void SceneRenderer::Impl::CollectDraws(Scene& scene, const RenderCamera& camera, SceneRendererStatistics& statistics)
 	{
 		Draws.clear();
+		if (MotionScene != &scene)
+		{
+			Motion.Clear();
+			MotionScene = &scene;
+		}
+		if (FrameIndex % ShadowMotion::SettleFrames == 0)
+			Motion.Prune(FrameIndex);
 		const Frustum frustum(camera.Projection * camera.View);
 		auto& registry = scene.GetRegistry();
 
@@ -958,6 +985,7 @@ namespace Penumbra {
 			}
 
 			const MaterialComponent* overrideMaterial = entity.TryGetComponent<MaterialComponent>();
+			const bool moving = StillLayers && (Motion.Update(static_cast<uint64_t>(entity.GetUUID()), world, FrameIndex) || skinned);
 			const bool sightBlocker = fogActive && !skinned && meshComponent.CastShadows && isSightBlocker(entity);
 			const int variant = mesh->FindVariant(meshComponent.Variant);
 			for (const Submesh& submesh : mesh->Submeshes)
@@ -974,6 +1002,7 @@ namespace Penumbra {
 				draw.Bounds = bounds;
 				draw.CastShadows = meshComponent.CastShadows;
 				draw.SightBlocker = sightBlocker;
+				draw.Moving = moving;
 				draw.CameraDistance = glm::distance(glm::vec3(world[3]), camera.Position);
 				GPU::PackWorldRows(world, draw.Constants.WorldRow0, draw.Constants.WorldRow1, draw.Constants.WorldRow2);
 
@@ -1311,7 +1340,13 @@ namespace Penumbra {
 			for (size_t index : assignment.Shadowed)
 				lamps.push_back(LightIds[index]);
 			const std::vector<uint32_t> slots = AssignCacheSlots(lamps, cache, FrameIndex);
-			std::vector<std::pair<size_t, uint32_t>> redraw; // light index, slot
+			struct Redraw
+			{
+				size_t Index; // the light
+				uint32_t Slot;
+				ShadowRefresh Refresh;
+			};
+			std::vector<Redraw> redraw;
 			uint32_t refreshes = 0;
 			for (size_t i = 0; i < assignment.Shadowed.size(); i++)
 			{
@@ -1323,16 +1358,16 @@ namespace Penumbra {
 				HashBytes(pose, &light.Direction, sizeof(light.Direction));
 				HashBytes(pose, &light.Range, sizeof(light.Range));
 				HashBytes(pose, &light.CosOuter, sizeof(light.CosOuter));
-				const uint64_t content = ShadowCasters(light.Position, light.Range);
-				if (slot.Pose == pose && slot.Content == content)
-					continue; // the map still shows what it should
-				if (slot.Pose == pose && refreshes >= MaxShadowRefreshes)
-					continue; // only something in its reach moved: drawn again in a frame or two (nearest lamps first)
-				if (slot.Pose == pose)
+				const auto [still, moving] = ShadowCasters(light.Position, light.Range);
+				// A lamp that moved is drawn whatever the budget; a change among the still casters waits for a frame or
+				// two when MaxShadowRefreshes are spent (nearest lamps first); movers only need the copy.
+				const bool sameLamp = slot.Pose == pose && slot.Pose != 0;
+				const ShadowRefresh refresh = UpdateShadowSlot(slot, { pose, still, moving }, refreshes < MaxShadowRefreshes);
+				if (refresh == ShadowRefresh::None)
+					continue;
+				if (refresh == ShadowRefresh::Full && sameLamp)
 					refreshes++;
-				slot.Pose = pose;
-				slot.Content = content;
-				redraw.emplace_back(assignment.Shadowed[i], slots[i]);
+				redraw.push_back({ assignment.Shadowed[i], slots[i], refresh });
 			}
 			return redraw;
 		};
@@ -1345,8 +1380,9 @@ namespace Penumbra {
 			light.ShadowViewProj = glm::perspectiveRH_ZO(fov, 1.0f, ShadowNearPlane, std::max(light.Range, ShadowNearPlane * 2.0f)) *
 								   glm::lookAtRH(light.Position, light.Position + light.Direction, up);
 		}
-		for (const auto& [index, slot] : useCache(spots, SpotShadowCache))
-			shadowViews.push_back({ Lights[index].ShadowViewProj, SpotFramebuffers[slot], SpotShadows, slot, settings.SpotShadowResolution });
+		for (const auto& [index, slot, refresh] : useCache(spots, SpotShadowCache))
+			shadowViews.push_back({ Lights[index].ShadowViewProj, SpotFramebuffers[slot], SpotShadows, slot, settings.SpotShadowResolution,
+				SpotStillFramebuffers[slot], SpotStillShadows, refresh });
 
 		for (size_t index : points.Shadowed)
 		{
@@ -1354,14 +1390,14 @@ namespace Penumbra {
 			light.ShadowNear = ShadowNearPlane;
 			light.ShadowFar = std::max(light.Range, ShadowNearPlane * 2.0f);
 		}
-		for (const auto& [index, slot] : useCache(points, PointShadowCache))
+		for (const auto& [index, slot, refresh] : useCache(points, PointShadowCache))
 		{
 			const GPU::Light& light = Lights[index];
 			for (uint32_t face = 0; face < 6; face++)
 			{
 				const uint32_t layer = slot * 6 + face;
 				shadowViews.push_back({ CubeFaceViewProj(light.Position, face, light.ShadowNear, light.ShadowFar), PointFramebuffers[layer],
-					PointShadows, layer, settings.PointShadowResolution });
+					PointShadows, layer, settings.PointShadowResolution, PointStillFramebuffers[layer], PointStillShadows, refresh });
 			}
 		}
 
@@ -1479,12 +1515,15 @@ namespace Penumbra {
 		impl.UpdateEnvironment(environmentEntity ? &environment : nullptr);
 
 		impl.FrameIndex++;
+		impl.StillLayers = m_Settings.ShadowStillLayers;
 		impl.CollectDraws(scene, camera, m_Statistics);
 		impl.RunSkinning();
 		std::vector<ShadowView> shadowViews;
 		impl.CollectLights(scene, camera, m_Settings, shadowViews);
 		m_Statistics.Lights = static_cast<uint32_t>(impl.Lights.size());
-		m_Statistics.ShadowViews = static_cast<uint32_t>(shadowViews.size());
+		m_Statistics.ShadowViews = static_cast<uint32_t>(
+			std::count_if(shadowViews.begin(), shadowViews.end(), [](const ShadowView& shadow) { return shadow.Refresh == ShadowRefresh::Full; }));
+		m_Statistics.ShadowCopies = static_cast<uint32_t>(shadowViews.size()) - m_Statistics.ShadowViews;
 		m_Statistics.LeftOutLamps = impl.LeftOutLamps;
 		m_Statistics.ShadowMaps = impl.ShadowMaps;
 
@@ -1535,18 +1574,28 @@ namespace Penumbra {
 
 		// --- Shadows -----------------------------------------------------------------------
 		beginPass(GpuPass::Shadows);
-		auto renderDepthView = [&](const ShadowView& shadow, bool eyeMap) {
-			commandList->clearDepthStencilTexture(shadow.Texture, nvrhi::TextureSubresourceSet(0, 1, shadow.Slice, 1), true, 1.0f, false, 0);
+		// Which casters a pass draws: all of them, only the still ones (a lamp's still layer) or only the moving ones.
+		enum class Casters
+		{
+			All,
+			Still,
+			Moving
+		};
+		auto drawCasters = [&](const ShadowView& shadow, nvrhi::IFramebuffer* framebuffer, bool eyeMap, Casters casters) {
 			const Frustum frustum(shadow.ViewProj);
 			GPU::ShadowConstants constants{};
 			constants.ViewProj = shadow.ViewProj;
 			for (const DrawItem& draw : impl.Draws)
 			{
-				if (!(eyeMap ? draw.SightBlocker : draw.CastShadows) || draw.Translucent || !frustum.IntersectsBox(draw.Bounds, draw.World))
+				if (!(eyeMap ? draw.SightBlocker : draw.CastShadows) || draw.Translucent)
+					continue;
+				if ((casters == Casters::Still && draw.Moving) || (casters == Casters::Moving && !draw.Moving))
+					continue;
+				if (!frustum.IntersectsBox(draw.Bounds, draw.World))
 					continue;
 				nvrhi::GraphicsState state;
 				state.pipeline = impl.ShadowPipeline;
-				state.framebuffer = shadow.Framebuffer;
+				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(shadow.Resolution, shadow.Resolution);
 				state.bindings = { impl.ShadowSet };
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(draw.VertexBuffer).setSlot(0).setOffset(0) };
@@ -1559,6 +1608,24 @@ namespace Penumbra {
 				commandList->drawIndexed(nvrhi::DrawArguments().setVertexCount(draw.IndexCount).setStartIndexLocation(draw.IndexOffset));
 				m_Statistics.DrawCalls++;
 			}
+		};
+		auto renderDepthView = [&](const ShadowView& shadow, bool eyeMap) {
+			const nvrhi::TextureSubresourceSet slice(0, 1, shadow.Slice, 1);
+			if (!shadow.StillTexture)
+			{
+				commandList->clearDepthStencilTexture(shadow.Texture, slice, true, 1.0f, false, 0);
+				drawCasters(shadow, shadow.Framebuffer, eyeMap, Casters::All);
+				return;
+			}
+			// A lamp's cached map: the still layer (drawn anew only when it changed), copied, the movers drawn over it.
+			if (shadow.Refresh == ShadowRefresh::Full)
+			{
+				commandList->clearDepthStencilTexture(shadow.StillTexture, slice, true, 1.0f, false, 0);
+				drawCasters(shadow, shadow.StillFramebuffer, eyeMap, Casters::Still);
+			}
+			const nvrhi::TextureSlice layer = nvrhi::TextureSlice().setArraySlice(shadow.Slice);
+			commandList->copyTexture(shadow.Texture, layer, shadow.StillTexture, layer);
+			drawCasters(shadow, shadow.Framebuffer, eyeMap, Casters::Moving);
 		};
 		for (const ShadowView& shadow : shadowViews)
 			renderDepthView(shadow, false);

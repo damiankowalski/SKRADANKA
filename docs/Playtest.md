@@ -134,7 +134,7 @@ as the keyboard does, and that a run is reproducible.
 
 The same bot measures frame times: `Tools/Playtest/benchmark.py` runs one route in a window (the frames need a
 display) with the runtime's `--perf-out` log, and reports, for the whole run and for every step of the route, the
-frame time, the GPU's time, the draw calls, triangles and lights, the lamps left without a shadow map and the graphics
+frame time, the GPU's time (whole and by pass), the draw calls, triangles and lights, the lamps left without a shadow map and the graphics
 memory:
 
 ```sh
@@ -146,7 +146,8 @@ python Tools/Playtest/benchmark.py compare <before folder> <after folder>       
 
 * No vsync by default (`--vsync` to keep it), the project's window size (`--width`, `--height`), release build
   (`--config`), seed 1. `--notarget` makes the guards ignore the thief, so the route is walked to its end however the
-  level's light falls (perception then skips the thief, about 0.1 ms of a frame).
+  level's light falls (perception then skips the thief, about 0.1 ms of a frame). `--debug-ui <tools>` passes more of the
+  runtime's testing tools, e.g. `noshadowcache` for the run before a renderer change that has its own switch.
 * Output: `out/benchmark/<Level>/<date-time>/` with `report.md`, `perf.jsonl` (the runtime's lines, twice a second),
   `run.jsonl` (the bot's record) and `series.json`.
 * `Scenes/Stress.pscene` is the first mission's blockout at the density of the finished map

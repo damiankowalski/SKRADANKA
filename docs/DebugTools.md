@@ -13,10 +13,12 @@ window (nothing is drawn headless).
 | F7 | fog of war on / off (what the thief sees, or the whole level) |
 
 `--debug-ui performance,panel,freelook` opens any of them at start; `notarget` ticks the panel's "Guards ignore the
-thief" from the start. F1 (the game's controls panel) and F12 (screenshot) stay with the game.
+thief" from the start; `noshadowcache` draws the lamps' shadow maps the earlier way, whole at any change in their
+reach (to measure the still shadow layers against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
-update, CPU render and GPU times, draw calls, triangles, shadow views, culled objects, lamps left out, memory, graphics memory and the
+update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and
+shadow maps brought up to date by a copy (`shadow_copies`), culled objects, lamps left out, memory, graphics memory and the
 thief's position); `Tools/Playtest/benchmark.py` reads them along a playtester route (docs/Playtest.md, "Benchmark").
 
 ## Size, sharpness and the user's settings

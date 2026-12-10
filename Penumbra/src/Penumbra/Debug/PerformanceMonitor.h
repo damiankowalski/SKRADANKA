@@ -88,6 +88,7 @@ namespace Penumbra {
 		uint32_t Triangles = 0;
 		uint32_t Lights = 0;
 		uint32_t ShadowViews = 0;
+		uint32_t ShadowCopies = 0;
 		uint32_t LeftOutLamps = 0;
 		uint32_t CulledObjects = 0;
 		std::optional<uint64_t> VideoMemoryBytes; // graphics memory this process uses, when the driver says
