@@ -8,6 +8,7 @@
 #include "Penumbra/Scripting/ScriptEngine.h"
 
 #include <map>
+#include <set>
 
 using namespace Penumbra;
 
@@ -21,12 +22,12 @@ namespace {
 	{
 		Scene SceneInstance;
 
-		explicit MissionOne(const std::string& difficulty = "")
+		explicit MissionOne(const std::string& difficulty = "", const std::string& scenePath = "Scenes/Mission1.pscene")
 		{
 			std::string error;
 			REQUIRE_MESSAGE(Project::Load(std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "project.json", error), error);
 			SceneInstance.SetAudioDeviceEnabled(false);
-			const std::filesystem::path scene = Project::GetAssetDirectory() / "Scenes/Mission1.pscene";
+			const std::filesystem::path scene = Project::GetAssetDirectory() / scenePath;
 			REQUIRE_MESSAGE(SceneSerializer::Deserialize(SceneInstance, scene, error), error);
 			if (!difficulty.empty())
 				SceneInstance.GetGameState()["difficulty"] = difficulty;
@@ -304,5 +305,29 @@ TEST_SUITE("MissionOne")
 		CHECK(mission.Holds("#M.current.objectives == 4"));
 		CHECK(mission.Lua("local M = require('Scripts/Mission/Mission'); for _, o in ipairs(M.current.objectives) do "
 						  "if o.item == 'SignetRing' then return true end end return false") == "true");
+	}
+
+	TEST_CASE("Stress test: the first mission at the finished map's density, PropGen's props among it, plays like the blockout")
+	{
+		// docs/research/StressTest.md: what every engine package for the big map is measured on, before and after.
+		MissionOne mission("", "Scenes/Stress.pscene");
+		size_t meshes = 0, lamps = 0;
+		std::set<std::string> models;
+		for (auto [handle, mesh] : mission.SceneInstance.GetRegistry().view<MeshComponent>().each())
+		{
+			++meshes;
+			if (mesh.Mesh.rfind("Models/Props/", 0) == 0)
+			{
+				models.insert(mesh.Mesh);
+				CHECK_MESSAGE(std::filesystem::is_regular_file(Project::GetAssetDirectory() / mesh.Mesh), mesh.Mesh);
+			}
+		}
+		lamps = mission.SceneInstance.GetRegistry().view<PointLightComponent>().size() + mission.SceneInstance.GetRegistry().view<SpotLightComponent>().size();
+		CHECK(meshes > 5000);  // MissionOne.md: 1,500-2,500 pieces of architecture and 1,500-3,000 props
+		CHECK(models.size() > 60); // from 120-160 models in the finished map
+		CHECK(lamps >= 150);     // 150-250 lights
+		// The props have no colliders: the navmesh and the patrols are the blockout's, and the playtester's route runs on both.
+		mission.Run(5.0f);
+		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 }
