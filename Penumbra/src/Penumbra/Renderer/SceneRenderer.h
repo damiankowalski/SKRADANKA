@@ -8,6 +8,7 @@
 
 #include <nvrhi/nvrhi.h>
 
+#include <array>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -17,6 +18,22 @@ namespace Penumbra {
 	class RenderDevice;
 	class Scene;
 	class GpuResourceCache;
+
+	// The parts of Render() timed on the GPU one by one (GetGpuPassTimesMs): where the frame's GPU time goes.
+	enum class GpuPass : uint32_t
+	{
+		Shadows,  // shadow maps drawn this frame (cascades, the lamps' maps that changed, the player's eye)
+		Fog,      // volumetric fog: lighting the froxels and summing them along the view rays
+		Prepass,  // depth and normals
+		SSAO,
+		Lighting, // the lit opaque meshes, the sky, translucent meshes, fire and smoke
+		Post,     // fog of war mask, bloom, tonemap, debug lines and the HUD
+		Count
+	};
+	constexpr size_t GpuPassCount = static_cast<size_t>(GpuPass::Count);
+	using GpuPassTimes = std::array<float, GpuPassCount>;
+	// "shadows", "fog", "prepass", "ssao", "lighting", "post": the names in the frame-statistics log.
+	const char* GetGpuPassName(GpuPass pass);
 
 	struct SceneRendererSettings
 	{
@@ -73,6 +90,8 @@ namespace Penumbra {
 		// Milliseconds the GPU spent on a recent Render() (a few frames old: queries are read back
 		// once finished). Empty until the first result arrives.
 		std::optional<float> GetGpuTimeMs() const;
+		// The same frame's GPU time by pass (GpuPass), in milliseconds; empty with GetGpuTimeMs().
+		std::optional<GpuPassTimes> GetGpuPassTimesMs() const;
 		SceneRendererSettings& GetSettings() { return m_Settings; }
 
 		// Reads the last rendered frame back to the CPU (RGBA8, sRGB encoded).

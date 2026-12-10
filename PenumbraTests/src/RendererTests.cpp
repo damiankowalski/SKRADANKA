@@ -425,6 +425,17 @@ TEST_SUITE("Renderer")
 		REQUIRE(fixture.Renderer->GetGpuTimeMs().has_value());
 		CHECK(*fixture.Renderer->GetGpuTimeMs() >= 0.0f);
 		CHECK(*fixture.Renderer->GetGpuTimeMs() < 10000.0f);
+		// The same frame by pass: each part of the frame, together no more than the whole (timestamps round a little).
+		const std::optional<GpuPassTimes> passTimes = fixture.Renderer->GetGpuPassTimesMs();
+		REQUIRE(passTimes.has_value());
+		float passes = 0.0f;
+		for (float milliseconds : *passTimes)
+		{
+			CHECK(milliseconds >= 0.0f);
+			passes += milliseconds;
+		}
+		CHECK(passes <= *fixture.Renderer->GetGpuTimeMs() + 0.05f);
+		CHECK(std::string(GetGpuPassName(GpuPass::Lighting)) == "lighting");
 		CHECK(fixture.Device->GetErrorCount() == 0);
 
 		VideoMemoryInfo memory;

@@ -296,6 +296,9 @@ namespace Penumbra {
 			VideoMemoryInfo memory;
 			if (device.QueryVideoMemory(memory) && memory.HasUsage)
 				counts.VideoMemoryBytes = memory.UsedBytes;
+			if (const std::optional<GpuPassTimes> passes = renderer.GetGpuPassTimesMs())
+				for (size_t i = 0; i < GpuPassCount; i++)
+					counts.GpuPasses.emplace_back(GetGpuPassName(static_cast<GpuPass>(i)), (*passes)[i]);
 			std::optional<glm::vec3> player;
 			if (Entity entity = scene.FindEntityByName("Player"))
 				player = scene.GetWorldPosition(entity);

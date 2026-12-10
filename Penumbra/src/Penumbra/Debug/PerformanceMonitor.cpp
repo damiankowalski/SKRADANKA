@@ -114,6 +114,13 @@ namespace Penumbra {
 		};
 		line["vram_mb"] = render.VideoMemoryBytes ? nlohmann::json(round2(static_cast<double>(*render.VideoMemoryBytes) / (1024.0 * 1024.0)))
 												  : nlohmann::json(nullptr);
+		if (!render.GpuPasses.empty())
+		{
+			nlohmann::json passes = nlohmann::json::object();
+			for (const auto& [name, milliseconds] : render.GpuPasses)
+				passes[name] = round2(milliseconds);
+			line["gpu_passes"] = passes;
+		}
 		line["gpu_ms"] = summary.GpuMsAverage ? nlohmann::json(round2(*summary.GpuMsAverage)) : nlohmann::json(nullptr);
 		if (player)
 			line["player"] = { round2(player->x), round2(player->y), round2(player->z) };

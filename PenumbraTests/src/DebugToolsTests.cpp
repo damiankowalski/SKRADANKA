@@ -142,6 +142,7 @@ TEST_SUITE("Debug")
 
 		PerformanceRenderCounts counts{ 2303, 49400, 10, 53, 27, 71 };
 		counts.VideoMemoryBytes = 300ull << 20;
+		counts.GpuPasses = { { "shadows", 1.234f }, { "lighting", 6.0f } };
 		const glm::vec3 player(-60.0f, 0.05f, -3.0f);
 		const nlohmann::json line = nlohmann::json::parse(PerformanceLogLine(110.123f, monitor.GetSummary(), counts, player));
 		CHECK(line["t"].get<double>() == doctest::Approx(110.12));
@@ -154,6 +155,8 @@ TEST_SUITE("Debug")
 		CHECK(line["resident_mb"].get<double>() == doctest::Approx(256.0));
 		CHECK(line["player"][0].get<double>() == doctest::Approx(-60.0));
 		CHECK(line["vram_mb"].get<double>() == doctest::Approx(300.0));
+		CHECK(line["gpu_passes"]["shadows"].get<double>() == doctest::Approx(1.23));
+		CHECK(line["gpu_passes"]["lighting"].get<double>() == doctest::Approx(6.0));
 
 		// No GPU timer, no graphics memory and no player: the line says so.
 		PerformanceMonitor noGpu(1);
@@ -161,9 +164,11 @@ TEST_SUITE("Debug")
 		for (int frame = 0; frame <= 40; ++frame)
 			noGpu.AddFrame(sample, frame / 80.0, usage);
 		counts.VideoMemoryBytes.reset();
+		counts.GpuPasses.clear();
 		const nlohmann::json bare = nlohmann::json::parse(PerformanceLogLine(1.0f, noGpu.GetSummary(), counts, std::nullopt));
 		CHECK(bare["gpu_ms"].is_null());
 		CHECK(bare["vram_mb"].is_null());
+		CHECK_FALSE(bare.contains("gpu_passes"));
 		CHECK_FALSE(bare.contains("player"));
 	}
 

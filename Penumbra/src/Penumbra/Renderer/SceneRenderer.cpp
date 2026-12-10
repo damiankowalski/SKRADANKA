@@ -181,40 +181,57 @@ namespace Penumbra {
 		Scope<GpuResourceCache> Cache;
 		nvrhi::CommandListHandle CommandList;
 
-		// GPU time of Render(): a few timestamp pairs in flight, read back frames later.
+		// GPU time of Render(), whole and by pass: a few frames' timestamp pairs in flight, read back frames later.
 		struct GpuTimer
 		{
-			nvrhi::TimerQueryHandle Query;
+			nvrhi::TimerQueryHandle Whole;
+			std::array<nvrhi::TimerQueryHandle, GpuPassCount> Passes;
 			bool Pending = false;
 		};
 		std::array<GpuTimer, 4> GpuTimers;
 		std::optional<float> GpuTimeMs;
+		std::optional<GpuPassTimes> GpuPassMs;
 
 		void CollectGpuTimers()
 		{
 			for (GpuTimer& timer : GpuTimers)
 			{
-				if (timer.Pending && Device->pollTimerQuery(timer.Query))
+				if (!timer.Pending || !Device->pollTimerQuery(timer.Whole))
+					continue;
+				bool passesDone = true;
+				for (const nvrhi::TimerQueryHandle& pass : timer.Passes)
+					passesDone = passesDone && Device->pollTimerQuery(pass);
+				if (!passesDone)
+					continue;
+				GpuTimeMs = Device->getTimerQueryTime(timer.Whole) * 1000.0f;
+				GpuPassTimes passes{};
+				for (size_t i = 0; i < GpuPassCount; i++)
 				{
-					GpuTimeMs = Device->getTimerQueryTime(timer.Query) * 1000.0f;
-					Device->resetTimerQuery(timer.Query);
-					timer.Pending = false;
+					passes[i] = Device->getTimerQueryTime(timer.Passes[i]) * 1000.0f;
+					Device->resetTimerQuery(timer.Passes[i]);
 				}
+				GpuPassMs = passes;
+				Device->resetTimerQuery(timer.Whole);
+				timer.Pending = false;
 			}
 		}
 
-		nvrhi::ITimerQuery* NextGpuTimer()
+		GpuTimer* NextGpuTimer()
 		{
 			for (GpuTimer& timer : GpuTimers)
 			{
 				if (timer.Pending)
 					continue;
-				if (!timer.Query)
-					timer.Query = Device->createTimerQuery();
-				if (!timer.Query)
+				if (!timer.Whole)
+				{
+					timer.Whole = Device->createTimerQuery();
+					for (nvrhi::TimerQueryHandle& pass : timer.Passes)
+						pass = Device->createTimerQuery();
+				}
+				if (!timer.Whole || std::any_of(timer.Passes.begin(), timer.Passes.end(), [](const auto& pass) { return !pass; }))
 					return nullptr;
 				timer.Pending = true;
-				return timer.Query;
+				return &timer;
 			}
 			return nullptr; // every query still in flight: this frame goes unmeasured
 		}
@@ -1442,9 +1459,19 @@ namespace Penumbra {
 
 		impl.CollectGpuTimers();
 		commandList->open();
-		nvrhi::ITimerQuery* gpuTimer = impl.NextGpuTimer();
+		Impl::GpuTimer* gpuTimer = impl.NextGpuTimer();
 		if (gpuTimer)
-			commandList->beginTimerQuery(gpuTimer);
+			commandList->beginTimerQuery(gpuTimer->Whole);
+		// Times the passes one after another: each begins where the last one ended.
+		std::optional<GpuPass> timedPass;
+		auto beginPass = [&](GpuPass pass) {
+			if (!gpuTimer)
+				return;
+			if (timedPass)
+				commandList->endTimerQuery(gpuTimer->Passes[static_cast<size_t>(*timedPass)]);
+			commandList->beginTimerQuery(gpuTimer->Passes[static_cast<size_t>(pass)]);
+			timedPass = pass;
+		};
 
 		Entity environmentEntity = scene.GetEnvironmentEntity();
 		const EnvironmentComponent defaults;
@@ -1507,6 +1534,7 @@ namespace Penumbra {
 			commandList->writeBuffer(impl.LightBuffer, impl.Lights.data(), impl.Lights.size() * sizeof(GPU::Light));
 
 		// --- Shadows -----------------------------------------------------------------------
+		beginPass(GpuPass::Shadows);
 		auto renderDepthView = [&](const ShadowView& shadow, bool eyeMap) {
 			commandList->clearDepthStencilTexture(shadow.Texture, nvrhi::TextureSubresourceSet(0, 1, shadow.Slice, 1), true, 1.0f, false, 0);
 			const Frustum frustum(shadow.ViewProj);
@@ -1551,6 +1579,7 @@ namespace Penumbra {
 		nvrhi::IBindingSet* viewSet = impl.GetViewSet();
 
 		// --- Volumetric fog: light the froxels, then sum them along every view ray ---------------
+		beginPass(GpuPass::Fog);
 		if (volumetricFog)
 		{
 			std::vector<GPU::FogVolume> boxes;
@@ -1633,11 +1662,13 @@ namespace Penumbra {
 		};
 
 		// Prepass: depth + view-space normals.
+		beginPass(GpuPass::Prepass);
 		commandList->clearDepthStencilTexture(impl.Depth, nvrhi::AllSubresources, true, 1.0f, false, 0);
 		commandList->clearTextureFloat(impl.Normals, nvrhi::AllSubresources, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
 		drawMeshes(opaque, impl.PrepassPipeline, impl.PrepassFramebuffer);
 
 		// SSAO
+		beginPass(GpuPass::SSAO);
 		if (environment.SSAOEnabled)
 		{
 			GPU::PostConstants constants;
@@ -1655,6 +1686,7 @@ namespace Penumbra {
 		}
 
 		// Lighting
+		beginPass(GpuPass::Lighting);
 		commandList->clearTextureFloat(impl.HDR, nvrhi::AllSubresources, nvrhi::Color(0.0f));
 		drawMeshes(opaque, impl.ForwardPipeline, impl.ForwardFramebuffer);
 
@@ -1704,6 +1736,7 @@ namespace Penumbra {
 		}
 
 		// --- Fog of war mask: what the player's eye sees, softened at its edges ----------------
+		beginPass(GpuPass::Post);
 		if (fogView)
 		{
 			GPU::PostConstants constants;
@@ -1885,12 +1918,32 @@ namespace Penumbra {
 		m_DebugDraw.Clear();
 
 		if (gpuTimer)
-			commandList->endTimerQuery(gpuTimer);
+		{
+			commandList->endTimerQuery(gpuTimer->Passes[static_cast<size_t>(GpuPass::Post)]);
+			commandList->endTimerQuery(gpuTimer->Whole);
+		}
 		commandList->close();
 		impl.Device->executeCommandList(commandList);
 	}
 
 	std::optional<float> SceneRenderer::GetGpuTimeMs() const { return m_Impl->GpuTimeMs; }
+
+	std::optional<GpuPassTimes> SceneRenderer::GetGpuPassTimesMs() const { return m_Impl->GpuPassMs; }
+
+	const char* GetGpuPassName(GpuPass pass)
+	{
+		switch (pass)
+		{
+			case GpuPass::Shadows: return "shadows";
+			case GpuPass::Fog: return "fog";
+			case GpuPass::Prepass: return "prepass";
+			case GpuPass::SSAO: return "ssao";
+			case GpuPass::Lighting: return "lighting";
+			case GpuPass::Post: return "post";
+			case GpuPass::Count: break;
+		}
+		return "?";
+	}
 
 	void SceneRenderer::Present(nvrhi::IFramebuffer* target)
 	{

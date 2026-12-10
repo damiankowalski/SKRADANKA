@@ -7,6 +7,8 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace Penumbra {
 
@@ -89,6 +91,8 @@ namespace Penumbra {
 		uint32_t LeftOutLamps = 0;
 		uint32_t CulledObjects = 0;
 		std::optional<uint64_t> VideoMemoryBytes; // graphics memory this process uses, when the driver says
+		// The GPU's time by pass in the last measured frame (SceneRenderer::GetGpuPassTimesMs), name and milliseconds.
+		std::vector<std::pair<std::string, float>> GpuPasses;
 	};
 
 	// One JSON line of the frame-statistics log (PenumbraRuntime --perf-out, Tools/Playtest/benchmark.py): the game's
