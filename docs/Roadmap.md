@@ -556,6 +556,11 @@ Each package still needs its own brief and the owner's approval before it starts
 5. **The mission's places**, one PR each (M): street and tavern; church and catacombs; vineyard; the manor's ground
    floor; its first floor. Materials batch 2 and emissive windows come with them.
 6. **The mission's gameplay**: the leftovers cart (M), readables, keys, the tunnel, checkpoints (S-M), townsfolk.
+   **Readables**: done in this PR. `Scripts/World/Readable.lua`: F holds a note up (the paper picture with the game's
+   own text, wrapped by `Scripts/World/Paper.lua`, which the picture lab shares), the thief stands but the world goes
+   on, the mission's HUD steps aside; F or Esc puts it down. `add_readable` in `BuildDemoProject.py`; Manuel's note on
+   the kitchen wall of `Mission1` (test in `MissionOneTests`, drive `Drives/ManuelsNote.jsonl`). Next for readables:
+   books and the mayor's letter with the places, several pages when a text needs them.
 7. **AudioGen** (M, local AI tools below), with Whisper for subtitles: package A's brief is approved
    (`research/AudioGenBrief.md`); it starts once the mission's world stands. Then B (music) and C (voices).
 8. **Polish**: the decal system (M-L: dirt at the foot of walls, moss, soot), playtester series, the frame budget
@@ -589,7 +594,7 @@ yet:
   the models fail at it), the paper of Manuel's note (blank: the game writes the text) and the loading screen (a night
   street toward the manor). The sign and the paper are cropped to the board and the sheet. The picture lab shows
   them, and its note view Manuel's note on the paper (#85). Faces came out clean; lettering was avoided.
-  **Pictures on walls**: done in this PR. PropGen's `frame` family (portrait and landscape in polished ebony with a
+  **Pictures on walls**: done (#86). PropGen's `frame` family (portrait and landscape in polished ebony with a
   brass lip, a smaller oak one), `add_picture` in `BuildDemoProject.py` hangs a frame on a wall with the picture as a
   canvas in its opening (no engine change: the canvas's material wears the picture); the prop lab's bedchamber shows
   the portrait, the still life and the vineyard. The levels hang them when the places are built.

@@ -254,6 +254,49 @@ TEST_SUITE("MissionOne")
 		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("Mission 1: Manuel's note on the kitchen wall is read with F and put down with F or Esc; the thief stands meanwhile")
+	{
+		MissionOne mission;
+		mission.Run(0.1f);
+		// The thief in the kitchen, facing the note on the wall by the back door: the prompt offers to read it.
+		mission.Lua("local p = scene.find('Player'); p:set_position(vec3(55.7, 0.05, 8.3)); local s = p:script(); "
+					"s.yaw = 180; s.pitch = -13"); // the camera looks over his left shoulder, down at the sheet
+		mission.Run(0.1f);
+		CHECK(mission.Lua("return scene.find('Player'):script():interaction_prompt()") == "\"[F] read the note\"");
+		CHECK(mission.Lua("return scene.find('Player'):script():use()") == "\"used\"");
+		const std::string note = "local n = scene.find('ManuelsNote'):script(); ";
+		mission.Run(0.1f);
+		CHECK(mission.Lua(note + "return n.open and n.times_read == 1 and game.get('ui_open', false)") == "true");
+		CHECK(mission.Lua("return game.get('reading', false)") == "true"); // the mission's HUD steps aside
+		// The sheet shows Manuel's whole note, every line on the paper.
+		CHECK(mission.Lua(note + "return n.fits") == "true");
+		CHECK(mission.Lua(note + "return n.text:find('Ring the bell by the back door') ~= nil and n.signature == 'Manuel'") == "true");
+		// While he reads, W does not walk him away.
+		const glm::vec3 before = mission.Position("Player");
+		Input::SetKeyState(Key::W, true);
+		mission.Run(0.5f);
+		Input::SetKeyState(Key::W, false);
+		CHECK(glm::distance(mission.Position("Player"), before) < 0.05f);
+		// F puts it down; the mouse and the legs are his again.
+		Input::SetKeyState(Key::F, true);
+		mission.Run(0.05f);
+		Input::EndFrame(); // the press is seen for one frame in the game; the test's frames do not end it
+		Input::SetKeyState(Key::F, false);
+		mission.Run(0.1f);
+		CHECK(mission.Lua(note + "return not n.open and not game.get('ui_open', false)") == "true");
+		// Esc puts it down too; the F that opens it does not, nor the F that puts it down pick it up again.
+		mission.Lua(note + "n:on_use(scene.find('Player'))");
+		mission.Run(0.1f);
+		CHECK(mission.Lua(note + "return n.open") == "true");
+		Input::SetKeyState(Key::Escape, true);
+		mission.Run(0.05f);
+		Input::EndFrame(); // the press is seen for one frame in the game; the test's frames do not end it
+		Input::SetKeyState(Key::Escape, false);
+		mission.Run(0.1f);
+		CHECK(mission.Lua(note + "return not n.open and n.times_read == 2") == "true");
+		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Mission 1 on Hard also asks for the signet ring")
 	{
 		MissionOne mission("Hard");

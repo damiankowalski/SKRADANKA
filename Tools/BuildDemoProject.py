@@ -2023,6 +2023,25 @@ def m1_vineyard(doc):
     lamp(doc, "GateLamp2", (78.6, 3.0, 29.6), intensity=9.0, light_range=10.0)
 
 
+# Manuel's note on the kitchen wall by the back door (docs/research/MissionOne.md, "The way out"): how the player learns
+# of the leftovers cart. "|" starts a paragraph (Scripts/World/Paper.lua).
+MANUELS_NOTE = ("To whoever leaves the kitchen last: the cart with the feast's leftovers already stinks up the whole "
+                "house. Ring the bell by the back door and the guards will take it out past the gate.")
+
+
+def add_readable(doc, name, position, yaw, title, text, signature="", paper="Textures/Pictures/note_paper.png",
+                 size=(0.25, 0.33)):
+    """A sheet of paper on a wall (`position` its middle, `yaw` turns its face, -Z, to the room) that the thief reads
+    with F (Scripts/World/Readable.lua): the paper picture on a thin card, a collider for the use ray."""
+    mat = material((1, 1, 1), roughness=0.95)
+    mat["AlbedoTexture"] = paper
+    return doc.add(name, Transform=transform(position, (0, yaw, 0), (size[0], size[1], 0.004)),
+                   Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=mat,
+                   BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]},
+                   Script={"Script": "Scripts/World/Readable.lua",
+                           "Properties": {"title": title, "text": text, "signature": signature, "paper": paper}})
+
+
 def m1_manor(doc):
     """The mayor's manor: two floors of 4 m with the rooms the owner asked for, two staircases (the grand one in the
     hall, the servants' one from the kitchen), the kitchen yard with the leftovers cart, its bell and Manuel's note."""
@@ -2113,7 +2132,7 @@ def m1_manor(doc):
             Material=material(c["wood"]))
     doc.add("BellBody", cart_bell, Transform=transform((0, 2.0, 0.15), scale=(0.22, 0.25, 0.22)), Mesh={"Mesh": "builtin:cylinder"},
             Material=material((0.6, 0.45, 0.15), roughness=0.3, metallic=0.9))
-    box(doc, "ManuelsNote", (55.2, 1.6, 9.83), (0.25, 0.35, 0.02), (0.85, 0.8, 0.65), collider=False)
+    add_readable(doc, "ManuelsNote", (55.2, 1.6, 9.83), 0, "note", MANUELS_NOTE, "Manuel")
     lamp(doc, "KitchenDoorLamp", (55.6, 2.6, 10.4), intensity=6.0, light_range=8.0)
     lamp(doc, "FrontDoorLamp1", (64.3, 2.8, 10.4), intensity=7.0, light_range=8.0)
     lamp(doc, "FrontDoorLamp2", (67.7, 2.8, 10.4), intensity=7.0, light_range=8.0)
