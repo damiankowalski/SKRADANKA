@@ -119,6 +119,39 @@ namespace Penumbra {
 			float CameraDistance = 0.0f;
 		};
 
+		// Copies of one mesh part drawn with one call: Count instances from Base in the frame's instance buffer.
+		struct MeshBatch
+		{
+			const DrawItem* Draw = nullptr; // the first copy: mesh, vertex buffer, index range, textures
+			uint32_t Base = 0;
+			uint32_t Count = 0;
+		};
+
+		// What makes two draws one batch: the same mesh part from the same vertex buffer (a skinned body has its own)
+		// and, for the lit passes, the same textures. Everything else is per instance.
+		struct BatchKey
+		{
+			const void* Mesh = nullptr;
+			const void* VertexBuffer = nullptr;
+			const void* MaterialSet = nullptr;
+			uint32_t IndexOffset = 0;
+			uint32_t IndexCount = 0;
+			bool operator==(const BatchKey&) const = default;
+		};
+		struct BatchKeyHash
+		{
+			size_t operator()(const BatchKey& key) const
+			{
+				size_t hash = std::hash<const void*>()(key.Mesh);
+				auto mix = [&hash](size_t value) { hash ^= value + 0x9e3779b97f4a7c15ull + (hash << 6) + (hash >> 2); };
+				mix(std::hash<const void*>()(key.VertexBuffer));
+				mix(std::hash<const void*>()(key.MaterialSet));
+				mix(key.IndexOffset);
+				mix(key.IndexCount);
+				return hash;
+			}
+		};
+
 		struct ShadowView
 		{
 			glm::mat4 ViewProj;
@@ -258,6 +291,22 @@ namespace Penumbra {
 		// The lamps' still shadow layers, slice for slice beside SpotShadows and PointShadows (ShadowRefresh).
 		nvrhi::TextureHandle SpotStillShadows, PointStillShadows;
 		std::vector<nvrhi::FramebufferHandle> SpotStillFramebuffers, PointStillFramebuffers;
+		// This frame's instances: the lit passes' (DrawConstants, ViewBindings' g_Instances) and the shadow maps' (world
+		// rows, Shadow.hlsl), uploaded once each before their passes. The buffers grow as scenes need.
+		nvrhi::BufferHandle InstanceBuffer, ShadowInstanceBuffer;
+		size_t InstanceCapacity = 0, ShadowInstanceCapacity = 0;
+		std::vector<GPU::DrawConstants> Instances;
+		std::vector<GPU::ShadowInstance> ShadowInstances;
+		std::unordered_map<BatchKey, size_t, BatchKeyHash> BatchIndex; // scratch for GroupDraws
+
+		void ReserveInstances(size_t instances, size_t shadowInstances);
+		// Groups draws into batches in the order each batch's first draw comes (front to back stays roughly so);
+		// `group` false keeps every draw its own batch, in order (translucent meshes, sorted back to front).
+		std::vector<std::vector<const DrawItem*>> GroupDraws(const std::vector<const DrawItem*>& items, bool group, bool withMaterial);
+		std::vector<MeshBatch> BatchMeshes(const std::vector<const DrawItem*>& items, bool group);
+		std::vector<MeshBatch> BatchShadowCasters(const std::vector<const DrawItem*>& items);
+		bool Instancing = true; // SceneRendererSettings::Instancing this frame
+
 		ShadowMotion Motion;
 		const Scene* MotionScene = nullptr;
 		bool StillLayers = true; // SceneRendererSettings::ShadowStillLayers this frame
@@ -386,7 +435,8 @@ namespace Penumbra {
 			desc.bindings = { nvrhi::BindingLayoutItem::VolatileConstantBuffer(0), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0),
 				nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2), nvrhi::BindingLayoutItem::Texture_SRV(3),
 				nvrhi::BindingLayoutItem::Texture_SRV(4), nvrhi::BindingLayoutItem::Texture_SRV(5), nvrhi::BindingLayoutItem::Texture_SRV(6),
-				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::Sampler(0),
+				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
+				nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
 		}
@@ -414,7 +464,7 @@ namespace Penumbra {
 			desc.registerSpaceIsDescriptorSet = true; // HLSL space N = Vulkan descriptor set N
 			desc.visibility = ST::All;
 			desc.registerSpace = 1;
-			desc.bindings = { nvrhi::BindingLayoutItem::PushConstants(0, sizeof(GPU::DrawConstants)), nvrhi::BindingLayoutItem::Texture_SRV(0),
+			desc.bindings = { nvrhi::BindingLayoutItem::PushConstants(0, sizeof(GPU::InstanceConstants)), nvrhi::BindingLayoutItem::Texture_SRV(0),
 				nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2), nvrhi::BindingLayoutItem::Texture_SRV(3) };
 			MaterialLayout = Device->createBindingLayout(desc);
 		}
@@ -422,10 +472,8 @@ namespace Penumbra {
 			nvrhi::BindingLayoutDesc desc;
 			desc.registerSpaceIsDescriptorSet = true; // HLSL space N = Vulkan descriptor set N
 			desc.visibility = ST::Vertex;
-			desc.bindings = { nvrhi::BindingLayoutItem::PushConstants(0, sizeof(GPU::ShadowConstants)) };
-			ShadowLayout = Device->createBindingLayout(desc);
-			ShadowSet = Device->createBindingSet(
-				nvrhi::BindingSetDesc().addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(GPU::ShadowConstants))), ShadowLayout);
+			desc.bindings = { nvrhi::BindingLayoutItem::PushConstants(0, sizeof(GPU::ShadowConstants)), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0) };
+			ShadowLayout = Device->createBindingLayout(desc); // its set comes with the instance buffer (ReserveInstances)
 		}
 		{
 			nvrhi::BindingLayoutDesc desc;
@@ -490,6 +538,88 @@ namespace Penumbra {
 				.setInitialState(nvrhi::ResourceStates::ShaderResource)
 				.setKeepInitialState(true)
 				.setDebugName("Lights"));
+		ReserveInstances(4096, 16384);
+	}
+
+	void SceneRenderer::Impl::ReserveInstances(size_t instances, size_t shadowInstances)
+	{
+		auto grow = [](size_t capacity, size_t needed) {
+			while (capacity < needed)
+				capacity = std::max<size_t>(capacity * 2, 1024);
+			return capacity;
+		};
+		if (!InstanceBuffer || instances > InstanceCapacity)
+		{
+			InstanceCapacity = grow(InstanceCapacity, instances);
+			InstanceBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(GPU::DrawConstants) * InstanceCapacity)
+					.setStructStride(sizeof(GPU::DrawConstants))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("Instances"));
+			ViewSetDirty = true;
+		}
+		if (!ShadowInstanceBuffer || shadowInstances > ShadowInstanceCapacity)
+		{
+			ShadowInstanceCapacity = grow(ShadowInstanceCapacity, shadowInstances);
+			ShadowInstanceBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(GPU::ShadowInstance) * ShadowInstanceCapacity)
+					.setStructStride(sizeof(GPU::ShadowInstance))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("ShadowInstances"));
+			ShadowSet = Device->createBindingSet(nvrhi::BindingSetDesc()
+					.addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(GPU::ShadowConstants)))
+					.addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, ShadowInstanceBuffer)),
+				ShadowLayout);
+		}
+	}
+
+	std::vector<std::vector<const DrawItem*>> SceneRenderer::Impl::GroupDraws(const std::vector<const DrawItem*>& items,
+		bool group, bool withMaterial)
+	{
+		std::vector<std::vector<const DrawItem*>> groups;
+		if (!group)
+		{
+			groups.reserve(items.size());
+			for (const DrawItem* draw : items)
+				groups.push_back({ draw });
+			return groups;
+		}
+		BatchIndex.clear();
+		for (const DrawItem* draw : items)
+		{
+			const BatchKey key{ draw->Mesh, draw->VertexBuffer, withMaterial ? draw->MaterialSet : nullptr, draw->IndexOffset, draw->IndexCount };
+			auto [it, added] = BatchIndex.try_emplace(key, groups.size());
+			if (added)
+				groups.emplace_back();
+			groups[it->second].push_back(draw);
+		}
+		return groups;
+	}
+
+	std::vector<MeshBatch> SceneRenderer::Impl::BatchMeshes(const std::vector<const DrawItem*>& items, bool group)
+	{
+		std::vector<MeshBatch> batches;
+		for (const std::vector<const DrawItem*>& copies : GroupDraws(items, group && Instancing, true))
+		{
+			batches.push_back({ copies.front(), static_cast<uint32_t>(Instances.size()), static_cast<uint32_t>(copies.size()) });
+			for (const DrawItem* draw : copies)
+				Instances.push_back(draw->Constants);
+		}
+		return batches;
+	}
+
+	std::vector<MeshBatch> SceneRenderer::Impl::BatchShadowCasters(const std::vector<const DrawItem*>& items)
+	{
+		std::vector<MeshBatch> batches;
+		for (const std::vector<const DrawItem*>& copies : GroupDraws(items, Instancing, false))
+		{
+			batches.push_back({ copies.front(), static_cast<uint32_t>(ShadowInstances.size()), static_cast<uint32_t>(copies.size()) });
+			for (const DrawItem* draw : copies)
+				ShadowInstances.push_back({ draw->Constants.WorldRow0, draw->Constants.WorldRow1, draw->Constants.WorldRow2 });
+		}
+		return batches;
 	}
 
 	void SceneRenderer::Impl::CreatePipelines()
@@ -776,7 +906,7 @@ namespace Penumbra {
 		if (const auto it = MaterialSets.find(key); it != MaterialSets.end())
 			return it->second;
 		nvrhi::BindingSetDesc desc;
-		desc.bindings = { nvrhi::BindingSetItem::PushConstants(0, sizeof(GPU::DrawConstants)), nvrhi::BindingSetItem::Texture_SRV(0, albedo),
+		desc.bindings = { nvrhi::BindingSetItem::PushConstants(0, sizeof(GPU::InstanceConstants)), nvrhi::BindingSetItem::Texture_SRV(0, albedo),
 			nvrhi::BindingSetItem::Texture_SRV(1, normal), nvrhi::BindingSetItem::Texture_SRV(2, metallicRoughness),
 			nvrhi::BindingSetItem::Texture_SRV(3, emissive) };
 		nvrhi::BindingSetHandle set = Device->createBindingSet(desc, MaterialLayout);
@@ -819,7 +949,8 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(1, CascadeShadows), nvrhi::BindingSetItem::Texture_SRV(2, SpotShadows),
 			nvrhi::BindingSetItem::Texture_SRV(3, PointShadows), nvrhi::BindingSetItem::Texture_SRV(4, irradiance),
 			nvrhi::BindingSetItem::Texture_SRV(5, prefiltered), nvrhi::BindingSetItem::Texture_SRV(6, BRDFLut),
-			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated), nvrhi::BindingSetItem::Sampler(0, LinearWrap),
+			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
 		ViewSet = Device->createBindingSet(desc, ViewLayout);
@@ -1516,6 +1647,7 @@ namespace Penumbra {
 
 		impl.FrameIndex++;
 		impl.StillLayers = m_Settings.ShadowStillLayers;
+		impl.Instancing = m_Settings.Instancing;
 		impl.CollectDraws(scene, camera, m_Statistics);
 		impl.RunSkinning();
 		std::vector<ShadowView> shadowViews;
@@ -1581,54 +1713,52 @@ namespace Penumbra {
 			Still,
 			Moving
 		};
-		auto drawCasters = [&](const ShadowView& shadow, nvrhi::IFramebuffer* framebuffer, bool eyeMap, Casters casters) {
+		// Every shadow view's casters are batched first, so their instances go up in one write before any is drawn.
+		struct ShadowDraws
+		{
+			size_t First = 0; // into shadowBatches
+			size_t Count = 0;
+		};
+		std::vector<MeshBatch> shadowBatches;
+		std::vector<const DrawItem*> casterList;
+		impl.ShadowInstances.clear();
+		auto batchCasters = [&](const ShadowView& shadow, bool eyeMap, Casters casters) {
 			const Frustum frustum(shadow.ViewProj);
-			GPU::ShadowConstants constants{};
-			constants.ViewProj = shadow.ViewProj;
+			casterList.clear();
 			for (const DrawItem& draw : impl.Draws)
 			{
 				if (!(eyeMap ? draw.SightBlocker : draw.CastShadows) || draw.Translucent)
 					continue;
 				if ((casters == Casters::Still && draw.Moving) || (casters == Casters::Moving && !draw.Moving))
 					continue;
-				if (!frustum.IntersectsBox(draw.Bounds, draw.World))
-					continue;
-				nvrhi::GraphicsState state;
-				state.pipeline = impl.ShadowPipeline;
-				state.framebuffer = framebuffer;
-				state.viewport = FullViewport(shadow.Resolution, shadow.Resolution);
-				state.bindings = { impl.ShadowSet };
-				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(draw.VertexBuffer).setSlot(0).setOffset(0) };
-				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(draw.Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
-				commandList->setGraphicsState(state);
-				constants.WorldRow0 = draw.Constants.WorldRow0;
-				constants.WorldRow1 = draw.Constants.WorldRow1;
-				constants.WorldRow2 = draw.Constants.WorldRow2;
-				commandList->setPushConstants(&constants, sizeof(constants));
-				commandList->drawIndexed(nvrhi::DrawArguments().setVertexCount(draw.IndexCount).setStartIndexLocation(draw.IndexOffset));
-				m_Statistics.DrawCalls++;
+				if (frustum.IntersectsBox(draw.Bounds, draw.World))
+					casterList.push_back(&draw);
 			}
+			const std::vector<MeshBatch> batches = impl.BatchShadowCasters(casterList);
+			const ShadowDraws range{ shadowBatches.size(), batches.size() };
+			shadowBatches.insert(shadowBatches.end(), batches.begin(), batches.end());
+			return range;
 		};
-		auto renderDepthView = [&](const ShadowView& shadow, bool eyeMap) {
-			const nvrhi::TextureSubresourceSet slice(0, 1, shadow.Slice, 1);
+		struct ShadowJob
+		{
+			ShadowView View;
+			ShadowDraws All, Still, Moving;
+		};
+		std::vector<ShadowJob> shadowJobs;
+		auto planDepthView = [&](const ShadowView& shadow, bool eyeMap) {
+			ShadowJob job{ shadow, {}, {}, {} };
 			if (!shadow.StillTexture)
+				job.All = batchCasters(shadow, eyeMap, Casters::All);
+			else
 			{
-				commandList->clearDepthStencilTexture(shadow.Texture, slice, true, 1.0f, false, 0);
-				drawCasters(shadow, shadow.Framebuffer, eyeMap, Casters::All);
-				return;
+				if (shadow.Refresh == ShadowRefresh::Full)
+					job.Still = batchCasters(shadow, eyeMap, Casters::Still);
+				job.Moving = batchCasters(shadow, eyeMap, Casters::Moving);
 			}
-			// A lamp's cached map: the still layer (drawn anew only when it changed), copied, the movers drawn over it.
-			if (shadow.Refresh == ShadowRefresh::Full)
-			{
-				commandList->clearDepthStencilTexture(shadow.StillTexture, slice, true, 1.0f, false, 0);
-				drawCasters(shadow, shadow.StillFramebuffer, eyeMap, Casters::Still);
-			}
-			const nvrhi::TextureSlice layer = nvrhi::TextureSlice().setArraySlice(shadow.Slice);
-			commandList->copyTexture(shadow.Texture, layer, shadow.StillTexture, layer);
-			drawCasters(shadow, shadow.Framebuffer, eyeMap, Casters::Moving);
+			shadowJobs.push_back(job);
 		};
 		for (const ShadowView& shadow : shadowViews)
-			renderDepthView(shadow, false);
+			planDepthView(shadow, false);
 
 		// Fog of war: the depth of the first wall in every direction from the player's eye.
 		const FogOfWarSystem* fog = scene.IsRunning() ? scene.GetFogOfWarSystem() : nullptr;
@@ -1638,9 +1768,56 @@ namespace Penumbra {
 		if (fogView)
 		{
 			for (uint32_t face = 0; face < 6; face++)
-				renderDepthView({ CubeFaceViewProj(fogView->Eye, face, eyeNear, eyeFar), impl.EyeFramebuffers[face], impl.EyeDepth, face,
-									m_Settings.EyeMapResolution },
+				planDepthView({ CubeFaceViewProj(fogView->Eye, face, eyeNear, eyeFar), impl.EyeFramebuffers[face], impl.EyeDepth, face,
+								  m_Settings.EyeMapResolution },
 					true);
+		}
+
+		impl.ReserveInstances(0, impl.ShadowInstances.size());
+		if (!impl.ShadowInstances.empty())
+			commandList->writeBuffer(impl.ShadowInstanceBuffer, impl.ShadowInstances.data(), impl.ShadowInstances.size() * sizeof(GPU::ShadowInstance));
+		auto drawCasters = [&](const ShadowView& shadow, nvrhi::IFramebuffer* framebuffer, ShadowDraws draws) {
+			GPU::ShadowConstants constants{};
+			constants.ViewProj = shadow.ViewProj;
+			for (size_t i = draws.First; i < draws.First + draws.Count; i++)
+			{
+				const MeshBatch& batch = shadowBatches[i];
+				nvrhi::GraphicsState state;
+				state.pipeline = impl.ShadowPipeline;
+				state.framebuffer = framebuffer;
+				state.viewport = FullViewport(shadow.Resolution, shadow.Resolution);
+				state.bindings = { impl.ShadowSet };
+				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(batch.Draw->VertexBuffer).setSlot(0).setOffset(0) };
+				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(batch.Draw->Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
+				commandList->setGraphicsState(state);
+				constants.InstanceBase = batch.Base;
+				commandList->setPushConstants(&constants, sizeof(constants));
+				commandList->drawIndexed(nvrhi::DrawArguments()
+						.setVertexCount(batch.Draw->IndexCount)
+						.setInstanceCount(batch.Count)
+						.setStartIndexLocation(batch.Draw->IndexOffset));
+				m_Statistics.DrawCalls++;
+			}
+		};
+		for (const ShadowJob& job : shadowJobs)
+		{
+			const ShadowView& shadow = job.View;
+			const nvrhi::TextureSubresourceSet slice(0, 1, shadow.Slice, 1);
+			if (!shadow.StillTexture)
+			{
+				commandList->clearDepthStencilTexture(shadow.Texture, slice, true, 1.0f, false, 0);
+				drawCasters(shadow, shadow.Framebuffer, job.All);
+				continue;
+			}
+			// A lamp's cached map: the still layer (drawn anew only when it changed), copied, the movers drawn over it.
+			if (shadow.Refresh == ShadowRefresh::Full)
+			{
+				commandList->clearDepthStencilTexture(shadow.StillTexture, slice, true, 1.0f, false, 0);
+				drawCasters(shadow, shadow.StillFramebuffer, job.Still);
+			}
+			const nvrhi::TextureSlice layer = nvrhi::TextureSlice().setArraySlice(shadow.Slice);
+			commandList->copyTexture(shadow.Texture, layer, shadow.StillTexture, layer);
+			drawCasters(shadow, shadow.Framebuffer, job.Moving);
 		}
 
 		nvrhi::IBindingSet* viewSet = impl.GetViewSet();
@@ -1710,9 +1887,23 @@ namespace Penumbra {
 		std::sort(opaque.begin(), opaque.end(), [](const DrawItem* a, const DrawItem* b) { return a->CameraDistance < b->CameraDistance; });
 		std::sort(translucent.begin(), translucent.end(), [](const DrawItem* a, const DrawItem* b) { return a->CameraDistance > b->CameraDistance; });
 
-		auto drawMeshes = [&](const std::vector<const DrawItem*>& items, nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer) {
-			for (const DrawItem* draw : items)
+		// Copies of one mesh part with one set of textures are drawn together (instancing); each copy's world matrix and
+		// material values come from the instance buffer. Translucent meshes stay one by one, back to front.
+		impl.Instances.clear();
+		const std::vector<MeshBatch> opaqueBatches = impl.BatchMeshes(opaque, true);
+		const std::vector<MeshBatch> translucentBatches = impl.BatchMeshes(translucent, false);
+		if (impl.Instances.size() > impl.InstanceCapacity)
+		{
+			impl.ReserveInstances(impl.Instances.size(), 0);
+			viewSet = impl.GetViewSet(); // the view set holds the instance buffer
+		}
+		if (!impl.Instances.empty())
+			commandList->writeBuffer(impl.InstanceBuffer, impl.Instances.data(), impl.Instances.size() * sizeof(GPU::DrawConstants));
+
+		auto drawMeshes = [&](const std::vector<MeshBatch>& batches, nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer) {
+			for (const MeshBatch& batch : batches)
 			{
+				const DrawItem* draw = batch.Draw;
 				nvrhi::GraphicsState state;
 				state.pipeline = pipeline;
 				state.framebuffer = framebuffer;
@@ -1721,10 +1912,14 @@ namespace Penumbra {
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(draw->VertexBuffer).setSlot(0).setOffset(0) };
 				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(draw->Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
 				commandList->setGraphicsState(state);
-				commandList->setPushConstants(&draw->Constants, sizeof(draw->Constants));
-				commandList->drawIndexed(nvrhi::DrawArguments().setVertexCount(draw->IndexCount).setStartIndexLocation(draw->IndexOffset));
+				const GPU::InstanceConstants constants{ batch.Base };
+				commandList->setPushConstants(&constants, sizeof(constants));
+				commandList->drawIndexed(nvrhi::DrawArguments()
+						.setVertexCount(draw->IndexCount)
+						.setInstanceCount(batch.Count)
+						.setStartIndexLocation(draw->IndexOffset));
 				m_Statistics.DrawCalls++;
-				m_Statistics.Triangles += draw->IndexCount / 3;
+				m_Statistics.Triangles += draw->IndexCount / 3 * batch.Count;
 			}
 		};
 
@@ -1732,7 +1927,7 @@ namespace Penumbra {
 		beginPass(GpuPass::Prepass);
 		commandList->clearDepthStencilTexture(impl.Depth, nvrhi::AllSubresources, true, 1.0f, false, 0);
 		commandList->clearTextureFloat(impl.Normals, nvrhi::AllSubresources, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
-		drawMeshes(opaque, impl.PrepassPipeline, impl.PrepassFramebuffer);
+		drawMeshes(opaqueBatches, impl.PrepassPipeline, impl.PrepassFramebuffer);
 
 		// SSAO
 		beginPass(GpuPass::SSAO);
@@ -1755,13 +1950,13 @@ namespace Penumbra {
 		// Lighting
 		beginPass(GpuPass::Lighting);
 		commandList->clearTextureFloat(impl.HDR, nvrhi::AllSubresources, nvrhi::Color(0.0f));
-		drawMeshes(opaque, impl.ForwardPipeline, impl.ForwardFramebuffer);
+		drawMeshes(opaqueBatches, impl.ForwardPipeline, impl.ForwardFramebuffer);
 
 		nvrhi::ITexture* skyCube = impl.HasEnvironment ? impl.EnvironmentCube.Get() : impl.Cache->GetBlackCubeTexture();
 		impl.DrawFullscreen(impl.SkyPipeline, impl.ForwardFramebuffer,
 			impl.GetPostSet({ skyCube }, { impl.FogIntegrated, -1, nvrhi::TextureDimension::Texture3D }), {}, m_Width, m_Height);
 
-		drawMeshes(translucent, impl.TranslucentPipeline, impl.ForwardFramebuffer);
+		drawMeshes(translucentBatches, impl.TranslucentPipeline, impl.ForwardFramebuffer);
 
 		// Fire: additive layered billboards, depth-tested against the opaque scene.
 		for (auto [handle, flame] : scene.GetRegistry().view<FlameComponent>().each())

@@ -552,11 +552,14 @@ Each package still needs its own brief and the owner's approval before it starts
    (5,290 meshes, PropGen's props among them, 182 lights), `PenumbraRuntime --perf-out`, `Tools/Playtest/benchmark.py`
    (`compare` gives every following PR its before/after table) and the baseline on the M1 Pro in
    `research/StressTest.md`: 17.0 ms a frame, GPU-bound, 11,600 draws, up to 139 lamps in view left out. Next: light
-   culling, then instancing; the Windows baseline is the owner's to run. **The lamps' still shadow layers**: done in this
-   PR, in place of light culling after the GPU's timers by pass showed where the time goes (shadows 6 ms, the light
+   culling, then instancing; the Windows baseline is the owner's to run. **The lamps' still shadow layers**: done (#89),
+   in place of light culling after the GPU's timers by pass showed where the time goes (shadows 6 ms, the light
    loop little): a lamp's map keeps its still casters and draws only the movers over a copy (`ShadowRefresh`,
    `ShadowMotion` in `Renderer/ShadowSlots.h`); shadows 7.2 -> 3.9 ms, the frame 17.6 -> 15.4 ms on the M1 Pro. The
-   stress test's props stand on furniture now. Next: instancing.
+   stress test's props stand on furniture now. **Instancing**: done in this PR: copies of one mesh part with one set
+   of textures are one draw call in every pass (the instance buffer holds each copy's matrix and material); draws
+   9,250 -> 1,425, the CPU's render 8.3 -> 5.9 ms on the M1 Pro, the GPU about the same. Next: cheaper shadow sampling
+   for far lamps and room-bounded lights.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

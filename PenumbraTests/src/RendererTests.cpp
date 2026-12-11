@@ -689,6 +689,60 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Instancing: copies of one mesh are one draw call, each copy in its own place and its own colour")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// Sixteen cubes in a grid, red and blue by turns (MaterialComponent per entity), on black ground, lit from above.
+		Entity sun = scene.CreateEntity("Sun");
+		sun.Transform().Rotation = Math::LookRotation(glm::vec3(0.2f, -1.0f, 0.1f));
+		auto& light = sun.AddComponent<DirectionalLightComponent>();
+		light.Intensity = 3.0f;
+		light.CastShadows = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 10.0f, 0.5f, 10.0f }, glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		std::vector<std::pair<glm::vec3, bool>> cubes;
+		for (int i = 0; i < 16; i++)
+		{
+			const glm::vec3 position((i % 4) * 1.5f - 2.25f, 0.25f, (i / 4) * 1.5f - 2.25f);
+			const bool red = (i + i / 4) % 2 == 0;
+			Test::CreateBox(scene, "Cube" + std::to_string(i), position, glm::vec3(0.25f),
+				red ? glm::vec4(1.0f, 0.0f, 0.0f, 1.0f) : glm::vec4(0.0f, 0.0f, 1.0f, 1.0f));
+			cubes.emplace_back(position, red);
+		}
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const glm::quat down = Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f));
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 9.0f, 0.01f }, down, 60.0f, aspect, 0.5f, 100.0f);
+		const std::vector<uint8_t> pixels = fixture.RenderFrame(above);
+
+		// The ground is a cube too: all seventeen in one call for the prepass and one for the lighting (no shadow maps).
+		CHECK(fixture.Renderer->GetStatistics().DrawCalls == 2);
+		CHECK(fixture.Renderer->GetStatistics().Triangles == 2 * 17 * 12);
+		for (const auto& [position, red] : cubes)
+		{
+			const glm::uvec2 at = RendererFixture::ToPixel(above, position + glm::vec3(0.0f, 0.25f, 0.0f));
+			const glm::vec3 colour = RendererFixture::Pixel(pixels, at.x, at.y);
+			CAPTURE(position);
+			CHECK((red ? colour.r - colour.b : colour.b - colour.r) > 0.4f); // its own colour, not its neighbour's
+		}
+		// Between the cubes: the grey-black ground, no copy drawn where it does not stand.
+		const glm::uvec2 gap = RendererFixture::ToPixel(above, { 0.0f, 0.0f, 0.0f });
+		const glm::vec3 ground = RendererFixture::Pixel(pixels, gap.x, gap.y);
+		CHECK(std::abs(ground.r - ground.b) < 0.1f);
+
+		// One call per copy (the earlier way) draws the same picture.
+		fixture.Renderer->GetSettings().Instancing = false;
+		const std::vector<uint8_t> oneByOne = fixture.RenderFrame(above);
+		CHECK(fixture.Renderer->GetStatistics().DrawCalls == 2 * 17);
+		CHECK(fixture.Renderer->GetStatistics().Triangles == 2 * 17 * 12);
+		CHECK(oneByOne == pixels);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Frustum culling")
 	{
 		const RenderCamera camera = RenderCamera::Perspective(glm::vec3(0.0f), glm::quat(1, 0, 0, 0), 60.0f, 1.0f, 0.1f, 100.0f);

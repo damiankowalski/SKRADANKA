@@ -52,6 +52,9 @@ namespace Penumbra {
 		// Lamps keep a still shadow layer and draw only the moving casters over a copy of it (ShadowRefresh). Off: any
 		// change in a lamp's reach draws its whole map again (the earlier way; --debug-ui noshadowcache, to compare).
 		bool ShadowStillLayers = true;
+		// Copies of one mesh part with one set of textures are drawn with one call. Off: one call each (the earlier
+		// way; --debug-ui noinstancing, to compare).
+		bool Instancing = true;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
 	};

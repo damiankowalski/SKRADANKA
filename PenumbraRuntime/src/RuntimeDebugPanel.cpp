@@ -99,8 +99,10 @@ namespace Penumbra {
 				m_IgnoreThief = true;
 			else if (name == "noshadowcache") // lamps' maps drawn in full at any change (SceneRendererSettings::ShadowStillLayers)
 				m_NoShadowStillLayers = true;
+			else if (name == "noinstancing") // one draw call per copy of a mesh (SceneRendererSettings::Instancing)
+				m_NoInstancing = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache)", name);
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing)", name);
 			start = end + 1;
 		}
 		Input::SetGameInputBlocked(BlocksGameInput());
@@ -288,6 +290,8 @@ namespace Penumbra {
 	{
 		if (m_NoShadowStillLayers)
 			renderer.GetSettings().ShadowStillLayers = false;
+		if (m_NoInstancing)
+			renderer.GetSettings().Instancing = false;
 		m_PendingSample.RenderMs = renderMs;
 		m_PendingSample.GpuMs = renderer.GetGpuTimeMs();
 		m_Monitor.AddFrame(m_PendingSample, WallSeconds(), Platform::GetProcessUsage());

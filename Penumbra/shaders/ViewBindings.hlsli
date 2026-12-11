@@ -14,6 +14,7 @@ TextureCube<float4> g_Prefiltered : register(t5, space0);
 Texture2D<float2> g_BRDFLut : register(t6, space0);
 Texture2D<float> g_AmbientOcclusion : register(t7, space0);
 Texture3D<float4> g_FogVolume : register(t8, space0); // integrated fog: rgb light scattered in, a transmittance
+StructuredBuffer<DrawConstants> g_Instances : register(t9, space0); // this frame's mesh instances (Mesh.hlsl)
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
