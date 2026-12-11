@@ -80,7 +80,8 @@ struct GPULight
 	float4x4 ShadowViewProj; // spot lights
 };
 
-// Per-draw data (push constants): affine world matrix + material.
+// Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of
+// textures are drawn together, each reading its own entry: InstanceConstants.InstanceBase + SV_InstanceID.
 struct DrawConstants
 {
 	float4 WorldRow0;
@@ -94,6 +95,13 @@ struct DrawConstants
 	float2 UVScale;          // texture coordinates = mesh UV * UVScale + UVOffset (MaterialComponent)
 	float2 UVOffset;
 	float2 Padding;
+};
+
+// Per-draw push constants: where the draw's instances start in g_Instances.
+struct InstanceConstants
+{
+	uint InstanceBase;
+	uint3 Padding;
 };
 
 float4x4 WorldMatrix(DrawConstants draw)

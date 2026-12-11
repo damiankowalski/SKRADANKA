@@ -1,7 +1,7 @@
 #include "Lighting.hlsli"
 
-// Space 1: per-draw material data (SceneRenderer::m_MaterialLayout).
-PN_PUSH_CONSTANT ConstantBuffer<DrawConstants> g_Draw : register(b0, space1);
+// Space 1: per-draw material data (SceneRenderer::m_MaterialLayout): the textures, and where the instances start.
+PN_PUSH_CONSTANT ConstantBuffer<InstanceConstants> g_Draw : register(b0, space1);
 Texture2D<float4> g_AlbedoTexture : register(t0, space1);
 Texture2D<float4> g_NormalTexture : register(t1, space1);
 Texture2D<float4> g_MetallicRoughnessTexture : register(t2, space1);
@@ -22,12 +22,14 @@ struct VertexOutput
 	float3 Normal : NORMAL;
 	float4 Tangent : TANGENT;
 	float2 TexCoord : TEXCOORD0;
+	nointerpolation uint Instance : INSTANCE; // index into g_Instances
 };
 
 // The prepass and the lighting pass share this vertex shader so depths match exactly.
-VertexOutput VSMain(VertexInput input)
+VertexOutput VSMain(VertexInput input, uint instanceId : SV_InstanceID)
 {
-	float4x4 world = WorldMatrix(g_Draw);
+	uint instance = g_Draw.InstanceBase + instanceId;
+	float4x4 world = WorldMatrix(g_Instances[instance]);
 	float3x3 normalMatrix = NormalMatrix(world);
 
 	VertexOutput output;
@@ -37,6 +39,7 @@ VertexOutput VSMain(VertexInput input)
 	output.Normal = mul(normalMatrix, input.Normal);
 	output.Tangent = float4(mul((float3x3)world, input.Tangent.xyz), input.Tangent.w);
 	output.TexCoord = input.TexCoord;
+	output.Instance = instance;
 	return output;
 }
 
@@ -53,10 +56,11 @@ struct SurfaceData
 SurfaceData GetSurface(VertexOutput input, bool frontFace)
 {
 	SurfaceData surface;
+	DrawConstants draw = g_Instances[input.Instance];
 	// The material's tiling (MaterialComponent::UVScale, UVOffset) applies to every texture alike.
-	float2 uv = input.TexCoord * g_Draw.UVScale + g_Draw.UVOffset;
-	float4 baseColor = g_Draw.BaseColor;
-	if (g_Draw.TextureFlags & 1)
+	float2 uv = input.TexCoord * draw.UVScale + draw.UVOffset;
+	float4 baseColor = draw.BaseColor;
+	if (draw.TextureFlags & 1)
 		baseColor *= g_AlbedoTexture.Sample(g_LinearWrap, uv);
 	surface.Albedo = baseColor.rgb;
 	surface.Alpha = baseColor.a;
@@ -64,7 +68,7 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	float3 N = normalize(input.Normal);
 	if (!frontFace)
 		N = -N;
-	if (g_Draw.TextureFlags & 2)
+	if (draw.TextureFlags & 2)
 	{
 		float3 T = normalize(input.Tangent.xyz - N * dot(input.Tangent.xyz, N));
 		float3 B = cross(N, T) * input.Tangent.w;
@@ -73,9 +77,9 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	}
 	surface.Normal = N;
 
-	surface.Metallic = g_Draw.Metallic;
-	surface.Roughness = g_Draw.Roughness;
-	if (g_Draw.TextureFlags & 4)
+	surface.Metallic = draw.Metallic;
+	surface.Roughness = draw.Roughness;
+	if (draw.TextureFlags & 4)
 	{
 		float4 mr = g_MetallicRoughnessTexture.Sample(g_LinearWrap, uv);
 		surface.Roughness *= mr.g;
@@ -83,8 +87,8 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	}
 	surface.Roughness = clamp(surface.Roughness, 0.04, 1.0);
 
-	surface.Emissive = g_Draw.Emissive;
-	if (g_Draw.TextureFlags & 8)
+	surface.Emissive = draw.Emissive;
+	if (draw.TextureFlags & 8)
 		surface.Emissive *= g_EmissiveTexture.Sample(g_LinearWrap, uv).rgb;
 	return surface;
 }

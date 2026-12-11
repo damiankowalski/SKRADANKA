@@ -3,6 +3,13 @@
 struct ShadowConstants
 {
 	float4x4 ViewProj;
+	uint InstanceBase; // where the draw's instances start in g_ShadowInstances
+	uint3 Padding;
+};
+
+// An instance's affine world matrix, as rows.
+struct ShadowInstance
+{
 	float4 WorldRow0;
 	float4 WorldRow1;
 	float4 WorldRow2;
@@ -15,9 +22,11 @@ struct ShadowConstants
 	#define PN_PUSH_CONSTANT
 #endif
 PN_PUSH_CONSTANT ConstantBuffer<ShadowConstants> g_Shadow : register(b0, space0);
+StructuredBuffer<ShadowInstance> g_ShadowInstances : register(t0, space0);
 
-float4 VSMain(float3 position : POSITION) : SV_Position
+float4 VSMain(float3 position : POSITION, uint instanceId : SV_InstanceID) : SV_Position
 {
-	float4x4 world = float4x4(g_Shadow.WorldRow0, g_Shadow.WorldRow1, g_Shadow.WorldRow2, float4(0, 0, 0, 1));
+	ShadowInstance instance = g_ShadowInstances[g_Shadow.InstanceBase + instanceId];
+	float4x4 world = float4x4(instance.WorldRow0, instance.WorldRow1, instance.WorldRow2, float4(0, 0, 0, 1));
 	return mul(g_Shadow.ViewProj, mul(world, float4(position, 1.0)));
 }

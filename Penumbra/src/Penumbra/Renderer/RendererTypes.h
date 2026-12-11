@@ -106,14 +106,30 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(DrawConstants) == 112, "DrawConstants must match Common.hlsli");
 
+	// A mesh draw's push constants: where its instances (DrawConstants) start in the frame's instance buffer.
+	struct InstanceConstants
+	{
+		uint32_t InstanceBase = 0;
+		uint32_t Padding[3] = {};
+	};
+	static_assert(sizeof(InstanceConstants) == 16, "InstanceConstants must match Common.hlsli");
+
 	struct ShadowConstants
 	{
 		glm::mat4 ViewProj;
+		uint32_t InstanceBase = 0; // where the draw's instances (ShadowInstance) start
+		uint32_t Padding[3] = {};
+	};
+	static_assert(sizeof(ShadowConstants) == 80, "ShadowConstants must match Shadow.hlsl");
+
+	// A shadow caster's affine world matrix, as rows.
+	struct ShadowInstance
+	{
 		glm::vec4 WorldRow0;
 		glm::vec4 WorldRow1;
 		glm::vec4 WorldRow2;
 	};
-	static_assert(sizeof(ShadowConstants) == 112, "ShadowConstants must match Shadow.hlsl");
+	static_assert(sizeof(ShadowInstance) == 48, "ShadowInstance must match Shadow.hlsl");
 
 	struct SkinningConstants
 	{

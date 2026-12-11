@@ -111,10 +111,35 @@ The frame is under budget on the Mac for most of the route (the manor's rooms fu
 left of the shadows' time is mostly the four cascades, drawn every frame with every caster in them: instancing (A1)
 is the next step for both.
 
+### Instancing (the third PR)
+
+Copies of one mesh part with one set of textures are drawn with one call, in the prepass, the lighting pass and every
+shadow view (the cascades, the lamps' still and moving layers, the fog of war's eye map). Each copy's world matrix and
+material values (`MaterialComponent`'s colour, tiling, emissive) come from an instance buffer written once a frame;
+skinned bodies have their own vertex buffers and stay one call each, translucent meshes stay one by one, back to
+front. The same route, the same build, before (`--debug-ui noinstancing`, one call per copy) and after, on the M1 Pro,
+release, 1600 x 900:
+
+| | Before | After | Change |
+|---|---|---|---|
+| Frame (median) | 17.9 ms | 17.5 ms | -2% |
+| Frame (95%) | 20.8 ms | 20.5 ms | -1% |
+| GPU | 17.6 ms | 17.2 ms | -2% |
+| CPU render | 8.3 ms | 5.9 ms | -29% |
+| Draw calls | 9,254 | 1,425 | -85% |
+| GPU: shadows | 4.22 ms | 4.00 ms | -5% |
+| GPU: prepass | 0.32 ms | 0.27 ms | -16% |
+| GPU: lighting | 5.83 ms | 5.68 ms | -3% |
+
+The Mac was slower that day than in the shadow layers' runs (17.6 ms before them then, 17.9 ms with them now, the same
+scene), so only runs made one after the other compare. The Mac's frame is the GPU's; instancing frees the CPU (the
+draws, 2.4 ms of the render), which is the margin on Windows, where a D3D12 draw costs the CPU more, and on slower
+processors. The GPU's own time is what is left to bring down: the lighting pass and the shadows.
+
 ### The order this suggests
 
 1. **The lamps' still shadow layers**: done (above).
-2. **A1 instancing**: the CPU's render time (and the shadow views' draws), the margin for Windows and slower machines.
+2. **A1 instancing**: done (above).
 3. **Cheaper shadow sampling for far lamps** and **A4 room-bounded lights** (the 139 lamps left out).
 4. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
    with the places that need them. **A2 light culling** only if a later measurement asks for it.

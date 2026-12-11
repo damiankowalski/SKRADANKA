@@ -46,7 +46,8 @@ namespace {
 			"                           F5 freelook, F6 pause); development builds always have them\n"
 			"  --debug-ui <list>        open testing tools at start: performance,panel,freelook; notarget:\n"
 			"                           the guards ignore the thief; noshadowcache: lamps' shadow maps drawn\n"
-			"                           in full at any change (to compare)\n"
+			"                           in full at any change; noinstancing: one draw call per copy of a mesh\n"
+			"                           (both to compare)\n"
 			"  --perf-out <file>        frame statistics as JSON lines, twice a second (Tools/Playtest/benchmark.py);\n"
 			"                           needs a window and the testing tools\n");
 	}
