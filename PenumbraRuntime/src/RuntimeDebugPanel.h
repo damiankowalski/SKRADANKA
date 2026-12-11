@@ -98,6 +98,7 @@ namespace Penumbra {
 
 		// Performance
 		bool m_ShowPerformance = false;
+		bool m_NoShadowStillLayers = false; // --debug-ui noshadowcache
 		PerformanceMonitor m_Monitor;
 		PerformanceSample m_PendingSample;
 		std::ofstream m_PerformanceLog;

@@ -2356,26 +2356,108 @@ def stress_models():
     return models
 
 
+# Furniture the small props and candles stand on: (family, variant), its top's height and half size from the provenance.
+STRESS_SURFACES = (("table", "kitchen"), ("table", "small"), ("table", "feast"), ("chest", "travel"), ("chest", "dowry"),
+                   ("shelf", "low"), ("bookcase", "low"), ("bench", "long"), ("wine_rack", "barrel"))
+STRESS_ON_SURFACE = 4  # small props on each piece of furniture
+
+
+def stress_prop(doc, name, family, variant, position, yaw, shadows):
+    provenance = prop_provenance(family, variant)
+    doc.add(name, Transform=transform(position, (0, yaw, 0)),
+            Mesh={"Mesh": f"{PROPS}/{family}/{provenance['files']['lod0']}", "CastShadows": shadows})
+
+
+def on_surface(centre, yaw, local):
+    """A point on a piece of furniture turned by `yaw` degrees: `local` is (x, z) in its own frame."""
+    angle = math.radians(yaw)
+    x, z = local
+    return centre[0] + x * math.cos(angle) + z * math.sin(angle), centre[1] - x * math.sin(angle) + z * math.cos(angle)
+
+
+def solid_boxes(doc):
+    """World-space boxes (low, high) of the scene's box colliders, on the scene's own entities or one level under a prop
+    turned about Y: where no candle flame may sit (LevelTests: no lamp in or on a solid body)."""
+    by_id = {entity["ID"]: entity for entity in doc.entities}
+    boxes = []
+    for entity in doc.entities:
+        collider = entity["Components"].get("BoxCollider")
+        if not collider or "Transform" not in entity["Components"]:
+            continue
+        t = entity["Components"]["Transform"]
+        centre, scale = list(t["Translation"]), t["Scale"]
+        half = [collider["HalfExtents"][i] * abs(scale[i]) for i in range(3)]
+        parent = by_id.get(entity.get("Parent"))
+        if parent:
+            pt = parent["Components"]["Transform"]
+            yaw = math.radians(pt["Rotation"][1])
+            x, z = centre[0], centre[2]
+            centre = [pt["Translation"][0] + x * math.cos(yaw) + z * math.sin(yaw), pt["Translation"][1] + centre[1],
+                      pt["Translation"][2] - x * math.sin(yaw) + z * math.cos(yaw)]
+            reach = math.hypot(half[0], half[2])  # turned: the box's footprint at any angle
+            half = [reach, half[1], reach]
+        boxes.append(([centre[i] - half[i] for i in range(3)], [centre[i] + half[i] for i in range(3)]))
+    return boxes
+
+
+def in_solid(boxes, point, clearance=0.08):
+    return any(all(low[i] - clearance <= point[i] <= high[i] + clearance for i in range(3)) for low, high in boxes)
+
+
 def stress_props(doc, rng):
-    """PropGen's props and candles scattered over STRESS_AREAS: on the floor, and the small ones on shelves along the
-    walls. They have no colliders (as the finished map's clutter), so the navmesh stays the blockout's."""
+    """PropGen's props and candles over STRESS_AREAS, everything standing on something: about two thirds on the floor,
+    the rest (the small ones) on tables, chests, low shelves and benches placed among them, and every candle on a piece
+    of furniture or on a pricket candlestick. They have no colliders (as the finished map's clutter), so the navmesh
+    stays the blockout's."""
     models = stress_models()
-    small = [model for model in models if model[2] < 0.45]
+    small = [model for model in models if model[2] < 0.45 and model[0] not in ("candle", "candlestick")]
+    surfaces = []
+    for family, variant in STRESS_SURFACES:
+        bounds = prop_provenance(family, variant)["bounds"]
+        surfaces.append((family, variant, bounds["max"][1], (bounds["max"][0] - 0.06, bounds["max"][2] - 0.06)))
+    solids = solid_boxes(doc)
     props = lamps = 0
     for (x0, z0, x1, z1), floor, count, candles in STRESS_AREAS:
-        for _ in range(count):
-            raised = rng.random() < 0.35
-            family, variant, size = rng.choice(small if raised else models)
+        placed = []  # this area's furniture: (top's world height, centre, yaw, half size)
+        target = count
+        while target > 0:
             x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
-            height = floor + (rng.uniform(0.8, 2.0) if raised else 0.0)
-            provenance = prop_provenance(family, variant)
-            doc.add(f"Prop{props}", Transform=transform((x, height, z), (0, rng.uniform(0, 360), 0)),
-                    Mesh={"Mesh": f"{PROPS}/{family}/{provenance['files']['lod0']}", "CastShadows": size > 0.3})
-            props += 1
+            yaw = rng.choice((0.0, 90.0, 180.0, 270.0)) + rng.uniform(-8, 8)
+            if rng.random() < 0.35 / STRESS_ON_SURFACE * 1.6 and x1 - x0 > 2 and z1 - z0 > 2:
+                family, variant, top, half = rng.choice(surfaces)
+                stress_prop(doc, f"Prop{props}", family, variant, (x, floor, z), yaw, True)
+                props += 1
+                target -= 1
+                placed.append((floor + top, (x, z), yaw, half))
+                for _ in range(min(STRESS_ON_SURFACE, target)):
+                    family, variant, _size = rng.choice(small)
+                    px, pz = on_surface((x, z), yaw, (rng.uniform(-half[0], half[0]), rng.uniform(-half[1], half[1])))
+                    stress_prop(doc, f"Prop{props}", family, variant, (px, floor + top, pz), rng.uniform(0, 360), False)
+                    props += 1
+                    target -= 1
+            else:
+                family, variant, size = rng.choice([model for model in models if model[0] not in ("candle", "candlestick")])
+                stress_prop(doc, f"Prop{props}", family, variant, (x, floor, z), rng.uniform(0, 360), size > 0.3)
+                props += 1
+                target -= 1
         for _ in range(candles):
-            x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
-            lamp(doc, f"Candle{lamps}", (x, floor + rng.uniform(1.0, 2.2), z), intensity=rng.uniform(2.0, 4.0),
-                 light_range=rng.uniform(4.0, 6.0))
+            while True:  # a flame clear of the level's solid bodies (a mission table, a wall)
+                if placed and rng.random() < 0.7:  # a candle on a piece of furniture, its flame just above the wick
+                    top, centre, yaw, half = rng.choice(placed)
+                    x, z = on_surface(centre, yaw, (rng.uniform(-half[0], half[0]), rng.uniform(-half[1], half[1])))
+                    holder = rng.choice(("chamberstick", "cluster", "stub"))
+                    flame = top + prop_provenance("candle", holder)["bounds"]["max"][1] + 0.03
+                    base, family = top, "candle"
+                else:  # a pricket candlestick standing on the floor
+                    x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
+                    holder, flame, base, family = "pricket", floor + 1.52, floor, "candlestick"
+                if not in_solid(solids, (x, flame, z)):
+                    break
+            stress_prop(doc, f"CandleHolder{lamps}", family, holder, (x, base, z), rng.uniform(0, 360), family == "candlestick")
+            light = lamp(doc, f"Candle{lamps}", (x, flame, z), intensity=rng.uniform(2.0, 4.0), light_range=rng.uniform(4.0, 6.0),
+                         glow=False)
+            doc.add("Flame", light, Transform=transform((0, 0, 0), scale=(0.02, 0.045, 0.02)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                    Material=material((1.0, 0.85, 0.6), emissive=8.0, emissive_color=(1.0, 0.8, 0.55)))
             lamps += 1
     return props, lamps
 

@@ -548,11 +548,15 @@ Each package still needs its own brief and the owner's approval before it starts
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.
 2. **The engine for a big map** (about 6 PRs, M-L in all; the plan approved by the owner on 2026-12-10), starting with
    the stress-test district: instancing, light culling, LOD and draw distance, room-bounded lights, alpha-tested
-   materials, texture compression, collision proxies. **The stress test**: done in this PR. `Scenes/Stress.pscene`
+   materials, texture compression, collision proxies. **The stress test**: done (#88). `Scenes/Stress.pscene`
    (5,290 meshes, PropGen's props among them, 182 lights), `PenumbraRuntime --perf-out`, `Tools/Playtest/benchmark.py`
    (`compare` gives every following PR its before/after table) and the baseline on the M1 Pro in
    `research/StressTest.md`: 17.0 ms a frame, GPU-bound, 11,600 draws, up to 139 lamps in view left out. Next: light
-   culling, then instancing (the order the numbers suggest); the Windows baseline is the owner's to run.
+   culling, then instancing; the Windows baseline is the owner's to run. **The lamps' still shadow layers**: done in this
+   PR, in place of light culling after the GPU's timers by pass showed where the time goes (shadows 6 ms, the light
+   loop little): a lamp's map keeps its still casters and draws only the movers over a copy (`ShadowRefresh`,
+   `ShadowMotion` in `Renderer/ShadowSlots.h`); shadows 7.2 -> 3.9 ms, the frame 17.6 -> 15.4 ms on the M1 Pro. The
+   stress test's props stand on furniture now. Next: instancing.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

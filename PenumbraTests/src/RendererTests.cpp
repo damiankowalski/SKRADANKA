@@ -425,6 +425,17 @@ TEST_SUITE("Renderer")
 		REQUIRE(fixture.Renderer->GetGpuTimeMs().has_value());
 		CHECK(*fixture.Renderer->GetGpuTimeMs() >= 0.0f);
 		CHECK(*fixture.Renderer->GetGpuTimeMs() < 10000.0f);
+		// The same frame by pass: each part of the frame, together no more than the whole (timestamps round a little).
+		const std::optional<GpuPassTimes> passTimes = fixture.Renderer->GetGpuPassTimesMs();
+		REQUIRE(passTimes.has_value());
+		float passes = 0.0f;
+		for (float milliseconds : *passTimes)
+		{
+			CHECK(milliseconds >= 0.0f);
+			passes += milliseconds;
+		}
+		CHECK(passes <= *fixture.Renderer->GetGpuTimeMs() + 0.05f);
+		CHECK(std::string(GetGpuPassName(GpuPass::Lighting)) == "lighting");
 		CHECK(fixture.Device->GetErrorCount() == 0);
 
 		VideoMemoryInfo memory;
@@ -577,6 +588,45 @@ TEST_SUITE("Renderer")
 		scene.OnRuntimeStop();
 	}
 
+	TEST_CASE("A lamp's map: still casters drawn once, movers drawn over a copy of them, a mover at rest joins the still layer")
+	{
+		ShadowCacheSlot slot;
+		// Never drawn: in full, whatever the budget.
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 0 }, false) == ShadowRefresh::Full);
+		CHECK(slot.Pose == 7);
+		CHECK(slot.Content == 100);
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 0 }, true) == ShadowRefresh::None);
+		// The thief walks into its reach: only the copy and his body, every frame he moves, budget or not.
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 55 }, false) == ShadowRefresh::Moving);
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 56 }, false) == ShadowRefresh::Moving);
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 56 }, false) == ShadowRefresh::None);
+		// He leaves: one more copy takes him off the map.
+		CHECK(UpdateShadowSlot(slot, { 7, 100, 0 }, false) == ShadowRefresh::Moving);
+		CHECK(slot.Moving == 0);
+		// A door comes to rest: the still layer is drawn again when the budget allows, meanwhile the map stays.
+		CHECK(UpdateShadowSlot(slot, { 7, 101, 0 }, false) == ShadowRefresh::None);
+		CHECK(slot.Content == 100);
+		CHECK(UpdateShadowSlot(slot, { 7, 101, 0 }, true) == ShadowRefresh::Full);
+		CHECK(slot.Content == 101);
+		// The lamp itself moved (carried): in full at once.
+		CHECK(UpdateShadowSlot(slot, { 8, 101, 0 }, false) == ShadowRefresh::Full);
+	}
+
+	TEST_CASE("Shadow motion: a mesh is a mover while it moves and for a while after, then joins the still casters")
+	{
+		ShadowMotion motion;
+		const glm::mat4 here(1.0f);
+		const glm::mat4 there = glm::translate(glm::mat4(1.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+		CHECK_FALSE(motion.Update(1, here, 1)); // first seen: still (a level's props never count as moving)
+		CHECK_FALSE(motion.Update(1, here, 2));
+		CHECK(motion.Update(1, there, 3));        // moved
+		CHECK(motion.Update(1, there, 3 + ShadowMotion::SettleFrames - 1));
+		CHECK_FALSE(motion.Update(1, there, 3 + ShadowMotion::SettleFrames)); // at rest long enough
+		CHECK_FALSE(motion.Update(2, here, 100));
+		motion.Prune(100 + ShadowMotion::SettleFrames + 1);
+		CHECK(motion.Size() == 0); // neither seen lately
+	}
+
 	TEST_CASE("A shadow map is drawn once and kept; a box moved in the lamp's reach has its shadow drawn again")
 	{
 		RendererFixture fixture;
@@ -611,10 +661,31 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 0); // kept
 		CHECK(at(pixels, right) + 0.1f < at(pixels, left));      // the box's shadow falls to the right
 
+		box.Transform().Translation = { 0.0f, 0.5f, 1.0f };
+		pixels = fixture.RenderFrame(above);
+		// It starts to move: the still layer is drawn once more without it (it was in it), the box over a copy of it.
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 6);
 		box.Transform().Translation = { -1.0f, 0.5f, 0.0f };
 		pixels = fixture.RenderFrame(above);
-		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 6); // something moved in its reach: drawn again
-		CHECK(at(pixels, left) + 0.1f < at(pixels, right));       // and the shadow went with the box
+		// It keeps moving: only the copy of the still layer (the ground) and the box drawn over it.
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 0);
+		CHECK(fixture.Renderer->GetStatistics().ShadowCopies == 6);
+		CHECK(at(pixels, left) + 0.1f < at(pixels, right)); // and the shadow went with the box, none left behind
+		const float leftMoving = at(pixels, left), rightMoving = at(pixels, right);
+
+		// At rest, the box joins the still layer: drawn in full once, then kept; the picture does not change.
+		uint32_t views = 0, copies = 0;
+		for (uint64_t frame = 0; frame <= ShadowMotion::SettleFrames + 2; frame++)
+		{
+			pixels = fixture.RenderFrame(above);
+			views += fixture.Renderer->GetStatistics().ShadowViews;
+			copies += fixture.Renderer->GetStatistics().ShadowCopies;
+		}
+		CHECK(views == 6);
+		CHECK(copies == 0); // at rest: the moving layer was the same every frame
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 0);
+		CHECK(at(pixels, left) == doctest::Approx(leftMoving).epsilon(0.02));
+		CHECK(at(pixels, right) == doctest::Approx(rightMoving).epsilon(0.02));
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

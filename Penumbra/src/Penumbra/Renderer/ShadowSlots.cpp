@@ -69,12 +69,48 @@ namespace Penumbra {
 			if (result[i] != None)
 				continue;
 			const uint32_t slot = spare[next++];
-			cache[slot] = { lamps[i], 0, 0, frame };
+			cache[slot] = ShadowCacheSlot{ .Lamp = lamps[i], .LastUsed = frame };
 			result[i] = slot;
 		}
 		for (uint32_t slot : result)
 			cache[slot].LastUsed = frame;
 		return result;
+	}
+
+	ShadowRefresh UpdateShadowSlot(ShadowCacheSlot& slot, const ShadowContent& now, bool stillBudget)
+	{
+		ShadowRefresh refresh = ShadowRefresh::None;
+		if (slot.Pose != now.Pose || slot.Pose == 0)
+			refresh = ShadowRefresh::Full; // moved, or never drawn: what the map shows is from elsewhere
+		else if (slot.Content != now.Still && stillBudget)
+			refresh = ShadowRefresh::Full;
+		else if (slot.Moving != now.Moving)
+			refresh = ShadowRefresh::Moving; // also when the last mover left: the copy alone takes him off the map
+
+		if (refresh == ShadowRefresh::Full)
+		{
+			slot.Pose = now.Pose;
+			slot.Content = now.Still;
+		}
+		if (refresh != ShadowRefresh::None)
+			slot.Moving = now.Moving;
+		return refresh;
+	}
+
+	bool ShadowMotion::Update(uint64_t key, const glm::mat4& world, uint64_t frame)
+	{
+		auto [it, added] = m_States.try_emplace(key);
+		State& state = it->second;
+		if (!added && state.World != world)
+			state.LastMoved = frame;
+		state.World = world;
+		state.LastSeen = frame;
+		return state.LastMoved != 0 && frame - state.LastMoved < SettleFrames;
+	}
+
+	void ShadowMotion::Prune(uint64_t frame)
+	{
+		std::erase_if(m_States, [frame](const auto& entry) { return frame - entry.second.LastSeen > SettleFrames; });
 	}
 
 }

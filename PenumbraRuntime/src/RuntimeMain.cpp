@@ -45,7 +45,8 @@ namespace {
 			"  --dev                    testing tools in a shipping build (F3 performance, F4 debug panel,\n"
 			"                           F5 freelook, F6 pause); development builds always have them\n"
 			"  --debug-ui <list>        open testing tools at start: performance,panel,freelook; notarget:\n"
-			"                           the guards ignore the thief\n"
+			"                           the guards ignore the thief; noshadowcache: lamps' shadow maps drawn\n"
+			"                           in full at any change (to compare)\n"
 			"  --perf-out <file>        frame statistics as JSON lines, twice a second (Tools/Playtest/benchmark.py);\n"
 			"                           needs a window and the testing tools\n");
 	}

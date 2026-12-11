@@ -97,8 +97,10 @@ namespace Penumbra {
 				m_FreeLook = true;
 			else if (name == "notarget") // the guards ignore the thief (the panel's checkbox), e.g. for benchmarks
 				m_IgnoreThief = true;
+			else if (name == "noshadowcache") // lamps' maps drawn in full at any change (SceneRendererSettings::ShadowStillLayers)
+				m_NoShadowStillLayers = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget)", name);
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache)", name);
 			start = end + 1;
 		}
 		Input::SetGameInputBlocked(BlocksGameInput());
@@ -284,6 +286,8 @@ namespace Penumbra {
 	void RuntimeDebugPanel::EndFrame(Scene& scene, SceneRenderer& renderer, RenderDevice& device, const RenderCamera& camera,
 		nvrhi::IFramebuffer* target, float renderMs)
 	{
+		if (m_NoShadowStillLayers)
+			renderer.GetSettings().ShadowStillLayers = false;
 		m_PendingSample.RenderMs = renderMs;
 		m_PendingSample.GpuMs = renderer.GetGpuTimeMs();
 		m_Monitor.AddFrame(m_PendingSample, WallSeconds(), Platform::GetProcessUsage());
@@ -291,11 +295,14 @@ namespace Penumbra {
 		{
 			m_LoggedRefresh = m_Monitor.GetSummary().Refresh;
 			const SceneRendererStatistics& stats = renderer.GetStatistics();
-			PerformanceRenderCounts counts{ stats.DrawCalls, stats.Triangles, stats.Lights, stats.ShadowViews, stats.LeftOutLamps,
-				stats.CulledObjects };
+			PerformanceRenderCounts counts{ stats.DrawCalls, stats.Triangles, stats.Lights, stats.ShadowViews, stats.ShadowCopies,
+				stats.LeftOutLamps, stats.CulledObjects };
 			VideoMemoryInfo memory;
 			if (device.QueryVideoMemory(memory) && memory.HasUsage)
 				counts.VideoMemoryBytes = memory.UsedBytes;
+			if (const std::optional<GpuPassTimes> passes = renderer.GetGpuPassTimesMs())
+				for (size_t i = 0; i < GpuPassCount; i++)
+					counts.GpuPasses.emplace_back(GetGpuPassName(static_cast<GpuPass>(i)), (*passes)[i]);
 			std::optional<glm::vec3> player;
 			if (Entity entity = scene.FindEntityByName("Player"))
 				player = scene.GetWorldPosition(entity);

@@ -13,9 +13,9 @@ described it") added, each piece its own entity, as the engine has them today:
 | | Blockout | Stress test | Expected in the finished map |
 |---|---|---|---|
 | Architecture | about 480 boxes (whole walls) | + about 2,050 boxes: skirtings and cornices on every wall, pilasters, window frames and cornices on the houses, posts along the vines | 1,500-2,500 pieces |
-| Props | about 60 (furniture, loot) | + 2,500 of PropGen's props (LOD0, 84 models of 24 families: barrels, crates, tables, pottery, books...) in 22 areas: rooms, the streets' edges, the square, the churchyard, the vineyard, the kitchen yard; 35% of them (the small ones) on shelves | 1,500-3,000 from 120-160 models |
-| Lights | 44 lamps and 3 lanterns | + 135 candles: 179 lamps and 3 lanterns, all casting shadows | 150-250 |
-| Meshes in all | 590 | 5,290 | |
+| Props | about 60 (furniture, loot) | + 2,500 of PropGen's props (LOD0, 84 models of 24 families: barrels, crates, tables, pottery, books...) in 22 areas: rooms, the streets' edges, the square, the churchyard, the vineyard, the kitchen yard; about a third of them (the small ones) on tables, chests, low shelves and benches among them, nothing floating | 1,500-3,000 from 120-160 models |
+| Lights | 44 lamps and 3 lanterns | + 135 candles on candlesticks or on the furniture, their flames clear of every solid body: 179 lamps and 3 lanterns, all casting shadows | 150-250 |
+| Meshes in all | 590 | 5,425 (5,290 at the baseline below, before the props stood on furniture) | |
 | People | 11 guards, 2 servants | the same | 8-14 guards, 3-6 servants, 6-10 townsfolk |
 
 The added pieces have no colliders (small clutter has none in the finished map either), so the navmesh, the patrols
@@ -65,20 +65,58 @@ The full reports, step by step, are written by the benchmark to `out/benchmark/`
   GPU time. The CPU still keeps ahead of the GPU on the M1 Pro, but with 12,000-21,000 draws a slower CPU (or
   Windows' heavier draw path) becomes the limit. Instancing (A1) brings the draws to hundreds and the CPU render down
   most; it moves the GPU less.
-* **The lights are the GPU's cost and the picture's error.** Every pixel loops over every light in the scene (182),
-  and up to 139 lamps in view get no shadow map: those are left out (not lit through walls, `docs/Perception.md`), so
-  rooms full of candles go dark around the eight that have one. Light culling (A2) takes the per-pixel loop down;
-  room-bounded lights (A4) let the lamps without a map light their own room instead of going out.
+* **The lamps left out are the picture's error.** Up to 139 lamps in view get no shadow map: those are left out (not
+  lit through walls, `docs/Perception.md`), so rooms full of candles go dark around the ones that have a map.
+  Room-bounded lights (A4) let the lamps without a map light their own room instead of going out.
 * **Memory is not a problem yet**: the props share eight texture sheets. Texture compression (A6) matters once the
   places bring their own materials (40+), not before.
 
+### Where the GPU's time goes (2026-12-10, the second PR)
+
+The first reading above guessed that the lights were the GPU's cost because "every pixel loops over every light".
+They are not: the renderer already leaves out the lamps that reach no pixel and the lamps in view without a shadow map,
+so a pixel loops over about 33 lights (`lights` in the log), and a light out of its reach costs one distance test. The
+GPU's timers by pass (`gpu_passes` in the log, the benchmark's "GPU's time by pass") on the same route:
+
+| Shadows | Lighting | SSAO | Post | Fog | Prepass |
+|---|---|---|---|---|---|
+| 6.0 ms | 5.8 ms | 1.5 ms | 1.2 ms | 0.9 ms | 0.3 ms |
+
+* **Shadows**: in three frames of four the renderer drew 52 shadow views (the 4 cascades and 8 lamps' 6 faces, the
+  most it allows a frame). The thief and the guards move in the candles' reach, and a lamp's map was drawn again,
+  every prop in the room with it, whenever anything in its reach moved. With nothing moving, shadows cost 2.2 ms.
+  Hence the second PR: the lamps' still shadow layers (`ShadowRefresh` in `Renderer/ShadowSlots.h`).
+* **Lighting**: the 16 samples of a shadow map for every lamp that does light a pixel, not the loop over the others.
+  Light culling (A2) would save little here; cheaper sampling for lamps far from the eye would save more.
+
+### The lamps' still shadow layers (the second PR)
+
+Each lamp's map keeps a still layer of the casters in its reach that stand still; the live map the lights sample is
+that layer copied, with the moving casters (skinned bodies, anything moved in the last 30 frames) drawn over it. The
+still layer is drawn again only when the lamp moves or a still caster changes (a door at rest, a prop taken). The same
+route, before (`--debug-ui noshadowcache`, the earlier way) and after, on the M1 Pro, release, 1600 x 900:
+
+| | Before | After | Change |
+|---|---|---|---|
+| Frame (median) | 17.6 ms | 15.4 ms | -13% |
+| Frame (95%) | 20.0 ms | 18.2 ms | -9% |
+| GPU | 17.4 ms | 15.1 ms | -13% |
+| CPU render | 10.5 ms | 7.9 ms | -25% |
+| Draw calls | 11,307 | 9,236 | -18% |
+| GPU: shadows | 7.16 ms | 3.90 ms | -46% |
+| Shadow views drawn a frame (median) | 52 | 4 (the cascades) and 60 copies | |
+| Samples over 16.7 ms | 725 of 1,128 | 198 of 986 | |
+
+The frame is under budget on the Mac for most of the route (the manor's rooms full of candles are the rest). What is
+left of the shadows' time is mostly the four cascades, drawn every frame with every caster in them: instancing (A1)
+is the next step for both.
+
 ### The order this suggests
 
-1. **A2 light culling**: the largest share of the GPU's time in the rooms full of candles, where the frame is over
-   budget.
-2. **A1 instancing**: the CPU's render time, the margin for Windows and slower machines.
-3. **A4 room-bounded lights**: the 139 lamps left out (a picture problem more than a time problem).
+1. **The lamps' still shadow layers**: done (above).
+2. **A1 instancing**: the CPU's render time (and the shadow views' draws), the margin for Windows and slower machines.
+3. **Cheaper shadow sampling for far lamps** and **A4 room-bounded lights** (the 139 lamps left out).
 4. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
-   with the places that need them.
+   with the places that need them. **A2 light culling** only if a later measurement asks for it.
 
 Still to measure: the same runs on the owner's Windows PC (D3D12), where the budget is set (`MissionOne.md`).

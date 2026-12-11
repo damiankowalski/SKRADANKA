@@ -45,12 +45,13 @@ def run(args):
         command += ["--width", str(args.width), "--height", str(args.height)]
     if not args.vsync:
         command.append("--no-vsync")
-    if args.notarget:
-        command += ["--debug-ui", "notarget"]
+    tools = (["notarget"] if args.notarget else []) + [tool for tool in args.debug_ui.split(",") if tool]
+    if tools:
+        command += ["--debug-ui", ",".join(tools)]
     print(f"Benchmarking {args.scene} along {args.route} in a window (the bot plays; this takes minutes)")
     started = time.monotonic()
     result = subprocess.run(command, capture_output=True, text=True, errors="replace")
-    info = {"scene": args.scene, "route": args.route, "notarget": args.notarget, "command": command, "exit": result.returncode, "wall": round(time.monotonic() - started, 1),
+    info = {"scene": args.scene, "route": args.route, "notarget": args.notarget, "debug_ui": args.debug_ui, "command": command, "exit": result.returncode, "wall": round(time.monotonic() - started, 1),
             "platform": platform.platform(), "machine": platform.machine(), "commit": commit(), "config": args.config}
     (out / "series.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     if result.returncode != 0:
@@ -73,6 +74,9 @@ def fmt(value, digits=1):
     return "-" if value is None else f"{value:.{digits}f}"
 
 
+PASSES = ("shadows", "fog", "prepass", "ssao", "lighting", "post")  # SceneRenderer's GpuPass, in the frame's order
+
+
 def summarise(lines):
     """The numbers of a stretch of the run: medians of the half-second averages, the worst frame."""
     gpu = [line["gpu_ms"] for line in lines if line.get("gpu_ms") is not None]
@@ -82,7 +86,9 @@ def summarise(lines):
             "triangles": median([line["triangles"] for line in lines if "triangles" in line]),
             "lights": median([line["lights"] for line in lines if "lights" in line]),
             "vram": max((line["vram_mb"] for line in lines if line.get("vram_mb") is not None), default=None),
-            "left_out": max((line["left_out_lamps"] for line in lines), default=None)}
+            "left_out": max((line["left_out_lamps"] for line in lines), default=None),
+            "passes": {name: median([line["gpu_passes"][name] for line in lines if name in line.get("gpu_passes", {})])
+                       for name in PASSES}}
 
 
 def p95(lines):
@@ -131,6 +137,10 @@ def report(out):
              f"| {fmt(whole['frame'])} ms | {fmt(whole['p95'])} ms | {fmt(whole['worst'])} ms | {fmt(whole['gpu'])} ms | {fmt(whole['update'])} ms | "
              f"{fmt(whole['render'])} ms | {fmt(whole['draws'], 0)} | {fmt(whole['triangles'], 0)} | {fmt(whole['lights'], 0)} | "
              f"{fmt(whole['left_out'], 0)} | {fmt(whole['vram'], 0)} MB | {budget} of {len(frames)} |", "",
+             "## The GPU's time by pass", "",
+             "Medians of the last measured frame of every half second (SceneRenderer's GPU timers, pass by pass).", "",
+             "| " + " | ".join(PASSES) + " |", "|" + "---|" * len(PASSES),
+             "| " + " | ".join(f"{fmt(whole['passes'][name], 2)} ms" for name in PASSES) + " |", "",
              "## Step by step", "",
              "| Step | Frame | Worst | GPU | Draw calls | Lamps left out |", "|---|---|---|---|---|---|"]
     for index, label, numbers in rows:
@@ -158,6 +168,10 @@ def compare(before, after):
             change = f"{(b[key] - a[key]) / a[key] * 100.0:+.0f}%"
         suffix = f" {unit}" if unit else ""
         lines.append(f"| {label} | {fmt(a[key], digits)}{suffix} | {fmt(b[key], digits)}{suffix} | {change} |")
+    for name in PASSES:
+        before_ms, after_ms = a["passes"][name], b["passes"][name]
+        change = f"{(after_ms - before_ms) / before_ms * 100.0:+.0f}%" if before_ms and after_ms is not None else "-"
+        lines.append(f"| GPU: {name} | {fmt(before_ms, 2)} ms | {fmt(after_ms, 2)} ms | {change} |")
     return "\n".join(lines) + "\n"
 
 
@@ -183,6 +197,8 @@ def main():
     parser.add_argument("--vsync", action="store_true", help="wait for vertical blank (default: off, to measure)")
     parser.add_argument("--notarget", action="store_true",
                         help="the guards ignore the thief: the route is walked to its end whatever the level's light")
+    parser.add_argument("--debug-ui", default="",
+                        help="more of the runtime's testing tools, e.g. noshadowcache (the run before a renderer change)")
     parser.add_argument("--out", default="", help="output folder (default: out/benchmark/<level>/<date-time>)")
     run(parser.parse_args())
 

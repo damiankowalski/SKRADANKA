@@ -14,7 +14,8 @@ def sample(t, frame_ms, draws, vram=None, gpu=None):
     return {"t": t, "frames": 30, "fps": 1000.0 / frame_ms, "frame_ms": frame_ms, "frame_ms_min": frame_ms - 1,
             "frame_ms_max": frame_ms + 4, "update_ms": 1.0, "render_ms": 2.0, "draws": draws, "triangles": draws * 100,
             "lights": 40, "shadow_views": 3, "left_out_lamps": 2, "culled": 10, "resident_mb": 500.0, "vram_mb": vram,
-            "gpu_ms": gpu}
+            "gpu_ms": gpu, "gpu_passes": {"shadows": 1.0, "fog": 2.0, "prepass": 0.5, "ssao": 0.5, "lighting": frame_ms / 2,
+                                     "post": 1.0}}
 
 
 def write_run(folder, frames, draws, vram):
@@ -53,6 +54,7 @@ class BenchmarkTests(unittest.TestCase):
         text = (self.root / "a" / "report.md").read_text(encoding="utf-8")
         self.assertIn("| 13.5 ms |", text)
         self.assertIn("1. the street", text)
+        self.assertIn("## The GPU's time by pass", text)
         self.assertIn("2. the manor", text)
         self.assertIn("| - MB |", text)  # no graphics memory reported: a dash, not a crash
 
@@ -62,6 +64,8 @@ class BenchmarkTests(unittest.TestCase):
         table = benchmark.compare(self.root / "before", self.root / "after")
         self.assertIn("| Frame (median) | 20.0 ms | 10.0 ms | -50% |", table)
         self.assertIn("| Draw calls | 4000 | 1000 | -75% |", table)
+        self.assertIn("| GPU: lighting | 10.00 ms | 5.00 ms | -50% |", table)
+        self.assertIn("| GPU: fog | 2.00 ms | 2.00 ms | +0% |", table)
         self.assertIn("| Graphics memory (max) | 1000 MB | 1000 MB | +0% |", table)
 
 

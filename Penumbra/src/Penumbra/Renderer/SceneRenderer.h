@@ -4,10 +4,12 @@
 #include "Penumbra/Renderer/DebugDraw.h"
 #include "Penumbra/Renderer/RenderCamera.h"
 #include "Penumbra/Renderer/RendererTypes.h"
+#include "Penumbra/Renderer/ShadowSlots.h"
 #include "Penumbra/Scene/FogUtils.h"
 
 #include <nvrhi/nvrhi.h>
 
+#include <array>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -17,6 +19,22 @@ namespace Penumbra {
 	class RenderDevice;
 	class Scene;
 	class GpuResourceCache;
+
+	// The parts of Render() timed on the GPU one by one (GetGpuPassTimesMs): where the frame's GPU time goes.
+	enum class GpuPass : uint32_t
+	{
+		Shadows,  // shadow maps drawn this frame (cascades, the lamps' maps that changed, the player's eye)
+		Fog,      // volumetric fog: lighting the froxels and summing them along the view rays
+		Prepass,  // depth and normals
+		SSAO,
+		Lighting, // the lit opaque meshes, the sky, translucent meshes, fire and smoke
+		Post,     // fog of war mask, bloom, tonemap, debug lines and the HUD
+		Count
+	};
+	constexpr size_t GpuPassCount = static_cast<size_t>(GpuPass::Count);
+	using GpuPassTimes = std::array<float, GpuPassCount>;
+	// "shadows", "fog", "prepass", "ssao", "lighting", "post": the names in the frame-statistics log.
+	const char* GetGpuPassName(GpuPass pass);
 
 	struct SceneRendererSettings
 	{
@@ -31,6 +49,9 @@ namespace Penumbra {
 		float FogDistance = 64.0f;
 		float FogUnshadowedLight = Penumbra::FogUnshadowedLight; // share of a lamp without a shadow map that lights the fog (it would shine through walls; perception uses the same, Scene/FogUtils.h)
 		float ShadowDistance = 60.0f;
+		// Lamps keep a still shadow layer and draw only the moving casters over a copy of it (ShadowRefresh). Off: any
+		// change in a lamp's reach draws its whole map again (the earlier way; --debug-ui noshadowcache, to compare).
+		bool ShadowStillLayers = true;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
 	};
@@ -40,7 +61,8 @@ namespace Penumbra {
 		uint32_t DrawCalls = 0;
 		uint32_t Triangles = 0;
 		uint32_t Lights = 0;
-		uint32_t ShadowViews = 0; // shadow map views drawn this frame (the cascades, and the lamps' maps that changed)
+		uint32_t ShadowViews = 0; // shadow map views drawn this frame (the cascades, and the lamps' maps whose still layer changed)
+		uint32_t ShadowCopies = 0; // lamps' map views brought up to date by copying the still layer and drawing the movers
 		uint32_t ShadowMaps = 0;  // lamps with a shadow map this frame (most of them kept from earlier frames)
 		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows but no shadow map left: left out, not lit through walls
 		uint32_t CulledObjects = 0;
@@ -73,6 +95,8 @@ namespace Penumbra {
 		// Milliseconds the GPU spent on a recent Render() (a few frames old: queries are read back
 		// once finished). Empty until the first result arrives.
 		std::optional<float> GetGpuTimeMs() const;
+		// The same frame's GPU time by pass (GpuPass), in milliseconds; empty with GetGpuTimeMs().
+		std::optional<GpuPassTimes> GetGpuPassTimesMs() const;
 		SceneRendererSettings& GetSettings() { return m_Settings; }
 
 		// Reads the last rendered frame back to the CPU (RGBA8, sRGB encoded).
