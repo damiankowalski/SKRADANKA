@@ -1279,6 +1279,80 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Light culling changes nothing on screen: lamps, rooms, a sun and lit fog look the same with each pixel's lights only")
+	{
+		// Forty lamps over a floor (two with shadow maps, a few bounded by rooms), a sun and lit fog, seen by two
+		// renderers, one listing each cluster's lights (LightClusters.h), one looping over every light. The first frame
+		// of each has no fog history: the same picture is expected to the last bit but for rounding.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.01f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = true;
+		environment.FogDensity = 0.03f;
+		environment.FogScattering = 1.0f;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Test::CreateBox(scene, "Wall", { 0.0f, 1.5f, -3.0f }, { 3.0f, 1.5f, 0.1f });
+		Entity sun = scene.CreateEntity("Sun");
+		sun.Transform().Rotation = Math::LookRotation(glm::vec3(0.3f, -1.0f, -0.4f));
+		auto& sunLight = sun.AddComponent<DirectionalLightComponent>();
+		sunLight.Intensity = 0.3f;
+		sunLight.CastShadows = true;
+		for (int i = 0; i < 40; i++)
+		{
+			Entity lamp = scene.CreateEntity("Lamp");
+			lamp.Transform().Translation = { -9.0f + 2.0f * static_cast<float>(i % 10), 0.4f + 0.3f * static_cast<float>(i % 3),
+				-12.0f + 3.0f * static_cast<float>(i / 10) };
+			auto& light = lamp.AddComponent<PointLightComponent>();
+			light.Color = glm::vec3(1.0f, 0.6f + 0.1f * static_cast<float>(i % 4), 0.3f);
+			light.Intensity = 2.0f;
+			light.Range = 1.5f + 0.5f * static_cast<float>(i % 5);
+			light.Flicker = 0.0f;
+			light.CastShadows = i < 2;
+		}
+		Entity spot = scene.CreateEntity("Spot");
+		spot.Transform().Translation = { 2.0f, 3.0f, -1.0f };
+		spot.Transform().Rotation = Math::LookRotation(glm::vec3(0.0f, -1.0f, 0.2f));
+		auto& spotLight = spot.AddComponent<SpotLightComponent>();
+		spotLight.Intensity = 20.0f;
+		spotLight.Range = 6.0f;
+		spotLight.CastShadows = false;
+		Entity room = scene.CreateEntity("Room");
+		room.Transform().Translation = { -5.0f, 1.5f, -9.0f };
+		room.AddComponent<RoomComponent>().HalfExtents = { 2.5f, 1.5f, 2.0f };
+
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 3.0f, 6.0f }, Math::LookRotation(glm::vec3(0.0f, -1.2f, -4.0f)), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.05f, 100.0f);
+		const std::vector<uint8_t> culled = fixture.RenderFrame(camera);
+		CHECK(fixture.Renderer->GetStatistics().MostClusterLights > 0);
+		CHECK(fixture.Renderer->GetStatistics().MostClusterLights < fixture.Renderer->GetStatistics().Lights - 1);
+
+		SceneRendererSettings settings = fixture.Renderer->GetSettings();
+		settings.LightCulling = false;
+		Scope<SceneRenderer> everyLight = CreateScope<SceneRenderer>(*fixture.Device, settings);
+		everyLight->SetViewportSize(RendererFixture::Width, RendererFixture::Height);
+		std::swap(fixture.Renderer, everyLight);
+		const std::vector<uint8_t> all = fixture.RenderFrame(camera);
+		CHECK(fixture.Renderer->GetStatistics().MostClusterLights == fixture.Renderer->GetStatistics().Lights - 1);
+		std::swap(fixture.Renderer, everyLight);
+
+		REQUIRE(culled.size() == all.size());
+		int worst = 0;
+		double lit = 0.0;
+		for (size_t i = 0; i < culled.size(); i++)
+		{
+			if (i % 4 == 3)
+				continue;
+			worst = std::max(worst, std::abs(static_cast<int>(culled[i]) - static_cast<int>(all[i])));
+			lit += all[i];
+		}
+		CHECK(lit / static_cast<double>(culled.size()) > 10.0); // the lamps light the picture
+		CHECK(worst <= 1);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Guards' fog glow agrees with the renderer's: the CPU estimate along sight lines matches the froxels")
 	{
 		// Perception integrates the fog's glow on the CPU (FogMedium::Integrate with the lamps' FogLight); the

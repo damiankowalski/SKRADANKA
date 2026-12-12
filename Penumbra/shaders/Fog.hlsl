@@ -129,36 +129,39 @@ void CSFogScatter(uint3 id : SV_DispatchThreadID)
 	{
 		float3 toEye = -direction;
 		float3 light = 0.0;
-		for (uint i = 0; i < g_View.LightCount; i++)
+		for (uint d = 0; d < g_View.DirectionalLightCount; d++)
 		{
+			GPULight lamp = g_Lights[d];
+			float shadow = lamp.ShadowIndex >= 0 ? FogDirectionalShadow(position, viewDepth) : 1.0;
+			light += lamp.Color * shadow * FogPhase(dot(lamp.Direction, toEye), g_View.FogAnisotropy);
+		}
+		// The point and spot lights of the froxel sample's light cluster.
+		uint first, count;
+		bool listed;
+		LightList(uv * g_View.ViewportSize, viewDepth, first, count, listed);
+		for (uint j = 0; j < count; j++)
+		{
+			uint i = ListedLight(first, j, listed);
 			GPULight lamp = g_Lights[i];
-			float3 L;
-			float attenuation = 1.0;
-			float shadow = 1.0;
-			if (lamp.Type == LightDirectional)
+			float3 toLight = lamp.Position - position;
+			float distance = length(toLight);
+			if (distance >= lamp.Range)
+				continue;
+			if (!InsideRoom(i, position))
+				continue;
+			float3 L = toLight / max(distance, 1e-4);
+			float attenuation = DistanceAttenuation(distance, lamp.Range);
+			if (lamp.Type == LightSpot)
+				attenuation *= SpotAttenuation(-L, lamp.Direction, lamp.CosOuter, lamp.CosInner);
+			if (attenuation <= 0.0)
+				continue;
+			float shadow = g_FogPush.Params0.y; // no shadow map: light would show through walls, so less of it
+			if (lamp.ShadowIndex >= 0)
 			{
-				L = -lamp.Direction;
-				if (lamp.ShadowIndex >= 0)
-					shadow = FogDirectionalShadow(position, viewDepth);
-			}
-			else
-			{
-				float3 toLight = lamp.Position - position;
-				float distance = length(toLight);
-				if (distance >= lamp.Range)
-					continue;
-				if (!InsideRoom(i, position))
-					continue;
-				L = toLight / max(distance, 1e-4);
-				attenuation = DistanceAttenuation(distance, lamp.Range);
 				if (lamp.Type == LightSpot)
-					attenuation *= SpotAttenuation(-L, lamp.Direction, lamp.CosOuter, lamp.CosInner);
-				if (attenuation <= 0.0)
-					continue;
-				if (lamp.ShadowIndex >= 0)
-					shadow = lamp.Type == LightSpot ? FogSpotShadow(lamp, position) : FogPointShadow(lamp, position);
+					shadow = FogSpotShadow(lamp, position);
 				else
-					shadow = g_FogPush.Params0.y; // no shadow map: light would show through walls, so less of it
+					shadow = FogPointShadow(lamp, position);
 			}
 			light += lamp.Color * attenuation * shadow * FogPhase(dot(-L, toEye), g_View.FogAnisotropy);
 		}

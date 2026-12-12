@@ -111,6 +111,7 @@ namespace Penumbra {
 			{ "shadow_copies", render.ShadowCopies },
 			{ "left_out_lamps", render.LeftOutLamps },
 			{ "culled", render.CulledObjects },
+			{ "cluster_lights_max", render.MostClusterLights },
 			{ "resident_mb", round2(static_cast<double>(summary.ResidentBytes) / (1024.0 * 1024.0)) },
 		};
 		line["vram_mb"] = render.VideoMemoryBytes ? nlohmann::json(round2(static_cast<double>(*render.VideoMemoryBytes) / (1024.0 * 1024.0)))

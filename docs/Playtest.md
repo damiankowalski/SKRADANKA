@@ -134,7 +134,7 @@ as the keyboard does, and that a run is reproducible.
 
 The same bot measures frame times: `Tools/Playtest/benchmark.py` runs one route in a window (the frames need a
 display) with the runtime's `--perf-out` log, and reports, for the whole run and for every step of the route, the
-frame time, the GPU's time (whole and by pass), the draw calls, triangles and lights, the lamps left without a shadow map and the graphics
+frame time, the GPU's time (whole and by pass), the draw calls, triangles and lights, the lamps left without a shadow map, the most lamps a pixel loops over and the graphics
 memory:
 
 ```sh

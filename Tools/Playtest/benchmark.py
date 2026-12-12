@@ -87,6 +87,7 @@ def summarise(lines):
             "lights": median([line["lights"] for line in lines if "lights" in line]),
             "vram": max((line["vram_mb"] for line in lines if line.get("vram_mb") is not None), default=None),
             "left_out": max((line["left_out_lamps"] for line in lines), default=None),
+            "cluster_lights": max((line["cluster_lights_max"] for line in lines if "cluster_lights_max" in line), default=None),
             "passes": {name: median([line["gpu_passes"][name] for line in lines if name in line.get("gpu_passes", {})])
                        for name in PASSES}}
 
@@ -132,11 +133,11 @@ def report(out):
              "half-second averages, \"worst\" the slowest single frame. Budget: 16.7 ms (60 FPS).", "",
              "## The whole run", "",
              "| Frame (median) | Frame (95%) | Worst frame | GPU | Game update | CPU render | Draw calls | Triangles | Lights | "
-             "Lamps left out (max) | Graphics memory (max) | Samples over budget |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|",
+             "Lamps left out (max) | Lamps per pixel (max) | Graphics memory (max) | Samples over budget |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
              f"| {fmt(whole['frame'])} ms | {fmt(whole['p95'])} ms | {fmt(whole['worst'])} ms | {fmt(whole['gpu'])} ms | {fmt(whole['update'])} ms | "
              f"{fmt(whole['render'])} ms | {fmt(whole['draws'], 0)} | {fmt(whole['triangles'], 0)} | {fmt(whole['lights'], 0)} | "
-             f"{fmt(whole['left_out'], 0)} | {fmt(whole['vram'], 0)} MB | {budget} of {len(frames)} |", "",
+             f"{fmt(whole['left_out'], 0)} | {fmt(whole['cluster_lights'], 0)} | {fmt(whole['vram'], 0)} MB | {budget} of {len(frames)} |", "",
              "## The GPU's time by pass", "",
              "Medians of the last measured frame of every half second (SceneRenderer's GPU timers, pass by pass).", "",
              "| " + " | ".join(PASSES) + " |", "|" + "---|" * len(PASSES),
@@ -155,7 +156,7 @@ def report(out):
 COMPARED = (("frame", "Frame (median)", "ms", 1), ("p95", "Frame (95%)", "ms", 1), ("worst", "Worst frame", "ms", 1),
             ("gpu", "GPU", "ms", 1), ("update", "Game update", "ms", 1), ("render", "CPU render", "ms", 1),
             ("draws", "Draw calls", "", 0), ("triangles", "Triangles", "", 0), ("lights", "Lights", "", 0),
-            ("left_out", "Lamps left out (max)", "", 0), ("vram", "Graphics memory (max)", "MB", 0))
+            ("left_out", "Lamps left out (max)", "", 0), ("cluster_lights", "Lamps per pixel (max)", "", 0), ("vram", "Graphics memory (max)", "MB", 0))
 
 
 def compare(before, after):

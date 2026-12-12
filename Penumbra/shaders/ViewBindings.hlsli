@@ -16,6 +16,8 @@ Texture2D<float> g_AmbientOcclusion : register(t7, space0);
 Texture3D<float4> g_FogVolume : register(t8, space0); // integrated fog: rgb light scattered in, a transmittance
 StructuredBuffer<DrawConstants> g_Instances : register(t9, space0); // this frame's mesh instances (Mesh.hlsl)
 StructuredBuffer<GPULightRoom> g_LightRooms : register(t10, space0); // each light's room, at its index in g_Lights
+StructuredBuffer<uint2> g_ClusterCells : register(t11, space0);    // per light cluster: where its list begins, its length
+StructuredBuffer<uint> g_ClusterLights : register(t12, space0);    // the clusters' lists of light indices
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
@@ -31,6 +33,42 @@ bool InsideRoom(uint index, float3 position)
 	float4 p = float4(position, 1.0);
 	float3 local = abs(float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p)));
 	return all(local <= room.HalfExtents.xyz);
+}
+
+// The light cluster of a pixel at a view depth. Keep in step with LightClusterIndex in Renderer/LightClusters.cpp.
+uint LightClusterIndex(float2 pixel, float viewDepth)
+{
+	uint x = min((uint)max(pixel.x / g_View.ClusterTileSize, 0.0), g_View.ClusterCountX - 1);
+	uint y = min((uint)max(pixel.y / g_View.ClusterTileSize, 0.0), g_View.ClusterCountY - 1);
+	uint slice = 0;
+	if (viewDepth > g_View.ClusterNear)
+		slice = min((uint)max(floor(log(viewDepth / g_View.ClusterNear) * g_View.ClusterScale) + 1.0, 0.0), g_View.ClusterCountZ - 1);
+	return (slice * g_View.ClusterCountY + y) * g_View.ClusterCountX + x;
+}
+
+// The point and spot lights a point may take: its cluster's list (listed), or all of them when there is no grid.
+void LightList(float2 pixel, float viewDepth, out uint first, out uint count, out bool listed)
+{
+	listed = g_View.ClusterCountX > 0;
+	if (listed)
+	{
+		uint2 cell = g_ClusterCells[LightClusterIndex(pixel, viewDepth)];
+		first = cell.x;
+		count = cell.y;
+	}
+	else
+	{
+		first = g_View.DirectionalLightCount;
+		count = g_View.LightCount - g_View.DirectionalLightCount;
+	}
+}
+
+uint ListedLight(uint first, uint j, bool listed)
+{
+	// if/else, not ?: (which would read the list either way)
+	if (listed)
+		return g_ClusterLights[first + j];
+	return first + j;
 }
 
 #endif
