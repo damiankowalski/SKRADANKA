@@ -587,6 +587,16 @@ namespace Penumbra {
 		float RuntimeAge = 0.0f;
 	};
 
+	// A room: a box (around the entity, turning with it; HalfExtents in metres, scale ignored) that bounds the lamps
+	// standing in it. A point or spot light inside a room lights only inside it (and RoomMargin beyond its sides), for
+	// the picture and the guards alike (Scene/RoomUtils.h): no light through the walls, even from a lamp that got no
+	// shadow map. A lamp in several rooms belongs to the smallest. Lamps outside every room light as before.
+	struct RoomComponent
+	{
+		glm::vec3 HalfExtents{ 4.0f, 1.5f, 4.0f };
+		bool Enabled = true;
+	};
+
 	// Smoke / fog volume that flattens contrast along sight lines passing through it.
 	struct SmokeVolumeComponent
 	{
@@ -726,6 +736,6 @@ namespace Penumbra {
 		SphereColliderComponent, CapsuleColliderComponent, MeshColliderComponent, CharacterControllerComponent, ScriptComponent,
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
-		FogOfWarComponent, FogVolumeComponent, BoneAttachmentComponent>;
+		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent>;
 
 }

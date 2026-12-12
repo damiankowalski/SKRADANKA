@@ -60,6 +60,7 @@ namespace Penumbra {
 			m_Lights.push_back(std::move(sample));
 		}
 
+		const std::vector<RoomBox> rooms = GatherRooms(m_Scene);
 		for (auto [handle, light] : registry.view<PointLightComponent>().each())
 		{
 			if (!light.Enabled)
@@ -75,6 +76,7 @@ namespace Penumbra {
 			// never see through walls just because a light is not rendering shadow maps.
 			sample.CastsShadows = true;
 			sample.RenderShadows = light.CastShadows;
+			sample.Room = FindRoom(rooms, sample.Position);
 			CollectRelated(entity, sample.Related);
 			m_Lights.push_back(std::move(sample));
 		}
@@ -95,6 +97,7 @@ namespace Penumbra {
 			sample.CosInner = std::cos(glm::radians(std::min(light.InnerAngle, light.OuterAngle)));
 			sample.CastsShadows = true;
 			sample.RenderShadows = light.CastShadows;
+			sample.Room = FindRoom(rooms, sample.Position);
 			CollectRelated(entity, sample.Related);
 			m_Lights.push_back(std::move(sample));
 		}
@@ -208,7 +211,7 @@ namespace Penumbra {
 			{
 				toLight = light.Position - point;
 				const float distance = glm::length(toLight);
-				if (distance >= light.Range || distance < Math::Epsilon)
+				if (distance >= light.Range || distance < Math::Epsilon || (light.Room && !InsideRoom(*light.Room, point, RoomMargin)))
 					continue;
 				toLight /= distance;
 				contribution = light.Intensity * LightUtils::DistanceAttenuation(distance, light.Range);
@@ -238,7 +241,7 @@ namespace Penumbra {
 			{
 				toLight = light.Position - point;
 				const float distance = glm::length(toLight);
-				if (distance >= light.Range || distance < Math::Epsilon)
+				if (distance >= light.Range || distance < Math::Epsilon || (light.Room && !InsideRoom(*light.Room, point, RoomMargin)))
 					continue;
 				toLight /= distance;
 				strength *= LightUtils::DistanceAttenuation(distance, light.Range);

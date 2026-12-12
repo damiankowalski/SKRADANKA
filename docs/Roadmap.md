@@ -556,10 +556,16 @@ Each package still needs its own brief and the owner's approval before it starts
    in place of light culling after the GPU's timers by pass showed where the time goes (shadows 6 ms, the light
    loop little): a lamp's map keeps its still casters and draws only the movers over a copy (`ShadowRefresh`,
    `ShadowMotion` in `Renderer/ShadowSlots.h`); shadows 7.2 -> 3.9 ms, the frame 17.6 -> 15.4 ms on the M1 Pro. The
-   stress test's props stand on furniture now. **Instancing**: done in this PR: copies of one mesh part with one set
+   stress test's props stand on furniture now. **Instancing**: done (#90): copies of one mesh part with one set
    of textures are one draw call in every pass (the instance buffer holds each copy's matrix and material); draws
-   9,250 -> 1,425, the CPU's render 8.3 -> 5.9 ms on the M1 Pro, the GPU about the same. Next: cheaper shadow sampling
-   for far lamps and room-bounded lights.
+   9,250 -> 1,425, the CPU's render 8.3 -> 5.9 ms on the M1 Pro, the GPU about the same. **Room-bounded lights (A4,
+   its lamps half)**: done in this PR: the `Room` component (`Scene/RoomUtils.h`); a lamp in a room lights only inside
+   it, on screen and for the guards, and one without a shadow map lights its room unshadowed instead of being left out
+   (lamps left out on the route 139 -> 72; the demo levels' floor plans make the rooms). A surface turned away from a
+   lamp no longer samples its shadow map. Cost: the frame 15.1 -> 16.3 ms (median), 17.8 -> 25.1 ms (95%: the
+   manor's candlelit rooms, up to 70 lights a pixel loops over). Fewer shadow samples far away was tried and dropped
+   (it cost more than it saved). The other half of A4 (interiors dim the sky's ambient light) is still to do. Next:
+   A2 light culling (tiles), which the 95% now asks for.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

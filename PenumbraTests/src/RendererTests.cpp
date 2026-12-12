@@ -1162,6 +1162,123 @@ TEST_SUITE("Renderer")
 		}
 	}
 
+	TEST_CASE("A far lamp's shadow still falls where its wall stands")
+	{
+		// A shadowed lamp 20 m down the view, a low wall beside it: the floor behind the wall is dark, beside it lit.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, -20.0f }, { 20.0f, 0.5f, 20.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Test::CreateBox(scene, "Wall", { 0.0f, 1.0f, -18.0f }, { 1.5f, 1.0f, 0.1f });
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 0.0f, 1.0f, -20.0f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Intensity = 40.0f;
+		light.Range = 10.0f;
+		light.Flicker = 0.0f;
+		light.CastShadows = true;
+
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 4.0f, -2.0f }, Math::LookRotation(glm::vec3(0.0f, -0.25f, -1.0f)), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.1f, 100.0f);
+		const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+		auto at = [&](const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+		const float behind = at({ 0.0f, 0.0f, -16.5f }); // 14 m from the eye, in the wall's shadow
+		const float beside = at({ 3.5f, 0.0f, -16.5f });
+		CAPTURE(behind);
+		CAPTURE(beside);
+		CHECK(beside > 0.1f);
+		CHECK(behind < beside * 0.3f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("A lamp in a room lights only its room: with no shadow map left it still lights its own floor, never the next room's")
+	{
+		// The closed room of the test above with the camera inside, a room beyond its north wall. The torch inside
+		// gets no shadow map (nearer candles take them all); the lamp next door casts no shadows at all.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Test::CreateBox(scene, "North", { 0.0f, 1.5f, -2.1f }, { 2.2f, 1.5f, 0.1f });
+		Test::CreateBox(scene, "South", { 0.0f, 1.5f, 2.1f }, { 2.2f, 1.5f, 0.1f });
+		Test::CreateBox(scene, "East", { 2.1f, 1.5f, 0.0f }, { 0.1f, 1.5f, 2.2f });
+		Test::CreateBox(scene, "West", { -2.1f, 1.5f, 0.0f }, { 0.1f, 1.5f, 2.2f });
+		Test::CreateBox(scene, "Roof", { 0.0f, 3.1f, 0.0f }, { 2.3f, 0.1f, 2.3f });
+		auto addLamp = [&](const char* name, const glm::vec3& position, float intensity, float range, bool shadows) {
+			Entity entity = scene.CreateEntity(name);
+			entity.Transform().Translation = position;
+			auto& light = entity.AddComponent<PointLightComponent>();
+			light.Intensity = intensity;
+			light.Range = range;
+			light.Flicker = 0.0f;
+			light.CastShadows = shadows;
+			return entity;
+		};
+		Entity torch = addLamp("Torch", { 0.0f, 1.5f, -1.5f }, 40.0f, 8.0f, true);
+		for (int i = 0; i < static_cast<int>(GPU::MaxPointShadows) + 4; i++)
+			addLamp("Candle", { -1.8f + 0.1f * static_cast<float>(i), 0.3f, 0.3f }, 0.5f, 0.3f, true);
+		Entity nextDoor = addLamp("Next door", { 0.0f, 1.5f, -3.5f }, 40.0f, 8.0f, false);
+		auto addRoom = [&](const char* name, const glm::vec3& center) {
+			Entity room = scene.CreateEntity(name);
+			room.Transform().Translation = center;
+			room.AddComponent<RoomComponent>().HalfExtents = { 2.0f, 1.5f, 2.0f };
+			return room;
+		};
+
+		const RenderCamera inside = RenderCamera::Perspective({ 0.0f, 1.5f, 1.5f }, Math::LookRotation(glm::vec3(0.0f, -1.5f, -2.5f)), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.05f, 100.0f);
+		const glm::vec3 floorPoint(0.0f, 0.0f, -1.0f);
+		const glm::uvec2 floor = RendererFixture::ToPixel(inside, floorPoint);
+		auto brightness = [&]() { return Math::Luminance(RendererFixture::Pixel(fixture.RenderFrame(inside), floor.x, floor.y)); };
+		auto perceived = [&]() {
+			AnalyticLuminanceProvider provider(scene);
+			provider.BeginFrame(0.0f);
+			float total = 0.0f;
+			for (const IncomingLight& light : provider.GatherLighting(floorPoint, {}).Lights)
+				total += light.Illuminance;
+			return total;
+		};
+
+		// No rooms: the torch is left out (no map), the unshadowed lamp next door shines through the wall.
+		torch.GetComponent<PointLightComponent>().Enabled = false;
+		const float dark = [&] {
+			nextDoor.GetComponent<PointLightComponent>().Enabled = false;
+			const float value = brightness();
+			nextDoor.GetComponent<PointLightComponent>().Enabled = true;
+			return value;
+		}();
+		CHECK(brightness() > dark + 0.1f); // the leak the rooms stop
+		torch.GetComponent<PointLightComponent>().Enabled = true;
+		nextDoor.GetComponent<PointLightComponent>().Enabled = false;
+		CHECK(brightness() < dark + 0.02f);
+		CHECK(fixture.Renderer->GetStatistics().LeftOutLamps > 0);
+
+		// With the two rooms: the torch lights its own floor without a map, and the lamp next door stays next door,
+		// for the picture and for the guards alike.
+		addRoom("Room", { 0.0f, 1.5f, 0.0f });
+		addRoom("Room next door", { 0.0f, 1.5f, -4.2f });
+		const float torchLit = brightness();
+		CHECK(torchLit > dark + 0.1f);
+		CHECK(fixture.Renderer->GetStatistics().LeftOutLamps == 0);
+		CHECK(perceived() > 0.0f);
+		torch.GetComponent<PointLightComponent>().Enabled = false;
+		nextDoor.GetComponent<PointLightComponent>().Enabled = true;
+		CHECK(brightness() < dark + 0.02f);
+		CHECK(perceived() == 0.0f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Guards' fog glow agrees with the renderer's: the CPU estimate along sight lines matches the froxels")
 	{
 		// Perception integrates the fog's glow on the CPU (FogMedium::Integrate with the lamps' FogLight); the

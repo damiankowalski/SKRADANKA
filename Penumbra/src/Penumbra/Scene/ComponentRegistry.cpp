@@ -422,6 +422,13 @@ namespace Penumbra {
 		}
 
 		template<typename V>
+		void VisitFields(RoomComponent& c, V&& v)
+		{
+			v("HalfExtents", c.HalfExtents, "m");
+			v("Enabled", c.Enabled);
+		}
+
+		template<typename V>
 		void VisitFields(SmokeVolumeComponent& c, V&& v)
 		{
 			v("Radius", c.Radius, "m");
@@ -639,6 +646,7 @@ namespace Penumbra {
 			registry.push_back(MakeInfo<FogOfWarComponent>("FogOfWar"));
 			registry.push_back(MakeInfo<SmokeVolumeComponent>("SmokeVolume"));
 			registry.push_back(MakeInfo<FogVolumeComponent>("FogVolume"));
+			registry.push_back(MakeInfo<RoomComponent>("Room"));
 			registry.push_back(MakeInfo<FlameComponent>("Flame"));
 			registry.push_back(MakeInfo<StimSourceComponent>("StimSource"));
 			registry.push_back(MakeInfo<StimResponseComponent>("StimResponse"));

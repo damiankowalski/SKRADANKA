@@ -67,7 +67,7 @@ namespace Penumbra {
 		uint32_t ShadowViews = 0; // shadow map views drawn this frame (the cascades, and the lamps' maps whose still layer changed)
 		uint32_t ShadowCopies = 0; // lamps' map views brought up to date by copying the still layer and drawing the movers
 		uint32_t ShadowMaps = 0;  // lamps with a shadow map this frame (most of them kept from earlier frames)
-		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows but no shadow map left: left out, not lit through walls
+		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows, no shadow map left and no room: left out, not lit through walls
 		uint32_t CulledObjects = 0;
 	};
 

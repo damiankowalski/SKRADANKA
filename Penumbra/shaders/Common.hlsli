@@ -80,6 +80,15 @@ struct GPULight
 	float4x4 ShadowViewProj; // spot lights
 };
 
+// The room a light lights (Scene/RoomUtils.h), at the light's index in g_LightRooms.
+struct GPULightRoom
+{
+	float4 Row0;        // world to room axes, the centre folded into w
+	float4 Row1;
+	float4 Row2;
+	float4 HalfExtents; // xyz with RoomMargin added; w 0: no room
+};
+
 // Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of
 // textures are drawn together, each reading its own entry: InstanceConstants.InstanceBase + SV_InstanceID.
 struct DrawConstants

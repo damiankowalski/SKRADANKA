@@ -90,6 +90,18 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(Light) == 128, "GPULight must match Common.hlsli");
 
+	// The room a light lights (Scene/RoomUtils.h), beside it in a buffer of its own (read only by the pixels in the
+	// light's range): world to the room's axes as rows (xyz), its centre folded into w, and its half extents plus
+	// RoomMargin; HalfExtents.w 0: no room, the light lights wherever it reaches.
+	struct LightRoom
+	{
+		glm::vec4 Row0{ 0.0f };
+		glm::vec4 Row1{ 0.0f };
+		glm::vec4 Row2{ 0.0f };
+		glm::vec4 HalfExtents{ 0.0f };
+	};
+	static_assert(sizeof(LightRoom) == 64, "LightRoom must match Common.hlsli");
+
 	struct DrawConstants
 	{
 		glm::vec4 WorldRow0;

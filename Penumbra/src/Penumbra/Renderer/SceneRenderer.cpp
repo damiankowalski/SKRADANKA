@@ -14,6 +14,7 @@
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
+#include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/UI/HudFont.h"
 #include "Penumbra/UI/Overlay.h"
 
@@ -283,7 +284,7 @@ namespace Penumbra {
 		nvrhi::InputLayoutHandle MeshInput, ShadowInput, OverlayInput;
 		nvrhi::SamplerHandle LinearWrap, ShadowSampler, LinearClamp, PointClamp;
 
-		nvrhi::BufferHandle ViewBuffer, LightBuffer, OverlayBuffer;
+		nvrhi::BufferHandle ViewBuffer, LightBuffer, LightRoomBuffer, OverlayBuffer;
 		size_t OverlayCapacity = 0;
 
 		nvrhi::TextureHandle CascadeShadows, SpotShadows, PointShadows, EyeDepth;
@@ -354,6 +355,7 @@ namespace Penumbra {
 		uint64_t FrameIndex = 0;
 		std::vector<GPU::Light> Lights;
 		std::vector<uint64_t> LightIds; // the UUID of each of Lights (0 for directional lights)
+		std::vector<GPU::LightRoom> LightRooms; // the room of each of Lights (none for directional lights)
 		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows that found no shadow map (left out)
 		uint32_t ShadowMaps = 0;   // lamps with a shadow map this frame
 		// Shadow maps kept between frames (ShadowSlots.h), per scene: a lamp's map is drawn again only when the lamp or
@@ -436,7 +438,7 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2), nvrhi::BindingLayoutItem::Texture_SRV(3),
 				nvrhi::BindingLayoutItem::Texture_SRV(4), nvrhi::BindingLayoutItem::Texture_SRV(5), nvrhi::BindingLayoutItem::Texture_SRV(6),
 				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
-				nvrhi::BindingLayoutItem::Sampler(0),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
 		}
@@ -538,6 +540,12 @@ namespace Penumbra {
 				.setInitialState(nvrhi::ResourceStates::ShaderResource)
 				.setKeepInitialState(true)
 				.setDebugName("Lights"));
+		LightRoomBuffer = Device->createBuffer(nvrhi::BufferDesc()
+				.setByteSize(sizeof(GPU::LightRoom) * GPU::MaxLights)
+				.setStructStride(sizeof(GPU::LightRoom))
+				.setInitialState(nvrhi::ResourceStates::ShaderResource)
+				.setKeepInitialState(true)
+				.setDebugName("LightRooms"));
 		ReserveInstances(4096, 16384);
 	}
 
@@ -950,7 +958,8 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(3, PointShadows), nvrhi::BindingSetItem::Texture_SRV(4, irradiance),
 			nvrhi::BindingSetItem::Texture_SRV(5, prefiltered), nvrhi::BindingSetItem::Texture_SRV(6, BRDFLut),
 			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated),
-			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::Sampler(0, LinearWrap),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(10, LightRoomBuffer),
+			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
 		ViewSet = Device->createBindingSet(desc, ViewLayout);
@@ -1350,6 +1359,7 @@ namespace Penumbra {
 	{
 		Lights.clear();
 		LightIds.clear();
+		LightRooms.clear();
 		auto& registry = scene.GetRegistry();
 		const float time = scene.GetTime();
 		// Fog of war: a lamp a hidden guard carries goes with him (lamps on walls stay lit for the player).
@@ -1383,11 +1393,30 @@ namespace Penumbra {
 			}
 			Lights.push_back(gpu);
 			LightIds.push_back(0);
+			LightRooms.emplace_back();
 		}
 		if (View.DirectionalShadowIndex < 0.0f)
 			View.ShadowSoftness = 1.0f;
 
 		std::vector<ShadowCandidate> spotCandidates, pointCandidates;
+		// A lamp in a room lights only inside it (Scene/RoomUtils.h, as perception): one that gets no shadow map still
+		// lights its own room, unshadowed, instead of going out.
+		const std::vector<RoomBox> rooms = GatherRooms(scene);
+		std::vector<bool> inRoom;
+		auto setRoom = [&](const GPU::Light& gpu) {
+			const std::optional<RoomBox> room = FindRoom(rooms, gpu.Position);
+			inRoom.push_back(room.has_value());
+			GPU::LightRoom& bound = LightRooms.emplace_back();
+			if (!room)
+				return;
+			const glm::vec3 offset = -(room->ToLocal * room->Center);
+			// Rows of ToLocal (glm is column-major: row r is (m[0][r], m[1][r], m[2][r])).
+			bound.Row0 = glm::vec4(room->ToLocal[0][0], room->ToLocal[1][0], room->ToLocal[2][0], offset.x);
+			bound.Row1 = glm::vec4(room->ToLocal[0][1], room->ToLocal[1][1], room->ToLocal[2][1], offset.y);
+			bound.Row2 = glm::vec4(room->ToLocal[0][2], room->ToLocal[1][2], room->ToLocal[2][2], offset.z);
+			bound.HalfExtents = glm::vec4(room->HalfExtents + RoomMargin, 1.0f);
+		};
+		inRoom.assign(Lights.size(), false);
 
 		for (auto [handle, light] : registry.view<SpotLightComponent>().each())
 		{
@@ -1405,6 +1434,7 @@ namespace Penumbra {
 			gpu.CosOuter = std::cos(glm::radians(light.OuterAngle));
 			gpu.CosInner = std::cos(glm::radians(std::min(light.InnerAngle, light.OuterAngle)));
 			gpu.ShadowIndex = -1;
+			setRoom(gpu);
 			if (light.CastShadows)
 				spotCandidates.push_back({ Lights.size(), gpu.Position, gpu.Range });
 			Lights.push_back(gpu);
@@ -1424,6 +1454,7 @@ namespace Penumbra {
 			gpu.Range = light.Range;
 			gpu.Color = light.Color * light.Intensity * LightUtils::Flicker(time, entity.GetUUID(), light.Flicker);
 			gpu.ShadowIndex = -1;
+			setRoom(gpu);
 			if (light.CastShadows)
 				pointCandidates.push_back({ Lights.size(), gpu.Position, gpu.Range });
 			Lights.push_back(gpu);
@@ -1435,7 +1466,7 @@ namespace Penumbra {
 		const Frustum frustum(camera.Projection * camera.View);
 		const ShadowSlotAssignment spots = AssignShadowSlots(spotCandidates, frustum, camera.Position, GPU::MaxSpotShadows);
 		const ShadowSlotAssignment points = AssignShadowSlots(pointCandidates, frustum, camera.Position, GPU::MaxPointShadows);
-		LeftOutLamps = spots.Overflow + points.Overflow;
+		LeftOutLamps = 0;
 		ShadowMaps = static_cast<uint32_t>(spots.Shadowed.size() + points.Shadowed.size());
 
 		// The maps live in a cache between frames: a lamp keeps its slot while it keeps a map, and its map is drawn again
@@ -1532,23 +1563,36 @@ namespace Penumbra {
 			}
 		}
 
-		// Drop the left-out lamps (the shadowed ones keep their slots; ShadowIndex travels with the light).
+		// Drop the left-out lamps (the shadowed ones keep their slots; ShadowIndex travels with the light). A lamp in a
+		// room stays when it reaches the view: its room keeps its light from going through the walls.
 		std::vector<bool> leftOut(Lights.size(), false);
-		for (size_t index : spots.LeftOut)
-			leftOut[index] = true;
-		for (size_t index : points.LeftOut)
-			leftOut[index] = true;
+		auto leaveOut = [&](const ShadowSlotAssignment& assignment, const std::vector<ShadowCandidate>& candidates) {
+			std::vector<bool> reaches(Lights.size(), false);
+			for (const ShadowCandidate& candidate : candidates)
+				reaches[candidate.LightIndex] = frustum.IntersectsSphere(candidate.Position, candidate.Range);
+			for (size_t index : assignment.LeftOut)
+			{
+				if (inRoom[index] && reaches[index])
+					continue;
+				leftOut[index] = true;
+				LeftOutLamps += reaches[index] ? 1 : 0;
+			}
+		};
+		leaveOut(spots, spotCandidates);
+		leaveOut(points, pointCandidates);
 		size_t kept = 0;
 		for (size_t i = 0; i < Lights.size(); i++)
 		{
 			if (!leftOut[i])
 			{
 				LightIds[kept] = LightIds[i];
+				LightRooms[kept] = LightRooms[i];
 				Lights[kept++] = Lights[i];
 			}
 		}
 		Lights.resize(kept);
 		LightIds.resize(kept);
+		LightRooms.resize(kept);
 	}
 
 	void SceneRenderer::Impl::DrawFullscreen(nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer, nvrhi::IBindingSet* set,
@@ -1702,7 +1746,10 @@ namespace Penumbra {
 			view.CascadeCount = 1.0f;
 		commandList->writeBuffer(impl.ViewBuffer, &view, sizeof(view));
 		if (!impl.Lights.empty())
+		{
 			commandList->writeBuffer(impl.LightBuffer, impl.Lights.data(), impl.Lights.size() * sizeof(GPU::Light));
+			commandList->writeBuffer(impl.LightRoomBuffer, impl.LightRooms.data(), impl.LightRooms.size() * sizeof(GPU::LightRoom));
+		}
 
 		// --- Shadows -----------------------------------------------------------------------
 		beginPass(GpuPass::Shadows);

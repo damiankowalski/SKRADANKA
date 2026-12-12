@@ -19,7 +19,8 @@ corners, the AI lab guard end to end).
    `L_b`: the sight line continues *through* the target to the first surface (or the sky); its albedo ×
    incoming light + emission. The albedo is the surface's colour as drawn: base colour × its albedo texture's mean
    (linear) colour, and for a mesh the area-weighted mean of the parts it shows. Both come from `AnalyticLuminanceProvider` (spec approach 1): all enabled
-   lights with the renderer's falloff (`Scene/LightUtils.h` ≡ `shaders/Lighting.hlsli`) and physics shadow rays.
+   lights with the renderer's falloff (`Scene/LightUtils.h` ≡ `shaders/Lighting.hlsli`) and physics shadow rays; a
+   lamp in a room (`Room`) lights only inside it, as on screen (`Scene/RoomUtils.h`).
 3. **Contrast** — Weber `C = |L_b − L_p| / max(L_b, L_p, ε)` with `ε = LuminanceFloor` (eye noise floor:
    two black values give ≈ 0 contrast). Points outside the focus cone (`FocusFieldOfView`, 90°) but inside
    the full cone (`FieldOfView`, 130°: 20° bands on each side) count with `PeripheralContrast` (0.5) of

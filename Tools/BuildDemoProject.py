@@ -1722,10 +1722,17 @@ def subtract(interval, cuts):
     return pieces
 
 
-def floor_plan(doc, prefix, rooms, y, height, colour, openings=()):
+def floor_plan(doc, prefix, rooms, y, height, colour, openings=(), bound_lamps=True):
     """The walls of one storey from its plan. `rooms` maps a name to rectangles on the PLAN_GRID: a wall stands on every
     grid line between two different rooms and between a room and the outside. `openings` are (x, z, width, top): a gap
-    centred at (x, z) on a wall line, `top` metres high, with a lintel above it up to the wall's height."""
+    centred at (x, z) on a wall line, `top` metres high, with a lintel above it up to the wall's height. With
+    `bound_lamps` every rectangle is a Room from floor to ceiling, to the middle of its walls: a lamp standing in it
+    lights only inside it, for the picture and the guards alike (docs/Components.md, Room)."""
+    if bound_lamps:
+        for name, rects in rooms.items():
+            for index, (x0, z0, x1, z1) in enumerate(rects):
+                doc.add(f"{prefix}{name}Room{index}", Transform=transform(((x0 + x1) / 2, y + height / 2, (z0 + z1) / 2)),
+                        Room={"HalfExtents": [(x1 - x0) / 2, height / 2, (z1 - z0) / 2]})
     owner = {}
     for name, rects in rooms.items():
         for cell in plan_cells(rects):
@@ -1971,7 +1978,8 @@ def m1_catacombs(doc):
                 (-12, -32, -2, -24),                       # the ossuary
                 (-2, -29, 8, -27), (6, -27, 8, -5)]        # round to the east passage
     niches = [(-10, z, -9, z + 1) for z in (-21, -17, -13)] + [(8, z, 9, z + 1) for z in (-24, -18, -12)]
-    floor_plan(doc, "Catacombs", {"Catacombs": passages + niches + [(10, -5, 22, -3)]}, -4.0, 3.0, c["rock"])
+    # No rooms down here: a lamp in a passage lights the niches beside it (they are rectangles of their own).
+    floor_plan(doc, "Catacombs", {"Catacombs": passages + niches + [(10, -5, 22, -3)]}, -4.0, 3.0, c["rock"], bound_lamps=False)
     for index, (x0, z0, x1, z1) in enumerate(passages + niches + [(10, -5, 22, -3)]):
         box(doc, f"CatacombFloor{index + 1}", ((x0 + x1) / 2, -4.1, (z0 + z1) / 2), (x1 - x0, 0.2, z1 - z0), c["rock"], surface="Stone")
     # Bones in the niches and the ossuary.

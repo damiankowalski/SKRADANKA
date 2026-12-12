@@ -136,12 +136,49 @@ scene), so only runs made one after the other compare. The Mac's frame is the GP
 draws, 2.4 ms of the render), which is the margin on Windows, where a D3D12 draw costs the CPU more, and on slower
 processors. The GPU's own time is what is left to bring down: the lighting pass and the shadows.
 
+### Room-bounded lights (the fourth PR)
+
+A `Room` is a box a lamp standing in it lights within (and 0.1 m beyond: the walls' faces), for the picture and the
+guards alike (`Scene/RoomUtils.h`, mirrored in `ViewBindings.hlsli`); the demo levels' floor plans make one for every
+room of the tavern, the church and the manor (17), not for the catacombs or the streets. A lamp that gets no shadow
+map lights its own room unshadowed instead of being left out, so the manor's candles no longer go dark by turns as
+the view moves. Each light's room sits in a buffer of its own (`g_LightRooms`), read only by the pixels in the light's
+range: kept in the light itself (192 bytes instead of 128) it cost every pixel for every light. A surface turned away
+from a lamp skips its shadow map.
+
+The same route, the same build, on the M1 Pro, release, 1600 x 900, the scene without its rooms and with them:
+
+| | Without rooms | With rooms | Change |
+|---|---|---|---|
+| Frame (median) | 15.1 ms | 16.3 ms | +8% |
+| Frame (95%) | 17.8 ms | 25.1 ms | +41% |
+| GPU | 15.0 ms | 16.2 ms | +8% |
+| Lights (median) | 33 | 57 | +73% |
+| Lamps left out (max) | 139 | 72 | -48% |
+| GPU: lighting | 5.75 ms | 7.14 ms | +24% |
+
+The light loop without rooms costs what it did before (5.75 ms against 5.68 ms with the third PR). The rooms' price
+is the lamps they keep: every pixel loops over every light kept, so in the manor's candlelit rooms (up to 70 lights)
+the frame reaches 25 ms. That is what light culling (A2: each tile of the screen lists the lights reaching it) is
+for. The lamps still left out stand outside every room: on the streets' edges (candles the stress test put there) and
+in the catacombs.
+
+What was tried and dropped, measured on six fixed views (lighting pass, median):
+
+| Change | Lighting | |
+|---|---|---|
+| All of it, first version | 10.77 ms | |
+| Without fewer shadow samples beyond 12 m (4 instead of 16) | 10.26 ms | the branch cost more than the samples it saved: dropped |
+| Without skipping surfaces turned away from a lamp | 11.37 ms | the skip saves 0.6 ms: kept |
+| `?:` choosing the spot or point shadow replaced by if/else | 8.50 ms | `?:` evaluated both shadows |
+
 ### The order this suggests
 
 1. **The lamps' still shadow layers**: done (above).
 2. **A1 instancing**: done (above).
-3. **Cheaper shadow sampling for far lamps** and **A4 room-bounded lights** (the 139 lamps left out).
-4. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
-   with the places that need them. **A2 light culling** only if a later measurement asks for it.
+3. **A4 room-bounded lights**: the lamps' half done (above); interiors dimming the sky's ambient light still to do.
+4. **A2 light culling**: the 95% frame in the candlelit rooms asks for it now.
+5. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
+   with the places that need them.
 
 Still to measure: the same runs on the owner's Windows PC (D3D12), where the budget is set (`MissionOne.md`).

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/AI/AlbedoCache.h"
 #include "Penumbra/Core/UUID.h"
 
@@ -102,6 +103,7 @@ namespace Penumbra {
 			float CosInner = 1.0f;
 			bool CastsShadows = true;
 			bool RenderShadows = false; // the renderer gives it a shadow map (CastShadows): it shadows the fog
+			std::optional<RoomBox> Room; // a lamp in a room lights only inside it (Scene/RoomUtils.h, as the renderer)
 		};
 
 		bool IsOccluded(const glm::vec3& point, const LightSample& light, const std::vector<UUID>& ignore) const;

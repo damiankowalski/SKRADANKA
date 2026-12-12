@@ -1,0 +1,53 @@
+#include "pnpch.h"
+#include "Penumbra/Scene/RoomUtils.h"
+
+#include "Penumbra/Scene/Components.h"
+#include "Penumbra/Scene/Entity.h"
+#include "Penumbra/Scene/Scene.h"
+
+#include <glm/gtc/quaternion.hpp>
+
+namespace Penumbra {
+
+	std::vector<RoomBox> GatherRooms(Scene& scene)
+	{
+		std::vector<RoomBox> rooms;
+		for (auto [handle, room] : scene.GetRegistry().view<RoomComponent>().each())
+		{
+			if (!room.Enabled)
+				continue;
+			Entity entity(handle, &scene);
+			RoomBox box;
+			box.Center = scene.GetWorldPosition(entity);
+			box.ToLocal = glm::mat3_cast(glm::inverse(glm::normalize(scene.GetWorldRotation(entity))));
+			box.HalfExtents = glm::max(room.HalfExtents, glm::vec3(0.0f));
+			rooms.push_back(box);
+		}
+		return rooms;
+	}
+
+	bool InsideRoom(const RoomBox& room, const glm::vec3& point, float margin)
+	{
+		const glm::vec3 local = glm::abs(room.ToLocal * (point - room.Center));
+		return glm::all(glm::lessThanEqual(local, room.HalfExtents + margin));
+	}
+
+	std::optional<RoomBox> FindRoom(const std::vector<RoomBox>& rooms, const glm::vec3& point)
+	{
+		std::optional<RoomBox> found;
+		float smallest = 0.0f;
+		for (const RoomBox& room : rooms)
+		{
+			if (!InsideRoom(room, point))
+				continue;
+			const float volume = room.HalfExtents.x * room.HalfExtents.y * room.HalfExtents.z;
+			if (!found || volume < smallest)
+			{
+				found = room;
+				smallest = volume;
+			}
+		}
+		return found;
+	}
+
+}
