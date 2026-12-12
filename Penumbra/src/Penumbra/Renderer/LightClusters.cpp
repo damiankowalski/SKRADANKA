@@ -67,77 +67,57 @@ namespace Penumbra {
 		return grid.Near * std::exp(static_cast<float>(slice) / grid.Scale);
 	}
 
-	void BuildLightClusters(const LightClusterGrid& grid, const glm::mat4& view, const glm::mat4& projection, std::span<const GPU::Light> lights,
-		std::span<const GPU::LightRoom> rooms, uint32_t firstLight, LightClusters& clusters)
-	{
-		clusters.Cells.assign(grid.CellCount(), glm::uvec2(0));
-		clusters.Indices.clear();
-		clusters.MostLights = 0;
-		if (grid.CellCount() == 0)
-			return;
+	namespace {
 
-		// The view-space rays through the tiles' corners, scaled to view depth 1 (a point at depth d is ray * d).
-		const glm::mat4 inverseProjection = glm::inverse(projection);
-		const uint32_t cornersX = grid.CountX + 1;
-		std::vector<glm::vec3> rays(static_cast<size_t>(cornersX) * (grid.CountY + 1));
-		for (uint32_t y = 0; y <= grid.CountY; y++)
+		// A box in view space, held as the transform into its own axes (centred) and its half extents.
+		struct ClusterRoom
 		{
-			for (uint32_t x = 0; x <= grid.CountX; x++)
+			glm::mat4 ToLocal{ 1.0f };
+			glm::vec3 HalfExtents{ 0.0f };
+		};
+
+		ClusterRoom MakeClusterRoom(const glm::vec4& row0, const glm::vec4& row1, const glm::vec4& row2, const glm::vec3& halfExtents,
+			const glm::mat4& inverseView)
+		{
+			glm::mat4 worldToRoom(1.0f);
+			for (int column = 0; column < 4; column++)
 			{
-				const float px = std::min(static_cast<float>(x) * grid.TileSize, grid.Width);
-				const float py = std::min(static_cast<float>(y) * grid.TileSize, grid.Height);
-				const glm::vec4 point = inverseProjection * glm::vec4(px / grid.Width * 2.0f - 1.0f, 1.0f - py / grid.Height * 2.0f, 1.0f, 1.0f);
-				const glm::vec3 ray = glm::vec3(point) / point.w;
-				rays[y * cornersX + x] = ray / -ray.z;
+				worldToRoom[column][0] = row0[column];
+				worldToRoom[column][1] = row1[column];
+				worldToRoom[column][2] = row2[column];
+			}
+			return { worldToRoom * inverseView, halfExtents };
+		}
+
+		// The room's box in view space (axis-aligned around it).
+		void RoomBounds(const ClusterRoom& room, glm::vec3& lo, glm::vec3& hi)
+		{
+			const glm::mat4 toView = glm::inverse(room.ToLocal);
+			lo = glm::vec3(std::numeric_limits<float>::max());
+			hi = glm::vec3(std::numeric_limits<float>::lowest());
+			for (int corner = 0; corner < 8; corner++)
+			{
+				const glm::vec3 local((corner & 1) ? room.HalfExtents.x : -room.HalfExtents.x, (corner & 2) ? room.HalfExtents.y : -room.HalfExtents.y,
+					(corner & 4) ? room.HalfExtents.z : -room.HalfExtents.z);
+				const glm::vec3 point = glm::vec3(toView * glm::vec4(local, 1.0f));
+				lo = glm::min(lo, point);
+				hi = glm::max(hi, point);
 			}
 		}
 
-		const glm::mat4 inverseView = glm::inverse(view);
-		std::vector<glm::uvec2>& pairs = clusters.Pairs; // (cluster, light)
-		pairs.clear();
-		for (uint32_t i = firstLight; i < static_cast<uint32_t>(lights.size()); i++)
+		// Visits the clusters meeting a reach (a view-space box), and within it a sphere (radius > 0) and a room (if any),
+		// adding (cluster, index) for each.
+		void CoverClusters(const LightClusterGrid& grid, const glm::mat4& projection, const std::vector<glm::vec3>& rays, glm::vec3 reachLo,
+			glm::vec3 reachHi, const glm::vec3& center, float radius, const ClusterRoom* room, uint32_t index, std::vector<glm::uvec2>& pairs)
 		{
-			const GPU::Light& light = lights[i];
-			if (light.Type == GPU::LightDirectional || !(light.Range > 0.0f))
-				continue;
-			const glm::vec3 center = glm::vec3(view * glm::vec4(light.Position, 1.0f));
-			const float radius = light.Range;
-
-			// The light's room: view space to the room's axes (centred), its half extents, and its box in view space,
-			// which bounds the light's reach together with the sphere.
-			glm::vec3 reachLo = center - radius, reachHi = center + radius;
-			const GPU::LightRoom* room = i < rooms.size() && rooms[i].HalfExtents.w != 0.0f ? &rooms[i] : nullptr;
-			glm::mat4 toRoom(1.0f);
-			if (room)
-			{
-				glm::mat4 worldToRoom(1.0f);
-				for (int column = 0; column < 4; column++)
-				{
-					worldToRoom[column][0] = room->Row0[column];
-					worldToRoom[column][1] = room->Row1[column];
-					worldToRoom[column][2] = room->Row2[column];
-				}
-				toRoom = worldToRoom * inverseView;
-				const glm::mat4 roomToView = glm::inverse(toRoom);
-				const glm::vec3 half(room->HalfExtents);
-				glm::vec3 roomLo(std::numeric_limits<float>::max()), roomHi(std::numeric_limits<float>::lowest());
-				for (int corner = 0; corner < 8; corner++)
-				{
-					const glm::vec3 local((corner & 1) ? half.x : -half.x, (corner & 2) ? half.y : -half.y, (corner & 4) ? half.z : -half.z);
-					const glm::vec3 point = glm::vec3(roomToView * glm::vec4(local, 1.0f));
-					roomLo = glm::min(roomLo, point);
-					roomHi = glm::max(roomHi, point);
-				}
-				reachLo = glm::max(reachLo, roomLo);
-				reachHi = glm::min(reachHi, roomHi);
-				if (glm::any(glm::greaterThan(reachLo, reachHi)))
-					continue;
-			}
+			if (glm::any(glm::greaterThan(reachLo, reachHi)))
+				return;
 			// View space looks down -Z: the reach's nearest and farthest visible depths.
 			const float nearest = std::max(-reachHi.z, grid.NearClip);
 			const float farthest = -reachLo.z;
 			if (farthest <= grid.NearClip)
-				continue;
+				return;
+			const uint32_t cornersX = grid.CountX + 1;
 
 			const uint32_t z0 = LightClusterSlice(grid, nearest), z1 = LightClusterSlice(grid, farthest);
 			for (uint32_t z = z0; z <= z1; z++)
@@ -181,44 +161,115 @@ namespace Penumbra {
 						}
 						boxLo -= slack;
 						boxHi += slack;
-						const glm::vec3 closest = glm::clamp(center, boxLo, boxHi);
-						const glm::vec3 offset = closest - center;
-						if (glm::dot(offset, offset) > radius * radius)
-							continue;
+						if (radius > 0.0f)
+						{
+							const glm::vec3 offset = glm::clamp(center, boxLo, boxHi) - center;
+							if (glm::dot(offset, offset) > radius * radius)
+								continue;
+						}
 						if (room)
 						{
 							// The cluster's box in the room's axes: its centre moved, its half size through |rotation|.
-							const glm::vec3 middle = glm::vec3(toRoom * glm::vec4((boxLo + boxHi) * 0.5f, 1.0f));
+							const glm::mat4& m = room->ToLocal;
+							const glm::vec3 middle = glm::vec3(m * glm::vec4((boxLo + boxHi) * 0.5f, 1.0f));
 							const glm::vec3 extent = (boxHi - boxLo) * 0.5f;
-							const glm::vec3 reach(glm::abs(toRoom[0][0]) * extent.x + glm::abs(toRoom[1][0]) * extent.y + glm::abs(toRoom[2][0]) * extent.z,
-								glm::abs(toRoom[0][1]) * extent.x + glm::abs(toRoom[1][1]) * extent.y + glm::abs(toRoom[2][1]) * extent.z,
-								glm::abs(toRoom[0][2]) * extent.x + glm::abs(toRoom[1][2]) * extent.y + glm::abs(toRoom[2][2]) * extent.z);
-							if (glm::any(glm::greaterThan(glm::abs(middle), glm::vec3(room->HalfExtents) + reach)))
+							const glm::vec3 reach(glm::abs(m[0][0]) * extent.x + glm::abs(m[1][0]) * extent.y + glm::abs(m[2][0]) * extent.z,
+								glm::abs(m[0][1]) * extent.x + glm::abs(m[1][1]) * extent.y + glm::abs(m[2][1]) * extent.z,
+								glm::abs(m[0][2]) * extent.x + glm::abs(m[1][2]) * extent.y + glm::abs(m[2][2]) * extent.z);
+							if (glm::any(glm::greaterThan(glm::abs(middle), room->HalfExtents + reach + slack)))
 								continue;
 						}
-						pairs.emplace_back((z * grid.CountY + y) * grid.CountX + x, i);
+						pairs.emplace_back((z * grid.CountY + y) * grid.CountX + x, index);
 					}
 				}
 			}
 		}
 
-		// Counting sort by cluster; the lights stay in increasing order within each (they were visited in order).
-		for (const glm::uvec2& pair : pairs)
-			clusters.Cells[pair.x].y++;
-		uint32_t offset = 0;
-		for (glm::uvec2& cell : clusters.Cells)
+		// Counting sort of (cluster, index) pairs into Indices from `offset` on; each cluster's first and count land in
+		// its cell's components `first` and `first + 1`. Returns the longest list.
+		uint32_t SortPairs(const std::vector<glm::uvec2>& pairs, std::vector<glm::uvec4>& cells, std::vector<uint32_t>& indices, uint32_t offset,
+			int first)
 		{
-			cell.x = offset;
-			offset += cell.y;
-			clusters.MostLights = std::max(clusters.MostLights, cell.y);
-			cell.y = 0;
+			for (const glm::uvec2& pair : pairs)
+				cells[pair.x][first + 1]++;
+			uint32_t longest = 0;
+			for (glm::uvec4& cell : cells)
+			{
+				cell[first] = offset;
+				offset += cell[first + 1];
+				longest = std::max(longest, cell[first + 1]);
+				cell[first + 1] = 0;
+			}
+			indices.resize(offset);
+			for (const glm::uvec2& pair : pairs)
+			{
+				glm::uvec4& cell = cells[pair.x];
+				indices[cell[first] + cell[first + 1]++] = pair.y;
+			}
+			return longest;
 		}
-		clusters.Indices.resize(pairs.size());
-		for (const glm::uvec2& pair : pairs)
+
+	}
+
+	void BuildLightClusters(const LightClusterGrid& grid, const glm::mat4& view, const glm::mat4& projection, std::span<const GPU::Light> lights,
+		std::span<const GPU::LightRoom> lightRooms, uint32_t firstLight, std::span<const GPU::Room> rooms, LightClusters& clusters)
+	{
+		clusters.Cells.assign(grid.CellCount(), glm::uvec4(0));
+		clusters.Indices.clear();
+		clusters.MostLights = 0;
+		if (grid.CellCount() == 0)
+			return;
+
+		// The view-space rays through the tiles' corners, scaled to view depth 1 (a point at depth d is ray * d).
+		const glm::mat4 inverseProjection = glm::inverse(projection);
+		const uint32_t cornersX = grid.CountX + 1;
+		std::vector<glm::vec3> rays(static_cast<size_t>(cornersX) * (grid.CountY + 1));
+		for (uint32_t y = 0; y <= grid.CountY; y++)
 		{
-			glm::uvec2& cell = clusters.Cells[pair.x];
-			clusters.Indices[cell.x + cell.y++] = pair.y;
+			for (uint32_t x = 0; x <= grid.CountX; x++)
+			{
+				const float px = std::min(static_cast<float>(x) * grid.TileSize, grid.Width);
+				const float py = std::min(static_cast<float>(y) * grid.TileSize, grid.Height);
+				const glm::vec4 point = inverseProjection * glm::vec4(px / grid.Width * 2.0f - 1.0f, 1.0f - py / grid.Height * 2.0f, 1.0f, 1.0f);
+				const glm::vec3 ray = glm::vec3(point) / point.w;
+				rays[y * cornersX + x] = ray / -ray.z;
+			}
 		}
+
+		const glm::mat4 inverseView = glm::inverse(view);
+		std::vector<glm::uvec2>& pairs = clusters.Pairs; // (cluster, light or room)
+		pairs.clear();
+		for (uint32_t i = firstLight; i < static_cast<uint32_t>(lights.size()); i++)
+		{
+			const GPU::Light& light = lights[i];
+			if (light.Type == GPU::LightDirectional || !(light.Range > 0.0f))
+				continue;
+			const glm::vec3 center = glm::vec3(view * glm::vec4(light.Position, 1.0f));
+			// The light's reach: the sphere of its range, within its room's box when it stands in one.
+			glm::vec3 reachLo = center - light.Range, reachHi = center + light.Range;
+			if (i < lightRooms.size() && lightRooms[i].HalfExtents.w != 0.0f)
+			{
+				const GPU::LightRoom& bound = lightRooms[i];
+				const ClusterRoom room = MakeClusterRoom(bound.Row0, bound.Row1, bound.Row2, glm::vec3(bound.HalfExtents), inverseView);
+				glm::vec3 roomLo, roomHi;
+				RoomBounds(room, roomLo, roomHi);
+				CoverClusters(grid, projection, rays, glm::max(reachLo, roomLo), glm::min(reachHi, roomHi), center, light.Range, &room, i, pairs);
+			}
+			else
+				CoverClusters(grid, projection, rays, reachLo, reachHi, center, light.Range, nullptr, i, pairs);
+		}
+		clusters.MostLights = SortPairs(pairs, clusters.Cells, clusters.Indices, 0, 0);
+
+		pairs.clear();
+		for (uint32_t i = 0; i < static_cast<uint32_t>(rooms.size()); i++)
+		{
+			const GPU::Room& bound = rooms[i];
+			const ClusterRoom room = MakeClusterRoom(bound.Row0, bound.Row1, bound.Row2, glm::vec3(bound.HalfExtents), inverseView);
+			glm::vec3 roomLo, roomHi;
+			RoomBounds(room, roomLo, roomHi);
+			CoverClusters(grid, projection, rays, roomLo, roomHi, glm::vec3(0.0f), 0.0f, &room, i, pairs);
+		}
+		SortPairs(pairs, clusters.Cells, clusters.Indices, static_cast<uint32_t>(clusters.Indices.size()), 2);
 	}
 
 }

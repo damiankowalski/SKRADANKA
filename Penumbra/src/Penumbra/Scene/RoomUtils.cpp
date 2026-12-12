@@ -21,6 +21,7 @@ namespace Penumbra {
 			box.Center = scene.GetWorldPosition(entity);
 			box.ToLocal = glm::mat3_cast(glm::inverse(glm::normalize(scene.GetWorldRotation(entity))));
 			box.HalfExtents = glm::max(room.HalfExtents, glm::vec3(0.0f));
+			box.SkyLight = std::isfinite(room.SkyLight) ? std::clamp(room.SkyLight, 0.0f, 1.0f) : 1.0f;
 			rooms.push_back(box);
 		}
 		return rooms;
@@ -48,6 +49,12 @@ namespace Penumbra {
 			}
 		}
 		return found;
+	}
+
+	float SkyLightAt(const std::vector<RoomBox>& rooms, const glm::vec3& point)
+	{
+		const std::optional<RoomBox> room = FindRoom(rooms, point);
+		return room ? room->SkyLight : 1.0f;
 	}
 
 }

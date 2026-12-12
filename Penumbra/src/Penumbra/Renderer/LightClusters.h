@@ -50,17 +50,20 @@ namespace Penumbra {
 
 	struct LightClusters
 	{
-		std::vector<glm::uvec2> Cells;  // per cluster: x where its lights begin in Indices, y how many
-		std::vector<uint32_t> Indices;  // light indices, cluster after cluster, each cluster's in increasing order
+		// Per cluster: x where its lights begin in Indices, y how many; z where its rooms begin, w how many.
+		std::vector<glm::uvec4> Cells;
+		// Light indices, cluster after cluster, then room indices likewise; each cluster's in increasing order.
+		std::vector<uint32_t> Indices;
 		uint32_t MostLights = 0;        // the longest list
 		std::vector<glm::uvec2> Pairs;  // scratch: (cluster, light) as found, kept to reuse its memory
 	};
 
 	// Lists, for every cluster, the lights from firstLight on (point and spot lights; directional lights come first
-	// and every pixel takes them) whose range meets the cluster, and whose room (rooms[i], HalfExtents.w 0: none)
-	// meets it too. Conservative: a point a light reaches is always in a cluster listing it. view and projection are
-	// the camera's, the projection the one the grid was made for.
+	// and every pixel takes them) whose range meets the cluster, and whose room (lightRooms[i], HalfExtents.w 0: none)
+	// meets it too; and the rooms (dimming the sky's light) whose box meets it. Conservative: a point a light reaches,
+	// or a room holds, is always in a cluster listing it. view and projection are the camera's, the projection the one
+	// the grid was made for.
 	void BuildLightClusters(const LightClusterGrid& grid, const glm::mat4& view, const glm::mat4& projection, std::span<const GPU::Light> lights,
-		std::span<const GPU::LightRoom> rooms, uint32_t firstLight, LightClusters& clusters);
+		std::span<const GPU::LightRoom> lightRooms, uint32_t firstLight, std::span<const GPU::Room> rooms, LightClusters& clusters);
 
 }

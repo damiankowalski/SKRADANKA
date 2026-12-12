@@ -16,8 +16,9 @@ Texture2D<float> g_AmbientOcclusion : register(t7, space0);
 Texture3D<float4> g_FogVolume : register(t8, space0); // integrated fog: rgb light scattered in, a transmittance
 StructuredBuffer<DrawConstants> g_Instances : register(t9, space0); // this frame's mesh instances (Mesh.hlsl)
 StructuredBuffer<GPULightRoom> g_LightRooms : register(t10, space0); // each light's room, at its index in g_Lights
-StructuredBuffer<uint2> g_ClusterCells : register(t11, space0);    // per light cluster: where its list begins, its length
-StructuredBuffer<uint> g_ClusterLights : register(t12, space0);    // the clusters' lists of light indices
+StructuredBuffer<uint4> g_ClusterCells : register(t11, space0);    // per light cluster: its lights' list (xy: first, count), its rooms' (zw)
+StructuredBuffer<uint> g_ClusterLights : register(t12, space0);    // the clusters' lists of light and room indices
+StructuredBuffer<GPURoom> g_Rooms : register(t13, space0);         // the rooms dimming the sky's light, smallest first
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
@@ -52,7 +53,7 @@ void LightList(float2 pixel, float viewDepth, out uint first, out uint count, ou
 	listed = g_View.ClusterCountX > 0;
 	if (listed)
 	{
-		uint2 cell = g_ClusterCells[LightClusterIndex(pixel, viewDepth)];
+		uint4 cell = g_ClusterCells[LightClusterIndex(pixel, viewDepth)];
 		first = cell.x;
 		count = cell.y;
 	}
@@ -61,6 +62,33 @@ void LightList(float2 pixel, float viewDepth, out uint first, out uint count, ou
 		first = g_View.DirectionalLightCount;
 		count = g_View.LightCount - g_View.DirectionalLightCount;
 	}
+}
+
+// The share of the sky's ambient light reaching a point: the smallest room holding it says (SkyLight), 1 outside every
+// room. Keep in step with SkyLightAt in Scene/RoomUtils.cpp.
+float SkyLightAt(float2 pixel, float viewDepth, float3 position)
+{
+	uint first = 0;
+	uint count = g_View.RoomCount;
+	bool listed = g_View.ClusterCountX > 0;
+	if (listed)
+	{
+		uint4 cell = g_ClusterCells[LightClusterIndex(pixel, viewDepth)];
+		first = cell.z;
+		count = cell.w;
+	}
+	float4 p = float4(position, 1.0);
+	for (uint j = 0; j < count; j++)
+	{
+		uint index = first + j;
+		if (listed)
+			index = g_ClusterLights[first + j];
+		GPURoom room = g_Rooms[index];
+		float3 local = abs(float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p)));
+		if (all(local <= room.HalfExtents.xyz))
+			return room.HalfExtents.w;
+	}
+	return 1.0;
 }
 
 uint ListedLight(uint first, uint j, bool listed)

@@ -112,6 +112,7 @@ namespace Penumbra {
 		Scene& m_Scene;
 		mutable AlbedoCache m_Albedo; // what surfaces look like on average, as drawn
 		std::vector<LightSample> m_Lights;
+		std::vector<RoomBox> m_Rooms; // this frame's (they bound the lamps and dim the sky's ambient light)
 		float m_Ambient = 0.0f;
 		float m_SkyLuminance = 0.0f;
 	};

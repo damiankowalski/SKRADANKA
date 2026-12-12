@@ -312,8 +312,9 @@ namespace Penumbra {
 		// Light culling (LightClusters.h): this frame's cluster grid and lists, in buffers that grow as views need.
 		LightClusterGrid ClusterGrid;
 		LightClusters Clusters;
-		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer;
-		size_t ClusterCellCapacity = 0, ClusterLightCapacity = 0;
+		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer, RoomBuffer;
+		size_t ClusterCellCapacity = 0, ClusterLightCapacity = 0, RoomCapacity = 0;
+		std::vector<GPU::Room> Rooms; // the rooms dimming the sky's light this frame, smallest first (RoomUtils.h)
 		void UploadClusters(nvrhi::ICommandList* commandList);
 
 		ShadowMotion Motion;
@@ -447,7 +448,8 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::Texture_SRV(4), nvrhi::BindingLayoutItem::Texture_SRV(5), nvrhi::BindingLayoutItem::Texture_SRV(6),
 				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(11),
-				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::Sampler(0),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(13),
+				nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
 		}
@@ -568,12 +570,24 @@ namespace Penumbra {
 		};
 		const size_t cells = std::max<size_t>(Clusters.Cells.size(), 1);
 		const size_t lights = std::max<size_t>(Clusters.Indices.size(), 1);
+		const size_t rooms = std::max<size_t>(Rooms.size(), 1);
+		if (!RoomBuffer || rooms > RoomCapacity)
+		{
+			RoomCapacity = std::max<size_t>(RoomCapacity * 2, std::max<size_t>(rooms, 64));
+			RoomBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(GPU::Room) * RoomCapacity)
+					.setStructStride(sizeof(GPU::Room))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("Rooms"));
+			ViewSetDirty = true;
+		}
 		if (!ClusterCellBuffer || cells > ClusterCellCapacity)
 		{
 			ClusterCellCapacity = grow(ClusterCellCapacity, cells);
 			ClusterCellBuffer = Device->createBuffer(nvrhi::BufferDesc()
-					.setByteSize(sizeof(glm::uvec2) * ClusterCellCapacity)
-					.setStructStride(sizeof(glm::uvec2))
+					.setByteSize(sizeof(glm::uvec4) * ClusterCellCapacity)
+					.setStructStride(sizeof(glm::uvec4))
 					.setInitialState(nvrhi::ResourceStates::ShaderResource)
 					.setKeepInitialState(true)
 					.setDebugName("LightClusterCells"));
@@ -591,7 +605,9 @@ namespace Penumbra {
 			ViewSetDirty = true;
 		}
 		if (commandList && !Clusters.Cells.empty())
-			commandList->writeBuffer(ClusterCellBuffer, Clusters.Cells.data(), Clusters.Cells.size() * sizeof(glm::uvec2));
+			commandList->writeBuffer(ClusterCellBuffer, Clusters.Cells.data(), Clusters.Cells.size() * sizeof(glm::uvec4));
+		if (commandList && !Rooms.empty())
+			commandList->writeBuffer(RoomBuffer, Rooms.data(), Rooms.size() * sizeof(GPU::Room));
 		if (commandList && !Clusters.Indices.empty())
 			commandList->writeBuffer(ClusterLightBuffer, Clusters.Indices.data(), Clusters.Indices.size() * sizeof(uint32_t));
 	}
@@ -1007,6 +1023,7 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(10, LightRoomBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(11, ClusterCellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(12, ClusterLightBuffer),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(13, RoomBuffer),
 			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
@@ -1450,6 +1467,26 @@ namespace Penumbra {
 		// A lamp in a room lights only inside it (Scene/RoomUtils.h, as perception): one that gets no shadow map still
 		// lights its own room, unshadowed, instead of going out.
 		const std::vector<RoomBox> rooms = GatherRooms(scene);
+		// The rooms dim the sky's ambient light inside them too: the smallest holding a point says how much (SkyLightAt).
+		Rooms.clear();
+		{
+			std::vector<size_t> order(rooms.size());
+			for (size_t i = 0; i < order.size(); i++)
+				order[i] = i;
+			auto volume = [&](size_t i) { return rooms[i].HalfExtents.x * rooms[i].HalfExtents.y * rooms[i].HalfExtents.z; };
+			std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return volume(a) < volume(b); });
+			for (size_t i : order)
+			{
+				// Every room, undimmed ones too: the smallest holding a point decides, as for the guards.
+				const RoomBox& room = rooms[i];
+				const glm::vec3 offset = -(room.ToLocal * room.Center);
+				GPU::Room& gpu = Rooms.emplace_back();
+				gpu.Row0 = glm::vec4(room.ToLocal[0][0], room.ToLocal[1][0], room.ToLocal[2][0], offset.x);
+				gpu.Row1 = glm::vec4(room.ToLocal[0][1], room.ToLocal[1][1], room.ToLocal[2][1], offset.y);
+				gpu.Row2 = glm::vec4(room.ToLocal[0][2], room.ToLocal[1][2], room.ToLocal[2][2], offset.z);
+				gpu.HalfExtents = glm::vec4(room.HalfExtents, room.SkyLight);
+			}
+		}
 		std::vector<bool> inRoom;
 		auto setRoom = [&](const GPU::Light& gpu) {
 			const std::optional<RoomBox> room = FindRoom(rooms, gpu.Position);
@@ -1788,7 +1825,8 @@ namespace Penumbra {
 			directional++;
 		view.DirectionalLightCount = directional;
 		impl.ClusterGrid = m_Settings.LightCulling ? MakeLightClusterGrid(m_Width, m_Height, camera.Projection) : LightClusterGrid{};
-		BuildLightClusters(impl.ClusterGrid, camera.View, camera.Projection, impl.Lights, impl.LightRooms, directional, impl.Clusters);
+		BuildLightClusters(impl.ClusterGrid, camera.View, camera.Projection, impl.Lights, impl.LightRooms, directional, impl.Rooms, impl.Clusters);
+		view.RoomCount = static_cast<uint32_t>(impl.Rooms.size());
 		view.ClusterCountX = impl.ClusterGrid.CountX;
 		view.ClusterCountY = impl.ClusterGrid.CountY;
 		view.ClusterCountZ = impl.ClusterGrid.CountZ;

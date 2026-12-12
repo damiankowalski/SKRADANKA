@@ -117,7 +117,8 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 		ao = g_AmbientOcclusion.SampleLevel(g_PointClamp, input.Position.xy * g_View.InvViewportSize, 0);
 
 	float3 color = EvaluateLights(input.WorldPosition, surface.Normal, V, surface.Albedo, surface.Metallic, surface.Roughness, input.Position.xy, viewDepth, noise);
-	color += EvaluateAmbient(surface.Normal, V, surface.Albedo, surface.Metallic, surface.Roughness, ao);
+	float skyLight = SkyLightAt(input.Position.xy, viewDepth, input.WorldPosition);
+	color += EvaluateAmbient(surface.Normal, V, surface.Albedo, surface.Metallic, surface.Roughness, ao, skyLight);
 	color += surface.Emissive;
 	color = ApplyFog(color, input.WorldPosition, input.Position.xy * g_View.InvViewportSize, viewDepth, g_FogVolume, g_LinearClamp);
 	return float4(color, surface.Alpha);

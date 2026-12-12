@@ -41,4 +41,32 @@ TEST_SUITE("Scene")
 		CHECK(InsideRoom(*inAlcove, { 7.05f, 1.0f, 0.0f }, RoomMargin));
 		CHECK_FALSE(InsideRoom(*inAlcove, { 7.2f, 1.0f, 0.0f }, RoomMargin));
 	}
+
+	TEST_CASE("Inside a room only its share of the sky's light: the smallest room holding a point says, 1 outside every room")
+	{
+		Scene scene;
+		Entity hall = scene.CreateEntity("Hall");
+		hall.Transform().Translation = { 0.0f, 2.0f, 0.0f };
+		auto& hallRoom = hall.AddComponent<RoomComponent>();
+		hallRoom.HalfExtents = { 10.0f, 2.0f, 10.0f };
+		hallRoom.SkyLight = 0.3f;
+		Entity porch = scene.CreateEntity("Porch"); // an open porch inside the hall's box: the sky's light in full
+		porch.Transform().Translation = { 8.0f, 1.5f, 0.0f };
+		auto& porchRoom = porch.AddComponent<RoomComponent>();
+		porchRoom.HalfExtents = { 1.5f, 1.5f, 2.0f };
+		porchRoom.SkyLight = 1.0f;
+		Entity cellar = scene.CreateEntity("Cellar");
+		cellar.Transform().Translation = { 30.0f, -2.0f, 0.0f };
+		auto& cellarRoom = cellar.AddComponent<RoomComponent>();
+		cellarRoom.HalfExtents = { 3.0f, 1.5f, 3.0f };
+		cellarRoom.SkyLight = -2.0f; // out of range: no light at all
+
+		const std::vector<RoomBox> rooms = GatherRooms(scene);
+		CHECK(SkyLightAt(rooms, { 0.0f, 1.0f, 0.0f }) == doctest::Approx(0.3f));
+		CHECK(SkyLightAt(rooms, { 8.5f, 1.0f, 0.0f }) == doctest::Approx(1.0f));
+		CHECK(SkyLightAt(rooms, { 30.0f, -2.0f, 1.0f }) == doctest::Approx(0.0f));
+		CHECK(SkyLightAt(rooms, { 0.0f, 1.0f, 15.0f }) == doctest::Approx(1.0f));
+		// Beyond the box (no margin, unlike the lamps): the wall's outer face takes the sky's light in full.
+		CHECK(SkyLightAt(rooms, { 10.05f, 1.0f, 5.0f }) == doctest::Approx(1.0f));
+	}
 }

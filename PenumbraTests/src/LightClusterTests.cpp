@@ -7,6 +7,7 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <chrono>
+#include <algorithm>
 #include <random>
 
 using namespace Penumbra;
@@ -51,7 +52,7 @@ namespace {
 
 	bool Lists(const LightClusters& clusters, uint32_t cluster, uint32_t light)
 	{
-		const glm::uvec2 cell = clusters.Cells[cluster];
+		const glm::uvec4 cell = clusters.Cells[cluster];
 		for (uint32_t j = 0; j < cell.y; j++)
 			if (clusters.Indices[cell.x + j] == light)
 				return true;
@@ -128,9 +129,9 @@ TEST_SUITE("Renderer")
 		}
 		LightClusters clusters;
 		const auto begin = std::chrono::steady_clock::now();
-		for (int pass = 0; pass < 20; pass++)
-			BuildLightClusters(grid, camera.View, camera.Projection, lights, rooms, 1, clusters);
-		MESSAGE("clusters built in ", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count() / 20.0, " ms");
+		for (int pass = 0; pass < 3; pass++)
+			BuildLightClusters(grid, camera.View, camera.Projection, lights, rooms, 1, {}, clusters);
+		MESSAGE("clusters built in ", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count() / 3.0, " ms");
 		REQUIRE(clusters.Cells.size() == grid.CellCount());
 
 		size_t reached = 0;
@@ -162,6 +163,53 @@ TEST_SUITE("Renderer")
 		CHECK(clusters.MostLights < 40);
 	}
 
+	TEST_CASE("Light clusters list every room holding a point in them, the smaller rooms first")
+	{
+		std::mt19937 random(11);
+		std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 1.7f, 0.0f }, glm::angleAxis(glm::radians(-40.0f), glm::vec3(0.0f, 1.0f, 0.0f)),
+			60.0f, 1600.0f / 900.0f, 0.05f, 500.0f);
+		const LightClusterGrid grid = MakeLightClusterGrid(1600, 900, camera.Projection);
+
+		// Rooms turned every which way, some nested, sorted smallest first as the renderer sorts them.
+		std::vector<GPU::Room> rooms;
+		for (int i = 0; i < 40; i++)
+		{
+			const GPU::LightRoom box = Room(glm::vec3(-30.0f + 60.0f * unit(random), 1.5f, -30.0f + 60.0f * unit(random)),
+				glm::vec3(0.5f + 6.0f * unit(random), 0.5f + 2.0f * unit(random), 0.5f + 6.0f * unit(random)), 360.0f * unit(random));
+			rooms.push_back({ box.Row0, box.Row1, box.Row2, glm::vec4(glm::vec3(box.HalfExtents), 0.5f) });
+		}
+		auto volume = [](const GPU::Room& room) { return room.HalfExtents.x * room.HalfExtents.y * room.HalfExtents.z; };
+		std::sort(rooms.begin(), rooms.end(), [&](const GPU::Room& a, const GPU::Room& b) { return volume(a) < volume(b); });
+
+		LightClusters clusters;
+		BuildLightClusters(grid, camera.View, camera.Projection, {}, {}, 0, rooms, clusters);
+		size_t inside = 0;
+		for (int sample = 0; sample < 20000; sample++)
+		{
+			const glm::vec2 pixel(1600.0f * unit(random), 900.0f * unit(random));
+			const float depth = std::exp(std::log(0.06f) + (std::log(80.0f) - std::log(0.06f)) * unit(random));
+			const glm::vec3 point = Unproject(camera, grid, pixel, depth);
+			const glm::uvec4 cell = clusters.Cells[LightClusterIndex(grid, pixel, depth)];
+			for (uint32_t r = 0; r < rooms.size(); r++)
+			{
+				GPU::LightRoom box{ rooms[r].Row0, rooms[r].Row1, rooms[r].Row2, glm::vec4(glm::vec3(rooms[r].HalfExtents), 1.0f) };
+				if (!Inside(box, point))
+					continue;
+				inside++;
+				bool listed = false;
+				for (uint32_t j = 0; j < cell.w; j++)
+					listed = listed || clusters.Indices[cell.z + j] == r;
+				CHECK(listed);
+			}
+		}
+		CHECK(inside > 1000);
+		// Each list in increasing order: the first room holding a point is the smallest.
+		for (const glm::uvec4& cell : clusters.Cells)
+			for (uint32_t j = 1; j < cell.w; j++)
+				CHECK(clusters.Indices[cell.z + j - 1] < clusters.Indices[cell.z + j]);
+	}
+
 	TEST_CASE("Light clusters leave out a lamp behind the eye, and a roomed lamp beyond its room's walls")
 	{
 		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 1.5f, 20.0f }, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), 60.0f, 1600.0f / 900.0f, 0.05f, 500.0f);
@@ -170,7 +218,7 @@ TEST_SUITE("Renderer")
 			PointLight({ 0.0f, 1.5f, 30.0f }, 5.0f) };
 		const std::vector<GPU::LightRoom> rooms = { GPU::LightRoom{}, Room({ 0.0f, 1.5f, 0.0f }, { 2.0f, 1.5f, 2.0f }), GPU::LightRoom{} };
 		LightClusters clusters;
-		BuildLightClusters(grid, camera.View, camera.Projection, lights, rooms, 0, clusters);
+		BuildLightClusters(grid, camera.View, camera.Projection, lights, rooms, 0, {}, clusters);
 
 		auto clusterAt = [&](const glm::vec3& world) {
 			const glm::vec4 clip = camera.Projection * camera.View * glm::vec4(world, 1.0f);
