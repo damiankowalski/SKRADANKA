@@ -50,6 +50,14 @@ namespace {
 		return glm::all(glm::lessThanEqual(local, glm::vec3(room.HalfExtents)));
 	}
 
+	// 0..1 from the generator's raw output: std::uniform_real_distribution differs between standard libraries, so
+	// the same seed would make other scenes on Windows than on macOS.
+	struct UnitRandom
+	{
+		std::mt19937 Generator;
+		float operator()() { return static_cast<float>(Generator() >> 8) / 16777216.0f; }
+	};
+
 	bool Lists(const LightClusters& clusters, uint32_t cluster, uint32_t light)
 	{
 		const glm::uvec4 cell = clusters.Cells[cluster];
@@ -102,8 +110,7 @@ TEST_SUITE("Renderer")
 
 	TEST_CASE("Light clusters list every light reaching a point in them, in and out of rooms, and few others")
 	{
-		std::mt19937 random(7);
-		std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+		UnitRandom unit{ std::mt19937(7) };
 		const RenderCamera camera = RenderCamera::Perspective({ 2.0f, 1.7f, 6.0f },
 			glm::angleAxis(glm::radians(25.0f), glm::vec3(0.0f, 1.0f, 0.0f)) * glm::angleAxis(glm::radians(-10.0f), glm::vec3(1.0f, 0.0f, 0.0f)),
 			60.0f, 1600.0f / 900.0f, 0.05f, 500.0f);
@@ -119,11 +126,11 @@ TEST_SUITE("Renderer")
 		rooms.emplace_back();
 		for (int i = 0; i < 120; i++)
 		{
-			const glm::vec3 position(-40.0f + 80.0f * unit(random), 4.0f * unit(random), -40.0f + 80.0f * unit(random));
-			lights.push_back(PointLight(position, 0.5f + 9.5f * unit(random)));
+			const glm::vec3 position(-40.0f + 80.0f * unit(), 4.0f * unit(), -40.0f + 80.0f * unit());
+			lights.push_back(PointLight(position, 0.5f + 9.5f * unit()));
 			if (i % 3 == 0)
-				rooms.push_back(Room(position + glm::vec3(unit(random) - 0.5f, 0.0f, unit(random) - 0.5f),
-					glm::vec3(1.0f + 4.0f * unit(random), 1.5f, 1.0f + 4.0f * unit(random)), 360.0f * unit(random)));
+				rooms.push_back(Room(position + glm::vec3(unit() - 0.5f, 0.0f, unit() - 0.5f),
+					glm::vec3(1.0f + 4.0f * unit(), 1.5f, 1.0f + 4.0f * unit()), 360.0f * unit()));
 			else
 				rooms.emplace_back();
 		}
@@ -137,8 +144,8 @@ TEST_SUITE("Renderer")
 		size_t reached = 0;
 		for (int sample = 0; sample < 20000; sample++)
 		{
-			const glm::vec2 pixel(1600.0f * unit(random), 900.0f * unit(random));
-			const float depth = std::exp(std::log(0.06f) + (std::log(150.0f) - std::log(0.06f)) * unit(random));
+			const glm::vec2 pixel(1600.0f * unit(), 900.0f * unit());
+			const float depth = std::exp(std::log(0.06f) + (std::log(150.0f) - std::log(0.06f)) * unit());
 			const glm::vec3 point = Unproject(camera, grid, pixel, depth);
 			const uint32_t cluster = LightClusterIndex(grid, pixel, depth);
 			for (uint32_t i = 1; i < lights.size(); i++)
@@ -165,8 +172,7 @@ TEST_SUITE("Renderer")
 
 	TEST_CASE("Light clusters list every room holding a point in them, the smaller rooms first")
 	{
-		std::mt19937 random(11);
-		std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+		UnitRandom unit{ std::mt19937(11) };
 		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 1.7f, 0.0f }, glm::angleAxis(glm::radians(-40.0f), glm::vec3(0.0f, 1.0f, 0.0f)),
 			60.0f, 1600.0f / 900.0f, 0.05f, 500.0f);
 		const LightClusterGrid grid = MakeLightClusterGrid(1600, 900, camera.Projection);
@@ -175,8 +181,8 @@ TEST_SUITE("Renderer")
 		std::vector<GPU::Room> rooms;
 		for (int i = 0; i < 40; i++)
 		{
-			const GPU::LightRoom box = Room(glm::vec3(-30.0f + 60.0f * unit(random), 1.5f, -30.0f + 60.0f * unit(random)),
-				glm::vec3(0.5f + 6.0f * unit(random), 0.5f + 2.0f * unit(random), 0.5f + 6.0f * unit(random)), 360.0f * unit(random));
+			const GPU::LightRoom box = Room(glm::vec3(-30.0f + 60.0f * unit(), 1.5f, -30.0f + 60.0f * unit()),
+				glm::vec3(0.5f + 6.0f * unit(), 0.5f + 2.0f * unit(), 0.5f + 6.0f * unit()), 360.0f * unit());
 			rooms.push_back({ box.Row0, box.Row1, box.Row2, glm::vec4(glm::vec3(box.HalfExtents), 0.5f) });
 		}
 		auto volume = [](const GPU::Room& room) { return room.HalfExtents.x * room.HalfExtents.y * room.HalfExtents.z; };
@@ -187,8 +193,8 @@ TEST_SUITE("Renderer")
 		size_t inside = 0;
 		for (int sample = 0; sample < 20000; sample++)
 		{
-			const glm::vec2 pixel(1600.0f * unit(random), 900.0f * unit(random));
-			const float depth = std::exp(std::log(0.06f) + (std::log(80.0f) - std::log(0.06f)) * unit(random));
+			const glm::vec2 pixel(1600.0f * unit(), 900.0f * unit());
+			const float depth = std::exp(std::log(0.06f) + (std::log(80.0f) - std::log(0.06f)) * unit());
 			const glm::vec3 point = Unproject(camera, grid, pixel, depth);
 			const glm::uvec4 cell = clusters.Cells[LightClusterIndex(grid, pixel, depth)];
 			for (uint32_t r = 0; r < rooms.size(); r++)
