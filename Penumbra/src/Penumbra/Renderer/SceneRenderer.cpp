@@ -8,6 +8,7 @@
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Core/Timer.h"
 #include "Penumbra/Renderer/GpuResourceCache.h"
+#include "Penumbra/Renderer/LightClusters.h"
 #include "Penumbra/Renderer/RenderDevice.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
 #include "Penumbra/Renderer/ShaderLibrary.h"
@@ -308,6 +309,13 @@ namespace Penumbra {
 		std::vector<MeshBatch> BatchShadowCasters(const std::vector<const DrawItem*>& items);
 		bool Instancing = true; // SceneRendererSettings::Instancing this frame
 
+		// Light culling (LightClusters.h): this frame's cluster grid and lists, in buffers that grow as views need.
+		LightClusterGrid ClusterGrid;
+		LightClusters Clusters;
+		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer;
+		size_t ClusterCellCapacity = 0, ClusterLightCapacity = 0;
+		void UploadClusters(nvrhi::ICommandList* commandList);
+
 		ShadowMotion Motion;
 		const Scene* MotionScene = nullptr;
 		bool StillLayers = true; // SceneRendererSettings::ShadowStillLayers this frame
@@ -438,7 +446,8 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2), nvrhi::BindingLayoutItem::Texture_SRV(3),
 				nvrhi::BindingLayoutItem::Texture_SRV(4), nvrhi::BindingLayoutItem::Texture_SRV(5), nvrhi::BindingLayoutItem::Texture_SRV(6),
 				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
-				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::Sampler(0),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(11),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
 		}
@@ -547,6 +556,44 @@ namespace Penumbra {
 				.setKeepInitialState(true)
 				.setDebugName("LightRooms"));
 		ReserveInstances(4096, 16384);
+		UploadClusters(nullptr);
+	}
+
+	void SceneRenderer::Impl::UploadClusters(nvrhi::ICommandList* commandList)
+	{
+		auto grow = [](size_t capacity, size_t needed) {
+			while (capacity < needed)
+				capacity = std::max<size_t>(capacity * 2, 4096);
+			return capacity;
+		};
+		const size_t cells = std::max<size_t>(Clusters.Cells.size(), 1);
+		const size_t lights = std::max<size_t>(Clusters.Indices.size(), 1);
+		if (!ClusterCellBuffer || cells > ClusterCellCapacity)
+		{
+			ClusterCellCapacity = grow(ClusterCellCapacity, cells);
+			ClusterCellBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(glm::uvec2) * ClusterCellCapacity)
+					.setStructStride(sizeof(glm::uvec2))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("LightClusterCells"));
+			ViewSetDirty = true;
+		}
+		if (!ClusterLightBuffer || lights > ClusterLightCapacity)
+		{
+			ClusterLightCapacity = grow(ClusterLightCapacity, lights);
+			ClusterLightBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(uint32_t) * ClusterLightCapacity)
+					.setStructStride(sizeof(uint32_t))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("LightClusterLights"));
+			ViewSetDirty = true;
+		}
+		if (commandList && !Clusters.Cells.empty())
+			commandList->writeBuffer(ClusterCellBuffer, Clusters.Cells.data(), Clusters.Cells.size() * sizeof(glm::uvec2));
+		if (commandList && !Clusters.Indices.empty())
+			commandList->writeBuffer(ClusterLightBuffer, Clusters.Indices.data(), Clusters.Indices.size() * sizeof(uint32_t));
 	}
 
 	void SceneRenderer::Impl::ReserveInstances(size_t instances, size_t shadowInstances)
@@ -959,6 +1006,7 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(5, prefiltered), nvrhi::BindingSetItem::Texture_SRV(6, BRDFLut),
 			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(10, LightRoomBuffer),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(11, ClusterCellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(12, ClusterLightBuffer),
 			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
@@ -1734,6 +1782,20 @@ namespace Penumbra {
 		view.FogJitter = fogHistory ? std::fmod(static_cast<float>(impl.FrameIndex) * 0.6180339f, 1.0f) : 0.5f;
 		view.PrevViewProj = fogHistory ? impl.PrevViewProj : view.ViewProj;
 		view.LightCount = static_cast<uint32_t>(impl.Lights.size());
+		// Light culling: directional lights lead the list (CollectLights); the clusters list the others.
+		uint32_t directional = 0;
+		while (directional < impl.Lights.size() && impl.Lights[directional].Type == GPU::LightDirectional)
+			directional++;
+		view.DirectionalLightCount = directional;
+		impl.ClusterGrid = m_Settings.LightCulling ? MakeLightClusterGrid(m_Width, m_Height, camera.Projection) : LightClusterGrid{};
+		BuildLightClusters(impl.ClusterGrid, camera.View, camera.Projection, impl.Lights, impl.LightRooms, directional, impl.Clusters);
+		view.ClusterCountX = impl.ClusterGrid.CountX;
+		view.ClusterCountY = impl.ClusterGrid.CountY;
+		view.ClusterCountZ = impl.ClusterGrid.CountZ;
+		view.ClusterTileSize = impl.ClusterGrid.TileSize;
+		view.ClusterNear = impl.ClusterGrid.Near;
+		view.ClusterScale = impl.ClusterGrid.Scale;
+		m_Statistics.MostClusterLights = impl.ClusterGrid.CountX > 0 ? impl.Clusters.MostLights : view.LightCount - directional;
 		view.HasEnvironment = impl.HasEnvironment ? 1u : 0u;
 		view.SkyboxIntensity = environment.SkyboxIntensity;
 		view.Exposure = environment.Exposure;
@@ -1745,6 +1807,7 @@ namespace Penumbra {
 		if (view.DirectionalShadowIndex < 0.0f)
 			view.CascadeCount = 1.0f;
 		commandList->writeBuffer(impl.ViewBuffer, &view, sizeof(view));
+		impl.UploadClusters(commandList);
 		if (!impl.Lights.empty())
 		{
 			commandList->writeBuffer(impl.LightBuffer, impl.Lights.data(), impl.Lights.size() * sizeof(GPU::Light));

@@ -140,7 +140,7 @@ TEST_SUITE("Debug")
 			monitor.AddFrame(sample, frame / 80.0, usage);
 		CHECK(monitor.GetSummary().Refresh == 1);
 
-		PerformanceRenderCounts counts{ 2303, 49400, 10, 53, 40, 27, 71 };
+		PerformanceRenderCounts counts{ 2303, 49400, 10, 53, 40, 27, 71, 12 };
 		counts.VideoMemoryBytes = 300ull << 20;
 		counts.GpuPasses = { { "shadows", 1.234f }, { "lighting", 6.0f } };
 		const glm::vec3 player(-60.0f, 0.05f, -3.0f);
@@ -151,6 +151,7 @@ TEST_SUITE("Debug")
 		CHECK(line["update_ms"].get<double>() == doctest::Approx(1.0));
 		CHECK(line["draws"].get<int>() == 2303);
 		CHECK(line["left_out_lamps"].get<int>() == 27);
+		CHECK(line["cluster_lights_max"].get<int>() == 12);
 		CHECK(line["shadow_views"].get<int>() == 53);
 		CHECK(line["shadow_copies"].get<int>() == 40);
 		CHECK(line["resident_mb"].get<double>() == doctest::Approx(256.0));

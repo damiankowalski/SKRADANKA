@@ -55,6 +55,10 @@ namespace Penumbra {
 		// Copies of one mesh part with one set of textures are drawn with one call. Off: one call each (the earlier
 		// way; --debug-ui noinstancing, to compare).
 		bool Instancing = true;
+		// Light culling: the screen is cut into clusters (tiles by depth slices) listing the lights that reach them, and a
+		// pixel loops over its cluster's lights only (LightClusters.h). Off: every pixel over every light (the earlier
+		// way; --debug-ui nolightculling, to compare).
+		bool LightCulling = true;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
 	};
@@ -69,6 +73,7 @@ namespace Penumbra {
 		uint32_t ShadowMaps = 0;  // lamps with a shadow map this frame (most of them kept from earlier frames)
 		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows, no shadow map left and no room: left out, not lit through walls
 		uint32_t CulledObjects = 0;
+		uint32_t MostClusterLights = 0; // the most point and spot lights one pixel loops over (its light cluster's)
 	};
 
 	// Physically based forward renderer:

@@ -59,8 +59,18 @@ namespace Penumbra::GPU {
 		uint32_t FogVolumeCount;
 		float FogJitter;      // 0..1, the slice offset of this frame's samples
 		glm::mat4 PrevViewProj;
+		// Light culling (Renderer/LightClusters.h): the cluster grid (0 columns: no grid, every light everywhere) and
+		// how many directional lights lead the light buffer (every pixel takes them; the clusters list the others).
+		uint32_t ClusterCountX;
+		uint32_t ClusterCountY;
+		uint32_t ClusterCountZ;
+		uint32_t DirectionalLightCount;
+		float ClusterTileSize;
+		float ClusterNear;
+		float ClusterScale;
+		float ClusterPadding;
 	};
-	static_assert(sizeof(ViewConstants) == 800, "ViewConstants must match Common.hlsli");
+	static_assert(sizeof(ViewConstants) == 832, "ViewConstants must match Common.hlsli");
 
 	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume

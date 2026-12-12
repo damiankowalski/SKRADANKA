@@ -185,49 +185,54 @@ float PointShadow(GPULight light, float3 worldPosition, float3 normal, float noi
 // Direct + image-based lighting
 // ---------------------------------------------------------------------------------------------
 
-float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metallic, float roughness, float viewDepth, float noise)
+// pixel: the pixel's position (SV_Position.xy), which picks its light cluster with viewDepth.
+float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metallic, float roughness, float2 pixel, float viewDepth, float noise)
 {
 	float3 result = 0.0;
-	for (uint i = 0; i < g_View.LightCount; i++)
+	// Directional lights lead the list and reach every pixel.
+	for (uint d = 0; d < g_View.DirectionalLightCount; d++)
 	{
-		GPULight light = g_Lights[i];
-		float3 L;
-		float attenuation = 1.0;
+		GPULight light = g_Lights[d];
 		float shadow = 1.0;
+		if (light.ShadowIndex >= 0)
+			shadow = DirectionalShadow(P, N, viewDepth, noise);
+		if (shadow <= 0.0)
+			continue;
+		result += EvaluateBRDF(N, V, -light.Direction, albedo, metallic, roughness) * light.Color * shadow;
+	}
 
-		if (light.Type == LightDirectional)
+	// The point and spot lights of the pixel's cluster.
+	uint first, count;
+	bool listed;
+	LightList(pixel, viewDepth, first, count, listed);
+	for (uint j = 0; j < count; j++)
+	{
+		uint i = ListedLight(first, j, listed);
+		GPULight light = g_Lights[i];
+		float3 toLight = light.Position - P;
+		float distance = length(toLight);
+		if (distance >= light.Range)
+			continue;
+		// Only the pixels in its range read the lamp's room (a separate test: || need not stop early).
+		if (!InsideRoom(i, P))
+			continue;
+		float3 L = toLight / max(distance, 1e-4);
+		float attenuation = DistanceAttenuation(distance, light.Range);
+		if (light.Type == LightSpot)
+			attenuation *= SpotAttenuation(-L, light.Direction, light.CosOuter, light.CosInner);
+		// A surface turned away from the lamp gets none of its light: no need to look at the shadow map.
+		if (attenuation <= 0.0 || dot(N, L) <= 0.0)
+			continue;
+		float shadow = 1.0;
+		if (light.ShadowIndex >= 0)
 		{
-			L = -light.Direction;
-			if (light.ShadowIndex >= 0)
-				shadow = DirectionalShadow(P, N, viewDepth, noise);
-		}
-		else
-		{
-			float3 toLight = light.Position - P;
-			float distance = length(toLight);
-			if (distance >= light.Range)
-				continue;
-			// Only the pixels in its range read the lamp's room (a separate test: || need not stop early).
-			if (!InsideRoom(i, P))
-				continue;
-			L = toLight / max(distance, 1e-4);
-			attenuation = DistanceAttenuation(distance, light.Range);
+			// if/else, not ?: (which may evaluate both shadows)
 			if (light.Type == LightSpot)
-				attenuation *= SpotAttenuation(-L, light.Direction, light.CosOuter, light.CosInner);
-			// A surface turned away from the lamp gets none of its light: no need to look at the shadow map.
-			if (attenuation <= 0.0 || dot(N, L) <= 0.0)
-				continue;
-			if (light.ShadowIndex >= 0)
-			{
-				// if/else, not ?: (which may evaluate both shadows)
-				if (light.Type == LightSpot)
-					shadow = SpotShadow(light, P, N, noise);
-				else
-					shadow = PointShadow(light, P, N, noise);
-			}
+				shadow = SpotShadow(light, P, N, noise);
+			else
+				shadow = PointShadow(light, P, N, noise);
 		}
-
-		if (attenuation <= 0.0 || shadow <= 0.0)
+		if (shadow <= 0.0)
 			continue;
 		result += EvaluateBRDF(N, V, L, albedo, metallic, roughness) * light.Color * attenuation * shadow;
 	}

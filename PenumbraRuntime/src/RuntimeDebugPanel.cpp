@@ -101,8 +101,10 @@ namespace Penumbra {
 				m_NoShadowStillLayers = true;
 			else if (name == "noinstancing") // one draw call per copy of a mesh (SceneRendererSettings::Instancing)
 				m_NoInstancing = true;
+			else if (name == "nolightculling") // every pixel loops over every light (SceneRendererSettings::LightCulling)
+				m_NoLightCulling = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing)", name);
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling)", name);
 			start = end + 1;
 		}
 		Input::SetGameInputBlocked(BlocksGameInput());
@@ -292,6 +294,8 @@ namespace Penumbra {
 			renderer.GetSettings().ShadowStillLayers = false;
 		if (m_NoInstancing)
 			renderer.GetSettings().Instancing = false;
+		if (m_NoLightCulling)
+			renderer.GetSettings().LightCulling = false;
 		m_PendingSample.RenderMs = renderMs;
 		m_PendingSample.GpuMs = renderer.GetGpuTimeMs();
 		m_Monitor.AddFrame(m_PendingSample, WallSeconds(), Platform::GetProcessUsage());
@@ -300,7 +304,7 @@ namespace Penumbra {
 			m_LoggedRefresh = m_Monitor.GetSummary().Refresh;
 			const SceneRendererStatistics& stats = renderer.GetStatistics();
 			PerformanceRenderCounts counts{ stats.DrawCalls, stats.Triangles, stats.Lights, stats.ShadowViews, stats.ShadowCopies,
-				stats.LeftOutLamps, stats.CulledObjects };
+				stats.LeftOutLamps, stats.CulledObjects, stats.MostClusterLights };
 			VideoMemoryInfo memory;
 			if (device.QueryVideoMemory(memory) && memory.HasUsage)
 				counts.VideoMemoryBytes = memory.UsedBytes;
@@ -397,6 +401,7 @@ namespace Penumbra {
 			Row("draws", std::format("{} calls, {:.1f}k triangles, {} lights, {} culled", stats.DrawCalls,
 							 static_cast<double>(stats.Triangles) / 1000.0, stats.Lights, stats.CulledObjects));
 			Row("shadows", std::format("{} lamps with a map, {} views drawn this frame", stats.ShadowMaps, stats.ShadowViews));
+			Row("  per pixel", std::format("at most {} lamps (light culling)", stats.MostClusterLights));
 			if (stats.LeftOutLamps > 0)
 				Row("  left out", std::format("{} lamps in view without a free shadow map", stats.LeftOutLamps));
 			const PhysicsWorld* physics = scene.GetPhysicsWorld();

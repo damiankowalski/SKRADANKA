@@ -15,11 +15,12 @@ window (nothing is drawn headless).
 `--debug-ui performance,panel,freelook` opens any of them at start; `notarget` ticks the panel's "Guards ignore the
 thief" from the start; `noshadowcache` draws the lamps' shadow maps the earlier way, whole at any change in their
 reach (to measure the still shadow layers against); `noinstancing` draws every copy of a mesh with its own call (to
-measure instancing against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
+measure instancing against); `nolightculling` has every pixel loop over every light (to measure light culling against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
 update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and
-shadow maps brought up to date by a copy (`shadow_copies`), culled objects, lamps left out, memory, graphics memory and the
+shadow maps brought up to date by a copy (`shadow_copies`), culled objects, lamps left out, the most lamps one pixel
+loops over (`cluster_lights_max`), memory, graphics memory and the
 thief's position); `Tools/Playtest/benchmark.py` reads them along a playtester route (docs/Playtest.md, "Benchmark").
 
 ## Size, sharpness and the user's settings

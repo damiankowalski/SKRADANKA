@@ -172,12 +172,39 @@ What was tried and dropped, measured on six fixed views (lighting pass, median):
 | Without skipping surfaces turned away from a lamp | 11.37 ms | the skip saves 0.6 ms: kept |
 | `?:` choosing the spot or point shadow replaced by if/else | 8.50 ms | `?:` evaluated both shadows |
 
+### Light culling (the fifth PR)
+
+The view is cut into clusters: 64-pixel tiles by 24 depth slices (the first to 1 m, the others log-spaced to 120 m,
+the last to the far plane), 25 x 15 x 24 at 1600 x 900 (`Renderer/LightClusters.h`). Every frame the CPU lists the
+point and spot lights reaching each cluster: the sphere of a lamp's range against the cluster's box, and, for a lamp in
+a room, the room's box too. A pixel (and a fog froxel) loops over its cluster's list; the sun stays every pixel's.
+`--debug-ui nolightculling` loops over every light, as before, to compare. The same route, the same build, one run
+after the other on the M1 Pro (1600 x 900, release):
+
+| | Every light | Light culling | Change |
+|---|---|---|---|
+| Frame (median) | 15.8 ms | 12.3 ms | -22% |
+| Frame (95%) | 21.2 ms | 15.8 ms | -26% |
+| GPU | 15.5 ms | 12.1 ms | -22% |
+| Lamps per pixel (max) | 122 | 59 | -52% |
+| GPU: lighting | 5.54 ms | 3.41 ms | -38% |
+| GPU: fog | 0.15 ms | 0.13 ms | -13% |
+| Samples over 16.7 ms | 377 of 1032 | 6 of 805 | |
+
+The route's samples over budget fall from a third to almost none: the manor's candlelit rooms no longer slow the whole
+frame. Building the lists cost 1.2 ms of the CPU's render at first (each lamp's every cluster within its sphere's
+screen box, each tested against its room corner by corner); bounding a lamp's reach by its room's box first, slice by
+slice, and testing a cluster against the room as one box brought that to 0.2 ms on six fixed views (CPU render 6.97
+ms every light, 7.14 ms culled; runs of the same build differ by 0.7 ms), 0.2 ms for 120 lamps in the unit test. The
+picture is the same: the renderer's test compares both ways to within one level of 255, and ten engine screenshots of
+Mission 1 and the stress test differ by 0.01-0.16 levels on average (flames).
+
 ### The order this suggests
 
 1. **The lamps' still shadow layers**: done (above).
 2. **A1 instancing**: done (above).
 3. **A4 room-bounded lights**: the lamps' half done (above); interiors dimming the sky's ambient light still to do.
-4. **A2 light culling**: the 95% frame in the candlelit rooms asks for it now.
+4. **A2 light culling**: done (above).
 5. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
    with the places that need them.
 

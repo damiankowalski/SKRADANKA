@@ -91,6 +91,7 @@ namespace Penumbra {
 		uint32_t ShadowCopies = 0;
 		uint32_t LeftOutLamps = 0;
 		uint32_t CulledObjects = 0;
+		uint32_t MostClusterLights = 0; // the most point and spot lights one pixel looped over (SceneRendererStatistics)
 		std::optional<uint64_t> VideoMemoryBytes; // graphics memory this process uses, when the driver says
 		// The GPU's time by pass in the last measured frame (SceneRenderer::GetGpuPassTimesMs), name and milliseconds.
 		std::vector<std::pair<std::string, float>> GpuPasses;
