@@ -207,17 +207,23 @@ float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metalli
 			float distance = length(toLight);
 			if (distance >= light.Range)
 				continue;
+			// Only the pixels in its range read the lamp's room (a separate test: || need not stop early).
+			if (!InsideRoom(i, P))
+				continue;
 			L = toLight / max(distance, 1e-4);
 			attenuation = DistanceAttenuation(distance, light.Range);
 			if (light.Type == LightSpot)
-			{
 				attenuation *= SpotAttenuation(-L, light.Direction, light.CosOuter, light.CosInner);
-				if (attenuation > 0.0 && light.ShadowIndex >= 0)
-					shadow = SpotShadow(light, P, N, noise);
-			}
-			else if (light.ShadowIndex >= 0)
+			// A surface turned away from the lamp gets none of its light: no need to look at the shadow map.
+			if (attenuation <= 0.0 || dot(N, L) <= 0.0)
+				continue;
+			if (light.ShadowIndex >= 0)
 			{
-				shadow = PointShadow(light, P, N, noise);
+				// if/else, not ?: (which may evaluate both shadows)
+				if (light.Type == LightSpot)
+					shadow = SpotShadow(light, P, N, noise);
+				else
+					shadow = PointShadow(light, P, N, noise);
 			}
 		}
 

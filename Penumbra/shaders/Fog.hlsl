@@ -147,6 +147,8 @@ void CSFogScatter(uint3 id : SV_DispatchThreadID)
 				float distance = length(toLight);
 				if (distance >= lamp.Range)
 					continue;
+				if (!InsideRoom(i, position))
+					continue;
 				L = toLight / max(distance, 1e-4);
 				attenuation = DistanceAttenuation(distance, lamp.Range);
 				if (lamp.Type == LightSpot)
