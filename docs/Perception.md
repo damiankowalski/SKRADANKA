@@ -9,7 +9,8 @@ corners, the AI lab guard end to end).
 ## Pipeline (per guard, 10 Hz; suspicion integrates every frame)
 
 1. **Silhouette sampling** — each `PerceptionTarget` has 5–9 control points (default 7). For every point
-   inside the view cone and distance: a physics ray from the eye checks occlusion (`f` = visible fraction).
+   inside the view cone and distance: a physics ray from the eye checks occlusion (`f` = visible fraction). Leaves
+   only thin it: a point seen through them counts for what gets through (see Foliage below).
 2. **Luminances** — `L_p`: the target is a rounded body, not a wall: every light contributes
    `E·(1 + cos θ)/2`, where θ is between the light and the direction to the guard (a figure lit from the
    side or behind is still partly visible), plus light bounced up from the floor it stands on
@@ -310,6 +311,27 @@ sphere with a faint glow, `docs/Fog.md`): guards see through it, glow included, 
 * **Try it**: `Scenes/PerceptionLab.pscene` has a bank of mist lit from inside behind (6, -1) and a lamp in a puff
   of mist between the guard and the lit doorway, in front of (-7, 0.4) (`docs/art/perception/FogGlow.jsonl` renders
   both from the guard's eye).
+
+## Foliage: leaves thin the sight, they do not end it
+
+A hedge, a vine, a grate, the vineyard's rows: a body whose `RigidBody.SightDensity` is below 1 (a wall is 1, the
+default) is foliage. The owner chose this rule over cutting the guards' rays through the leaves' holes:
+
+* **Sight**: a silhouette point seen through a clump counts `1 − density`, through two `(1 − d₁)(1 − d₂)`, up to
+  `MaxFoliageLayers` (8) clumps; below 0.1% it is hidden. `f` is the sum of what gets through over all points, and the
+  means of the contrast, the luminances and the fog are weighted the same way: a hedge thins the thief, it does not
+  paint him over. A density of 0.85 (a thick hedge) leaves 15% of him: seen late or not at all; 0.2 (a vine) barely
+  changes anything. `ai.visibility` reports it as `foliage_transmittance` (1 with no leaves in the way).
+* **Background**: the first thing behind the thief, a hedge included: standing in front of one, he is seen against
+  its dark leaves.
+* **Light**: a lamp lights through leaves by the same share (the guards' light on the thief and the fog's glow), as
+  the shadows on screen let light through the leaves' holes.
+* **Walk-through bushes** are triggers with a `SightDensity` below 1: perception's rays meet them (an ordinary trigger
+  stays invisible to the eye). A trigger with density 1 is ignored as before; `TransparentToSight` wins over both.
+* **Not for the ear, nor the player's fog of war**: noises pass leaves unmuffled, and the player sees what is behind
+  them (on screen, through the holes); neither treats them as walls.
+
+Tests: `PerceptionTests.cpp` ("Foliage: ..."), `FogOfWarTests.cpp` ("Leaves do not hide guards ...").
 
 ## Cost
 

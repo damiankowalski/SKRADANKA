@@ -142,7 +142,7 @@ namespace Penumbra {
 			if (!entity)
 				return false;
 			if (const RigidBodyComponent* body = entity->TryGetComponent<RigidBodyComponent>();
-				body && (body->TransparentToSight || body->IsTrigger || body->Type == RigidBodyType::Dynamic))
+				body && (body->TransparentToSight || body->IsTrigger || body->IsFoliage() || body->Type == RigidBodyType::Dynamic))
 				return false;
 			// Nothing a character is or carries (his own collider, a shield on his arm).
 			for (Entity current = *entity; current; current = current.GetParent())

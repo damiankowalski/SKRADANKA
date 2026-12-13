@@ -665,6 +665,7 @@ namespace Penumbra {
 			table["motion"] = result.Motion;
 			table["atmosphere"] = result.Atmosphere; // smoke (and fog when it is not seen lit)
 			table["fog_transmittance"] = result.FogTransmittance;
+			table["foliage_transmittance"] = result.FoliageTransmittance;
 			table["fog_glow_front"] = result.FogGlowFront;
 			table["fog_glow_behind"] = result.FogGlowBehind;
 			table["self_contrast"] = result.SelfContrast;

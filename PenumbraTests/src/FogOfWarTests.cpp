@@ -119,6 +119,18 @@ TEST_SUITE("FogOfWar")
 		CHECK_FALSE(fog.CanSeeEntity(behindWall));
 	}
 
+	TEST_CASE("Leaves do not hide guards from the player: the screen shows them through the holes")
+	{
+		FogLevel level;
+		Entity hedge = Test::CreateBox(level.SceneInstance, "Hedge", { 2.5f, 1.0f, -3.0f }, { 0.6f, 1.0f, 0.3f });
+		hedge.AddComponent<RigidBodyComponent>().SightDensity = 0.8f;
+		Entity behindHedge = level.AddGuard("BehindHedge", { 5.0f, 0.0f, -6.0f });
+		Entity behindWall = level.AddGuard("BehindWall", { 0.0f, 0.0f, -6.0f });
+		level.Start();
+		CHECK_FALSE(level.Fog().IsHidden(behindHedge));
+		CHECK(level.Fog().IsHidden(behindWall));
+	}
+
 	TEST_CASE("Turning the camera turns the cone")
 	{
 		FogLevel level;

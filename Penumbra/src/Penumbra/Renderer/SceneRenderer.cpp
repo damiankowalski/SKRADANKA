@@ -1202,7 +1202,7 @@ namespace Penumbra {
 					current.HasComponent<BoneAttachmentComponent>())
 					return false;
 				if (const RigidBodyComponent* body = current.TryGetComponent<RigidBodyComponent>();
-					body && (body->TransparentToSight || body->IsTrigger || body->Type == RigidBodyType::Dynamic))
+					body && (body->TransparentToSight || body->IsTrigger || body->IsFoliage() || body->Type == RigidBodyType::Dynamic))
 					return false;
 			}
 			return true;

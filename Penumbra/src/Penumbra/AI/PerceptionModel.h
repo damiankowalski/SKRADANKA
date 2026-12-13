@@ -2,6 +2,8 @@
 
 #include "Penumbra/Scene/Components.h"
 
+#include <initializer_list>
+
 // Pure functions implementing the silhouette-contrast perception model
 // (docs/GAME ENGINE SKRADANKA.md, section 4). No scene or physics access here,
 // which keeps every formula independently unit-testable.
@@ -9,6 +11,15 @@
 namespace Penumbra::PerceptionModel {
 
 	constexpr float Epsilon = 1e-3f;
+
+	// Foliage (docs/Perception.md, "Foliage"): a sight line or a light ray passes at most this many clumps of leaves
+	// (RigidBodyComponent::SightDensity), each letting (1 - density) through; below the least share it counts as
+	// stopped.
+	constexpr int MaxFoliageLayers = 8;
+	constexpr float MinFoliageTransmittance = 1e-3f;
+
+	// What gets through clumps of the given densities, one after another: the product of (1 - density).
+	float FoliageTransmittance(std::initializer_list<float> densities);
 
 	// 4.2: Weber-style relative contrast between background and target luminance.
 	// C = |Lb - Lp| / max(Lb, Lp, eps), in [0, 1]. eps is the eye's noise floor: when both

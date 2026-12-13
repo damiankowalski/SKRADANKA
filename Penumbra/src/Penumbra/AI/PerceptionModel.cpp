@@ -7,6 +7,14 @@
 
 namespace Penumbra::PerceptionModel {
 
+	float FoliageTransmittance(std::initializer_list<float> densities)
+	{
+		float transmittance = 1.0f;
+		for (float density : densities)
+			transmittance *= 1.0f - std::clamp(density, 0.0f, 1.0f);
+		return transmittance;
+	}
+
 	float WeberContrast(float backgroundLuminance, float targetLuminance, float floor)
 	{
 		const float lb = std::max(backgroundLuminance, 0.0f);

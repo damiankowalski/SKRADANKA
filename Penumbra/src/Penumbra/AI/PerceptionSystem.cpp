@@ -278,16 +278,46 @@ namespace Penumbra {
 		return doorsOnly ? std::optional<float>(loss) : std::nullopt;
 	}
 
-	bool PerceptionSystem::IsSightBlocker(UUID entityID, const std::vector<UUID>& ignore)
+	float PerceptionSystem::SightStop(UUID entityID, const std::vector<UUID>& ignore)
 	{
 		if (Contains(ignore, entityID))
-			return false;
+			return 0.0f;
 		std::optional<Entity> entity = m_Scene.TryGetEntityByUUID(entityID);
 		if (!entity)
-			return false;
+			return 0.0f;
 		if (const RigidBodyComponent* body = entity->TryGetComponent<RigidBodyComponent>())
-			return !body->TransparentToSight && !body->IsTrigger;
-		return true;
+			return body->SightStop();
+		return 1.0f;
+	}
+
+	bool PerceptionSystem::IsSightBlocker(UUID entityID, const std::vector<UUID>& ignore)
+	{
+		return SightStop(entityID, ignore) >= 1.0f;
+	}
+
+	float PerceptionSystem::SightTransmittance(const glm::vec3& from, const glm::vec3& to, const std::vector<UUID>& ignore)
+	{
+		const PhysicsWorld* physics = m_Scene.GetPhysicsWorld();
+		const glm::vec3 offset = to - from;
+		const float distance = glm::length(offset);
+		if (!physics || distance <= Math::Epsilon)
+			return 1.0f;
+		const glm::vec3 direction = offset / distance;
+		// Each clump of leaves once (a ray leaving a clump's collider would meet it again from inside).
+		std::vector<UUID> passed;
+		auto filter = [&](UUID entity) { return !Contains(passed, entity) && SightStop(entity, ignore) > 0.0f; };
+		float transmittance = 1.0f;
+		for (int clump = 0; clump < PerceptionModel::MaxFoliageLayers; clump++)
+		{
+			const std::optional<RaycastHit> hit = physics->Raycast(from, direction, distance, filter, true);
+			if (!hit)
+				return transmittance;
+			transmittance *= 1.0f - SightStop(hit->Entity, ignore);
+			if (transmittance <= PerceptionModel::MinFoliageTransmittance)
+				return 0.0f;
+			passed.push_back(hit->Entity);
+		}
+		return 0.0f;
 	}
 
 	float PerceptionSystem::OpticalDepth(const glm::vec3& from, const glm::vec3& to)
@@ -374,7 +404,8 @@ namespace Penumbra {
 		const glm::vec3 targetPosition = m_Scene.GetWorldPosition(target);
 		const glm::mat4 targetFrame = Math::ComposeTransform(targetPosition, m_Scene.GetWorldRotation(target), glm::vec3(1.0f));
 
-		auto sightFilter = [&](UUID entity) { return IsSightBlocker(entity, bothIgnore); };
+		// The background is the first thing behind the thief, a hedge included.
+		auto backgroundFilter = [&](UUID entity) { return SightStop(entity, bothIgnore) > 0.0f; };
 		const TargetLighting& lighting = GetTargetLighting(target);
 		const float reflectance = VisionReflectance(target);
 
@@ -391,10 +422,11 @@ namespace Penumbra {
 			float Background = 0.0f;
 			float BackgroundDistance = 0.0f;
 			float Zone = 1.0f;
+			float Weight = 1.0f; // the share of its sight line that gets through leaves
 		};
 		std::vector<PointSample> samples;
 		samples.reserve(targetComponent.SilhouettePoints.size());
-		float angleSum = 0.0f, distanceSum = 0.0f;
+		float angleSum = 0.0f, distanceSum = 0.0f, weightSum = 0.0f;
 		result.TotalPoints = static_cast<uint32_t>(targetComponent.SilhouettePoints.size());
 
 		for (const glm::vec3& localPoint : targetComponent.SilhouettePoints)
@@ -409,11 +441,14 @@ namespace Penumbra {
 			if (angle > halfFov)
 				continue;
 
-			// 1. Is the point itself visible from the eye?
-			if (physics->Raycast(eye, toPoint, distance, sightFilter))
+			// 1. Is the point itself visible from the eye? Through leaves it counts only for what gets through
+			//    (docs/Perception.md, "Foliage").
+			const float weight = SightTransmittance(eye, point, bothIgnore);
+			if (weight <= 0.0f)
 				continue;
 
 			PointSample sample;
+			sample.Weight = weight;
 			sample.Point = point;
 			sample.Direction = toPoint;
 			// 2. Target luminance: the body is rounded, so it is lit by everything around it as seen
@@ -430,7 +465,7 @@ namespace Penumbra {
 			// 3. Background luminance: continue the sight line through the target.
 			sample.Background = m_Provider->SkyLuminance();
 			sample.BackgroundDistance = perception.ViewDistance * BackgroundRangeMultiplier;
-			if (std::optional<RaycastHit> hit = physics->Raycast(point, toPoint, sample.BackgroundDistance, sightFilter))
+			if (std::optional<RaycastHit> hit = physics->Raycast(point, toPoint, sample.BackgroundDistance, backgroundFilter, true))
 			{
 				const SurfaceSample surface = m_Provider->GetSurface(hit->Entity);
 				const float backgroundIlluminance = m_Provider->Illuminance(hit->Point + hit->Normal * 0.02f, hit->Normal, { hit->Entity });
@@ -439,8 +474,9 @@ namespace Penumbra {
 			}
 			sample.Zone = PerceptionModel::ZoneContrastFactor(angle, focusHalfFov, perception.PeripheralContrast);
 			samples.push_back(sample);
-			angleSum += angle;
-			distanceSum += distance;
+			angleSum += angle * weight;
+			distanceSum += distance * weight;
+			weightSum += weight;
 		}
 
 		result.VisiblePoints = static_cast<uint32_t>(samples.size());
@@ -450,7 +486,9 @@ namespace Penumbra {
 				perception.DarkSensitivity, perception.GlareSensitivity);
 			return result;
 		}
-		const float visible = static_cast<float>(result.VisiblePoints);
+		// Means over the visible points weigh each by what of it gets through the leaves (1 without leaves).
+		const float visible = weightSum;
+		result.FoliageTransmittance = weightSum / static_cast<float>(result.VisiblePoints);
 
 		// 4. The fog on the way (docs/Perception.md, "Fog"). Seen lit, it is what the player sees: the thief's
 		//    light comes through it dimmed (T1) with the fog's glow in front added (S1); the background comes
@@ -478,8 +516,8 @@ namespace Penumbra {
 			float behindDistance = 0.0f;
 			for (const PointSample& sample : samples)
 			{
-				middle += sample.Point;
-				behindDistance += sample.BackgroundDistance;
+				middle += sample.Point * sample.Weight;
+				behindDistance += sample.BackgroundDistance * sample.Weight;
 			}
 			middle /= visible;
 			behindDistance /= visible;
@@ -499,19 +537,20 @@ namespace Penumbra {
 
 		for (const PointSample& sample : samples)
 		{
+			const float w = sample.Weight;
 			const float smoke = SmokeOpticalDepth(eye, sample.Point);
-			smokeSum += smoke;
+			smokeSum += smoke * w;
 			if (!fogGlow)
 			{
 				// Fog only dims the contrast (no fog, or the glow switched off: the model before it).
 				const float fogDepth = fog.IsEmpty() ? 0.0f : fog.OpticalDepth(eye, sample.Point);
-				fogSum += fogDepth;
+				fogSum += fogDepth * w;
 				const float own = selfContrast(sample, 1.0f, 0.0f);
-				selfSum += own;
-				contrastSum += std::max(PerceptionModel::WeberContrast(sample.Background, sample.Target, perception.LuminanceFloor), own) * sample.Zone;
-				targetLumSum += sample.Target;
-				backgroundLumSum += sample.Background;
-				transmittanceSum += std::exp(-fogDepth);
+				selfSum += own * w;
+				contrastSum += std::max(PerceptionModel::WeberContrast(sample.Background, sample.Target, perception.LuminanceFloor), own) * sample.Zone * w;
+				targetLumSum += sample.Target * w;
+				backgroundLumSum += sample.Background * w;
+				transmittanceSum += std::exp(-fogDepth) * w;
 				continue;
 			}
 			const float t1 = std::exp(-fog.OpticalDepth(eye, sample.Point));
@@ -521,13 +560,13 @@ namespace Penumbra {
 			const float apparentTarget = sample.Target * t1 + s1;
 			const float apparentBackground = (sample.Background * t2 + s2) * t1 + s1;
 			const float own = selfContrast(sample, t1, s1);
-			selfSum += own;
-			contrastSum += std::max(PerceptionModel::WeberContrast(apparentBackground, apparentTarget, perception.LuminanceFloor), own) * sample.Zone;
-			targetLumSum += apparentTarget;
-			backgroundLumSum += apparentBackground;
-			transmittanceSum += t1;
-			glowFrontSum += s1;
-			glowBehindSum += s2;
+			selfSum += own * w;
+			contrastSum += std::max(PerceptionModel::WeberContrast(apparentBackground, apparentTarget, perception.LuminanceFloor), own) * sample.Zone * w;
+			targetLumSum += apparentTarget * w;
+			backgroundLumSum += apparentBackground * w;
+			transmittanceSum += t1 * w;
+			glowFrontSum += s1 * w;
+			glowBehindSum += s2 * w;
 		}
 
 		result.VisibleFraction = visible / static_cast<float>(result.TotalPoints);

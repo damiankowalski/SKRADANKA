@@ -124,17 +124,21 @@ namespace Penumbra {
 		class EntityBodyFilter final : public JPH::BodyFilter
 		{
 		public:
-			explicit EntityBodyFilter(const PhysicsEntityFilter& filter) : m_Filter(filter) {}
+			explicit EntityBodyFilter(const PhysicsEntityFilter& filter, bool includeSensors = false)
+				: m_Filter(filter), m_IncludeSensors(includeSensors)
+			{
+			}
 
 			bool ShouldCollideLocked(const JPH::Body& body) const override
 			{
-				if (body.IsSensor())
+				if (body.IsSensor() && !m_IncludeSensors)
 					return false;
 				return !m_Filter || m_Filter(UUID(body.GetUserData()));
 			}
 
 		private:
 			const PhysicsEntityFilter& m_Filter;
+			bool m_IncludeSensors = false;
 		};
 
 		class ContactCollector final : public JPH::ContactListener
@@ -605,7 +609,7 @@ namespace Penumbra {
 	bool PhysicsWorld::HasCharacter(UUID entity) const { return m_Impl->Characters.contains(entity); }
 
 	std::optional<RaycastHit> PhysicsWorld::Raycast(const glm::vec3& origin, const glm::vec3& direction, float maxDistance,
-		const PhysicsEntityFilter& filter) const
+		const PhysicsEntityFilter& filter, bool includeSensors) const
 	{
 		const float length = glm::length(direction);
 		if (length < Math::Epsilon || maxDistance <= 0.0f)
@@ -616,7 +620,7 @@ namespace Penumbra {
 		JPH::RayCastSettings settings;
 		settings.mBackFaceModeTriangles = JPH::EBackFaceMode::IgnoreBackFaces;
 		JPH::ClosestHitCollisionCollector<JPH::CastRayCollector> collector;
-		const EntityBodyFilter bodyFilter(filter);
+		const EntityBodyFilter bodyFilter(filter, includeSensors);
 		m_Impl->System->GetNarrowPhaseQuery().CastRay(ray, settings, collector, {}, {}, bodyFilter);
 		if (!collector.HadHit())
 			return std::nullopt;

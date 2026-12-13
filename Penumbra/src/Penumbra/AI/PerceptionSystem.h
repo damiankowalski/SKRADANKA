@@ -43,6 +43,9 @@ namespace Penumbra {
 		// contrast with the background.
 		float SelfContrast = 0.0f;
 		float Distance = 0.0f;
+		// The mean share of the visible points' sight lines that gets through leaves (RigidBodyComponent::SightDensity):
+		// each point counts this much towards VisibleFraction and the means above. 1 with no leaves in the way.
+		float FoliageTransmittance = 1.0f;
 		uint32_t VisiblePoints = 0;
 		uint32_t TotalPoints = 0;
 	};
@@ -151,7 +154,12 @@ namespace Penumbra {
 		// visionElapsed > 0 re-evaluates vision and adaptation over that much time.
 		void UpdateObserver(Entity observer, float dt, float visionElapsed);
 		float EnvironmentLuminanceFor(Entity observer, float extraLuminanceSum, uint32_t extraSamples);
+		// The share of a sight line the entity stops (RigidBodyComponent::SightStop): 0 not in the way, 1 a wall.
+		float SightStop(UUID entity, const std::vector<UUID>& ignore);
+		// A wall to the eye and the ear: it stops a sight line whole (leaves only thin it, and sound passes them).
 		bool IsSightBlocker(UUID entity, const std::vector<UUID>& ignore);
+		// The share of a sight line that gets from one point to another through leaves: 0 behind a wall.
+		float SightTransmittance(const glm::vec3& from, const glm::vec3& to, const std::vector<UUID>& ignore);
 		// Surface.SoundLoss of a body (negative: a wall).
 		float SoundLossOf(UUID entity);
 		// Levels lost by sound going straight from one point to another through doors (Surface.SoundLoss),

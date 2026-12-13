@@ -12,6 +12,9 @@
 
 namespace Penumbra {
 
+	using PerceptionModel::MaxFoliageLayers;
+	using PerceptionModel::MinFoliageTransmittance;
+
 	namespace {
 		constexpr float ShadowBias = 0.03f;
 		constexpr float DirectionalShadowDistance = 200.0f;
@@ -114,11 +117,11 @@ namespace Penumbra {
 		}
 	}
 
-	bool AnalyticLuminanceProvider::IsOccluded(const glm::vec3& point, const LightSample& light, const std::vector<UUID>& ignore) const
+	float AnalyticLuminanceProvider::Transmittance(const glm::vec3& point, const LightSample& light, const std::vector<UUID>& ignore) const
 	{
 		const PhysicsWorld* physics = m_Scene.GetPhysicsWorld();
 		if (!physics || !light.CastsShadows)
-			return false;
+			return 1.0f;
 
 		glm::vec3 direction;
 		float distance;
@@ -132,24 +135,37 @@ namespace Penumbra {
 			direction = light.Position - point;
 			distance = glm::length(direction);
 			if (distance < Math::Epsilon)
-				return false;
+				return 1.0f;
 			direction /= distance;
 		}
 
-		auto filter = [&](UUID entity) {
-			if (Contains(ignore, entity) || Contains(light.Related, entity))
-				return false;
+		// Walls stop the light; leaves (RigidBodyComponent::SightDensity) let a share of it through, each clump once.
+		std::vector<UUID> passed;
+		auto stopOf = [&](UUID entity) {
+			if (Contains(ignore, entity) || Contains(light.Related, entity) || Contains(passed, entity))
+				return 0.0f;
 			std::optional<Entity> hit = m_Scene.TryGetEntityByUUID(entity);
-			if (hit)
-			{
-				const RigidBodyComponent* body = hit->TryGetComponent<RigidBodyComponent>();
-				if (body && (body->TransparentToSight || body->IsTrigger))
-					return false;
-			}
-			return true;
+			if (!hit)
+				return 0.0f;
+			const RigidBodyComponent* body = hit->TryGetComponent<RigidBodyComponent>();
+			return body ? body->SightStop() : 1.0f;
 		};
+		auto filter = [&](UUID entity) { return stopOf(entity) > 0.0f; };
 		const glm::vec3 start = point + direction * ShadowBias;
-		return physics->Raycast(start, direction, std::max(distance - ShadowBias * 2.0f, 0.0f), filter).has_value();
+		const float length = std::max(distance - ShadowBias * 2.0f, 0.0f);
+		float transmittance = 1.0f;
+		for (int clump = 0; clump < MaxFoliageLayers; clump++)
+		{
+			const std::optional<RaycastHit> hit = physics->Raycast(start, direction, length, filter, true);
+			if (!hit)
+				return transmittance;
+			const float stop = stopOf(hit->Entity);
+			transmittance *= 1.0f - stop;
+			if (transmittance <= MinFoliageTransmittance)
+				return 0.0f;
+			passed.push_back(hit->Entity);
+		}
+		return 0.0f;
 	}
 
 	float PointLighting::Facing(const glm::vec3& normal) const
@@ -220,7 +236,10 @@ namespace Penumbra {
 				if (light.Type == LightSample::Kind::Spot)
 					contribution *= LightUtils::SpotAttenuation(-toLight, light.Direction, light.CosOuter, light.CosInner);
 			}
-			if (contribution <= 1e-6f || IsOccluded(point, light, ignore))
+			if (contribution <= 1e-6f)
+				continue;
+			contribution *= Transmittance(point, light, ignore);
+			if (contribution <= 1e-6f)
 				continue;
 			lighting.Lights.push_back({ toLight, contribution });
 		}
@@ -254,7 +273,8 @@ namespace Penumbra {
 				continue;
 			if (light.RenderShadows)
 			{
-				if (IsOccluded(point, light, none))
+				strength *= Transmittance(point, light, none);
+				if (strength <= 1e-7f)
 					continue;
 			}
 			else if (light.Type != LightSample::Kind::Directional)

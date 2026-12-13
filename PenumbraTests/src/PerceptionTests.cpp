@@ -616,6 +616,113 @@ TEST_SUITE("Perception")
 		lab.SceneInstance.OnRuntimeStop();
 	}
 
+	TEST_CASE("Foliage: each clump lets (1 - SightDensity) of a sight line through; walls, glass and triggers as before")
+	{
+		CHECK(PerceptionModel::FoliageTransmittance({}) == 1.0f);
+		CHECK(Test::Near(PerceptionModel::FoliageTransmittance({ 0.6f }), 0.4f, 1e-6f));
+		CHECK(Test::Near(PerceptionModel::FoliageTransmittance({ 0.5f, 0.5f }), 0.25f, 1e-6f));
+		CHECK(PerceptionModel::FoliageTransmittance({ 1.5f }) == 0.0f);
+		CHECK(PerceptionModel::FoliageTransmittance({ -1.0f }) == 1.0f);
+
+		RigidBodyComponent body;
+		CHECK(body.SightStop() == 1.0f); // a wall
+		CHECK_FALSE(body.IsFoliage());
+		body.IsTrigger = true;
+		CHECK(body.SightStop() == 0.0f); // a trigger volume, as before
+		body.SightDensity = 0.7f;
+		CHECK(Test::Near(body.SightStop(), 0.7f, 1e-6f)); // a bush the thief walks into
+		CHECK(body.IsFoliage());
+		body.IsTrigger = false;
+		body.SightDensity = -0.5f;
+		CHECK(body.SightStop() == 0.0f);
+		body.SightDensity = 0.7f;
+		body.TransparentToSight = true;
+		CHECK(body.SightStop() == 0.0f); // glass wins
+		CHECK_FALSE(body.IsFoliage());
+	}
+
+	TEST_CASE("Foliage: a guard sees a thief through a hedge in proportion to what gets through, and later; sound passes it")
+	{
+		// A lit thief in front of a glowing wall (seen at once), with hedges (walk-through triggers) between.
+		auto run = [](std::initializer_list<float> densities) {
+			StealthLab lab;
+			lab.Wall(-9.0f, 0.3f, 2.0f);
+			float z = -3.0f;
+			for (float density : densities)
+			{
+				Entity hedge = Test::CreateBox(lab.SceneInstance, "Hedge", { 0.0f, 1.5f, z }, { 3.0f, 1.5f, 0.4f }, glm::vec4(0.1f, 0.2f, 0.1f, 1.0f));
+				auto& body = hedge.AddComponent<RigidBodyComponent>();
+				body.IsTrigger = density < 1.0f; // walk-through leaves; the solid one is a wall
+				body.SightDensity = density;
+				z -= 1.5f;
+			}
+			lab.Guard.GetComponent<PerceptionComponent>().SuspicionFloor = 0.0f;
+			lab.Start();
+			lab.SceneInstance.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+			GlowRun result;
+			result.Seen = lab.Visibility();
+			PerceptionSystem& perception = *lab.SceneInstance.GetPerceptionSystem();
+			const glm::vec3 behind(0.0f, 1.0f, -7.0f);
+			const float open = PerceptionModel::HeardLevel(5.0f, glm::distance(behind, glm::vec3(0.0f, 1.65f, 0.0f)));
+			if (std::all_of(densities.begin(), densities.end(), [](float density) { return density < 1.0f; }))
+				CHECK(Test::Near(perception.HearingLevel(lab.Guard, behind, 5.0f), open, 0.01f)); // leaves do not muffle
+			result.Time = lab.TimeToSuspicion(0.3f, 10.0f);
+			lab.SceneInstance.OnRuntimeStop();
+			return result;
+		};
+		const GlowRun clear = run({});
+		const GlowRun none = run({ 0.0f });
+		const GlowRun half = run({ 0.5f });
+		const GlowRun twoHalves = run({ 0.5f, 0.5f });
+		const GlowRun dense = run({ 0.85f });
+		const GlowRun solid = run({ 1.0f });
+
+		REQUIRE(clear.Seen.VisiblePoints > 0);
+		CHECK(clear.Seen.FoliageTransmittance == 1.0f);
+		CHECK(Test::Near(none.Seen.VisibleFraction, clear.Seen.VisibleFraction, 1e-5f));
+		CHECK(Test::Near(none.Seen.Stimulus, clear.Seen.Stimulus, 1e-4f));
+		CHECK(Test::Near(half.Seen.FoliageTransmittance, 0.5f, 1e-5f));
+		CHECK(Test::Near(half.Seen.VisibleFraction, clear.Seen.VisibleFraction * 0.5f, 1e-5f));
+		CHECK(Test::Near(twoHalves.Seen.VisibleFraction, clear.Seen.VisibleFraction * 0.25f, 1e-5f));
+		CHECK(Test::Near(dense.Seen.VisibleFraction, clear.Seen.VisibleFraction * 0.15f, 1e-5f));
+		CHECK(solid.Seen.VisiblePoints == 0);
+		CHECK(solid.Time < 0.0f);
+		// The contrast is what is seen of him: the hedge thins him, it does not paint him over.
+		CHECK(Test::Near(half.Seen.Contrast, clear.Seen.Contrast, 1e-4f));
+		CHECK(half.Seen.Stimulus < clear.Seen.Stimulus);
+		CHECK(dense.Seen.Stimulus < half.Seen.Stimulus);
+
+		REQUIRE(clear.Time > 0.0f);
+		REQUIRE(half.Time > 0.0f);
+		CHECK(half.Time > clear.Time);
+		CHECK((dense.Time < 0.0f || dense.Time > half.Time));
+	}
+
+	TEST_CASE("Foliage: a lamp lights through leaves as much as a guard sees through them")
+	{
+		auto lit = [](float density) {
+			StealthLab lab;
+			lab.PointLight({ 0.0f, 2.0f, 0.0f }, 10.0f, 10.0f);
+			if (density >= 0.0f)
+			{
+				Entity leaves = Test::CreateBox(lab.SceneInstance, "Leaves", { 0.0f, 1.5f, -3.0f }, { 2.0f, 2.0f, 0.3f });
+				leaves.AddComponent<RigidBodyComponent>().SightDensity = density;
+			}
+			lab.Start();
+			lab.SceneInstance.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+			const float luminance = lab.SceneInstance.GetPerceptionSystem()->SampleLuminance({ 0.0f, 1.0f, -6.0f });
+			lab.SceneInstance.OnRuntimeStop();
+			return luminance;
+		};
+		const float open = lit(-1.0f);
+		const float wall = lit(1.0f);
+		const float half = lit(0.5f);
+		const float sparse = lit(0.2f);
+		CHECK(wall < open * 0.5f);
+		CHECK(Test::Near(half, (open + wall) * 0.5f, open * 0.01f));
+		CHECK(Test::Near(sparse, wall + (open - wall) * 0.8f, open * 0.01f));
+	}
+
 	TEST_CASE("A noise keeps a guard busy as long as it was strong, then he calms down")
 	{
 		StealthLab lab;
