@@ -575,7 +575,14 @@ Each package still needs its own brief and the owner's approval before it starts
    done in this PR: a model small on screen is drawn from PropGen's lighter files (`_lod1`, `_lod2`), and not at all
    under 0.4% of the screen's height (`Renderer/LevelOfDetail.h`; no table of size classes: the share of the screen
    sorts a cup from a bed). The triangles 498,000 -> 284,000, the frame 12.1 -> 11.5 ms (median), 15.0 -> 14.6 ms (95%)
-   on the M1 Pro; the picture unchanged to the eye. Next: A5 alpha-tested materials.
+   on the M1 Pro; the picture unchanged to the eye. **Alpha-tested materials (A5)**, in two PRs (the owner's choice):
+   the picture, done in this PR: `Material`'s `AlphaCutoff` and `DoubleSided` (glTF `MASK`, `doubleSided`) cut holes
+   where the albedo's alpha is low, in the prepass, the lighting, the shadows and the fog of war's eye map; a
+   double-sided material without a cutoff (the characters') culls no face and cuts nothing. The stress test is unchanged
+   (frame 11.6 -> 11.8 ms, within the runs' noise; graphics memory +23 MB, the shadow casters' larger records). Next, the
+   guards' rule for leaves (the owner chose density): leaves have a density 0-1, and a silhouette point seen through a
+   clump counts (1 - density) per clump, so a thick hedge nearly hides the thief and a single vine barely; a perception
+   change with a playtest before and after.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

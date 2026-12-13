@@ -93,9 +93,23 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	return surface;
 }
 
+// Alpha-tested materials (ALPHA_TEST: leaves, grates): the pixels whose alpha is below the cutoff are cut out, in the
+// prepass and the lighting pass alike, so the depth and the colour agree.
+void ClipCutout(VertexOutput input)
+{
+#ifdef ALPHA_TEST
+	DrawConstants draw = g_Instances[input.Instance];
+	float alpha = draw.BaseColor.a;
+	if (draw.TextureFlags & 1)
+		alpha *= g_AlbedoTexture.Sample(g_LinearWrap, input.TexCoord * draw.UVScale + draw.UVOffset).a;
+	clip(alpha - draw.AlphaCutoff);
+#endif
+}
+
 // Depth + view-space normal prepass (feeds SSAO).
 float4 PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Target0
 {
+	ClipCutout(input);
 	float3 N = normalize(input.Normal);
 	if (!frontFace)
 		N = -N;
@@ -105,6 +119,7 @@ float4 PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 
 float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Target0
 {
+	ClipCutout(input);
 	SurfaceData surface = GetSurface(input, frontFace);
 	float3 V = g_View.CameraPosition - input.WorldPosition;
 	float distance = length(V);

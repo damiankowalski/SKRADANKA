@@ -222,6 +222,42 @@ TEST_SUITE("Assets")
 		AssetManager::Clear();
 	}
 
+	TEST_CASE("glTF alpha modes: MASK is alpha tested at its cutoff (0.5 by default), BLEND translucent, doubleSided both sides")
+	{
+		Test::TemporaryProject project;
+		const std::vector<uint8_t> pixels(4 * 4 * 4, 200);
+		REQUIRE(TextureImporter::WritePNG(project.GetAssetDirectory() / "Meshes" / "albedo.png", 4, 4, pixels.data(), 16));
+		nlohmann::json gltf = nlohmann::json::parse(MakeTriangleGltf("albedo.png"));
+		gltf["materials"][0]["alphaMode"] = "MASK";
+		gltf["materials"][0]["alphaCutoff"] = 0.3;
+		gltf["materials"][0]["doubleSided"] = true;
+		gltf["materials"].push_back({ { "name", "Ivy" }, { "alphaMode", "MASK" } });
+		gltf["materials"].push_back({ { "name", "Glass" }, { "alphaMode", "BLEND" } });
+		gltf["materials"].push_back({ { "name", "Never" }, { "alphaMode", "MASK" }, { "alphaCutoff", 0.0 } });
+		project.WriteAsset("Meshes/Leaves.gltf", gltf.dump());
+
+		std::string error;
+		std::optional<MeshData> mesh = GltfImporter::Import(project.GetAssetDirectory() / "Meshes" / "Leaves.gltf", error);
+		REQUIRE_MESSAGE(mesh, error);
+		REQUIRE(mesh->Materials.size() >= 4);
+		CHECK(mesh->Materials[0].AlphaCutoff == doctest::Approx(0.3f));
+		CHECK(mesh->Materials[0].DoubleSided);
+		CHECK_FALSE(mesh->Materials[0].AlphaBlend);
+		CHECK(mesh->Materials[1].AlphaCutoff == doctest::Approx(0.5f));
+		CHECK_FALSE(mesh->Materials[1].DoubleSided);
+		CHECK(mesh->Materials[2].AlphaCutoff == 0.0f);
+		CHECK(mesh->Materials[2].AlphaBlend);
+		// A cutoff of 0 would cut nothing: it is kept just above, so the material stays alpha tested.
+		CHECK(mesh->Materials[3].AlphaCutoff > 0.0f);
+		CHECK(mesh->Materials[3].AlphaCutoff < 0.01f);
+		// Opaque by default.
+		project.WriteAsset("Meshes/Triangle.gltf", MakeTriangleGltf("albedo.png"));
+		std::optional<MeshData> plain = GltfImporter::Import(project.GetAssetDirectory() / "Meshes" / "Triangle.gltf", error);
+		REQUIRE_MESSAGE(plain, error);
+		CHECK(plain->Materials[0].AlphaCutoff == 0.0f);
+		CHECK_FALSE(plain->Materials[0].DoubleSided);
+	}
+
 	TEST_CASE("glTF material variants (KHR_materials_variants) map each primitive to a material per variant")
 	{
 		Test::TemporaryProject project;

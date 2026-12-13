@@ -744,6 +744,84 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Alpha-tested materials: a sheet's transparent half is cut out on screen and in its shadow; both sides are drawn")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// The sun from up and to the side: the canopy's shadow falls a metre beyond its +x edge, onto bare ground.
+		Entity sun = scene.CreateEntity("Sun");
+		sun.Transform().Rotation = Math::LookRotation(glm::vec3(1.0f, -1.0f, 0.0f));
+		auto& light = sun.AddComponent<DirectionalLightComponent>();
+		light.Intensity = 3.0f;
+		light.CastShadows = true;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 10.0f, 0.5f, 10.0f }, glm::vec4(0.7f, 0.7f, 0.7f, 1.0f));
+
+		// A 4 x 1 texture: its first half fully transparent, its second opaque. The plane's u runs along +z.
+		std::vector<uint8_t> texels(4 * 4, 255);
+		texels[3] = 0;
+		texels[7] = 0;
+		REQUIRE(TextureImporter::WritePNG(fixture.Project.GetAssetDirectory() / "Textures" / "Holes.png", 4, 1, texels.data(), 16));
+		Entity canopy = scene.CreateEntity("Canopy");
+		canopy.Transform().Translation = { 0.0f, 1.0f, 0.0f };
+		canopy.Transform().Scale = { 4.0f, 1.0f, 4.0f };
+		canopy.AddComponent<MeshComponent>().Mesh = "builtin:plane";
+		auto& material = canopy.AddComponent<MaterialComponent>();
+		material.BaseColor = glm::vec4(1.0f, 0.0f, 0.0f, 1.0f);
+		material.EmissiveColor = glm::vec3(1.0f, 0.0f, 0.0f);
+		material.EmissiveIntensity = 1.0f; // red from either side, lit or not
+		material.AlbedoTexture = "Textures/Holes.png";
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 9.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 60.0f,
+			aspect, 0.5f, 100.0f);
+		const glm::uvec2 solid = RendererFixture::ToPixel(above, { 0.0f, 1.0f, 1.2f });
+		const glm::uvec2 hole = RendererFixture::ToPixel(above, { 0.0f, 1.0f, -1.2f });
+		const glm::uvec2 shadowUnderSolid = RendererFixture::ToPixel(above, { 2.5f, 0.0f, 1.2f });
+		const glm::uvec2 shadowUnderHole = RendererFixture::ToPixel(above, { 2.5f, 0.0f, -1.2f });
+		auto redness = [](const glm::vec3& c) { return c.r - std::max(c.g, c.b); };
+		auto brightness = [](const glm::vec3& c) { return Math::Luminance(c); };
+
+		// Opaque (no cutoff): the whole sheet is red and its whole shadow dark.
+		std::vector<uint8_t> pixels = fixture.RenderFrame(above);
+		CHECK(redness(RendererFixture::Pixel(pixels, solid.x, solid.y)) > 0.5f);
+		CHECK(redness(RendererFixture::Pixel(pixels, hole.x, hole.y)) > 0.5f);
+		const float shadowed = brightness(RendererFixture::Pixel(pixels, shadowUnderSolid.x, shadowUnderSolid.y));
+		CHECK(brightness(RendererFixture::Pixel(pixels, shadowUnderHole.x, shadowUnderHole.y)) == doctest::Approx(shadowed).epsilon(0.05));
+
+		// Alpha tested: the transparent half is gone, the ground shows through it and is lit through it.
+		material.AlphaCutoff = 0.5f;
+		pixels = fixture.RenderFrame(above);
+		CHECK(redness(RendererFixture::Pixel(pixels, solid.x, solid.y)) > 0.5f);
+		const glm::vec3 throughHole = RendererFixture::Pixel(pixels, hole.x, hole.y);
+		CHECK(redness(throughHole) < 0.05f);
+		CHECK(brightness(throughHole) > 0.1f); // the grey ground, lit by the sun through the hole
+		CHECK(brightness(RendererFixture::Pixel(pixels, shadowUnderSolid.x, shadowUnderSolid.y)) == doctest::Approx(shadowed).epsilon(0.05));
+		CHECK(brightness(RendererFixture::Pixel(pixels, shadowUnderHole.x, shadowUnderHole.y)) > shadowed + 0.1f);
+
+		// From below, a one-sided sheet shows nothing (its back is culled); a double-sided one its red half.
+		const RenderCamera below = RenderCamera::Perspective({ 0.0f, 0.2f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, 1.0f, -0.001f)), 60.0f,
+			aspect, 0.1f, 100.0f);
+		const glm::uvec2 solidFromBelow = RendererFixture::ToPixel(below, { 0.0f, 1.0f, 0.8f });
+		const glm::uvec2 holeFromBelow = RendererFixture::ToPixel(below, { 0.0f, 1.0f, -0.8f });
+		material.AlphaCutoff = 0.0f;
+		pixels = fixture.RenderFrame(below);
+		CHECK(redness(RendererFixture::Pixel(pixels, solidFromBelow.x, solidFromBelow.y)) < 0.05f);
+		material.DoubleSided = true;
+		pixels = fixture.RenderFrame(below);
+		CHECK(redness(RendererFixture::Pixel(pixels, solidFromBelow.x, solidFromBelow.y)) > 0.5f);
+		CHECK(redness(RendererFixture::Pixel(pixels, holeFromBelow.x, holeFromBelow.y)) > 0.5f);
+		material.AlphaCutoff = 0.5f;
+		pixels = fixture.RenderFrame(below);
+		CHECK(redness(RendererFixture::Pixel(pixels, solidFromBelow.x, solidFromBelow.y)) > 0.5f);
+		CHECK(redness(RendererFixture::Pixel(pixels, holeFromBelow.x, holeFromBelow.y)) < 0.05f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Levels of detail: a prop far away is drawn from its lighter files, and not at all past its draw distance")
 	{
 		RendererFixture fixture;

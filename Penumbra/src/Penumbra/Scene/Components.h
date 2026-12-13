@@ -153,6 +153,10 @@ namespace Penumbra {
 		glm::vec2 UVOffset{ 0.0f };
 		// Alpha blending for translucent surfaces (smoke, glass).
 		bool Translucent = false;
+		// Above 0, alpha tested: where the albedo texture's alpha (times BaseColor's) is below it the surface is cut out,
+		// on screen and in its shadow (leaves, grates, cobwebs). 0: opaque.
+		float AlphaCutoff = 0.0f;
+		bool DoubleSided = false; // drawn from both sides: a leaf card, a grate, a cobweb
 	};
 
 	struct DirectionalLightComponent

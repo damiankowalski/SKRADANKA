@@ -51,6 +51,10 @@ namespace Penumbra {
 		float Roughness = 0.6f;
 		glm::vec3 Emissive{ 0.0f };
 		bool AlphaBlend = false;
+		// Above 0, alpha tested (glTF alphaMode MASK): pixels whose albedo alpha is below it are cut out, in every pass
+		// and every shadow (leaves, grates). 0: opaque.
+		float AlphaCutoff = 0.0f;
+		bool DoubleSided = false; // drawn from both sides (glTF doubleSided): a leaf card, a grate
 		TextureIndex AlbedoTexture = -1;
 		TextureIndex NormalTexture = -1;
 		TextureIndex MetallicRoughnessTexture = -1;
