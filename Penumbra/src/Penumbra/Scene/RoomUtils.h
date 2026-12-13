@@ -7,9 +7,10 @@
 #include <optional>
 #include <vector>
 
-// Rooms (RoomComponent): the boxes that bound the lamps standing in them. Shared by the renderer (mirrored in
-// shaders/Lighting.hlsli, InsideRoom, and Fog.hlsl) and the perception system, so a guard sees a lamp light exactly
-// where the player sees it. Change both or neither.
+// Rooms (RoomComponent): the boxes that bound the lamps standing in them and dim the sky's ambient light inside.
+// Shared by the renderer (mirrored in shaders/ViewBindings.hlsli, InsideRoom and SkyLightAt, Lighting.hlsli and
+// Fog.hlsl) and the perception system, so a guard sees a lamp light exactly where the player sees it. Change both or
+// neither.
 
 namespace Penumbra {
 
@@ -24,6 +25,7 @@ namespace Penumbra {
 		glm::vec3 Center{ 0.0f };
 		glm::mat3 ToLocal{ 1.0f }; // world directions into the room's axes (its rotation, inverted)
 		glm::vec3 HalfExtents{ 0.0f };
+		float SkyLight = 1.0f; // RoomComponent::SkyLight, 0..1
 	};
 
 	// The scene's enabled rooms.
@@ -34,5 +36,9 @@ namespace Penumbra {
 
 	// The room a lamp at `point` belongs to: the smallest whose box holds it; none outside every room.
 	std::optional<RoomBox> FindRoom(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+
+	// The share of the sky's ambient light reaching a point: the smallest room holding it says (SkyLight), 1 outside
+	// every room.
+	float SkyLightAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
 
 }

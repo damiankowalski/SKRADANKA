@@ -68,7 +68,7 @@ namespace Penumbra::GPU {
 		float ClusterTileSize;
 		float ClusterNear;
 		float ClusterScale;
-		float ClusterPadding;
+		uint32_t RoomCount; // rooms dimming the sky's light (g_Rooms)
 	};
 	static_assert(sizeof(ViewConstants) == 832, "ViewConstants must match Common.hlsli");
 
@@ -111,6 +111,17 @@ namespace Penumbra::GPU {
 		glm::vec4 HalfExtents{ 0.0f };
 	};
 	static_assert(sizeof(LightRoom) == 64, "LightRoom must match Common.hlsli");
+
+	// A room (Scene/RoomUtils.h) dimming the sky's ambient light inside it: world to its axes as rows (xyz), its centre
+	// folded into w, its half extents (xyz) and SkyLight (w). The renderer's list is sorted smallest first.
+	struct Room
+	{
+		glm::vec4 Row0{ 0.0f };
+		glm::vec4 Row1{ 0.0f };
+		glm::vec4 Row2{ 0.0f };
+		glm::vec4 HalfExtents{ 0.0f };
+	};
+	static_assert(sizeof(Room) == 64, "Room must match Common.hlsli");
 
 	struct DrawConstants
 	{

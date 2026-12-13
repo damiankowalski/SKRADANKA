@@ -239,7 +239,8 @@ float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metalli
 	return result;
 }
 
-float3 EvaluateAmbient(float3 N, float3 V, float3 albedo, float metallic, float roughness, float ao)
+// skyLight: the share of the sky's light reaching the point (SkyLightAt: dimmed inside a room).
+float3 EvaluateAmbient(float3 N, float3 V, float3 albedo, float metallic, float roughness, float ao, float skyLight)
 {
 	float NdotV = max(dot(N, V), 1e-4);
 	float3 F0 = lerp(float3(0.04, 0.04, 0.04), albedo, metallic);
@@ -261,6 +262,8 @@ float3 EvaluateAmbient(float3 N, float3 V, float3 albedo, float metallic, float 
 	}
 
 	float2 brdf = g_BRDFLut.SampleLevel(g_LinearClamp, float2(NdotV, roughness), 0);
+	irradiance *= skyLight;
+	prefiltered *= skyLight;
 	float3 diffuse = kd * albedo * irradiance;
 	float3 specular = prefiltered * (F * brdf.x + brdf.y);
 	// Specular occlusion approximation from ambient occlusion.

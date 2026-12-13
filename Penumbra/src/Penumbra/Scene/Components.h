@@ -594,6 +594,9 @@ namespace Penumbra {
 	struct RoomComponent
 	{
 		glm::vec3 HalfExtents{ 4.0f, 1.5f, 4.0f };
+		// The share of the sky's ambient light (EnvironmentComponent's AmbientColor or sky map) reaching inside: 0 a
+		// windowless cellar, 1 an open yard. A point in several rooms takes the smallest one's.
+		float SkyLight = 0.3f;
 		bool Enabled = true;
 	};
 

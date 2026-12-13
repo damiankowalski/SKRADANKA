@@ -1353,6 +1353,54 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("A room dims the sky's ambient light inside it, on screen as for the guards, with or without light culling")
+	{
+		// Only the ambient light (no lamps, no sun): a floor under a room's box with SkyLight 0.25 next to open floor.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.4f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		const RenderCamera camera = fixture.Camera();
+		const glm::vec3 insidePoint(-2.0f, 0.0f, 0.0f), outsidePoint(2.0f, 0.0f, 0.0f);
+		const glm::uvec2 inside = RendererFixture::ToPixel(camera, insidePoint), outside = RendererFixture::ToPixel(camera, outsidePoint);
+		auto perceived = [&](const glm::vec3& point) {
+			AnalyticLuminanceProvider provider(scene);
+			provider.BeginFrame(0.0f);
+			return provider.GatherLighting(point, {}).Ambient;
+		};
+
+		const std::vector<uint8_t> open = fixture.RenderFrame(camera);
+		const float openInside = Math::Luminance(RendererFixture::Pixel(open, inside.x, inside.y));
+		CHECK(openInside == doctest::Approx(Math::Luminance(RendererFixture::Pixel(open, outside.x, outside.y))).epsilon(0.02));
+		const float openAmbient = perceived(insidePoint);
+		CHECK(openAmbient > 0.0f);
+
+		Entity room = scene.CreateEntity("Room");
+		room.Transform().Translation = { -2.0f, 1.5f, 0.0f };
+		auto& bounds = room.AddComponent<RoomComponent>();
+		bounds.HalfExtents = { 1.5f, 1.5f, 3.0f };
+		bounds.SkyLight = 0.25f;
+		for (bool culling : { true, false })
+		{
+			CAPTURE(culling);
+			fixture.Renderer->GetSettings().LightCulling = culling;
+			const std::vector<uint8_t> dimmed = fixture.RenderFrame(camera);
+			const float dimInside = Math::Luminance(RendererFixture::Pixel(dimmed, inside.x, inside.y));
+			const float dimOutside = Math::Luminance(RendererFixture::Pixel(dimmed, outside.x, outside.y));
+			CHECK(dimOutside == doctest::Approx(openInside).epsilon(0.02));
+			// A quarter of the light, through the tonemap's curve: clearly darker, not black.
+			CHECK(dimInside < openInside * 0.75f);
+			CHECK(dimInside > 0.02f);
+		}
+		CHECK(perceived(insidePoint) == doctest::Approx(openAmbient * 0.25f));
+		CHECK(perceived(outsidePoint) == doctest::Approx(openAmbient));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Guards' fog glow agrees with the renderer's: the CPU estimate along sight lines matches the froxels")
 	{
 		// Perception integrates the fog's glow on the CPU (FogMedium::Integrate with the lamps' FogLight); the

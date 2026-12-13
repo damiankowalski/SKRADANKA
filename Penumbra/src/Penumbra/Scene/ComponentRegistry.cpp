@@ -425,6 +425,7 @@ namespace Penumbra {
 		void VisitFields(RoomComponent& c, V&& v)
 		{
 			v("HalfExtents", c.HalfExtents, "m");
+			v("SkyLight", c.SkyLight);
 			v("Enabled", c.Enabled);
 		}
 

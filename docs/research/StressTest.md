@@ -203,7 +203,8 @@ Mission 1 and the stress test differ by 0.01-0.16 levels on average (flames).
 
 1. **The lamps' still shadow layers**: done (above).
 2. **A1 instancing**: done (above).
-3. **A4 room-bounded lights**: the lamps' half done (above); interiors dimming the sky's ambient light still to do.
+3. **A4 room-bounded lights**: done: the lamps' half (above), and interiors dimming the sky's ambient light (`Room`'s
+   `SkyLight`, the sixth PR; no cost to measure: a pixel tests the few rooms its light cluster lists).
 4. **A2 light culling**: done (above).
 5. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
    with the places that need them.

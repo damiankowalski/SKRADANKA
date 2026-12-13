@@ -72,7 +72,7 @@ struct ViewConstants
 	float ClusterTileSize;
 	float ClusterNear;
 	float ClusterScale;
-	float ClusterPadding;
+	uint RoomCount;           // rooms dimming the sky's light (g_Rooms)
 };
 
 struct GPULight
@@ -97,6 +97,15 @@ struct GPULightRoom
 	float4 Row1;
 	float4 Row2;
 	float4 HalfExtents; // xyz with RoomMargin added; w 0: no room
+};
+
+// A room dimming the sky's ambient light (RendererTypes.h GPU::Room); g_Rooms is sorted smallest first.
+struct GPURoom
+{
+	float4 Row0;        // world to room axes, the centre folded into w
+	float4 Row1;
+	float4 Row2;
+	float4 HalfExtents; // xyz half extents, w SkyLight
 };
 
 // Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of

@@ -60,7 +60,8 @@ namespace Penumbra {
 			m_Lights.push_back(std::move(sample));
 		}
 
-		const std::vector<RoomBox> rooms = GatherRooms(m_Scene);
+		m_Rooms = GatherRooms(m_Scene);
+		const std::vector<RoomBox>& rooms = m_Rooms;
 		for (auto [handle, light] : registry.view<PointLightComponent>().each())
 		{
 			if (!light.Enabled)
@@ -197,7 +198,8 @@ namespace Penumbra {
 	PointLighting AnalyticLuminanceProvider::GatherLighting(const glm::vec3& point, const std::vector<UUID>& ignore) const
 	{
 		PointLighting lighting;
-		lighting.Ambient = m_Ambient;
+		// Inside a room only its share of the sky's ambient light (RoomComponent::SkyLight), as on screen.
+		lighting.Ambient = m_Ambient > 0.0f ? m_Ambient * SkyLightAt(m_Rooms, point) : 0.0f;
 		for (const LightSample& light : m_Lights)
 		{
 			float contribution = 0.0f;
