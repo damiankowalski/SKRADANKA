@@ -6,6 +6,7 @@
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/ImGui/ImGuiFonts.h"
 #include "Penumbra/ImGui/ImGuiRenderer.h"
+#include "Penumbra/Renderer/LevelOfDetail.h"
 #include "Penumbra/Renderer/RenderDevice.h"
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
@@ -740,6 +741,97 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Renderer->GetStatistics().DrawCalls == 2 * 17);
 		CHECK(fixture.Renderer->GetStatistics().Triangles == 2 * 17 * 12);
 		CHECK(oneByOne == pixels);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Levels of detail: a prop far away is drawn from its lighter files, and not at all past its draw distance")
+	{
+		RendererFixture fixture;
+		std::string error;
+		REQUIRE_MESSAGE(Project::Load(std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "project.json", error), error);
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Entity sun = scene.CreateEntity("Sun");
+		sun.Transform().Rotation = Math::LookRotation(glm::vec3(0.3f, -0.6f, -1.0f));
+		// From behind the eye: the keg's near side lit, on black (no sky).
+		auto& light = sun.AddComponent<DirectionalLightComponent>();
+		light.Intensity = 3.0f;
+		light.CastShadows = false;
+		// PropGen's keg: 304 triangles, 172 at LOD1, 38 at LOD2 (the files next to it).
+		const std::string kegPath = "Models/Props/barrel/barrel_keg.glb";
+		Entity keg = scene.CreateEntity("Keg");
+		keg.AddComponent<MeshComponent>().Mesh = kegPath;
+		const auto full = AssetManager::GetMesh(kegPath);
+		REQUIRE(full);
+		const uint32_t fullTriangles = static_cast<uint32_t>(full->Indices.size() / 3);
+		const uint32_t lightestTriangles = static_cast<uint32_t>(AssetManager::GetMeshLevel(kegPath, 2)->Indices.size() / 3);
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 0.25f, 0.0f }, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), 60.0f, aspect, 0.1f, 500.0f);
+		auto placeAt = [&](float distance) {
+			keg.Transform().Translation = glm::vec3(0.0f, 0.0f, -distance);
+			return SelectLevelOfDetail(ScreenHeightShare(full->Bounds, scene.GetWorldTransform(keg), camera.Position, camera.Projection));
+		};
+		const glm::uvec2 center = RendererFixture::ToPixel(camera, { 0.0f, 0.25f, -15.0f });
+		const glm::uvec2 beside = RendererFixture::ToPixel(camera, { 3.0f, 0.25f, -15.0f });
+		const SceneRendererStatistics& statistics = fixture.Renderer->GetStatistics();
+
+		// Near: full detail (a prepass and a lighting pass: each triangle twice).
+		REQUIRE(placeAt(3.0f) == 0);
+		fixture.RenderFrame(camera);
+		CHECK(statistics.LighterObjects == 0);
+		CHECK(statistics.Triangles == 2 * fullTriangles);
+
+		// 15 m: the lighter file, the keg still where it stands, its colour much as at full detail.
+		REQUIRE(placeAt(15.0f) == 1);
+		const std::vector<uint8_t> lighter = fixture.RenderFrame(camera);
+		CHECK(statistics.LighterObjects == 1);
+		CHECK(statistics.Triangles < 2 * fullTriangles);
+		fixture.Renderer->GetSettings().LevelsOfDetail = false;
+		const std::vector<uint8_t> detailed = fixture.RenderFrame(camera);
+		CHECK(statistics.LighterObjects == 0);
+		CHECK(statistics.Triangles == 2 * fullTriangles);
+		fixture.Renderer->GetSettings().LevelsOfDetail = true;
+		const glm::vec3 kegColour = RendererFixture::Pixel(lighter, center.x, center.y);
+		const glm::vec3 sky = RendererFixture::Pixel(lighter, beside.x, beside.y);
+		CHECK(glm::length(kegColour - sky) > 0.1f);
+		CHECK(glm::length(kegColour - RendererFixture::Pixel(detailed, center.x, center.y)) < 0.1f);
+
+		// 30 m: the lightest; 250 m: not drawn at all.
+		REQUIRE(placeAt(30.0f) == 2);
+		fixture.RenderFrame(camera);
+		CHECK(statistics.LighterObjects == 1);
+		CHECK(statistics.Triangles == 2 * lightestTriangles);
+		REQUIRE(placeAt(250.0f) == -1);
+		fixture.RenderFrame(camera);
+		CHECK(statistics.Triangles == 0);
+		CHECK(statistics.CulledObjects == 1);
+
+		// A lamp beside the keg keeps its shadow map while the eye walks away and the keg turns lighter: its still layer
+		// knows the keg by its model and place, not by the level it is drawn at.
+		placeAt(8.0f);
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 0.5f, 1.0f, -8.0f };
+		auto& lampLight = lamp.AddComponent<PointLightComponent>();
+		lampLight.Range = 3.0f;
+		lampLight.Flicker = 0.0f;
+		lampLight.CastShadows = true;
+		auto eyeAt = [&](float z) {
+			return RenderCamera::Perspective({ 0.0f, 0.25f, z }, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), 60.0f, aspect, 0.1f, 500.0f);
+		};
+		fixture.RenderFrame(eyeAt(4.0f)); // 12 m: LOD1
+		CHECK(statistics.LighterObjects == 1);
+		CHECK(statistics.ShadowViews == 6); // the lamp's six faces, new
+		fixture.RenderFrame(eyeAt(-4.0f)); // 4 m: full detail
+		CHECK(statistics.LighterObjects == 0);
+		CHECK(statistics.ShadowViews == 0); // kept
+		fixture.RenderFrame(eyeAt(20.0f)); // 28 m: LOD2
+		CHECK(statistics.LighterObjects == 1);
+		CHECK(statistics.ShadowViews == 0);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

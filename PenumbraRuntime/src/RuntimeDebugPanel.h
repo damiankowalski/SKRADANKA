@@ -101,6 +101,7 @@ namespace Penumbra {
 		bool m_NoShadowStillLayers = false; // --debug-ui noshadowcache
 		bool m_NoInstancing = false;        // --debug-ui noinstancing
 		bool m_NoLightCulling = false;      // --debug-ui nolightculling
+		bool m_NoLod = false;               // --debug-ui nolod
 		PerformanceMonitor m_Monitor;
 		PerformanceSample m_PendingSample;
 		std::ofstream m_PerformanceLog;

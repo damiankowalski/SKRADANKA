@@ -8,6 +8,7 @@
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Core/Timer.h"
 #include "Penumbra/Renderer/GpuResourceCache.h"
+#include "Penumbra/Renderer/LevelOfDetail.h"
 #include "Penumbra/Renderer/LightClusters.h"
 #include "Penumbra/Renderer/RenderDevice.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
@@ -118,6 +119,10 @@ namespace Penumbra {
 			bool Translucent = false;
 			bool SightBlocker = false; // drawn into the fog of war's eye map
 			bool Moving = false;       // skinned, or moved lately (ShadowMotion): drawn over the lamps' still shadow layer
+			// The model at full detail, set on its first opaque part only: the lamps' still shadow layers know a caster by it and
+			// its place, not by the level of detail it is drawn at (LevelOfDetail.h), so a prop turning lighter as the eye
+			// walks away does not draw a lamp's map again.
+			const MeshData* Model = nullptr;
 			float CameraDistance = 0.0f;
 		};
 
@@ -320,6 +325,9 @@ namespace Penumbra {
 		ShadowMotion Motion;
 		const Scene* MotionScene = nullptr;
 		bool StillLayers = true; // SceneRendererSettings::ShadowStillLayers this frame
+		std::optional<LodThresholds> Lods; // SceneRendererSettings::LevelsOfDetail this frame (none: every model at LOD0)
+		// Each model's lighter levels (LOD1, LOD2; null where it has no such file), looked up once by its full mesh.
+		std::unordered_map<const MeshData*, std::array<std::shared_ptr<const MeshData>, 2>> MeshLevels;
 		nvrhi::BindingSetHandle ShadowSet;
 
 		nvrhi::TextureHandle Depth, Normals, AO, AOTemp, HDR, Bloom, FogMask, FogMaskTemp;
@@ -795,9 +803,11 @@ namespace Penumbra {
 				continue;
 			uint64_t& hash = draw.Moving ? moving : still;
 			anyMoving = anyMoving || draw.Moving;
-			HashBytes(hash, &draw.World, sizeof(draw.World));
-			HashBytes(hash, &draw.Mesh, sizeof(draw.Mesh));
-			HashBytes(hash, &draw.IndexOffset, sizeof(draw.IndexOffset));
+			if (draw.Model)
+			{
+				HashBytes(hash, &draw.World, sizeof(draw.World));
+				HashBytes(hash, &draw.Model, sizeof(draw.Model));
+			}
 			if (draw.VertexBuffer != draw.Mesh->VertexBuffer.Get()) // a skinned body: posed anew every frame
 				HashBytes(hash, &FrameIndex, sizeof(FrameIndex));
 		}
@@ -1172,6 +1182,39 @@ namespace Penumbra {
 				bounds = Animation::ComputeSkinnedBounds(*mesh, jointMatrices);
 			}
 
+			const MeshData* model = mesh.get();
+			// Levels of detail and draw distance (LevelOfDetail.h): the model's size on screen picks a lighter file, or
+			// none: then it casts no shadow either. Skinned bodies keep theirs (their skin instance is the mesh's).
+			if (Lods)
+			{
+				int level = SelectLevelOfDetail(ScreenHeightShare(bounds, world, camera.Position, camera.Projection), *Lods);
+				const std::array<std::shared_ptr<const MeshData>, 2>* levels = nullptr;
+				if (level < 0)
+				{
+					statistics.CulledObjects++;
+					continue;
+				}
+				// The lightest level the files have, up to the one asked for.
+				if (level > 0 && !skinned)
+				{
+					auto [it, inserted] = MeshLevels.try_emplace(mesh.get());
+					if (inserted)
+						it->second = { AssetManager::GetMeshLevel(meshComponent.Mesh, 1), AssetManager::GetMeshLevel(meshComponent.Mesh, 2) };
+					levels = &it->second;
+				}
+				for (; level > 0 && levels; level--)
+				{
+					const std::shared_ptr<const MeshData>& lighter = (*levels)[static_cast<size_t>(level - 1)];
+					if (const GpuMesh* lighterGpu = lighter ? Cache->GetMesh(lighter, CommandList) : nullptr)
+					{
+						mesh = lighter;
+						gpuMesh = lighterGpu;
+						statistics.LighterObjects++;
+						break;
+					}
+				}
+			}
+
 			const bool visible = frustum.IntersectsBox(bounds, world);
 			if (!visible && !meshComponent.CastShadows)
 			{
@@ -1193,6 +1236,7 @@ namespace Penumbra {
 			const bool moving = StillLayers && (Motion.Update(static_cast<uint64_t>(entity.GetUUID()), world, FrameIndex) || skinned);
 			const bool sightBlocker = fogActive && !skinned && meshComponent.CastShadows && isSightBlocker(entity);
 			const int variant = mesh->FindVariant(meshComponent.Variant);
+			bool modelMarked = false;
 			for (const Submesh& submesh : mesh->Submeshes)
 			{
 				const std::vector<std::string>& hidden = meshComponent.HiddenNodes;
@@ -1257,6 +1301,11 @@ namespace Penumbra {
 											  (metallicRoughness ? GPU::HasMetallicRoughness : 0u) | (emissive ? GPU::HasEmissive : 0u);
 				draw.MaterialSet = GetMaterialSet(albedo ? albedo : Cache->GetWhiteTexture(), normal ? normal : Cache->GetFlatNormalTexture(),
 					metallicRoughness ? metallicRoughness : Cache->GetWhiteTexture(), emissive ? emissive : Cache->GetWhiteTexture());
+				if (!modelMarked && !draw.Translucent)
+				{
+					draw.Model = model;
+					modelMarked = true;
+				}
 				Draws.push_back(draw);
 			}
 		}
@@ -1750,6 +1799,7 @@ namespace Penumbra {
 			impl.MaterialSets.clear();
 			impl.PostSets.clear(); // HUD pictures are bound through them
 			impl.SkinInstances.clear();
+			impl.MeshLevels.clear();
 			impl.Cache->CollectGarbage();
 		}
 
@@ -1777,6 +1827,7 @@ namespace Penumbra {
 		impl.FrameIndex++;
 		impl.StillLayers = m_Settings.ShadowStillLayers;
 		impl.Instancing = m_Settings.Instancing;
+		impl.Lods = m_Settings.LevelsOfDetail ? std::optional<LodThresholds>(m_Settings.Lods) : std::nullopt;
 		impl.CollectDraws(scene, camera, m_Statistics);
 		impl.RunSkinning();
 		std::vector<ShadowView> shadowViews;

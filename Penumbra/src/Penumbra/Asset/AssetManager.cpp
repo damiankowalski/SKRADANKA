@@ -115,6 +115,44 @@ namespace Penumbra {
 		return it->second.Asset;
 	}
 
+	std::string AssetManager::MeshLevelPath(const std::string& path, uint32_t level)
+	{
+		if (level == 0 || path.empty() || path.starts_with(Primitives::BuiltinPrefix))
+			return level == 0 ? path : std::string();
+		const size_t slash = path.find_last_of("/\\");
+		const size_t dot = path.find_last_of('.');
+		const size_t stem = dot == std::string::npos || (slash != std::string::npos && dot < slash) ? path.size() : dot;
+		return path.substr(0, stem) + "_lod" + std::to_string(level) + path.substr(stem);
+	}
+
+	std::shared_ptr<const MeshData> AssetManager::GetMeshLevel(const std::string& path, uint32_t level)
+	{
+		if (level == 0)
+			return GetMesh(path);
+		const std::string levelPath = MeshLevelPath(path, level);
+		if (levelPath.empty())
+			return nullptr;
+
+		AssetState& state = GetState();
+		{
+			std::scoped_lock lock(state.Mutex);
+			if (const auto it = state.Meshes.find(levelPath); it != state.Meshes.end())
+				return it->second.Asset;
+		}
+
+		// Most meshes have no lighter levels: a missing file is remembered without an error (its write time stays the
+		// empty one until the file appears, when ReloadModified drops the entry).
+		const std::filesystem::path resolved = Project::ResolveAssetPath(levelPath);
+		std::error_code error;
+		CacheEntry<MeshData> entry{ nullptr, resolved, {} };
+		if (std::filesystem::is_regular_file(resolved, error))
+			entry = { LoadMesh(resolved, levelPath), resolved, WriteTimeOf(resolved) };
+
+		std::scoped_lock lock(state.Mutex);
+		auto [it, inserted] = state.Meshes.try_emplace(levelPath, std::move(entry));
+		return it->second.Asset;
+	}
+
 	std::shared_ptr<const TextureData> AssetManager::GetTexture(const std::string& path)
 	{
 		if (path.empty())

@@ -103,8 +103,11 @@ namespace Penumbra {
 				m_NoInstancing = true;
 			else if (name == "nolightculling") // every pixel loops over every light (SceneRendererSettings::LightCulling)
 				m_NoLightCulling = true;
+			else if (name == "nolod") // every model at full detail at any distance (SceneRendererSettings::LevelsOfDetail)
+				m_NoLod = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling)", name);
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod)",
+					name);
 			start = end + 1;
 		}
 		Input::SetGameInputBlocked(BlocksGameInput());
@@ -296,6 +299,8 @@ namespace Penumbra {
 			renderer.GetSettings().Instancing = false;
 		if (m_NoLightCulling)
 			renderer.GetSettings().LightCulling = false;
+		if (m_NoLod)
+			renderer.GetSettings().LevelsOfDetail = false;
 		m_PendingSample.RenderMs = renderMs;
 		m_PendingSample.GpuMs = renderer.GetGpuTimeMs();
 		m_Monitor.AddFrame(m_PendingSample, WallSeconds(), Platform::GetProcessUsage());
@@ -304,7 +309,7 @@ namespace Penumbra {
 			m_LoggedRefresh = m_Monitor.GetSummary().Refresh;
 			const SceneRendererStatistics& stats = renderer.GetStatistics();
 			PerformanceRenderCounts counts{ stats.DrawCalls, stats.Triangles, stats.Lights, stats.ShadowViews, stats.ShadowCopies,
-				stats.LeftOutLamps, stats.CulledObjects, stats.MostClusterLights };
+				stats.LeftOutLamps, stats.CulledObjects, stats.MostClusterLights, stats.LighterObjects };
 			VideoMemoryInfo memory;
 			if (device.QueryVideoMemory(memory) && memory.HasUsage)
 				counts.VideoMemoryBytes = memory.UsedBytes;
@@ -398,8 +403,8 @@ namespace Penumbra {
 						   m_PhysicalMemory ? std::format(" of {:.0f} GB", static_cast<double>(m_PhysicalMemory) / (1024.0 * 1024.0 * 1024.0))
 											: std::string()));
 			const SceneRendererStatistics& stats = renderer.GetStatistics();
-			Row("draws", std::format("{} calls, {:.1f}k triangles, {} lights, {} culled", stats.DrawCalls,
-							 static_cast<double>(stats.Triangles) / 1000.0, stats.Lights, stats.CulledObjects));
+			Row("draws", std::format("{} calls, {:.1f}k triangles, {} lights, {} culled, {} lighter", stats.DrawCalls,
+							 static_cast<double>(stats.Triangles) / 1000.0, stats.Lights, stats.CulledObjects, stats.LighterObjects));
 			Row("shadows", std::format("{} lamps with a map, {} views drawn this frame", stats.ShadowMaps, stats.ShadowViews));
 			Row("  per pixel", std::format("at most {} lamps (light culling)", stats.MostClusterLights));
 			if (stats.LeftOutLamps > 0)

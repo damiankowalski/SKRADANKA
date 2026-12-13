@@ -199,6 +199,36 @@ ms every light, 7.14 ms culled; runs of the same build differ by 0.7 ms), 0.2 ms
 picture is the same: the renderer's test compares both ways to within one level of 255, and ten engine screenshots of
 Mission 1 and the stress test differ by 0.01-0.16 levels on average (flames).
 
+### Levels of detail and draw distance (the seventh PR)
+
+PropGen writes every prop three times: LOD0 every board, LOD1 a side as one slab, LOD2 the silhouette
+(`Tools/PropGen/README.md`). The renderer now draws the lighter files as a model grows small on screen: its bounding
+sphere's diameter under 8% of the view's height is LOD1, under 3% LOD2, under 0.4% (4 pixels in 900) nothing, its
+shadow included (`Renderer/LevelOfDetail.h`). The share of the screen is the size class: a cup is gone 30 m away, a
+barrel 240 m, a table drawn at full detail to 20 m. Skinned bodies keep their file. `--debug-ui nolod` draws every
+model at full detail, to compare. The same route, one run after the other on the M1 Pro (1600 x 900, release):
+
+| | Full detail | Levels of detail | Change |
+|---|---|---|---|
+| Frame (median) | 12.1 ms | 11.5 ms | -4% |
+| Frame (95%) | 15.0 ms | 14.6 ms | -3% |
+| GPU | 11.8 ms | 11.3 ms | -4% |
+| CPU render | 6.2 ms | 6.5 ms | +3% |
+| Draw calls | 1,445 | 1,992 | +38% |
+| Triangles | 498,000 | 284,000 | -43% |
+| Models at a lighter level (median) | 0 | 1,804 | |
+| GPU: shadows | 3.83 ms | 3.61 ms | -6% |
+| GPU: lighting | 3.52 ms | 3.24 ms | -8% |
+| GPU: prepass | 0.25 ms | 0.19 ms | -24% |
+
+The M1 Pro's frame is not bound by triangles, so 43% fewer save 4%; the gain grows with the finished map's denser
+places and characters' LODs, and on GPUs with less vertex throughput. Draw calls rise by a third: copies of one prop
+at two levels are two batches. The first version cost the 95th percentile 0.9 ms: a prop changing level in a lamp's
+reach changed the lamp's still shadow layer, which was drawn again (9.3 shadow views a frame instead of 5.0). The
+still layers now know a caster by its model and place, not by its level (`DrawItem::Model`); a lamp's layer takes the
+lighter geometry at its next redraw. Eight engine screenshots of the stress test's streets, square, vineyard and rooms,
+with and without, differ by 0.02-0.71 levels of 255 on average.
+
 ### The order this suggests
 
 1. **The lamps' still shadow layers**: done (above).
@@ -206,7 +236,7 @@ Mission 1 and the stress test differ by 0.01-0.16 levels on average (flames).
 3. **A4 room-bounded lights**: done: the lamps' half (above), and interiors dimming the sky's ambient light (`Room`'s
    `SkyLight`, the sixth PR; no cost to measure: a pixel tests the few rooms its light cluster lists).
 4. **A2 light culling**: done (above).
-5. **A3 LOD and draw distance**, **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**,
-   with the places that need them.
+5. **A3 LOD and draw distance**: done (above).
+6. **A5 alpha-tested materials**, **A6 texture compression**, **A7 collision proxies**, with the places that need them.
 
 Still to measure: the same runs on the owner's Windows PC (D3D12), where the budget is set (`MissionOne.md`).

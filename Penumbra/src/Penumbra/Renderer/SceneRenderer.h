@@ -2,6 +2,7 @@
 
 #include "Penumbra/Core/Base.h"
 #include "Penumbra/Renderer/DebugDraw.h"
+#include "Penumbra/Renderer/LevelOfDetail.h"
 #include "Penumbra/Renderer/RenderCamera.h"
 #include "Penumbra/Renderer/RendererTypes.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
@@ -59,6 +60,11 @@ namespace Penumbra {
 		// pixel loops over its cluster's lights only (LightClusters.h). Off: every pixel over every light (the earlier
 		// way; --debug-ui nolightculling, to compare).
 		bool LightCulling = true;
+		// Levels of detail and draw distance: a model small on screen is drawn from its lighter files, or not at all, cast
+		// shadow included (LevelOfDetail.h). Off: every model at full detail at any distance (the earlier way;
+		// --debug-ui nolod, to compare).
+		bool LevelsOfDetail = true;
+		LodThresholds Lods;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
 	};
@@ -72,7 +78,8 @@ namespace Penumbra {
 		uint32_t ShadowCopies = 0; // lamps' map views brought up to date by copying the still layer and drawing the movers
 		uint32_t ShadowMaps = 0;  // lamps with a shadow map this frame (most of them kept from earlier frames)
 		uint32_t LeftOutLamps = 0; // lamps in view with CastShadows, no shadow map left and no room: left out, not lit through walls
-		uint32_t CulledObjects = 0;
+		uint32_t CulledObjects = 0; // left out of the frame: outside the view and casting no shadow, or too small to draw
+		uint32_t LighterObjects = 0; // drawn from a lighter level of detail (LevelOfDetail.h)
 		uint32_t MostClusterLights = 0; // the most point and spot lights one pixel loops over (its light cluster's)
 	};
 

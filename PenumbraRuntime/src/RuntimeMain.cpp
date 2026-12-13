@@ -47,7 +47,8 @@ namespace {
 			"  --debug-ui <list>        open testing tools at start: performance,panel,freelook; notarget:\n"
 			"                           the guards ignore the thief; noshadowcache: lamps' shadow maps drawn\n"
 			"                           in full at any change; noinstancing: one draw call per copy of a mesh;\n"
-			"                           nolightculling: every pixel loops over every light (all to compare)\n"
+			"                           nolightculling: every pixel loops over every light; nolod: every model\n"
+			"                           at full detail at any distance (all to compare)\n"
 			"  --perf-out <file>        frame statistics as JSON lines, twice a second (Tools/Playtest/benchmark.py);\n"
 			"                           needs a window and the testing tools\n");
 	}
