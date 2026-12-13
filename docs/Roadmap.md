@@ -579,10 +579,12 @@ Each package still needs its own brief and the owner's approval before it starts
    the picture, done in this PR: `Material`'s `AlphaCutoff` and `DoubleSided` (glTF `MASK`, `doubleSided`) cut holes
    where the albedo's alpha is low, in the prepass, the lighting, the shadows and the fog of war's eye map; a
    double-sided material without a cutoff (the characters') culls no face and cuts nothing. The stress test is unchanged
-   (frame 11.6 -> 11.8 ms, within the runs' noise; graphics memory +23 MB, the shadow casters' larger records). Next, the
-   guards' rule for leaves (the owner chose density): leaves have a density 0-1, and a silhouette point seen through a
-   clump counts (1 - density) per clump, so a thick hedge nearly hides the thief and a single vine barely; a perception
-   change with a playtest before and after.
+   (frame 11.6 -> 11.8 ms, within the runs' noise; graphics memory +23 MB, the shadow casters' larger records) (#95). The
+   guards' rule for leaves (the owner chose density): done in this PR: `RigidBody.SightDensity` below 1 makes a body
+   foliage; a silhouette point seen through a clump counts (1 - density) per clump, so a thick hedge nearly hides the
+   thief and a single vine barely; lamps light through leaves by the same share; a walk-through bush is a trigger with a
+   density; sound and the player's fog of war pass leaves (`docs/Perception.md`, "Foliage"). No level has leaves yet:
+   the playtests of the four levels are identical before and after; the vineyard and the plants bring them.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

@@ -87,8 +87,10 @@ namespace Penumbra {
 		void RemoveCharacter(Entity entity);
 		bool HasCharacter(UUID entity) const;
 
+		// The first body along the ray that the filter accepts. Sensors (triggers) are skipped unless includeSensors:
+		// perception's sight and light rays meet a walk-through bush (RigidBodyComponent::SightDensity) that way.
 		std::optional<RaycastHit> Raycast(const glm::vec3& origin, const glm::vec3& direction, float maxDistance,
-			const PhysicsEntityFilter& filter = {}) const;
+			const PhysicsEntityFilter& filter = {}, bool includeSensors = false) const;
 		// Sweeps a sphere along the direction: the first solid body it touches (sensors are skipped).
 		// Distance is how far the sphere's centre travelled; 0 when it starts overlapping something.
 		// Point is the contact point on the surface. A thick ray: a camera boom uses it so the near

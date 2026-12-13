@@ -241,8 +241,26 @@ namespace Penumbra {
 		bool IsTrigger = false;
 		// Continuous collision detection for fast projectiles (arrows).
 		bool ContinuousCollision = false;
-		// Ignored by perception line-of-sight tests (glass, foliage, smoke...).
+		// Ignored by perception line-of-sight tests (glass, smoke...).
 		bool TransparentToSight = false;
+		// How much of a sight line it stops (docs/Perception.md, "Foliage"): 1 a wall; below 1 leaves, a hedge, a
+		// grate: a guard sees a point through it at (1 - SightDensity), and a lamp lights through it as much. Even
+		// as a trigger (a bush the thief walks into), it counts; sound and the player's fog of war pass it.
+		float SightDensity = 1.0f;
+
+		// The share of a sight line or a light ray this body stops: 0 for TransparentToSight and for triggers
+		// without a SightDensity below 1, SightDensity (clamped to 0-1) otherwise.
+		float SightStop() const
+		{
+			if (TransparentToSight)
+				return 0.0f;
+			const float density = SightDensity < 0.0f ? 0.0f : SightDensity;
+			if (density < 1.0f)
+				return density;
+			return IsTrigger ? 0.0f : 1.0f;
+		}
+		// Leaves or a grate: it thins the sight lines through it without ending them.
+		bool IsFoliage() const { return !TransparentToSight && SightDensity < 1.0f; }
 
 		// Runtime only
 		uint32_t RuntimeBodyID = 0xFFFFFFFF;

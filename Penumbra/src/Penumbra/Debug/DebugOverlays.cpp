@@ -32,7 +32,7 @@ namespace Penumbra::DebugOverlays {
 			if (entity->HasComponent<CharacterControllerComponent>() || entity->HasComponent<PerceptionTargetComponent>())
 				return false;
 			if (const RigidBodyComponent* body = entity->TryGetComponent<RigidBodyComponent>())
-				return !body->TransparentToSight && !body->IsTrigger;
+				return body->SightStop() >= 1.0f;
 			return true;
 		}
 

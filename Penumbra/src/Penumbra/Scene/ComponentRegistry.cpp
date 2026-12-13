@@ -193,6 +193,7 @@ namespace Penumbra {
 			v("IsTrigger", c.IsTrigger);
 			v("ContinuousCollision", c.ContinuousCollision);
 			v("TransparentToSight", c.TransparentToSight);
+			v("SightDensity", c.SightDensity);
 		}
 
 		template<typename V>

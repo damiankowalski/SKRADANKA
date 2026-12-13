@@ -106,7 +106,8 @@ namespace Penumbra {
 			std::optional<RoomBox> Room; // a lamp in a room lights only inside it (Scene/RoomUtils.h, as the renderer)
 		};
 
-		bool IsOccluded(const glm::vec3& point, const LightSample& light, const std::vector<UUID>& ignore) const;
+		// The share of the light that reaches the point: 0 behind a wall, (1 - SightDensity) per clump of leaves.
+		float Transmittance(const glm::vec3& point, const LightSample& light, const std::vector<UUID>& ignore) const;
 
 	private:
 		Scene& m_Scene;
