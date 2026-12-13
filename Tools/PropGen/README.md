@@ -58,7 +58,7 @@ and their committed files checked.
   (`aligned=True`), so the stones run on across them.
 * **LODs** are authored, not decimated: each part says which levels it belongs to (`lods`). LOD0 is every board,
   LOD1 a side as one slab (no nails, braces or straps), LOD2 the silhouette (a crate is one box). The engine draws
-  LOD0 until it has LODs and draw distances (`MissionOne.md` A3); the files are ready for it.
+  the lighter files as a prop grows small on screen, and none past its draw distance (`Renderer/LevelOfDetail.h`).
 * **Collision**: a family adds boxes (`Prop.collide`: a table's top and legs, a chair's seat and back), or the
   prop gets one box around it. `Tools/BuildDemoProject.py` `add_prop` places a prop with its boxes as children.
 * **Determinism**: every random choice (which texture board a board shows, where a texture starts) comes from a

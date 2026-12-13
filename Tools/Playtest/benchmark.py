@@ -88,6 +88,7 @@ def summarise(lines):
             "vram": max((line["vram_mb"] for line in lines if line.get("vram_mb") is not None), default=None),
             "left_out": max((line["left_out_lamps"] for line in lines), default=None),
             "cluster_lights": max((line["cluster_lights_max"] for line in lines if "cluster_lights_max" in line), default=None),
+            "lighter": median([line["lighter"] for line in lines if "lighter" in line]),
             "passes": {name: median([line["gpu_passes"][name] for line in lines if name in line.get("gpu_passes", {})])
                        for name in PASSES}}
 
@@ -156,7 +157,8 @@ def report(out):
 COMPARED = (("frame", "Frame (median)", "ms", 1), ("p95", "Frame (95%)", "ms", 1), ("worst", "Worst frame", "ms", 1),
             ("gpu", "GPU", "ms", 1), ("update", "Game update", "ms", 1), ("render", "CPU render", "ms", 1),
             ("draws", "Draw calls", "", 0), ("triangles", "Triangles", "", 0), ("lights", "Lights", "", 0),
-            ("left_out", "Lamps left out (max)", "", 0), ("cluster_lights", "Lamps per pixel (max)", "", 0), ("vram", "Graphics memory (max)", "MB", 0))
+            ("left_out", "Lamps left out (max)", "", 0), ("cluster_lights", "Lamps per pixel (max)", "", 0),
+            ("lighter", "Models at a lighter level", "", 0), ("vram", "Graphics memory (max)", "MB", 0))
 
 
 def compare(before, after):

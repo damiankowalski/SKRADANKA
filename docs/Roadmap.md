@@ -568,10 +568,14 @@ Each package still needs its own brief and the owner's approval before it starts
    culling (A2)**: done (#92): the view is cut into clusters (64-pixel tiles by 24 depth slices,
    `Renderer/LightClusters.h`), the CPU lists the lamps reaching each (their rooms included), and a pixel or a fog froxel
    loops over its cluster's lamps only. The frame 15.8 -> 12.3 ms (median), 21.2 -> 15.8 ms (95%), the GPU's
-   lighting 5.5 -> 3.4 ms on the M1 Pro; the picture unchanged. **Interiors dim the sky's light (A4's other half)**: done in this PR: `Room`'s
+   lighting 5.5 -> 3.4 ms on the M1 Pro; the picture unchanged. **Interiors dim the sky's light (A4's other half)**: done (#93): `Room`'s
    `SkyLight` (default 0.3) is the share of the sky's ambient light inside its box, on screen (the light clusters list
    the rooms too) and for the guards alike. The first mission's playtest is unchanged (the guards' ambient light is
-   small at night); on screen the interiors are darker (the sky map lit them warmly). Next: A3 LOD and draw distance.
+   small at night); on screen the interiors are darker (the sky map lit them warmly). **LOD and draw distance (A3)**:
+   done in this PR: a model small on screen is drawn from PropGen's lighter files (`_lod1`, `_lod2`), and not at all
+   under 0.4% of the screen's height (`Renderer/LevelOfDetail.h`; no table of size classes: the share of the screen
+   sorts a cup from a bed). The triangles 498,000 -> 284,000, the frame 12.1 -> 11.5 ms (median), 15.0 -> 14.6 ms (95%)
+   on the M1 Pro; the picture unchanged to the eye. Next: A5 alpha-tested materials.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the
