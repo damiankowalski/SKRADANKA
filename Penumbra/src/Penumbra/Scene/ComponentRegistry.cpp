@@ -117,6 +117,8 @@ namespace Penumbra {
 			v("UVOffset", c.UVOffset);
 			v("Blending", Group);
 			v("Translucent", c.Translucent);
+			v("AlphaCutoff", c.AlphaCutoff);
+			v("DoubleSided", c.DoubleSided);
 		}
 
 		template<typename V>

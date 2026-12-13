@@ -122,7 +122,8 @@ struct DrawConstants
 	uint TextureFlags;       // bit 0 albedo, 1 normal, 2 metallic-roughness, 3 emissive
 	float2 UVScale;          // texture coordinates = mesh UV * UVScale + UVOffset (MaterialComponent)
 	float2 UVOffset;
-	float2 Padding;
+	float AlphaCutoff;       // above 0: pixels whose alpha is below it are cut out (alpha-tested: leaves, grates)
+	float Padding;
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.

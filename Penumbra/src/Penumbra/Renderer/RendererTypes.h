@@ -135,7 +135,8 @@ namespace Penumbra::GPU {
 		uint32_t TextureFlags;
 		glm::vec2 UVScale{ 1.0f };  // MaterialComponent::UVScale (1 for glTF materials)
 		glm::vec2 UVOffset{ 0.0f };
-		glm::vec2 Padding{ 0.0f };
+		float AlphaCutoff = 0.0f; // above 0: pixels whose alpha is below it are cut out (MaterialData::AlphaCutoff)
+		float Padding = 0.0f;
 	};
 	static_assert(sizeof(DrawConstants) == 112, "DrawConstants must match Common.hlsli");
 
@@ -155,14 +156,16 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(ShadowConstants) == 80, "ShadowConstants must match Shadow.hlsl");
 
-	// A shadow caster's affine world matrix, as rows.
+	// A shadow caster's affine world matrix, as rows, and for an alpha-tested one where its albedo is read and cut.
 	struct ShadowInstance
 	{
 		glm::vec4 WorldRow0;
 		glm::vec4 WorldRow1;
 		glm::vec4 WorldRow2;
+		glm::vec4 UVScaleOffset{ 1.0f, 1.0f, 0.0f, 0.0f }; // DrawConstants::UVScale, UVOffset
+		glm::vec4 Cutout{ 1.0f, 0.0f, 0.0f, 0.0f };        // BaseColor's alpha, AlphaCutoff, 1 when it has an albedo texture
 	};
-	static_assert(sizeof(ShadowInstance) == 48, "ShadowInstance must match Shadow.hlsl");
+	static_assert(sizeof(ShadowInstance) == 80, "ShadowInstance must match Shadow.hlsl");
 
 	struct SkinningConstants
 	{

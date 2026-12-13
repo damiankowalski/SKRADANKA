@@ -117,6 +117,12 @@ namespace Penumbra {
 			BoundingBox Bounds;
 			bool CastShadows = true;
 			bool Translucent = false;
+			// Alpha tested (MaterialData::AlphaCutoff): the cutout pipelines, which cut where the albedo's alpha is below
+			// Constants.AlphaCutoff, cull no face, and in the shadows read the albedo.
+			bool Cutout = false;
+			bool TwoSided = false; // MaterialData::DoubleSided without a cutoff: no face culled, nothing cut
+
+			nvrhi::ITexture* Albedo = nullptr; // the albedo texture, for a cutout shadow caster (white when none)
 			bool SightBlocker = false; // drawn into the fog of war's eye map
 			bool Moving = false;       // skinned, or moved lately (ShadowMotion): drawn over the lamps' still shadow layer
 			// The model at full detail, set on its first opaque part only: the lamps' still shadow layers know a caster by it and
@@ -143,6 +149,8 @@ namespace Penumbra {
 			const void* MaterialSet = nullptr;
 			uint32_t IndexOffset = 0;
 			uint32_t IndexCount = 0;
+			bool Cutout = false;
+			bool TwoSided = false;
 			bool operator==(const BatchKey&) const = default;
 		};
 		struct BatchKeyHash
@@ -155,6 +163,7 @@ namespace Penumbra {
 				mix(std::hash<const void*>()(key.MaterialSet));
 				mix(key.IndexOffset);
 				mix(key.IndexCount);
+				mix((key.Cutout ? 1u : 0u) | (key.TwoSided ? 2u : 0u));
 				return hash;
 			}
 		};
@@ -282,12 +291,14 @@ namespace Penumbra {
 			return nullptr; // every query still in flight: this frame goes unmeasured
 		}
 
+		nvrhi::ShaderHandle PrepassCutoutPS, ForwardCutoutPS, ShadowCutoutVS, ShadowCutoutPS; // alpha-tested materials
 		nvrhi::ShaderHandle MeshVS, PrepassPS, ForwardPS, ShadowVS, FullscreenVS, SkyVS, SkyPS, SSAOPS, SSAOBlurPS, BloomDownPS, BloomUpPS,
 			TonemapPS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
 		nvrhi::ShaderHandle EquirectCS, DownsampleCS, IrradianceCS, PrefilterCS, BRDFCS, SkinningCS, FogScatterCS, FogIntegrateCS;
 
+		nvrhi::BindingLayoutHandle CutoutLayout; // an alpha-tested shadow caster's albedo (Shadow.hlsl, space 1)
 		nvrhi::BindingLayoutHandle ViewLayout, MaterialLayout, ShadowLayout, PostLayout, IBLLayout, SkinningLayout, FogLayout, FogIntegrateLayout;
-		nvrhi::InputLayoutHandle MeshInput, ShadowInput, OverlayInput;
+		nvrhi::InputLayoutHandle MeshInput, ShadowInput, ShadowCutoutInput, OverlayInput;
 		nvrhi::SamplerHandle LinearWrap, ShadowSampler, LinearClamp, PointClamp;
 
 		nvrhi::BufferHandle ViewBuffer, LightBuffer, LightRoomBuffer, OverlayBuffer;
@@ -336,6 +347,8 @@ namespace Penumbra {
 			OutputDepthFramebuffer, FogMaskFramebuffer, FogMaskTempFramebuffer;
 		std::vector<nvrhi::FramebufferHandle> BloomFramebuffers;
 
+		nvrhi::GraphicsPipelineHandle ShadowCutoutPipeline, PrepassCutoutPipeline, ForwardCutoutPipeline; // alpha-tested, both sides
+		nvrhi::GraphicsPipelineHandle PrepassTwoSidedPipeline, ForwardTwoSidedPipeline; // double-sided, nothing cut
 		nvrhi::GraphicsPipelineHandle ShadowPipeline, PrepassPipeline, ForwardPipeline, TranslucentPipeline, SkyPipeline, SSAOPipeline,
 			SSAOBlurPipeline, BloomDownPipeline, BloomUpPipeline, TonemapPipeline, SmokePipeline, Overlay2DPipeline, Overlay3DPipeline, OverlayWorldPipeline, FlamePipeline, FogMaskPipeline;
 		std::map<nvrhi::Format, nvrhi::GraphicsPipelineHandle> BlitPipelines;
@@ -361,6 +374,8 @@ namespace Penumbra {
 		nvrhi::BindingSetHandle ViewSet;
 		bool ViewSetDirty = true;
 		std::map<std::array<nvrhi::ITexture*, 4>, nvrhi::BindingSetHandle> MaterialSets;
+		std::unordered_map<nvrhi::ITexture*, nvrhi::BindingSetHandle> CutoutSets; // by albedo texture
+		nvrhi::IBindingSet* GetCutoutSet(nvrhi::ITexture* albedo);
 		std::map<std::tuple<std::tuple<nvrhi::ITexture*, int, int>, std::tuple<nvrhi::ITexture*, int, int>, std::tuple<nvrhi::ITexture*, int, int>>,
 			nvrhi::BindingSetHandle>
 			PostSets;
@@ -421,6 +436,10 @@ namespace Penumbra {
 		PrepassPS = LoadShader(Device, "MeshPrepassPS", ST::Pixel);
 		ForwardPS = LoadShader(Device, "MeshForwardPS", ST::Pixel);
 		ShadowVS = LoadShader(Device, "ShadowVS", ST::Vertex);
+		PrepassCutoutPS = LoadShader(Device, "MeshPrepassCutoutPS", ST::Pixel);
+		ForwardCutoutPS = LoadShader(Device, "MeshForwardCutoutPS", ST::Pixel);
+		ShadowCutoutVS = LoadShader(Device, "ShadowCutoutVS", ST::Vertex);
+		ShadowCutoutPS = LoadShader(Device, "ShadowCutoutPS", ST::Pixel);
 		FullscreenVS = LoadShader(Device, "FullscreenVS", ST::Vertex);
 		SkyVS = LoadShader(Device, "SkyVS", ST::Vertex);
 		SkyPS = LoadShader(Device, "SkyPS", ST::Pixel);
@@ -499,6 +518,14 @@ namespace Penumbra {
 		{
 			nvrhi::BindingLayoutDesc desc;
 			desc.registerSpaceIsDescriptorSet = true; // HLSL space N = Vulkan descriptor set N
+			desc.visibility = ST::Pixel;
+			desc.registerSpace = 1;
+			desc.bindings = { nvrhi::BindingLayoutItem::Texture_SRV(0), nvrhi::BindingLayoutItem::Sampler(0) };
+			CutoutLayout = Device->createBindingLayout(desc);
+		}
+		{
+			nvrhi::BindingLayoutDesc desc;
+			desc.registerSpaceIsDescriptorSet = true; // HLSL space N = Vulkan descriptor set N
 			desc.visibility = ST::All;
 			desc.bindings = { nvrhi::BindingLayoutItem::VolatileConstantBuffer(0), nvrhi::BindingLayoutItem::PushConstants(1, sizeof(GPU::PostConstants)),
 				nvrhi::BindingLayoutItem::Texture_SRV(0), nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2),
@@ -532,6 +559,8 @@ namespace Penumbra {
 		};
 		MeshInput = Device->createInputLayout(meshAttributes, 4, MeshVS);
 		ShadowInput = Device->createInputLayout(meshAttributes, 1, ShadowVS);
+		const nvrhi::VertexAttributeDesc cutoutAttributes[] = { meshAttributes[0], meshAttributes[3] };
+		ShadowCutoutInput = Device->createInputLayout(cutoutAttributes, 2, ShadowCutoutVS);
 
 		const nvrhi::VertexAttributeDesc overlayAttributes[] = {
 			nvrhi::VertexAttributeDesc().setName("POSITION").setFormat(nvrhi::Format::RGB32_FLOAT).setOffset(offsetof(GPU::OverlayVertex, Position)).setElementStride(sizeof(GPU::OverlayVertex)),
@@ -668,7 +697,9 @@ namespace Penumbra {
 		BatchIndex.clear();
 		for (const DrawItem* draw : items)
 		{
-			const BatchKey key{ draw->Mesh, draw->VertexBuffer, withMaterial ? draw->MaterialSet : nullptr, draw->IndexOffset, draw->IndexCount };
+			// A cutout shadow caster reads its albedo: its copies share the textures too.
+			const BatchKey key{ draw->Mesh, draw->VertexBuffer, withMaterial || draw->Cutout ? draw->MaterialSet : nullptr, draw->IndexOffset,
+				draw->IndexCount, draw->Cutout, draw->TwoSided };
 			auto [it, added] = BatchIndex.try_emplace(key, groups.size());
 			if (added)
 				groups.emplace_back();
@@ -696,7 +727,11 @@ namespace Penumbra {
 		{
 			batches.push_back({ copies.front(), static_cast<uint32_t>(ShadowInstances.size()), static_cast<uint32_t>(copies.size()) });
 			for (const DrawItem* draw : copies)
-				ShadowInstances.push_back({ draw->Constants.WorldRow0, draw->Constants.WorldRow1, draw->Constants.WorldRow2 });
+			{
+				const GPU::DrawConstants& c = draw->Constants;
+				ShadowInstances.push_back({ c.WorldRow0, c.WorldRow1, c.WorldRow2, glm::vec4(c.UVScale, c.UVOffset),
+					glm::vec4(c.BaseColor.a, c.AlphaCutoff, (c.TextureFlags & GPU::HasAlbedo) ? 1.0f : 0.0f, 0.0f) });
+			}
 		}
 		return batches;
 	}
@@ -735,6 +770,15 @@ namespace Penumbra {
 		shadowState.rasterState.slopeScaledDepthBias = 2.0f;
 		shadowState.rasterState.depthBiasClamp = 0.01f;
 		ShadowPipeline = graphics(ShadowVS, nullptr, ShadowInput, { ShadowLayout }, shadowState, depthOnly);
+		ShadowCutoutPipeline = graphics(ShadowCutoutVS, ShadowCutoutPS, ShadowCutoutInput, { ShadowLayout, CutoutLayout }, shadowState, depthOnly);
+		PrepassCutoutPipeline = graphics(MeshVS, PrepassCutoutPS, MeshInput, { ViewLayout, MaterialLayout }, MakeRenderState(true, true, CF::Less, Cull::None),
+			prepass);
+		ForwardCutoutPipeline = graphics(MeshVS, ForwardCutoutPS, MeshInput, { ViewLayout, MaterialLayout },
+			MakeRenderState(true, false, CF::LessOrEqual, Cull::None), hdrDepth);
+		PrepassTwoSidedPipeline = graphics(MeshVS, PrepassPS, MeshInput, { ViewLayout, MaterialLayout }, MakeRenderState(true, true, CF::Less, Cull::None),
+			prepass);
+		ForwardTwoSidedPipeline = graphics(MeshVS, ForwardPS, MeshInput, { ViewLayout, MaterialLayout },
+			MakeRenderState(true, false, CF::LessOrEqual, Cull::None), hdrDepth);
 
 		PrepassPipeline = graphics(MeshVS, PrepassPS, MeshInput, { ViewLayout, MaterialLayout }, MakeRenderState(true, true, CF::Less, Cull::Back), prepass);
 		ForwardPipeline = graphics(MeshVS, ForwardPS, MeshInput, { ViewLayout, MaterialLayout }, MakeRenderState(true, false, CF::LessOrEqual, Cull::Back), hdrDepth);
@@ -992,6 +1036,16 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(3, emissive) };
 		nvrhi::BindingSetHandle set = Device->createBindingSet(desc, MaterialLayout);
 		return MaterialSets.emplace(key, set).first->second;
+	}
+
+	nvrhi::IBindingSet* SceneRenderer::Impl::GetCutoutSet(nvrhi::ITexture* albedo)
+	{
+		if (const auto it = CutoutSets.find(albedo); it != CutoutSets.end())
+			return it->second;
+		nvrhi::BindingSetDesc desc;
+		desc.bindings = { nvrhi::BindingSetItem::Texture_SRV(0, albedo), nvrhi::BindingSetItem::Sampler(0, LinearWrap) };
+		nvrhi::BindingSetHandle set = Device->createBindingSet(desc, CutoutLayout);
+		return CutoutSets.emplace(albedo, set).first->second;
 	}
 
 	nvrhi::IBindingSet* SceneRenderer::Impl::GetPostSet(SampledTexture t0, SampledTexture t1, SampledTexture t2)
@@ -1268,6 +1322,8 @@ namespace Penumbra {
 					draw.Constants.UVOffset = overrideMaterial->UVOffset;
 					draw.Constants.Emissive = overrideMaterial->EmissiveEnabled ? overrideMaterial->EmissiveColor * overrideMaterial->EmissiveIntensity : glm::vec3(0.0f);
 					draw.Translucent = overrideMaterial->Translucent;
+					draw.Constants.AlphaCutoff = std::clamp(overrideMaterial->AlphaCutoff, 0.0f, 1.0f);
+					draw.TwoSided = overrideMaterial->DoubleSided;
 					albedo = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->AlbedoTexture), true, CommandList);
 					normal = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->NormalTexture), false, CommandList);
 					metallicRoughness = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->MetallicRoughnessTexture), false, CommandList);
@@ -1281,6 +1337,8 @@ namespace Penumbra {
 					draw.Constants.Roughness = material.Roughness;
 					draw.Constants.Emissive = material.Emissive;
 					draw.Translucent = material.AlphaBlend;
+					draw.Constants.AlphaCutoff = material.AlphaCutoff;
+					draw.TwoSided = material.DoubleSided;
 					auto meshTexture = [&](TextureIndex index, bool srgb) -> nvrhi::ITexture* {
 						if (index < 0 || static_cast<size_t>(index) >= mesh->Textures.size())
 							return nullptr;
@@ -1297,6 +1355,9 @@ namespace Penumbra {
 					draw.Constants.Roughness = 0.6f;
 				}
 
+				draw.Cutout = draw.Constants.AlphaCutoff > 0.0f && !draw.Translucent;
+				draw.TwoSided = draw.TwoSided && !draw.Cutout && !draw.Translucent;
+				draw.Albedo = albedo ? albedo : Cache->GetWhiteTexture();
 				draw.Constants.TextureFlags = (albedo ? GPU::HasAlbedo : 0u) | (normal ? GPU::HasNormal : 0u) |
 											  (metallicRoughness ? GPU::HasMetallicRoughness : 0u) | (emissive ? GPU::HasEmissive : 0u);
 				draw.MaterialSet = GetMaterialSet(albedo ? albedo : Cache->GetWhiteTexture(), normal ? normal : Cache->GetFlatNormalTexture(),
@@ -1800,6 +1861,7 @@ namespace Penumbra {
 			impl.PostSets.clear(); // HUD pictures are bound through them
 			impl.SkinInstances.clear();
 			impl.MeshLevels.clear();
+			impl.CutoutSets.clear();
 			impl.Cache->CollectGarbage();
 		}
 
@@ -1982,10 +2044,12 @@ namespace Penumbra {
 			{
 				const MeshBatch& batch = shadowBatches[i];
 				nvrhi::GraphicsState state;
-				state.pipeline = impl.ShadowPipeline;
+				state.pipeline = batch.Draw->Cutout ? impl.ShadowCutoutPipeline : impl.ShadowPipeline;
 				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(shadow.Resolution, shadow.Resolution);
 				state.bindings = { impl.ShadowSet };
+				if (batch.Draw->Cutout)
+					state.bindings.push_back(impl.GetCutoutSet(batch.Draw->Albedo));
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(batch.Draw->VertexBuffer).setSlot(0).setOffset(0) };
 				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(batch.Draw->Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
 				commandList->setGraphicsState(state);
@@ -2099,12 +2163,17 @@ namespace Penumbra {
 		if (!impl.Instances.empty())
 			commandList->writeBuffer(impl.InstanceBuffer, impl.Instances.data(), impl.Instances.size() * sizeof(GPU::DrawConstants));
 
-		auto drawMeshes = [&](const std::vector<MeshBatch>& batches, nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer) {
+		auto drawMeshes = [&](const std::vector<MeshBatch>& batches, nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer,
+							  nvrhi::IGraphicsPipeline* cutoutPipeline = nullptr, nvrhi::IGraphicsPipeline* twoSidedPipeline = nullptr) {
 			for (const MeshBatch& batch : batches)
 			{
 				const DrawItem* draw = batch.Draw;
 				nvrhi::GraphicsState state;
 				state.pipeline = pipeline;
+				if (draw->Cutout && cutoutPipeline)
+					state.pipeline = cutoutPipeline;
+				else if (draw->TwoSided && twoSidedPipeline)
+					state.pipeline = twoSidedPipeline;
 				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(m_Width, m_Height);
 				state.bindings = { viewSet, draw->MaterialSet };
@@ -2126,7 +2195,7 @@ namespace Penumbra {
 		beginPass(GpuPass::Prepass);
 		commandList->clearDepthStencilTexture(impl.Depth, nvrhi::AllSubresources, true, 1.0f, false, 0);
 		commandList->clearTextureFloat(impl.Normals, nvrhi::AllSubresources, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
-		drawMeshes(opaqueBatches, impl.PrepassPipeline, impl.PrepassFramebuffer);
+		drawMeshes(opaqueBatches, impl.PrepassPipeline, impl.PrepassFramebuffer, impl.PrepassCutoutPipeline, impl.PrepassTwoSidedPipeline);
 
 		// SSAO
 		beginPass(GpuPass::SSAO);
@@ -2149,7 +2218,7 @@ namespace Penumbra {
 		// Lighting
 		beginPass(GpuPass::Lighting);
 		commandList->clearTextureFloat(impl.HDR, nvrhi::AllSubresources, nvrhi::Color(0.0f));
-		drawMeshes(opaqueBatches, impl.ForwardPipeline, impl.ForwardFramebuffer);
+		drawMeshes(opaqueBatches, impl.ForwardPipeline, impl.ForwardFramebuffer, impl.ForwardCutoutPipeline, impl.ForwardTwoSidedPipeline);
 
 		nvrhi::ITexture* skyCube = impl.HasEnvironment ? impl.EnvironmentCube.Get() : impl.Cache->GetBlackCubeTexture();
 		impl.DrawFullscreen(impl.SkyPipeline, impl.ForwardFramebuffer,

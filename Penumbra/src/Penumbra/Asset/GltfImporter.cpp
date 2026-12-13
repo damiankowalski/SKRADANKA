@@ -626,6 +626,9 @@ namespace Penumbra {
 			if (source.has_emissive_strength)
 				material.Emissive *= source.emissive_strength.emissive_strength;
 			material.AlphaBlend = source.alpha_mode == cgltf_alpha_mode_blend;
+			if (source.alpha_mode == cgltf_alpha_mode_mask)
+				material.AlphaCutoff = std::clamp(source.alpha_cutoff, 1e-3f, 1.0f); // glTF's default 0.5; never 0 (opaque)
+			material.DoubleSided = source.double_sided;
 			mesh.Materials.push_back(material);
 		}
 
