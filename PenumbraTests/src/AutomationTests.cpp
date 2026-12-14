@@ -144,8 +144,14 @@ TEST_SUITE("Automation")
 		const std::filesystem::path fakeRuntime = f.Directory / "PenumbraRuntime.exe";
 		REQUIRE(FileSystem::WriteTextFile(fakeRuntime, "MZ"));
 		f.Host.SetRuntimeExecutable(fakeRuntime);
+		// The compressed textures travel with the game; other files in the cache do not.
+		const std::filesystem::path cache = Project::GetProjectDirectory() / ".cache" / "Textures";
+		REQUIRE(FileSystem::WriteTextFile(cache / "0123456789abcdef.pntex", "blocks"));
+		REQUIRE(FileSystem::WriteTextFile(cache / "notes.txt", "x"));
 
 		const json result = f.Ok({ { "cmd", "project.export" }, { "output", (f.Directory / "Out").string() } });
+		CHECK(std::filesystem::exists(f.Directory / "Out" / ".cache" / "Textures" / "0123456789abcdef.pntex"));
+		CHECK_FALSE(std::filesystem::exists(f.Directory / "Out" / ".cache" / "Textures" / "notes.txt"));
 		CHECK(std::filesystem::exists(f.Directory / "Out" / Platform::ExecutableName("Test Game")));
 		CHECK(std::filesystem::exists(f.Directory / "Out" / "project.json"));
 		CHECK(std::filesystem::exists(f.Directory / "Out" / "Assets" / "Scenes" / "Main.pscene"));

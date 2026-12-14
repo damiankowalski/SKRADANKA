@@ -16,7 +16,8 @@ window (nothing is drawn headless).
 thief" from the start; `noshadowcache` draws the lamps' shadow maps the earlier way, whole at any change in their
 reach (to measure the still shadow layers against); `noinstancing` draws every copy of a mesh with its own call (to
 measure instancing against); `nolightculling` has every pixel loop over every light (to measure light culling against); `nolod` draws every model at
-full detail at any distance (to measure the levels of detail against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
+full detail at any distance (to measure the levels of detail against); `nocompress` uploads textures as 8-bit RGBA (to
+measure texture compression against, `docs/Rendering.md`). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
 update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and

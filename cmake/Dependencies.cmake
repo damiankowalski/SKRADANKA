@@ -108,6 +108,8 @@ penumbra_fetch_sources(imgui      https://github.com/ocornut/imgui.git          
 penumbra_fetch_sources(imguizmo   https://github.com/CedricGuillemet/ImGuizmo.git  105e4fde45e4e74aae8973d98750820ef7aca7e2)
 penumbra_fetch_sources(doctest    https://github.com/doctest/doctest.git           v2.5.3)
 penumbra_fetch_sources(recastnavigation https://github.com/recastnavigation/recastnavigation.git v1.6.0)
+# BC7 / BC5 texture encoders and the BC7 decoder (MIT or public domain); only the portable C++ files are built.
+penumbra_fetch_sources(bc7enc     https://github.com/richgel999/bc7enc_rdo.git     b9438627eef73a1157e84201b6fa6eb2ffd6d9f0)
 
 # Lua 5.4 (C library, compiled as C)
 file(GLOB PN_LUA_SOURCES "${lua_SOURCE_DIR}/*.c")
@@ -134,6 +136,14 @@ add_library(pn_json INTERFACE)
 target_include_directories(pn_json SYSTEM INTERFACE "${json_SOURCE_DIR}/single_include")
 add_library(pn_doctest INTERFACE)
 target_include_directories(pn_doctest SYSTEM INTERFACE "${doctest_SOURCE_DIR}")
+
+# bc7enc_rdo: BC7 encoder (bc7enc), BC1-5 encoders and decoders (rgbcx), BC7 decoder (bc7decomp).
+add_library(pn_bc7enc STATIC
+    "${bc7enc_SOURCE_DIR}/bc7enc.cpp"
+    "${bc7enc_SOURCE_DIR}/bc7decomp.cpp"
+    "${bc7enc_SOURCE_DIR}/rgbcx.cpp")
+target_include_directories(pn_bc7enc SYSTEM PUBLIC "${bc7enc_SOURCE_DIR}")
+penumbra_third_party_target(pn_bc7enc)
 
 # Recast (navmesh generation) + Detour (navmesh queries), built as one static library.
 file(GLOB PN_RECAST_SOURCES

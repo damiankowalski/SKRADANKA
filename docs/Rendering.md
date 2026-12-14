@@ -1,0 +1,34 @@
+# Rendering notes
+
+How the renderer treats what it is given, where that is not obvious from the components (`docs/Components.md`).
+
+## Texture compression
+
+Textures are block-compressed on the GPU (A6 in `docs/research/MissionOne.md`): a quarter of the memory of 8-bit RGBA,
+and a quarter of the bandwidth when a pixel samples them.
+
+| What the texture is | Format | Where it comes from |
+|---|---|---|
+| Colour: albedo, emissive | BC7, sRGB | `Material.AlbedoTexture`, `EmissiveTexture`, a glTF's base colour and emission |
+| Data: metallic, roughness | BC7, linear | `Material.MetallicRoughnessTexture`, a glTF's metallic-roughness |
+| Normal map | BC5 (x and y; the shader rebuilds z) | `Material.NormalTexture`, a glTF's normal texture |
+| The HUD's pictures and font, the sky's map (HDR) | uncompressed | |
+
+* **Made once, then cached.** A texture is compressed with its whole mip chain the first time it is drawn, on every
+  core (`Asset/TextureCompression.h`, the encoders of bc7enc_rdo), and written to the project's `.cache/Textures`
+  (not committed), named by a hash of its pixels and its use. Later runs read the file: the stress test loads in 1.2 s
+  with the cache and 4 s without it (34 textures, about 80 ms each on the M1 Pro). Changing a PNG changes its hash, so
+  it is compressed again; old files are left behind (delete the folder to clear them). A damaged file or one written
+  by another version of the encoder (`TextureCompression::Version`) is compressed again and rewritten.
+* **Exported games** take the cache with them (`ProjectExporter`): textures drawn on the exporting machine are not
+  compressed again on the player's.
+* **Not compressed**: textures whose sides are not multiples of 4 (the GPU's rule for a compressed top level), HDR
+  textures, and every texture on a GPU that cannot sample BC7 and BC5 (a warning in the log; every D3D12 GPU, WARP and
+  Apple silicon can).
+* **Normal maps** are read from red and green only, in every format: an 8-bit normal map's blue is rebuilt too.
+* **Cut-outs** keep their holes: BC7 stores alpha 0 and 255 exactly.
+* **Perception** reads the PNG's own pixels (`TextureData::MeanColor`), never the compressed copy.
+* **To compare**: `SceneRendererSettings::TextureCompression`, `--debug-ui nocompress` (8-bit RGBA, as before).
+
+Tests: `TextureCompressionTests.cpp` (quality on a real material sheet, alpha, sizes, the cache), `RendererTests.cpp`
+("Compressed textures look as the 8-bit ones").

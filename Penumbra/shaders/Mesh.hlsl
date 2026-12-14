@@ -72,7 +72,9 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	{
 		float3 T = normalize(input.Tangent.xyz - N * dot(input.Tangent.xyz, N));
 		float3 B = cross(N, T) * input.Tangent.w;
-		float3 tangentNormal = g_NormalTexture.Sample(g_LinearWrap, uv).xyz * 2.0 - 1.0;
+		// x and y only (BC5 keeps two channels): z is rebuilt, which also renormalizes a filtered or 8-bit normal.
+		const float2 tangentXY = g_NormalTexture.Sample(g_LinearWrap, uv).xy * 2.0 - 1.0;
+		float3 tangentNormal = float3(tangentXY, sqrt(saturate(1.0 - dot(tangentXY, tangentXY))));
 		N = normalize(tangentNormal.x * T + tangentNormal.y * B + tangentNormal.z * N);
 	}
 	surface.Normal = N;

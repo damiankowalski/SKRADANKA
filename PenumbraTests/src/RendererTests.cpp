@@ -4,6 +4,7 @@
 #include "Penumbra/AI/LuminanceProvider.h"
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Asset/Importers.h"
+#include "Penumbra/Asset/TextureCompression.h"
 #include "Penumbra/ImGui/ImGuiFonts.h"
 #include "Penumbra/ImGui/ImGuiRenderer.h"
 #include "Penumbra/Renderer/LevelOfDetail.h"
@@ -820,6 +821,90 @@ TEST_SUITE("Renderer")
 		CHECK(redness(RendererFixture::Pixel(pixels, solidFromBelow.x, solidFromBelow.y)) > 0.5f);
 		CHECK(redness(RendererFixture::Pixel(pixels, holeFromBelow.x, holeFromBelow.y)) < 0.05f);
 		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Compressed textures look as the 8-bit ones: a lit, normal-mapped sheet in BC7 and BC5, kept in the cache")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.05f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Entity sun = scene.CreateEntity("Sun");
+		sun.Transform().Rotation = Math::LookRotation(glm::vec3(0.6f, -1.0f, 0.3f));
+		sun.AddComponent<DirectionalLightComponent>().Intensity = 3.0f;
+
+		// A 64 x 64 colour gradient with a checker, and bumps in the normal map; each written twice, so the second
+		// pair is a new upload once compression is switched on.
+		std::vector<uint8_t> albedo(64 * 64 * 4), normal(64 * 64 * 4);
+		for (uint32_t y = 0; y < 64; y++)
+		{
+			for (uint32_t x = 0; x < 64; x++)
+			{
+				uint8_t* a = &albedo[(y * 64 + x) * 4];
+				const bool dark = ((x / 8) + (y / 8)) % 2 == 0;
+				a[0] = static_cast<uint8_t>(60 + x * 2 - (dark ? 40 : 0));
+				a[1] = static_cast<uint8_t>(80 + y * 2 - (dark ? 40 : 0));
+				a[2] = 120;
+				a[3] = 255;
+				const glm::vec2 slope(std::sin(x * 0.4f) * 0.4f, std::cos(y * 0.3f) * 0.4f);
+				const glm::vec3 n = glm::normalize(glm::vec3(slope, 1.0f));
+				uint8_t* m = &normal[(y * 64 + x) * 4];
+				m[0] = static_cast<uint8_t>((n.x * 0.5f + 0.5f) * 255.0f + 0.5f);
+				m[1] = static_cast<uint8_t>((n.y * 0.5f + 0.5f) * 255.0f + 0.5f);
+				m[2] = static_cast<uint8_t>((n.z * 0.5f + 0.5f) * 255.0f + 0.5f);
+				m[3] = 255;
+			}
+		}
+		const std::filesystem::path textures = fixture.Project.GetAssetDirectory() / "Textures";
+		for (const char* name : { "Plain", "Packed" })
+		{
+			REQUIRE(TextureImporter::WritePNG(textures / std::format("{}_albedo.png", name), 64, 64, albedo.data(), 64 * 4));
+			REQUIRE(TextureImporter::WritePNG(textures / std::format("{}_normal.png", name), 64, 64, normal.data(), 64 * 4));
+		}
+		Entity sheet = scene.CreateEntity("Sheet");
+		sheet.Transform().Scale = { 4.0f, 1.0f, 4.0f };
+		sheet.AddComponent<MeshComponent>().Mesh = "builtin:plane";
+		auto& material = sheet.AddComponent<MaterialComponent>();
+		material.AlbedoTexture = "Textures/Plain_albedo.png";
+		material.NormalTexture = "Textures/Plain_normal.png";
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 3.5f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 60.0f,
+			aspect, 0.1f, 100.0f);
+		REQUIRE(fixture.Renderer);
+		fixture.Renderer->GetSettings().TextureCompression = false;
+		const std::vector<uint8_t> plain = fixture.RenderFrame(above);
+
+		const std::filesystem::path cache = fixture.Project.GetDirectory() / ".cache" / "Textures";
+		fixture.Renderer->GetSettings().TextureCompression = true;
+		material.AlbedoTexture = "Textures/Packed_albedo.png";
+		material.NormalTexture = "Textures/Packed_normal.png";
+		const std::vector<uint8_t> packed = fixture.RenderFrame(above);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+
+		double difference = 0.0, brightness = 0.0;
+		for (size_t i = 0; i < plain.size(); i += 4)
+		{
+			for (size_t c = 0; c < 3; c++)
+			{
+				difference += std::abs(static_cast<double>(plain[i + c]) - static_cast<double>(packed[i + c]));
+				brightness += plain[i + c];
+			}
+		}
+		const double channels = static_cast<double>(plain.size() / 4 * 3);
+		CHECK(brightness / channels > 40.0); // the sheet is lit and fills the view
+		CHECK(difference / channels < 2.0);   // under 2 levels of 255 on average
+
+		// Compressed (every D3D12 GPU, WARP and Apple silicon sample BC7 and BC5) and kept in the project's cache: the
+		// albedo (BC7, sRGB) and the normal map (BC5); the plain pair was never compressed.
+		std::error_code ec;
+		size_t files = 0;
+		for (const auto& entry : std::filesystem::directory_iterator(cache, ec))
+			files += entry.path().extension() == ".pntex";
+		CHECK(files == 2);
 	}
 
 	TEST_CASE("Levels of detail: a prop far away is drawn from its lighter files, and not at all past its draw distance")

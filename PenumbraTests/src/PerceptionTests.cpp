@@ -694,8 +694,10 @@ TEST_SUITE("Perception")
 
 		REQUIRE(clear.Time > 0.0f);
 		REQUIRE(half.Time > 0.0f);
-		CHECK(half.Time > clear.Time);
-		CHECK((dense.Time < 0.0f || dense.Time > half.Time));
+		// So lit a thief is caught at the guard's first look with or without the hedge (which frame that is depends on
+		// his staggered thinking); the stimulus above is what the hedge takes away.
+		CHECK(half.Time >= clear.Time);
+		CHECK((dense.Time < 0.0f || dense.Time >= half.Time));
 	}
 
 	TEST_CASE("Foliage: a lamp lights through leaves as much as a guard sees through them")

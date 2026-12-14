@@ -1,10 +1,12 @@
 #pragma once
 
 #include "Penumbra/Asset/MeshData.h"
+#include "Penumbra/Asset/TextureCompression.h"
 
 #include <nvrhi/nvrhi.h>
 
 #include <memory>
+#include <optional>
 #include <unordered_map>
 
 namespace Penumbra {
@@ -27,10 +29,16 @@ namespace Penumbra {
 		explicit GpuResourceCache(nvrhi::IDevice* device);
 
 		const GpuMesh* GetMesh(const std::shared_ptr<const MeshData>& mesh, nvrhi::ICommandList* commandList);
-		// srgb: colour data (albedo, emissive) vs. linear data (normals, metallic/roughness).
-		nvrhi::ITexture* GetTexture(const TextureData* texture, bool srgb, nvrhi::ICommandList* commandList);
+		// usage: what the texture holds (colour, data, a normal map, or raw: never compressed); it decides the format.
 		// Uploads a texture whose lifetime the caller guarantees for as long as it is cached.
-		nvrhi::ITexture* GetTexture(const std::shared_ptr<const TextureData>& texture, bool srgb, nvrhi::ICommandList* commandList);
+		nvrhi::ITexture* GetTexture(const TextureData* texture, TextureUsage usage, nvrhi::ICommandList* commandList);
+		nvrhi::ITexture* GetTexture(const std::shared_ptr<const TextureData>& texture, TextureUsage usage, nvrhi::ICommandList* commandList);
+
+		// Block compression (BC7/BC5, cached in the project's .cache/Textures) for textures uploaded from now on; on by
+		// default, off where the GPU cannot sample those formats.
+		void SetCompression(bool enabled);
+		bool IsCompressing() const { return m_Compression; }
+		bool SupportsBlockCompression() const;
 
 		nvrhi::ITexture* GetWhiteTexture() const { return m_White; }
 		nvrhi::ITexture* GetBlackTexture() const { return m_Black; }
@@ -45,10 +53,12 @@ namespace Penumbra {
 		void CreateDefaults(nvrhi::ICommandList* commandList);
 
 	private:
-		nvrhi::TextureHandle Upload(const TextureData& texture, bool srgb, nvrhi::ICommandList* commandList);
+		nvrhi::TextureHandle Upload(const TextureData& texture, TextureUsage usage, nvrhi::ICommandList* commandList);
 
 	private:
 		nvrhi::IDevice* m_Device;
+		bool m_Compression = false;
+		std::optional<bool> m_CompressionRequested;
 		std::unordered_map<const MeshData*, GpuMesh> m_Meshes;
 
 		struct TextureEntry

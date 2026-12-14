@@ -1,69 +1,25 @@
 #include "pnpch.h"
 #include "Penumbra/Renderer/GpuResourceCache.h"
 
+#include "Penumbra/Project/Project.h"
+
 namespace Penumbra {
 
 	namespace {
 
-		uint64_t TextureKey(const TextureData* texture, bool srgb)
+		uint64_t TextureKey(const TextureData* texture, TextureUsage usage)
 		{
-			return (reinterpret_cast<uint64_t>(texture) << 1) | (srgb ? 1u : 0u);
+			return (reinterpret_cast<uint64_t>(texture) << 2) | static_cast<uint64_t>(usage);
 		}
 
-		uint32_t MipCount(uint32_t width, uint32_t height)
+		nvrhi::Format ToNvrhi(BlockFormat format)
 		{
-			uint32_t count = 1;
-			while ((width | height) > 1)
+			switch (format)
 			{
-				width = std::max(width / 2, 1u);
-				height = std::max(height / 2, 1u);
-				count++;
+				case BlockFormat::BC7_SRGB: return nvrhi::Format::BC7_UNORM_SRGB;
+				case BlockFormat::BC5: return nvrhi::Format::BC5_UNORM;
+				default: return nvrhi::Format::BC7_UNORM;
 			}
-			return count;
-		}
-
-		float SRGBToLinear(uint8_t value)
-		{
-			const float c = static_cast<float>(value) / 255.0f;
-			return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f);
-		}
-
-		uint8_t LinearToSRGB(float c)
-		{
-			const float s = c <= 0.0031308f ? c * 12.92f : 1.055f * std::pow(c, 1.0f / 2.4f) - 0.055f;
-			return static_cast<uint8_t>(std::clamp(s * 255.0f + 0.5f, 0.0f, 255.0f));
-		}
-
-		// 2x2 box filter; colour textures are filtered in linear space so mips do not darken.
-		std::vector<uint8_t> Downsample(const std::vector<uint8_t>& source, uint32_t width, uint32_t height, bool srgb)
-		{
-			const uint32_t outWidth = std::max(width / 2, 1u);
-			const uint32_t outHeight = std::max(height / 2, 1u);
-			std::vector<uint8_t> result(static_cast<size_t>(outWidth) * outHeight * 4);
-			for (uint32_t y = 0; y < outHeight; y++)
-			{
-				for (uint32_t x = 0; x < outWidth; x++)
-				{
-					for (uint32_t c = 0; c < 4; c++)
-					{
-						float sum = 0.0f;
-						for (uint32_t dy = 0; dy < 2; dy++)
-						{
-							for (uint32_t dx = 0; dx < 2; dx++)
-							{
-								const uint32_t sx = std::min(x * 2 + dx, width - 1);
-								const uint32_t sy = std::min(y * 2 + dy, height - 1);
-								const uint8_t value = source[(static_cast<size_t>(sy) * width + sx) * 4 + c];
-								sum += (srgb && c < 3) ? SRGBToLinear(value) : static_cast<float>(value) / 255.0f;
-							}
-						}
-						const float average = sum * 0.25f;
-						result[(static_cast<size_t>(y) * outWidth + x) * 4 + c] =
-							(srgb && c < 3) ? LinearToSRGB(average) : static_cast<uint8_t>(std::clamp(average * 255.0f + 0.5f, 0.0f, 255.0f));
-					}
-				}
-			}
-			return result;
 		}
 
 		nvrhi::TextureHandle CreateSolid(nvrhi::IDevice* device, nvrhi::ICommandList* commandList, const char* name, uint32_t rgba,
@@ -89,6 +45,7 @@ namespace Penumbra {
 	GpuResourceCache::GpuResourceCache(nvrhi::IDevice* device)
 		: m_Device(device)
 	{
+		SetCompression(true);
 	}
 
 	void GpuResourceCache::CreateDefaults(nvrhi::ICommandList* commandList)
@@ -99,59 +56,100 @@ namespace Penumbra {
 		m_BlackCube = CreateSolid(m_Device, commandList, "BlackCube", 0xFF000000u, nvrhi::TextureDimension::TextureCube, 6);
 	}
 
-	nvrhi::TextureHandle GpuResourceCache::Upload(const TextureData& texture, bool srgb, nvrhi::ICommandList* commandList)
+	bool GpuResourceCache::SupportsBlockCompression() const
 	{
-		const bool hdr = texture.Format == TextureFormat::RGBA32F;
+		auto supports = [this](nvrhi::Format format) {
+			return (m_Device->queryFormatSupport(format) & nvrhi::FormatSupport::Texture) == nvrhi::FormatSupport::Texture;
+		};
+		return supports(nvrhi::Format::BC7_UNORM) && supports(nvrhi::Format::BC7_UNORM_SRGB) && supports(nvrhi::Format::BC5_UNORM);
+	}
+
+	void GpuResourceCache::SetCompression(bool enabled)
+	{
+		if (m_CompressionRequested && *m_CompressionRequested == enabled)
+			return;
+		m_CompressionRequested = enabled;
+		m_Compression = enabled && SupportsBlockCompression();
+		if (enabled && !m_Compression)
+			PN_CORE_WARN("Textures: this GPU cannot sample BC7/BC5; they are uploaded uncompressed");
+	}
+
+	nvrhi::TextureHandle GpuResourceCache::Upload(const TextureData& texture, TextureUsage usage, nvrhi::ICommandList* commandList)
+	{
 		nvrhi::TextureDesc desc;
 		desc.width = texture.Width;
 		desc.height = texture.Height;
-		desc.mipLevels = hdr ? 1 : MipCount(texture.Width, texture.Height);
-		desc.format = hdr ? nvrhi::Format::RGBA32_FLOAT : (srgb ? nvrhi::Format::SRGBA8_UNORM : nvrhi::Format::RGBA8_UNORM);
 		desc.debugName = "AssetTexture";
 		desc.initialState = nvrhi::ResourceStates::ShaderResource;
 		desc.keepInitialState = true;
+
+		if (texture.Format == TextureFormat::RGBA32F)
+		{
+			desc.format = nvrhi::Format::RGBA32_FLOAT;
+			nvrhi::TextureHandle handle = m_Device->createTexture(desc);
+			if (handle)
+				commandList->writeTexture(handle, 0, 0, texture.Pixels.data(), static_cast<size_t>(texture.Width) * texture.GetBytesPerPixel());
+			return handle;
+		}
+
+		if (m_Compression && TextureCompression::CanCompress(texture, usage))
+		{
+			// Compressed once and kept in the project's cache (docs/Rendering.md, "Texture compression").
+			const std::filesystem::path cacheDirectory = Project::IsLoaded() ? Project::GetProjectDirectory() / ".cache" / "Textures" : std::filesystem::path();
+			const CompressedTexture compressed = TextureCompression::GetOrCompress(texture, usage, cacheDirectory);
+			desc.format = ToNvrhi(compressed.Format);
+			desc.mipLevels = static_cast<uint32_t>(compressed.Levels.size());
+			nvrhi::TextureHandle handle = m_Device->createTexture(desc);
+			if (!handle)
+				return nullptr;
+			uint32_t width = compressed.Width;
+			for (uint32_t mip = 0; mip < desc.mipLevels; mip++)
+			{
+				commandList->writeTexture(handle, 0, mip, compressed.Levels[mip].data(),
+					static_cast<size_t>(TextureCompression::BlocksAcross(width)) * TextureCompression::BlockBytes);
+				width = std::max(width / 2, 1u);
+			}
+			return handle;
+		}
+
+		const bool srgb = usage == TextureUsage::Color;
+		const std::vector<std::vector<uint8_t>> levels = TextureCompression::BuildMipChain(texture, srgb);
+		desc.mipLevels = static_cast<uint32_t>(levels.size());
+		desc.format = srgb ? nvrhi::Format::SRGBA8_UNORM : nvrhi::Format::RGBA8_UNORM;
 		nvrhi::TextureHandle handle = m_Device->createTexture(desc);
 		if (!handle)
 			return nullptr;
-
-		commandList->writeTexture(handle, 0, 0, texture.Pixels.data(), static_cast<size_t>(texture.Width) * texture.GetBytesPerPixel());
-		if (!hdr)
+		uint32_t width = texture.Width;
+		for (uint32_t mip = 0; mip < desc.mipLevels; mip++)
 		{
-			std::vector<uint8_t> level = texture.Pixels;
-			uint32_t width = texture.Width, height = texture.Height;
-			for (uint32_t mip = 1; mip < desc.mipLevels; mip++)
-			{
-				level = Downsample(level, width, height, srgb);
-				width = std::max(width / 2, 1u);
-				height = std::max(height / 2, 1u);
-				commandList->writeTexture(handle, 0, mip, level.data(), static_cast<size_t>(width) * 4);
-			}
+			commandList->writeTexture(handle, 0, mip, levels[mip].data(), static_cast<size_t>(width) * 4);
+			width = std::max(width / 2, 1u);
 		}
 		return handle;
 	}
 
-	nvrhi::ITexture* GpuResourceCache::GetTexture(const TextureData* texture, bool srgb, nvrhi::ICommandList* commandList)
+	nvrhi::ITexture* GpuResourceCache::GetTexture(const TextureData* texture, TextureUsage usage, nvrhi::ICommandList* commandList)
 	{
 		if (!texture || !texture->IsValid())
 			return nullptr;
-		const uint64_t key = TextureKey(texture, srgb);
+		const uint64_t key = TextureKey(texture, usage);
 		if (const auto it = m_Textures.find(key); it != m_Textures.end())
 			return it->second.Texture;
-		nvrhi::TextureHandle handle = Upload(*texture, srgb, commandList);
+		nvrhi::TextureHandle handle = Upload(*texture, usage, commandList);
 		if (!handle)
 			return nullptr;
 		m_Textures[key] = { handle, nullptr };
 		return handle;
 	}
 
-	nvrhi::ITexture* GpuResourceCache::GetTexture(const std::shared_ptr<const TextureData>& texture, bool srgb, nvrhi::ICommandList* commandList)
+	nvrhi::ITexture* GpuResourceCache::GetTexture(const std::shared_ptr<const TextureData>& texture, TextureUsage usage, nvrhi::ICommandList* commandList)
 	{
 		if (!texture || !texture->IsValid())
 			return nullptr;
-		const uint64_t key = TextureKey(texture.get(), srgb);
+		const uint64_t key = TextureKey(texture.get(), usage);
 		if (const auto it = m_Textures.find(key); it != m_Textures.end())
 			return it->second.Texture;
-		nvrhi::TextureHandle handle = Upload(*texture, srgb, commandList);
+		nvrhi::TextureHandle handle = Upload(*texture, usage, commandList);
 		if (!handle)
 			return nullptr;
 		m_Textures[key] = { handle, texture };
