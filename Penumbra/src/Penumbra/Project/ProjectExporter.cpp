@@ -86,6 +86,28 @@ namespace Penumbra {
 				result.FilesCopied++;
 		}
 
+		// The compressed textures go with the game, so players do not compress them again at first sight
+		// (Asset/TextureCompression.h). A texture never drawn on this machine is compressed where it is first drawn.
+		const std::filesystem::path textureCache = std::filesystem::path(".cache") / "Textures";
+		std::filesystem::remove_all(outputDirectory / textureCache, error);
+		if (std::filesystem::is_directory(projectDirectory / textureCache, error))
+		{
+			std::filesystem::create_directories(outputDirectory / textureCache, error);
+			for (const auto& entry : std::filesystem::directory_iterator(projectDirectory / textureCache, error))
+			{
+				if (!entry.is_regular_file() || entry.path().extension() != ".pntex")
+					continue;
+				std::filesystem::copy_file(entry.path(), outputDirectory / textureCache / entry.path().filename(),
+					std::filesystem::copy_options::overwrite_existing, error);
+				if (error)
+				{
+					result.Error = std::format("copying the texture cache failed: {}", error.message());
+					return result;
+				}
+				result.FilesCopied++;
+			}
+		}
+
 		if (!FileSystem::WriteTextFile(outputDirectory / Project::FileName, *projectText))
 		{
 			result.Error = "cannot write project.json";

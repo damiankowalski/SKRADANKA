@@ -583,8 +583,13 @@ Each package still needs its own brief and the owner's approval before it starts
    guards' rule for leaves (the owner chose density): done in this PR: `RigidBody.SightDensity` below 1 makes a body
    foliage; a silhouette point seen through a clump counts (1 - density) per clump, so a thick hedge nearly hides the
    thief and a single vine barely; lamps light through leaves by the same share; a walk-through bush is a trigger with a
-   density; sound and the player's fog of war pass leaves (`docs/Perception.md`, "Foliage"). No level has leaves yet:
-   the playtests of the four levels are identical before and after; the vineyard and the plants bring them.
+   density; sound and the player's fog of war pass leaves (`docs/Perception.md`, "Foliage") (#96). No level has leaves
+   yet: the playtests of the four levels are identical before and after; the vineyard and the plants bring them.
+   **Texture compression (A6)**: done in this PR: textures are drawn in BC7 (colour sRGB, data linear) and normal maps in
+   BC5, compressed once with their mips on every core (bc7enc_rdo, the owner's choice of encoder) and kept in the
+   project's `.cache/Textures`, which exported games take with them (`docs/Rendering.md`). The stress test's graphics
+   memory 831 -> 629 MB, the frame unchanged (11.9 -> 11.6 ms); the first load compresses 34 textures in about 3 s.
+   Next, collision proxies (A7).
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the

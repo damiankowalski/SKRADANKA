@@ -105,8 +105,10 @@ namespace Penumbra {
 				m_NoLightCulling = true;
 			else if (name == "nolod") // every model at full detail at any distance (SceneRendererSettings::LevelsOfDetail)
 				m_NoLod = true;
+			else if (name == "nocompress") // textures uploaded as 8-bit RGBA (SceneRendererSettings::TextureCompression)
+				m_NoCompression = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod)",
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod, nocompress)",
 					name);
 			start = end + 1;
 		}
@@ -225,6 +227,9 @@ namespace Penumbra {
 
 	RenderCamera RuntimeDebugPanel::BeginFrame(Scene& scene, SceneRenderer& renderer, float aspect)
 	{
+		// Before the first frame draws: textures take their format as they are first uploaded.
+		if (m_NoCompression)
+			renderer.GetSettings().TextureCompression = false;
 		UpdateStyle();
 		m_ImGui->BeginFrame();
 		ImGuiIO& io = ImGui::GetIO();

@@ -1102,7 +1102,7 @@ namespace Penumbra {
 
 	void SceneRenderer::Impl::BuildIBL(const TextureData& equirect)
 	{
-		nvrhi::ITexture* source = Cache->GetTexture(&equirect, false, CommandList);
+		nvrhi::ITexture* source = Cache->GetTexture(&equirect, TextureUsage::Raw, CommandList);
 		if (!source)
 			return;
 
@@ -1165,7 +1165,7 @@ namespace Penumbra {
 		if (equirect->Format != TextureFormat::RGBA32F)
 			PN_CORE_WARN("Environment map '{}' is not HDR; lighting will be clamped to LDR range", path);
 		// The IBL build reads the texture through the cache; keep it alive for the cache entry.
-		Cache->GetTexture(equirect, false, CommandList);
+		Cache->GetTexture(equirect, TextureUsage::Raw, CommandList);
 		BuildIBL(*equirect);
 		HasEnvironment = true;
 		PN_CORE_INFO("Environment lighting built from '{}'", path);
@@ -1324,10 +1324,10 @@ namespace Penumbra {
 					draw.Translucent = overrideMaterial->Translucent;
 					draw.Constants.AlphaCutoff = std::clamp(overrideMaterial->AlphaCutoff, 0.0f, 1.0f);
 					draw.TwoSided = overrideMaterial->DoubleSided;
-					albedo = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->AlbedoTexture), true, CommandList);
-					normal = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->NormalTexture), false, CommandList);
-					metallicRoughness = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->MetallicRoughnessTexture), false, CommandList);
-					emissive = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->EmissiveTexture), true, CommandList);
+					albedo = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->AlbedoTexture), TextureUsage::Color, CommandList);
+					normal = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->NormalTexture), TextureUsage::Normal, CommandList);
+					metallicRoughness = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->MetallicRoughnessTexture), TextureUsage::Data, CommandList);
+					emissive = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->EmissiveTexture), TextureUsage::Color, CommandList);
 				}
 				else if (const uint32_t materialIndex = mesh->MaterialOf(submesh, variant); materialIndex < mesh->Materials.size())
 				{
@@ -1339,15 +1339,15 @@ namespace Penumbra {
 					draw.Translucent = material.AlphaBlend;
 					draw.Constants.AlphaCutoff = material.AlphaCutoff;
 					draw.TwoSided = material.DoubleSided;
-					auto meshTexture = [&](TextureIndex index, bool srgb) -> nvrhi::ITexture* {
+					auto meshTexture = [&](TextureIndex index, TextureUsage usage) -> nvrhi::ITexture* {
 						if (index < 0 || static_cast<size_t>(index) >= mesh->Textures.size())
 							return nullptr;
-						return Cache->GetTexture(mesh->Textures[static_cast<size_t>(index)], srgb, CommandList);
+						return Cache->GetTexture(mesh->Textures[static_cast<size_t>(index)], usage, CommandList);
 					};
-					albedo = meshTexture(material.AlbedoTexture, true);
-					normal = meshTexture(material.NormalTexture, false);
-					metallicRoughness = meshTexture(material.MetallicRoughnessTexture, false);
-					emissive = meshTexture(material.EmissiveTexture, true);
+					albedo = meshTexture(material.AlbedoTexture, TextureUsage::Color);
+					normal = meshTexture(material.NormalTexture, TextureUsage::Normal);
+					metallicRoughness = meshTexture(material.MetallicRoughnessTexture, TextureUsage::Data);
+					emissive = meshTexture(material.EmissiveTexture, TextureUsage::Color);
 				}
 				else
 				{
@@ -1890,6 +1890,7 @@ namespace Penumbra {
 		impl.StillLayers = m_Settings.ShadowStillLayers;
 		impl.Instancing = m_Settings.Instancing;
 		impl.Lods = m_Settings.LevelsOfDetail ? std::optional<LodThresholds>(m_Settings.Lods) : std::nullopt;
+		impl.Cache->SetCompression(m_Settings.TextureCompression);
 		impl.CollectDraws(scene, camera, m_Statistics);
 		impl.RunSkinning();
 		std::vector<ShadowView> shadowViews;
@@ -2382,7 +2383,7 @@ namespace Penumbra {
 				}
 				const OverlayImage& image = overlay.GetImages()[quad.Index];
 				// Pictures are stored as authored (sRGB) and the output is display-encoded: uploaded as plain UNORM.
-				if (nvrhi::ITexture* texture = impl.Cache->GetTexture(image.Texture, false, commandList))
+				if (nvrhi::ITexture* texture = impl.Cache->GetTexture(image.Texture, TextureUsage::Raw, commandList))
 					hudQuad(image.Position * uiScale, (image.Position + image.Size) * uiScale, image.Color, image.UvMin, image.UvMax, texture);
 			}
 			for (const OverlayWorldText& text : overlay.GetWorldTexts())
@@ -2423,7 +2424,7 @@ namespace Penumbra {
 					(lines.size() + world.size()) * sizeof(GPU::OverlayVertex));
 
 			// t0: the HUD font's distance field, t1: a picture (Effects.hlsl, PSOverlay; Params0.x = 1 draws the picture).
-			nvrhi::ITexture* fontAtlas = impl.Cache->GetTexture(HudFont::Get().GetAtlas(), false, commandList);
+			nvrhi::ITexture* fontAtlas = impl.Cache->GetTexture(HudFont::Get().GetAtlas(), TextureUsage::Raw, commandList);
 			auto drawOverlay = [&](nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer, size_t first, size_t count,
 								   nvrhi::ITexture* image) {
 				nvrhi::GraphicsState state;

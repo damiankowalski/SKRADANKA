@@ -25,6 +25,7 @@ target_link_libraries(Penumbra PUBLIC
     pn_miniaudio
     pn_cgltf
     pn_stb
+    pn_bc7enc
     pn_recast
     pn_imgui
     pn_fonts)
