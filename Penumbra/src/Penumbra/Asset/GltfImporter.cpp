@@ -333,10 +333,41 @@ namespace Penumbra {
 			return transform;
 		}
 
-		// Static files: every node's mesh is baked into one rigid mesh.
+		// The node's points in the file's space: the hull of a collision proxy.
+		std::vector<glm::vec3> ProxyPoints(const cgltf_node* node, const glm::mat4& world)
+		{
+			std::vector<glm::vec3> points;
+			for (cgltf_size p = 0; p < node->mesh->primitives_count; p++)
+			{
+				const cgltf_primitive& primitive = node->mesh->primitives[p];
+				for (cgltf_size a = 0; a < primitive.attributes_count; a++)
+				{
+					const cgltf_attribute& attribute = primitive.attributes[a];
+					if (attribute.type != cgltf_attribute_type_position || !attribute.data)
+						continue;
+					for (cgltf_size v = 0; v < attribute.data->count; v++)
+					{
+						float position[3] = {};
+						if (cgltf_accessor_read_float(attribute.data, v, position, 3))
+							points.push_back(glm::vec3(world * glm::vec4(position[0], position[1], position[2], 1.0f)));
+					}
+				}
+			}
+			return points;
+		}
+
+		// Static files: every node's mesh is baked into one rigid mesh; collision proxies become hulls.
 		void VisitNode(MeshData& mesh, const cgltf_data* data, const cgltf_node* node, uint32_t defaultMaterial)
 		{
-			if (node->mesh)
+			if (node->mesh && GltfImporter::IsCollisionProxy(NodeName(data, node)))
+			{
+				std::vector<glm::vec3> points = ProxyPoints(node, WorldTransform(node));
+				if (points.size() >= 4)
+					mesh.CollisionHulls.push_back(std::move(points));
+				else
+					PN_CORE_WARN("glTF: collision proxy '{}' has fewer than 4 points; left out", NodeName(data, node));
+			}
+			else if (node->mesh)
 			{
 				const glm::mat4 world = WorldTransform(node);
 				const std::string name = NodeName(data, node);
@@ -432,7 +463,8 @@ namespace Penumbra {
 
 			void AddMeshes(const cgltf_node* node)
 			{
-				if (node->mesh)
+				// Animated files collide through their characters and ragdolls: collision proxies are only left undrawn.
+				if (node->mesh && !GltfImporter::IsCollisionProxy(NodeName(m_Data, node)))
 				{
 					const std::string name = NodeName(m_Data, node);
 					for (cgltf_size p = 0; p < node->mesh->primitives_count; p++)
@@ -683,6 +715,15 @@ namespace Penumbra {
 			mesh.ComputeTangents();
 		mesh.ComputeBounds();
 		return mesh;
+	}
+
+	bool GltfImporter::IsCollisionProxy(std::string_view nodeName)
+	{
+		// Blender numbers copies with a dot and three digits: drop that first.
+		if (const size_t dot = nodeName.rfind('.'); dot != std::string_view::npos && dot + 1 < nodeName.size() &&
+			nodeName.find_first_not_of("0123456789", dot + 1) == std::string_view::npos)
+			nodeName = nodeName.substr(0, dot);
+		return nodeName.size() > 4 && nodeName.ends_with("_col");
 	}
 
 }

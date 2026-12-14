@@ -21,6 +21,7 @@
 #include <Jolt/Physics/Collision/ShapeCast.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
+#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
@@ -228,7 +229,19 @@ namespace Penumbra {
 			{
 				const MeshComponent* meshComponent = entity.TryGetComponent<MeshComponent>();
 				std::shared_ptr<const MeshData> mesh = meshComponent ? AssetManager::GetMesh(meshComponent->Mesh) : nullptr;
-				if (!allowMesh)
+				if (mesh && !mesh->CollisionHulls.empty())
+				{
+					// The file's collision proxies (`_col` nodes): convex pieces, so any body may use them, dynamic too.
+					for (const std::vector<glm::vec3>& hull : mesh->CollisionHulls)
+					{
+						JPH::Array<JPH::Vec3> points;
+						points.reserve(hull.size());
+						for (const glm::vec3& point : hull)
+							points.push_back(ToJolt(point * scale));
+						parts.push_back({ new JPH::ConvexHullShapeSettings(points, 0.01f), glm::vec3(0.0f) });
+					}
+				}
+				else if (!allowMesh)
 				{
 					PN_CORE_WARN("'{}': mesh colliders are only supported on static and kinematic bodies", entity.GetName());
 				}
