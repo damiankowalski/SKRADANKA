@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "stained_glass_rose_light",
+  "source_id": "20261214-233443-8d08",
+  "kind": "free",
+  "width": 1024,
+  "height": 1024,
+  "date": "2026-12-15T16:10:14",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A round medieval stained glass rose window for a ceiling skylight, seen straight on from below, filling the whole square frame edge to edge: radial petals of lead came and iron armature, deep ruby red, cobalt blue, emerald green and amber glass, grapes and vine leaves around a central sun, daylight shining through from behind, flat frontal view, no text, no lettering",
+      "prompt_pl": "",
+      "seed": 2022253568,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1024,
+      "height": 1024
+    }
+  ]
+}
