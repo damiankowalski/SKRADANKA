@@ -31,6 +31,10 @@ namespace Penumbra {
 		// the glTF go through `loadExternal` when given (each file loaded once), else are read directly.
 		static std::optional<MeshData> Import(const std::filesystem::path& path, std::string& error,
 											  const ExternalImageLoader& loadExternal = {});
+
+		// A node named `<name>_col` (Blender's copies too: `Crate_col.001`) is a collision proxy: a convex piece of the
+		// model's collision (MeshCollider), never drawn.
+		static bool IsCollisionProxy(std::string_view nodeName);
 	};
 
 }

@@ -119,6 +119,9 @@ namespace Penumbra {
 		std::vector<SkinVertex> SkinVertices; // parallel to Vertices when skinned
 		std::vector<AnimationClip> Animations;
 		std::vector<MorphTarget> Morphs; // shapes (MeshComponent::Shapes blends them in)
+		// Collision proxies (a static file's nodes named `<name>_col`, never drawn): each node's points, in the mesh's
+		// space, whose convex hull is one piece of the collision a MeshCollider builds instead of the drawn triangles.
+		std::vector<std::vector<glm::vec3>> CollisionHulls;
 
 		bool IsSkinned() const { return !Joints.empty() && SkinVertices.size() == Vertices.size(); }
 		// Returns nullptr when there is no clip with that name.

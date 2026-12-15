@@ -588,8 +588,11 @@ Each package still needs its own brief and the owner's approval before it starts
    **Texture compression (A6)**: done in this PR: textures are drawn in BC7 (colour sRGB, data linear) and normal maps in
    BC5, compressed once with their mips on every core (bc7enc_rdo, the owner's choice of encoder) and kept in the
    project's `.cache/Textures`, which exported games take with them (`docs/Rendering.md`). The stress test's graphics
-   memory 831 -> 629 MB, the frame unchanged (11.9 -> 11.6 ms); the first load compresses 34 textures in about 3 s.
-   Next, collision proxies (A7).
+   memory 831 -> 629 MB, the frame unchanged (11.9 -> 11.6 ms); the first load compresses 34 textures in about 3 s
+   (#97). **Collision proxies (A7)**: done in this PR, engine support only (the owner's choice, 2026-12-14: no demo
+   content uses MeshCollider, PropGen's props collide with boxes, the game update is 1.2 ms): a glTF's nodes named
+   `<name>_col` are a MeshCollider's convex pieces instead of the drawn triangles, never drawn, fit for dynamic bodies
+   too; ready for Blender's and Pixal3D's hero props. The engine plan for the big map is done.
 3. **The prop pipeline** (M): Blender (installed then, with the owner's approval), `Tools/PropGen`, its skill, a prop
    lab, the architecture kit; Blender MCP beside the scripts decided then.
 4. **The characters** (Quaternius: part 1 done, part 2 in progress), then **Pixal3D PoC** (M, hero props). **Kimodo PoC** (M) after the
@@ -658,6 +661,46 @@ edit mode) and similar variants (Z-Image image to image), every version kept as 
 On the models already on the Mac (Z-Image Turbo, FLUX.2 klein 4B, both Apache-2.0), offline, one at a time. Later,
 each with the owner's approval: masks, upscaling (SeedVR2), background removal for icons (BiRefNet), final pictures in
 the asset library.
+
+### Discussed: a grimier town, the missing materials, stained glass (the owner, 2026-12-14)
+
+Added at the owner's request; each package still gets its brief and estimate approved before it starts.
+
+* **The missing materials** (S-M, AssetGen on the Mac, the owner chooses in the texture catalog). The game has 28
+  tiling materials, mostly clean: stone, plaster, planks, tiles, cobbles. To build the mission's places it still lacks
+  mud and muddy cobbles (the street's gutters), straw and rushes (stable, tavern floor), soot-blackened and damp,
+  mouldy plaster, rotten and weathered planks, mossy stone, wattle and daub, sacking and dirty cloth, a midden's refuse,
+  and stained, greasy tabletop wood. Some come cheaper as variations of the chosen ones (wet, mossy, dirty: the
+  img2img item below).
+* **A grimier, more medieval look** (M-L in all; engine and content). Today a street is one clean material per surface,
+  evenly worn. Proposed, in order of what it buys:
+  1. Dressing (S each place, content only): refuse, straw, rags, broken barrels, puddles of filth in gutters,
+     washing across the lanes, cobwebs and hanging herbs (alpha-tested since #95), soot above every hearth and torch.
+  2. Decals (M, engine, both backends): pictures projected onto walls and floors (stains, soot, damp, cracks, mud
+     splashes at a wall's foot), with alpha and normal; the biggest change for the money. Not in the engine yet.
+  3. Two-material blending (M, engine): a second material painted in where a mask (or height above the floor)
+     says, e.g. mud creeping up a wall's base, moss in the cobbles' joints. Not in the engine yet.
+  4. Wet surfaces (S-M, engine): darker, glossier ground and puddles while it rains (the storm exists; its surfaces
+     stay dry today).
+  5. Light and air (S, content): warmer, dimmer lamps, smoke from chimneys (smoke volumes exist), the fog's colour.
+* **Stained glass** (the owner wants a window and a ceiling of coloured glass lighting a room from outside, and
+  guards seeing the thief through it). What the engine does today and what it would take:
+  * **The picture** (S): the glass's design from ArtStudio (the picture pipeline exists), with lead lines; one
+    concept first, for the owner to choose.
+  * **The pane on screen** (S, works today): a translucent, double-sided material (`Material.Translucent`) with the
+    picture as albedo, glowing a little when lit from behind (`Emissive`).
+  * **Guards seeing through it** (S, works today): the pane's body gets a `RigidBody.SightDensity` (#96), e.g. 0.4
+    for thick coloured glass: a guard sees the thief through it at 60% of what he would see in the open, lit as he is
+    on his side; `TransparentToSight` lets him see as through clear air. The player's fog of war already passes it.
+    Not modelled: the glass's colour tinting the thief (perception judges brightness only).
+  * **Coloured light in the room** (M, engine, both backends, the hard part): translucent surfaces cast no shadow
+    today, so the sun passes a window uncoloured where the wall's hole lets it through. Two ways:
+    * A light *cookie* (M): a spot light (or the sun) projects the window's picture, so the floor gets the
+      coloured pattern; the volumetric fog shows the coloured shafts. Perception would sample the cookie's
+      brightness where the thief stands (needed: guards must agree with what is drawn).
+    * Coloured shadow maps (L): translucent casters write their colour into the lamps' and the sun's shadow maps,
+      for any light through any glass. Exact, but a larger change to every shadow pass.
+    The cookie first: it covers a window and a skylight with a light placed behind each.
 
 ### Later, discussed: fog for interiors, cellars and horror
 

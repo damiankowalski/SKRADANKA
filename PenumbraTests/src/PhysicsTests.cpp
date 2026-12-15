@@ -1,10 +1,57 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/Asset/AssetManager.h"
+#include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
+
+#include <nlohmann/json.hpp>
 
 using namespace Penumbra;
 
 namespace {
+
+	// A unit cube (-0.5 to 0.5) drawn as "Crate", and two collision proxies made of the same cube: "Crate_col", the
+	// lower half (y -0.5 to 0), and "Lid_col.001" (a Blender copy's name), a small slab above it (y 0.55 to 0.65).
+	std::string MakeCrateWithProxiesGltf()
+	{
+		std::vector<uint8_t> buffer;
+		auto put = [&buffer](const auto& value) {
+			const auto* bytes = reinterpret_cast<const uint8_t*>(&value);
+			buffer.insert(buffer.end(), bytes, bytes + sizeof(value));
+		};
+		for (int i = 0; i < 8; i++)
+			put(glm::vec3((i & 1) ? 0.5f : -0.5f, (i & 2) ? 0.5f : -0.5f, (i & 4) ? 0.5f : -0.5f));
+		const uint16_t faces[36] = { 0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5 };
+		for (uint16_t index : faces)
+			put(index);
+		static const char* Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+		std::string base64;
+		for (size_t i = 0; i < buffer.size(); i += 3)
+		{
+			const uint32_t chunk = (uint32_t(buffer[i]) << 16) | (i + 1 < buffer.size() ? uint32_t(buffer[i + 1]) << 8 : 0) |
+								   (i + 2 < buffer.size() ? uint32_t(buffer[i + 2]) : 0);
+			base64 += Alphabet[(chunk >> 18) & 63];
+			base64 += Alphabet[(chunk >> 12) & 63];
+			base64 += i + 1 < buffer.size() ? Alphabet[(chunk >> 6) & 63] : '=';
+			base64 += i + 2 < buffer.size() ? Alphabet[chunk & 63] : '=';
+		}
+		const nlohmann::json gltf = {
+			{ "asset", { { "version", "2.0" } } },
+			{ "scene", 0 },
+			{ "scenes", { { { "nodes", { 0, 1, 2 } } } } },
+			{ "nodes", {
+				{ { "name", "Crate" }, { "mesh", 0 } },
+				{ { "name", "Crate_col" }, { "mesh", 0 }, { "translation", { 0, -0.25, 0 } }, { "scale", { 1, 0.5, 1 } } },
+				{ { "name", "Lid_col.001" }, { "mesh", 0 }, { "translation", { 0, 0.6, 0 } }, { "scale", { 0.5, 0.1, 0.5 } } } } },
+			{ "meshes", { { { "primitives", { { { "attributes", { { "POSITION", 0 } } }, { "indices", 1 } } } } } } },
+			{ "buffers", { { { "byteLength", buffer.size() }, { "uri", "data:application/octet-stream;base64," + base64 } } } },
+			{ "bufferViews", { { { "buffer", 0 }, { "byteOffset", 0 }, { "byteLength", 96 } }, { { "buffer", 0 }, { "byteOffset", 96 }, { "byteLength", 72 } } } },
+			{ "accessors", {
+				{ { "bufferView", 0 }, { "componentType", 5126 }, { "count", 8 }, { "type", "VEC3" }, { "min", { -0.5, -0.5, -0.5 } }, { "max", { 0.5, 0.5, 0.5 } } },
+				{ { "bufferView", 1 }, { "componentType", 5123 }, { "count", 36 }, { "type", "SCALAR" } } } },
+		};
+		return gltf.dump();
+	}
 
 	struct PhysicsFixture
 	{
@@ -48,6 +95,60 @@ TEST_SUITE("Physics")
 		CHECK(ball.Transform().Translation.y < 4.0f);
 		Test::Simulate(fixture.SceneInstance, 3.0f);
 		CHECK(Test::Near(ball.Transform().Translation.y, 0.5f, 0.05f));
+		fixture.SceneInstance.OnRuntimeStop();
+	}
+
+	TEST_CASE("Collision proxies: a model's `_col` nodes are its collision, never drawn; convex, so dynamic bodies use them too")
+	{
+		CHECK(GltfImporter::IsCollisionProxy("Crate_col"));
+		CHECK(GltfImporter::IsCollisionProxy("Leg_col.003"));
+		CHECK_FALSE(GltfImporter::IsCollisionProxy("_col"));
+		CHECK_FALSE(GltfImporter::IsCollisionProxy("Crate_collar"));
+		CHECK_FALSE(GltfImporter::IsCollisionProxy("Crate_col.lid"));
+		CHECK_FALSE(GltfImporter::IsCollisionProxy("Crate"));
+
+		PhysicsFixture fixture;
+		fixture.Project.WriteAsset("Meshes/Crate.gltf", MakeCrateWithProxiesGltf());
+		std::string error;
+		const std::optional<MeshData> imported = GltfImporter::Import(fixture.Project.GetAssetDirectory() / "Meshes" / "Crate.gltf", error);
+		REQUIRE_MESSAGE(imported, error);
+		REQUIRE(imported->Submeshes.size() == 1); // only the crate is drawn
+		CHECK(imported->Submeshes[0].Node == "Crate");
+		CHECK(imported->Vertices.size() == 8);
+		CHECK(Test::Near(imported->Bounds.Max, { 0.5f, 0.5f, 0.5f }, 1e-5f)); // the proxies are not part of its size
+		REQUIRE(imported->CollisionHulls.size() == 2);
+		CHECK(imported->CollisionHulls[0].size() == 8);
+		CHECK(Test::Near(imported->CollisionHulls[1][7], { 0.25f, 0.65f, 0.25f }, 1e-5f)); // in the file's space
+
+		// A static crate at (0, 0.5, 0) collides as its proxies: rays from above meet the lid and, beside it, the lower
+		// half, never the drawn top.
+		Entity crate = fixture.SceneInstance.CreateEntity("Crate");
+		crate.Transform().Translation = { 0.0f, 0.5f, 0.0f };
+		crate.AddComponent<MeshComponent>().Mesh = "Meshes/Crate.gltf";
+		crate.AddComponent<MeshColliderComponent>();
+		// A dynamic one, 4 m up and 3 m aside, falls onto the ground and rests on its lower half's bottom.
+		Entity falling = fixture.SceneInstance.CreateEntity("Falling");
+		falling.Transform().Translation = { 3.0f, 4.0f, 0.0f };
+		falling.AddComponent<MeshComponent>().Mesh = "Meshes/Crate.gltf";
+		falling.AddComponent<MeshColliderComponent>();
+		falling.AddComponent<RigidBodyComponent>().Type = RigidBodyType::Dynamic;
+		fixture.SceneInstance.OnRuntimeStart();
+		PhysicsWorld& physics = *fixture.SceneInstance.GetPhysicsWorld();
+		REQUIRE(physics.HasBody(crate.GetUUID()));
+		REQUIRE(physics.HasBody(falling.GetUUID()));
+
+		const UUID crateID = crate.GetUUID();
+		auto onlyCrate = [&](UUID e) { return e == crateID; };
+		const std::optional<RaycastHit> lid = physics.Raycast({ 0.0f, 5.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, 10.0f, onlyCrate);
+		REQUIRE(lid);
+		CHECK(Test::Near(lid->Point.y, 1.15f, 0.02f));
+		const std::optional<RaycastHit> lower = physics.Raycast({ 0.4f, 5.0f, 0.4f }, { 0.0f, -1.0f, 0.0f }, 10.0f, onlyCrate);
+		REQUIRE(lower);
+		CHECK(Test::Near(lower->Point.y, 0.5f, 0.02f));
+		CHECK_FALSE(physics.Raycast({ 0.4f, 0.8f, 0.4f }, { 0.0f, -1.0f, 0.0f }, 0.25f, onlyCrate)); // the drawn top half is empty
+
+		Test::Simulate(fixture.SceneInstance, 3.0f);
+		CHECK(Test::Near(falling.Transform().Translation.y, 0.5f, 0.05f));
 		fixture.SceneInstance.OnRuntimeStop();
 	}
 

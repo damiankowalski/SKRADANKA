@@ -285,7 +285,8 @@ namespace Penumbra {
 		glm::vec3 Offset{ 0.0f };
 	};
 
-	// Static triangle-mesh collider built from the entity's MeshComponent.
+	// Collision from the entity's MeshComponent: its file's collision proxies (`_col` nodes, convex: any body) when it
+	// has them, else its drawn triangles (static and kinematic bodies only).
 	struct MeshColliderComponent
 	{
 		bool UseMeshComponent = true;
