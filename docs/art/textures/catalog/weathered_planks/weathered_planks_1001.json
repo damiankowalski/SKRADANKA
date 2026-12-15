@@ -1,0 +1,80 @@
+{
+  "tool": "Penumbra AssetGen",
+  "ai_generated": true,
+  "generated_at": "2026-12-15T16:49:44+00:00",
+  "material": "weathered_planks",
+  "template": "prompts/weathered_planks.json",
+  "prompt": "Hand-painted stylised realism for a dark medieval stealth game: painterly brushwork over believable materials, muted earthy colours, worn and lived-in surfaces. An albedo texture: flat even light, no cast shadows, no highlights, no vignette, no perspective, viewed straight on, the material fills the whole square edge to edge. A seamless tileable texture of old wooden planks seen straight on: dark wet planks soft with rot, black fungus stains and green algae along the gaps, long parallel boards with dark narrow gaps between them, visible grain and knots.",
+  "seed": 1001,
+  "steps": 4,
+  "blend_steps": 4,
+  "size": 1024,
+  "quantize": 8,
+  "model": {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "license": "Apache-2.0"
+  },
+  "mflux_version": "0.24.0",
+  "license": "Apache-2.0",
+  "timing": {
+    "model_load_seconds": 0.7,
+    "image_seconds": 237.8,
+    "mlx_peak_gb": 6.57,
+    "process_peak_rss_gb": 1.57
+  },
+  "seamless": {
+    "method": "generation",
+    "seam_limit": 1.6,
+    "detail_limit": 0.55,
+    "x": {
+      "wrap_step": 0.429,
+      "interior_step_p99": 4.083,
+      "weakest_detail": 0.642,
+      "weakest_detail_at": 31,
+      "detail_at_edge": 1.554,
+      "detail_at_centre": 0.926,
+      "line_at_edge": 0.426,
+      "line_at_centre": 1.287,
+      "line_limit": 5.33,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "y": {
+      "wrap_step": 1.125,
+      "interior_step_p99": 1.284,
+      "weakest_detail": 0.887,
+      "weakest_detail_at": 807,
+      "detail_at_edge": 1.093,
+      "detail_at_centre": 0.949,
+      "line_at_edge": 1.927,
+      "line_at_centre": 0.489,
+      "line_limit": 2.5,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "passed": true,
+    "fallback_can_help": false
+  },
+  "maps": {
+    "height": "albedo luminance (approximation)",
+    "normal_convention": "glTF: +X right, +Y up (green), +Z out",
+    "normal_strength": 5.0,
+    "metallic_roughness": "glTF: G roughness, B metallic",
+    "roughness": [
+      0.75,
+      0.98
+    ],
+    "metallic": 0.0
+  },
+  "files": {
+    "albedo": "weathered_planks_1001_albedo.png",
+    "normal": "weathered_planks_1001_normal.png",
+    "metallic_roughness": "weathered_planks_1001_mr.png",
+    "preview": "weathered_planks_1001_preview.png"
+  },
+  "catalog": {
+    "note": "Dark wet planks with rot and algae: a cellar door, a jetty, the waterwheel's housing.",
+    "preview": "weathered_planks_1001.png"
+  }
+}

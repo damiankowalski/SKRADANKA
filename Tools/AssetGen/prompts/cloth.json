@@ -1,0 +1,16 @@
+{
+	"material": "cloth",
+	"description": "Sacks, the leftovers cart's cover, awnings, curtains: coarse cloth seen straight on (batch 3).",
+	"prompt": "{style} A seamless tileable texture of cloth laid flat and seen straight on: {variation}, the weave visible, lying perfectly flat without folds or creases, no single stain larger than a fifth of the square.",
+	"variations": [
+		"coarse brown burlap sacking with loose threads and dust",
+		"dirty grey-white linen with darker stains and a few sewn patches",
+		"stiff oiled canvas in dull brown-green, water stains and grease marks"
+	],
+	"roughness": [
+		0.8,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 3.0
+}

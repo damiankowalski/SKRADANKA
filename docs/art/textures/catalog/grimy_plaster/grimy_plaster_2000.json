@@ -1,0 +1,80 @@
+{
+  "tool": "Penumbra AssetGen",
+  "ai_generated": true,
+  "generated_at": "2026-12-15T18:33:50+00:00",
+  "material": "grimy_plaster",
+  "template": "prompts/grimy_plaster.json",
+  "prompt": "Hand-painted stylised realism for a dark medieval stealth game: painterly brushwork over believable materials, muted earthy colours, worn and lived-in surfaces. An albedo texture: flat even light, no cast shadows, no highlights, no vignette, no perspective, viewed straight on, the material fills the whole square edge to edge. A seamless tileable texture of an old dirty plastered wall seen straight on: greyish dirty lime plaster blackened with greasy soot in streaks and smudges, as near a hearth, uneven hand-spread surface, the dirt spread over the whole square, no single stain larger than a fifth of it.",
+  "seed": 2000,
+  "steps": 4,
+  "blend_steps": 4,
+  "size": 1024,
+  "quantize": 8,
+  "model": {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "license": "Apache-2.0"
+  },
+  "mflux_version": "0.24.0",
+  "license": "Apache-2.0",
+  "timing": {
+    "model_load_seconds": 0.6,
+    "image_seconds": 464.0,
+    "mlx_peak_gb": 6.46,
+    "process_peak_rss_gb": 1.57
+  },
+  "seamless": {
+    "method": "generation",
+    "seam_limit": 1.6,
+    "detail_limit": 0.55,
+    "x": {
+      "wrap_step": 1.118,
+      "interior_step_p99": 1.561,
+      "weakest_detail": 0.662,
+      "weakest_detail_at": 862,
+      "detail_at_edge": 1.179,
+      "detail_at_centre": 0.999,
+      "line_at_edge": 0.759,
+      "line_at_centre": 1.614,
+      "line_limit": 2.562,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "y": {
+      "wrap_step": 0.887,
+      "interior_step_p99": 1.333,
+      "weakest_detail": 0.774,
+      "weakest_detail_at": 297,
+      "detail_at_edge": 0.935,
+      "detail_at_centre": 1.109,
+      "line_at_edge": 0.837,
+      "line_at_centre": 1.216,
+      "line_limit": 2.5,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "passed": true,
+    "fallback_can_help": false
+  },
+  "maps": {
+    "height": "albedo luminance (approximation)",
+    "normal_convention": "glTF: +X right, +Y up (green), +Z out",
+    "normal_strength": 4.0,
+    "metallic_roughness": "glTF: G roughness, B metallic",
+    "roughness": [
+      0.8,
+      0.98
+    ],
+    "metallic": 0.0
+  },
+  "files": {
+    "albedo": "grimy_plaster_2000_albedo.png",
+    "normal": "grimy_plaster_2000_normal.png",
+    "metallic_roughness": "grimy_plaster_2000_mr.png",
+    "preview": "grimy_plaster_2000_preview.png"
+  },
+  "catalog": {
+    "note": "Pale plaster splashed with greasy soot: inside a chimney breast, a smithy, the kitchen above the hearth.",
+    "preview": "grimy_plaster_2000.png"
+  }
+}

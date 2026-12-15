@@ -1,0 +1,16 @@
+{
+	"material": "riverbank",
+	"description": "The village by the river, the mill: wet ground and stones at the water's edge, seen from above (batch 3).",
+	"prompt": "{style} A seamless tileable texture of a riverbank seen from directly above: {variation}, no single stone or feature larger than a fifth of the square.",
+	"variations": [
+		"wet rounded river pebbles of grey and brown sizes packed together, darker where wet",
+		"dark muddy riverbank with broken reed stems, small pebbles and footprints",
+		"flat stones at the waterline slimy with green algae and dark moss, wet sand between them"
+	],
+	"roughness": [
+		0.3,
+		0.95
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}

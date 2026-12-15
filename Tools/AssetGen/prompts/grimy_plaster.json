@@ -1,0 +1,16 @@
+{
+	"material": "grimy_plaster",
+	"description": "The tavern, the kitchen, cellars, the poor quarter: lime plaster gone dirty (batch 3).",
+	"prompt": "{style} A seamless tileable texture of an old dirty plastered wall seen straight on: {variation}, uneven hand-spread surface, the dirt spread over the whole square, no single stain larger than a fifth of it.",
+	"variations": [
+		"greyish dirty lime plaster blackened with greasy soot in streaks and smudges, as near a hearth",
+		"damp grey plaster with green-black mould spots and white salt crusts, cracked and bulging",
+		"dirty grey-cream lime wash peeling off in sheets, darker older plaster showing underneath"
+	],
+	"roughness": [
+		0.8,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 4.0
+}

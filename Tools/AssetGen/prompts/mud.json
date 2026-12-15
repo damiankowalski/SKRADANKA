@@ -1,0 +1,16 @@
+{
+	"material": "mud",
+	"description": "The street's gutters, the cart track, the vineyard path, the kitchen yard: deep mud seen from above (batch 3).",
+	"prompt": "{style} A seamless tileable texture of muddy ground seen from directly above: {variation}, no single feature larger than a fifth of the square.",
+	"variations": [
+		"deep churned brown mud with crossing cart ruts and shallow puddles of brown water",
+		"trodden dark mud mixed with scattered wet straw, hoof prints and boot prints",
+		"drying grey-brown mud cracked into irregular plates, darker damp mud in the cracks"
+	],
+	"roughness": [
+		0.35,
+		0.95
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}

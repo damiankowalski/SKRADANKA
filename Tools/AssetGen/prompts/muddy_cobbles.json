@@ -1,0 +1,16 @@
+{
+	"material": "muddy_cobbles",
+	"description": "Side lanes, the tavern's yard, the gate: cobbles drowned in a town's filth, seen from above (batch 3).",
+	"prompt": "{style} A seamless tileable texture of a filthy old cobblestone street seen from directly above: {variation}, stones worn smooth on top, no pattern of rows across the whole square.",
+	"variations": [
+		"rounded grey cobbles half sunk in brown mud, only their tops showing in places",
+		"dark cobbles with black filth, wet straw and refuse pressed into every joint",
+		"broken and missing cobbles, the gaps filled with puddles of muddy water"
+	],
+	"roughness": [
+		0.4,
+		0.95
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}
