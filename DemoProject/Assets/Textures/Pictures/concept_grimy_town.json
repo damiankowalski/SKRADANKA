@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_grimy_town",
+  "source_id": "20261215-163801-7213",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-15T17:56:28",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A filthy crowded town street at dusk mixing timber-framed medieval houses with tall soot-blackened brick buildings with iron balconies and copper chimneys venting steam, muddy cobbles, refuse, gas lamps, a hooded thief on a rooftop above the street, painterly dark realism, deep shadows, dusty air, warm candle and lantern light against cold moonlight or daylight shafts, worn and dirty surfaces, cracked plaster, grime, every candle stands on a tall iron candlestick on the floor or in an iron sconce fixed to the wall, nothing floating. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 1206610319,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}
