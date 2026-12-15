@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "stained_glass_saint_green",
+  "source_id": "20261214-232710-5db9",
+  "kind": "painting",
+  "width": 832,
+  "height": 1024,
+  "date": "2026-12-15T16:10:13",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A medieval stained glass window seen straight on from inside, filling the whole frame: a tall pointed lancet window with lead came lines and an iron armature grid, deep ruby red, cobalt blue, emerald green and amber glass pieces, a saint holding a lantern in the centre panel surrounded by vine and grape ornaments, light shining through from behind, flat frontal view, no wall around it, no text, no lettering. An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 320776724,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1024
+    }
+  ]
+}

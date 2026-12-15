@@ -1,0 +1,16 @@
+{
+	"material": "wattle_daub",
+	"description": "Poor houses, the stable's walls, ruins: woven hazel and clay (batch 3).",
+	"prompt": "{style} A seamless tileable texture of a wall seen straight on: {variation}, irregular handmade, no single feature larger than a fifth of the square.",
+	"variations": [
+		"bare woven wattle of thin crooked hazel rods, brown and grey, interlaced around upright stakes, dark gaps between them",
+		"cracked brown clay daub over woven wattle, chunks fallen away showing the rods underneath",
+		"rough clay daub with chopped straw in it, washed with dirty white lime, stained and cracked"
+	],
+	"roughness": [
+		0.85,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}

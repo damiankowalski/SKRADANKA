@@ -1,0 +1,16 @@
+{
+	"material": "straw",
+	"description": "The stable, the tavern's floor, the roofs of poor houses and the village: straw and rushes (batch 3).",
+	"prompt": "{style} A seamless tileable texture seen from directly above: {variation}, an uneven layer with gaps, not a woven mat, no single feature larger than a fifth of the square.",
+	"variations": [
+		"loose golden and grey straw strewn unevenly over packed dark earth that shows through in patches",
+		"dried rushes and sprigs of faded herbs strewn over dark worn floorboards that show between them",
+		"an old weathered thatched roof of grey-brown straw bundles, mossy and sagging in places"
+	],
+	"roughness": [
+		0.8,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 4.5
+}

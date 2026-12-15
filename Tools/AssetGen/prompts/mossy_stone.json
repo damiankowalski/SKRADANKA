@@ -1,0 +1,16 @@
+{
+	"material": "mossy_stone",
+	"description": "The churchyard, the catacombs, the collapsed tunnel, the vineyard walls: old stone taken by damp (batch 3).",
+	"prompt": "{style} A seamless tileable texture of an old stone wall seen straight on: {variation}, the moss and stains spread over the whole square, no single stone larger than a fifth of it.",
+	"variations": [
+		"rough rubble stone wall with patches of green moss and pale yellow lichen in the joints",
+		"dark damp catacomb stone blocks of uneven sizes, faint pale mineral crust and black water stains",
+		"worn grey stone slabs with thick moss growing in every joint and on the edges"
+	],
+	"roughness": [
+		0.7,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}

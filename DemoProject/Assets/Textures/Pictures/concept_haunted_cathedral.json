@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_haunted_cathedral",
+  "source_id": "20261215-164534-e10d",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-15T17:56:28",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Interior of an old haunted cathedral at night, a vast ruined nave with broken pews, cobwebs, a collapsed part of the roof letting in moonlight and mist, tall stained glass windows glowing faintly, a hooded thief in the shadow of a column, painterly dark realism, deep shadows, dusty air, warm candle and lantern light against cold moonlight or daylight shafts, worn and dirty surfaces, cracked plaster, grime, every candle stands on a tall iron candlestick on the floor or in an iron sconce fixed to the wall, nothing floating. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 2070089491,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}

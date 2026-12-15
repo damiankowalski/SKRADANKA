@@ -1,0 +1,16 @@
+{
+	"material": "weathered_planks",
+	"description": "Sheds, fences, the cart, the mill and the village: wood left out in the weather (batch 3).",
+	"prompt": "{style} A seamless tileable texture of old wooden planks seen straight on: {variation}, long parallel boards with dark narrow gaps between them, visible grain and knots.",
+	"variations": [
+		"silver-grey weathered planks split along the grain, raised grain and rusty nail holes",
+		"dark wet planks soft with rot, black fungus stains and green algae along the gaps",
+		"old boards with faded dull red paint flaking off to grey bare wood"
+	],
+	"roughness": [
+		0.75,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}

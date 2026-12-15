@@ -670,7 +670,8 @@ Added at the owner's request; each package still gets its brief and estimate app
   tiling materials, mostly clean: stone, plaster, planks, tiles, cobbles. To build the mission's places it still lacks
   mud and muddy cobbles (the street's gutters), straw and rushes (stable, tavern floor), soot-blackened and damp,
   mouldy plaster, rotten and weathered planks, mossy stone, wattle and daub, sacking and dirty cloth, a midden's refuse,
-  and stained, greasy tabletop wood. Some come cheaper as variations of the chosen ones (wet, mossy, dirty: the
+  and stained, greasy tabletop wood. **Approved** (2026-12-15) as materials batch 3, with river stones for the village:
+  [`research/MaterialsBatch3Brief.md`](research/MaterialsBatch3Brief.md). Some come cheaper as variations of the chosen ones (wet, mossy, dirty: the
   img2img item below).
 * **A grimier, more medieval look** (M-L in all; engine and content). Today a street is one clean material per surface,
   evenly worn. Proposed, in order of what it buys:
@@ -701,6 +702,20 @@ Added at the owner's request; each package still gets its brief and estimate app
     * Coloured shadow maps (L): translucent casters write their colour into the lamps' and the sun's shadow maps,
       for any light through any glass. Exact, but a larger change to every shadow pass.
     The cookie first: it covers a window and a skylight with a light placed behind each.
+  * **How the light must look** (the owner, 2026-12-15, on the chosen concept `concept_chapel_stained_glass`: the
+    patch on the floor does not match the glass's colours). Coloured glass is a filter: each pane passes the light of
+    its own colour, so what reaches the floor is the sun times the pane's colour times the floor's colour. The floor
+    therefore must change colour, piece by piece:
+    * the patch is the window's picture, stretched along the floor by the sun's angle and softened at its edges (the
+      sun is not a point: about 1 cm of blur per metre between window and floor), so far from the window the lead
+      lines blur and the colours run together;
+    * blue panes pass much less light than amber or clear ones, and a warm brown floor absorbs blue: blue pieces
+      come out dark, greyish violet, red and amber bright. That is why a red-orange patch is half right; the blues
+      must still be there, darker;
+    * the shafts in the dusty air carry the same colours (the air scatters what passes it), not white.
+    For the engine: the cookie is the glass picture itself (its colours as the light's filter, its alpha the lead);
+    the light's colour times the cookie lights the floor, and the volumetric fog must sample the same cookie for the
+    shafts. Perception reads the brightness of the tinted light (blue patches are darker places to hide).
 
 ### Later, discussed: fog for interiors, cellars and horror
 

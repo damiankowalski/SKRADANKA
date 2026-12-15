@@ -1,0 +1,16 @@
+{
+	"material": "worn_tabletop",
+	"description": "The tavern's tables, the kitchen, the servants' hall: table wood used for years (batch 3).",
+	"prompt": "{style} A seamless tileable texture of a wooden table top seen from directly above: {variation}, long boards along one direction, visible grain, the marks spread over the whole square, no single mark larger than a fifth of it.",
+	"variations": [
+		"brown oak tavern table with many small dark rings from tankards, small knife cuts and faint greasy patches",
+		"pale scrubbed kitchen chopping board boards covered in fine knife scars, darker where meat was cut",
+		"dark polished wood with many small spots of spilt wine and small drops of old candle wax"
+	],
+	"roughness": [
+		0.45,
+		0.9
+	],
+	"metallic": 0.0,
+	"normal_strength": 3.5
+}

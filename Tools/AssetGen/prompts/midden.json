@@ -1,0 +1,16 @@
+{
+	"material": "midden",
+	"description": "The kitchen yard, the back of the tavern: refuse on the ground, seen from above (batch 3; small areas only).",
+	"prompt": "{style} A seamless tileable texture of filthy ground seen from directly above: {variation}, many small pieces spread evenly, nothing larger than a tenth of the square.",
+	"variations": [
+		"dark earth strewn with vegetable scraps, small bones, eggshells and old straw",
+		"wet dark refuse with rotten leaves, rags and small puddles of brown water",
+		"grey ash and charcoal mixed with broken pottery shards and soil"
+	],
+	"roughness": [
+		0.5,
+		0.98
+	],
+	"metallic": 0.0,
+	"normal_strength": 5.0
+}
