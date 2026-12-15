@@ -671,7 +671,9 @@ Added at the owner's request; each package still gets its brief and estimate app
   mud and muddy cobbles (the street's gutters), straw and rushes (stable, tavern floor), soot-blackened and damp,
   mouldy plaster, rotten and weathered planks, mossy stone, wattle and daub, sacking and dirty cloth, a midden's refuse,
   and stained, greasy tabletop wood. **Approved** (2026-12-15) as materials batch 3, with river stones for the village:
-  [`research/MaterialsBatch3Brief.md`](research/MaterialsBatch3Brief.md). Some come cheaper as variations of the chosen ones (wet, mossy, dirty: the
+  [`research/MaterialsBatch3Brief.md`](research/MaterialsBatch3Brief.md). **Done**: 48 variants generated, 26 in the game
+  (all that tile and look right: the owner wants several per purpose), on two new rows of the mood lab's sample wall;
+  rushes on boards, bare wattle, linen, canvas and a reedy bank would not tile and are left to props and decals. Some come cheaper as variations of the chosen ones (wet, mossy, dirty: the
   img2img item below).
 * **A grimier, more medieval look** (M-L in all; engine and content). Today a street is one clean material per surface,
   evenly worn. Proposed, in order of what it buys:

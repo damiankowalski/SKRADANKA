@@ -1,0 +1,17 @@
+# Mood lab, sample walls of the third batch: the grimier materials (walls at z = 34, floors at z = 40), one bay each
+# (docs/art/mood/README.md). Run from the repository root:
+#   PenumbraEditor --headless --exec docs/art/mood/Samples3.jsonl --project DemoProject
+# The bays and their lamps come from Tools/BuildDemoProject.py (SAMPLE_MATERIALS_3, SAMPLE_FLOORS_3).
+{"cmd": "scene.open", "path": "Scenes/MoodLab.pscene"}
+{"cmd": "play"}
+{"cmd": "simulate", "seconds": 1.0}
+{"cmd": "script.exec", "code": "return require('Scripts/MoodLab/Variants').apply('Base')"}
+{"cmd": "simulate", "frames": 6}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/walls_plaster_daub.png", "width": 1280, "height": 720, "camera": {"position": [8.4, 1.7, 28.6], "target": [8.4, 1.4, 34.0], "fov": 62}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/walls_planks.png", "width": 1280, "height": 720, "camera": {"position": [0.0, 1.7, 28.6], "target": [0.0, 1.4, 34.0], "fov": 62}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/walls_stone_straw_cloth.png", "width": 1280, "height": 720, "camera": {"position": [-8.4, 1.7, 28.6], "target": [-8.4, 1.4, 34.0], "fov": 62}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/floors_mud.png", "width": 1280, "height": 720, "camera": {"position": [13.2, 3.6, 34.9], "target": [13.2, 0.0, 38.6], "fov": 75}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/floors_cobbles_straw.png", "width": 1280, "height": 720, "camera": {"position": [4.8, 3.6, 34.9], "target": [4.8, 0.0, 38.6], "fov": 75}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/floors_midden_river.png", "width": 1280, "height": 720, "camera": {"position": [-4.8, 3.6, 34.9], "target": [-4.8, 0.0, 38.6], "fov": 75}}
+{"cmd": "render.screenshot", "path": "docs/art/mood/samples3/floors_tabletops.png", "width": 1280, "height": 720, "camera": {"position": [-13.2, 3.6, 34.9], "target": [-13.2, 0.0, 38.6], "fov": 75}}
+{"cmd": "stop"}

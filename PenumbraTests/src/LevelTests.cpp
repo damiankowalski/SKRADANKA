@@ -639,7 +639,7 @@ TEST_SUITE("World")
 		CHECK(medium.DensityAt({ 10.0f, 1.0f, -8.2f }) == doctest::Approx(medium.Density * 0.5f));
 	}
 
-	TEST_CASE("MoodLab: the sample walls show every material of the first mission; each generated texture loads and has its provenance")
+	TEST_CASE("MoodLab: the sample walls show every material of the first mission and the grimier batch; each generated texture loads and has its provenance")
 	{
 		std::string error;
 		REQUIRE_MESSAGE(Project::Load(std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "project.json", error), error);
@@ -671,6 +671,32 @@ TEST_SUITE("World")
 			{ "Rug_Floral", "Textures/Rug/rug_1001" },
 			{ "Tiles_Terracotta", "Textures/CeramicTiles/ceramic_tiles_1000" },
 			{ "Tiles_Painted", "Textures/CeramicTiles/ceramic_tiles_1002" },
+			{ "GrimyPlaster_Mould", "Textures/GrimyPlaster/grimy_plaster_1001" },
+			{ "GrimyPlaster_Soot", "Textures/GrimyPlaster/grimy_plaster_2000" },
+			{ "GrimyPlaster_Peeling", "Textures/GrimyPlaster/grimy_plaster_2002" },
+			{ "WattleDaub_Cracked", "Textures/WattleDaub/wattle_daub_1001" },
+			{ "WattleDaub_Whitewashed", "Textures/WattleDaub/wattle_daub_1002" },
+			{ "WeatheredPlanks_Grey", "Textures/WeatheredPlanks/weathered_planks_1000" },
+			{ "WeatheredPlanks_Rotten", "Textures/WeatheredPlanks/weathered_planks_1001" },
+			{ "WeatheredPlanks_Painted", "Textures/WeatheredPlanks/weathered_planks_1002" },
+			{ "MossyStone_Joints", "Textures/MossyStone/mossy_stone_1002" },
+			{ "Straw_Thatch", "Textures/Straw/straw_1002" },
+			{ "Cloth_Sacking", "Textures/Cloth/cloth_2000" },
+			{ "Mud_Ruts", "Textures/Mud/mud_1000" },
+			{ "Mud_Trodden", "Textures/Mud/mud_1001" },
+			{ "Mud_Cracked", "Textures/Mud/mud_2002" },
+			{ "MuddyCobbles_Sunk", "Textures/MuddyCobbles/muddy_cobbles_1000" },
+			{ "MuddyCobbles_Puddles", "Textures/MuddyCobbles/muddy_cobbles_1002" },
+			{ "MuddyCobbles_Wet", "Textures/MuddyCobbles/muddy_cobbles_2001" },
+			{ "Straw_Strewn", "Textures/Straw/straw_1000" },
+			{ "Midden_Wet", "Textures/Midden/midden_1001" },
+			{ "Midden_Ash", "Textures/Midden/midden_1002" },
+			{ "Midden_Scraps", "Textures/Midden/midden_2000" },
+			{ "Riverbank_Pebbles", "Textures/Riverbank/riverbank_1000" },
+			{ "Riverbank_Stones", "Textures/Riverbank/riverbank_1002" },
+			{ "WornTabletop_Board", "Textures/WornTabletop/worn_tabletop_1001" },
+			{ "WornTabletop_Tavern", "Textures/WornTabletop/worn_tabletop_2000" },
+			{ "WornTabletop_Wine", "Textures/WornTabletop/worn_tabletop_2002" },
 		};
 		for (const auto& [bay, stem] : samples)
 		{

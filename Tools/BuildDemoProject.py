@@ -1617,6 +1617,41 @@ SAMPLE_MATERIALS_2 = (
     ("Tiles_Painted", "Textures/CeramicTiles/ceramic_tiles_1002", "floor", 1.5, 0.7, 0.0),
 )
 SAMPLE_BACK_Z_2 = 28.0
+# The third batch (docs/art/mood/README.md, "Sample wall, third batch"): the grimier materials, walls in a row behind
+# the second, floors in a row behind those. Several variants of one material stand side by side: a place can mix them
+# against repetition.
+SAMPLE_MATERIALS_3 = (
+    ("GrimyPlaster_Mould", "Textures/GrimyPlaster/grimy_plaster_1001", "wall", 2.0, 0.9, 0.0),
+    ("GrimyPlaster_Soot", "Textures/GrimyPlaster/grimy_plaster_2000", "wall", 2.0, 1.0, 0.0),
+    ("GrimyPlaster_Peeling", "Textures/GrimyPlaster/grimy_plaster_2002", "wall", 2.0, 0.6, 0.0),
+    ("WattleDaub_Cracked", "Textures/WattleDaub/wattle_daub_1001", "wall", 2.0, 2.2, 0.0),
+    ("WattleDaub_Whitewashed", "Textures/WattleDaub/wattle_daub_1002", "wall", 2.0, 0.6, 0.0),
+    ("WeatheredPlanks_Grey", "Textures/WeatheredPlanks/weathered_planks_1000", "wall", 2.0, 0.9, 0.0),
+    ("WeatheredPlanks_Rotten", "Textures/WeatheredPlanks/weathered_planks_1001", "wall", 2.0, 3.0, 0.0),
+    ("WeatheredPlanks_Painted", "Textures/WeatheredPlanks/weathered_planks_1002", "wall", 2.0, 1.9, 0.0),
+    ("MossyStone_Joints", "Textures/MossyStone/mossy_stone_1002", "wall", 2.0, 2.4, 0.0),
+    ("Straw_Thatch", "Textures/Straw/straw_1002", "wall", 2.0, 2.1, 0.0),
+    ("Cloth_Sacking", "Textures/Cloth/cloth_2000", "wall", 1.0, 1.9, 0.0),
+)
+SAMPLE_BACK_Z_3 = 34.0
+SAMPLE_FLOORS_3 = (
+    ("Mud_Ruts", "Textures/Mud/mud_1000", "floor", 2.0, 3.0, 0.0),
+    ("Mud_Trodden", "Textures/Mud/mud_1001", "floor", 2.0, 2.7, 0.0),
+    ("Mud_Cracked", "Textures/Mud/mud_2002", "floor", 2.0, 1.6, 0.0),
+    ("MuddyCobbles_Sunk", "Textures/MuddyCobbles/muddy_cobbles_1000", "floor", 1.5, 3.0, 0.0),
+    ("MuddyCobbles_Puddles", "Textures/MuddyCobbles/muddy_cobbles_1002", "floor", 1.5, 2.8, 0.0),
+    ("MuddyCobbles_Wet", "Textures/MuddyCobbles/muddy_cobbles_2001", "floor", 1.5, 3.0, 0.0),
+    ("Straw_Strewn", "Textures/Straw/straw_1000", "floor", 2.0, 2.5, 0.0),
+    ("Midden_Wet", "Textures/Midden/midden_1001", "floor", 2.0, 3.0, 0.0),
+    ("Midden_Ash", "Textures/Midden/midden_1002", "floor", 2.0, 1.7, 0.0),
+    ("Midden_Scraps", "Textures/Midden/midden_2000", "floor", 2.0, 3.0, 0.0),
+    ("Riverbank_Pebbles", "Textures/Riverbank/riverbank_1000", "floor", 1.5, 3.0, 0.0),
+    ("Riverbank_Stones", "Textures/Riverbank/riverbank_1002", "floor", 1.5, 2.4, 0.0),
+    ("WornTabletop_Board", "Textures/WornTabletop/worn_tabletop_1001", "floor", 1.0, 0.6, 0.0),
+    ("WornTabletop_Tavern", "Textures/WornTabletop/worn_tabletop_2000", "floor", 1.0, 2.7, 0.0),
+    ("WornTabletop_Wine", "Textures/WornTabletop/worn_tabletop_2002", "floor", 1.0, 3.0, 0.0),
+)
+SAMPLE_BACK_Z_4 = 40.0
 SAMPLE_BAY_WIDTH = 2.4
 SAMPLE_BAY_DEPTH = 4.0
 SAMPLE_BACK_Z = 22.0
@@ -1651,6 +1686,8 @@ def build_mood_lab():
     cloister_architecture(doc, textured=True)
     sample_wall(doc)
     sample_wall(doc, SAMPLE_MATERIALS_2, SAMPLE_BACK_Z_2)
+    sample_wall(doc, SAMPLE_MATERIALS_3, SAMPLE_BACK_Z_3)
+    sample_wall(doc, SAMPLE_FLOORS_3, SAMPLE_BACK_Z_4)
     for index, ((x, z), zone, shadows) in enumerate(MOOD_TORCHES):
         torch_prefab_entities(doc, (x, 0, z), shadows=shadows, name=f"Fire_{zone}_Torch{index + 1}")
     for index, ((x, z), zone) in enumerate(MOOD_BRAZIERS):

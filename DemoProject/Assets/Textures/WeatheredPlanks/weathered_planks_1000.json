@@ -1,0 +1,76 @@
+{
+  "tool": "Penumbra AssetGen",
+  "ai_generated": true,
+  "generated_at": "2026-12-15T16:45:44+00:00",
+  "material": "weathered_planks",
+  "template": "prompts/weathered_planks.json",
+  "prompt": "Hand-painted stylised realism for a dark medieval stealth game: painterly brushwork over believable materials, muted earthy colours, worn and lived-in surfaces. An albedo texture: flat even light, no cast shadows, no highlights, no vignette, no perspective, viewed straight on, the material fills the whole square edge to edge. A seamless tileable texture of old wooden planks seen straight on: silver-grey weathered planks split along the grain, raised grain and rusty nail holes, long parallel boards with dark narrow gaps between them, visible grain and knots.",
+  "seed": 1000,
+  "steps": 4,
+  "blend_steps": 4,
+  "size": 1024,
+  "quantize": 8,
+  "model": {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "license": "Apache-2.0"
+  },
+  "mflux_version": "0.24.0",
+  "license": "Apache-2.0",
+  "timing": {
+    "model_load_seconds": 0.7,
+    "image_seconds": 238.2,
+    "mlx_peak_gb": 6.5,
+    "process_peak_rss_gb": 1.57
+  },
+  "seamless": {
+    "method": "generation",
+    "seam_limit": 1.6,
+    "detail_limit": 0.55,
+    "x": {
+      "wrap_step": 0.797,
+      "interior_step_p99": 4.158,
+      "weakest_detail": 0.711,
+      "weakest_detail_at": 439,
+      "detail_at_edge": 1.302,
+      "detail_at_centre": 1.19,
+      "line_at_edge": 1.344,
+      "line_at_centre": 0.387,
+      "line_limit": 3.537,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "y": {
+      "wrap_step": 0.99,
+      "interior_step_p99": 1.2,
+      "weakest_detail": 0.912,
+      "weakest_detail_at": 467,
+      "detail_at_edge": 1.07,
+      "detail_at_centre": 0.967,
+      "line_at_edge": 1.542,
+      "line_at_centre": 1.138,
+      "line_limit": 2.5,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "passed": true,
+    "fallback_can_help": false
+  },
+  "maps": {
+    "height": "albedo luminance (approximation)",
+    "normal_convention": "glTF: +X right, +Y up (green), +Z out",
+    "normal_strength": 5.0,
+    "metallic_roughness": "glTF: G roughness, B metallic",
+    "roughness": [
+      0.75,
+      0.98
+    ],
+    "metallic": 0.0
+  },
+  "files": {
+    "albedo": "weathered_planks_1000_albedo.png",
+    "normal": "weathered_planks_1000_normal.png",
+    "metallic_roughness": "weathered_planks_1000_mr.png",
+    "preview": "weathered_planks_1000_preview.png"
+  }
+}

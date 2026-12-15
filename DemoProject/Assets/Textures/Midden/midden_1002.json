@@ -1,0 +1,76 @@
+{
+  "tool": "Penumbra AssetGen",
+  "ai_generated": true,
+  "generated_at": "2026-12-15T17:54:18+00:00",
+  "material": "midden",
+  "template": "prompts/midden.json",
+  "prompt": "Hand-painted stylised realism for a dark medieval stealth game: painterly brushwork over believable materials, muted earthy colours, worn and lived-in surfaces. An albedo texture: flat even light, no cast shadows, no highlights, no vignette, no perspective, viewed straight on, the material fills the whole square edge to edge. A seamless tileable texture of filthy ground seen from directly above: grey ash and charcoal mixed with broken pottery shards and soil, many small pieces spread evenly, nothing larger than a tenth of the square.",
+  "seed": 1002,
+  "steps": 4,
+  "blend_steps": 4,
+  "size": 1024,
+  "quantize": 8,
+  "model": {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "license": "Apache-2.0"
+  },
+  "mflux_version": "0.24.0",
+  "license": "Apache-2.0",
+  "timing": {
+    "model_load_seconds": 0.6,
+    "image_seconds": 234.3,
+    "mlx_peak_gb": 6.57,
+    "process_peak_rss_gb": 1.57
+  },
+  "seamless": {
+    "method": "generation",
+    "seam_limit": 1.6,
+    "detail_limit": 0.55,
+    "x": {
+      "wrap_step": 0.55,
+      "interior_step_p99": 1.367,
+      "weakest_detail": 0.626,
+      "weakest_detail_at": 10,
+      "detail_at_edge": 0.649,
+      "detail_at_centre": 0.874,
+      "line_at_edge": 0.431,
+      "line_at_centre": 0.976,
+      "line_limit": 2.5,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "y": {
+      "wrap_step": 0.726,
+      "interior_step_p99": 1.301,
+      "weakest_detail": 0.725,
+      "weakest_detail_at": 109,
+      "detail_at_edge": 0.728,
+      "detail_at_centre": 1.042,
+      "line_at_edge": 0.685,
+      "line_at_centre": 0.937,
+      "line_limit": 2.5,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "passed": true,
+    "fallback_can_help": false
+  },
+  "maps": {
+    "height": "albedo luminance (approximation)",
+    "normal_convention": "glTF: +X right, +Y up (green), +Z out",
+    "normal_strength": 5.0,
+    "metallic_roughness": "glTF: G roughness, B metallic",
+    "roughness": [
+      0.5,
+      0.98
+    ],
+    "metallic": 0.0
+  },
+  "files": {
+    "albedo": "midden_1002_albedo.png",
+    "normal": "midden_1002_normal.png",
+    "metallic_roughness": "midden_1002_mr.png",
+    "preview": "midden_1002_preview.png"
+  }
+}

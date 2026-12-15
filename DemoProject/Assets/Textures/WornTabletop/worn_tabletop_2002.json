@@ -1,0 +1,109 @@
+{
+  "tool": "Penumbra AssetGen",
+  "ai_generated": true,
+  "generated_at": "2026-12-15T19:44:47+00:00",
+  "material": "worn_tabletop",
+  "template": "prompts/worn_tabletop.json",
+  "prompt": "Hand-painted stylised realism for a dark medieval stealth game: painterly brushwork over believable materials, muted earthy colours, worn and lived-in surfaces. An albedo texture: flat even light, no cast shadows, no highlights, no vignette, no perspective, viewed straight on, the material fills the whole square edge to edge. A seamless tileable texture of a wooden table top seen from directly above: dark polished wood with many small spots of spilt wine and small drops of old candle wax, long boards along one direction, visible grain, the marks spread over the whole square, no single mark larger than a fifth of it.",
+  "seed": 2002,
+  "steps": 4,
+  "blend_steps": 4,
+  "size": 1024,
+  "quantize": 8,
+  "model": {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "license": "Apache-2.0"
+  },
+  "mflux_version": "0.24.0",
+  "license": "Apache-2.0",
+  "timing": {
+    "model_load_seconds": 0.6,
+    "image_seconds": 234.6,
+    "mlx_peak_gb": 6.48,
+    "process_peak_rss_gb": 1.57
+  },
+  "seamless": {
+    "method": "generation+masking",
+    "seam_limit": 1.6,
+    "detail_limit": 0.55,
+    "x": {
+      "wrap_step": 0.957,
+      "interior_step_p99": 1.775,
+      "weakest_detail": 0.79,
+      "weakest_detail_at": 491,
+      "detail_at_edge": 0.942,
+      "detail_at_centre": 0.942,
+      "line_at_edge": 0.971,
+      "line_at_centre": 0.971,
+      "line_limit": 3.704,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "y": {
+      "wrap_step": 1.015,
+      "interior_step_p99": 5.821,
+      "weakest_detail": 0.797,
+      "weakest_detail_at": 598,
+      "detail_at_edge": 1.352,
+      "detail_at_centre": 1.352,
+      "line_at_edge": 0.658,
+      "line_at_centre": 0.658,
+      "line_limit": 5.947,
+      "steps_ok": true,
+      "lines_ok": true
+    },
+    "passed": true,
+    "fallback_can_help": false,
+    "before_fallback": {
+      "seam_limit": 1.6,
+      "detail_limit": 0.55,
+      "x": {
+        "wrap_step": 1.036,
+        "interior_step_p99": 1.676,
+        "weakest_detail": 0.849,
+        "weakest_detail_at": 90,
+        "detail_at_edge": 0.951,
+        "detail_at_centre": 0.975,
+        "line_at_edge": 0.607,
+        "line_at_centre": 0.702,
+        "line_limit": 2.859,
+        "steps_ok": true,
+        "lines_ok": true
+      },
+      "y": {
+        "wrap_step": 8.682,
+        "interior_step_p99": 5.403,
+        "weakest_detail": 0.811,
+        "weakest_detail_at": 598,
+        "detail_at_edge": 1.911,
+        "detail_at_centre": 1.406,
+        "line_at_edge": 18.482,
+        "line_at_centre": 0.545,
+        "line_limit": 5.493,
+        "steps_ok": false,
+        "lines_ok": false
+      },
+      "passed": false,
+      "fallback_can_help": true
+    }
+  },
+  "maps": {
+    "height": "albedo luminance (approximation)",
+    "normal_convention": "glTF: +X right, +Y up (green), +Z out",
+    "normal_strength": 3.5,
+    "metallic_roughness": "glTF: G roughness, B metallic",
+    "roughness": [
+      0.45,
+      0.9
+    ],
+    "metallic": 0.0
+  },
+  "files": {
+    "albedo": "worn_tabletop_2002_albedo.png",
+    "normal": "worn_tabletop_2002_normal.png",
+    "metallic_roughness": "worn_tabletop_2002_mr.png",
+    "preview": "worn_tabletop_2002_preview.png",
+    "raw_albedo": "worn_tabletop_2002_raw.png"
+  }
+}
