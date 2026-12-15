@@ -31,7 +31,8 @@ namespace {
 
 			Test::CreateBox(SceneInstance, "Ground", { 0.0f, -0.5f, -10.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
 
-			Guard = SceneInstance.CreateEntity("Guard");
+			// A fixed id: the guard's staggered vision phase comes from it, so every lab looks on the same frames.
+			Guard = SceneInstance.CreateEntityWithUUID(UUID(1000), "Guard");
 			Guard.AddComponent<PerceptionComponent>();
 
 			Player = SceneInstance.CreateEntity("Player");
