@@ -1,0 +1,63 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_chapel_coloured_light_bench",
+  "source_id": "20261215-210023-e80a",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-15T21:05:18",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Interior of a small medieval chapel at dawn, dusty air, a tall stained glass window in ruby red, cobalt blue and amber throws long coloured shafts of light across worn stone floor and wooden benches, the rest of the room in deep shadow, candles unlit, a hooded thief crouching in the dark beside a pillar just outside the coloured light. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 752800201,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "make the light physically follow the stained glass: the shafts of light in the dusty air take the colours of the glass they pass through, blue, red and amber bands, and the patch of light on the floor is the window's shape stretched along the floor with the same blue, red and amber pieces, the blue parts dimmer; keep everything else the same. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 1528286839,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "remove the patches of coloured light from the floor on the left half of the picture, in front of the left bench: no light falls there, that floor is in shadow like the rest of the room; the coloured patch of light lies only where the coloured shafts from the window reach the floor, at the hooded figure's feet and to the right of him; keep everything else exactly the same. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 1790472456,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "where the coloured shafts of light from the window reach the floor, at the hooded figure's feet and on the floor to the right of him, add a soft patch of coloured light on the stones in the shafts' colours: red, amber and a dimmer blue; the floor on the left half of the picture stays in shadow; keep everything else exactly the same. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 1766859065,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}

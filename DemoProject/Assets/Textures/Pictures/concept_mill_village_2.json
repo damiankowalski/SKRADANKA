@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_mill_village_2",
+  "source_id": "20261215-165304-c715",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-15T21:05:18",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "An abandoned village by a small river at dawn, a wooden water mill with a still waterwheel, sagging thatched cottages, overgrown garden fences, mist over the water, a hooded thief crossing a narrow plank bridge, painterly dark realism, deep shadows, dusty air, warm candle and lantern light against cold moonlight or daylight shafts, worn and dirty surfaces, cracked plaster, grime, every candle stands on a tall iron candlestick on the floor or in an iron sconce fixed to the wall, nothing floating. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 114550323,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}
