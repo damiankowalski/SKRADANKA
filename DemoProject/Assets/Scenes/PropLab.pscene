@@ -15614,6 +15614,1179 @@
         }
       },
       "Parent": "1455"
+    },
+    {
+      "ID": "1457",
+      "Components": {
+        "Tag": {
+          "Tag": "TavernFloor"
+        },
+        "Transform": {
+          "Translation": [
+            22.0,
+            -0.5,
+            20.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12,
+            1,
+            9
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1002_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1002_mr.png",
+          "UVScale": [
+            4.5,
+            6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1458",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_wall_-4"
+        },
+        "Transform": {
+          "Translation": [
+            18.0,
+            0,
+            17.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1459",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1458"
+    },
+    {
+      "ID": "1460",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_wall_0"
+        },
+        "Transform": {
+          "Translation": [
+            22.0,
+            0,
+            17.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1461",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1460"
+    },
+    {
+      "ID": "1462",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_wall_4"
+        },
+        "Transform": {
+          "Translation": [
+            26.0,
+            0,
+            17.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/wall/wall_plaster_4m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1463",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            0.15
+          ]
+        }
+      },
+      "Parent": "1462"
+    },
+    {
+      "ID": "1464",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_cask_great"
+        },
+        "Transform": {
+          "Translation": [
+            21.0,
+            0,
+            18.1
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cask/cask_great.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1465",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.8275,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.74,
+            0.8275,
+            0.9
+          ]
+        }
+      },
+      "Parent": "1464"
+    },
+    {
+      "ID": "1466",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_bar"
+        },
+        "Transform": {
+          "Translation": [
+            21.2,
+            0,
+            19.55
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bar/bar_counter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1467",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.525,
+            -0.04
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.52,
+            0.525,
+            0.34
+          ]
+        }
+      },
+      "Parent": "1466"
+    },
+    {
+      "ID": "1468",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_cask_bar"
+        },
+        "Transform": {
+          "Translation": [
+            20.1,
+            1.05,
+            19.55
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cask/cask_bar.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1469",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.24,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.23,
+            0.24,
+            0.31
+          ]
+        }
+      },
+      "Parent": "1468"
+    },
+    {
+      "ID": "1470",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_wood_-6"
+        },
+        "Transform": {
+          "Translation": [
+            20.6,
+            1.05,
+            19.7
+          ],
+          "Rotation": [
+            0,
+            30,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1471",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1470"
+    },
+    {
+      "ID": "1472",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_pewter_-2"
+        },
+        "Transform": {
+          "Translation": [
+            21.0,
+            1.05,
+            19.6
+          ],
+          "Rotation": [
+            0,
+            160,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1473",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1472"
+    },
+    {
+      "ID": "1474",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_wood_4"
+        },
+        "Transform": {
+          "Translation": [
+            21.6,
+            1.05,
+            19.75
+          ],
+          "Rotation": [
+            0,
+            -50,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1475",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1474"
+    },
+    {
+      "ID": "1476",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_still"
+        },
+        "Transform": {
+          "Translation": [
+            25.6,
+            0,
+            17.85
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/still/still_copper.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1477",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.33,
+            0.95,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.48,
+            0.95,
+            0.48
+          ]
+        }
+      },
+      "Parent": "1476"
+    },
+    {
+      "ID": "1478",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.65,
+            0.69,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.69,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1476"
+    },
+    {
+      "ID": "1479",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_stove"
+        },
+        "Transform": {
+          "Translation": [
+            23.6,
+            0,
+            17.6
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/stove/stove_box.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1480",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.42,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.37,
+            0.42,
+            0.295
+          ]
+        }
+      },
+      "Parent": "1479"
+    },
+    {
+      "ID": "1481",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            1.94,
+            0.11
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            1.1,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1479"
+    },
+    {
+      "ID": "1482",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_sconce_0"
+        },
+        "Transform": {
+          "Translation": [
+            17.4,
+            1.5,
+            17.28
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1483",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1482"
+    },
+    {
+      "ID": "1484",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1482"
+    },
+    {
+      "ID": "1485",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_sconce_1"
+        },
+        "Transform": {
+          "Translation": [
+            24.6,
+            1.5,
+            17.28
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1486",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1485"
+    },
+    {
+      "ID": "1487",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1485"
+    },
+    {
+      "ID": "1488",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_sconce_empty"
+        },
+        "Transform": {
+          "Translation": [
+            19.6,
+            1.5,
+            17.28
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_empty.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1489",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1488"
+    },
+    {
+      "ID": "1490",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_stove_glow"
+        },
+        "Transform": {
+          "Translation": [
+            23.6,
+            0.45,
+            18.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.45,
+            0.15
+          ],
+          "Intensity": 1.5,
+          "Range": 3.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
     }
   ]
 }

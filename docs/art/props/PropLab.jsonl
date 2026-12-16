@@ -3,7 +3,8 @@
 # benches, pottery, buckets, candlesticks (2.2 m apart, Tools/BuildDemoProject.py PROP_LAB_ROWS); behind the doors
 # the architecture kit's corner (walls, timber, stairs); east of the rows the architecture court (arches, vaults,
 # columns, a roof put together from its pieces, fences, floors); west of them the clutter corner (a laid feast table,
-# books, bookcases, baskets, tools).
+# books, bookcases, baskets, tools); south of the court the tavern's corner (the bar, casks, tankards, sconces,
+# the still and the stove).
 # Run from the repository root:
 #   PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProject
 {"cmd": "scene.open", "path": "Scenes/PropLab.pscene"}
@@ -29,3 +30,7 @@
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_cloth.png", "width": 1280, "height": 720, "camera": {"position": [-21.0, 1.6, 15.8], "target": [-21.0, 0.5, 12.3], "fov": 70}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_pictures.png", "width": 1280, "height": 720, "camera": {"position": [-24.0, 1.9, 8.6], "target": [-24.0, 1.7, 5.5], "fov": 65}}
 {"cmd": "render.screenshot", "path": "docs/art/props/proplab_picture_frame.png", "width": 1280, "height": 720, "camera": {"position": [-25.5, 1.8, 6.6], "target": [-26.3, 1.8, 5.55], "fov": 50}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_tavern.png", "width": 1600, "height": 900, "camera": {"position": [22.0, 2.3, 25.5], "target": [22.0, 1.0, 17.5], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_tavern_bar.png", "width": 1280, "height": 720, "camera": {"position": [20.6, 1.7, 22.4], "target": [21.0, 1.0, 18.3], "fov": 60}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_tavern_still.png", "width": 1280, "height": 720, "camera": {"position": [24.6, 1.6, 21.6], "target": [25.0, 1.1, 17.8], "fov": 60}}
+{"cmd": "render.screenshot", "path": "docs/art/props/proplab_tavern_sconce.png", "width": 1280, "height": 720, "camera": {"position": [24.2, 2.0, 19.2], "target": [24.6, 1.9, 17.4], "fov": 55}}

@@ -515,8 +515,9 @@ the grand bed is solid up to its mattress.
 **The tavern, the first showcase place** (the owner, 2026-12-16; approved with its brief,
 [`research/TavernBrief.md`](research/TavernBrief.md)): one room, the main hall only, at night by candles and torches,
 a stout barmaid behind the bar, customers at tables, tavern music, a steam-driven still and a huge keg; the best the
-engine can show. Three PRs: the concept art and the barmaid's stout body (done in this PR: `concept_tavern`; the
-`Body_Stout` shape in `Male.glb` and `Female.glb`, the barmaid in the cast), the tavern's props, the scene.
+engine can show. Three PRs: the concept art and the barmaid's stout body (done: `concept_tavern`; the
+`Body_Stout` shape in `Male.glb` and `Female.glb`, the barmaid in the cast), the tavern's props (done in this PR:
+PropGen's `bar`, `cask`, `tankard`, `sconce`, `still` and `stove` families, the prop lab's tavern corner), the scene.
 
 ## Known bugs
 

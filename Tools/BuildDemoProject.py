@@ -2625,6 +2625,7 @@ def build_prop_lab():
     add_architecture_court(doc)
     add_clutter_corner(doc)
     add_bedchamber(doc)
+    add_tavern_corner(doc)
     doc.save("Scenes/PropLab.pscene")
 
 
@@ -2718,6 +2719,44 @@ def add_bedchamber(doc):
 # slopes, the ridge), the fences, and the floors laid flat at the front.
 COURT_X = 22.0
 ROOF_PITCH = math.radians(40.0)  # Tools/PropGen/families/roof.py
+
+
+TAVERN_CORNER = (22.0, 20.0)  # the tavern's props (south of the court): the back wall's middle is 3 m behind this
+
+
+def add_tavern_corner(doc):
+    """The tavern's props as they will stand (the tavern brief, docs/research/TavernBrief.md): a plaster wall with
+    torches in their sconces, the great cask against it behind the bar, the bar with the small cask and tankards on
+    it, the still in the corner and the stove, on boards."""
+    x0, z0 = TAVERN_CORNER
+    wall = z0 - 3.0
+    box(doc, "TavernFloor", (x0, -0.5, z0), (12, 1, 9), (0.3, 0.3, 0.3), surface="Wood",
+        mat=tiled_material("Textures/Planks/planks_1002", 1.0, (4.5, 6)))
+    for name, x in (("plaster_4m", -4.0), ("plaster_4m", 0.0), ("plaster_4m", 4.0)):
+        add_prop(doc, "wall", name, (x0 + x, 0, wall), name=f"Tavern_wall_{round(x)}")
+    face = wall + 0.15
+    # The great cask against the wall, the bar in front of it (customers on +Z: the bar turned round).
+    cask = prop_provenance("cask", "great")["bounds"]
+    add_prop(doc, "cask", "great", (x0 - 1.0, 0, round(face + cask["max"][2] + 0.05, 3)), yaw=180, name="Tavern_cask_great")
+    bar_z = round(face + 2.4, 3)
+    add_prop(doc, "bar", "counter", (x0 - 0.8, 0, bar_z), yaw=180, name="Tavern_bar")
+    top = prop_provenance("bar", "counter")["bounds"]["max"][1]
+    add_prop(doc, "cask", "bar", (x0 - 1.9, top, bar_z), yaw=180, name="Tavern_cask_bar")
+    for variant, x, z, yaw in (("wood", -0.6, 0.15, 30), ("pewter", -0.2, 0.05, 160), ("wood", 0.4, 0.2, -50)):
+        add_prop(doc, "tankard", variant, (round(x0 - 0.8 + x, 3), top, round(bar_z + z, 3)), yaw=yaw,
+                 name=f"Tavern_tankard_{variant}_{round(x * 10)}")
+    # The still in the corner, the stove beside it, both facing the room.
+    add_prop(doc, "still", "copper", (x0 + 3.6, 0, round(face + 0.7, 3)), yaw=180, name="Tavern_still")
+    add_prop(doc, "stove", "box", (x0 + 1.6, 0, round(face + 0.45, 3)), yaw=180, name="Tavern_stove")
+    # Torches in their sconces on the wall, lit; an empty sconce between them.
+    for k, x in enumerate((-4.6, 2.6)):
+        # The torch's own light would throw its head's shadow down the wall: the sconce casts none.
+        sconce = add_prop(doc, "sconce", "torch", (x0 + x, 1.5, round(face + 0.13, 3)), name=f"Tavern_sconce_{k}", shadows=False)
+        doc.add("Flame", sconce, Transform=transform((0, 0.84, 0.2)), Flame={"Height": 0.38, "Radius": 0.08, "Intensity": 4.0},
+                PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 7.0, "Range": 7.0, "Flicker": 0.18, "CastShadows": True})
+    add_prop(doc, "sconce", "empty", (x0 - 2.4, 1.5, round(face + 0.13, 3)), name="Tavern_sconce_empty")
+    lamp(doc, "Tavern_stove_glow", (x0 + 1.6, 0.45, round(face + 0.95, 3)), intensity=1.5, light_range=3.0,
+         colour=(1.0, 0.45, 0.15), glow=False, shadows=False)
 
 
 def add_architecture_court(doc):
