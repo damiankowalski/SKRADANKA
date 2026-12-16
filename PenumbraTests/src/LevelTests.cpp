@@ -2281,13 +2281,33 @@ TEST_SUITE("World")
 		Level lab("Scenes/CharacterLab.pscene");
 		const std::vector<std::string> faceShapes = { "Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow",
 			"Head_Wide", "Head_Narrow", "Face_Long" };
+		// The townsfolk's files also carry the body's shape (Body_Stout: the barmaid); the thief and the witch keep theirs.
+		const std::set<std::string> stoutFiles = { "Models/Characters/Male.glb", "Models/Characters/Female.glb" };
 		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb", "Models/Characters/Female.glb",
 				 "Models/Characters/Witch.glb" })
 		{
 			CAPTURE(file);
 			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(file);
 			REQUIRE(mesh);
-			REQUIRE(mesh->Morphs.size() == faceShapes.size());
+			REQUIRE(mesh->Morphs.size() == faceShapes.size() + (stoutFiles.contains(file) ? 1 : 0));
+			if (stoutFiles.contains(file))
+			{
+				// The body swells by centimetres, the belly most; the head does not move (the face's shapes do that).
+				const int index = mesh->FindMorph("Body_Stout");
+				REQUIRE(index >= 0);
+				const MorphTarget& stout = mesh->Morphs[static_cast<size_t>(index)];
+				float largest = 0.0f, head = 0.0f;
+				for (size_t i = 0; i < stout.Vertices.size(); i++)
+				{
+					const float moved = glm::length(stout.PositionOffsets[i]);
+					largest = std::max(largest, moved);
+					if (mesh->Vertices[stout.Vertices[i]].Position.y > 1.65f) // above the collars (the neck swells a little)
+						head = std::max(head, moved);
+				}
+				CHECK(largest > 0.06f);
+				CHECK(largest < 0.3f);
+				CHECK(head < 0.01f);
+			}
 			for (const std::string& name : faceShapes)
 			{
 				CAPTURE(name);
@@ -2308,7 +2328,7 @@ TEST_SUITE("World")
 		// The faces Scripts/AI/Faces.lua lists use only these shapes.
 		CHECK(lab.Lua(R"(
 			local known = {}
-			for _, name in ipairs({ 'Jaw_Wide', 'Chin_Strong', 'Nose_Big', 'Brow_Heavy', 'Cheeks_Full', 'Cheeks_Hollow', 'Head_Wide', 'Head_Narrow', 'Face_Long' }) do known[name] = true end
+			for _, name in ipairs({ 'Jaw_Wide', 'Chin_Strong', 'Nose_Big', 'Brow_Heavy', 'Cheeks_Full', 'Cheeks_Hollow', 'Head_Wide', 'Head_Narrow', 'Face_Long', 'Body_Stout' }) do known[name] = true end
 			local ok, count = true, 0
 			for _, face in pairs(require('Scripts/AI/Faces')) do
 				count = count + 1

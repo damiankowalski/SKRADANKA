@@ -147,7 +147,7 @@
   },
   "files": {
     "Female.glb": {
-      "bytes": 13741252,
+      "bytes": 14536200,
       "nodes": [
         "Blouse_Body",
         "Blouse_Sash",
@@ -200,7 +200,7 @@
       ]
     },
     "Male.glb": {
-      "bytes": 9732296,
+      "bytes": 10261688,
       "nodes": [
         "Armour_Breastplate",
         "Armour_Gambeson",

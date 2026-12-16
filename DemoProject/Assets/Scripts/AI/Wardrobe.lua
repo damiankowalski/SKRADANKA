@@ -4,6 +4,7 @@ return {
     ["Female.glb"] = {
         parts = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Peasant_Arms", "Peasant_Gloves", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Blouse_Body", "Blouse_Sleeves", "Blouse_Skirt", "Blouse_Sash", "Hair_Long", "Hair_Braid", "Hair_Loose", "Hair_Loose_Back", "Hair_Buns", "Hair_BuzzedFemale", "Hat_Felt", "Hat_Cap", "Hair_Under_Long", "Hair_Under_BuzzedFemale", "Cloak", "Hair_Ponytail", "Hair_Braid_Back" },
         looks = {
+            ["barmaid"] = { "Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Hair_Buns" },
             ["huntress"] = { "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Legs", "Hair_Buns" },
             ["huntress, hooded"] = { "Ranger_Acc_Pauldrons", "Ranger_Arms", "Ranger_Arms_Bracer", "Ranger_Body", "Ranger_Body_Belt_1", "Ranger_Body_Belt_2", "Ranger_Feet", "Ranger_Head_Hood", "Ranger_Legs", "Hair_BuzzedFemale" },
             ["maid"] = { "Peasant_Feet", "Peasant_Legs", "Hands", "Dress_Bodice", "Dress_Sleeves", "Dress_Skin", "Dress_Overskirt", "Dress_Underskirt", "Dress_Belt", "Hair_Long", "Hair_Braid", "Hair_Braid_Back" },

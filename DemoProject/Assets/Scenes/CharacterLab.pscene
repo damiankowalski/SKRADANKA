@@ -1448,7 +1448,7 @@
         },
         "Transform": {
           "Translation": [
-            -15.0,
+            -16.25,
             0,
             -12.0
           ],
@@ -1584,7 +1584,7 @@
         },
         "Transform": {
           "Translation": [
-            -15.0,
+            -16.25,
             3.2,
             -10.8
           ],
@@ -1667,7 +1667,7 @@
         },
         "Transform": {
           "Translation": [
-            -12.5,
+            -13.75,
             0,
             -12.0
           ],
@@ -1878,7 +1878,7 @@
         },
         "Transform": {
           "Translation": [
-            -12.5,
+            -13.75,
             3.2,
             -10.8
           ],
@@ -1961,7 +1961,7 @@
         },
         "Transform": {
           "Translation": [
-            -10.0,
+            -11.25,
             0,
             -12.0
           ],
@@ -2094,7 +2094,7 @@
         },
         "Transform": {
           "Translation": [
-            -10.0,
+            -11.25,
             3.2,
             -10.8
           ],
@@ -2177,7 +2177,7 @@
         },
         "Transform": {
           "Translation": [
-            -7.5,
+            -8.75,
             0,
             -12.0
           ],
@@ -2280,7 +2280,7 @@
         },
         "Transform": {
           "Translation": [
-            -7.5,
+            -8.75,
             3.2,
             -10.8
           ],
@@ -2363,7 +2363,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -6.25,
             0,
             -12.0
           ],
@@ -2473,7 +2473,7 @@
         },
         "Transform": {
           "Translation": [
-            -5.0,
+            -6.25,
             3.2,
             -10.8
           ],
@@ -2556,7 +2556,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -3.75,
             0,
             -12.0
           ],
@@ -2675,7 +2675,7 @@
         },
         "Transform": {
           "Translation": [
-            -2.5,
+            -3.75,
             3.2,
             -10.8
           ],
@@ -2758,7 +2758,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -1.25,
             0,
             -12.0
           ],
@@ -2861,7 +2861,7 @@
         },
         "Transform": {
           "Translation": [
-            0.0,
+            -1.25,
             3.2,
             -10.8
           ],
@@ -2944,7 +2944,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            1.25,
             0,
             -12.0
           ],
@@ -3044,7 +3044,7 @@
         },
         "Transform": {
           "Translation": [
-            2.5,
+            1.25,
             3.2,
             -10.8
           ],
@@ -3127,7 +3127,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            3.75,
             0,
             -12.0
           ],
@@ -3234,7 +3234,7 @@
         },
         "Transform": {
           "Translation": [
-            5.0,
+            3.75,
             3.2,
             -10.8
           ],
@@ -3317,7 +3317,7 @@
         },
         "Transform": {
           "Translation": [
-            7.5,
+            6.25,
             0,
             -12.0
           ],
@@ -3415,7 +3415,7 @@
         },
         "Transform": {
           "Translation": [
-            7.5,
+            6.25,
             3.2,
             -10.8
           ],
@@ -3498,7 +3498,7 @@
         },
         "Transform": {
           "Translation": [
-            10.0,
+            8.75,
             0,
             -12.0
           ],
@@ -3667,7 +3667,7 @@
         },
         "Transform": {
           "Translation": [
-            10.0,
+            8.75,
             3.2,
             -10.8
           ],
@@ -3750,7 +3750,7 @@
         },
         "Transform": {
           "Translation": [
-            12.5,
+            11.25,
             0,
             -12.0
           ],
@@ -3858,7 +3858,7 @@
         },
         "Transform": {
           "Translation": [
-            12.5,
+            11.25,
             3.2,
             -10.8
           ],
@@ -3937,11 +3937,11 @@
       "ID": "1089",
       "Components": {
         "Tag": {
-          "Tag": "Cast_townswoman_braid"
+          "Tag": "Cast_barmaid"
         },
         "Transform": {
           "Translation": [
-            15.0,
+            13.75,
             0,
             -12.0
           ],
@@ -4002,7 +4002,7 @@
             "Ranger_Feet",
             "Ranger_Head_Hood",
             "Ranger_Legs",
-            "Hands",
+            "Peasant_Gloves",
             "Dress_Bodice",
             "Dress_Sleeves",
             "Dress_Skin",
@@ -4017,13 +4017,36 @@
             "Hair_Braid",
             "Hair_Loose",
             "Hair_Loose_Back",
-            "Hair_Buns",
+            "Hair_BuzzedFemale",
             "Hat_Felt",
             "Hat_Cap",
             "Hair_Under_Long",
             "Hair_Under_BuzzedFemale",
             "Cloak",
-            "Hair_Ponytail"
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
+          ],
+          "Shapes": [
+            {
+              "Name": "Body_Stout",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.6
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.4
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": -0.3
+            }
           ]
         },
         "Animator": {
@@ -4037,11 +4060,11 @@
       "ID": "1091",
       "Components": {
         "Tag": {
-          "Tag": "Cast_townswoman_braid_Lamp"
+          "Tag": "Cast_barmaid_Lamp"
         },
         "Transform": {
           "Translation": [
-            15.0,
+            13.75,
             3.2,
             -10.8
           ],
@@ -4120,6 +4143,189 @@
       "ID": "1093",
       "Components": {
         "Tag": {
+          "Tag": "Cast_townswoman_braid"
+        },
+        "Transform": {
+          "Translation": [
+            16.25,
+            0,
+            -12.0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1094",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail"
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1093"
+    },
+    {
+      "ID": "1095",
+      "Components": {
+        "Tag": {
+          "Tag": "Cast_townswoman_braid_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            16.25,
+            3.2,
+            -10.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 7.0,
+          "Range": 7.0,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1096",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1095"
+    },
+    {
+      "ID": "1097",
+      "Components": {
+        "Tag": {
           "Tag": "Camera"
         },
         "Transform": {
@@ -4147,7 +4353,7 @@
       }
     },
     {
-      "ID": "1094",
+      "ID": "1098",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -4185,7 +4391,7 @@
       }
     },
     {
-      "ID": "1095",
+      "ID": "1099",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -4216,10 +4422,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1094"
+      "Parent": "1098"
     },
     {
-      "ID": "1096",
+      "ID": "1100",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -4250,10 +4456,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1095"
+      "Parent": "1099"
     },
     {
-      "ID": "1097",
+      "ID": "1101",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -4284,10 +4490,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1095"
+      "Parent": "1099"
     },
     {
-      "ID": "1098",
+      "ID": "1102",
       "Components": {
         "Tag": {
           "Tag": "CharacterLab"
