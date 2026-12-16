@@ -48,7 +48,7 @@ and their committed files checked.
 * **Materials** are the generated texture sheets in `Assets/Textures` (config.json `materials`: oak boards, tarred
   boards, polished ebony, rusted iron, light and dark stone, lime plaster, dressed stone, flags, cobbles, tiles, shingles; clay,
   glaze, wax, leather in four dyes, paper, pewter, bottle glass, wicker, straw, linen, ticking, wool in two dyes,
-  sacking and velvet are plain colours until they have
+  sacking, velvet, copper, cast iron, a dial's face, pitch and glowing embers (`ember`, emissive) are plain colours until they have
   sheets of their own; the engine draws no transparency, so glass is opaque and dark). A `.glb` refers to them by relative URI, never embeds them: the engine loads a sheet once
   and every prop shares it (`AssetManager`), in memory and on the GPU.
 * **UVs** are in metres of the texture (`metres_per_repeat`), along the wood's grain (`grain`, default the
@@ -118,6 +118,12 @@ and their committed files checked.
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
 | lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
 | staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
+| bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
+| cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |
+| tankard | wood (staved, two hoops), pewter (its lid standing open) | 212-300 / 132 / 32 |
+| sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty | 140-216 / 40-116 / 12-24 |
+| still | copper: a firebox with glowing embers, a copper pot, column and helmet, the swan neck to a condenser, brass gauges, a valve wheel, a whistle, a keg | 1378 / 756 / 192 |
+| stove | box: cast iron on bowed legs, embers behind its grate, a brass hob rail, the flue to the ceiling | 604 / 188 / 36 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in

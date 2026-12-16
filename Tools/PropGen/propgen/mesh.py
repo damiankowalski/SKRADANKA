@@ -145,8 +145,9 @@ class Prop:
         return part
 
     def lathe(self, profile, segments, material, centre=(0, 0, 0), lods=(0, 1, 2), name="lathe", caps=(False, False),
-              board=False, phase=0.0, smooth=False, inside=False):
-        """A solid of revolution around the vertical axis through `centre`: `profile` is a list of (radius, height)
+              board=False, phase=0.0, smooth=False, inside=False, rotate=(0, 0, 0)):
+        """A solid of revolution around the vertical axis through `centre`, turned about `centre` by `rotate` (Euler
+        degrees: (0, 0, 90) lays it on its side along X, a cask on its cradle): `profile` is a list of (radius, height)
         from the bottom up; `segments` flat sides (a barrel's staves when `board`: each side one texture board).
         `caps` closes the bottom / top with a flat disc. `smooth` shades it round (thrown pottery) instead of flat
         (staves). `inside` turns every face inwards: the inner wall of an open vessel, its floor a bottom cap facing up.
@@ -216,6 +217,13 @@ class Prop:
                 ring.reverse()
             uvs = [((p[0] - centre[0]) * per_metre + offset[0], (p[2] - centre[2]) * per_metre + offset[1]) for p in ring]
             finish(ring, normal, uvs)
+        if any(rotate):
+            m = rotation(rotate)
+            for face in part.faces:
+                face.points = [add(centre, apply(m, sub(p, centre))) for p in face.points]
+                face.normal = apply(m, face.normal)
+                if face.vertex_normals:
+                    face.vertex_normals = [apply(m, n) for n in face.vertex_normals]
         self.parts.append(part)
         return part
 

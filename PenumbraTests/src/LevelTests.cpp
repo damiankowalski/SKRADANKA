@@ -1233,6 +1233,23 @@ TEST_SUITE("World")
 		const auto onBed = scene.GetPhysicsWorld()->Raycast(bed + glm::vec3(0.0f, 2.0f, 0.3f), { 0.0f, -1.0f, 0.0f }, 3.0f);
 		REQUIRE(onBed.has_value());
 		CHECK(Test::Near(onBed->Distance, 2.0f - 0.6f, 0.005f));
+		// The tavern's corner (the tavern brief): the bar's top at 1.05 m stops a ray, the great cask stands taller than
+		// the barmaid behind it, and the stove's and the still's embers glow (an emissive material).
+		const glm::vec3 counter = scene.GetWorldPosition(scene.FindEntityByName("Tavern_bar"));
+		const auto onBar = scene.GetPhysicsWorld()->Raycast(counter + glm::vec3(0.0f, 2.0f, 0.0f), { 0.0f, -1.0f, 0.0f }, 3.0f);
+		REQUIRE(onBar.has_value());
+		CHECK(Test::Near(onBar->Distance, 2.0f - 1.05f, 0.005f));
+		const std::shared_ptr<const MeshData> cask = AssetManager::GetMesh("Models/Props/cask/cask_great.glb");
+		REQUIRE(cask);
+		CHECK(cask->Bounds.Max.y > 1.6f);
+		for (const char* glowing : { "Models/Props/stove/stove_box.glb", "Models/Props/still/still_copper.glb" })
+		{
+			CAPTURE(glowing);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(glowing);
+			REQUIRE(mesh);
+			CHECK(std::any_of(mesh->Materials.begin(), mesh->Materials.end(),
+				[](const MaterialData& m) { return m.Name == "ember" && m.Emissive.r > 0.5f; }));
+		}
 		// The pictures on the bedchamber's wall: each frame's canvas wears its picture, is the picture's shape, sits in
 		// the middle of the frame's opening and stands in front of the wall's face (5.55 m), inside the frame's depth.
 		for (const char* picture : { "mayor_portrait", "feast_still_life", "manor_vineyard" })

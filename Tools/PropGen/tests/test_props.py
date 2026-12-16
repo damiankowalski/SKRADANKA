@@ -113,6 +113,20 @@ class MeshTests(unittest.TestCase):
         self.assertTrue(facing_out(prop))
         self.assertEqual(prop.triangles(), 12 * 2 * 2 + 2 * 10)
 
+    def test_a_turned_lathe_lies_along_x_and_still_faces_out(self):
+        # A cask on its side: the axis along X through the centre, every face out, the caps facing along the axis.
+        prop = Prop(SETTINGS["materials"], 5)
+        part = prop.lathe([(0.3, -0.4), (0.35, 0.0), (0.3, 0.4)], 12, "wood", centre=(0, 0.5, 0), caps=(True, True),
+                          rotate=(0, 0, 90))
+        self.assertTrue(facing_out(prop))
+        self.assertTrue(all(winds_with(face) for face in part.faces))
+        low, high = prop.bounds()
+        self.assertAlmostEqual(low[0], -0.4, places=6)
+        self.assertAlmostEqual(high[0], 0.4, places=6)
+        self.assertAlmostEqual(low[1], 0.5 - 0.35, places=2)
+        caps = [face.normal for face in part.faces[-2:]]
+        self.assertEqual(sorted(round(n[0]) for n in caps), [-1, 1])
+
     def test_an_inside_lathe_faces_the_axis_and_its_floor_faces_up(self):
         prop = Prop(SETTINGS["materials"], 3)
         part = prop.lathe([(0.2, 0.02), (0.25, 0.3)], 12, "wood", caps=(True, False), inside=True)

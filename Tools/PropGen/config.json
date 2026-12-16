@@ -253,6 +253,38 @@
 			"emissive": [1.0, 0.66, 0.3],
 			"emissive_strength": 2.0,
 			"note": "a lantern's horn panes, lit from inside (emissive; the light itself is the lantern's own entity)"
+		},
+		"copper": {
+			"base_color": [0.72, 0.38, 0.22],
+			"roughness": 0.4,
+			"metallic": 1.0,
+			"note": "tarnished copper: the tavern's still and its pipes (no texture yet)"
+		},
+		"cast_iron": {
+			"base_color": [0.09, 0.085, 0.08],
+			"roughness": 0.75,
+			"metallic": 0.7,
+			"note": "black cast iron: a stove, a flue pipe, the gauges' bodies"
+		},
+		"ember": {
+			"base_color": [0.9, 0.35, 0.08],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.42, 0.12],
+			"emissive_strength": 4.0,
+			"note": "embers glowing through a stove's grate (emissive; the fire's light is the scene's own entity)"
+		},
+		"dial": {
+			"base_color": [0.72, 0.66, 0.52],
+			"roughness": 0.5,
+			"metallic": 0.0,
+			"note": "a gauge's yellowed dial"
+		},
+		"pitch": {
+			"base_color": [0.06, 0.045, 0.03],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "a torch's head: rags soaked in pitch, charred"
 		}
 	}
 }
