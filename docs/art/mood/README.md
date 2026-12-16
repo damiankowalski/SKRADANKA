@@ -87,6 +87,38 @@ of the way only, so the black wood, the dark rug and the dark grass stay dark.
 | ![Stone walls](samples2/walls_stone.png) | ![Interior walls](samples2/walls_interior.png) |
 | ![Floors](samples2/floors.png) | |
 
+## Sample wall, third batch: the grimier materials
+
+Two more rows (`SAMPLE_MATERIALS_3`, back panels at z = 34: walls; `SAMPLE_FLOORS_3`, at z = 40: floors), the 26
+variants of materials batch 3 (`research/MaterialsBatch3Brief.md`) that pass the seam test and do not repeat visibly,
+all taken for the game at the owner's word (2026-12-15: as large a pool as possible, several textures per purpose
+against repetition). Tints bring each albedo's linear mean towards 0.22, at most x3.
+
+| Material | Variants (bays) | Tile (m) | For |
+|---|---|---|---|
+| GrimyPlaster | mould `1001`, soot `2000`, peeling `2002` | 2.0 | cellars, a chimney breast, the poor quarter |
+| WattleDaub | cracked `1001`, whitewashed `1002` | 2.0 | poor houses, the stable, ruins |
+| WeatheredPlanks | grey `1000`, rotten `1001`, red paint `1002` | 2.0 | sheds, fences, the mill, a cart |
+| MossyStone | moss in the joints `1002` | 2.0 | the churchyard, the vineyard walls, ruins |
+| Straw | thatch `1002` (wall row), strewn `1000` (floor row) | 2.0 | roofs of the village; the stable's floor |
+| Cloth | sacking `2000` | 1.0 | sacks, the leftovers cart's cover |
+| Mud | ruts `1000`, trodden `1001`, cracked `2002` | 2.0 | gutters, the cart track, the yards |
+| MuddyCobbles | sunk `1000`, puddles `1002`, wet `2001` | 1.5 | lanes, the tavern's yard, the gate |
+| Midden | wet `1001`, ash `1002`, scraps `2000` | 2.0 | the kitchen yard, behind the tavern (small areas) |
+| Riverbank | pebbles `1000`, mossy stones `1002` | 1.5 | the village by the river, the mill |
+| WornTabletop | chopping board `1001`, tavern `2000`, wine `2002` | 1.0 | tables in the tavern, the kitchen, the servants' hall |
+
+`PenumbraEditor --headless --exec docs/art/mood/Samples3.jsonl --project DemoProject` renders:
+
+| | |
+|---|---|
+| ![Plaster and daub](samples3/walls_plaster_daub.png) | ![Planks](samples3/walls_planks.png) |
+| ![Stone, thatch, cloth](samples3/walls_stone_straw_cloth.png) | ![Mud](samples3/floors_mud.png) |
+| ![Cobbles and straw](samples3/floors_cobbles_straw.png) | ![Midden and river](samples3/floors_midden_river.png) |
+| ![Tabletops](samples3/floors_tabletops.png) | |
+
+The sacking's folds make a faint grid at a 1 m tile: use it on small surfaces.
+
 ## v3: textured walls, floor and roofs
 
 The walls wear generated stone (`Tools/AssetGen`, `DemoProject/Assets/Textures/StoneWall`, provenance `.json` beside

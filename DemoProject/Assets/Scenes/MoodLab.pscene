@@ -7187,6 +7187,3828 @@
       "ID": "1147",
       "Components": {
         "Tag": {
+          "Tag": "Sample_GrimyPlaster_Mould_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1148",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Mould"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.9,
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/GrimyPlaster/grimy_plaster_1001_albedo.png",
+          "NormalTexture": "Textures/GrimyPlaster/grimy_plaster_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/GrimyPlaster/grimy_plaster_1001_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1149",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Mould_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1150",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Soot_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1151",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Soot"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/GrimyPlaster/grimy_plaster_2000_albedo.png",
+          "NormalTexture": "Textures/GrimyPlaster/grimy_plaster_2000_normal.png",
+          "MetallicRoughnessTexture": "Textures/GrimyPlaster/grimy_plaster_2000_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1152",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Soot_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1153",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Peeling_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1154",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Peeling"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+          "NormalTexture": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+          "MetallicRoughnessTexture": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1155",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_GrimyPlaster_Peeling_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1156",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Cracked_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1157",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Cracked"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.2,
+            2.2,
+            2.2,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WattleDaub/wattle_daub_1001_albedo.png",
+          "NormalTexture": "Textures/WattleDaub/wattle_daub_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/WattleDaub/wattle_daub_1001_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1158",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Cracked_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1159",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Whitewashed_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1160",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Whitewashed"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WattleDaub/wattle_daub_1002_albedo.png",
+          "NormalTexture": "Textures/WattleDaub/wattle_daub_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/WattleDaub/wattle_daub_1002_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1161",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WattleDaub_Whitewashed_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1162",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Grey_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1163",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Grey"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.9,
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WeatheredPlanks/weathered_planks_1000_albedo.png",
+          "NormalTexture": "Textures/WeatheredPlanks/weathered_planks_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/WeatheredPlanks/weathered_planks_1000_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1164",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Grey_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1165",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Rotten_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1166",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Rotten"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WeatheredPlanks/weathered_planks_1001_albedo.png",
+          "NormalTexture": "Textures/WeatheredPlanks/weathered_planks_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/WeatheredPlanks/weathered_planks_1001_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1167",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Rotten_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1168",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Painted_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1169",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Painted"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.9,
+            1.9,
+            1.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WeatheredPlanks/weathered_planks_1002_albedo.png",
+          "NormalTexture": "Textures/WeatheredPlanks/weathered_planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/WeatheredPlanks/weathered_planks_1002_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1170",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WeatheredPlanks_Painted_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1171",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MossyStone_Joints_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1172",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MossyStone_Joints"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.4,
+            2.4,
+            2.4,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+          "NormalTexture": "Textures/MossyStone/mossy_stone_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/MossyStone/mossy_stone_1002_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1173",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MossyStone_Joints_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1174",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Thatch_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1175",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Thatch"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.1,
+            2.1,
+            2.1,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Straw/straw_1002_albedo.png",
+          "NormalTexture": "Textures/Straw/straw_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Straw/straw_1002_mr.png",
+          "UVScale": [
+            1.2,
+            1.5
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1176",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Thatch_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1177",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Cloth_Sacking_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            -0.1,
+            32.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1178",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Cloth_Sacking"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            1.5,
+            34.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.9,
+            1.9,
+            1.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Cloth/cloth_2000_albedo.png",
+          "NormalTexture": "Textures/Cloth/cloth_2000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Cloth/cloth_2000_mr.png",
+          "UVScale": [
+            2.4,
+            3.0
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1179",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Cloth_Sacking_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            2.6,
+            31.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1180",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Ruts_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            16.8,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Mud/mud_1000_albedo.png",
+          "NormalTexture": "Textures/Mud/mud_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Mud/mud_1000_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1181",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Ruts"
+        },
+        "Transform": {
+          "Translation": [
+            16.8,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1182",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Ruts_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            16.8,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1183",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Trodden_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            14.399999999999999,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.7,
+            2.7,
+            2.7,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Mud/mud_1001_albedo.png",
+          "NormalTexture": "Textures/Mud/mud_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/Mud/mud_1001_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1184",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Trodden"
+        },
+        "Transform": {
+          "Translation": [
+            14.399999999999999,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1185",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Trodden_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            14.399999999999999,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1186",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Cracked_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.6,
+            1.6,
+            1.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Mud/mud_2002_albedo.png",
+          "NormalTexture": "Textures/Mud/mud_2002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Mud/mud_2002_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1187",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Cracked"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1188",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Mud_Cracked_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            12.0,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1189",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Sunk_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MuddyCobbles/muddy_cobbles_1000_albedo.png",
+          "NormalTexture": "Textures/MuddyCobbles/muddy_cobbles_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/MuddyCobbles/muddy_cobbles_1000_mr.png",
+          "UVScale": [
+            2.667,
+            1.6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1190",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Sunk"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1191",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Sunk_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            9.6,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1192",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Puddles_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.8,
+            2.8,
+            2.8,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MuddyCobbles/muddy_cobbles_1002_albedo.png",
+          "NormalTexture": "Textures/MuddyCobbles/muddy_cobbles_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/MuddyCobbles/muddy_cobbles_1002_mr.png",
+          "UVScale": [
+            2.667,
+            1.6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1193",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Puddles"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1194",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Puddles_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            7.199999999999999,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1195",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Wet_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MuddyCobbles/muddy_cobbles_2001_albedo.png",
+          "NormalTexture": "Textures/MuddyCobbles/muddy_cobbles_2001_normal.png",
+          "MetallicRoughnessTexture": "Textures/MuddyCobbles/muddy_cobbles_2001_mr.png",
+          "UVScale": [
+            2.667,
+            1.6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1196",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Wet"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1197",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_MuddyCobbles_Wet_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            4.8,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1198",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Strewn_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.5,
+            2.5,
+            2.5,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Straw/straw_1000_albedo.png",
+          "NormalTexture": "Textures/Straw/straw_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Straw/straw_1000_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1199",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Strewn"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1200",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Straw_Strewn_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1201",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Wet_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Midden/midden_1001_albedo.png",
+          "NormalTexture": "Textures/Midden/midden_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/Midden/midden_1001_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1202",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Wet"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1203",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Wet_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1204",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Ash_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.7,
+            1.7,
+            1.7,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Midden/midden_1002_albedo.png",
+          "NormalTexture": "Textures/Midden/midden_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Midden/midden_1002_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1205",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Ash"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1206",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Ash_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1207",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Scraps_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Midden/midden_2000_albedo.png",
+          "NormalTexture": "Textures/Midden/midden_2000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Midden/midden_2000_mr.png",
+          "UVScale": [
+            2.0,
+            1.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1208",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Scraps"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1209",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Midden_Scraps_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -4.8,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1210",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Pebbles_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Riverbank/riverbank_1000_albedo.png",
+          "NormalTexture": "Textures/Riverbank/riverbank_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Riverbank/riverbank_1000_mr.png",
+          "UVScale": [
+            2.667,
+            1.6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1211",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Pebbles"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1212",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Pebbles_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -7.199999999999999,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1213",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Stones_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.4,
+            2.4,
+            2.4,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Riverbank/riverbank_1002_albedo.png",
+          "NormalTexture": "Textures/Riverbank/riverbank_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Riverbank/riverbank_1002_mr.png",
+          "UVScale": [
+            2.667,
+            1.6
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1214",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Stones"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1215",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_Riverbank_Stones_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -9.6,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1216",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Board_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WornTabletop/worn_tabletop_1001_albedo.png",
+          "NormalTexture": "Textures/WornTabletop/worn_tabletop_1001_normal.png",
+          "MetallicRoughnessTexture": "Textures/WornTabletop/worn_tabletop_1001_mr.png",
+          "UVScale": [
+            4.0,
+            2.4
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1217",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Board"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1218",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Board_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1219",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Tavern_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -14.399999999999999,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            2.7,
+            2.7,
+            2.7,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WornTabletop/worn_tabletop_2000_albedo.png",
+          "NormalTexture": "Textures/WornTabletop/worn_tabletop_2000_normal.png",
+          "MetallicRoughnessTexture": "Textures/WornTabletop/worn_tabletop_2000_mr.png",
+          "UVScale": [
+            4.0,
+            2.4
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1220",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Tavern"
+        },
+        "Transform": {
+          "Translation": [
+            -14.399999999999999,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1221",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Tavern_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -14.399999999999999,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1222",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Wine_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            -16.8,
+            -0.1,
+            38.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.2,
+            4.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            3.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/WornTabletop/worn_tabletop_2002_albedo.png",
+          "NormalTexture": "Textures/WornTabletop/worn_tabletop_2002_normal.png",
+          "MetallicRoughnessTexture": "Textures/WornTabletop/worn_tabletop_2002_mr.png",
+          "UVScale": [
+            4.0,
+            2.4
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1223",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Wine"
+        },
+        "Transform": {
+          "Translation": [
+            -16.8,
+            1.5,
+            40.1
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            3.0,
+            0.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.18,
+            0.18,
+            0.18,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1224",
+      "Components": {
+        "Tag": {
+          "Tag": "Sample_WornTabletop_Wine_Lamp"
+        },
+        "Transform": {
+          "Translation": [
+            -16.8,
+            2.6,
+            37.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.93,
+            0.85
+          ],
+          "Intensity": 6.0,
+          "Range": 5.0,
+          "Flicker": 0.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1225",
+      "Components": {
+        "Tag": {
           "Tag": "Fire_Warm_Torch1"
         },
         "Transform": {
@@ -7242,7 +11064,7 @@
       }
     },
     {
-      "ID": "1148",
+      "ID": "1226",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -7292,10 +11114,10 @@
           ]
         }
       },
-      "Parent": "1147"
+      "Parent": "1225"
     },
     {
-      "ID": "1149",
+      "ID": "1227",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -7339,10 +11161,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1147"
+      "Parent": "1225"
     },
     {
-      "ID": "1150",
+      "ID": "1228",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -7394,10 +11216,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1147"
+      "Parent": "1225"
     },
     {
-      "ID": "1151",
+      "ID": "1229",
       "Components": {
         "Tag": {
           "Tag": "Fire_Warm_Torch2"
@@ -7455,7 +11277,7 @@
       }
     },
     {
-      "ID": "1152",
+      "ID": "1230",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -7505,10 +11327,10 @@
           ]
         }
       },
-      "Parent": "1151"
+      "Parent": "1229"
     },
     {
-      "ID": "1153",
+      "ID": "1231",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -7552,10 +11374,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1151"
+      "Parent": "1229"
     },
     {
-      "ID": "1154",
+      "ID": "1232",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -7607,10 +11429,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1151"
+      "Parent": "1229"
     },
     {
-      "ID": "1155",
+      "ID": "1233",
       "Components": {
         "Tag": {
           "Tag": "Fire_Warm_Torch3"
@@ -7668,7 +11490,7 @@
       }
     },
     {
-      "ID": "1156",
+      "ID": "1234",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -7718,10 +11540,10 @@
           ]
         }
       },
-      "Parent": "1155"
+      "Parent": "1233"
     },
     {
-      "ID": "1157",
+      "ID": "1235",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -7765,10 +11587,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1155"
+      "Parent": "1233"
     },
     {
-      "ID": "1158",
+      "ID": "1236",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -7820,10 +11642,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1155"
+      "Parent": "1233"
     },
     {
-      "ID": "1159",
+      "ID": "1237",
       "Components": {
         "Tag": {
           "Tag": "Fire_Cold_Torch4"
@@ -7881,7 +11703,7 @@
       }
     },
     {
-      "ID": "1160",
+      "ID": "1238",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -7931,10 +11753,10 @@
           ]
         }
       },
-      "Parent": "1159"
+      "Parent": "1237"
     },
     {
-      "ID": "1161",
+      "ID": "1239",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -7978,10 +11800,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1159"
+      "Parent": "1237"
     },
     {
-      "ID": "1162",
+      "ID": "1240",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -8033,10 +11855,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1159"
+      "Parent": "1237"
     },
     {
-      "ID": "1163",
+      "ID": "1241",
       "Components": {
         "Tag": {
           "Tag": "Fire_Cold_Torch5"
@@ -8094,7 +11916,7 @@
       }
     },
     {
-      "ID": "1164",
+      "ID": "1242",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -8144,10 +11966,10 @@
           ]
         }
       },
-      "Parent": "1163"
+      "Parent": "1241"
     },
     {
-      "ID": "1165",
+      "ID": "1243",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -8191,10 +12013,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1163"
+      "Parent": "1241"
     },
     {
-      "ID": "1166",
+      "ID": "1244",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -8246,10 +12068,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1163"
+      "Parent": "1241"
     },
     {
-      "ID": "1167",
+      "ID": "1245",
       "Components": {
         "Tag": {
           "Tag": "Fire_Cold_Torch6"
@@ -8307,7 +12129,7 @@
       }
     },
     {
-      "ID": "1168",
+      "ID": "1246",
       "Components": {
         "Tag": {
           "Tag": "Pole"
@@ -8357,10 +12179,10 @@
           ]
         }
       },
-      "Parent": "1167"
+      "Parent": "1245"
     },
     {
-      "ID": "1169",
+      "ID": "1247",
       "Components": {
         "Tag": {
           "Tag": "Wrap"
@@ -8404,10 +12226,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1167"
+      "Parent": "1245"
     },
     {
-      "ID": "1170",
+      "ID": "1248",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -8459,10 +12281,10 @@
           "IsTrigger": true
         }
       },
-      "Parent": "1167"
+      "Parent": "1245"
     },
     {
-      "ID": "1171",
+      "ID": "1249",
       "Components": {
         "Tag": {
           "Tag": "Fire_Warm_Brazier1"
@@ -8487,7 +12309,7 @@
       }
     },
     {
-      "ID": "1172",
+      "ID": "1250",
       "Components": {
         "Tag": {
           "Tag": "Leg1"
@@ -8530,10 +12352,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1173",
+      "ID": "1251",
       "Components": {
         "Tag": {
           "Tag": "Leg2"
@@ -8576,10 +12398,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1174",
+      "ID": "1252",
       "Components": {
         "Tag": {
           "Tag": "Leg3"
@@ -8622,10 +12444,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1175",
+      "ID": "1253",
       "Components": {
         "Tag": {
           "Tag": "Bowl"
@@ -8668,10 +12490,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1176",
+      "ID": "1254",
       "Components": {
         "Tag": {
           "Tag": "Embers"
@@ -8715,10 +12537,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1177",
+      "ID": "1255",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -8757,10 +12579,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1171"
+      "Parent": "1249"
     },
     {
-      "ID": "1178",
+      "ID": "1256",
       "Components": {
         "Tag": {
           "Tag": "Fire_Warm_Brazier2"
@@ -8785,7 +12607,7 @@
       }
     },
     {
-      "ID": "1179",
+      "ID": "1257",
       "Components": {
         "Tag": {
           "Tag": "Leg1"
@@ -8828,10 +12650,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1180",
+      "ID": "1258",
       "Components": {
         "Tag": {
           "Tag": "Leg2"
@@ -8874,10 +12696,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1181",
+      "ID": "1259",
       "Components": {
         "Tag": {
           "Tag": "Leg3"
@@ -8920,10 +12742,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1182",
+      "ID": "1260",
       "Components": {
         "Tag": {
           "Tag": "Bowl"
@@ -8966,10 +12788,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1183",
+      "ID": "1261",
       "Components": {
         "Tag": {
           "Tag": "Embers"
@@ -9013,10 +12835,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1184",
+      "ID": "1262",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9055,10 +12877,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1178"
+      "Parent": "1256"
     },
     {
-      "ID": "1185",
+      "ID": "1263",
       "Components": {
         "Tag": {
           "Tag": "Fire_Cold_Brazier3"
@@ -9083,7 +12905,7 @@
       }
     },
     {
-      "ID": "1186",
+      "ID": "1264",
       "Components": {
         "Tag": {
           "Tag": "Leg1"
@@ -9126,10 +12948,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1187",
+      "ID": "1265",
       "Components": {
         "Tag": {
           "Tag": "Leg2"
@@ -9172,10 +12994,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1188",
+      "ID": "1266",
       "Components": {
         "Tag": {
           "Tag": "Leg3"
@@ -9218,10 +13040,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1189",
+      "ID": "1267",
       "Components": {
         "Tag": {
           "Tag": "Bowl"
@@ -9264,10 +13086,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1190",
+      "ID": "1268",
       "Components": {
         "Tag": {
           "Tag": "Embers"
@@ -9311,10 +13133,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1191",
+      "ID": "1269",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9353,10 +13175,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1185"
+      "Parent": "1263"
     },
     {
-      "ID": "1192",
+      "ID": "1270",
       "Components": {
         "Tag": {
           "Tag": "Fire_Cold_Brazier4"
@@ -9381,7 +13203,7 @@
       }
     },
     {
-      "ID": "1193",
+      "ID": "1271",
       "Components": {
         "Tag": {
           "Tag": "Leg1"
@@ -9424,10 +13246,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1194",
+      "ID": "1272",
       "Components": {
         "Tag": {
           "Tag": "Leg2"
@@ -9470,10 +13292,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1195",
+      "ID": "1273",
       "Components": {
         "Tag": {
           "Tag": "Leg3"
@@ -9516,10 +13338,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1196",
+      "ID": "1274",
       "Components": {
         "Tag": {
           "Tag": "Bowl"
@@ -9562,10 +13384,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1197",
+      "ID": "1275",
       "Components": {
         "Tag": {
           "Tag": "Embers"
@@ -9609,10 +13431,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1198",
+      "ID": "1276",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9651,10 +13473,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1192"
+      "Parent": "1270"
     },
     {
-      "ID": "1199",
+      "ID": "1277",
       "Components": {
         "Tag": {
           "Tag": "Astral_Warm_Lamp1"
@@ -9679,7 +13501,7 @@
       }
     },
     {
-      "ID": "1200",
+      "ID": "1278",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -9722,10 +13544,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1199"
+      "Parent": "1277"
     },
     {
-      "ID": "1201",
+      "ID": "1279",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -9769,10 +13591,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1199"
+      "Parent": "1277"
     },
     {
-      "ID": "1202",
+      "ID": "1280",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -9806,10 +13628,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1199"
+      "Parent": "1277"
     },
     {
-      "ID": "1203",
+      "ID": "1281",
       "Components": {
         "Tag": {
           "Tag": "Astral_Warm_Lamp2"
@@ -9834,7 +13656,7 @@
       }
     },
     {
-      "ID": "1204",
+      "ID": "1282",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -9877,10 +13699,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1203"
+      "Parent": "1281"
     },
     {
-      "ID": "1205",
+      "ID": "1283",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -9924,10 +13746,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1203"
+      "Parent": "1281"
     },
     {
-      "ID": "1206",
+      "ID": "1284",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -9961,10 +13783,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1203"
+      "Parent": "1281"
     },
     {
-      "ID": "1207",
+      "ID": "1285",
       "Components": {
         "Tag": {
           "Tag": "Astral_Warm_Lamp3"
@@ -9989,7 +13811,7 @@
       }
     },
     {
-      "ID": "1208",
+      "ID": "1286",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10032,10 +13854,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1207"
+      "Parent": "1285"
     },
     {
-      "ID": "1209",
+      "ID": "1287",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10079,10 +13901,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1207"
+      "Parent": "1285"
     },
     {
-      "ID": "1210",
+      "ID": "1288",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10116,10 +13938,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1207"
+      "Parent": "1285"
     },
     {
-      "ID": "1211",
+      "ID": "1289",
       "Components": {
         "Tag": {
           "Tag": "Astral_Warm_Lamp4"
@@ -10144,7 +13966,7 @@
       }
     },
     {
-      "ID": "1212",
+      "ID": "1290",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10187,10 +14009,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1211"
+      "Parent": "1289"
     },
     {
-      "ID": "1213",
+      "ID": "1291",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10234,10 +14056,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1211"
+      "Parent": "1289"
     },
     {
-      "ID": "1214",
+      "ID": "1292",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10271,10 +14093,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1211"
+      "Parent": "1289"
     },
     {
-      "ID": "1215",
+      "ID": "1293",
       "Components": {
         "Tag": {
           "Tag": "Astral_Cold_Lamp5"
@@ -10299,7 +14121,7 @@
       }
     },
     {
-      "ID": "1216",
+      "ID": "1294",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10342,10 +14164,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1215"
+      "Parent": "1293"
     },
     {
-      "ID": "1217",
+      "ID": "1295",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10389,10 +14211,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1215"
+      "Parent": "1293"
     },
     {
-      "ID": "1218",
+      "ID": "1296",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10426,10 +14248,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1215"
+      "Parent": "1293"
     },
     {
-      "ID": "1219",
+      "ID": "1297",
       "Components": {
         "Tag": {
           "Tag": "Astral_Cold_Lamp6"
@@ -10454,7 +14276,7 @@
       }
     },
     {
-      "ID": "1220",
+      "ID": "1298",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10497,10 +14319,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1219"
+      "Parent": "1297"
     },
     {
-      "ID": "1221",
+      "ID": "1299",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10544,10 +14366,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1219"
+      "Parent": "1297"
     },
     {
-      "ID": "1222",
+      "ID": "1300",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10581,10 +14403,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1219"
+      "Parent": "1297"
     },
     {
-      "ID": "1223",
+      "ID": "1301",
       "Components": {
         "Tag": {
           "Tag": "Astral_Cold_Lamp7"
@@ -10609,7 +14431,7 @@
       }
     },
     {
-      "ID": "1224",
+      "ID": "1302",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10652,10 +14474,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1223"
+      "Parent": "1301"
     },
     {
-      "ID": "1225",
+      "ID": "1303",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10699,10 +14521,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1223"
+      "Parent": "1301"
     },
     {
-      "ID": "1226",
+      "ID": "1304",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10736,10 +14558,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1223"
+      "Parent": "1301"
     },
     {
-      "ID": "1227",
+      "ID": "1305",
       "Components": {
         "Tag": {
           "Tag": "Astral_Cold_Lamp8"
@@ -10764,7 +14586,7 @@
       }
     },
     {
-      "ID": "1228",
+      "ID": "1306",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -10807,10 +14629,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1227"
+      "Parent": "1305"
     },
     {
-      "ID": "1229",
+      "ID": "1307",
       "Components": {
         "Tag": {
           "Tag": "Crystal"
@@ -10854,10 +14676,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1227"
+      "Parent": "1305"
     },
     {
-      "ID": "1230",
+      "ID": "1308",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -10891,10 +14713,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1227"
+      "Parent": "1305"
     },
     {
-      "ID": "1231",
+      "ID": "1309",
       "Components": {
         "Tag": {
           "Tag": "Thief"
@@ -10923,7 +14745,7 @@
       }
     },
     {
-      "ID": "1232",
+      "ID": "1310",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -10954,10 +14776,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1231"
+      "Parent": "1309"
     },
     {
-      "ID": "1233",
+      "ID": "1311",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -10988,10 +14810,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1232"
+      "Parent": "1310"
     },
     {
-      "ID": "1234",
+      "ID": "1312",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -11022,10 +14844,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1232"
+      "Parent": "1310"
     },
     {
-      "ID": "1235",
+      "ID": "1313",
       "Components": {
         "Tag": {
           "Tag": "Mist_Garden"
@@ -11060,7 +14882,7 @@
       }
     },
     {
-      "ID": "1236",
+      "ID": "1314",
       "Components": {
         "Tag": {
           "Tag": "MoodLab"
