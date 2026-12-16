@@ -40,6 +40,14 @@ gaunt, heavy, stern, beaky, round. Each guard and servant gets one by the crc32 
 and stay the same from build to build; the thief keeps his own. A new face is a line there; a new shape a line in
 `FACE_SHAPES` and `face_offsets`, then the import.
 
+## The body's shape
+
+`Male.glb` and `Female.glb` also carry `Body_Stout` (`BODY_SHAPES`, `add_body_shapes` in `Tools/ImportCharacters.py`):
+every skinned part pushed away from the bones it is weighted to, by each bone's amount in `BODY_STOUT` (the belly about
+20 cm forward, the hips, thighs and upper arms several centimetres, the neck a little), so the body and every layer of clothes over it
+move alike and stay in their order. The tavern's barmaid wears it at full weight with a round face (`FACES["barmaid"]`);
+checked in the sitting, talking, picking-up and pointing clips. About 0.5-0.8 MB a file.
+
 ## Colourings
 
 `Male.glb` and `Female.glb` carry material variants (glTF `KHR_materials_variants`); a character picks one with

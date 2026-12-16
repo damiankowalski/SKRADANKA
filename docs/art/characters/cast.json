@@ -31,7 +31,7 @@
       "lab": {
         "entity": "Cast_thief",
         "position": [
-          -15.0,
+          -16.25,
           0.0,
           -12.0
         ]
@@ -89,7 +89,7 @@
       "lab": {
         "entity": "Cast_watchman",
         "position": [
-          -12.5,
+          -13.75,
           0.0,
           -12.0
         ]
@@ -141,7 +141,7 @@
       "lab": {
         "entity": "Cast_sergeant",
         "position": [
-          -10.0,
+          -11.25,
           0.0,
           -12.0
         ]
@@ -187,7 +187,7 @@
       "lab": {
         "entity": "Cast_cook",
         "position": [
-          -7.5,
+          -8.75,
           0.0,
           -12.0
         ]
@@ -236,7 +236,7 @@
       "lab": {
         "entity": "Cast_maid",
         "position": [
-          -5.0,
+          -6.25,
           0.0,
           -12.0
         ]
@@ -280,7 +280,7 @@
       "lab": {
         "entity": "Cast_townswoman",
         "position": [
-          -2.5,
+          -3.75,
           0.0,
           -12.0
         ]
@@ -323,7 +323,7 @@
       "lab": {
         "entity": "Cast_townsman_hooded",
         "position": [
-          0.0,
+          -1.25,
           0.0,
           -12.0
         ]
@@ -366,7 +366,7 @@
       "lab": {
         "entity": "Cast_townswoman_hooded",
         "position": [
-          2.5,
+          1.25,
           0.0,
           -12.0
         ]
@@ -407,7 +407,7 @@
       "lab": {
         "entity": "Cast_townsman_hat",
         "position": [
-          5.0,
+          3.75,
           0.0,
           -12.0
         ]
@@ -452,7 +452,7 @@
       "lab": {
         "entity": "Cast_woman_in_white",
         "position": [
-          7.5,
+          6.25,
           0.0,
           -12.0
         ]
@@ -502,7 +502,7 @@
       "lab": {
         "entity": "Cast_witch",
         "position": [
-          10.0,
+          8.75,
           0.0,
           -12.0
         ]
@@ -542,7 +542,7 @@
       "lab": {
         "entity": "Cast_lay_brother",
         "position": [
-          12.5,
+          11.25,
           0.0,
           -12.0
         ]
@@ -560,6 +560,48 @@
         "three_quarter": "docs/art/characters/turnarounds/lay_brother_three_quarter.png",
         "side": "docs/art/characters/turnarounds/lay_brother_side.png",
         "back": "docs/art/characters/turnarounds/lay_brother_back.png"
+      }
+    },
+    {
+      "id": "barmaid",
+      "name": "the barmaid",
+      "role": "Keeps the tavern's bar: a stout, rosy woman in the peasant's tunic, her hair up, her sleeves rolled.",
+      "file": "Female.glb",
+      "wears": [
+        "Peasant_Arms",
+        "Peasant_Body",
+        "Peasant_Feet",
+        "Peasant_Shafts",
+        "Peasant_Legs",
+        "Hands",
+        "Hair_Buns"
+      ],
+      "face": "barmaid",
+      "kit": [],
+      "source": "Quaternius peasant (CC0) on the female body; the stout body shaped by script (Body_Stout)",
+      "attributes": {},
+      "used_in": [],
+      "lab": {
+        "entity": "Cast_barmaid",
+        "position": [
+          13.75,
+          0.0,
+          -12.0
+        ]
+      },
+      "studio": {
+        "entity": "Studio_barmaid",
+        "position": [
+          72.0,
+          0.0,
+          0.0
+        ]
+      },
+      "views": {
+        "front": "docs/art/characters/turnarounds/barmaid_front.png",
+        "three_quarter": "docs/art/characters/turnarounds/barmaid_three_quarter.png",
+        "side": "docs/art/characters/turnarounds/barmaid_side.png",
+        "back": "docs/art/characters/turnarounds/barmaid_back.png"
       }
     },
     {
@@ -585,7 +627,7 @@
       "lab": {
         "entity": "Cast_townswoman_braid",
         "position": [
-          15.0,
+          16.25,
           0.0,
           -12.0
         ]
@@ -593,7 +635,7 @@
       "studio": {
         "entity": "Studio_townswoman_braid",
         "position": [
-          72.0,
+          78.0,
           0.0,
           0.0
         ]

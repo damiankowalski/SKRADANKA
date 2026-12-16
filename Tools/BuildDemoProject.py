@@ -308,6 +308,9 @@ WOMAN_IN_WHITE = female("Blouse", "Hands", "Peasant_Feet", "Peasant_Legs", "Hair
 # E5's hair styles: a lay brother's tonsure (the short crop, its crown shaved), a townswoman's braid down the back
 # (her hair drawn back, plaited, a leather band at each end) and the ponytails (drawn back, tied with a band).
 LAY_BROTHER = male("Peasant", "Hair_Tonsure")
+# The tavern's barmaid (the owner, 2026-12-16): stout (the Body_Stout shape, her face "barmaid"), the peasant's tunic
+# with bare hands, her hair up in buns.
+BARMAID = female("Peasant_Arms", "Peasant_Body", "Peasant_Feet", "Peasant_Shafts", "Peasant_Legs", "Hands", "Hair_Buns")
 BRAIDED_TOWNSWOMAN = female("Peasant", "Hair_BuzzedFemale", "Hair_Braid_Back")
 # The forest witch, after the owner's photo 3 (2026-12-05): her own file (Witch.glb, ImportCharacters.py add_witch), an
 # olive dress with burlap cuffs, a long skirt under a ragged overskirt, a dark shawl, a deep grey-green hood over grey
@@ -353,6 +356,7 @@ WARDROBE = {
     "townswoman, cap": female("Peasant", "Hat_Cap", "Hair_Under_Long"),
     "huntress": female("Ranger_Arms", "Ranger_Body", "Ranger_Feet", "Ranger_Legs", "Hair_Buns"),
     "huntress, hooded": female("Ranger", "Hair_BuzzedFemale"),
+    "barmaid": BARMAID,
     "witch": WITCH,
     "witch, hood down": ("Witch.glb", WITCH[1] + ["Witch_Hood"]),
 }
@@ -404,6 +408,10 @@ CAST = [
     {"id": "lay_brother", "name": "a lay brother", "look": LAY_BROTHER, "face": "gaunt",
      "role": "Not in a level yet: a monastery's lay brother in plain clothes, the crown of his head shaved (a tonsure).",
      "source": "Quaternius peasant and short crop (CC0); the tonsure cut by script (E5)", "attributes": {}},
+    {"id": "barmaid", "name": "the barmaid", "look": BARMAID, "face": "barmaid",
+     "role": "Keeps the tavern's bar: a stout, rosy woman in the peasant's tunic, her hair up, her sleeves rolled.",
+     "source": "Quaternius peasant (CC0) on the female body; the stout body shaped by script (Body_Stout)",
+     "attributes": {}},
     {"id": "townswoman_braid", "name": "a townswoman with a braid", "look": BRAIDED_TOWNSWOMAN, "face": "plain",
      "role": "Not in a level yet: townsfolk, her hair drawn back into a braid down her back, tied with leather.",
      "source": "Quaternius peasant (CC0) on the female body; the braid modelled by script (E5)", "attributes": {}},
@@ -560,11 +568,13 @@ FACES = {
     "stern": {"Chin_Strong": 1.0, "Brow_Heavy": 0.8, "Face_Long": 0.3},
     "beaky": {"Nose_Big": 1.0, "Head_Narrow": 0.4, "Chin_Strong": 0.4},
     "round": {"Cheeks_Full": 0.7, "Head_Wide": 0.8, "Chin_Strong": -0.3},
+    # The barmaid's own: a stout body (Body_Stout) under a full, round face.
+    "barmaid": {"Body_Stout": 1.0, "Cheeks_Full": 1.0, "Jaw_Wide": 0.6, "Head_Wide": 0.4, "Chin_Strong": -0.3},
     "crone": {"Cheeks_Hollow": 1.0, "Nose_Big": 1.0, "Chin_Strong": 0.8, "Face_Long": 0.7, "Head_Narrow": 0.3,
               "Brow_Heavy": 0.5},
 }
 FACE_NAMES = sorted(FACES)
-OWN_FACES = {"crone"}  # one character's own face, never handed to an extra
+OWN_FACES = {"crone", "barmaid"}  # one character's own face, never handed to an extra
 EXTRA_FACES = [name for name in FACE_NAMES if name not in OWN_FACES]
 
 

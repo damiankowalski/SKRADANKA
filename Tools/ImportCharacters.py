@@ -22,6 +22,8 @@ What it does, per file:
 * face shapes (shape keys, glTF morph targets; MeshComponent.Shapes in the engine): FACE_SHAPES, offset fields around
   the head's landmarks (nose, chin, eyes) on every part of the head, beard and hood included (positions only:
   the offsets are millimetres, the normals stay);
+* body shapes (BODY_SHAPES, add_body_shapes): Body_Stout pushes every skinned part away from its bones (BODY_STOUT),
+  the belly most, so clothes stay over the body;
 * material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
   file, each a recoloured copy of the outfits' and hair's colour textures (VARIANT in CHARACTERS), added to the
   exported file by add_material_variants;
@@ -209,6 +211,15 @@ CLIPS_FROM = "Male.glb"  # the file whose rig measures the clips' ground speeds 
 # jaw, a strong chin, a big nose, heavy brows, full or hollow cheeks, a wider or narrower head, a longer face.
 FACE_SHAPES = ["Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow", "Head_Wide",
                "Head_Narrow", "Face_Long"]
+# The body's shapes (add_body_shapes), every character file's: Body_Stout, a heavy, round figure (the barmaid, the
+# innkeeper). Per bone (the left's; the right mirrors it): metres a point moves away from the bone, how much more in
+# front (x the share of the push pointing forward) and less behind, and how much the push fades from the bone's head
+# to its tail (a thigh fuller at the hip than at the knee).
+BODY_SHAPES = ["Body_Stout"]
+BODY_STOUT = {"pelvis": (0.08, 1.5, 0.3, 0.0), "spine_01": (0.095, 2.2, 0.4, 0.0), "spine_02": (0.07, 1.6, 0.4, 0.0),
+              "spine_03": (0.04, 1.0, 0.4, 0.0), "neck_01": (0.026, 0.5, 0.2, 0.0), "clavicle_l": (0.022, 0.0, 0.0, 0.0),
+              "upperarm_l": (0.048, 0.0, 0.0, 0.4), "lowerarm_l": (0.022, 0.0, 0.0, 0.6),
+              "thigh_l": (0.07, 0.3, 0.2, 0.7), "calf_l": (0.018, 0.0, 0.0, 0.8)}
 VARIANT_IMAGES = {"green": "T_Ranger_BaseColor", "shirt": "T_Peasant_BaseColor", "hair": "T_Hair_"}  # hair: T_Hair_<n>_BaseColor
 VARIANT_SEPARATOR = "~"  # a variant's images and materials: "<name>~<variant>"
 BODY = "Superhero_Male_FullBody"  # the head's body unless a file names its own ("body")
@@ -718,6 +729,46 @@ def in_blender(packs, report_path, only=()):
                 d = moved[name]
                 for i, v in enumerate(o.data.vertices):
                     key.data[i].co = v.co + inverse @ Vector(d[i])
+
+    def add_body_shapes(meshes, rig):
+        """Shape keys BODY_SHAPES on every skinned part: each point pushed away from the bones it is weighted to, by
+        the bones' amounts in BODY_STOUT (front-heavy on the trunk: the belly, the bust), so the body and every layer
+        of clothing over it move the same and stay in their order."""
+        world = rig.matrix_world
+        bones = {b.name: (np.array(world @ b.head_local), np.array(world @ b.tail_local)) for b in rig.data.bones
+                 if b.name.replace("_r", "_l") in BODY_STOUT}
+        for o in meshes:
+            names = {g.index: g.name for g in o.vertex_groups}
+            if not any(n in bones for n in names.values()):
+                continue
+            p = np.array([o.matrix_world @ v.co for v in o.data.vertices], dtype=np.float64)
+            d = np.zeros_like(p)
+            for i, v in enumerate(o.data.vertices):
+                for g in v.groups:
+                    bone = names.get(g.group)
+                    if bone not in bones or g.weight <= 0.0:
+                        continue
+                    head, tail = bones[bone]
+                    axis = tail - head
+                    t = float(np.clip(np.dot(p[i] - head, axis) / np.dot(axis, axis), 0.0, 1.0))
+                    out = p[i] - (head + t * axis)
+                    r = float(np.linalg.norm(out))
+                    if r < 1e-4:
+                        continue
+                    out /= r
+                    amount, front, back, fade = BODY_STOUT[bone.replace("_r", "_l")]
+                    amount *= 1.0 - fade * t
+                    # The front is -y: the belly and bust swell more, the back less.
+                    amount *= 1.0 + front * max(0.0, -out[1]) - back * max(0.0, out[1])
+                    d[i] += g.weight * amount * out
+            if np.abs(d).max() < 1e-4:
+                continue
+            if not o.data.shape_keys:
+                o.shape_key_add(name="Basis")
+            inverse = o.matrix_world.to_3x3().inverted()
+            key = o.shape_key_add(name="Body_Stout")
+            for i, v in enumerate(o.data.vertices):
+                key.data[i].co = v.co + inverse @ Vector(d[i])
 
     # -------------------------------------------------------------- clips
 
@@ -2262,6 +2313,7 @@ def in_blender(packs, report_path, only=()):
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
         add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
                         and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch", "Armour", "Hair_Ponytail", "Hair_Braid_Back"))])
+        add_body_shapes([o for o in meshes if o.name not in HATS], rig)
         triangles = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',
