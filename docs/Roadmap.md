@@ -512,6 +512,12 @@ the feast and kitchen tables falling to the floor over their long sides, a folde
 Plain-colour linen, ticking, wool, sacking and velvet. The prop lab's bedchamber puts them together; a test checks
 the grand bed is solid up to its mattress.
 
+**The tavern, the first showcase place** (the owner, 2026-12-16; approved with its brief,
+[`research/TavernBrief.md`](research/TavernBrief.md)): one room, the main hall only, at night by candles and torches,
+a stout barmaid behind the bar, customers at tables, tavern music, a steam-driven still and a huge keg; the best the
+engine can show. Three PRs: the concept art and the barmaid's stout body (in progress: `concept_tavern` chosen),
+the tavern's props, the scene.
+
 ## Known bugs
 
 **Player character jitters** (reported in a playtest after PR #22, not reproduced yet): after a while of

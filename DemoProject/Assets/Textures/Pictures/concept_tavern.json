@@ -1,0 +1,50 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_tavern",
+  "source_id": "20261216-065515-f44b",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-16T17:48:35",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Interior of a low single-storey medieval tavern at night, seen from near the entrance door. A long dark oak bar counter on the right; behind it a stout, broad-hipped barmaid in a stained apron fills a tankard from a huge oak keg on a cradle with a brass tap. Heavy smoke-blackened ceiling beams, grimy lime plaster walls, worn plank floor with scattered straw near the door. Round tables with stubby tallow candles in clay holders directly on the tabletops; a few rough patrons seated on benches, hunched over tankards. Iron wall sconces with burning torches. In the far corner a brass and black iron steam contraption: a copper brewing still with pipes, pressure gauges and a small wisp of steam, beside a big cast-iron stove glowing orange. Warm candle and fire light against deep shadows, light haze of smoke in the air, painterly, moody. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 1769487988,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "The barmaid behind the bar stays a woman with a clean-shaven female face, no beard, her hair tied back. Make her body much plumper: a big round belly pushing out her apron, wide hips, heavy soft arms, a full round face with rosy cheeks. Keep everything else in the picture exactly the same. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 114128566,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    },
+    {
+      "op": "edit",
+      "model": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "license": "Apache-2.0",
+      "prompt": "Replace the small barrel standing on the bar counter with a huge oak keg, taller than the barmaid, lying on its side on a heavy wooden cradle against the wall behind the bar, with iron hoops and a big brass beer tap at its front. Keep the barmaid and everything else in the picture exactly the same. Keep everything else in the image exactly as it is.",
+      "prompt_pl": "",
+      "seed": 1375482471,
+      "steps": 4,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}
