@@ -13,7 +13,9 @@ perception is computed on the CPU, so guards see exactly what they see on Window
    brew install cmake ninja python gh
    ```
 3. **LunarG Vulkan SDK for macOS** from <https://vulkan.lunarg.com/sdk/home#mac>: run the installer and tick
-   *System Global Installation* (it puts the Vulkan loader and MoltenVK where the engine finds them). Then make
+   *System Global Installation* (it puts the Vulkan loader and MoltenVK where the engine finds them). Use
+   1.4.363.1, the version CI pins: 1.4.370.0 replaced MoltenVK with KosmicKrisp and the engine has not been checked
+   on it. Then make
    the SDK's `dxc` (the HLSL compiler) visible to CMake by adding its setup script to `~/.zprofile`:
    ```bash
    echo 'source ~/VulkanSDK/<version>/setup-env.sh' >> ~/.zprofile
