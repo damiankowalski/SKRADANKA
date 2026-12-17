@@ -177,8 +177,8 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 	surface.Albedo *= GrimeAt(input.WorldPosition);
 	ApplyDecals(g_Instances[input.Instance], input.WorldPosition, surface.Albedo, surface.Roughness);
 
-	// Lamps light creases less too (EnvironmentComponent::SSAODirect): with no bounce light in the engine, a corner a
-	// torch reaches would otherwise be as bright as the open wall beside it.
+	// Lamps light creases less too (EnvironmentComponent::SSAODirect): a corner a torch reaches would otherwise be as
+	// bright as the open wall beside it.
 	float directOcclusion = lerp(1.0, ao, saturate(g_View.SSAODirect));
 	float3 color = EvaluateLights(input.WorldPosition, surface.Normal, V, surface.Albedo, surface.Metallic, surface.Roughness, input.Position.xy, viewDepth, noise)
 		* directOcclusion;

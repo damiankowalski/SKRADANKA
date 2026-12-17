@@ -107,8 +107,10 @@ namespace Penumbra {
 				m_NoLod = true;
 			else if (name == "nocompress") // textures uploaded as 8-bit RGBA (SceneRendererSettings::TextureCompression)
 				m_NoCompression = true;
+			else if (name == "noedgesmooth") // hard stair-stepped edges (SceneRendererSettings::EdgeSmoothing)
+				m_NoEdgeSmoothing = true;
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod, nocompress)",
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod, nocompress, noedgesmooth)",
 					name);
 			start = end + 1;
 		}
@@ -306,6 +308,8 @@ namespace Penumbra {
 			renderer.GetSettings().LightCulling = false;
 		if (m_NoLod)
 			renderer.GetSettings().LevelsOfDetail = false;
+		if (m_NoEdgeSmoothing)
+			renderer.GetSettings().EdgeSmoothing = false;
 		m_PendingSample.RenderMs = renderMs;
 		m_PendingSample.GpuMs = renderer.GetGpuTimeMs();
 		m_Monitor.AddFrame(m_PendingSample, WallSeconds(), Platform::GetProcessUsage());

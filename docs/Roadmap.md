@@ -569,7 +569,8 @@ Each package still needs its own brief and the owner's approval before it starts
       back as an even fill (`RoomUtils` `FillAt`), darkened in creases by SSAO; perception adds the same fill (rule 5).
       Off by default, so no level the playtester measures changes; on in the tavern at 0.15, +0.2 ms of GPU time.
    4. **Temporal anti-aliasing** (L): jittered frames blended with reprojection; smooths edges and the shadow and
-      AO noise; risk of smearing on fast motion, tuned on the drives.
+      AO noise; risk of smearing on fast motion, tuned on the drives. First step done: edge smoothing after the tone
+      curve (`docs/Rendering.md`, 0.12 ms, nothing smears); the temporal part (shimmer of thin detail in motion) stays.
    5. **Decals** (M): done. `DecalComponent`, a box that lays a colour over what is drawn in it, broken up by a fixed
       noise, wet if asked; the guards see the colour too. In the tavern: soot over every torch and the hearth, ale
       spilt before the bar and under the tables, the path worn from the door; +0.2 ms (each draw lists its decals).

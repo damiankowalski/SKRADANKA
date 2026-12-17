@@ -1749,6 +1749,43 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Edge smoothing: a slanted edge gets in-between shades, flat areas stay exactly as they were")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// A white glowing slab turned 20 degrees against black: its sides cross the pixel grid at a slant.
+		Entity slab = Test::CreateBox(scene, "Slab", { 0.0f, 0.5f, 0.0f }, { 1.0f, 0.5f, 1.0f }, glm::vec4(1.0f));
+		slab.Transform().Rotation = glm::angleAxis(glm::radians(20.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		auto& material = slab.AddOrReplaceComponent<MaterialComponent>();
+		material.EmissiveColor = glm::vec3(1.0f);
+		material.EmissiveIntensity = 1.0f;
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 6.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 50.0f,
+			aspect, 0.5f, 50.0f);
+		auto between = [](const std::vector<uint8_t>& pixels) {
+			size_t count = 0;
+			for (size_t i = 0; i < pixels.size(); i += 4)
+				count += pixels[i] > 40 && pixels[i] < 215 ? 1 : 0;
+			return count;
+		};
+
+		fixture.Renderer->GetSettings().EdgeSmoothing = false;
+		const std::vector<uint8_t> hard = fixture.RenderFrame(above);
+		fixture.Renderer->GetSettings().EdgeSmoothing = true;
+		const std::vector<uint8_t> smooth = fixture.RenderFrame(above);
+		CHECK(between(smooth) > between(hard) + 40); // the edges' steps blended
+		const glm::uvec2 middle = RendererFixture::ToPixel(above, { 0.0f, 1.0f, 0.0f });
+		const glm::uvec2 away = RendererFixture::ToPixel(above, { 2.5f, 0.0f, 2.0f });
+		CHECK(RendererFixture::Pixel(smooth, middle.x, middle.y) == RendererFixture::Pixel(hard, middle.x, middle.y));
+		CHECK(RendererFixture::Pixel(smooth, away.x, away.y) == RendererFixture::Pixel(hard, away.x, away.y));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Decals darken what is drawn inside their box, on screen as for the guards; nothing outside it")
 	{
 		RendererFixture fixture;

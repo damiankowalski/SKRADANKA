@@ -295,7 +295,7 @@ namespace Penumbra {
 
 		nvrhi::ShaderHandle PrepassCutoutPS, ForwardCutoutPS, ShadowCutoutVS, ShadowCutoutPS; // alpha-tested materials
 		nvrhi::ShaderHandle MeshVS, PrepassPS, ForwardPS, ShadowVS, FullscreenVS, SkyVS, SkyPS, SSAOPS, SSAOBlurPS, BloomDownPS, BloomUpPS,
-			TonemapPS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
+			TonemapPS, EdgeSmoothPS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
 		nvrhi::ShaderHandle EquirectCS, DownsampleCS, IrradianceCS, PrefilterCS, BRDFCS, SkinningCS, FogScatterCS, FogIntegrateCS;
 
 		nvrhi::BindingLayoutHandle CutoutLayout; // an alpha-tested shadow caster's albedo (Shadow.hlsl, space 1)
@@ -346,6 +346,8 @@ namespace Penumbra {
 
 		nvrhi::TextureHandle Depth, Normals, AO, AOTemp, HDR, Bloom, FogMask, FogMaskTemp;
 		uint32_t BloomMips = 1;
+		nvrhi::TextureHandle Graded; // the tone-mapped picture before edge smoothing (SceneRendererSettings::EdgeSmoothing)
+		nvrhi::FramebufferHandle GradedFramebuffer;
 		nvrhi::FramebufferHandle PrepassFramebuffer, ForwardFramebuffer, HDRFramebuffer, AOFramebuffer, AOTempFramebuffer, OutputFramebuffer,
 			OutputDepthFramebuffer, FogMaskFramebuffer, FogMaskTempFramebuffer;
 		std::vector<nvrhi::FramebufferHandle> BloomFramebuffers;
@@ -353,7 +355,7 @@ namespace Penumbra {
 		nvrhi::GraphicsPipelineHandle ShadowCutoutPipeline, PrepassCutoutPipeline, ForwardCutoutPipeline; // alpha-tested, both sides
 		nvrhi::GraphicsPipelineHandle PrepassTwoSidedPipeline, ForwardTwoSidedPipeline; // double-sided, nothing cut
 		nvrhi::GraphicsPipelineHandle ShadowPipeline, PrepassPipeline, ForwardPipeline, TranslucentPipeline, SkyPipeline, SSAOPipeline,
-			SSAOBlurPipeline, BloomDownPipeline, BloomUpPipeline, TonemapPipeline, SmokePipeline, Overlay2DPipeline, Overlay3DPipeline, OverlayWorldPipeline, FlamePipeline, FogMaskPipeline;
+			SSAOBlurPipeline, BloomDownPipeline, BloomUpPipeline, TonemapPipeline, EdgeSmoothPipeline, SmokePipeline, Overlay2DPipeline, Overlay3DPipeline, OverlayWorldPipeline, FlamePipeline, FogMaskPipeline;
 		std::map<nvrhi::Format, nvrhi::GraphicsPipelineHandle> BlitPipelines;
 		nvrhi::ComputePipelineHandle EquirectPipeline, DownsamplePipeline, IrradiancePipeline, PrefilterPipeline, BRDFPipeline, SkinningPipeline,
 			FogScatterPipeline, FogIntegratePipeline;
@@ -466,6 +468,7 @@ namespace Penumbra {
 		BloomUpPS = LoadShader(Device, "BloomUpsamplePS", ST::Pixel);
 		TonemapPS = LoadShader(Device, "TonemapPS", ST::Pixel);
 		BlitPS = LoadShader(Device, "BlitPS", ST::Pixel);
+		EdgeSmoothPS = LoadShader(Device, "EdgeSmoothPS", ST::Pixel);
 		SmokePS = LoadShader(Device, "SmokePS", ST::Pixel);
 		FlameVS = LoadShader(Device, "FlameVS", ST::Vertex);
 		FlamePS = LoadShader(Device, "FlamePS", ST::Pixel);
@@ -823,6 +826,7 @@ namespace Penumbra {
 		BloomDownPipeline = graphics(FullscreenVS, BloomDownPS, nullptr, { PostLayout }, post, hdr);
 		BloomUpPipeline = graphics(FullscreenVS, BloomUpPS, nullptr, { PostLayout }, MakeRenderState(false, false, CF::Always, Cull::None, false, true), hdr);
 		TonemapPipeline = graphics(FullscreenVS, TonemapPS, nullptr, { PostLayout }, post, output);
+		EdgeSmoothPipeline = graphics(FullscreenVS, EdgeSmoothPS, nullptr, { PostLayout }, post, output);
 		FlamePipeline = graphics(FlameVS, FlamePS, nullptr, { PostLayout }, MakeRenderState(true, false, CF::LessOrEqual, Cull::None, false, true), hdrDepth);
 		SmokePipeline = graphics(FullscreenVS, SmokePS, nullptr, { PostLayout }, MakeRenderState(false, false, CF::Always, Cull::None, true), hdr);
 		Overlay2DPipeline = graphics(Overlay2DVS, OverlayPS, OverlayInput, { PostLayout }, MakeRenderState(false, false, CF::Always, Cull::None, true), output);
@@ -947,6 +951,7 @@ namespace Penumbra {
 		FogMaskTemp = target("FogMaskTemp", AOFormat, width, height, 1, nvrhi::Color(1.0f));
 		HDR = target("HDR", HDRFormat, width, height, 1, nvrhi::Color(0.0f));
 		output = target("Output", OutputFormat, width, height, 1, nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f));
+		Graded = target("Graded", OutputFormat, width, height, 1, nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f));
 
 		const uint32_t bloomWidth = std::max(width / 2, 1u), bloomHeight = std::max(height / 2, 1u);
 		BloomMips = std::clamp(MipCount(std::min(bloomWidth, bloomHeight)) - 2, 1u, MaxBloomMips);
@@ -960,6 +965,7 @@ namespace Penumbra {
 		FogMaskFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(FogMask));
 		FogMaskTempFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(FogMaskTemp));
 		OutputFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output));
+		GradedFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(Graded));
 		OutputDepthFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output).setDepthAttachment(Depth));
 		BloomFramebuffers.clear();
 		for (uint32_t mip = 0; mip < BloomMips; mip++)
@@ -2384,8 +2390,11 @@ namespace Penumbra {
 			constants.Params1 = glm::vec4(glm::max(environment.ShadowTint, glm::vec3(0.0f)), std::max(environment.Saturation, 0.0f));
 			constants.Params2 = glm::vec4(glm::max(environment.HighlightTint, glm::vec3(0.0f)), std::clamp(environment.Contrast, 0.25f, 4.0f));
 			constants.Params3 = glm::vec4(std::clamp(environment.Vignette, 0.0f, 1.0f), std::clamp(environment.Grain, 0.0f, 1.0f), 0.0f, 0.0f);
-			impl.DrawFullscreen(impl.TonemapPipeline, impl.OutputFramebuffer, impl.GetPostSet({ impl.HDR }, { impl.Bloom, 0 }, { impl.FogMask }), constants,
-				m_Width, m_Height);
+			const bool smooth = m_Settings.EdgeSmoothing;
+			impl.DrawFullscreen(impl.TonemapPipeline, smooth ? impl.GradedFramebuffer : impl.OutputFramebuffer,
+				impl.GetPostSet({ impl.HDR }, { impl.Bloom, 0 }, { impl.FogMask }), constants, m_Width, m_Height);
+			if (smooth)
+				impl.DrawFullscreen(impl.EdgeSmoothPipeline, impl.OutputFramebuffer, impl.GetPostSet({ impl.Graded }), {}, m_Width, m_Height);
 		}
 
 		// --- Debug lines and HUD -------------------------------------------------------------------
