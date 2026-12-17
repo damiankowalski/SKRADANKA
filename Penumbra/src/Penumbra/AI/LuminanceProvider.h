@@ -61,6 +61,8 @@ namespace Penumbra {
 		// All unshadowed light reaching a point (ambient plus each light's direction and strength).
 		virtual PointLighting GatherLighting(const glm::vec3& point, const std::vector<UUID>& ignore) const = 0;
 		virtual SurfaceSample GetSurface(UUID entity) const = 0;
+		// The share of a surface's colour a room's grime leaves at a point (RoomUtils.h, GrimeAt; 1 clean).
+		virtual float GrimeAt(const glm::vec3& /*point*/) const { return 1.0f; }
 		// Luminance of the sky seen when a sight line escapes the level.
 		virtual float SkyLuminance() const = 0;
 		// The lamps' light a speck of fog at the point sends towards the eye (towardEye: unit, from the point
@@ -79,6 +81,7 @@ namespace Penumbra {
 		float Illuminance(const glm::vec3& point, const glm::vec3& normal, const std::vector<UUID>& ignore) const override;
 		PointLighting GatherLighting(const glm::vec3& point, const std::vector<UUID>& ignore) const override;
 		SurfaceSample GetSurface(UUID entity) const override;
+		float GrimeAt(const glm::vec3& point) const override;
 		float SkyLuminance() const override { return m_SkyLuminance; }
 		float FogLight(const glm::vec3& point, const glm::vec3& towardEye, float anisotropy) const override;
 

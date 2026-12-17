@@ -626,6 +626,11 @@ namespace Penumbra {
 		// The share of the sky's ambient light (EnvironmentComponent's AmbientColor or sky map) reaching inside: 0 a
 		// windowless cellar, 1 an open yard. A point in several rooms takes the smallest one's.
 		float SkyLight = 0.3f;
+		// Dirt and soot in the room's creases (Scene/RoomUtils.h, GrimeAt): surfaces darken where two of its sides meet
+		// (the foot of a wall, a corner, under the ceiling), by Grime (0 none, 1 black) fading out over GrimeReach
+		// metres. The guards see the darker backdrop too.
+		float Grime = 0.0f;
+		float GrimeReach = 0.6f;
 		bool Enabled = true;
 	};
 

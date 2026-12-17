@@ -115,7 +115,9 @@
             1.925,
             4.5
           ],
-          "SkyLight": 0.05
+          "SkyLight": 0.05,
+          "Grime": 0.6,
+          "GrimeReach": 0.7
         }
       }
     },

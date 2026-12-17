@@ -431,6 +431,8 @@ namespace Penumbra {
 		{
 			v("HalfExtents", c.HalfExtents, "m");
 			v("SkyLight", c.SkyLight);
+			v("Grime", c.Grime);
+			v("GrimeReach", c.GrimeReach, "m");
 			v("Enabled", c.Enabled);
 		}
 

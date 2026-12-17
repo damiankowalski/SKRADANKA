@@ -108,6 +108,7 @@ struct GPURoom
 	float4 Row1;
 	float4 Row2;
 	float4 HalfExtents; // xyz half extents, w SkyLight
+	float4 Grime;       // x Grime (0..1), y GrimeReach (m)
 };
 
 // Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of

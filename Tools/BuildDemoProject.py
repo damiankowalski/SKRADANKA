@@ -3123,6 +3123,9 @@ TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
 # Interiors lit only by lamps: ambient occlusion at the room's scale, strong, and over the lamps' light too (the owner,
 # 2026-12-17: lit edges and corners looked false; SceneStandards.md, "Light").
 TAVERN_OCCLUSION = {"SSAORadius": 1.2, "SSAOIntensity": 2.2, "SSAOFineRadius": 0.18, "SSAODirect": 0.85}
+# Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
+# the ceiling (the owner, 2026-12-17: dust where no broom reaches).
+TAVERN_GRIME = (0.6, 0.7)
 TAVERN_STONE_TILE = 1.6    # metres of wall one repeat of the stone texture covers (stones about 0.35 m high)
 TAVERN_BAR_X = 3.6         # the bar's middle line (it runs along Z)
 TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up
@@ -3401,7 +3404,8 @@ def build_tavern():
     add_environment(doc, ambient=0.01, map_intensity=0.05, fog=0.0, moon=0.0, fog_scattering=0.35, occlusion=TAVERN_OCCLUSION)
     hx, hz = TAVERN_HALF
     doc.add("Tavern_Room", Transform=transform((0, TAVERN_CEILING / 2, 0)),
-            Room={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "SkyLight": 0.05})
+            Room={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "SkyLight": 0.05, "Grime": TAVERN_GRIME[0],
+                  "GrimeReach": TAVERN_GRIME[1]})
     # The hall's air: a thin haze of smoke the lights shine through, thicker under the beams.
     doc.add("Tavern_Haze", Transform=transform((0, TAVERN_CEILING / 2, 0)),
             FogVolume={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "Density": 0.006, "EdgeFade": 0.3, "Color": [1.0, 0.9, 0.8]})

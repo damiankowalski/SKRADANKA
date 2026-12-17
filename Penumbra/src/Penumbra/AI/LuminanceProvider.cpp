@@ -297,6 +297,11 @@ namespace Penumbra {
 		return lighting.Facing(glm::normalize(normal));
 	}
 
+	float AnalyticLuminanceProvider::GrimeAt(const glm::vec3& point) const
+	{
+		return Penumbra::GrimeAt(m_Rooms, point);
+	}
+
 	SurfaceSample AnalyticLuminanceProvider::GetSurface(UUID entityID) const
 	{
 		SurfaceSample sample;
