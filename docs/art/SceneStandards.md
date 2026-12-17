@@ -1,0 +1,66 @@
+# Scene standards
+
+What every scene the owner will look at meets before it is handed over. Written from the tavern (2026-12-17), where
+the owner's first look found each of these. The world's look is [`World.md`](World.md); building the content is
+`Tools/BuildDemoProject.py`; playing it is a drive (AGENTS.md, rule 7).
+
+## Nothing passes through anything
+
+* **Props fit what holds them.** A shelf's item is lower than the gap above its board (less 2 cm) and no deeper than
+  the board; a laid item sits on the top it stands on, its footprint inside the top less its rail or lip. Read the
+  sizes from `prop_provenance(family, variant)["bounds"]` instead of guessing; what does not fit goes on the floor
+  beside it.
+* **Seated characters are checked from the side.** Render every seated or leaning character in profile (a camera
+  1.6 m to its side, at hip height) and look for the seat, the table's top or its apron inside the body.
+  - A seat's height matches its table: benches and chairs (0.45 m) at tables (0.74-0.76 m), tall stools (0.62 m)
+    only at the bar (1.05 m). A stool at a low table puts the thighs into its top.
+  - No cloaks on seated characters: a cloak is skinned to the thighs and falls through the seat.
+  - The feet go `SIT_BACK` forward of the seat's centre, the hips at the seat's height; knees clear the table's
+    apron.
+* **Faces are checked close up** (a camera 0.5 m before the face): the model's hood cuts through a woman's cheek
+  (hats instead), and buzzed hair under a cap ends in a hard line at the nape (longer hair under it).
+* **Standing characters keep 0.15 m from furniture and walls**, as their capsules do; a character's hands may reach
+  a counter, never into it.
+* **Nothing floats.** A set-down prop's centre is over the top it stands on, its footprint inside it; the test
+  "Nothing set down in the demo's scenes floats" casts a ray under each one in every scene.
+* **Props against walls touch them**: placed from their bounds (`x = wall - depth`), never by eye, so nothing floats
+  off the wall or sinks into it.
+* **Lights sit outside solid bodies** (the "No lamp in a solid body" test): a flame's light is a child just above or
+  in front of its wick, and blockers are moved around it.
+
+## Surfaces
+
+* **One material per wall, floor to ceiling.** No hard horizontal joins between unlike materials (panelling against
+  plaster); where two materials must meet, a real piece covers the join (a beam, a skirting board, a sill).
+* **Every texture at its real size.** A tiled material's repeat is set from the surface's metres and the texture's
+  real size (`TAVERN_STONE_TILE`: stones about 0.35 m high), never by stretching one repeat over a box. Neighbouring
+  pieces of one wall use the same density, so courses line up.
+* **Grime where hands, feet and smoke go**: darker near the floor, in corners, under beams and above fires. Until the
+  engine's room grime and decals arrive (Roadmap, the image-quality package), use darker tints on the low and corner
+  pieces and soot boxes.
+* **Projections are lit like their wall.** A surface that stands out of a wall (a chimney breast, a pillar) stays
+  shallow next to wall lamps, or gets its own light; a deep box beside a torch hides its face from it and reads as a
+  flat dark slab.
+
+## Light
+
+* **Every light has a visible source** (a flame, a lamp, a window), and every visible flame a light.
+* **Night interiors**: the sky light under 0.1, warm sources (torches, candles, the hearth) and darkness between them;
+  a thief has shadows to use. Candles on each table, wall lights no further apart than their range.
+* **Shadows from a few lights only**: the strongest per wall and the hearth; the rest without shadows, so the frame
+  stays in budget.
+* **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about
+  1.2 m), `SSAOIntensity` about 2 and `SSAODirect` 0.8+, so corners, the foot of walls and the space under furniture
+  darken as bounce light would leave them (the tavern's `TAVERN_OCCLUSION`).
+* **Every surface a fire faces is lit and textured**: a firebox's inside is sooted stone with its own weak glow, never
+  a flat black box darker than the wall beside it.
+* **Bright metal is small.** Brass and pewter catch every flame: keep thin metal parts rough enough (0.4+); the renderer's
+  specular anti-aliasing widens a highlight that would flicker, it does not make a polished rail matte.
+
+## Handing it over
+
+* Screenshots come from the engine without the HUD and the fog of war (`entity.remove_component` on the player's
+  `Script` and `FogOfWar`), from where the player will stand, plus close-ups of seated characters and of every shelf.
+* A drive walks what the owner will walk and checks what the scene promises (lights lit, characters animating,
+  blockers blocking), run in a window on the Mac and in CTest.
+* Sounds in a scene are only the owner's accepted ones; a missing sound is left out, never a broken path.

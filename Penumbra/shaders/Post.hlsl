@@ -29,14 +29,15 @@ float4 PSSky(FullscreenOutput input) : SV_Target0
 }
 
 // =============================================================================================
-// SSAO: normal-oriented hemisphere sampling on the prepass depth/normals.
-// Params0: x radius (m), y intensity, z bias
+// SSAO: normal-oriented hemisphere sampling on the prepass depth/normals, in two scales: the room's (corners, the space
+// under a table) and the contacts' (a jug on a table, a beam on a wall), multiplied.
+// Params0: x radius (m), y intensity, z bias, w the fine radius (m; 0 = one scale)
 // =============================================================================================
 
 Texture2D<float> g_Depth : register(t0);
 Texture2D<float4> g_Normals : register(t1);
 
-static const uint SSAOSamples = 16;
+static const uint SSAOSamples = 12;
 
 float3 HemisphereSample(uint index, float rotation)
 {
@@ -49,21 +50,9 @@ float3 HemisphereSample(uint index, float rotation)
 	return float3(cos(phi) * sinTheta, sin(phi) * sinTheta, cosTheta) * scale;
 }
 
-float PSSSAO(FullscreenOutput input) : SV_Target0
+// The share of the hemisphere of `radius` metres over the point that is open (1 = nothing near).
+float Openness(float3 position, float3 normal, float3 tangent, float3 bitangent, float radius, float bias, float rotation)
 {
-	float depth = g_Depth.SampleLevel(g_PointClamp, input.TexCoord, 0);
-	if (depth >= 1.0)
-		return 1.0;
-
-	float3 position = ReconstructViewPosition(input.TexCoord, depth, g_View.InvProj);
-	float3 normal = normalize(g_Normals.SampleLevel(g_PointClamp, input.TexCoord, 0).xyz * 2.0 - 1.0);
-	float radius = g_Post.Params0.x;
-	float bias = g_Post.Params0.z;
-
-	float3 tangent = normalize(cross(normal, abs(normal.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0)));
-	float3 bitangent = cross(normal, tangent);
-	float rotation = InterleavedGradientNoise(input.Position.xy);
-
 	float occlusion = 0.0;
 	[unroll] for (uint i = 0; i < SSAOSamples; i++)
 	{
@@ -80,7 +69,28 @@ float PSSSAO(FullscreenOutput input) : SV_Target0
 		float rangeCheck = smoothstep(0.0, 1.0, radius / max(abs(position.z - scenePosition.z), 1e-4));
 		occlusion += occluded * rangeCheck;
 	}
-	float ao = 1.0 - occlusion / SSAOSamples;
+	return 1.0 - occlusion / SSAOSamples;
+}
+
+float PSSSAO(FullscreenOutput input) : SV_Target0
+{
+	float depth = g_Depth.SampleLevel(g_PointClamp, input.TexCoord, 0);
+	if (depth >= 1.0)
+		return 1.0;
+
+	float3 position = ReconstructViewPosition(input.TexCoord, depth, g_View.InvProj);
+	float3 normal = normalize(g_Normals.SampleLevel(g_PointClamp, input.TexCoord, 0).xyz * 2.0 - 1.0);
+	float radius = g_Post.Params0.x;
+	float bias = g_Post.Params0.z;
+	float fineRadius = g_Post.Params0.w;
+
+	float3 tangent = normalize(cross(normal, abs(normal.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0)));
+	float3 bitangent = cross(normal, tangent);
+	float rotation = InterleavedGradientNoise(input.Position.xy);
+
+	float ao = Openness(position, normal, tangent, bitangent, radius, bias, rotation);
+	if (fineRadius > 0.0)
+		ao *= Openness(position, normal, tangent, bitangent, fineRadius, bias * fineRadius / radius, frac(rotation + 0.5));
 	return saturate(pow(ao, g_Post.Params0.y));
 }
 

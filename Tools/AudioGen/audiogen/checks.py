@@ -24,6 +24,7 @@ CATEGORIES = {
 SILENCE_DB = -55.0      # below this a stretch counts as silence
 CLIP_LEVEL = 0.999      # a sample this close to full scale counts as clipped
 LOOP_SEAM_DB = 6.0      # how much louder the jump across a loop's seam may be than the clip's own sample-to-sample motion
+SEAM_FLOOR_DB = -120.0  # loop_seam's value for a seamless loop (no jump at all)
 
 
 # ------------------------------------------------------------------------------------------------ files
@@ -135,7 +136,8 @@ def loop_seam(audio):
     jump = abs(float(mono[0] - mono[-1]))
     if typical <= 0:
         return 0.0 if jump == 0 else math.inf
-    return db(jump / typical) if jump > 0 else -math.inf
+    # A seam that does not jump at all is as good as it gets: a finite floor, so the measure stays valid JSON.
+    return max(db(jump / typical), SEAM_FLOOR_DB) if jump > 0 else SEAM_FLOOR_DB
 
 
 # ------------------------------------------------------------------------------------------------ processing

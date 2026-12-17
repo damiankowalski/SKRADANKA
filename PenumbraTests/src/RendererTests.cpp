@@ -490,6 +490,55 @@ TEST_SUITE("Renderer")
 		CHECK(cache[1].Pose == 0);
 	}
 
+	TEST_CASE("Ambient occlusion dims a lamp's light in the crease where a wall meets the floor, not on the open floor")
+	{
+		// The owner, 2026-12-17: in the lamp-lit tavern the corners were as bright as the open walls, because SSAO only
+		// dimmed the sky's ambient light. SSAODirect lets it dim the lamps' light too.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		environment.FogDensity = 0.0f;
+		environment.SSAOEnabled = true;
+		environment.SSAORadius = 1.0f;
+		environment.SSAOIntensity = 2.0f;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 10.0f, 0.5f, 10.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Test::CreateBox(scene, "Wall", { 0.0f, 1.5f, -2.0f }, { 4.0f, 1.5f, 0.1f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 0.0f, 2.0f, 0.0f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Intensity = 6.0f;
+		light.Range = 8.0f;
+		light.Flicker = 0.0f;
+		scene.OnRuntimeStart();
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const glm::vec3 eye(0.0f, 1.6f, 2.5f);
+		// Looking at the foot of the wall from 2.5 m out, the lamp above the floor between.
+		const RenderCamera camera = RenderCamera::Perspective(eye, Math::LookRotation(glm::normalize(glm::vec3(0.0f, 0.3f, -1.9f) - eye)),
+			60.0f, aspect, 0.1f, 50.0f);
+		const glm::uvec2 crease = RendererFixture::ToPixel(camera, { 0.0f, 0.04f, -1.85f });
+		const glm::uvec2 open = RendererFixture::ToPixel(camera, { 0.0f, 0.0f, 0.6f });
+		auto brightness = [&](float direct) {
+			environment.SSAODirect = direct;
+			fixture.RenderFrame(camera);
+			const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+			return std::pair(Math::Luminance(RendererFixture::Pixel(pixels, crease.x, crease.y)),
+				Math::Luminance(RendererFixture::Pixel(pixels, open.x, open.y)));
+		};
+		const auto [creaseLit, openLit] = brightness(0.0f);
+		const auto [creaseDimmed, openDimmed] = brightness(1.0f);
+		CAPTURE(creaseLit);
+		CAPTURE(creaseDimmed);
+		CAPTURE(openLit);
+		CAPTURE(openDimmed);
+		CHECK(creaseLit > 0.05f);
+		CHECK(creaseDimmed < creaseLit * 0.85f);   // the crease darkens
+		CHECK(openDimmed > openLit * 0.95f);       // the open floor stays as it was
+	}
+
 	TEST_CASE("Sixteen shadowed lamps in view all light the floor, and the light gem agrees with the picture under each")
 	{
 		// The renderer used to give its shadow maps to the eight nearest lamps and leave the rest dark, while the guards

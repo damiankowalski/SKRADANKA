@@ -1,0 +1,14 @@
+# The tavern (Scenes/Tavern.pscene, docs/research/TavernBrief.md) at night, without the thief's HUD and fog of war: the
+# hall from the door as the concept art has it, the bar and the barmaid, the hearth and the still's corner, a table.
+# Run from the repository root:
+#   PenumbraEditor --headless --exec docs/art/tavern/Tavern.jsonl --project DemoProject
+{"cmd": "scene.open", "path": "Scenes/Tavern.pscene"}
+{"cmd": "entity.remove_component", "name": "Player", "component": "Script"}
+{"cmd": "entity.remove_component", "name": "Player", "component": "FogOfWar"}
+{"cmd": "play"}
+{"cmd": "simulate", "seconds": 1.0}
+{"cmd": "render.screenshot", "path": "docs/art/tavern/tavern_hall.png", "width": 1600, "height": 900, "camera": {"position": [-2.0, 1.7, 3.6], "target": [2.0, 1.2, -2.5], "fov": 70}}
+{"cmd": "render.screenshot", "path": "docs/art/tavern/tavern_bar.png", "width": 1600, "height": 900, "camera": {"position": [-0.5, 1.6, 2.6], "target": [4.2, 1.2, -1.0], "fov": 65}}
+{"cmd": "render.screenshot", "path": "docs/art/tavern/tavern_barmaid.png", "width": 1280, "height": 720, "camera": {"position": [2.4, 1.65, -1.2], "target": [4.5, 1.3, -0.3], "fov": 55}}
+{"cmd": "render.screenshot", "path": "docs/art/tavern/tavern_corner.png", "width": 1600, "height": 900, "camera": {"position": [0.5, 1.6, 1.5], "target": [-4.0, 1.0, -3.8], "fov": 65}}
+{"cmd": "render.screenshot", "path": "docs/art/tavern/tavern_hearth.png", "width": 1280, "height": 720, "camera": {"position": [0.0, 1.3, -1.6], "target": [0.0, 0.6, -4.5], "fov": 60}}

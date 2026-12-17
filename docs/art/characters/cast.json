@@ -26,7 +26,8 @@
       "used_in": [
         "Scenes/Cloister.pscene: Player",
         "Scenes/Mission1.pscene: Player",
-        "Scenes/Stealth.pscene: Player"
+        "Scenes/Stealth.pscene: Player",
+        "Scenes/Tavern.pscene: Player"
       ],
       "lab": {
         "entity": "Cast_thief",
@@ -275,7 +276,8 @@
       "source": "Quaternius peasant (CC0) on the female body",
       "attributes": {},
       "used_in": [
-        "Scenes/Mission1.pscene: Patron2"
+        "Scenes/Mission1.pscene: Patron2",
+        "Scenes/Tavern.pscene: Customer_Woman"
       ],
       "lab": {
         "entity": "Cast_townswoman",
@@ -403,7 +405,9 @@
       "kit": [],
       "source": "Quaternius peasant (CC0); the hat modelled by script (E2)",
       "attributes": {},
-      "used_in": [],
+      "used_in": [
+        "Scenes/Tavern.pscene: Customer_Hat"
+      ],
       "lab": {
         "entity": "Cast_townsman_hat",
         "position": [
@@ -538,7 +542,9 @@
       "kit": [],
       "source": "Quaternius peasant and short crop (CC0); the tonsure cut by script (E5)",
       "attributes": {},
-      "used_in": [],
+      "used_in": [
+        "Scenes/Tavern.pscene: Customer_Brother"
+      ],
       "lab": {
         "entity": "Cast_lay_brother",
         "position": [
@@ -580,7 +586,9 @@
       "kit": [],
       "source": "Quaternius peasant (CC0) on the female body; the stout body shaped by script (Body_Stout)",
       "attributes": {},
-      "used_in": [],
+      "used_in": [
+        "Scenes/Tavern.pscene: Barmaid"
+      ],
       "lab": {
         "entity": "Cast_barmaid",
         "position": [
@@ -623,7 +631,9 @@
       "kit": [],
       "source": "Quaternius peasant (CC0) on the female body; the braid modelled by script (E5)",
       "attributes": {},
-      "used_in": [],
+      "used_in": [
+        "Scenes/Tavern.pscene: Customer_Braid"
+      ],
       "lab": {
         "entity": "Cast_townswoman_braid",
         "position": [

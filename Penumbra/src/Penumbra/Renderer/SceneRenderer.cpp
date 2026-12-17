@@ -1955,6 +1955,7 @@ namespace Penumbra {
 		view.SSAOEnabled = environment.SSAOEnabled ? 1.0f : 0.0f;
 		view.SSAORadius = environment.SSAORadius;
 		view.SSAOIntensity = environment.SSAOIntensity;
+		view.SSAODirect = environment.SSAOEnabled ? std::clamp(environment.SSAODirect, 0.0f, 1.0f) : 0.0f;
 		view.BloomIntensity = environment.BloomIntensity;
 		if (view.DirectionalShadowIndex < 0.0f)
 			view.CascadeCount = 1.0f;
@@ -2203,7 +2204,8 @@ namespace Penumbra {
 		if (environment.SSAOEnabled)
 		{
 			GPU::PostConstants constants;
-			constants.Params0 = glm::vec4(std::max(environment.SSAORadius, 0.01f), std::max(environment.SSAOIntensity, 0.0f), 0.02f, 0.0f);
+			constants.Params0 = glm::vec4(std::max(environment.SSAORadius, 0.01f), std::max(environment.SSAOIntensity, 0.0f), 0.02f,
+				std::clamp(environment.SSAOFineRadius, 0.0f, environment.SSAORadius));
 			impl.DrawFullscreen(impl.SSAOPipeline, impl.AOFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }), constants, m_Width, m_Height);
 			GPU::PostConstants blur;
 			blur.Params0 = glm::vec4(1.0f / static_cast<float>(m_Width), 0.0f, 0.0f, 0.0f);

@@ -16,7 +16,10 @@
 #include <nlohmann/json.hpp>
 
 #include <fstream>
+#include <algorithm>
+#include <array>
 #include <set>
+#include <unordered_set>
 
 using namespace Penumbra;
 
@@ -779,6 +782,92 @@ TEST_SUITE("World")
 			});
 	}
 
+	TEST_CASE("Tavern: a hall lit by torches, candles and the hearth; the stout barmaid behind the bar, customers seated; the bar keeps the thief out")
+	{
+		Level tavern("Scenes/Tavern.pscene");
+		tavern.Run(0.5f);
+		Scene& scene = tavern.SceneInstance;
+		// Every flame is lit and brings its light (on itself or on a child: a candle's at its flame's tip, the hearth's at
+		// the firebox's mouth).
+		int torches = 0, candles = 0, flames = 0;
+		for (entt::entity handle : scene.GetRegistry().view<FlameComponent>())
+		{
+			Entity flame(handle, &scene);
+			++flames;
+			CAPTURE(flame.GetName());
+			CHECK(flame.GetComponent<FlameComponent>().Enabled);
+			const std::string parent = flame.GetParent() ? flame.GetParent().GetName() : flame.GetName();
+			if (parent.starts_with("Tavern_Torch"))
+				++torches;
+			if (parent.find("Candle") != std::string::npos)
+				++candles;
+			bool lit = flame.HasComponent<PointLightComponent>();
+			for (Entity child : flame.GetChildren())
+				lit = lit || child.HasComponent<PointLightComponent>();
+			CHECK(lit);
+		}
+		CHECK(torches == 7);
+		CHECK(candles >= 5);
+		CHECK(flames == torches + candles + 1);
+		// One room bounds every lamp; its sky light is next to none (night, one small window).
+		REQUIRE(tavern.Entity("Tavern_Room").HasComponent<RoomComponent>());
+		CHECK(tavern.Entity("Tavern_Room").GetComponent<RoomComponent>().SkyLight < 0.1f);
+		// The barmaid, stout, stands behind the bar (east of it), talking.
+		const Entity barmaid = tavern.Entity("Barmaid");
+		const glm::vec3 bar = tavern.Position("Tavern_Bar");
+		CHECK(tavern.Position("Barmaid").x > bar.x + 0.5f);
+		for (Entity child : barmaid.GetChildren())
+			if (child.GetName() == "Model")
+			{
+				bool stout = false;
+				for (const MeshShape& shape : child.GetComponent<MeshComponent>().Shapes)
+					stout = stout || (shape.Name == "Body_Stout" && shape.Weight > 0.9f);
+				CHECK(stout);
+				CHECK(child.GetComponent<AnimatorComponent>().RuntimeClip == "Idle_Talking");
+			}
+		// The customers sit: six play Sitting_Idle, each at its own pace; their hips at a seat's height.
+		int seated = 0;
+		std::set<float> paces;
+		for (entt::entity handle : scene.GetRegistry().view<AnimatorComponent>())
+		{
+			Entity model(handle, &scene);
+			const AnimatorComponent& animator = model.GetComponent<AnimatorComponent>();
+			if (animator.RuntimeClip != "Sitting_Idle")
+				continue;
+			++seated;
+			paces.insert(animator.Speed);
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(model.GetComponent<MeshComponent>().Mesh);
+			REQUIRE(mesh);
+			std::vector<glm::mat4> globals;
+			Pose pose = Animation::RestPose(mesh->Skeleton);
+			const AnimationClip* clip = mesh->FindAnimation("Sitting_Idle");
+			REQUIRE(clip);
+			Animation::SampleClip(*clip, 0.0f, pose);
+			Animation::ComputeGlobalTransforms(mesh->Skeleton, pose, globals);
+			const int32_t pelvis = mesh->Skeleton.FindNode("pelvis");
+			REQUIRE(pelvis >= 0);
+			const float hips = (scene.GetWorldTransform(model) * globals[static_cast<size_t>(pelvis)])[3].y;
+			CAPTURE(model.GetParent().GetName());
+			CHECK(hips > 0.45f);
+			CHECK(hips < 0.85f);
+		}
+		CHECK(seated == 6);
+		CHECK(paces.size() == 6);
+		// The thief walks east at the bar's open ends and along it: the invisible wall on the counter's back edge stops
+		// him every time, short of where the barmaid stands.
+		for (const std::string spot : { "vec3(2.3, 0.05, 3.3)", "vec3(2.3, 0.05, -3.6)", "vec3(2.0, 0.05, 1.9)" })
+		{
+			CAPTURE(spot);
+			tavern.Lua("local p = scene.find('Player'); p:set_position(" + spot + "); p:script().yaw = -90");
+			tavern.Run(0.3f);
+			Input::SetKeyState(Key::W, true);
+			tavern.Run(3.0f);
+			Input::SetKeyState(Key::W, false);
+			CHECK(tavern.Position("Player").x < bar.x + 0.1f);
+		}
+		CHECK(scene.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("No lamp in the demo's scenes sits in or on a solid body (it would light nothing on that side, for the eye or the guards)")
 	{
 		std::string error;
@@ -811,6 +900,56 @@ TEST_SUITE("World")
 			scene.OnRuntimeStop();
 		}
 		CHECK(lamps > 100);
+		Project::Unload();
+	}
+
+	TEST_CASE("Nothing set down in the demo's scenes floats: a jug, a tankard or a candle above the floor stands on something")
+	{
+		// The owner, 2026-12-17: a jug past a table's edge hung in the air. Every prop of a family that is set down on
+		// something (not hung on a wall) and stands above the floor has a body under its middle within 1.5 cm.
+		static const std::array<std::string_view, 9> setDown = { "pottery/", "tankard/", "bottle/", "tableware/", "candle/",
+			"candlestick/", "cask/", "crate/", "barrel/" };
+		std::string error;
+		REQUIRE_MESSAGE(Project::Load(std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "project.json", error), error);
+		int props = 0;
+		for (const auto& file : std::filesystem::directory_iterator(Project::GetAssetDirectory() / "Scenes"))
+		{
+			// The stress district's clutter has no colliders by design (BuildDemoProject.py, stress_props): there is
+			// nothing for a ray to meet; its placement stands on the furniture's bounds instead.
+			if (file.path().extension() != ".pscene" || file.path().stem() == "Stress")
+				continue;
+			CAPTURE(file.path().filename().string());
+			Scene scene;
+			scene.SetAudioDeviceEnabled(false);
+			REQUIRE_MESSAGE(SceneSerializer::Deserialize(scene, file.path(), error), error);
+			scene.OnRuntimeStart();
+			const PhysicsWorld& physics = *scene.GetPhysicsWorld();
+			for (auto [handle, mesh] : scene.GetRegistry().view<MeshComponent>().each())
+			{
+				if (!mesh.Mesh.starts_with("Models/Props/"))
+					continue;
+				const std::string_view family = std::string_view(mesh.Mesh).substr(std::string_view("Models/Props/").size());
+				if (std::none_of(setDown.begin(), setDown.end(), [&](std::string_view f) { return family.starts_with(f); }))
+					continue;
+				Entity prop(handle, &scene);
+				const glm::vec3 base = scene.GetWorldPosition(prop);
+				if (base.y < 0.02f)
+					continue;
+				std::unordered_set<uint64_t> own = { static_cast<uint64_t>(prop.GetUUID()) };
+				for (Entity child : prop.GetChildren())
+					own.insert(static_cast<uint64_t>(child.GetUUID()));
+				const std::optional<RaycastHit> hit = physics.Raycast(base + glm::vec3(0.0f, 0.03f, 0.0f), { 0.0f, -1.0f, 0.0f }, 0.06f,
+					[&](UUID id) { return !own.contains(static_cast<uint64_t>(id)); });
+				CAPTURE(prop.GetName());
+				CAPTURE(base);
+				CHECK(hit.has_value());
+				if (hit)
+					CHECK(hit->Distance <= 0.045f);
+				++props;
+			}
+			scene.OnRuntimeStop();
+		}
+		CHECK(props > 20);
 		Project::Unload();
 	}
 

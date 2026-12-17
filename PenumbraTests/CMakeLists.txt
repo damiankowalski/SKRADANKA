@@ -81,7 +81,13 @@ add_test(NAME Scene.ManuelsNoteDrive
             --fixed-timestep 0.0166667 --frames 600 --width 1280 --height 720
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/ManuelsNote.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive PROPERTIES LABELS gpu TIMEOUT 2400)
+# The tavern walked as the owner plays it: in by the door, to the bar (which keeps him out), the hearth, the still.
+add_test(NAME Scene.TavernDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/Tavern.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 1500 --width 1280 --height 720
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Tavern.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI

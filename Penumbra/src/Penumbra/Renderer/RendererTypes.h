@@ -69,8 +69,10 @@ namespace Penumbra::GPU {
 		float ClusterNear;
 		float ClusterScale;
 		uint32_t RoomCount; // rooms dimming the sky's light (g_Rooms)
+		float SSAODirect;   // how much ambient occlusion also dims the lamps' light (EnvironmentComponent::SSAODirect)
+		glm::vec3 Padding{ 0.0f };
 	};
-	static_assert(sizeof(ViewConstants) == 832, "ViewConstants must match Common.hlsli");
+	static_assert(sizeof(ViewConstants) == 848, "ViewConstants must match Common.hlsli");
 
 	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume
