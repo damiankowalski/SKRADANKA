@@ -23,7 +23,8 @@ corners, the AI lab guard end to end).
    lights with the renderer's falloff (`Scene/LightUtils.h` ≡ `shaders/Lighting.hlsli`) and physics shadow rays; a
    lamp in a room (`Room`) lights only inside it, as on screen (`Scene/RoomUtils.h`), and inside a room the sky's
    ambient light is its `SkyLight` share (the smallest room holding the point says), as on screen; a backdrop in a
-   room's crease is as much darker as its `Grime` makes it on screen (`GrimeAt`). Screen-space ambient occlusion
+   room's crease is as much darker as its `Grime` makes it on screen (`GrimeAt`), and a room's bounce light
+   (`Bounce`, `FillAt`) adds to the ambient light as on screen. Screen-space ambient occlusion
    (`SSAODirect`) is not modelled: it only darkens creases a few centimetres to a metre deep.
 3. **Contrast** — Weber `C = |L_b − L_p| / max(L_b, L_p, ε)` with `ε = LuminanceFloor` (eye noise floor:
    two black values give ≈ 0 contrast). Points outside the focus cone (`FocusFieldOfView`, 90°) but inside

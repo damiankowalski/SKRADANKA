@@ -28,9 +28,14 @@ namespace Penumbra {
 		float SkyLight = 1.0f; // RoomComponent::SkyLight, 0..1
 		float Grime = 0.0f;    // RoomComponent::Grime, 0..1
 		float GrimeReach = 0.6f;
+		float Bounce = 0.0f;   // RoomComponent::Bounce, 0..0.9
+		// The bounce light's irradiance everywhere in the room (linear RGB, the lamps' units): the lamps standing in it
+		// (their resting strength, no flicker) send their whole flux at its sides, which give back Bounce of it, again
+		// and again: E = Bounce * flux / (area * (1 - Bounce)).
+		glm::vec3 Fill{ 0.0f };
 	};
 
-	// The scene's enabled rooms.
+	// The scene's enabled rooms, with their bounce light (RoomBox::Fill) from the enabled lamps standing in them.
 	std::vector<RoomBox> GatherRooms(Scene& scene);
 
 	// Whether a point is inside a room's box, or within `margin` metres of its sides.
@@ -48,5 +53,9 @@ namespace Penumbra {
 	// wall, a corner, under the ceiling. Keep in step with GrimeAt in shaders/ViewBindings.hlsli.
 	float GrimeAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
 	float GrimeAt(const RoomBox& room, const glm::vec3& point);
+
+	// The bounce light reaching a point (RoomBox::Fill of the smallest room holding it, within RoomMargin; 0 outside
+	// every room). Keep in step with FillAt in shaders/ViewBindings.hlsli.
+	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
 
 }

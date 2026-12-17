@@ -216,6 +216,8 @@ namespace Penumbra {
 		PointLighting lighting;
 		// Inside a room only its share of the sky's ambient light (RoomComponent::SkyLight), as on screen.
 		lighting.Ambient = m_Ambient > 0.0f ? m_Ambient * SkyLightAt(m_Rooms, point) : 0.0f;
+		// And its bounce light (RoomComponent::Bounce), as on screen (without the screen's ambient occlusion).
+		lighting.Ambient += Math::Luminance(FillAt(m_Rooms, point));
 		for (const LightSample& light : m_Lights)
 		{
 			float contribution = 0.0f;

@@ -115,6 +115,21 @@ float GrimeAt(float3 position)
 	return 1.0;
 }
 
+// The bounce light reaching a point: the Fill of the smallest room holding it, within RoomMargin (0 outside every room).
+// Keep in step with FillAt in Scene/RoomUtils.cpp.
+float3 FillAt(float3 position)
+{
+	float4 p = float4(position, 1.0);
+	for (uint index = 0; index < g_View.RoomCount; index++)
+	{
+		GPURoom room = g_Rooms[index]; // smallest first
+		float3 local = abs(float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p)));
+		if (all(local <= room.HalfExtents.xyz + 0.1)) // RoomMargin
+			return room.Fill.rgb;
+	}
+	return 0.0;
+}
+
 uint ListedLight(uint first, uint j, bool listed)
 {
 	// if/else, not ?: (which would read the list either way)

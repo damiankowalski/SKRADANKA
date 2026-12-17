@@ -433,6 +433,7 @@ namespace Penumbra {
 			v("SkyLight", c.SkyLight);
 			v("Grime", c.Grime);
 			v("GrimeReach", c.GrimeReach, "m");
+			v("Bounce", c.Bounce);
 			v("Enabled", c.Enabled);
 		}
 

@@ -212,8 +212,8 @@ namespace Penumbra {
 		float FogAnisotropy = 0.3f;
 		// Ambient occlusion in two scales: SSAORadius (metres) for corners and the gap under a table, SSAOFineRadius for
 		// contacts (a jug on a table, a beam on a wall; 0 = one scale). SSAODirect: how much it also dims the lamps'
-		// light (0 = only the sky's ambient, as SSAO is usually; the engine has no bounce light, so creases a lamp
-		// reaches would otherwise be as bright as open walls). Screen-space only: perception does not see it.
+		// light (0 = only the sky's and the room's bounce light, as SSAO is usually; the lamps' direct light in a
+		// crease would otherwise be as bright as on an open wall). Screen-space only: perception does not see it.
 		bool SSAOEnabled = true;
 		float SSAORadius = 0.5f;
 		float SSAOIntensity = 1.0f;
@@ -631,6 +631,10 @@ namespace Penumbra {
 		// metres. The guards see the darker backdrop too.
 		float Grime = 0.0f;
 		float GrimeReach = 0.6f;
+		// Bounce light (RoomUtils.h, GatherRooms): the average reflectance of the room's walls, floor and ceiling (0 no
+		// bounce, 0.2 dark wood and stone, 0.5 whitewash). Its lamps' light comes back off them as a soft, even fill,
+		// darker in its creases (SSAO); the guards see it too.
+		float Bounce = 0.0f;
 		bool Enabled = true;
 	};
 

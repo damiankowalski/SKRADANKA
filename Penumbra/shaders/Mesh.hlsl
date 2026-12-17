@@ -142,6 +142,8 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 		* directOcclusion;
 	float skyLight = SkyLightAt(input.Position.xy, viewDepth, input.WorldPosition);
 	color += EvaluateAmbient(surface.Normal, V, surface.Albedo, surface.Metallic, surface.Roughness, ao, skyLight);
+	// The room's bounce light (RoomComponent::Bounce): diffuse, even, darkened in creases as bounce light is.
+	color += (1.0 - surface.Metallic) * surface.Albedo * FillAt(input.WorldPosition) * (ao / PI);
 	color += surface.Emissive;
 	color = ApplyFog(color, input.WorldPosition, input.Position.xy * g_View.InvViewportSize, viewDepth, g_FogVolume, g_LinearClamp);
 	return float4(color, surface.Alpha);
