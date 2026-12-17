@@ -58,7 +58,9 @@ Per variant, in `out/<material>/`:
 * `<name>_albedo.png`: tileable colour (sRGB).
 * `<name>_normal.png`: tangent-space normals, glTF convention as `Mesh.hlsl` reads them: +X right, +Y up the image
   (green up), +Z out.
-* `<name>_mr.png`: glTF metallic/roughness: G = roughness, B = metallic, R = 1.
+* `<name>_mr.png`: glTF metallic/roughness: G = roughness, B = metallic, R = the height (1 the top), which the
+  engine's parallax occlusion mapping reads (`MaterialComponent::Parallax`). `bake_height.py` writes it into
+  materials made before (from the albedo, as `generate.py` does).
 * `<name>_preview.png`: the albedo tiled 2x2 at its own size. Every seam (edges and middle) is in view.
 * `<name>.json`: provenance. Prompt, seed, steps, size, quantisation, model, revision and licence, mflux version,
   date, `"ai_generated": true`, the seam test's numbers and timings.

@@ -1748,6 +1748,67 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Parallax occlusion: raised stripes shift as the view turns, not seen straight down, nothing when flat")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.5f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// 8 x 8 texels: white and raised in the first half of u, black and sunk in the second (the height is the
+		// metallic-roughness texture's red channel).
+		std::vector<uint8_t> albedo(8 * 8 * 4, 255), mr(8 * 8 * 4, 255);
+		for (int y = 0; y < 8; y++)
+		{
+			for (int x = 0; x < 8; x++)
+			{
+				uint8_t* a = &albedo[static_cast<size_t>((y * 8 + x) * 4)];
+				uint8_t* m = &mr[static_cast<size_t>((y * 8 + x) * 4)];
+				const uint8_t high = x < 4 ? 255 : 0;
+				a[0] = a[1] = a[2] = high;
+				m[0] = high;
+				m[2] = 0;
+			}
+		}
+		const auto textures = fixture.Project.GetAssetDirectory() / "Textures";
+		REQUIRE(TextureImporter::WritePNG(textures / "Stripes.png", 8, 8, albedo.data(), 32));
+		REQUIRE(TextureImporter::WritePNG(textures / "StripesHeight.png", 8, 8, mr.data(), 32));
+		Entity ground = Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 3.0f, 0.5f, 3.0f }, glm::vec4(1.0f));
+		auto& material = ground.AddOrReplaceComponent<MaterialComponent>();
+		material.AlbedoTexture = "Textures/Stripes.png";
+		material.MetallicRoughnessTexture = "Textures/StripesHeight.png";
+		material.UVScale = { 3.0f, 3.0f };
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 3.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 50.0f,
+			aspect, 0.1f, 50.0f);
+		const RenderCamera oblique = RenderCamera::Perspective({ 0.0f, 0.6f, 2.5f }, Math::LookRotation(glm::normalize(glm::vec3(0.0f, -0.6f, -2.5f))),
+			50.0f, aspect, 0.1f, 50.0f);
+		const RenderCamera obliqueSide = RenderCamera::Perspective({ 2.5f, 0.6f, 0.0f }, Math::LookRotation(glm::normalize(glm::vec3(-2.5f, -0.6f, 0.0f))),
+			50.0f, aspect, 0.1f, 50.0f);
+		auto white = [](const std::vector<uint8_t>& pixels) {
+			size_t count = 0;
+			for (size_t i = 0; i < pixels.size(); i += 4)
+				count += pixels[i] > 128 ? 1 : 0;
+			return static_cast<float>(count) / static_cast<float>(pixels.size() / 4);
+		};
+
+		const std::vector<uint8_t> flatAbove = fixture.RenderFrame(above), flatOblique = fixture.RenderFrame(oblique),
+								   flatSide = fixture.RenderFrame(obliqueSide);
+		material.Parallax = 0.0f;
+		CHECK(fixture.RenderFrame(oblique) == flatOblique); // 0: as before, to the bit
+		material.Parallax = 0.1f;
+		CHECK(white(fixture.RenderFrame(above)) == doctest::Approx(white(flatAbove)).epsilon(0.03)); // straight down: no shift
+		// Seen at a slant, the raised white stripes hide part of the sunk black ones (or the other way), along the
+		// stripes' axis whichever way u runs on the face.
+		const float slant = std::abs(white(fixture.RenderFrame(oblique)) - white(flatOblique)) +
+							std::abs(white(fixture.RenderFrame(obliqueSide)) - white(flatSide));
+		CHECK(slant > 0.015f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Colour grading: neutral values change nothing; tints, saturation, contrast and the vignette do what they say")
 	{
 		RendererFixture fixture;

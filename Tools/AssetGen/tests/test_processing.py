@@ -111,7 +111,7 @@ class NormalMapTests(unittest.TestCase):
     def test_metallic_roughness_follows_gltf_channels(self):
         height = np.array([[0.0, 1.0]], np.float32)
         mr = proc.metallic_roughness(height, roughness=(0.6, 0.9), metallic=0.0)
-        self.assertTrue(np.allclose(mr[0, 0], [1.0, 0.9, 0.0]))  # low (mortar): rough end
+        self.assertTrue(np.allclose(mr[0, 0], [0.0, 0.9, 0.0]))  # low (mortar): rough end, red the height
         self.assertTrue(np.allclose(mr[0, 1], [1.0, 0.6, 0.0]))  # high (stone face): smooth end
 
 

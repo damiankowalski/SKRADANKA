@@ -37,6 +37,8 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   pieces of one wall use the same density, so courses line up.
 * **Grime where hands, feet and smoke go**: every interior's `Room` sets `Grime` (about 0.6) and `GrimeReach` (about
   0.7 m), which darkens the foot of its walls, its corners and the line under its ceiling.
+* **Relief on stone and boards**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
+  0.01 for planks); check a wall at a slant near a lamp: above about 0.05 the stones smear.
 * **Colour grading**: start from the tavern's (`TAVERN_GRADING`: cool shadows, warm lights, contrast 1.08, vignette
   0.3, grain 0.12) and compare a stronger and a weaker one in renders; never so strong that the darks lose detail.
 * **Bounce light in lamp-lit interiors**: the `Room` sets `Bounce` from what its sides are made of (0.15 for dark

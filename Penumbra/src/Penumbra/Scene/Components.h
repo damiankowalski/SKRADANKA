@@ -157,6 +157,11 @@ namespace Penumbra {
 		// on screen and in its shadow (leaves, grates, cobwebs). 0: opaque.
 		float AlphaCutoff = 0.0f;
 		bool DoubleSided = false; // drawn from both sides: a leaf card, a grate, a cobweb
+		// Parallax occlusion mapping: how deep the relief of the MetallicRoughnessTexture's red channel (the height,
+		// AssetGen's materials) goes, in texture repeats (0.03 of a 1.6 m stone tile is about 5 cm). The stones stand out
+		// of their mortar as the view turns. The picture only: the surface's shape, its shadow and the guards' view do
+		// not change. 0: flat.
+		float Parallax = 0.0f;
 	};
 
 	struct DirectionalLightComponent

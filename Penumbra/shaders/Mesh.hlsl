@@ -53,27 +53,68 @@ struct SurfaceData
 	float3 Emissive;
 };
 
+// Parallax occlusion mapping (MaterialComponent::Parallax): walks the view ray down into the height field (the
+// metallic-roughness texture's red channel, 1 the top) and returns where it meets it. V points to the eye, in the
+// surface's tangent frame (x along T, y along B, z out). The gradients are the flat surface's, for the mips.
+float2 ParallaxUV(float2 uv, float3 viewTangent, float depth, float2 dx, float2 dy, float distance)
+{
+	// Fades out with distance (no relief to see, and the steps cost), and at grazing angles walks more steps.
+	float fade = saturate((9.0 - distance) / 3.0);
+	if (fade <= 0.0 || viewTangent.z <= 0.0)
+		return uv;
+	float steps = lerp(16.0, 6.0, saturate(viewTangent.z)) * fade + 1.0;
+	float layer = 1.0 / steps;
+	// Down the ray: in texture space the image's v grows against the bitangent (glTF: v down the image, B up it).
+	float2 step = float2(-viewTangent.x, viewTangent.y) / max(viewTangent.z, 0.15) * (depth * fade) * layer;
+	float2 p = uv;
+	float rayDepth = 0.0;
+	float surfaceDepth = 1.0 - g_MetallicRoughnessTexture.SampleGrad(g_LinearWrap, p, dx, dy).r;
+	float previousRay = 0.0, previousSurface = surfaceDepth;
+	[loop] for (int i = 0; i < 32 && rayDepth < surfaceDepth; i++)
+	{
+		previousRay = rayDepth;
+		previousSurface = surfaceDepth;
+		p += step;
+		rayDepth += layer;
+		surfaceDepth = 1.0 - g_MetallicRoughnessTexture.SampleGrad(g_LinearWrap, p, dx, dy).r;
+	}
+	// Between the last step above the surface and the first below it.
+	float before = previousSurface - previousRay, after = rayDepth - surfaceDepth;
+	float t = after / max(after + before, 1e-5);
+	return p - step * t;
+}
+
 SurfaceData GetSurface(VertexOutput input, bool frontFace)
 {
 	SurfaceData surface;
 	DrawConstants draw = g_Instances[input.Instance];
 	// The material's tiling (MaterialComponent::UVScale, UVOffset) applies to every texture alike.
 	float2 uv = input.TexCoord * draw.UVScale + draw.UVOffset;
-	float4 baseColor = draw.BaseColor;
-	if (draw.TextureFlags & 1)
-		baseColor *= g_AlbedoTexture.Sample(g_LinearWrap, uv);
-	surface.Albedo = baseColor.rgb;
-	surface.Alpha = baseColor.a;
+	float2 dx = ddx(uv), dy = ddy(uv);
 
 	float3 N = normalize(input.Normal);
 	if (!frontFace)
 		N = -N;
+	float3 T = normalize(input.Tangent.xyz - N * dot(input.Tangent.xyz, N));
+	float3 B = cross(N, T) * input.Tangent.w;
+	if (draw.Parallax > 0.0 && (draw.TextureFlags & 4))
+	{
+		float3 toEye = g_View.CameraPosition - input.WorldPosition;
+		float distance = length(toEye);
+		toEye /= max(distance, 1e-4);
+		uv = ParallaxUV(uv, float3(dot(toEye, T), dot(toEye, B), dot(toEye, N)), draw.Parallax, dx, dy, distance);
+	}
+
+	float4 baseColor = draw.BaseColor;
+	if (draw.TextureFlags & 1)
+		baseColor *= g_AlbedoTexture.SampleGrad(g_LinearWrap, uv, dx, dy);
+	surface.Albedo = baseColor.rgb;
+	surface.Alpha = baseColor.a;
+
 	if (draw.TextureFlags & 2)
 	{
-		float3 T = normalize(input.Tangent.xyz - N * dot(input.Tangent.xyz, N));
-		float3 B = cross(N, T) * input.Tangent.w;
 		// x and y only (BC5 keeps two channels): z is rebuilt, which also renormalizes a filtered or 8-bit normal.
-		const float2 tangentXY = g_NormalTexture.Sample(g_LinearWrap, uv).xy * 2.0 - 1.0;
+		const float2 tangentXY = g_NormalTexture.SampleGrad(g_LinearWrap, uv, dx, dy).xy * 2.0 - 1.0;
 		float3 tangentNormal = float3(tangentXY, sqrt(saturate(1.0 - dot(tangentXY, tangentXY))));
 		N = normalize(tangentNormal.x * T + tangentNormal.y * B + tangentNormal.z * N);
 	}
@@ -83,7 +124,7 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	surface.Roughness = draw.Roughness;
 	if (draw.TextureFlags & 4)
 	{
-		float4 mr = g_MetallicRoughnessTexture.Sample(g_LinearWrap, uv);
+		float4 mr = g_MetallicRoughnessTexture.SampleGrad(g_LinearWrap, uv, dx, dy);
 		surface.Roughness *= mr.g;
 		surface.Metallic *= mr.b;
 	}
@@ -91,7 +132,7 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 
 	surface.Emissive = draw.Emissive;
 	if (draw.TextureFlags & 8)
-		surface.Emissive *= g_EmissiveTexture.Sample(g_LinearWrap, uv).rgb;
+		surface.Emissive *= g_EmissiveTexture.SampleGrad(g_LinearWrap, uv, dx, dy).rgb;
 	return surface;
 }
 

@@ -179,7 +179,7 @@ def finish_variant(raw: np.ndarray, method: str, record: dict, template: dict, o
         "height": "albedo luminance (approximation)",
         "normal_convention": "glTF: +X right, +Y up (green), +Z out",
         "normal_strength": template["normal_strength"],
-        "metallic_roughness": "glTF: G roughness, B metallic",
+        "metallic_roughness": "glTF: G roughness, B metallic; R height (parallax)",
         "roughness": template["roughness"],
         "metallic": template["metallic"],
     }
