@@ -570,8 +570,9 @@ Each package still needs its own brief and the owner's approval before it starts
       Off by default, so no level the playtester measures changes; on in the tavern at 0.15, +0.2 ms of GPU time.
    4. **Temporal anti-aliasing** (L): jittered frames blended with reprojection; smooths edges and the shadow and
       AO noise; risk of smearing on fast motion, tuned on the drives.
-   5. **Decals** (M-L, moved here from Polish): soot over torches, stains on floors, damp streaks; projected boxes
-      authored in `BuildDemoProject.py`.
+   5. **Decals** (M): done. `DecalComponent`, a box that lays a colour over what is drawn in it, broken up by a fixed
+      noise, wet if asked; the guards see the colour too. In the tavern: soot over every torch and the hearth, ale
+      spilt before the bar and under the tables, the path worn from the door; +0.2 ms (each draw lists its decals).
    6. **Smoother character heads** (S-M): done. `Tools/ImportCharacters.py` subdivides the face once before its
       shapes and exports the shapes' normals: no flat cheek, a softer nape and jaw; about 14,000 triangles a character.
    Then, approved by the owner on 2026-12-17 (from "is this the most the engine can do?"), in this order:

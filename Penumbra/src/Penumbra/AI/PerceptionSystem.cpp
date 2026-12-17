@@ -468,7 +468,7 @@ namespace Penumbra {
 			if (std::optional<RaycastHit> hit = physics->Raycast(point, toPoint, sample.BackgroundDistance, backgroundFilter, true))
 			{
 				SurfaceSample surface = m_Provider->GetSurface(hit->Entity);
-				surface.Albedo *= m_Provider->GrimeAt(hit->Point);
+				surface.Albedo = m_Provider->MarkedAlbedo(hit->Entity, hit->Point, surface.Albedo);
 				const float backgroundIlluminance = m_Provider->Illuminance(hit->Point + hit->Normal * 0.02f, hit->Normal, { hit->Entity });
 				sample.Background = PerceptionModel::SurfaceLuminance(surface.Albedo, backgroundIlluminance, surface.Emissive);
 				sample.BackgroundDistance = hit->Distance;
@@ -635,7 +635,7 @@ namespace Penumbra {
 			if (std::optional<RaycastHit> hit = physics->Raycast(eye, direction, perception.ViewDistance * BackgroundRangeMultiplier, filter))
 			{
 				SurfaceSample surface = m_Provider->GetSurface(hit->Entity);
-				surface.Albedo *= m_Provider->GrimeAt(hit->Point);
+				surface.Albedo = m_Provider->MarkedAlbedo(hit->Entity, hit->Point, surface.Albedo);
 				const float illuminance = m_Provider->Illuminance(hit->Point + hit->Normal * 0.02f, hit->Normal, { hit->Entity });
 				luminance = PerceptionModel::SurfaceLuminance(surface.Albedo, illuminance, surface.Emissive);
 			}
@@ -672,7 +672,7 @@ namespace Penumbra {
 			if (std::optional<RaycastHit> floor = physics->Raycast(position + glm::vec3(0.0f, 0.3f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), 1.5f, filter))
 			{
 				SurfaceSample surface = m_Provider->GetSurface(floor->Entity);
-				surface.Albedo *= m_Provider->GrimeAt(floor->Point);
+				surface.Albedo = m_Provider->MarkedAlbedo(floor->Entity, floor->Point, surface.Albedo);
 				const float floorIlluminance = m_Provider->Illuminance(floor->Point + floor->Normal * 0.02f, floor->Normal, { floor->Entity });
 				const float floorLuminance = PerceptionModel::SurfaceLuminance(surface.Albedo, floorIlluminance, surface.Emissive);
 				lighting.Bounce = glm::pi<float>() * floorLuminance * 0.5f;

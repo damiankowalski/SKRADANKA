@@ -16,6 +16,7 @@
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
+#include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/UI/HudFont.h"
 #include "Penumbra/UI/Overlay.h"
@@ -124,6 +125,7 @@ namespace Penumbra {
 
 			nvrhi::ITexture* Albedo = nullptr; // the albedo texture, for a cutout shadow caster (white when none)
 			bool SightBlocker = false; // drawn into the fog of war's eye map
+			bool TakesDecals = false;  // static: decals mark it (skinned bodies walk through them)
 			bool Moving = false;       // skinned, or moved lately (ShadowMotion): drawn over the lamps' still shadow layer
 			// The model at full detail, set on its first opaque part only: the lamps' still shadow layers know a caster by it and
 			// its place, not by the level of detail it is drawn at (LevelOfDetail.h), so a prop turning lighter as the eye
@@ -328,9 +330,10 @@ namespace Penumbra {
 		// Light culling (LightClusters.h): this frame's cluster grid and lists, in buffers that grow as views need.
 		LightClusterGrid ClusterGrid;
 		LightClusters Clusters;
-		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer, RoomBuffer;
+		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer, RoomBuffer, DecalBuffer;
 		size_t ClusterCellCapacity = 0, ClusterLightCapacity = 0, RoomCapacity = 0;
 		std::vector<GPU::Room> Rooms; // the rooms dimming the sky's light this frame, smallest first (RoomUtils.h)
+		std::vector<GPU::Decal> Decals; // the decals this frame (DecalUtils.h)
 		void UploadClusters(nvrhi::ICommandList* commandList);
 
 		ShadowMotion Motion;
@@ -395,6 +398,20 @@ namespace Penumbra {
 		std::vector<ShadowCacheSlot> PointShadowCache, SpotShadowCache;
 		const Scene* ShadowCacheScene = nullptr;
 		uint64_t ShadowCacheAssets = 0;
+		// A draw's world-space bounds: its mesh part's box through its world matrix.
+		static std::pair<glm::vec3, glm::vec3> WorldBounds(const DrawItem& draw)
+		{
+			glm::vec3 lo(std::numeric_limits<float>::max()), hi(std::numeric_limits<float>::lowest());
+			for (int corner = 0; corner < 8; corner++)
+			{
+				const glm::vec3 local((corner & 1) ? draw.Bounds.Max.x : draw.Bounds.Min.x, (corner & 2) ? draw.Bounds.Max.y : draw.Bounds.Min.y,
+					(corner & 4) ? draw.Bounds.Max.z : draw.Bounds.Min.z);
+				const glm::vec3 world = glm::vec3(draw.World * glm::vec4(local, 1.0f));
+				lo = glm::min(lo, world);
+				hi = glm::max(hi, world);
+			}
+			return { lo, hi };
+		}
 		std::vector<std::pair<glm::vec3, glm::vec3>> DrawBounds; // world-space bounds of Draws, for the caches
 		GPU::ViewConstants View{};
 		Timer Clock; // animates effects in the editor, where scene time stands still
@@ -476,6 +493,7 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(11),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(13),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(14),
 				nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
@@ -619,6 +637,16 @@ namespace Penumbra {
 					.setDebugName("Rooms"));
 			ViewSetDirty = true;
 		}
+		if (!DecalBuffer)
+		{
+			DecalBuffer = Device->createBuffer(nvrhi::BufferDesc()
+					.setByteSize(sizeof(GPU::Decal) * MaxDecals)
+					.setStructStride(sizeof(GPU::Decal))
+					.setInitialState(nvrhi::ResourceStates::ShaderResource)
+					.setKeepInitialState(true)
+					.setDebugName("Decals"));
+			ViewSetDirty = true;
+		}
 		if (!ClusterCellBuffer || cells > ClusterCellCapacity)
 		{
 			ClusterCellCapacity = grow(ClusterCellCapacity, cells);
@@ -645,6 +673,8 @@ namespace Penumbra {
 			commandList->writeBuffer(ClusterCellBuffer, Clusters.Cells.data(), Clusters.Cells.size() * sizeof(glm::uvec4));
 		if (commandList && !Rooms.empty())
 			commandList->writeBuffer(RoomBuffer, Rooms.data(), Rooms.size() * sizeof(GPU::Room));
+		if (commandList && !Decals.empty())
+			commandList->writeBuffer(DecalBuffer, Decals.data(), Decals.size() * sizeof(GPU::Decal));
 		if (commandList && !Clusters.Indices.empty())
 			commandList->writeBuffer(ClusterLightBuffer, Clusters.Indices.data(), Clusters.Indices.size() * sizeof(uint32_t));
 	}
@@ -1087,7 +1117,7 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::Texture_SRV(7, AO), nvrhi::BindingSetItem::Texture_SRV(8, FogIntegrated),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(10, LightRoomBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(11, ClusterCellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(12, ClusterLightBuffer),
-			nvrhi::BindingSetItem::StructuredBuffer_SRV(13, RoomBuffer),
+			nvrhi::BindingSetItem::StructuredBuffer_SRV(13, RoomBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(14, DecalBuffer),
 			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
@@ -1361,6 +1391,7 @@ namespace Penumbra {
 				draw.Albedo = albedo ? albedo : Cache->GetWhiteTexture();
 				draw.Constants.TextureFlags = (albedo ? GPU::HasAlbedo : 0u) | (normal ? GPU::HasNormal : 0u) |
 											  (metallicRoughness ? GPU::HasMetallicRoughness : 0u) | (emissive ? GPU::HasEmissive : 0u);
+				draw.TakesDecals = !skinned; // characters walk through decals untouched
 				draw.MaterialSet = GetMaterialSet(albedo ? albedo : Cache->GetWhiteTexture(), normal ? normal : Cache->GetFlatNormalTexture(),
 					metallicRoughness ? metallicRoughness : Cache->GetWhiteTexture(), emissive ? emissive : Cache->GetWhiteTexture());
 				if (!modelMarked && !draw.Translucent)
@@ -1600,6 +1631,45 @@ namespace Penumbra {
 				gpu.Fill = glm::vec4(room.Fill, 0.0f);
 			}
 		}
+		// Decals (DecalUtils.h): laid over the albedo, as for the guards.
+		Decals.clear();
+		std::vector<std::pair<glm::vec3, glm::vec3>> decalBounds;
+		for (const DecalBox& decal : GatherDecals(scene, camera.Position))
+		{
+			const glm::vec3 offset = -(decal.ToLocal * decal.Center);
+			GPU::Decal& gpu = Decals.emplace_back();
+			gpu.Row0 = glm::vec4(decal.ToLocal[0][0], decal.ToLocal[1][0], decal.ToLocal[2][0], offset.x);
+			gpu.Row1 = glm::vec4(decal.ToLocal[0][1], decal.ToLocal[1][1], decal.ToLocal[2][1], offset.y);
+			gpu.Row2 = glm::vec4(decal.ToLocal[0][2], decal.ToLocal[1][2], decal.ToLocal[2][2], offset.z);
+			gpu.HalfExtents = glm::vec4(decal.HalfExtents, decal.Softness);
+			gpu.Color = glm::vec4(decal.Color, decal.Strength);
+			gpu.Params = glm::vec4(decal.Breakup, decal.NoiseScale, decal.Wetness, 0.0f);
+			// The decal's world bounds, for the draws' masks.
+			const glm::mat3 toWorld = glm::transpose(decal.ToLocal);
+			const glm::vec3 reach = glm::abs(toWorld[0]) * decal.HalfExtents.x + glm::abs(toWorld[1]) * decal.HalfExtents.y +
+									glm::abs(toWorld[2]) * decal.HalfExtents.z;
+			decalBounds.emplace_back(decal.Center - reach, decal.Center + reach);
+		}
+		// Each draw lists the decals its bounds meet: a pixel looks at those only.
+		for (DrawItem& draw : Draws)
+		{
+			draw.Constants.DecalMask = glm::uvec2(0u);
+			draw.Constants.TextureFlags &= ~static_cast<uint32_t>(GPU::AllDecals);
+			if (!draw.TakesDecals || decalBounds.empty())
+				continue;
+			const auto [lo, hi] = WorldBounds(draw);
+			for (size_t i = 0; i < decalBounds.size(); i++)
+			{
+				if (glm::any(glm::lessThan(hi, decalBounds[i].first)) || glm::any(glm::greaterThan(lo, decalBounds[i].second)))
+					continue;
+				if (i >= 64)
+				{
+					draw.Constants.TextureFlags |= GPU::AllDecals;
+					break;
+				}
+				draw.Constants.DecalMask[i / 32] |= 1u << (i % 32);
+			}
+		}
 		std::vector<bool> inRoom;
 		auto setRoom = [&](const GPU::Light& gpu) {
 			const std::optional<RoomBox> room = FindRoom(rooms, gpu.Position);
@@ -1681,18 +1751,7 @@ namespace Penumbra {
 		{
 			DrawBounds.reserve(Draws.size());
 			for (const DrawItem& draw : Draws)
-			{
-				glm::vec3 lo(std::numeric_limits<float>::max()), hi(std::numeric_limits<float>::lowest());
-				for (int corner = 0; corner < 8; corner++)
-				{
-					const glm::vec3 local((corner & 1) ? draw.Bounds.Max.x : draw.Bounds.Min.x, (corner & 2) ? draw.Bounds.Max.y : draw.Bounds.Min.y,
-						(corner & 4) ? draw.Bounds.Max.z : draw.Bounds.Min.z);
-					const glm::vec3 world = glm::vec3(draw.World * glm::vec4(local, 1.0f));
-					lo = glm::min(lo, world);
-					hi = glm::max(hi, world);
-				}
-				DrawBounds.emplace_back(lo, hi);
-			}
+				DrawBounds.push_back(WorldBounds(draw));
 		}
 		// Gives the lamps their slots and returns those whose map must be drawn this frame.
 		auto useCache = [&](const ShadowSlotAssignment& assignment, std::vector<ShadowCacheSlot>& cache) {
@@ -1944,6 +2003,7 @@ namespace Penumbra {
 		impl.ClusterGrid = m_Settings.LightCulling ? MakeLightClusterGrid(m_Width, m_Height, camera.Projection) : LightClusterGrid{};
 		BuildLightClusters(impl.ClusterGrid, camera.View, camera.Projection, impl.Lights, impl.LightRooms, directional, impl.Rooms, impl.Clusters);
 		view.RoomCount = static_cast<uint32_t>(impl.Rooms.size());
+		view.DecalCount = static_cast<uint32_t>(impl.Decals.size());
 		view.ClusterCountX = impl.ClusterGrid.CountX;
 		view.ClusterCountY = impl.ClusterGrid.CountY;
 		view.ClusterCountZ = impl.ClusterGrid.CountZ;

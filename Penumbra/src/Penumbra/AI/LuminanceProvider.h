@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/AI/AlbedoCache.h"
 #include "Penumbra/Core/UUID.h"
@@ -63,6 +64,9 @@ namespace Penumbra {
 		virtual SurfaceSample GetSurface(UUID entity) const = 0;
 		// The share of a surface's colour a room's grime leaves at a point (RoomUtils.h, GrimeAt; 1 clean).
 		virtual float GrimeAt(const glm::vec3& /*point*/) const { return 1.0f; }
+		// A surface's colour at a point as drawn: its room's grime, then the decals over it (DecalUtils.h; not on
+		// characters, which the renderer leaves out of them too).
+		virtual float MarkedAlbedo(UUID /*entity*/, const glm::vec3& /*point*/, float albedo) const { return albedo; }
 		// Luminance of the sky seen when a sight line escapes the level.
 		virtual float SkyLuminance() const = 0;
 		// The lamps' light a speck of fog at the point sends towards the eye (towardEye: unit, from the point
@@ -82,6 +86,7 @@ namespace Penumbra {
 		PointLighting GatherLighting(const glm::vec3& point, const std::vector<UUID>& ignore) const override;
 		SurfaceSample GetSurface(UUID entity) const override;
 		float GrimeAt(const glm::vec3& point) const override;
+		float MarkedAlbedo(UUID entity, const glm::vec3& point, float albedo) const override;
 		float SkyLuminance() const override { return m_SkyLuminance; }
 		float FogLight(const glm::vec3& point, const glm::vec3& towardEye, float anisotropy) const override;
 
@@ -117,6 +122,7 @@ namespace Penumbra {
 		mutable AlbedoCache m_Albedo; // what surfaces look like on average, as drawn
 		std::vector<LightSample> m_Lights;
 		std::vector<RoomBox> m_Rooms; // this frame's (they bound the lamps and dim the sky's ambient light)
+		std::vector<DecalBox> m_Decals; // this frame's, all of them
 		float m_Ambient = 0.0f;
 		float m_SkyLuminance = 0.0f;
 	};

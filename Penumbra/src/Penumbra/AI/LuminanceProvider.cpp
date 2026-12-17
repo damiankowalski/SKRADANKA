@@ -10,6 +10,8 @@
 
 #include <glm/gtc/constants.hpp>
 
+#include <limits>
+
 namespace Penumbra {
 
 	using PerceptionModel::MaxFoliageLayers;
@@ -64,6 +66,7 @@ namespace Penumbra {
 		}
 
 		m_Rooms = GatherRooms(m_Scene);
+		m_Decals = GatherDecals(m_Scene, glm::vec3(0.0f), std::numeric_limits<size_t>::max());
 		const std::vector<RoomBox>& rooms = m_Rooms;
 		for (auto [handle, light] : registry.view<PointLightComponent>().each())
 		{
@@ -302,6 +305,17 @@ namespace Penumbra {
 	float AnalyticLuminanceProvider::GrimeAt(const glm::vec3& point) const
 	{
 		return Penumbra::GrimeAt(m_Rooms, point);
+	}
+
+	float AnalyticLuminanceProvider::MarkedAlbedo(UUID entity, const glm::vec3& point, float albedo) const
+	{
+		const float grimy = albedo * GrimeAt(point);
+		if (m_Decals.empty())
+			return grimy;
+		const std::optional<Entity> found = m_Scene.TryGetEntityByUUID(entity);
+		if (found && found->HasComponent<AnimatorComponent>())
+			return grimy; // a character: the renderer leaves skinned bodies out of decals
+		return ApplyDecals(m_Decals, point, grimy);
 	}
 
 	SurfaceSample AnalyticLuminanceProvider::GetSurface(UUID entityID) const

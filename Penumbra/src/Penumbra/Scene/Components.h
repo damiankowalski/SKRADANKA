@@ -653,6 +653,23 @@ namespace Penumbra {
 		bool Enabled = true;
 	};
 
+	// A decal (Scene/DecalUtils.h): soot over a torch, a stain on the floor, a damp streak down a wall. Everything
+	// drawn inside its box (HalfExtents in metres around the entity, rotates with it) takes on Color by up to Strength,
+	// fading in from the box's sides over Softness (a share of each half extent) and broken up by a world-space noise
+	// (Breakup 0 even, 1 patchy; NoiseScale the blotches' size in metres). Wetness (0..1) makes the surface smoother.
+	// Characters walking through are left alone. The guards see the colour too (not the wetness).
+	struct DecalComponent
+	{
+		glm::vec3 HalfExtents{ 0.5f, 0.5f, 0.1f };
+		glm::vec3 Color{ 0.02f, 0.018f, 0.015f }; // soot
+		float Strength = 0.7f;
+		float Softness = 0.6f;
+		float Breakup = 0.5f;
+		float NoiseScale = 0.15f;
+		float Wetness = 0.0f;
+		bool Enabled = true;
+	};
+
 	// Smoke / fog volume that flattens contrast along sight lines passing through it.
 	struct SmokeVolumeComponent
 	{
@@ -792,6 +809,6 @@ namespace Penumbra {
 		SphereColliderComponent, CapsuleColliderComponent, MeshColliderComponent, CharacterControllerComponent, ScriptComponent,
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
-		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent>;
+		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent>;
 
 }
