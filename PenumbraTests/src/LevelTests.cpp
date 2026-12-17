@@ -806,6 +806,15 @@ TEST_SUITE("World")
 				lit = lit || child.HasComponent<PointLightComponent>();
 			CHECK(lit);
 		}
+		// The music: a playlist of every accepted track, starting on one of them.
+		Entity music = tavern.Entity("Tavern_Music");
+		REQUIRE(music.HasComponent<ScriptComponent>());
+		CHECK(music.GetComponent<ScriptComponent>().Script == "Scripts/World/Playlist.lua");
+		const std::string clips = std::get<std::string>(music.GetComponent<ScriptComponent>().Properties.at("clips"));
+		CHECK(std::count(clips.begin(), clips.end(), ',') >= 3);
+		const std::string& playing = music.GetComponent<AudioSourceComponent>().Clip;
+		CHECK(playing.find("TavernMusic_") != std::string::npos);
+		CHECK(clips.find(playing) != std::string::npos);
 		CHECK(torches == 7);
 		CHECK(candles >= 5);
 		CHECK(flames == torches + candles + 1);

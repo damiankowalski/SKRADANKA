@@ -1,0 +1,21 @@
+{
+	"description": "Music in the tavern's hall at night: a loop played softly through the room (2D, stereo), as if a band played in the corner. The brief's trial of music (docs/research/TavernBrief.md); package B makes the game's music.",
+	"category": "ambience",
+	"loop": true,
+	"mono": false,
+	"generate_seconds": 64.0,
+	"length": [
+		55.0,
+		65.0
+	],
+	"game_name": "TavernMusic",
+	"prompt": "Dark industrial folk music for a steam-age tavern, {variation}, in a minor key, low and brooding, a slow heavy pulse, acoustic folk instruments over machinery, recorded in a low smoky hall, instrumental only, no vocals, no singing, no electric guitars, no synthesizer leads, no drum kit.",
+	"variations": [
+		"a hammered dulcimer melody over a deep hurdy-gurdy drone, the slow rhythmic clank of iron pistons and soft hisses of steam keeping time",
+		"a low wooden flute over a deep bowed bass, a metallic anvil strike and a turning gear's ratchet as the beat, a distant boiler rumble",
+		"a dark fiddle in the low register over a cello drone, heavy hammer blows on iron and the chug of a steam engine as the rhythm",
+		"a lute and a low recorder playing a sombre dance tune over grinding machinery, a frame drum doubled by clanging metal pipes and steam bursts"
+	],
+	"limiter": true,
+	"feedback": "2026-12-17 owner: liked the darker series (tavern2, all accepted); now blend that dark folk with an industrial sound (the tavern's steam machinery)"
+}

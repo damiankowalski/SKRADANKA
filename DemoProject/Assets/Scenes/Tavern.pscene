@@ -9961,6 +9961,44 @@
       "ID": "1266",
       "Components": {
         "Tag": {
+          "Tag": "Tavern_Music"
+        },
+        "Transform": {
+          "Translation": [
+            -1.0,
+            2.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/TavernMusic_01.wav",
+          "Loop": false,
+          "PlayOnStart": false,
+          "Spatial": false,
+          "Volume": 0.45
+        },
+        "Script": {
+          "Script": "Scripts/World/Playlist.lua",
+          "Properties": {
+            "clips": "Audio/Generated/TavernMusic_01.wav,Audio/Generated/TavernMusic_02.wav,Audio/Generated/TavernMusic_03.wav,Audio/Generated/TavernMusic_04.wav"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1267",
+      "Components": {
+        "Tag": {
           "Tag": "Tavern_Murmur"
         },
         "Transform": {
@@ -9990,7 +10028,7 @@
       }
     },
     {
-      "ID": "1267",
+      "ID": "1268",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -10028,7 +10066,7 @@
       }
     },
     {
-      "ID": "1268",
+      "ID": "1269",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -10059,10 +10097,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1267"
+      "Parent": "1268"
     },
     {
-      "ID": "1269",
+      "ID": "1270",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -10093,10 +10131,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1268"
+      "Parent": "1269"
     },
     {
-      "ID": "1270",
+      "ID": "1271",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -10127,10 +10165,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1268"
+      "Parent": "1269"
     },
     {
-      "ID": "1271",
+      "ID": "1272",
       "Components": {
         "Tag": {
           "Tag": "Camera"

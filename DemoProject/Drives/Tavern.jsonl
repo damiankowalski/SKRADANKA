@@ -4,7 +4,7 @@
 #   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Tavern.pscene --drive DemoProject/Drives/Tavern.jsonl
 {"wait": 0.5}
 {"expect": "local p = scene.find('Player'):get_position(); return p.x < -3.5 and p.z > 3.0", "message": "the thief starts just inside the door"}
-{"expect": "local music = scene.find('Tavern_Music'); local m = music and music:get('AudioSource'); local r = scene.find('Tavern_Murmur'):get('AudioSource'); return (m == nil or (m.Loop and m.PlayOnStart)) and r.Loop and r.PlayOnStart", "message": "the music and the guests' murmur play through the room"}
+{"expect": "local music = scene.find('Tavern_Music'); local r = scene.find('Tavern_Murmur'):get('AudioSource'); return music ~= nil and music:has('Script') and string.find(music:get('AudioSource').Clip, 'TavernMusic_') ~= nil and r.Loop and r.PlayOnStart", "message": "the music (a playlist of the tavern's tracks) and the guests' murmur play through the room"}
 {"expect": "local lit = 0; for i = 0, 6 do for _, c in ipairs(scene.find('Tavern_Torch' .. i):children()) do if c:has('Flame') and c:get('Flame').Enabled then lit = lit + 1 end end end return lit == 7 and scene.find('Tavern_HearthFire'):get('Flame').Enabled", "message": "the hearth and the seven torches burn"}
 {"screenshot": "build/drive/Tavern/1_door.png"}
 {"hold": "W", "seconds": 2.0}

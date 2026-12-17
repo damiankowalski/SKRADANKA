@@ -3120,7 +3120,6 @@ TAVERN_HALF = (6.0, 4.5)   # the hall's inner half sizes (x, z): its walls' room
 TAVERN_CEILING = 3.85      # the boards' underside; the beams hang 0.25 m below
 TAVERN_WALL = 0.3
 TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
-TAVERN_MUSIC = "Audio/Generated/TavernMusic_01.wav"
 # Interiors lit only by lamps: ambient occlusion at the room's scale, strong, and over the lamps' light too (the owner,
 # 2026-12-17: lit edges and corners looked false; SceneStandards.md, "Light").
 TAVERN_OCCLUSION = {"SSAORadius": 1.2, "SSAOIntensity": 2.2, "SSAOFineRadius": 0.18, "SSAODirect": 0.85}
@@ -3415,11 +3414,13 @@ def build_tavern():
     tavern_customers(doc)
     tavern_machinery(doc)
     tavern_torches(doc)
-    # Music and the guests' murmur through the whole room. The music only once the owner has accepted a clip
-    # (SceneStandards.md: no broken sound paths).
-    if (ASSETS / TAVERN_MUSIC).is_file():
+    # Music and the guests' murmur through the whole room. The music: every track the owner accepted, as a shuffled
+    # playlist (none yet: no music, SceneStandards.md: no broken sound paths).
+    music = sorted(f"Audio/Generated/{path.name}" for path in (ASSETS / "Audio/Generated").glob("TavernMusic_*.wav"))
+    if music:
         doc.add("Tavern_Music", Transform=transform((-1.0, 2.0, 0.0)),
-                AudioSource={"Clip": TAVERN_MUSIC, "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.45})
+                AudioSource={"Clip": music[0], "Loop": False, "PlayOnStart": False, "Spatial": False, "Volume": 0.45},
+                Script={"Script": "Scripts/World/Playlist.lua", "Properties": {"clips": ",".join(music)}})
     doc.add("Tavern_Murmur", Transform=transform((-1.0, 1.4, 0.0)),
             AudioSource={"Clip": "Audio/Generated/TavernMurmur_01.wav", "Loop": True, "PlayOnStart": True, "Spatial": False,
                          "Volume": 0.5})
