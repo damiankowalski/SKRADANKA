@@ -584,8 +584,8 @@ Each package still needs its own brief and the owner's approval before it starts
       hand on a table casts a small sharp shadow under any lamp, not only the few with shadow maps.
    9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches
       and candles; perception keeps the light's resting place (or follows it, decided in the brief).
-   10. **Colour grading** (S): warm lights and cooler shadows, a vignette and light grain over the ACES curve, set per
-       scene in the Environment.
+   10. **Colour grading** (S): done. `EnvironmentComponent` `ShadowTint`, `HighlightTint`, `Saturation`, `Contrast`,
+       `Vignette`, `Grain`, after the ACES curve; on in the tavern (cool shadows, warm light, soft vignette), free.
    Discussed, not yet ordered: eye adaptation (S-M), wrap lighting for skin (S), material blending at joins (M),
    baked lightmaps with bounce light (L; lamps that go out complicate it).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).

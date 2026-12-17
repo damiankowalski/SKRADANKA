@@ -2319,6 +2319,10 @@ namespace Penumbra {
 			GPU::PostConstants constants;
 			if (fogView)
 				constants.Params0 = glm::vec4(1.0f, fogView->Brightness, fogView->Saturation, 0.0f);
+			// Colour grading (EnvironmentComponent).
+			constants.Params1 = glm::vec4(glm::max(environment.ShadowTint, glm::vec3(0.0f)), std::max(environment.Saturation, 0.0f));
+			constants.Params2 = glm::vec4(glm::max(environment.HighlightTint, glm::vec3(0.0f)), std::clamp(environment.Contrast, 0.25f, 4.0f));
+			constants.Params3 = glm::vec4(std::clamp(environment.Vignette, 0.0f, 1.0f), std::clamp(environment.Grain, 0.0f, 1.0f), 0.0f, 0.0f);
 			impl.DrawFullscreen(impl.TonemapPipeline, impl.OutputFramebuffer, impl.GetPostSet({ impl.HDR }, { impl.Bloom, 0 }, { impl.FogMask }), constants,
 				m_Width, m_Height);
 		}

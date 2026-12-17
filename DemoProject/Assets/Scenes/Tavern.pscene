@@ -47,7 +47,20 @@
           "SSAORadius": 1.2,
           "SSAOIntensity": 2.2,
           "SSAOFineRadius": 0.18,
-          "SSAODirect": 0.85
+          "SSAODirect": 0.85,
+          "ShadowTint": [
+            0.92,
+            0.97,
+            1.08
+          ],
+          "HighlightTint": [
+            1.04,
+            1.0,
+            0.94
+          ],
+          "Contrast": 1.08,
+          "Vignette": 0.3,
+          "Grain": 0.12
         }
       }
     },

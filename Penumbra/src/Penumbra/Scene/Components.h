@@ -220,6 +220,16 @@ namespace Penumbra {
 		float SSAOFineRadius = 0.12f;
 		float SSAODirect = 0.5f;
 		float BloomIntensity = 0.04f;
+		// Colour grading, after the tone curve (shaders/Post.hlsl, PSTonemap): the darks tinted by ShadowTint and the
+		// lights by HighlightTint (1,1,1 = none), Saturation and Contrast (1 = as rendered; contrast pivots on mid grey),
+		// Vignette (0..1, how much the corners darken) and Grain (0..1, film grain, a new pattern each frame). The
+		// picture only: the guards' perception works on the light before it.
+		glm::vec3 ShadowTint{ 1.0f };
+		glm::vec3 HighlightTint{ 1.0f };
+		float Saturation = 1.0f;
+		float Contrast = 1.0f;
+		float Vignette = 0.0f;
+		float Grain = 0.0f;
 		// Background noise level (0-10: wind, rain, machinery) that masks quieter sounds for NPCs.
 		float AmbientNoise = 0.0f;
 	};
