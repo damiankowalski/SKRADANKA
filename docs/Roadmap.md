@@ -575,6 +575,17 @@ Each package still needs its own brief and the owner's approval before it starts
       vertices without their normals. `Tools/ImportCharacters.py`: one subdivision level on the head, beard and
       hair, normals recomputed for each face shape; needs the packs on the owner's Mac and a check of every face in the
       character lab.
+   Then, approved by the owner on 2026-12-17 (from "is this the most the engine can do?"), in this order:
+   7. **Parallax occlusion mapping** (M): stones stand out of their mortar and boards out of their gaps, self-shadowed
+      in their own hollows under a lamp; height maps from AssetGen's materials.
+   8. **Contact shadows** (S-M): a short ray march in the depth buffer towards each lamp, so a tankard, a candle or a
+      hand on a table casts a small sharp shadow under any lamp, not only the few with shadow maps.
+   9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches
+      and candles; perception keeps the light's resting place (or follows it, decided in the brief).
+   10. **Colour grading** (S): warm lights and cooler shadows, a vignette and light grain over the ACES curve, set per
+       scene in the Environment.
+   Discussed, not yet ordered: eye adaptation (S-M), wrap lighting for skin (S), material blending at joins (M),
+   baked lightmaps with bounce light (L; lamps that go out complicate it).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.
