@@ -1,0 +1,56 @@
+{
+  "sound": "tavern_music",
+  "category": "ambience",
+  "loop": true,
+  "game_name": "TavernMusic",
+  "prompt": "Dark medieval tavern folk music, a low wooden flute and a hammered dulcimer over a deep cello drone, a soft frame drum keeping time, in a minor key, low and brooding, a slow to moderate tempo, acoustic, recorded in a low smoky wooden hall, instrumental only, no vocals, no singing, no modern instruments, no drum kit.",
+  "variation": "a low wooden flute and a hammered dulcimer over a deep cello drone, a soft frame drum keeping time",
+  "seed": 2001,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 64.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-12-17",
+  "ai_generated": true,
+  "generation_seconds": 105.96,
+  "checks": {
+    "measures": {
+      "seconds": 62.0,
+      "channels": 2,
+      "lufs": -30.0,
+      "true_peak_dbtp": -15.89,
+      "clipped_samples": 0,
+      "lead_silence": 0.012,
+      "tail_silence": 0.024,
+      "loop_seam_db": -53.86
+    },
+    "failures": [],
+    "passed": true
+  },
+  "cleaning": {
+    "mode": "light",
+    "before_db": {
+      "floor": -30.1,
+      "body": -16.1
+    },
+    "clicks_replaced": 2506128,
+    "after_db": {
+      "floor": -30.1,
+      "body": -16.2
+    }
+  },
+  "asset": "Audio/Generated/TavernMusic_02.wav",
+  "source": {
+    "series": "tavern2",
+    "file": "tavern_music_2001.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "owner in chat 2026-12-17: these tracks are liked too, keep them all",
+    "date": "2026-12-17T21:58:14"
+  }
+}

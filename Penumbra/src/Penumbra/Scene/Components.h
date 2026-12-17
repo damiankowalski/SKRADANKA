@@ -210,9 +210,15 @@ namespace Penumbra {
 		bool VolumetricFog = true;
 		float FogScattering = 0.5f;
 		float FogAnisotropy = 0.3f;
+		// Ambient occlusion in two scales: SSAORadius (metres) for corners and the gap under a table, SSAOFineRadius for
+		// contacts (a jug on a table, a beam on a wall; 0 = one scale). SSAODirect: how much it also dims the lamps'
+		// light (0 = only the sky's ambient, as SSAO is usually; the engine has no bounce light, so creases a lamp
+		// reaches would otherwise be as bright as open walls). Screen-space only: perception does not see it.
 		bool SSAOEnabled = true;
 		float SSAORadius = 0.5f;
 		float SSAOIntensity = 1.0f;
+		float SSAOFineRadius = 0.12f;
+		float SSAODirect = 0.5f;
 		float BloomIntensity = 0.04f;
 		// Background noise level (0-10: wind, rain, machinery) that masks quieter sounds for NPCs.
 		float AmbientNoise = 0.0f;

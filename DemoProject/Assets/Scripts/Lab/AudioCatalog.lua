@@ -23,6 +23,8 @@ return {
     loops = {
         { name = "Fire", clips = { "Audio/Generated/Fire_01.wav", "Audio/Generated/Fire_02.wav", "Audio/Generated/Fire_03.wav", "Audio/Generated/Fire_04.wav", "Audio/Generated/Fire_05.wav" } },
         { name = "Rain", clips = { "Audio/Generated/Rain_01.wav", "Audio/Generated/Rain_02.wav", "Audio/Generated/Rain_03.wav", "Audio/Generated/Rain_04.wav" } },
+        { name = "TavernMurmur", clips = { "Audio/Generated/TavernMurmur_01.wav", "Audio/Generated/TavernMurmur_02.wav", "Audio/Generated/TavernMurmur_03.wav", "Audio/Generated/TavernMurmur_04.wav" } },
+        { name = "TavernMusic", clips = { "Audio/Generated/TavernMusic_01.wav", "Audio/Generated/TavernMusic_02.wav", "Audio/Generated/TavernMusic_03.wav", "Audio/Generated/TavernMusic_04.wav" } },
         { name = "Wind", clips = { "Audio/Generated/Wind_01.wav", "Audio/Generated/Wind_02.wav", "Audio/Generated/Wind_03.wav", "Audio/Generated/Wind_04.wav" } },
     },
     procedural = { "Audio/Alarm.wav", "Audio/Alert.wav", "Audio/Bell.wav", "Audio/Bow.wav", "Audio/Clang.wav", "Audio/Click.wav", "Audio/Coins.wav", "Audio/Door.wav", "Audio/Explosion.wav", "Audio/Footstep.wav", "Audio/Footstep_Metal.wav", "Audio/Footstep_Soft.wav", "Audio/Footstep_Wood.wav", "Audio/Hiss.wav", "Audio/Howl.wav", "Audio/Knife.wav", "Audio/Mumble.wav", "Audio/Rain.wav", "Audio/Thud.wav", "Audio/Thunder.wav", "Audio/Win.wav", "Audio/Wind.wav" },

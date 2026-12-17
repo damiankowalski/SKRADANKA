@@ -516,8 +516,12 @@ the grand bed is solid up to its mattress.
 [`research/TavernBrief.md`](research/TavernBrief.md)): one room, the main hall only, at night by candles and torches,
 a stout barmaid behind the bar, customers at tables, tavern music, a steam-driven still and a huge keg; the best the
 engine can show. Three PRs: the concept art and the barmaid's stout body (done: `concept_tavern`; the
-`Body_Stout` shape in `Male.glb` and `Female.glb`, the barmaid in the cast), the tavern's props (done in this PR:
-PropGen's `bar`, `cask`, `tankard`, `sconce`, `still` and `stove` families, the prop lab's tavern corner), the scene.
+`Body_Stout` shape in `Male.glb` and `Female.glb`, the barmaid in the cast), the tavern's props (done:
+PropGen's `bar`, `cask`, `tankard`, `sconce`, `still` and `stove` families, the prop lab's tavern corner), the scene
+(done in this PR: `Scenes/Tavern.pscene`, its murmur from AudioGen, `Drives/Tavern.jsonl`, `docs/art/tavern/`;
+rubble-stone walls, chairs at the small tables, hooded customers without cloaks after the owner's first look). Its
+music waits for the owner's verdict on a darker series (2026-12-17: folk, lower, the start of the first series' seed
+1003 to his taste).
 
 ## Known bugs
 
@@ -551,6 +555,38 @@ follow it.
 Each package still needs its own brief and the owner's approval before it starts. The first mission comes first
 (`research/MissionOne.md`, "Order"); the earlier list follows it.
 
+0. **Next, right after the tavern: the image-quality package** (the owner approved it on 2026-12-17, from his look at
+   the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
+   order, each judged on the tavern and the mission's scenes:
+   1. **Ambient occlusion for every light** (S): done with the tavern (the owner made it the priority, 2026-12-17):
+      SSAO in two scales (`SSAORadius`, `SSAOFineRadius`) that also dims the lamps' light (`SSAODirect`, 0.5 by
+      default, 0.85 in the tavern) and specular anti-aliasing for thin metal (the normal's spread over a pixel widens
+      the highlight).
+   2. **Room grime** (S): darker, dirtier bands where a `Room`'s walls meet its floor, its ceiling and each other,
+      from the room's own extents, in every interior at once.
+   3. **Bounce light in rooms** (M): a soft fill from the lamps inside a room, darker towards its corners; perception
+      gets the same term (rule 5), so a playtester series runs before and after.
+   4. **Temporal anti-aliasing** (L): jittered frames blended with reprojection; smooths edges and the shadow and
+      AO noise; risk of smearing on fast motion, tuned on the drives.
+   5. **Decals** (M-L, moved here from Polish): soot over torches, stains on floors, damp streaks; projected boxes
+      authored in `BuildDemoProject.py`.
+   6. **Smoother character heads** (S-M, from the owner's look at the tavern, 2026-12-17): the Quaternius head is
+      low-poly (a cheek reads as a flat triangle under a lamp, the nape has a hard dip), and the face shapes move
+      vertices without their normals. `Tools/ImportCharacters.py`: one subdivision level on the head, beard and
+      hair, normals recomputed for each face shape; needs the packs on the owner's Mac and a check of every face in the
+      character lab.
+   Then, approved by the owner on 2026-12-17 (from "is this the most the engine can do?"), in this order:
+   7. **Parallax occlusion mapping** (M): stones stand out of their mortar and boards out of their gaps, self-shadowed
+      in their own hollows under a lamp; height maps from AssetGen's materials.
+   8. **Contact shadows** (S-M): a short ray march in the depth buffer towards each lamp, so a tankard, a candle or a
+      hand on a table casts a small sharp shadow under any lamp, not only the few with shadow maps.
+   9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches
+      and candles; perception keeps the light's resting place (or follows it, decided in the brief).
+   10. **Colour grading** (S): warm lights and cooler shadows, a vignette and light grain over the ACES curve, set per
+       scene in the Environment.
+   Discussed, not yet ordered: eye adaptation (S-M), wrap lighting for skin (S), material blending at joins (M),
+   baked lightmaps with bounce light (L; lamps that go out complicate it).
+   The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.
 2. **The engine for a big map** (about 6 PRs, M-L in all; the plan approved by the owner on 2026-12-10), starting with
@@ -614,7 +650,7 @@ Each package still needs its own brief and the owner's approval before it starts
    books and the mayor's letter with the places, several pages when a text needs them.
 7. **AudioGen** (M, local AI tools below), with Whisper for subtitles: package A's brief is approved
    (`research/AudioGenBrief.md`); it starts once the mission's world stands. Then B (music) and C (voices).
-8. **Polish**: the decal system (M-L: dirt at the foot of walls, moss, soot), playtester series, the frame budget
+8. **Polish**: playtester series, the frame budget
    checked on Windows. **Agent playtester, package B: maps from above** (S-M: the runs drawn on a top-down picture
    of the level, engine screenshots of the key moments) comes here, or earlier if the blockout's playtests need it.
 

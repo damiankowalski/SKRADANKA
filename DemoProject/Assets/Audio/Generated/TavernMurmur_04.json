@@ -1,0 +1,56 @@
+{
+  "sound": "tavern_murmur",
+  "category": "ambience",
+  "loop": true,
+  "game_name": "TavernMurmur",
+  "prompt": "A small crowd in a medieval tavern at night, a calm murmur of voices, a clink of tankards from time to time, indistinct words, recorded in a low wooden room, natural and clean, no music, no singing.",
+  "variation": "a calm murmur of voices, a clink of tankards from time to time",
+  "seed": 1003,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 64.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-12-17",
+  "ai_generated": true,
+  "generation_seconds": 81.55,
+  "checks": {
+    "measures": {
+      "seconds": 62.0,
+      "channels": 2,
+      "lufs": -30.0,
+      "true_peak_dbtp": -12.07,
+      "clipped_samples": 0,
+      "lead_silence": 0.0,
+      "tail_silence": 0.0,
+      "loop_seam_db": -14.72
+    },
+    "failures": [],
+    "passed": true
+  },
+  "cleaning": {
+    "mode": "light",
+    "before_db": {
+      "floor": -37.5,
+      "body": -32.2
+    },
+    "clicks_replaced": 4181530,
+    "after_db": {
+      "floor": -37.8,
+      "body": -32.3
+    }
+  },
+  "asset": "Audio/Generated/TavernMurmur_04.wav",
+  "source": {
+    "series": "tavern1",
+    "file": "tavern_murmur_1003.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "owner in chat 2026-12-17: every murmur is fine, keep them all",
+    "date": "2026-12-17T21:08:40"
+  }
+}

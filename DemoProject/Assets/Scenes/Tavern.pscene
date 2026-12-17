@@ -1,0 +1,10201 @@
+{
+  "Format": "PenumbraScene",
+  "Version": 1,
+  "Entities": [
+    {
+      "ID": "1000",
+      "Components": {
+        "Tag": {
+          "Tag": "Environment"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Environment": {
+          "EnvironmentMap": "Environment/NightSky_1k.hdr",
+          "EnvironmentIntensity": 0.05,
+          "SkyboxIntensity": 0.6,
+          "AmbientColor": [
+            0.01,
+            0.01,
+            0.013999999999999999
+          ],
+          "Exposure": 1.4,
+          "FogDensity": 0.0,
+          "FogColor": [
+            0.02,
+            0.025,
+            0.035
+          ],
+          "SSAOEnabled": true,
+          "BloomIntensity": 0.05,
+          "FogScattering": 0.35,
+          "SSAORadius": 1.2,
+          "SSAOIntensity": 2.2,
+          "SSAOFineRadius": 0.18,
+          "SSAODirect": 0.85
+        }
+      }
+    },
+    {
+      "ID": "1001",
+      "Components": {
+        "Tag": {
+          "Tag": "Moon"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            -35,
+            140,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "DirectionalLight": {
+          "Color": [
+            0.55,
+            0.65,
+            1.0
+          ],
+          "Intensity": 0.0,
+          "CastShadows": true,
+          "ShadowSoftness": 1.5
+        }
+      }
+    },
+    {
+      "ID": "1002",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Room"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.925,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            6.0,
+            1.925,
+            4.5
+          ],
+          "SkyLight": 0.05
+        }
+      }
+    },
+    {
+      "ID": "1003",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Haze"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.925,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "FogVolume": {
+          "HalfExtents": [
+            6.0,
+            1.925,
+            4.5
+          ],
+          "Density": 0.006,
+          "EdgeFade": 0.3,
+          "Color": [
+            1.0,
+            0.9,
+            0.8
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1004",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_SmokeUnderBeams"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.45,
+            -1.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "FogVolume": {
+          "HalfExtents": [
+            6.0,
+            0.45,
+            3.5
+          ],
+          "Density": 0.025,
+          "EdgeFade": 0.4,
+          "Color": [
+            0.9,
+            0.85,
+            0.8
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1005",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Floor"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12.6,
+            1,
+            9.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.62,
+            0.62,
+            0.62,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1000_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1000_mr.png",
+          "UVScale": [
+            4.8,
+            6.3
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1006",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Ceiling"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.95,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12.6,
+            0.2,
+            9.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.7,
+            0.7,
+            0.7,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1002_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1002_mr.png",
+          "UVScale": [
+            4.8,
+            6.3
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1007",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallNorth"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.925,
+            -4.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12.6,
+            3.85,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            7.875,
+            2.406
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1008",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallWest"
+        },
+        "Transform": {
+          "Translation": [
+            -6.15,
+            1.925,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            3.85,
+            9.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            5.625,
+            2.406
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1009",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallEast"
+        },
+        "Transform": {
+          "Translation": [
+            6.15,
+            1.925,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            3.85,
+            9.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            5.625,
+            2.406
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1010",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallSouthWest"
+        },
+        "Transform": {
+          "Translation": [
+            -5.6,
+            1.925,
+            4.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.3999999999999997,
+            3.85,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            0.875,
+            2.406
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1011",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallSouthEast"
+        },
+        "Transform": {
+          "Translation": [
+            1.4,
+            1.925,
+            4.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            9.8,
+            3.85,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            6.125,
+            2.406
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1012",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Lintel"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            3.0250000000000004,
+            4.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4,
+            1.65,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.72,
+            0.72,
+            0.72,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            0.875,
+            1.031
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1013",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Door"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            0,
+            4.65
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/door/door_house.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1014",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.09,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.69,
+            1.09,
+            0.0425
+          ]
+        }
+      },
+      "Parent": "1013"
+    },
+    {
+      "ID": "1015",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_DoorJamb0"
+        },
+        "Transform": {
+          "Translation": [
+            -4.96,
+            1.1,
+            4.52
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.12,
+            2.2,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1016",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_DoorJamb2"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4400000000000004,
+            1.1,
+            4.52
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.12,
+            2.2,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1017",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_DoorHead"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            2.2800000000000002,
+            4.52
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.64,
+            0.16,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1018",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam0_W"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            3.6,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1019",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1018"
+    },
+    {
+      "ID": "1020",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam0_E"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            3.6,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1021",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1020"
+    },
+    {
+      "ID": "1022",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam1_W"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            3.6,
+            -1.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1023",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1022"
+    },
+    {
+      "ID": "1024",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam1_E"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            3.6,
+            -1.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1025",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1024"
+    },
+    {
+      "ID": "1026",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam2_W"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            3.6,
+            1.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1027",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1026"
+    },
+    {
+      "ID": "1028",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam2_E"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            3.6,
+            1.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1029",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1028"
+    },
+    {
+      "ID": "1030",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam3_W"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            3.6,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1030"
+    },
+    {
+      "ID": "1032",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Beam3_E"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            3.6,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/beam/beam_ceiling_6m.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1033",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.125,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            3.0,
+            0.125,
+            0.1225
+          ]
+        }
+      },
+      "Parent": "1032"
+    },
+    {
+      "ID": "1034",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallPlateNorth"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.74,
+            -4.41
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12.0,
+            0.22,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1002_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1002_mr.png",
+          "UVScale": [
+            6,
+            0.2
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1035",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WallPlateSouth"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            3.74,
+            4.41
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            12.0,
+            0.22,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1002_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1002_mr.png",
+          "UVScale": [
+            6,
+            0.2
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1036",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowGlass"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.75,
+            -4.49
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.9,
+            1.0,
+            0.02
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.05,
+            0.07,
+            0.12,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.1,
+          "EmissiveColor": [
+            0.35,
+            0.45,
+            0.8
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1037",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowTop"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            2.29,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.06,
+            0.08,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1038",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowBottom"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.21,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.06,
+            0.08,
+            0.14
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1039",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowLeft"
+        },
+        "Transform": {
+          "Translation": [
+            1.91,
+            1.75,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.08,
+            1.0,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1040",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowRight"
+        },
+        "Transform": {
+          "Translation": [
+            2.8899999999999997,
+            1.75,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.08,
+            1.0,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1041",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowCross"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.75,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.04,
+            1.0,
+            0.05
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1042",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WindowBar"
+        },
+        "Transform": {
+          "Translation": [
+            2.4,
+            1.85,
+            -4.45
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.9,
+            0.04,
+            0.05
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.12,
+            0.08,
+            0.05,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1043",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Straw0"
+        },
+        "Transform": {
+          "Translation": [
+            -4.1,
+            0.004,
+            3.7
+          ],
+          "Rotation": [
+            0,
+            12,
+            0
+          ],
+          "Scale": [
+            1.5,
+            0.008,
+            1.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.9,
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Straw/straw_1002_albedo.png",
+          "NormalTexture": "Textures/Straw/straw_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Straw/straw_1002_mr.png",
+          "UVScale": [
+            1.25,
+            0.833
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1044",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Straw1"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            0.004,
+            2.9
+          ],
+          "Rotation": [
+            0,
+            -20,
+            0
+          ],
+          "Scale": [
+            0.9,
+            0.008,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.9,
+            0.9,
+            0.9,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Straw/straw_1002_albedo.png",
+          "NormalTexture": "Textures/Straw/straw_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Straw/straw_1002_mr.png",
+          "UVScale": [
+            0.75,
+            0.583
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1045",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthJamb0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.85,
+            0.65,
+            -4.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            1.3,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.8,
+            0.8,
+            0.8,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            0.437,
+            0.812
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1046",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthJamb2"
+        },
+        "Transform": {
+          "Translation": [
+            0.85,
+            0.65,
+            -4.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            1.3,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.8,
+            0.8,
+            0.8,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            0.437,
+            0.812
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1047",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthMantel"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.42,
+            -4.12
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.24,
+            0.76
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/Planks/planks_1002_albedo.png",
+          "NormalTexture": "Textures/Planks/planks_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/Planks/planks_1002_mr.png",
+          "UVScale": [
+            1,
+            0.2
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1048",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthBreast"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.6950000000000003,
+            -4.44
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.9,
+            2.31,
+            0.12
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1000_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1000_mr.png",
+          "UVScale": [
+            1.187,
+            1.444
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1049",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthStone"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.06,
+            -3.95
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.12,
+            1.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.8,
+            0.8,
+            0.8,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            1.5,
+            0.688
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "1050",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthBack"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7,
+            -4.48
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.3,
+            1.3,
+            0.04
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.3,
+            0.3,
+            0.3,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            0.812,
+            0.812
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1051",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthSoot0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.645,
+            0.65,
+            -4.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.01,
+            1.3,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.3,
+            0.3,
+            0.3,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            0.812,
+            0.812
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1052",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthSoot2"
+        },
+        "Transform": {
+          "Translation": [
+            0.645,
+            0.65,
+            -4.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.01,
+            1.3,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.3,
+            0.3,
+            0.3,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/StoneWall/stone_wall_1002_albedo.png",
+          "NormalTexture": "Textures/StoneWall/stone_wall_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/StoneWall/stone_wall_1002_mr.png",
+          "UVScale": [
+            0.812,
+            0.812
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1053",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthSootTop"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.295,
+            -4.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.3,
+            0.01,
+            0.7
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.012,
+            0.01,
+            0.008,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1054",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Log0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.12,
+            0.2,
+            -4.12
+          ],
+          "Rotation": [
+            90,
+            80,
+            0
+          ],
+          "Scale": [
+            0.13,
+            0.7,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder"
+        },
+        "Material": {
+          "BaseColor": [
+            0.025,
+            0.015,
+            0.01,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.12,
+          "EmissiveColor": [
+            1.0,
+            0.35,
+            0.08
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1055",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Log1"
+        },
+        "Transform": {
+          "Translation": [
+            0.14,
+            0.2,
+            -4.12
+          ],
+          "Rotation": [
+            90,
+            100,
+            0
+          ],
+          "Scale": [
+            0.13,
+            0.7,
+            0.13
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder"
+        },
+        "Material": {
+          "BaseColor": [
+            0.025,
+            0.015,
+            0.01,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.12,
+          "EmissiveColor": [
+            1.0,
+            0.35,
+            0.08
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1056",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_MantelCandle0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.82,
+            1.54,
+            -3.82
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candlestick/candlestick_table.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1057",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.151,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.151,
+            0.06
+          ]
+        }
+      },
+      "Parent": "1056"
+    },
+    {
+      "ID": "1058",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.307,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1056"
+    },
+    {
+      "ID": "1059",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0.06
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 1.6,
+          "Range": 2.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1058"
+    },
+    {
+      "ID": "1060",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_MantelCandle1"
+        },
+        "Transform": {
+          "Translation": [
+            0.82,
+            1.54,
+            -3.82
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candlestick/candlestick_table.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1061",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.151,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.151,
+            0.06
+          ]
+        }
+      },
+      "Parent": "1060"
+    },
+    {
+      "ID": "1062",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.307,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1060"
+    },
+    {
+      "ID": "1063",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0.06
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 1.6,
+          "Range": 2.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1062"
+    },
+    {
+      "ID": "1064",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_MantelJug"
+        },
+        "Transform": {
+          "Translation": [
+            -0.35,
+            1.54,
+            -3.82
+          ],
+          "Rotation": [
+            0,
+            200,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1065",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1064"
+    },
+    {
+      "ID": "1066",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_MantelTankard"
+        },
+        "Transform": {
+          "Translation": [
+            0.3,
+            1.54,
+            -3.82
+          ],
+          "Rotation": [
+            0,
+            150,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1067",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1066"
+    },
+    {
+      "ID": "1068",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthFire"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.22,
+            -4.12
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.62,
+          "Radius": 0.3,
+          "Intensity": 6.0
+        },
+        "StimSource": {
+          "Stim": "Fire",
+          "Delivery": "Continuous",
+          "Radius": 0.5,
+          "Intensity": 1.0
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/Fire_02.wav",
+          "Loop": true,
+          "PlayOnStart": true,
+          "Spatial": true,
+          "Volume": 0.8,
+          "MinDistance": 1.5,
+          "MaxDistance": 14.0
+        }
+      }
+    },
+    {
+      "ID": "1069",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.3,
+            0.95
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.5,
+            0.2
+          ],
+          "Intensity": 10.0,
+          "Range": 9.0,
+          "Flicker": 0.22,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1068"
+    },
+    {
+      "ID": "1070",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.38,
+            -0.05
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.42,
+            0.14
+          ],
+          "Intensity": 1.6,
+          "Range": 1.3,
+          "Flicker": 0.3,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1068"
+    },
+    {
+      "ID": "1071",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Bar"
+        },
+        "Transform": {
+          "Translation": [
+            3.6,
+            0,
+            -0.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bar/bar_counter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1072",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.525,
+            -0.04
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.52,
+            0.525,
+            0.34
+          ]
+        }
+      },
+      "Parent": "1071"
+    },
+    {
+      "ID": "1073",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarShort"
+        },
+        "Transform": {
+          "Translation": [
+            3.6,
+            0,
+            1.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bar/bar_short.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1074",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.525,
+            -0.04
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.72,
+            0.525,
+            0.34
+          ]
+        }
+      },
+      "Parent": "1073"
+    },
+    {
+      "ID": "1075",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_CaskBar"
+        },
+        "Transform": {
+          "Translation": [
+            3.52,
+            1.05,
+            -1.75
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cask/cask_bar.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1076",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.24,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.23,
+            0.24,
+            0.31
+          ]
+        }
+      },
+      "Parent": "1075"
+    },
+    {
+      "ID": "1077",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarTankard0"
+        },
+        "Transform": {
+          "Translation": [
+            3.5,
+            1.05,
+            -1.1
+          ],
+          "Rotation": [
+            0,
+            40,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1078",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1077"
+    },
+    {
+      "ID": "1079",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarTankard1"
+        },
+        "Transform": {
+          "Translation": [
+            3.5,
+            1.05,
+            -0.35
+          ],
+          "Rotation": [
+            0,
+            200,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1080",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1079"
+    },
+    {
+      "ID": "1081",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarTankard2"
+        },
+        "Transform": {
+          "Translation": [
+            3.5,
+            1.05,
+            0.4
+          ],
+          "Rotation": [
+            0,
+            -30,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1082",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1081"
+    },
+    {
+      "ID": "1083",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarTankard3"
+        },
+        "Transform": {
+          "Translation": [
+            3.5,
+            1.05,
+            1.5
+          ],
+          "Rotation": [
+            0,
+            120,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1084",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1083"
+    },
+    {
+      "ID": "1085",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarBottle0"
+        },
+        "Transform": {
+          "Translation": [
+            3.72,
+            1.05,
+            1.9
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_wine.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1086",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1535,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.036,
+            0.1535,
+            0.036
+          ]
+        }
+      },
+      "Parent": "1085"
+    },
+    {
+      "ID": "1087",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarBottle1"
+        },
+        "Transform": {
+          "Translation": [
+            3.72,
+            1.05,
+            2.05
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1088",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0985,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.058,
+            0.0985,
+            0.058
+          ]
+        }
+      },
+      "Parent": "1087"
+    },
+    {
+      "ID": "1089",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarBottle2"
+        },
+        "Transform": {
+          "Translation": [
+            3.72,
+            1.05,
+            1.15
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_tall.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1090",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1835,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.03,
+            0.1835,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1089"
+    },
+    {
+      "ID": "1091",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarCandle"
+        },
+        "Transform": {
+          "Translation": [
+            3.65,
+            1.05,
+            0.9
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_cluster.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1092",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.108,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.11,
+            0.108,
+            0.11
+          ]
+        }
+      },
+      "Parent": "1091"
+    },
+    {
+      "ID": "1093",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.221,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.08,
+          "Radius": 0.03,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1091"
+    },
+    {
+      "ID": "1094",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 3.2,
+          "Range": 3.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1093"
+    },
+    {
+      "ID": "1095",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarStool0"
+        },
+        "Transform": {
+          "Translation": [
+            2.75,
+            0,
+            -1.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/stool/stool_tavern.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1096",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.31,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.17,
+            0.31,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1095"
+    },
+    {
+      "ID": "1097",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarStool1"
+        },
+        "Transform": {
+          "Translation": [
+            2.75,
+            0,
+            -0.2
+          ],
+          "Rotation": [
+            0,
+            15,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/stool/stool_tavern.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1098",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.31,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.17,
+            0.31,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1097"
+    },
+    {
+      "ID": "1099",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarStool2"
+        },
+        "Transform": {
+          "Translation": [
+            2.75,
+            0,
+            0.9
+          ],
+          "Rotation": [
+            0,
+            30,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/stool/stool_tavern.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1100",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.31,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.17,
+            0.31,
+            0.17
+          ]
+        }
+      },
+      "Parent": "1099"
+    },
+    {
+      "ID": "1101",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_CaskGreat"
+        },
+        "Transform": {
+          "Translation": [
+            5.06,
+            0,
+            -3.3
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cask/cask_great.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1102",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.8275,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.74,
+            0.8275,
+            0.9
+          ]
+        }
+      },
+      "Parent": "1101"
+    },
+    {
+      "ID": "1103",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0,
+            0.9
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shelf/shelf_kitchen.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1104",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.9,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.6,
+            0.9,
+            0.175
+          ]
+        }
+      },
+      "Parent": "1103"
+    },
+    {
+      "ID": "1105",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_0"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.5125,
+            0.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1106",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1105"
+    },
+    {
+      "ID": "1107",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_1"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.5125,
+            1.15
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1108",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1107"
+    },
+    {
+      "ID": "1109",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_2"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.5125,
+            0.88
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_bowl.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1110",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.135,
+            0.0375,
+            0.135
+          ]
+        }
+      },
+      "Parent": "1109"
+    },
+    {
+      "ID": "1111",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_3"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.9325,
+            0.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_bowl.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1112",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.135,
+            0.0375,
+            0.135
+          ]
+        }
+      },
+      "Parent": "1111"
+    },
+    {
+      "ID": "1113",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_4"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.9325,
+            0.85
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_mug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1114",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.055,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.047,
+            0.055,
+            0.047
+          ]
+        }
+      },
+      "Parent": "1113"
+    },
+    {
+      "ID": "1115",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_5"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.9325,
+            1.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_mug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1116",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.055,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.047,
+            0.055,
+            0.047
+          ]
+        }
+      },
+      "Parent": "1115"
+    },
+    {
+      "ID": "1117",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_tankard_6"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            0.9325,
+            1.25
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1118",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1117"
+    },
+    {
+      "ID": "1119",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_bottle_7"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            1.3525,
+            0.55
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_wine.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1120",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1535,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.036,
+            0.1535,
+            0.036
+          ]
+        }
+      },
+      "Parent": "1119"
+    },
+    {
+      "ID": "1121",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_bottle_8"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            1.3525,
+            0.7
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_tall.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1122",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1835,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.03,
+            0.1835,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1121"
+    },
+    {
+      "ID": "1123",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_bottle_9"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            1.3525,
+            0.9
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1124",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0985,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.058,
+            0.0985,
+            0.058
+          ]
+        }
+      },
+      "Parent": "1123"
+    },
+    {
+      "ID": "1125",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_bottle_10"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            1.3525,
+            1.1
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_wine.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1126",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1535,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.036,
+            0.1535,
+            0.036
+          ]
+        }
+      },
+      "Parent": "1125"
+    },
+    {
+      "ID": "1127",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Shelf_pottery_11"
+        },
+        "Transform": {
+          "Translation": [
+            5.815,
+            1.3525,
+            1.27
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1128",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1127"
+    },
+    {
+      "ID": "1129",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_StorageJar"
+        },
+        "Transform": {
+          "Translation": [
+            5.7,
+            0,
+            1.85
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_storage_jar.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1130",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.3,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.215,
+            0.3,
+            0.215
+          ]
+        }
+      },
+      "Parent": "1129"
+    },
+    {
+      "ID": "1131",
+      "Components": {
+        "Tag": {
+          "Tag": "Barmaid"
+        },
+        "Transform": {
+          "Translation": [
+            4.55,
+            0,
+            -0.35
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.35,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1132",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Peasant_Gloves",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
+          ],
+          "Shapes": [
+            {
+              "Name": "Body_Stout",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.6
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.4
+            },
+            {
+              "Name": "Chin_Strong",
+              "Weight": -0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle_Talking",
+          "BlendDuration": 0.2,
+          "Speed": 0.85
+        }
+      },
+      "Parent": "1131"
+    },
+    {
+      "ID": "1133",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_EndKeg"
+        },
+        "Transform": {
+          "Translation": [
+            3.8000000000000003,
+            0,
+            -2.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_keg.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1134",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.25,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.1785,
+            0.25,
+            0.1785
+          ]
+        }
+      },
+      "Parent": "1133"
+    },
+    {
+      "ID": "1135",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_EndCrate"
+        },
+        "Transform": {
+          "Translation": [
+            3.7,
+            0,
+            2.75
+          ],
+          "Rotation": [
+            0,
+            8,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/crate/crate_small.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1136",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.236,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.25,
+            0.236,
+            0.25
+          ]
+        }
+      },
+      "Parent": "1135"
+    },
+    {
+      "ID": "1137",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_EndBarrel"
+        },
+        "Transform": {
+          "Translation": [
+            4.2,
+            0,
+            3.8
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_water.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1138",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.255,
+            0.375,
+            0.255
+          ]
+        }
+      },
+      "Parent": "1137"
+    },
+    {
+      "ID": "1139",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_BarBlocker"
+        },
+        "Transform": {
+          "Translation": [
+            3.96,
+            1.25,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.1,
+            2.5,
+            9.0
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1140",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNorth"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            -1.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_kitchen.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1141",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.8,
+            0.0225,
+            0.4
+          ]
+        }
+      },
+      "Parent": "1140"
+    },
+    {
+      "ID": "1142",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1140"
+    },
+    {
+      "ID": "1143",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1140"
+    },
+    {
+      "ID": "1144",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1140"
+    },
+    {
+      "ID": "1145",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1140"
+    },
+    {
+      "ID": "1146",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNorth_Bench0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            -2.22
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bench/bench_long.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1147",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.23,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.2,
+            0.23,
+            0.16
+          ]
+        }
+      },
+      "Parent": "1146"
+    },
+    {
+      "ID": "1148",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNorth_Bench2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            -0.98
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bench/bench_long.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1149",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.23,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.2,
+            0.23,
+            0.16
+          ]
+        }
+      },
+      "Parent": "1148"
+    },
+    {
+      "ID": "1150",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSouth"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            1.7
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_kitchen.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1151",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.8,
+            0.0225,
+            0.4
+          ]
+        }
+      },
+      "Parent": "1150"
+    },
+    {
+      "ID": "1152",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1150"
+    },
+    {
+      "ID": "1153",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1150"
+    },
+    {
+      "ID": "1154",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            -0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1150"
+    },
+    {
+      "ID": "1155",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.6925,
+            0.3575,
+            0.2925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3575,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1150"
+    },
+    {
+      "ID": "1156",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSouth_Bench0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            1.08
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bench/bench_long.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1157",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.23,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.2,
+            0.23,
+            0.16
+          ]
+        }
+      },
+      "Parent": "1156"
+    },
+    {
+      "ID": "1158",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSouth_Bench2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            2.32
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bench/bench_long.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1159",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.23,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            1.2,
+            0.23,
+            0.16
+          ]
+        }
+      },
+      "Parent": "1158"
+    },
+    {
+      "ID": "1160",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNE"
+        },
+        "Transform": {
+          "Translation": [
+            1.7,
+            0,
+            -2.7
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_small.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1161",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7175,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.45,
+            0.0225,
+            0.3
+          ]
+        }
+      },
+      "Parent": "1160"
+    },
+    {
+      "ID": "1162",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1160"
+    },
+    {
+      "ID": "1163",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1160"
+    },
+    {
+      "ID": "1164",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1160"
+    },
+    {
+      "ID": "1165",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1160"
+    },
+    {
+      "ID": "1166",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNE_Chair0"
+        },
+        "Transform": {
+          "Translation": [
+            1.08,
+            0,
+            -2.7
+          ],
+          "Rotation": [
+            0,
+            -96,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chair/chair_plain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1167",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.225,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1166"
+    },
+    {
+      "ID": "1168",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.685,
+            0.2327
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.235,
+            0.0727
+          ]
+        }
+      },
+      "Parent": "1166"
+    },
+    {
+      "ID": "1169",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableNE_Chair2"
+        },
+        "Transform": {
+          "Translation": [
+            2.32,
+            0,
+            -2.7
+          ],
+          "Rotation": [
+            0,
+            96,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chair/chair_plain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1170",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.225,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1169"
+    },
+    {
+      "ID": "1171",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.685,
+            0.2327
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.235,
+            0.0727
+          ]
+        }
+      },
+      "Parent": "1169"
+    },
+    {
+      "ID": "1172",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSE"
+        },
+        "Transform": {
+          "Translation": [
+            1.7,
+            0,
+            2.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/table/table_small.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1173",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.7175,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.45,
+            0.0225,
+            0.3
+          ]
+        }
+      },
+      "Parent": "1172"
+    },
+    {
+      "ID": "1174",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1172"
+    },
+    {
+      "ID": "1175",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider2"
+        },
+        "Transform": {
+          "Translation": [
+            -0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1172"
+    },
+    {
+      "ID": "1176",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider3"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            -0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1172"
+    },
+    {
+      "ID": "1177",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider4"
+        },
+        "Transform": {
+          "Translation": [
+            0.3425,
+            0.3475,
+            0.1925
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.0375,
+            0.3475,
+            0.0375
+          ]
+        }
+      },
+      "Parent": "1172"
+    },
+    {
+      "ID": "1178",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSE_Chair0"
+        },
+        "Transform": {
+          "Translation": [
+            1.08,
+            0,
+            2.6
+          ],
+          "Rotation": [
+            0,
+            -96,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chair/chair_plain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1179",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.225,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1178"
+    },
+    {
+      "ID": "1180",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.685,
+            0.2327
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.235,
+            0.0727
+          ]
+        }
+      },
+      "Parent": "1178"
+    },
+    {
+      "ID": "1181",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TableSE_Chair2"
+        },
+        "Transform": {
+          "Translation": [
+            2.32,
+            0,
+            2.6
+          ],
+          "Rotation": [
+            0,
+            96,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chair/chair_plain.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1182",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.225,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1181"
+    },
+    {
+      "ID": "1183",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.685,
+            0.2327
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.235,
+            0.0727
+          ]
+        }
+      },
+      "Parent": "1181"
+    },
+    {
+      "ID": "1184",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Candle0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0.76,
+            -1.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_stub.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1185",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.032,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.032,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1184"
+    },
+    {
+      "ID": "1186",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.069,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1184"
+    },
+    {
+      "ID": "1187",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 2.2,
+          "Range": 3.6,
+          "Flicker": 0.12,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1186"
+    },
+    {
+      "ID": "1188",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_1"
+        },
+        "Transform": {
+          "Translation": [
+            -2.15,
+            0.76,
+            -1.78
+          ],
+          "Rotation": [
+            0,
+            160,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1189",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1188"
+    },
+    {
+      "ID": "1190",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.12,
+            0.76,
+            -1.42
+          ],
+          "Rotation": [
+            0,
+            20,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1191",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1190"
+    },
+    {
+      "ID": "1192",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tableware_3"
+        },
+        "Transform": {
+          "Translation": [
+            -1.3,
+            0.76,
+            -1.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_trencher.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1193",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.009,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.13,
+            0.009,
+            0.104
+          ]
+        }
+      },
+      "Parent": "1192"
+    },
+    {
+      "ID": "1194",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_pottery_4"
+        },
+        "Transform": {
+          "Translation": [
+            -0.98,
+            0.76,
+            -1.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1195",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.135,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.135,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1194"
+    },
+    {
+      "ID": "1196",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Candle5"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0.76,
+            1.7
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_stub.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1197",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.032,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.032,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1196"
+    },
+    {
+      "ID": "1198",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.069,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1196"
+    },
+    {
+      "ID": "1199",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 2.2,
+          "Range": 3.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1198"
+    },
+    {
+      "ID": "1200",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_6"
+        },
+        "Transform": {
+          "Translation": [
+            -1.15,
+            0.76,
+            1.52
+          ],
+          "Rotation": [
+            0,
+            200,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1201",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1200"
+    },
+    {
+      "ID": "1202",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_7"
+        },
+        "Transform": {
+          "Translation": [
+            -2.05,
+            0.76,
+            1.9
+          ],
+          "Rotation": [
+            0,
+            -10,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1203",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1202"
+    },
+    {
+      "ID": "1204",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tableware_8"
+        },
+        "Transform": {
+          "Translation": [
+            -2.3,
+            0.76,
+            1.55
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tableware/tableware_plate.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1205",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.12,
+            0.01,
+            0.12
+          ]
+        }
+      },
+      "Parent": "1204"
+    },
+    {
+      "ID": "1206",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_bottle_9"
+        },
+        "Transform": {
+          "Translation": [
+            -0.95,
+            0.76,
+            1.85
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1207",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.0985,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.058,
+            0.0985,
+            0.058
+          ]
+        }
+      },
+      "Parent": "1206"
+    },
+    {
+      "ID": "1208",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Candle10"
+        },
+        "Transform": {
+          "Translation": [
+            1.7,
+            0.74,
+            -2.7
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_stub.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1209",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.032,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.032,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1210",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.069,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1208"
+    },
+    {
+      "ID": "1211",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 2.2,
+          "Range": 3.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1210"
+    },
+    {
+      "ID": "1212",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_11"
+        },
+        "Transform": {
+          "Translation": [
+            1.45,
+            0.74,
+            -2.72
+          ],
+          "Rotation": [
+            0,
+            260,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_pewter.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1213",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.07,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.048,
+            0.07,
+            0.048
+          ]
+        }
+      },
+      "Parent": "1212"
+    },
+    {
+      "ID": "1214",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Candle12"
+        },
+        "Transform": {
+          "Translation": [
+            1.7,
+            0.74,
+            2.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_stub.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1215",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.032,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.04,
+            0.032,
+            0.04
+          ]
+        }
+      },
+      "Parent": "1214"
+    },
+    {
+      "ID": "1216",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.069,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.07,
+          "Radius": 0.014,
+          "Intensity": 4.0
+        }
+      },
+      "Parent": "1214"
+    },
+    {
+      "ID": "1217",
+      "Components": {
+        "Tag": {
+          "Tag": "Light"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.68,
+            0.36
+          ],
+          "Intensity": 2.2,
+          "Range": 3.6,
+          "Flicker": 0.12,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1216"
+    },
+    {
+      "ID": "1218",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_tankard_13"
+        },
+        "Transform": {
+          "Translation": [
+            1.9,
+            0.74,
+            2.5
+          ],
+          "Rotation": [
+            0,
+            80,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1219",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.075,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.05,
+            0.075,
+            0.05
+          ]
+        }
+      },
+      "Parent": "1218"
+    },
+    {
+      "ID": "1220",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_pottery_14"
+        },
+        "Transform": {
+          "Translation": [
+            1.55,
+            0.74,
+            2.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_mug.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1221",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.055,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.047,
+            0.055,
+            0.047
+          ]
+        }
+      },
+      "Parent": "1220"
+    },
+    {
+      "ID": "1222",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_Hat"
+        },
+        "Transform": {
+          "Translation": [
+            -2.15,
+            -0.04,
+            -1.92
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1223",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Head_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.4
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1222"
+    },
+    {
+      "ID": "1224",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_Woman"
+        },
+        "Transform": {
+          "Translation": [
+            -1.0,
+            -0.04,
+            -1.28
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1225",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hair_BuzzedFemale",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2,
+          "Speed": 0.93
+        }
+      },
+      "Parent": "1224"
+    },
+    {
+      "ID": "1226",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_Brother"
+        },
+        "Transform": {
+          "Translation": [
+            -1.15,
+            -0.04,
+            1.38
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1227",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2,
+          "Speed": 1.06
+        }
+      },
+      "Parent": "1226"
+    },
+    {
+      "ID": "1228",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_Braid"
+        },
+        "Transform": {
+          "Translation": [
+            -2.05,
+            -0.04,
+            2.02
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1229",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Hair_Under_Long",
+            "Hair_Under_BuzzedFemale",
+            "Cloak",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Hollow",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.7
+            },
+            {
+              "Name": "Head_Narrow",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2,
+          "Speed": 0.97
+        }
+      },
+      "Parent": "1228"
+    },
+    {
+      "ID": "1230",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_Hooded"
+        },
+        "Transform": {
+          "Translation": [
+            1.38,
+            -0.05,
+            -2.7
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1231",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hair_Beard",
+            "Hat_Felt",
+            "Hat_Cap",
+            "Helmet_Kettle",
+            "Hair_Under_SimpleParted",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Chin_Strong",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Brow_Heavy",
+              "Weight": 0.8
+            },
+            {
+              "Name": "Face_Long",
+              "Weight": 0.3
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2,
+          "Speed": 1.03
+        }
+      },
+      "Parent": "1230"
+    },
+    {
+      "ID": "1232",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_AtBar"
+        },
+        "Transform": {
+          "Translation": [
+            3.05,
+            0.12,
+            -0.2
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.4,
+          "Offset": [
+            0,
+            0.7,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1233",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Male.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldron",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet_Boots",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hair_SimpleParted",
+            "Hair_Buzzed",
+            "Hat_Felt",
+            "Helmet_Kettle",
+            "Hair_Under_Buzzed",
+            "Armour_Gambeson",
+            "Armour_Breastplate",
+            "Cloak",
+            "Hair_Tonsure",
+            "Hair_Ponytail"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Sitting_Idle",
+          "BlendDuration": 0.2,
+          "Speed": 0.9
+        }
+      },
+      "Parent": "1232"
+    },
+    {
+      "ID": "1234",
+      "Components": {
+        "Tag": {
+          "Tag": "Customer_ByFire"
+        },
+        "Transform": {
+          "Translation": [
+            1.55,
+            0,
+            -3.35
+          ],
+          "Rotation": [
+            0,
+            125,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CapsuleCollider": {
+          "Radius": 0.3,
+          "HalfHeight": 0.6,
+          "Offset": [
+            0,
+            0.9,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1235",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Female.glb",
+          "HiddenNodes": [
+            "Ranger_Acc_Pauldrons",
+            "Ranger_Arms",
+            "Ranger_Arms_Bracer",
+            "Ranger_Body",
+            "Ranger_Body_Belt_1",
+            "Ranger_Body_Belt_2",
+            "Ranger_Feet",
+            "Ranger_Head_Hood",
+            "Ranger_Legs",
+            "Hands",
+            "Dress_Bodice",
+            "Dress_Sleeves",
+            "Dress_Skin",
+            "Dress_Overskirt",
+            "Dress_Underskirt",
+            "Dress_Belt",
+            "Blouse_Body",
+            "Blouse_Sleeves",
+            "Blouse_Skirt",
+            "Blouse_Sash",
+            "Hair_Long",
+            "Hair_Braid",
+            "Hair_Loose",
+            "Hair_Loose_Back",
+            "Hair_Buns",
+            "Hair_BuzzedFemale",
+            "Hat_Cap",
+            "Hair_Under_BuzzedFemale",
+            "Hair_Ponytail",
+            "Hair_Braid_Back"
+          ],
+          "Shapes": [
+            {
+              "Name": "Cheeks_Full",
+              "Weight": 1.0
+            },
+            {
+              "Name": "Jaw_Wide",
+              "Weight": 0.5
+            },
+            {
+              "Name": "Nose_Big",
+              "Weight": 0.5
+            }
+          ]
+        },
+        "Animator": {
+          "Clip": "Idle_FoldArms",
+          "BlendDuration": 0.2,
+          "Speed": 0.9
+        }
+      },
+      "Parent": "1234"
+    },
+    {
+      "ID": "1236",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Still"
+        },
+        "Transform": {
+          "Translation": [
+            -5.072,
+            0,
+            -3.975
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/still/still_copper.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1237",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.33,
+            0.95,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.48,
+            0.95,
+            0.48
+          ]
+        }
+      },
+      "Parent": "1236"
+    },
+    {
+      "ID": "1238",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.65,
+            0.69,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.69,
+            0.22
+          ]
+        }
+      },
+      "Parent": "1236"
+    },
+    {
+      "ID": "1239",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Stove"
+        },
+        "Transform": {
+          "Translation": [
+            -2.95,
+            0,
+            -4.095
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/stove/stove_box.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1240",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.42,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.37,
+            0.42,
+            0.295
+          ]
+        }
+      },
+      "Parent": "1239"
+    },
+    {
+      "ID": "1241",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            1.94,
+            0.11
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            1.1,
+            0.08
+          ]
+        }
+      },
+      "Parent": "1239"
+    },
+    {
+      "ID": "1242",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_StillGlow"
+        },
+        "Transform": {
+          "Translation": [
+            -4.65,
+            0.35,
+            -3.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.42,
+            0.12
+          ],
+          "Intensity": 1.6,
+          "Range": 2.8,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1243",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_StoveGlow"
+        },
+        "Transform": {
+          "Translation": [
+            -2.95,
+            0.35,
+            -3.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.42,
+            0.12
+          ],
+          "Intensity": 1.4,
+          "Range": 2.6,
+          "Flicker": 0.05,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1244",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Steam"
+        },
+        "Transform": {
+          "Translation": [
+            -4.6,
+            2.35,
+            -3.95
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "FogVolume": {
+          "Shape": "Sphere",
+          "HalfExtents": [
+            0.55,
+            0.7,
+            0.45
+          ],
+          "Density": 0.9,
+          "EdgeFade": 0.5,
+          "Color": [
+            0.9,
+            0.9,
+            0.95
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1245",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.75,
+            1.55,
+            -4.37
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1246",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1245"
+    },
+    {
+      "ID": "1247",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1245"
+    },
+    {
+      "ID": "1248",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch1"
+        },
+        "Transform": {
+          "Translation": [
+            1.75,
+            1.55,
+            -4.37
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1249",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1248"
+    },
+    {
+      "ID": "1250",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1248"
+    },
+    {
+      "ID": "1251",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch2"
+        },
+        "Transform": {
+          "Translation": [
+            -5.87,
+            1.55,
+            -1.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1252",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1251"
+    },
+    {
+      "ID": "1253",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1251"
+    },
+    {
+      "ID": "1254",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch3"
+        },
+        "Transform": {
+          "Translation": [
+            -5.87,
+            1.55,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1255",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1254"
+    },
+    {
+      "ID": "1256",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1254"
+    },
+    {
+      "ID": "1257",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch4"
+        },
+        "Transform": {
+          "Translation": [
+            5.87,
+            1.55,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1258",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1257"
+    },
+    {
+      "ID": "1259",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1257"
+    },
+    {
+      "ID": "1260",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch5"
+        },
+        "Transform": {
+          "Translation": [
+            5.87,
+            1.55,
+            2.4
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1261",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1260"
+    },
+    {
+      "ID": "1262",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": false
+        }
+      },
+      "Parent": "1260"
+    },
+    {
+      "ID": "1263",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch6"
+        },
+        "Transform": {
+          "Translation": [
+            1.6,
+            1.55,
+            4.37
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1264",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1263"
+    },
+    {
+      "ID": "1265",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1263"
+    },
+    {
+      "ID": "1266",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Music"
+        },
+        "Transform": {
+          "Translation": [
+            -1.0,
+            2.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/TavernMusic_01.wav",
+          "Loop": false,
+          "PlayOnStart": false,
+          "Spatial": false,
+          "Volume": 0.45
+        },
+        "Script": {
+          "Script": "Scripts/World/Playlist.lua",
+          "Properties": {
+            "clips": "Audio/Generated/TavernMusic_01.wav,Audio/Generated/TavernMusic_02.wav,Audio/Generated/TavernMusic_03.wav,Audio/Generated/TavernMusic_04.wav"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1267",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Murmur"
+        },
+        "Transform": {
+          "Translation": [
+            -1.0,
+            1.4,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/TavernMurmur_01.wav",
+          "Loop": true,
+          "PlayOnStart": true,
+          "Spatial": false,
+          "Volume": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1268",
+      "Components": {
+        "Tag": {
+          "Tag": "Player"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            0.05,
+            3.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "CharacterController": {
+          "Radius": 0.3,
+          "Height": 1.8
+        },
+        "PerceptionTarget": {
+          "Reflectance": 0.25,
+          "ReflectanceFromModel": true
+        },
+        "AudioListener": {},
+        "FogOfWar": {},
+        "Script": {
+          "Script": "Scripts/Player.lua"
+        }
+      }
+    },
+    {
+      "ID": "1269",
+      "Components": {
+        "Tag": {
+          "Tag": "Model"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Characters/Thief.glb",
+          "HiddenNodes": []
+        },
+        "Animator": {
+          "Clip": "Idle",
+          "BlendDuration": 0.2
+        }
+      },
+      "Parent": "1268"
+    },
+    {
+      "ID": "1270",
+      "Components": {
+        "Tag": {
+          "Tag": "Crossbow"
+        },
+        "Transform": {
+          "Translation": [
+            0.02,
+            0.0,
+            -0.21
+          ],
+          "Rotation": [
+            90,
+            0,
+            -20
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_crossbow.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "spine_03",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1269"
+    },
+    {
+      "ID": "1271",
+      "Components": {
+        "Tag": {
+          "Tag": "Blackjack"
+        },
+        "Transform": {
+          "Translation": [
+            -0.18,
+            -0.02,
+            0.06
+          ],
+          "Rotation": [
+            95.8,
+            78.3,
+            -90
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weapon/weapon_blackjack.glb",
+          "CastShadows": true
+        },
+        "BoneAttachment": {
+          "Bone": "pelvis",
+          "FollowRotation": true
+        }
+      },
+      "Parent": "1269"
+    },
+    {
+      "ID": "1272",
+      "Components": {
+        "Tag": {
+          "Tag": "Camera"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            1.6,
+            3.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Camera": {
+          "VerticalFOV": 65.0,
+          "NearClip": 0.05,
+          "FarClip": 100.0
+        }
+      }
+    }
+  ]
+}

@@ -186,6 +186,19 @@ float PointShadow(GPULight light, float3 worldPosition, float3 normal, float noi
 // ---------------------------------------------------------------------------------------------
 
 // pixel: the pixel's position (SV_Position.xy), which picks its light cluster with viewDepth.
+// Specular anti-aliasing (geometric normal variance, after Tokuyoshi and Kaplanyan): where the normal turns fast across a
+// pixel (a thin brass rail, a curved rim), the highlight would flicker from pixel to pixel; widen the lobe by the normal's
+// spread over the pixel instead. Pixel shaders only (screen-space derivatives).
+float SpecularAntiAliasedRoughness(float3 N, float roughness)
+{
+	float3 du = ddx(N);
+	float3 dv = ddy(N);
+	float variance = 0.25 * (dot(du, du) + dot(dv, dv));
+	float kernel = min(2.0 * variance, 0.18);
+	float alpha = roughness * roughness;
+	return sqrt(sqrt(saturate(alpha * alpha + kernel)));
+}
+
 float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metallic, float roughness, float2 pixel, float viewDepth, float noise)
 {
 	float3 result = 0.0;

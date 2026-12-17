@@ -73,6 +73,8 @@ struct ViewConstants
 	float ClusterNear;
 	float ClusterScale;
 	uint RoomCount;           // rooms dimming the sky's light (g_Rooms)
+	float SSAODirect;         // how much ambient occlusion also dims the lamps' light (0-1)
+	float3 ViewPadding;
 };
 
 struct GPULight

@@ -175,6 +175,8 @@ namespace Penumbra {
 			v("SSAOEnabled", c.SSAOEnabled);
 			v("SSAORadius", c.SSAORadius);
 			v("SSAOIntensity", c.SSAOIntensity);
+			v("SSAOFineRadius", c.SSAOFineRadius);
+			v("SSAODirect", c.SSAODirect);
 			v("BloomIntensity", c.BloomIntensity);
 			v("Sound", Group);
 			v("AmbientNoise", c.AmbientNoise);

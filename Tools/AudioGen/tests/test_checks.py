@@ -114,6 +114,17 @@ class LoopTests(unittest.TestCase):
         self.assertLess(checks.loop_seam(looped), checks.LOOP_SEAM_DB)
         self.assertEqual(looped.shape[1], 8 * RATE)
 
+    def test_a_seamless_loop_measures_a_finite_seam(self):
+        # The last sample equals the first: no jump. The measure is written to JSON (the listening room reads it), so it
+        # must be a number, not -inf.
+        wave = sine(freq=50.0, seconds=0.2, amplitude=0.5)
+        wave[..., -1] = wave[..., 0]
+        seam = checks.loop_seam(wave)
+        self.assertTrue(math.isfinite(seam))
+        self.assertEqual(seam, checks.SEAM_FLOOR_DB)
+        measures, _ = checks.check(wave, RATE, "ambience", loop=True)
+        json.dumps(measures, allow_nan=False)
+
     def test_a_cut_through_a_low_tone_jumps(self):
         # 10.25 periods of a slow wave: the end is at the crest, the start at zero.
         cut = sine(freq=41.0, seconds=0.25, amplitude=0.5)
