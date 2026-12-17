@@ -2446,8 +2446,9 @@ TEST_SUITE("World")
 		Level lab("Scenes/CharacterLab.pscene");
 		const std::vector<std::string> faceShapes = { "Jaw_Wide", "Chin_Strong", "Nose_Big", "Brow_Heavy", "Cheeks_Full", "Cheeks_Hollow",
 			"Head_Wide", "Head_Narrow", "Face_Long" };
-		// The townsfolk's files also carry the body's shape (Body_Stout: the barmaid); the thief and the witch keep theirs.
-		const std::set<std::string> stoutFiles = { "Models/Characters/Male.glb", "Models/Characters/Female.glb" };
+		// Every file also carries the body's shape (Body_Stout: the barmaid), the import adds it to all four.
+		const std::set<std::string> stoutFiles = { "Models/Characters/Male.glb", "Models/Characters/Female.glb",
+			"Models/Characters/Thief.glb", "Models/Characters/Witch.glb" };
 		for (const char* file : { "Models/Characters/Male.glb", "Models/Characters/Thief.glb", "Models/Characters/Female.glb",
 				 "Models/Characters/Witch.glb" })
 		{
@@ -2482,8 +2483,11 @@ TEST_SUITE("World")
 				float largest = 0.0f, lowest = 10.0f;
 				for (size_t i = 0; i < shape.Vertices.size(); i++)
 				{
-					largest = std::max(largest, glm::length(shape.PositionOffsets[i]));
-					lowest = std::min(lowest, mesh->Vertices[shape.Vertices[i]].Position.y);
+					const float moved = glm::length(shape.PositionOffsets[i]);
+					largest = std::max(largest, moved);
+					// The shapes carry their normals too: a vertex whose normal alone changes does not move.
+					if (moved > 1e-4f)
+						lowest = std::min(lowest, mesh->Vertices[shape.Vertices[i]].Position.y);
 				}
 				CHECK(largest > 0.004f);  // visible: millimetres, not microns
 				CHECK(largest < 0.03f);   // a face, not a new head

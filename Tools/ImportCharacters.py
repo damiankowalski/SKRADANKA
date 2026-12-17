@@ -20,8 +20,8 @@ What it does, per file:
   leather and buckles and tints the hair, which the pack leaves white for tinting; textures are scaled down (outfits
   1024, skin and hair 512) and stored as JPEG, except textures with alpha;
 * face shapes (shape keys, glTF morph targets; MeshComponent.Shapes in the engine): FACE_SHAPES, offset fields around
-  the head's landmarks (nose, chin, eyes) on every part of the head, beard and hood included (positions only:
-  the offsets are millimetres, the normals stay);
+  the head's landmarks (nose, chin, eyes) on every part of the head, beard and hood included, with their normals
+  (the face is first subdivided once, Catmull-Clark, so a cheek no longer reads as a flat triangle under a lamp);
 * body shapes (BODY_SHAPES, add_body_shapes): Body_Stout pushes every skinned part away from its bones (BODY_STOUT),
   the belly most, so clothes stay over the body;
 * material variants (glTF KHR_materials_variants, MeshComponent.Variant in the engine): other colourings of the same
@@ -423,6 +423,18 @@ def in_blender(packs, report_path, only=()):
         for m in obj.modifiers:
             if m.type == 'ARMATURE':
                 m.object = rig
+
+    def subdivide(mesh):
+        if mesh.data.shape_keys:
+            raise RuntimeError(f"{mesh.name}: shape keys before the subdivision")
+        modifier = mesh.modifiers.new("Smooth", 'SUBSURF')
+        modifier.levels = modifier.render_levels = 1
+        modifier.boundary_smooth = 'PRESERVE_CORNERS'
+        modifier.uv_smooth = 'PRESERVE_BOUNDARIES'
+        # Applied first, to the rest pose: the vertex groups (the skin weights) are interpolated with it.
+        with bpy.context.temp_override(object=mesh, active_object=mesh, selected_objects=[mesh]):
+            bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
 
     def head_only(mesh):
         import bmesh
@@ -2311,6 +2323,11 @@ def in_blender(packs, report_path, only=()):
             track.mute = True
 
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+        # The pack's head is low-poly (a cheek reads as a flat triangle under a lamp): one Catmull-Clark level on the
+        # face, before its shapes, so they are authored on the smooth surface (Roadmap, smoother character heads).
+        for o in meshes:
+            if o.name == "Face":
+                subdivide(o)
         add_face_shapes([o for o in meshes if o.name != "Cloak" and o.name != "Hands"
                         and not o.name.startswith(("Dress", "Blouse", "Hair_Loose_Back", "Witch", "Armour", "Hair_Ponytail", "Hair_Braid_Back"))])
         add_body_shapes([o for o in meshes if o.name not in HATS], rig)
@@ -2318,7 +2335,7 @@ def in_blender(packs, report_path, only=()):
         path = Path(out_dir) / name
         bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animation_mode='NLA_TRACKS',
                                   export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
-                                  export_morph=True, export_morph_normal=False, export_morph_animation=False,
+                                  export_morph=True, export_morph_normal=True, export_morph_animation=False,
                                   export_image_format='AUTO', export_cameras=False,
                                   export_lights=False, export_extras=False)
         if variant_images:

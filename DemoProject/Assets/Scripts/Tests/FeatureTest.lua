@@ -215,13 +215,13 @@ local function run(self)
     mesh.set_variant(guard_model, nil)
     test.equal(mesh.variant(guard_model), "", "mesh.set_variant(nil): the file's own colours")
 
-    -- face shapes (morph targets): the thief's file and the guard's carry the same nine; the guard's also the stout body
+    -- face shapes (morph targets): the thief's file and the guard's carry the same nine and the stout body
     local shape_names = {}
     for _, name in ipairs(mesh.shapes(model)) do shape_names[name] = true end
     local guard_shapes = {}
     for _, name in ipairs(mesh.shapes(guard_model)) do guard_shapes[name] = true end
     test.check(shape_names["Jaw_Wide"] and shape_names["Nose_Big"] and guard_shapes["Body_Stout"]
-        and #mesh.shapes(guard_model) == #mesh.shapes(model) + 1, "mesh.shapes")
+        and shape_names["Body_Stout"] and #mesh.shapes(guard_model) == #mesh.shapes(model), "mesh.shapes")
     mesh.set_shape(model, "Nose_Big", 0.7)
     test.near(mesh.shape(model, "Nose_Big"), 0.7, 1e-6, "mesh.set_shape / mesh.shape")
     test.equal(model:get("Mesh").Shapes[1].Name, "Nose_Big", "the weights are the Mesh component's Shapes")
