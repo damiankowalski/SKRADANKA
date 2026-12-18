@@ -1667,7 +1667,7 @@ namespace Penumbra {
 					draw.Constants.TextureFlags |= GPU::AllDecals;
 					break;
 				}
-				draw.Constants.DecalMask[i / 32] |= 1u << (i % 32);
+				draw.Constants.DecalMask[static_cast<glm::length_t>(i / 32)] |= 1u << (i % 32);
 			}
 		}
 		std::vector<bool> inRoom;
