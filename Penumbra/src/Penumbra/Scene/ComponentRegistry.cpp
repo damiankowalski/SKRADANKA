@@ -178,6 +178,13 @@ namespace Penumbra {
 			v("SSAOFineRadius", c.SSAOFineRadius);
 			v("SSAODirect", c.SSAODirect);
 			v("BloomIntensity", c.BloomIntensity);
+			v("Colour grading", Group);
+			v("ShadowTint", c.ShadowTint);
+			v("HighlightTint", c.HighlightTint);
+			v("Saturation", c.Saturation);
+			v("Contrast", c.Contrast);
+			v("Vignette", c.Vignette);
+			v("Grain", c.Grain);
 			v("Sound", Group);
 			v("AmbientNoise", c.AmbientNoise);
 		}

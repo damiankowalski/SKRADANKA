@@ -1748,6 +1748,56 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Colour grading: neutral values change nothing; tints, saturation, contrast and the vignette do what they say")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.3f, 0.2f, 0.1f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 60.0f, 0.5f, 60.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		const RenderCamera camera = fixture.Camera();
+		const uint32_t middleX = RendererFixture::Width / 2, middleY = RendererFixture::Height * 3 / 4;
+		auto middle = [&](const std::vector<uint8_t>& pixels) { return RendererFixture::Pixel(pixels, middleX, middleY); };
+		auto corner = [&](const std::vector<uint8_t>& pixels) { return RendererFixture::Pixel(pixels, 1, RendererFixture::Height - 2); };
+
+		const std::vector<uint8_t> plain = fixture.RenderFrame(camera);
+		environment.ShadowTint = environment.HighlightTint = glm::vec3(1.0f);
+		environment.Saturation = environment.Contrast = 1.0f;
+		CHECK(fixture.RenderFrame(camera) == plain);                       // neutral: the same picture to the bit
+		const glm::vec3 base = middle(plain);
+		REQUIRE(base.r > base.b + 0.05f);                                  // a warm floor
+
+		environment.Saturation = 0.0f;
+		const glm::vec3 grey = middle(fixture.RenderFrame(camera));
+		CHECK(std::abs(grey.r - grey.b) < 0.01f);
+		environment.Saturation = 1.0f;
+
+		environment.ShadowTint = environment.HighlightTint = glm::vec3(0.8f, 0.9f, 1.2f);
+		const glm::vec3 cool = middle(fixture.RenderFrame(camera));
+		CHECK(cool.b - cool.r > base.b - base.r);                          // cooler
+		environment.ShadowTint = environment.HighlightTint = glm::vec3(1.0f);
+
+		environment.Contrast = 1.5f;
+		const glm::vec3 contrasted = middle(fixture.RenderFrame(camera));
+		CHECK(Math::Luminance(contrasted) != doctest::Approx(Math::Luminance(base)).epsilon(0.02));
+		environment.Contrast = 1.0f;
+
+		environment.Vignette = 0.8f;
+		const std::vector<uint8_t> vignetted = fixture.RenderFrame(camera);
+		CHECK(Math::Luminance(corner(vignetted)) < 0.7f * Math::Luminance(corner(plain)));
+		CHECK(Math::Luminance(middle(vignetted)) == doctest::Approx(Math::Luminance(base)).epsilon(0.03));
+		environment.Vignette = 0.0f;
+
+		environment.Grain = 0.5f;
+		const std::vector<uint8_t> grainy = fixture.RenderFrame(camera);
+		CHECK(grainy != plain);
+		CHECK(Math::Luminance(middle(grainy)) == doctest::Approx(Math::Luminance(base)).epsilon(0.3));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("A room's bounce light fills its corners its lamp does not reach, on screen as for the guards")
 	{
 		// A lamp of short range in a room: without Bounce the far end of its floor is black; with Bounce 0.4 the room's

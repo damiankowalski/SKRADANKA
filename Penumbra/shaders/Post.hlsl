@@ -167,6 +167,8 @@ float4 PSBloomUpsample(FullscreenOutput input) : SV_Target0
 // =============================================================================================
 // Tonemapping: exposure, bloom composite, fog of war, ACES fitted curve, sRGB encoding.
 // Params0: x fog of war on (1), y brightness and z saturation left where the player does not see.
+// Colour grading (EnvironmentComponent): Params1 rgb the shadows' tint, w saturation; Params2 rgb the highlights' tint,
+// w contrast; Params3 x vignette, y grain. Neutral values (1, 1, 1, 0, 0) leave the picture exactly as it was.
 // =============================================================================================
 
 Texture2D<float4> g_HDR : register(t0);
@@ -182,6 +184,33 @@ float3 ACESFitted(float3 color)
 	float3 a = color * (color + 0.0245786) - 0.000090537;
 	float3 b = color * (0.983729 * color + 0.4329510) + 0.238081;
 	color = mul(OutputMatrix, a / b);
+	return saturate(color);
+}
+
+// Colour grading on the tone-mapped (display linear) colour: split toning, saturation, contrast about mid grey, a
+// vignette and film grain.
+float3 Grade(float3 color, float2 uv, float2 pixel)
+{
+	float lum = Luminance(color);
+	color *= lerp(g_Post.Params1.rgb, g_Post.Params2.rgb, smoothstep(0.0, 0.5, lum));
+	color = max(lerp(Luminance(color).xxx, color, g_Post.Params1.w), 0.0);
+	float contrast = g_Post.Params2.w;
+	if (contrast != 1.0)
+		color = 0.18 * pow(color / 0.18, contrast);
+	float vignette = g_Post.Params3.x;
+	if (vignette > 0.0)
+	{
+		float2 offset = (uv - 0.5) * float2(g_View.ViewportSize.x * g_View.InvViewportSize.y, 1.0);
+		float reach = length(offset) / length(float2(g_View.ViewportSize.x * g_View.InvViewportSize.y, 1.0) * 0.5);
+		color *= 1.0 - vignette * smoothstep(0.35, 1.0, reach);
+	}
+	float grain = g_Post.Params3.y;
+	if (grain > 0.0)
+	{
+		float2 shift = float2(frac(g_View.Time * 7.31), frac(g_View.Time * 3.17)) * float2(173.0, 311.0);
+		float noise = InterleavedGradientNoise(pixel + shift) - 0.5;
+		color *= 1.0 + noise * grain * 0.5;
+	}
 	return saturate(color);
 }
 
@@ -203,6 +232,7 @@ float4 PSTonemap(FullscreenOutput input) : SV_Target0
 		color = lerp(Luminance(color).xxx, color, saturation) * lerp(g_Post.Params0.y, 1.0, seen);
 	}
 	color = ACESFitted(color);
+	color = Grade(color, input.TexCoord, input.Position.xy);
 	// Tiny dither breaks up banding in dark gradients (a stealth game lives in them).
 	float dither = (InterleavedGradientNoise(input.Position.xy) - 0.5) / 255.0;
 	return float4(LinearToSRGB(color) + dither, 1.0);

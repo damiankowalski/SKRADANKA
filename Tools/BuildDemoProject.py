@@ -875,7 +875,7 @@ def add_world_events(doc, windows=(), dogs_position=(0, 1, 30)):
                     "Properties": {"windows": ",".join(windows), "dogs_position": list(dogs_position)}})
 
 
-def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08, fog_scattering=None, occlusion=None):
+def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08, fog_scattering=None, occlusion=None, grading=None):
     environment = {"EnvironmentMap": "Environment/NightSky_1k.hdr", "EnvironmentIntensity": map_intensity,
                    "SkyboxIntensity": 0.6, "AmbientColor": [ambient, ambient, ambient * 1.4], "Exposure": 1.4,
                    "FogDensity": fog, "FogColor": [0.02, 0.025, 0.035], "SSAOEnabled": True, "BloomIntensity": 0.05}
@@ -883,6 +883,8 @@ def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08,
         environment["FogScattering"] = fog_scattering  # how much lamp light the fog sends to the eye (docs/Fog.md)
     if occlusion is not None:
         environment.update(occlusion)  # SSAORadius, SSAOIntensity, SSAOFineRadius, SSAODirect
+    if grading is not None:
+        environment.update(grading)  # ShadowTint, HighlightTint, Saturation, Contrast, Vignette, Grain
     doc.add("Environment", Transform=transform(), Environment=environment)
     doc.add("Moon", Transform=transform(rotation=(-35, 140, 0)),
             DirectionalLight={"Color": [0.55, 0.65, 1.0], "Intensity": moon, "CastShadows": True, "ShadowSoftness": 1.5})
@@ -3129,6 +3131,10 @@ TAVERN_GRIME = (0.6, 0.7)
 # The hall's bounce light (RoomComponent::Bounce): dark stone, wood and soot give back little; 0.15 lifts the shadowed
 # sides of people and furniture and keeps the corners dark enough to hide in (0.3 flattened the room).
 TAVERN_BOUNCE = 0.15
+# The hall's colour grading (EnvironmentComponent): cooler shadows under warmer lamp light, a little contrast, a soft
+# vignette and fine grain. Stronger settings were tried (2026-12-17) and lost the dark detail the thief hides in.
+TAVERN_GRADING = {"ShadowTint": [0.92, 0.97, 1.08], "HighlightTint": [1.04, 1.0, 0.94], "Contrast": 1.08,
+                  "Vignette": 0.3, "Grain": 0.12}
 TAVERN_STONE_TILE = 1.6    # metres of wall one repeat of the stone texture covers (stones about 0.35 m high)
 TAVERN_BAR_X = 3.6         # the bar's middle line (it runs along Z)
 TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up
@@ -3404,7 +3410,8 @@ def tavern_torches(doc):
 
 def build_tavern():
     doc = Document("PenumbraScene")
-    add_environment(doc, ambient=0.01, map_intensity=0.05, fog=0.0, moon=0.0, fog_scattering=0.35, occlusion=TAVERN_OCCLUSION)
+    add_environment(doc, ambient=0.01, map_intensity=0.05, fog=0.0, moon=0.0, fog_scattering=0.35, occlusion=TAVERN_OCCLUSION,
+                    grading=TAVERN_GRADING)
     hx, hz = TAVERN_HALF
     doc.add("Tavern_Room", Transform=transform((0, TAVERN_CEILING / 2, 0)),
             Room={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "SkyLight": 0.05, "Grime": TAVERN_GRIME[0],
