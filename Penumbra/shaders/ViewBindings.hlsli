@@ -19,6 +19,7 @@ StructuredBuffer<GPULightRoom> g_LightRooms : register(t10, space0); // each lig
 StructuredBuffer<uint4> g_ClusterCells : register(t11, space0);    // per light cluster: its lights' list (xy: first, count), its rooms' (zw)
 StructuredBuffer<uint> g_ClusterLights : register(t12, space0);    // the clusters' lists of light and room indices
 StructuredBuffer<GPURoom> g_Rooms : register(t13, space0);         // the rooms dimming the sky's light, smallest first
+StructuredBuffer<GPUDecal> g_Decals : register(t14, space0);       // the decals (Scene/DecalUtils.h)
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
@@ -128,6 +129,76 @@ float3 FillAt(float3 position)
 			return room.Fill.rgb;
 	}
 	return 0.0;
+}
+
+// Decals: keep in step with Scene/DecalUtils.cpp (Hash, ValueNoise, DecalNoise, DecalCoverage, ApplyDecals).
+float DecalHash(int3 c)
+{
+	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+	h = (h ^ (h >> 13)) * 1274126177u;
+	h ^= h >> 16;
+	return float(h & 0xFFFFFFu) / 16777215.0;
+}
+
+float DecalValueNoise(float3 p)
+{
+	float3 cell = floor(p);
+	float3 f = p - cell;
+	float3 u = f * f * (3.0 - 2.0 * f);
+	int3 c = int3(cell);
+	float x00 = lerp(DecalHash(c), DecalHash(c + int3(1, 0, 0)), u.x);
+	float x10 = lerp(DecalHash(c + int3(0, 1, 0)), DecalHash(c + int3(1, 1, 0)), u.x);
+	float x01 = lerp(DecalHash(c + int3(0, 0, 1)), DecalHash(c + int3(1, 0, 1)), u.x);
+	float x11 = lerp(DecalHash(c + int3(0, 1, 1)), DecalHash(c + int3(1, 1, 1)), u.x);
+	return lerp(lerp(x00, x10, u.y), lerp(x01, x11, u.y), u.z);
+}
+
+float DecalNoise(float3 p)
+{
+	return 0.65 * DecalValueNoise(p) + 0.35 * DecalValueNoise(p * 2.03 + 17.0);
+}
+
+// Lays one decal over the albedo where it holds the point, and makes the surface smoother where it is wet.
+void ApplyDecal(uint index, float4 p, inout float3 albedo, inout float roughness)
+{
+	{
+		GPUDecal decal = g_Decals[index];
+		float3 local = float3(dot(decal.Row0, p), dot(decal.Row1, p), dot(decal.Row2, p));
+		float3 inside = 1.0 - abs(local) / decal.HalfExtents.xyz;
+		if (any(inside <= 0.0))
+			return;
+		float softness = decal.HalfExtents.w;
+		float edge = smoothstep(0.0, softness, inside.x) * smoothstep(0.0, softness, inside.y) * smoothstep(0.0, softness, inside.z);
+		float breakup = decal.Params.x;
+		float noise = DecalNoise(local / decal.Params.y);
+		float from = breakup * (1.0 - edge);
+		float broken = breakup > 0.0 ? smoothstep(from, from + 0.35, noise) : 1.0;
+		float cover = decal.Color.w * edge * broken;
+		albedo = lerp(albedo, decal.Color.rgb, cover);
+		roughness = lerp(roughness, roughness * 0.35, cover * decal.Params.z);
+	}
+}
+
+// Every decal the draw's mask lists (DrawConstants::DecalMask; all of them past 64), in order.
+void ApplyDecals(DrawConstants draw, float3 position, inout float3 albedo, inout float roughness)
+{
+	float4 p = float4(position, 1.0);
+	if (draw.TextureFlags & 16)
+	{
+		for (uint index = 0; index < g_View.DecalCount; index++)
+			ApplyDecal(index, p, albedo, roughness);
+		return;
+	}
+	[unroll] for (uint word = 0; word < 2; word++)
+	{
+		uint mask = draw.DecalMask[word];
+		while (mask != 0)
+		{
+			uint bit = firstbitlow(mask);
+			mask &= mask - 1;
+			ApplyDecal(word * 32 + bit, p, albedo, roughness);
+		}
+	}
 }
 
 uint ListedLight(uint first, uint j, bool listed)

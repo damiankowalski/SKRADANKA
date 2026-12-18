@@ -9347,6 +9347,47 @@
       "ID": "1248",
       "Components": {
         "Tag": {
+          "Tag": "Tavern_TorchSoot0"
+        },
+        "Transform": {
+          "Translation": [
+            -1.75,
+            2.95,
+            -4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1249",
+      "Components": {
+        "Tag": {
           "Tag": "Tavern_Torch1"
         },
         "Transform": {
@@ -9377,7 +9418,7 @@
       }
     },
     {
-      "ID": "1249",
+      "ID": "1250",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9407,10 +9448,10 @@
           ]
         }
       },
-      "Parent": "1248"
+      "Parent": "1249"
     },
     {
-      "ID": "1250",
+      "ID": "1251",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9449,10 +9490,51 @@
           "CastShadows": false
         }
       },
-      "Parent": "1248"
+      "Parent": "1249"
     },
     {
-      "ID": "1251",
+      "ID": "1252",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot1"
+        },
+        "Transform": {
+          "Translation": [
+            1.75,
+            2.95,
+            -4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1253",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Torch2"
@@ -9485,7 +9567,7 @@
       }
     },
     {
-      "ID": "1252",
+      "ID": "1254",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9515,10 +9597,10 @@
           ]
         }
       },
-      "Parent": "1251"
+      "Parent": "1253"
     },
     {
-      "ID": "1253",
+      "ID": "1255",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9557,10 +9639,51 @@
           "CastShadows": true
         }
       },
-      "Parent": "1251"
+      "Parent": "1253"
     },
     {
-      "ID": "1254",
+      "ID": "1256",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot2"
+        },
+        "Transform": {
+          "Translation": [
+            -6.0,
+            2.95,
+            -1.6
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1257",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Torch3"
@@ -9574,114 +9697,6 @@
           "Rotation": [
             0,
             90,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/sconce/sconce_torch.glb",
-          "CastShadows": false
-        },
-        "Surface": {
-          "Material": "Wood",
-          "NoiseModifier": 0.5
-        }
-      }
-    },
-    {
-      "ID": "1255",
-      "Components": {
-        "Tag": {
-          "Tag": "Collider0"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.2,
-            0.01
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.06,
-            0.2,
-            0.14
-          ]
-        }
-      },
-      "Parent": "1254"
-    },
-    {
-      "ID": "1256",
-      "Components": {
-        "Tag": {
-          "Tag": "Flame"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.84,
-            0.2
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Flame": {
-          "Height": 0.38,
-          "Radius": 0.08,
-          "Intensity": 4.0
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.55,
-            0.25
-          ],
-          "Intensity": 6.0,
-          "Range": 7.5,
-          "Flicker": 0.18,
-          "CastShadows": false
-        }
-      },
-      "Parent": "1254"
-    },
-    {
-      "ID": "1257",
-      "Components": {
-        "Tag": {
-          "Tag": "Tavern_Torch4"
-        },
-        "Transform": {
-          "Translation": [
-            5.87,
-            1.55,
-            -1.2
-          ],
-          "Rotation": [
-            0,
-            -90,
             0
           ],
           "Scale": [
@@ -9770,13 +9785,203 @@
           "Intensity": 6.0,
           "Range": 7.5,
           "Flicker": 0.18,
-          "CastShadows": true
+          "CastShadows": false
         }
       },
       "Parent": "1257"
     },
     {
       "ID": "1260",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot3"
+        },
+        "Transform": {
+          "Translation": [
+            -6.0,
+            2.95,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1261",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Torch4"
+        },
+        "Transform": {
+          "Translation": [
+            5.87,
+            1.55,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sconce/sconce_torch.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1262",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.2,
+            0.01
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.06,
+            0.2,
+            0.14
+          ]
+        }
+      },
+      "Parent": "1261"
+    },
+    {
+      "ID": "1263",
+      "Components": {
+        "Tag": {
+          "Tag": "Flame"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.84,
+            0.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Flame": {
+          "Height": 0.38,
+          "Radius": 0.08,
+          "Intensity": 4.0
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.55,
+            0.25
+          ],
+          "Intensity": 6.0,
+          "Range": 7.5,
+          "Flicker": 0.18,
+          "CastShadows": true
+        }
+      },
+      "Parent": "1261"
+    },
+    {
+      "ID": "1264",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot4"
+        },
+        "Transform": {
+          "Translation": [
+            6.0,
+            2.95,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1265",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Torch5"
@@ -9809,7 +10014,7 @@
       }
     },
     {
-      "ID": "1261",
+      "ID": "1266",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9839,10 +10044,10 @@
           ]
         }
       },
-      "Parent": "1260"
+      "Parent": "1265"
     },
     {
-      "ID": "1262",
+      "ID": "1267",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9881,10 +10086,51 @@
           "CastShadows": false
         }
       },
-      "Parent": "1260"
+      "Parent": "1265"
     },
     {
-      "ID": "1263",
+      "ID": "1268",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot5"
+        },
+        "Transform": {
+          "Translation": [
+            6.0,
+            2.95,
+            2.4
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1269",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Torch6"
@@ -9917,7 +10163,7 @@
       }
     },
     {
-      "ID": "1264",
+      "ID": "1270",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9947,10 +10193,10 @@
           ]
         }
       },
-      "Parent": "1263"
+      "Parent": "1269"
     },
     {
-      "ID": "1265",
+      "ID": "1271",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -9989,10 +10235,259 @@
           "CastShadows": true
         }
       },
-      "Parent": "1263"
+      "Parent": "1269"
     },
     {
-      "ID": "1266",
+      "ID": "1272",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_TorchSoot6"
+        },
+        "Transform": {
+          "Translation": [
+            1.6,
+            2.95,
+            4.5
+          ],
+          "Rotation": [
+            0,
+            180,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.7,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1273",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_HearthSoot"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.95,
+            -4.38
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.75,
+            0.45,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.8,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1274",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Spill0"
+        },
+        "Transform": {
+          "Translation": [
+            2.85,
+            0,
+            -0.4
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.045,
+            0.03,
+            0.018
+          ],
+          "Strength": 0.55,
+          "Softness": 0.7,
+          "Breakup": 0.55,
+          "NoiseScale": 0.12,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.45,
+            0.06,
+            1.1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1275",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Spill1"
+        },
+        "Transform": {
+          "Translation": [
+            -1.6,
+            0,
+            -1.7
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.045,
+            0.03,
+            0.018
+          ],
+          "Strength": 0.55,
+          "Softness": 0.7,
+          "Breakup": 0.55,
+          "NoiseScale": 0.12,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.5,
+            0.06,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1276",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_Spill2"
+        },
+        "Transform": {
+          "Translation": [
+            -1.4,
+            0,
+            1.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.045,
+            0.03,
+            0.018
+          ],
+          "Strength": 0.55,
+          "Softness": 0.7,
+          "Breakup": 0.55,
+          "NoiseScale": 0.12,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.45,
+            0.06,
+            0.35
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1277",
+      "Components": {
+        "Tag": {
+          "Tag": "Tavern_WornPath"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            0,
+            2.4
+          ],
+          "Rotation": [
+            0,
+            -50,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.6,
+            0.06,
+            2.4
+          ],
+          "Color": [
+            0.05,
+            0.04,
+            0.03
+          ],
+          "Strength": 0.35,
+          "Softness": 0.8,
+          "Breakup": 0.6,
+          "NoiseScale": 0.25
+        }
+      }
+    },
+    {
+      "ID": "1278",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Music"
@@ -10030,7 +10525,7 @@
       }
     },
     {
-      "ID": "1267",
+      "ID": "1279",
       "Components": {
         "Tag": {
           "Tag": "Tavern_Murmur"
@@ -10062,7 +10557,7 @@
       }
     },
     {
-      "ID": "1268",
+      "ID": "1280",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -10100,7 +10595,7 @@
       }
     },
     {
-      "ID": "1269",
+      "ID": "1281",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -10131,10 +10626,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1268"
+      "Parent": "1280"
     },
     {
-      "ID": "1270",
+      "ID": "1282",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -10165,10 +10660,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1269"
+      "Parent": "1281"
     },
     {
-      "ID": "1271",
+      "ID": "1283",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -10199,10 +10694,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1269"
+      "Parent": "1281"
     },
     {
-      "ID": "1272",
+      "ID": "1284",
       "Components": {
         "Tag": {
           "Tag": "Camera"

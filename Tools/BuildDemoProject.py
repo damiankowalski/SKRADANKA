@@ -3134,6 +3134,9 @@ TAVERN_GRIME = (0.6, 0.7)
 # The hall's bounce light (RoomComponent::Bounce): dark stone, wood and soot give back little; 0.15 lifts the shadowed
 # sides of people and furniture and keeps the corners dark enough to hide in (0.3 flattened the room).
 TAVERN_BOUNCE = 0.15
+# Soot over a torch (DecalComponent): a patchy dark smudge on the wall, from the flame to the beams.
+TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "Strength": 0.9, "Softness": 0.45,
+               "Breakup": 0.45, "NoiseScale": 0.1}
 # Parallax occlusion (MaterialComponent::Parallax, in texture repeats): the stones stand about 5 cm out of their mortar
 # (a 1.6 m tile), the boards about 1 cm out of their gaps (a 1 m tile).
 TAVERN_PARALLAX_STONE = 0.03
@@ -3413,6 +3416,25 @@ def tavern_torches(doc):
         sconce = add_prop(doc, "sconce", "torch", (x, 1.55, z), yaw=yaw, name=f"Tavern_Torch{index}", shadows=False)
         doc.add("Flame", sconce, Transform=transform((0, 0.84, 0.2)), Flame={"Height": 0.38, "Radius": 0.08, "Intensity": 4.0},
                 PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 6.0, "Range": 7.5, "Flicker": 0.18, "CastShadows": shadows})
+        # The torch's soot on the wall above it, widening as it rises (DecalComponent).
+        doc.add(f"Tavern_TorchSoot{index}", Transform=transform((x if wall in ("north", "south") else wx, 2.95,
+                                                                   z if wall in ("west", "east") else wz), (0, yaw, 0)),
+                Decal=TAVERN_SOOT)
+
+
+def tavern_decals(doc):
+    """The hall's marks (DecalComponent): soot on the chimney breast, ale spilt before the bar and under the tables,
+    and the path worn dark from the door to the bar."""
+    doc.add("Tavern_HearthSoot", Transform=transform((0, 1.95, -4.38)),
+            Decal={**TAVERN_SOOT, "HalfExtents": [0.75, 0.45, 0.15], "Strength": 0.8})
+    spill = {"Color": [0.045, 0.03, 0.018], "Strength": 0.55, "Softness": 0.7, "Breakup": 0.55, "NoiseScale": 0.12,
+             "Wetness": 0.5}
+    for index, (x, z, hx, hz) in enumerate([(TAVERN_BAR_X - 0.75, -0.4, 0.45, 1.1), (-1.6, -1.7, 0.5, 0.4),
+                                            (-1.4, 1.8, 0.45, 0.35)]):
+        doc.add(f"Tavern_Spill{index}", Transform=transform((x, 0, z)), Decal={**spill, "HalfExtents": [hx, 0.06, hz]})
+    doc.add("Tavern_WornPath", Transform=transform((-3.0, 0, 2.4), (0, -50, 0)),
+            Decal={"HalfExtents": [0.6, 0.06, 2.4], "Color": [0.05, 0.04, 0.03], "Strength": 0.35, "Softness": 0.8,
+                   "Breakup": 0.6, "NoiseScale": 0.25})
 
 
 def build_tavern():
@@ -3435,6 +3457,7 @@ def build_tavern():
     tavern_customers(doc)
     tavern_machinery(doc)
     tavern_torches(doc)
+    tavern_decals(doc)
     # Music and the guests' murmur through the whole room. The music: every track the owner accepted, as a shuffled
     # playlist (none yet: no music, SceneStandards.md: no broken sound paths).
     music = sorted(f"Audio/Generated/{path.name}" for path in (ASSETS / "Audio/Generated").glob("TavernMusic_*.wav"))

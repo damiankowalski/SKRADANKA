@@ -74,7 +74,8 @@ struct ViewConstants
 	float ClusterScale;
 	uint RoomCount;           // rooms dimming the sky's light (g_Rooms)
 	float SSAODirect;         // how much ambient occlusion also dims the lamps' light (0-1)
-	float3 ViewPadding;
+	uint DecalCount;          // g_Decals
+	float2 ViewPadding;
 };
 
 struct GPULight
@@ -112,6 +113,17 @@ struct GPURoom
 	float4 Fill;        // rgb the bounce light's irradiance
 };
 
+// A decal (Scene/DecalUtils.h, RendererTypes.h GPU::Decal).
+struct GPUDecal
+{
+	float4 Row0;        // world to decal axes, the centre folded into w
+	float4 Row1;
+	float4 Row2;
+	float4 HalfExtents; // xyz half extents, w Softness
+	float4 Color;       // rgb colour, w Strength
+	float4 Params;      // x Breakup, y NoiseScale, z Wetness
+};
+
 // Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of
 // textures are drawn together, each reading its own entry: InstanceConstants.InstanceBase + SV_InstanceID.
 struct DrawConstants
@@ -123,11 +135,13 @@ struct DrawConstants
 	float3 Emissive;
 	float Metallic;
 	float Roughness;
-	uint TextureFlags;       // bit 0 albedo, 1 normal, 2 metallic-roughness, 3 emissive
+	uint TextureFlags;       // bit 0 albedo, 1 normal, 2 metallic-roughness, 3 emissive, 4 every decal (DecalMask full)
 	float2 UVScale;          // texture coordinates = mesh UV * UVScale + UVOffset (MaterialComponent)
 	float2 UVOffset;
 	float AlphaCutoff;       // above 0: pixels whose alpha is below it are cut out (alpha-tested: leaves, grates)
 	float Parallax;          // relief depth in texture repeats (MaterialComponent::Parallax; 0 flat)
+	uint2 DecalMask;         // the decals meeting the draw (bit i: g_Decals[i]), unless TextureFlags bit 4 (all of them)
+	float2 DrawPadding;
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.

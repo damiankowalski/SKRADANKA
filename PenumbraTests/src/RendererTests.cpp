@@ -12,6 +12,7 @@
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
 #include "Penumbra/Renderer/VulkanDeviceSelection.h"
+#include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/UI/Overlay.h"
 
@@ -1745,6 +1746,48 @@ TEST_SUITE("Renderer")
 		CHECK(provider.GrimeAt(creasePoint) < 0.35f);
 		CHECK(provider.GrimeAt(middlePoint) == doctest::Approx(1.0f));
 		CHECK(provider.GrimeAt(outsidePoint) == doctest::Approx(1.0f));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Decals darken what is drawn inside their box, on screen as for the guards; nothing outside it")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.6f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Entity ground = Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 10.0f, 0.5f, 10.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Entity stain = scene.CreateEntity("Stain");
+		stain.Transform().Translation = { -1.0f, 0.0f, 0.0f };
+		auto& decal = stain.AddComponent<DecalComponent>();
+		decal.HalfExtents = { 1.0f, 0.2f, 1.0f };
+		decal.Color = glm::vec3(0.02f);
+		decal.Strength = 0.9f;
+		decal.Breakup = 0.0f;
+		decal.Softness = 0.3f;
+		const RenderCamera camera = fixture.Camera();
+		const glm::vec3 inside(-1.0f, 0.0f, 0.0f), outside(1.5f, 0.0f, 0.0f);
+		auto luminance = [&](const std::vector<uint8_t>& pixels, const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+
+		decal.Enabled = false;
+		const std::vector<uint8_t> clean = fixture.RenderFrame(camera);
+		decal.Enabled = true;
+		const std::vector<uint8_t> stained = fixture.RenderFrame(camera);
+		CHECK(luminance(stained, inside) < 0.5f * luminance(clean, inside));
+		CHECK(luminance(stained, outside) == doctest::Approx(luminance(clean, outside)).epsilon(0.02));
+
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		const UUID id = ground.GetUUID();
+		const float drawn = Math::Luminance(ApplyDecals(GatherDecals(scene, glm::vec3(0.0f)), inside, glm::vec3(0.8f)));
+		CHECK(provider.MarkedAlbedo(id, inside, 0.8f) == doctest::Approx(drawn));
+		CHECK(provider.MarkedAlbedo(id, inside, 0.8f) < 0.2f);
+		CHECK(provider.MarkedAlbedo(id, outside, 0.8f) == doctest::Approx(0.8f));
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

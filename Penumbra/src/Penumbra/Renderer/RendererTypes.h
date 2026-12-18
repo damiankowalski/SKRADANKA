@@ -70,7 +70,8 @@ namespace Penumbra::GPU {
 		float ClusterScale;
 		uint32_t RoomCount; // rooms dimming the sky's light (g_Rooms)
 		float SSAODirect;   // how much ambient occlusion also dims the lamps' light (EnvironmentComponent::SSAODirect)
-		glm::vec3 Padding{ 0.0f };
+		uint32_t DecalCount = 0; // g_Decals
+		glm::vec2 Padding{ 0.0f };
 	};
 	static_assert(sizeof(ViewConstants) == 848, "ViewConstants must match Common.hlsli");
 
@@ -127,6 +128,18 @@ namespace Penumbra::GPU {
 	};
 	static_assert(sizeof(Room) == 96, "Room must match Common.hlsli");
 
+	// A decal (Scene/DecalUtils.h): world to its axes as rows, its centre folded into w.
+	struct Decal
+	{
+		glm::vec4 Row0{ 0.0f };
+		glm::vec4 Row1{ 0.0f };
+		glm::vec4 Row2{ 0.0f };
+		glm::vec4 HalfExtents{ 0.0f }; // xyz half extents, w Softness
+		glm::vec4 Color{ 0.0f };       // rgb colour, w Strength
+		glm::vec4 Params{ 0.0f };      // x Breakup, y NoiseScale, z Wetness
+	};
+	static_assert(sizeof(Decal) == 96, "Decal must match Common.hlsli");
+
 	struct DrawConstants
 	{
 		glm::vec4 WorldRow0;
@@ -141,8 +154,11 @@ namespace Penumbra::GPU {
 		glm::vec2 UVOffset{ 0.0f };
 		float AlphaCutoff = 0.0f; // above 0: pixels whose alpha is below it are cut out (MaterialData::AlphaCutoff)
 		float Parallax = 0.0f;    // MaterialComponent::Parallax (0 for glTF materials)
+		// The decals whose box meets the draw's (bit i: g_Decals[i]); with AllDecals, every one (more than 64).
+		glm::uvec2 DecalMask{ 0u };
+		glm::vec2 Padding{ 0.0f };
 	};
-	static_assert(sizeof(DrawConstants) == 112, "DrawConstants must match Common.hlsli");
+	static_assert(sizeof(DrawConstants) == 128, "DrawConstants must match Common.hlsli");
 
 	// A mesh draw's push constants: where its instances (DrawConstants) start in the frame's instance buffer.
 	struct InstanceConstants
@@ -211,7 +227,8 @@ namespace Penumbra::GPU {
 		HasAlbedo = 1u << 0,
 		HasNormal = 1u << 1,
 		HasMetallicRoughness = 1u << 2,
-		HasEmissive = 1u << 3
+		HasEmissive = 1u << 3,
+		AllDecals = 1u << 4 // more decals than DecalMask holds: every pixel looks at all of them
 	};
 
 	// Rows of the affine part of a glm (column-major) matrix, as consumed by WorldMatrix() in HLSL.
