@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -26,6 +28,13 @@ namespace Penumbra::Math {
 
 	// Rec. 709 relative luminance of a linear RGB color.
 	inline float Luminance(const glm::vec3& color) { return glm::dot(color, glm::vec3(0.2126f, 0.7152f, 0.0722f)); }
+
+	// Content values (a scene file, a script) made safe: a component that is not a finite number becomes `fallback`.
+	inline float Finite(float value, float fallback) { return std::isfinite(value) ? value : fallback; }
+	inline glm::vec3 Finite(const glm::vec3& value, const glm::vec3& fallback)
+	{
+		return { Finite(value.x, fallback.x), Finite(value.y, fallback.y), Finite(value.z, fallback.z) };
+	}
 
 	// Ray / sphere intersection length (0 when the segment misses the sphere).
 	float SegmentSphereOverlap(const glm::vec3& origin, const glm::vec3& direction, float length, const glm::vec3& center, float radius);
