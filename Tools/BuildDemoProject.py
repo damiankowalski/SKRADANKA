@@ -36,6 +36,14 @@ class Document:
         self.entities.append(record)
         return entity_id
 
+    def set_component(self, entity_id, name, value):
+        """Adds (or replaces) a component on an entity already added."""
+        for record in self.entities:
+            if record["ID"] == entity_id:
+                record["Components"][name] = value
+                return
+        raise KeyError(entity_id)
+
     def name_of(self, entity_id):
         """The Tag of the entity with that id (None when there is none)."""
         for record in self.entities:
@@ -3192,7 +3200,10 @@ def tavern_shell(doc):
     tavern_wall_box(doc, "Tavern_WallSouthEast", ((right + hx + t) / 2, h / 2, hz + t / 2), (hx + t - right, h, t), "x")
     tavern_wall_box(doc, "Tavern_Lintel", (door_x, (door_height + h) / 2, hz + t / 2), (door_width, h - door_height, t), "x")
     # The door: closed (the night outside is not part of the place), in a dark oak frame.
-    add_prop(doc, "door", "house", (door_x, 0, hz + t / 2), name="Tavern_Door")
+    door = add_prop(doc, "door", "house", (door_x, 0, hz + t / 2), name="Tavern_Door")
+    # F at the door takes the thief out into the street (Scripts/World/Passage.lua; Scenes/Street.pscene).
+    doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
+        "scene": "Scenes/Street.pscene", "arrival": "FromTavern", "prompt": "go out into the street"}})
     oak = (0.12, 0.08, 0.05)
     for side in (-1, 1):
         box(doc, f"Tavern_DoorJamb{side + 1}", (door_x + side * (door_width / 2 + 0.06), door_height / 2, hz + 0.02),
@@ -3469,9 +3480,196 @@ def build_tavern():
             AudioSource={"Clip": "Audio/Generated/TavernMurmur_01.wav", "Loop": True, "PlayOnStart": True, "Spatial": False,
                          "Volume": 0.5})
     door_x = TAVERN_DOOR[0]
+    # Coming in from the street (Scripts/World/Arrival.lua): just inside the door, facing the hall.
+    doc.add("FromStreet", Transform=transform((door_x, 0.05, hz - 1.0)), Script={"Script": "Scripts/World/Arrival.lua"})
     add_player(doc, (door_x, 0.05, hz - 1.0), yaw=0)
     doc.add("Camera", Transform=transform((door_x, 1.6, hz - 1.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 100.0})
     doc.save("Scenes/Tavern.pscene")
+
+
+# --------------------------------------------------------------------------------------------
+# The street outside the tavern (docs/research/StreetBrief.md): a cobbled lane at night after rain, its concept art
+# Textures/Pictures/concept_street.png. The lane runs north-south, 6 m between the upper storeys' faces; the houses'
+# stone ground floors stand back under jettied half-timbered upper storeys (PropGen timber), roofs of shingles over
+# them. The tavern's front is on the west side, its door, its sign and two lit windows; the door takes the thief in
+# (Scripts/World/Passage.lua) and he comes out at FromTavern. North the lane bends east towards the church's tower in
+# the fog; south it ends at an archway.
+# --------------------------------------------------------------------------------------------
+
+STREET_HALF = 3.0          # the upper storeys' faces from the lane's middle
+STREET_SETBACK = 0.4       # the ground floors stand back under the jetty
+STREET_BAYS = range(-4, 4) # 4 m bays along z: bay b spans z = 4b .. 4b + 4
+STREET_GROUND, STREET_JETTY, STREET_UPPER = 4.0, 0.3, 3.0
+# (side, bay): what the ground floor and the upper storey show in each bay; side -1 west, +1 east. Unlisted: plain.
+STREET_TAVERN_BAYS = (0, 1)
+STREET_PLAN = {
+    (-1, -4): ("stone_window", "upper_window"), (-1, -3): ("stone_door", "upper_4m"), (-1, -2): ("stone_4m", "upper_window"),
+    (-1, -1): ("stone_window", "upper_4m"), (-1, 0): ("stone_door", "upper_window"), (-1, 1): ("stone_window", "upper_window"),
+    (-1, 2): ("stone_4m", "upper_4m"), (-1, 3): ("stone_door", "upper_window"),
+    (1, -4): ("stone_door", "upper_window"), (1, -3): ("stone_window", "upper_4m"), (1, -2): ("stone_4m", "upper_window"),
+    (1, -1): ("stone_door", "upper_window"), (1, 0): ("stone_window", "upper_4m"), (1, 1): ("stone_4m", "upper_window"),
+    (1, 2): ("stone_door", "upper_4m"), (1, 3): ("stone_window", "upper_window"),
+}
+STREET_TAVERN_DOOR_BAY = 0
+# The night: thick fog, a low moon behind cloud, cool shadows under warm lanterns (outdoors a little cooler than the
+# tavern's grading).
+STREET_GRADING = {"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08,
+                  "Vignette": 0.3, "Grain": 0.12}
+STREET_LANTERNS = [  # (side, z, casts shadows): wall lanterns, 2.9 m up on the ground floors
+    (-1, -1.0, True), (1, -9.0, True), (-1, 9.5, False), (1, 6.0, False)]
+STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 9.0, "Range": 10.0, "Flicker": 0.04}
+
+
+def street_face_x(side, setback=0.0):
+    """The x of a storey's centre line on one side of the lane (setback: how far behind the upper storeys' faces)."""
+    return side * (STREET_HALF + 0.15 + setback)
+
+
+def street_house_bay(doc, side, bay):
+    """One 4 m bay of a house front: stone ground floor, the jetty, the half-timbered upper storey, the roof's slope."""
+    z = bay * 4.0 + 2.0
+    yaw = 90.0 if side > 0 else -90.0  # the pieces' fronts (-Z) towards the lane
+    ground, upper = STREET_PLAN.get((side, bay), ("stone_4m", "upper_4m"))
+    tag = f"{'W' if side < 0 else 'E'}{bay + 4}"
+    if side < 0 and bay == STREET_TAVERN_DOOR_BAY:
+        ground = "stone_door"
+    wall = add_prop(doc, "wall", ground, (street_face_x(side, STREET_SETBACK), 0, z), yaw=yaw, name=f"Street_Ground{tag}")
+    if ground == "stone_door":
+        # A closed plank door in the doorway (the tavern's opens the way in, Passage.lua).
+        door = add_prop(doc, "door", "house", (street_face_x(side, STREET_SETBACK) - side * 0.05, 0, z), yaw=yaw,
+                        name=f"Street_Door{tag}")
+        if side < 0 and bay == STREET_TAVERN_DOOR_BAY:
+            doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
+                "scene": "Scenes/Tavern.pscene", "arrival": "FromStreet", "prompt": "go into the tavern"}})
+    if ground == "stone_window":
+        tavern = side < 0 and bay in STREET_TAVERN_BAYS
+        # Leaded panes: the tavern's glow warm onto the cobbles, the houses' dark.
+        pane_x = street_face_x(side, STREET_SETBACK) - side * 0.1
+        if tavern:
+            box(doc, f"Street_Pane{tag}", (pane_x, 1.5, z), (0.03, 1.0, 0.8), (0.12, 0.08, 0.05), emissive=0.3,
+                emissive_color=(1.0, 0.5, 0.18), collider=False)
+            # Leading in a lattice over the glass, as in the concept: dark bars on the street side.
+            lead = material((0.03, 0.03, 0.03), roughness=0.6)
+            for n in range(-2, 3):
+                doc.add(f"Street_LeadV{tag}_{n}", Transform=transform((pane_x - side * 0.02, 1.5, z + n * 0.16), scale=(0.01, 1.0, 0.015)),
+                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=lead)
+            for n in range(-3, 4):
+                doc.add(f"Street_LeadH{tag}_{n}", Transform=transform((pane_x - side * 0.02, 1.5 + n * 0.14, z), scale=(0.01, 0.015, 0.8)),
+                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=lead)
+            # The room's light through the glass, out onto the cobbles (a spot just outside the pane, so it does not
+            # light the pane itself).
+            doc.add(f"Street_WindowLight{tag}", Transform=transform((pane_x - side * 0.12, 1.8, z), (-35, yaw, 0)),
+                    SpotLight={"Color": [1.0, 0.62, 0.32], "Intensity": 6.0, "Range": 7.0, "InnerAngle": 40.0, "OuterAngle": 70.0,
+                               "CastShadows": False})
+        else:
+            box(doc, f"Street_Pane{tag}", (pane_x, 1.5, z), (0.03, 1.0, 0.8), (0.03, 0.035, 0.045), roughness=0.1,
+                collider=False)
+    add_prop(doc, "timber", "jetty_4m", (street_face_x(side), STREET_GROUND, z), yaw=yaw, name=f"Street_Jetty{tag}")
+    add_prop(doc, "timber", upper, (street_face_x(side), STREET_GROUND + STREET_JETTY, z), yaw=yaw, name=f"Street_Upper{tag}")
+    # The roof's slope: its eave 0.3 m out over the upper storey, rising away from the lane.
+    run = prop_provenance("roof", "slope")["bounds"]["max"][2]  # the eave is `run` in front of the slope's pivot
+    roof_x = side * (STREET_HALF - 0.3) + side * run
+    add_prop(doc, "roof", "slope", (roof_x, STREET_GROUND + STREET_JETTY + STREET_UPPER - 0.1, z), yaw=yaw,
+             name=f"Street_Roof{tag}")
+
+
+def street_tavern_front(doc):
+    """The tavern's sign over its door, on an iron bracket: the boar (Textures/Pictures/tavern_sign_boar.png) on both
+    faces of the board."""
+    z = STREET_TAVERN_DOOR_BAY * 4.0 + 2.0 + 1.3
+    provenance = prop_provenance("bracket", "sign")
+    p = provenance["parameters"]
+    face_x = -(STREET_HALF + STREET_SETBACK)      # the ground floor's street face on the west side
+    sign = add_prop(doc, "bracket", "sign", (face_x + p["wall"], 3.1 - p["drop"], z), yaw=-90.0, name="Street_TavernSign")
+    width, height = p["board"]
+    picture = material((1, 1, 1), roughness=0.9)
+    picture["AlbedoTexture"] = "Textures/Pictures/tavern_sign_boar.png"
+    board_y = p["drop"] + 0.45 - 0.015 - 0.12 - height / 2
+    board_z = -(p["reach"] + 0.15) / 2 - 0.05 + p["wall"]
+    for index, offset in enumerate((-0.0215, 0.0215)):
+        doc.add(f"Picture{index}", sign, Transform=transform((offset, board_y, board_z), (0, 90.0 if offset > 0 else -90.0, 0),
+                                                              scale=(width - 0.06, height - 0.06, 0.002)),
+                Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=picture)
+
+
+def street_lanterns(doc):
+    provenance = prop_provenance("bracket", "lantern")
+    p = provenance["parameters"]
+    for index, (side, z, shadows) in enumerate(STREET_LANTERNS):
+        face = side * (STREET_HALF + STREET_SETBACK)
+        yaw = 90.0 if side > 0 else -90.0
+        x = face - side * p["wall"]
+        y = 2.9 - p["drop"]
+        add_prop(doc, "bracket", "lantern", (x, y, z), yaw=yaw, name=f"Street_Lantern{index}", shadows=False)
+        # The light in the lantern's panes: `light` from the pivot, its -Z towards the lane.
+        doc.add(f"Street_LanternLight{index}", Transform=transform((x - side * -p["light"][2], y + p["light"][1], z)),
+                PointLight=dict(STREET_LANTERN, CastShadows=shadows))
+
+
+def street_ends(doc):
+    """North: a house across the lane's end leaves a turning east into the fog, the church's tower beyond it. South:
+    an archway. Invisible walls keep the thief in the lane."""
+    stone = tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (2.5, 3.0), TAVERN_PARALLAX_STONE)
+    # North: across the lane from the west houses to a gap on the east.
+    north = -16.0
+    # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner.
+    front_z = north - 0.15
+    add_prop(doc, "wall", "stone_window", (-2.4, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround0")
+    add_prop(doc, "wall", "stone_2m", (0.6, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround1")
+    add_prop(doc, "timber", "jetty_4m", (-1.4, STREET_GROUND, front_z), yaw=180.0, name="Street_NorthJetty")
+    add_prop(doc, "timber", "upper_window", (-1.4, STREET_GROUND + STREET_JETTY, front_z), yaw=180.0, name="Street_NorthUpper")
+    box(doc, "Street_NorthHouse", (-1.4, 3.6, front_z - 3.6), (4.0, 7.2, 6.0), (0.02, 0.018, 0.016), collider=False, roughness=1.0)
+    box(doc, "Street_NorthBlock", (3.0, 0.9, north - 3.0), (0.4, 1.8, 6.0), (0.3, 0.3, 0.3), collider=True,
+        mat=material((0, 0, 0), roughness=1.0))
+    doc.add("Street_NorthInvisible", Transform=transform((2.2, 2.0, north - 1.0), scale=(2.4, 4.0, 0.3)),
+            BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+    # The church's tower, far in the fog: a dark mass with a pointed roof.
+    tower = (7.0, 0.0, -40.0)
+    box(doc, "Street_ChurchTower", (tower[0], 14.0, tower[2]), (7.0, 28.0, 7.0), (0.2, 0.2, 0.21), collider=False,
+        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.45, (4.0, 16.0)))
+    doc.add("Street_ChurchSpire", Transform=transform((tower[0], 31.0, tower[2]), (0, 45, 0), scale=(5.0, 6.0, 5.0)),
+            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.08, 0.08, 0.09), roughness=0.9))
+    # South: a wall across the lane with an archway, the way out barred for now.
+    south = 16.0
+    add_prop(doc, "arch", "passage", (0.0, 0.0, south + 0.2), name="Street_Arch")
+    for side in (-1, 1):
+        box(doc, f"Street_ArchWall{side + 1}", (side * 3.2, 3.5, south + 0.2), (2.4, 7.0, 0.6), (0.3, 0.3, 0.3), surface="Stone",
+            mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.5, 4.4), TAVERN_PARALLAX_STONE))
+    doc.add("Street_SouthInvisible", Transform=transform((0.0, 2.0, south - 0.3), scale=(4.0, 4.0, 0.3)),
+            BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+
+
+def build_street():
+    doc = Document("PenumbraScene")
+    add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=STREET_GRADING)
+    # The lane: cobbles between the ground floors, mud and muddy cobbles along their foot.
+    width = 2 * (STREET_HALF + STREET_SETBACK)
+    length = 34.0
+    box(doc, "Street_Cobbles", (0, -0.5, 0), (width, 1.0, length), (0.3, 0.3, 0.3), surface="Stone",
+        mat=tiled_material("Textures/Cobblestone/cobblestone_1001", 0.75, (length / 2.0, width / 2.0), 0.03))
+    for side in (-1, 1):
+        box(doc, f"Street_Gutter{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.45), 0.004, 0), (0.9, 0.01, length),
+            (0.3, 0.3, 0.3), collider=False,
+            mat=tiled_material("Textures/MuddyCobbles/muddy_cobbles_1000", 0.7, (length / 2.0, 0.45), 0.02))
+    for side in (-1, 1):
+        for bay in STREET_BAYS:
+            street_house_bay(doc, side, bay)
+        # The houses' bodies behind their fronts: dark rooms behind every doorway and window, and the mass the roofs
+        # stand on (nobody goes in; the thief's way in is the tavern's door).
+        depth = 6.0
+        body_x = side * (STREET_HALF + STREET_SETBACK + 0.3 + depth / 2)
+        box(doc, f"Street_Houses{side + 1}", (body_x, 3.6, 0), (depth, 7.2, 32.0), (0.02, 0.018, 0.016), collider=False,
+            roughness=1.0)
+    street_tavern_front(doc)
+    street_lanterns(doc)
+    street_ends(doc)
+    door_z = STREET_TAVERN_DOOR_BAY * 4.0 + 2.0
+    arrival = (-(STREET_HALF + STREET_SETBACK) + 1.2, 0.05, door_z)
+    doc.add("FromTavern", Transform=transform(arrival), Script={"Script": "Scripts/World/Arrival.lua"})
+    add_player(doc, arrival, yaw=0)  # up the lane, north, as the concept looks
+    doc.add("Camera", Transform=transform((arrival[0], 1.6, arrival[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05,
+                                                                                 "FarClip": 150.0})
+    doc.save("Scenes/Street.pscene")
 
 
 def build_project_file():
@@ -3502,6 +3700,7 @@ if __name__ == "__main__":
     build_sight_lab()
     build_picture_lab()
     build_tavern()
+    build_street()
     build_prop_lab()
     build_character_studio()
     write_cast()

@@ -755,6 +755,14 @@
         "Surface": {
           "Material": "Wood",
           "NoiseModifier": 0.5
+        },
+        "Script": {
+          "Script": "Scripts/World/Passage.lua",
+          "Properties": {
+            "scene": "Scenes/Street.pscene",
+            "arrival": "FromTavern",
+            "prompt": "go out into the street"
+          }
         }
       }
     },
@@ -10560,6 +10568,34 @@
       "ID": "1280",
       "Components": {
         "Tag": {
+          "Tag": "FromStreet"
+        },
+        "Transform": {
+          "Translation": [
+            -4.2,
+            0.05,
+            3.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Arrival.lua"
+        }
+      }
+    },
+    {
+      "ID": "1281",
+      "Components": {
+        "Tag": {
           "Tag": "Player"
         },
         "Transform": {
@@ -10595,7 +10631,7 @@
       }
     },
     {
-      "ID": "1281",
+      "ID": "1282",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -10626,10 +10662,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1280"
+      "Parent": "1281"
     },
     {
-      "ID": "1282",
+      "ID": "1283",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -10660,10 +10696,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1281"
+      "Parent": "1282"
     },
     {
-      "ID": "1283",
+      "ID": "1284",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -10694,10 +10730,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1281"
+      "Parent": "1282"
     },
     {
-      "ID": "1284",
+      "ID": "1285",
       "Components": {
         "Tag": {
           "Tag": "Camera"

@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "concept_street",
+  "source_id": "20261219-003524-72a2",
+  "kind": "concept",
+  "width": 1344,
+  "height": 768,
+  "date": "2026-12-19T00:35:38",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A narrow cobbled lane in a late medieval town at night, just after rain, seen at eye level from the middle of the lane. On the left the front of a low stone tavern with a heavy oak door, a wooden hanging sign on an iron bracket, and small leaded windows glowing warm orange onto the wet cobbles. Two- and three-storey half-timbered houses with jettied upper floors lean over the lane, dark windows, a few shuttered. Two iron lanterns on wall arms throw small pools of yellow light; between them deep shadow. The cobbles shine wet, shallow puddles in the gutters reflect the lanterns and the tavern windows. Grime and soot on the walls, mud at their foot, broken barrels, straw and refuse by a doorway, washing hung on a line across the lane above. At the far end the lane bends towards the dark silhouette of a church tower in thick fog. Cold blue-grey night air against warm lamp light, low fog over the ground, no people. Concept art for a dark medieval stealth game, painterly, night, light from torches and candles, fog, deep shadows, muted earthy colours, stone, timber and plaster.",
+      "prompt_pl": "",
+      "seed": 1618700273,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 768
+    }
+  ]
+}
