@@ -563,10 +563,11 @@ Each package still needs its own brief and the owner's approval before it starts
       default, 0.85 in the tavern) and specular anti-aliasing for thin metal (the normal's spread over a pixel widens
       the highlight).
    2. **Room grime** (S): darker, dirtier bands where a `Room`'s walls meet its floor, its ceiling and each other,
-      from the room's own extents (`RoomComponent::Grime`, `GrimeReach`; the guards see it too). Done in this PR,
-      on in the tavern; the other interiors get it with their own pass.
-   3. **Bounce light in rooms** (M): a soft fill from the lamps inside a room, darker towards its corners; perception
-      gets the same term (rule 5), so a playtester series runs before and after.
+      from the room's own extents (`RoomComponent::Grime`, `GrimeReach`; the guards see it too). Done, on in the
+      tavern; the other interiors get it with their own pass.
+   3. **Bounce light in rooms** (M): done. `RoomComponent::Bounce`, the room's reflectance: its lamps' flux comes
+      back as an even fill (`RoomUtils` `FillAt`), darkened in creases by SSAO; perception adds the same fill (rule 5).
+      Off by default, so no level the playtester measures changes; on in the tavern at 0.15, +0.2 ms of GPU time.
    4. **Temporal anti-aliasing** (L): jittered frames blended with reprojection; smooths edges and the shadow and
       AO noise; risk of smearing on fast motion, tuned on the drives.
    5. **Decals** (M-L, moved here from Polish): soot over torches, stains on floors, damp streaks; projected boxes

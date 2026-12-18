@@ -1748,6 +1748,59 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("A room's bounce light fills its corners its lamp does not reach, on screen as for the guards")
+	{
+		// A lamp of short range in a room: without Bounce the far end of its floor is black; with Bounce 0.4 the room's
+		// sides give back a soft fill there, and the guards' light (GatherLighting) rises by the same amount.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Entity room = scene.CreateEntity("Room");
+		room.Transform().Translation = { -2.0f, 1.5f, 0.0f };
+		auto& bounds = room.AddComponent<RoomComponent>();
+		bounds.HalfExtents = { 2.0f, 1.5f, 3.0f };
+		bounds.SkyLight = 0.0f;
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { -2.0f, 2.5f, -2.5f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Color = glm::vec3(1.0f);
+		light.Intensity = 20.0f;
+		light.Range = 1.5f;
+		light.Flicker = 0.0f;
+		const RenderCamera camera = fixture.Camera();
+		const glm::vec3 farPoint(-2.0f, 0.0f, 2.0f), outsidePoint(2.0f, 0.0f, 0.0f);
+		auto luminance = [&](const std::vector<uint8_t>& pixels, const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+		auto perceived = [&](const glm::vec3& point) {
+			AnalyticLuminanceProvider provider(scene);
+			provider.BeginFrame(0.0f);
+			return provider.GatherLighting(point + glm::vec3(0.0f, 0.02f, 0.0f), {}).Ambient;
+		};
+
+		const std::vector<uint8_t> dark = fixture.RenderFrame(camera);
+		CHECK(luminance(dark, farPoint) < 0.01f);
+		CHECK(perceived(farPoint) == doctest::Approx(0.0f));
+
+		bounds.Bounce = 0.4f;
+		const std::vector<uint8_t> filled = fixture.RenderFrame(camera);
+		const float expected = 0.4f * 4.0f * glm::pi<float>() * 20.0f / (8.0f * (2.0f * 1.5f + 1.5f * 3.0f + 2.0f * 3.0f) * 0.6f);
+		CHECK(GatherRooms(scene).front().Fill.x == doctest::Approx(expected));
+		CHECK(luminance(filled, farPoint) > 0.05f);
+		CHECK(luminance(filled, outsidePoint) < 0.01f);   // nothing outside the room
+		CHECK(perceived(farPoint) == doctest::Approx(expected));
+		CHECK(perceived(outsidePoint) == doctest::Approx(0.0f));
+		light.Enabled = false;                            // a lamp put out takes its bounce with it
+		CHECK(GatherRooms(scene).front().Fill.x == doctest::Approx(0.0f));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Guards' fog glow agrees with the renderer's: the CPU estimate along sight lines matches the froxels")
 	{
 		// Perception integrates the fog's glow on the CPU (FogMedium::Integrate with the lamps' FogLight); the

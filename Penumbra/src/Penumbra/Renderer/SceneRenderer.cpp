@@ -1596,6 +1596,7 @@ namespace Penumbra {
 				gpu.Row2 = glm::vec4(room.ToLocal[0][2], room.ToLocal[1][2], room.ToLocal[2][2], offset.z);
 				gpu.HalfExtents = glm::vec4(room.HalfExtents, room.SkyLight);
 				gpu.Grime = glm::vec4(room.Grime, room.GrimeReach, 0.0f, 0.0f);
+				gpu.Fill = glm::vec4(room.Fill, 0.0f);
 			}
 		}
 		std::vector<bool> inRoom;

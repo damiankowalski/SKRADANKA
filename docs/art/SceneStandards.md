@@ -36,7 +36,10 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   real size (`TAVERN_STONE_TILE`: stones about 0.35 m high), never by stretching one repeat over a box. Neighbouring
   pieces of one wall use the same density, so courses line up.
 * **Grime where hands, feet and smoke go**: every interior's `Room` sets `Grime` (about 0.6) and `GrimeReach` (about
-  0.7 m), which darkens the foot of its walls, its corners and the line under its ceiling. Until decals arrive
+  0.7 m), which darkens the foot of its walls, its corners and the line under its ceiling.
+* **Bounce light in lamp-lit interiors**: the `Room` sets `Bounce` from what its sides are made of (0.15 for dark
+  stone, wood and soot; up to 0.4 for whitewash). Compare 0, 0.1, 0.2 and 0.3 in renders: too much flattens the room
+  and leaves no dark corner for the thief. Until decals arrive
   (Roadmap, the image-quality package), soot above fires and torches is a darker tint or a soot box.
 * **Projections are lit like their wall.** A surface that stands out of a wall (a chimney breast, a pillar) stays
   shallow next to wall lamps, or gets its own light; a deep box beside a torch hides its face from it and reads as a

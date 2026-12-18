@@ -24,7 +24,49 @@ namespace Penumbra {
 			box.SkyLight = std::isfinite(room.SkyLight) ? std::clamp(room.SkyLight, 0.0f, 1.0f) : 1.0f;
 			box.Grime = std::isfinite(room.Grime) ? std::clamp(room.Grime, 0.0f, 1.0f) : 0.0f;
 			box.GrimeReach = std::isfinite(room.GrimeReach) ? std::max(room.GrimeReach, 0.01f) : 0.6f;
+			box.Bounce = std::isfinite(room.Bounce) ? std::clamp(room.Bounce, 0.0f, 0.9f) : 0.0f;
 			rooms.push_back(box);
+		}
+
+		// Bounce light: each lamp's flux (4 pi intensity for a point light, the cone's share of it for a spot) goes to
+		// the room it stands in, the smallest holding it.
+		std::vector<glm::vec3> flux(rooms.size(), glm::vec3(0.0f));
+		auto addLamp = [&](const glm::vec3& position, const glm::vec3& power) {
+			const RoomBox* best = nullptr;
+			float smallest = 0.0f;
+			for (const RoomBox& box : rooms)
+			{
+				if (box.Bounce <= 0.0f || !InsideRoom(box, position))
+					continue;
+				const float volume = box.HalfExtents.x * box.HalfExtents.y * box.HalfExtents.z;
+				if (!best || volume < smallest)
+				{
+					best = &box;
+					smallest = volume;
+				}
+			}
+			if (best)
+				flux[static_cast<size_t>(best - rooms.data())] += power;
+		};
+		for (auto [handle, light] : scene.GetRegistry().view<PointLightComponent>().each())
+		{
+			if (light.Enabled && light.Intensity > 0.0f)
+				addLamp(scene.GetWorldPosition(Entity(handle, &scene)), light.Color * (light.Intensity * 4.0f * glm::pi<float>()));
+		}
+		for (auto [handle, light] : scene.GetRegistry().view<SpotLightComponent>().each())
+		{
+			if (!light.Enabled || light.Intensity <= 0.0f)
+				continue;
+			const float cone = 2.0f * glm::pi<float>() * (1.0f - std::cos(glm::radians(std::clamp(light.OuterAngle, 0.0f, 90.0f))));
+			addLamp(scene.GetWorldPosition(Entity(handle, &scene)), light.Color * (light.Intensity * cone));
+		}
+		for (size_t i = 0; i < rooms.size(); i++)
+		{
+			RoomBox& box = rooms[i];
+			const glm::vec3 e = box.HalfExtents;
+			const float area = 8.0f * (e.x * e.y + e.y * e.z + e.x * e.z);
+			if (box.Bounce > 0.0f && area > 1e-4f)
+				box.Fill = flux[i] * (box.Bounce / (area * (1.0f - box.Bounce)));
 		}
 		return rooms;
 	}
@@ -93,6 +135,24 @@ namespace Penumbra {
 			}
 		}
 		return found ? GrimeAt(*found, point) : 1.0f;
+	}
+
+	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point)
+	{
+		const RoomBox* found = nullptr;
+		float smallest = 0.0f;
+		for (const RoomBox& room : rooms)
+		{
+			if (!InsideRoom(room, point, RoomMargin))
+				continue;
+			const float volume = room.HalfExtents.x * room.HalfExtents.y * room.HalfExtents.z;
+			if (!found || volume < smallest)
+			{
+				found = &room;
+				smallest = volume;
+			}
+		}
+		return found ? found->Fill : glm::vec3(0.0f);
 	}
 
 }
