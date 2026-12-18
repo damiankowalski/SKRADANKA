@@ -28,6 +28,9 @@ quaternius.com, is appreciated but not required):
 
 ## Faces
 
+The pack's head is low-poly: the import subdivides the face once (Catmull-Clark, about 14,000 triangles more a
+character) before its shapes are made, and the shapes carry their normals (2026-12-17).
+
 Every file carries nine face shapes (glTF morph targets, Blender shape keys): `Jaw_Wide`, `Chin_Strong`, `Nose_Big`,
 `Brow_Heavy`, `Cheeks_Full`, `Cheeks_Hollow`, `Head_Wide`, `Head_Narrow`, `Face_Long`. A character blends them in with
 `MeshComponent.Shapes` (`{Name, Weight}`; Lua `mesh.set_shape`). `Tools/ImportCharacters.py` makes them (`FACE_SHAPES`,

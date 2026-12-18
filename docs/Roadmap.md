@@ -572,11 +572,8 @@ Each package still needs its own brief and the owner's approval before it starts
       AO noise; risk of smearing on fast motion, tuned on the drives.
    5. **Decals** (M-L, moved here from Polish): soot over torches, stains on floors, damp streaks; projected boxes
       authored in `BuildDemoProject.py`.
-   6. **Smoother character heads** (S-M, from the owner's look at the tavern, 2026-12-17): the Quaternius head is
-      low-poly (a cheek reads as a flat triangle under a lamp, the nape has a hard dip), and the face shapes move
-      vertices without their normals. `Tools/ImportCharacters.py`: one subdivision level on the head, beard and
-      hair, normals recomputed for each face shape; needs the packs on the owner's Mac and a check of every face in the
-      character lab.
+   6. **Smoother character heads** (S-M): done. `Tools/ImportCharacters.py` subdivides the face once before its
+      shapes and exports the shapes' normals: no flat cheek, a softer nape and jaw; about 14,000 triangles a character.
    Then, approved by the owner on 2026-12-17 (from "is this the most the engine can do?"), in this order:
    7. **Parallax occlusion mapping** (M): stones stand out of their mortar and boards out of their gaps, self-shadowed
       in their own hollows under a lamp; height maps from AssetGen's materials.
