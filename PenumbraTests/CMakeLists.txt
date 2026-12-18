@@ -53,7 +53,7 @@ add_test(NAME Scene.CharacterLabDrive
 # The sight lab driven as the owner plays it: the panel puts the thief on marks, a guard's eyes, crouching.
 add_test(NAME Scene.SightLabDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/SightLab.pscene --headless --warp
-            --fixed-timestep 0.0166667 --frames 2400 --width 960 --height 540
+            --fixed-timestep 0.0166667 --frames 2400 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/SightLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo PROPERTIES LABELS gpu TIMEOUT 600)
@@ -74,8 +74,9 @@ add_test(NAME Scene.PictureLabDrive
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes,
 # up to 20 on a slow runner (the character lab's timed out at 1200 s twice on 2026-12-03 while the audio lab's,
-# unchanged, took 517 s instead of 297). The character and sight labs run at 960 x 540 and the tavern at 640 x 360:
-# at 1280 x 720 the three took 95 minutes of the Windows debug job's 120 on a slow runner (2026-12-18), which timed out.
+# unchanged, took 517 s instead of 297). The character lab runs at 960 x 540 (smaller, its panel no longer fits), the
+# sight lab and the tavern at 640 x 360: at 1280 x 720 the three took 95 minutes of the Windows debug job's limit on a
+# slow runner (2026-12-18), which timed out; at 960 x 540 the labs still took 46 minutes on another.
 # The drives check behaviour (where the thief goes, what the panels do), not pixels; the owner plays them full size.
 # Manuel's note read in the first mission: F holds it up, W does not walk the thief off, F or Esc puts it down.
 add_test(NAME Scene.ManuelsNoteDrive
