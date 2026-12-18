@@ -14,8 +14,9 @@ jobs:
   build-and-test:
     name: ${{ matrix.preset }}
     runs-on: windows-2025
-    # The drives render on WARP (no GPU): debug takes 70-90 minutes, longer on a slow runner.
-    timeout-minutes: 120
+    # The drives render on WARP (no GPU): debug takes 70-110 minutes, longer on a slow runner (one passing run took
+    # over 120 on 2026-12-18).
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
