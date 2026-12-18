@@ -47,13 +47,13 @@ add_test(NAME Scene.AudioLabDrive
 # The character lab driven as the owner plays it: the thief walks and sneaks, the panel plays clips, light and turns.
 add_test(NAME Scene.CharacterLabDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/CharacterLab.pscene --headless --warp
-            --fixed-timestep 0.0166667 --frames 3000 --width 1280 --height 720
+            --fixed-timestep 0.0166667 --frames 3000 --width 960 --height 540
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/CharacterLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The sight lab driven as the owner plays it: the panel puts the thief on marks, a guard's eyes, crouching.
 add_test(NAME Scene.SightLabDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/SightLab.pscene --headless --warp
-            --fixed-timestep 0.0166667 --frames 2400 --width 1280 --height 720
+            --fixed-timestep 0.0166667 --frames 2400 --width 960 --height 540
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/SightLab.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.FeatureTest Scene.StealthDemo Scene.Mission1Demo PROPERTIES LABELS gpu TIMEOUT 600)
@@ -74,7 +74,9 @@ add_test(NAME Scene.PictureLabDrive
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The drives render every frame of a lab full of lights; on WARP (Windows CI without a GPU) that takes 5-10 minutes,
 # up to 20 on a slow runner (the character lab's timed out at 1200 s twice on 2026-12-03 while the audio lab's,
-# unchanged, took 517 s instead of 297).
+# unchanged, took 517 s instead of 297). The character and sight labs run at 960 x 540 and the tavern at 640 x 360:
+# at 1280 x 720 the three took 95 minutes of the Windows debug job's 120 on a slow runner (2026-12-18), which timed out.
+# The drives check behaviour (where the thief goes, what the panels do), not pixels; the owner plays them full size.
 # Manuel's note read in the first mission: F holds it up, W does not walk the thief off, F or Esc puts it down.
 add_test(NAME Scene.ManuelsNoteDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/Mission1.pscene --headless --warp
@@ -84,7 +86,7 @@ add_test(NAME Scene.ManuelsNoteDrive
 # The tavern walked as the owner plays it: in by the door, to the bar (which keeps him out), the hearth, the still.
 add_test(NAME Scene.TavernDrive
     COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/Tavern.pscene --headless --warp
-            --fixed-timestep 0.0166667 --frames 1500 --width 1280 --height 720
+            --fixed-timestep 0.0166667 --frames 1500 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Tavern.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive PROPERTIES LABELS gpu TIMEOUT 2400)
