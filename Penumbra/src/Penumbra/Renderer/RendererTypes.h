@@ -140,7 +140,7 @@ namespace Penumbra::GPU {
 		glm::vec2 UVScale{ 1.0f };  // MaterialComponent::UVScale (1 for glTF materials)
 		glm::vec2 UVOffset{ 0.0f };
 		float AlphaCutoff = 0.0f; // above 0: pixels whose alpha is below it are cut out (MaterialData::AlphaCutoff)
-		float Padding = 0.0f;
+		float Parallax = 0.0f;    // MaterialComponent::Parallax (0 for glTF materials)
 	};
 	static_assert(sizeof(DrawConstants) == 112, "DrawConstants must match Common.hlsli");
 

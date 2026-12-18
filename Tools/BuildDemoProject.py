@@ -1419,12 +1419,15 @@ STONE_TILE_METRES = 2.0
 STONE_TINT = 2.0
 
 
-def tiled_material(texture, tint, repeats):
+def tiled_material(texture, tint, repeats, parallax=0.0):
     """A generated material (albedo, normal, metallic/roughness under the path stem `texture`), tinted and
-    repeated `repeats` (u, v) times across a face of the built-in cube."""
+    repeated `repeats` (u, v) times across a face of the built-in cube. `parallax`: the relief's depth in repeats
+    (MaterialComponent::Parallax; the height is the metallic/roughness texture's red channel)."""
     mat = material((tint, tint, tint), roughness=1.0)
     mat.update({"AlbedoTexture": f"{texture}_albedo.png", "NormalTexture": f"{texture}_normal.png",
                 "MetallicRoughnessTexture": f"{texture}_mr.png", "UVScale": [round(r, 3) for r in repeats]})
+    if parallax > 0.0:
+        mat["Parallax"] = parallax
     return mat
 
 
@@ -3131,6 +3134,10 @@ TAVERN_GRIME = (0.6, 0.7)
 # The hall's bounce light (RoomComponent::Bounce): dark stone, wood and soot give back little; 0.15 lifts the shadowed
 # sides of people and furniture and keeps the corners dark enough to hide in (0.3 flattened the room).
 TAVERN_BOUNCE = 0.15
+# Parallax occlusion (MaterialComponent::Parallax, in texture repeats): the stones stand about 5 cm out of their mortar
+# (a 1.6 m tile), the boards about 1 cm out of their gaps (a 1 m tile).
+TAVERN_PARALLAX_STONE = 0.03
+TAVERN_PARALLAX_PLANKS = 0.01
 # The hall's colour grading (EnvironmentComponent): cooler shadows under warmer lamp light, a little contrast, a soft
 # vignette and fine grain. Stronger settings were tried (2026-12-17) and lost the dark detail the thief hides in.
 TAVERN_GRADING = {"ShadowTint": [0.92, 0.97, 1.08], "HighlightTint": [1.04, 1.0, 0.94], "Contrast": 1.08,
@@ -3161,7 +3168,7 @@ def tavern_wall_box(doc, name, centre, size, along):
     sx, sy, sz = size
     length = sx if along == "x" else sz
     box(doc, name, centre, size, (0.2, 0.2, 0.2), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.72, (length / TAVERN_STONE_TILE, sy / TAVERN_STONE_TILE)))
+        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.72, (length / TAVERN_STONE_TILE, sy / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
 
 
 def tavern_shell(doc):
@@ -3169,10 +3176,10 @@ def tavern_shell(doc):
     hx, hz = TAVERN_HALF
     t = TAVERN_WALL
     box(doc, "Tavern_Floor", (0, -0.5, 0), (2 * hx + 2 * t, 1, 2 * hz + 2 * t), (0.3, 0.3, 0.3), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1000", 0.62, (hz + t, hx + t)))
+        mat=tiled_material("Textures/Planks/planks_1000", 0.62, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
     h = TAVERN_CEILING
     box(doc, "Tavern_Ceiling", (0, h + 0.1, 0), (2 * hx + 2 * t, 0.2, 2 * hz + 2 * t), (0.2, 0.15, 0.1), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.7, (hz + t, hx + t)))
+        mat=tiled_material("Textures/Planks/planks_1002", 0.7, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
     tavern_wall_box(doc, "Tavern_WallNorth", (0, h / 2, -hz - t / 2), (2 * hx + 2 * t, h, t), "x")
     tavern_wall_box(doc, "Tavern_WallWest", (-hx - t / 2, h / 2, 0), (t, h, 2 * hz), "z")
     tavern_wall_box(doc, "Tavern_WallEast", (hx + t / 2, h / 2, 0), (t, h, 2 * hz), "z")
@@ -3195,7 +3202,7 @@ def tavern_shell(doc):
             add_prop(doc, "beam", "ceiling_6m", (x, beam_y, z), name=f"Tavern_Beam{index}_{'W' if x < 0 else 'E'}")
     for side, name in ((-1, "North"), (1, "South")):
         box(doc, f"Tavern_WallPlate{name}", (0, h - 0.11, side * (hz - 0.09)), (2 * hx, 0.22, 0.18), oak, collider=False,
-            mat=tiled_material("Textures/Planks/planks_1002", 0.6, (6, 0.2)))
+            mat=tiled_material("Textures/Planks/planks_1002", 0.6, (6, 0.2), TAVERN_PARALLAX_PLANKS))
     # A window in the north wall: night behind old glass, a dark frame and a cross bar.
     wx, wy, wz = 2.4, 1.75, -hz + 0.01
     box(doc, "Tavern_WindowGlass", (wx, wy, wz), (0.9, 1.0, 0.02), (0.05, 0.07, 0.12), emissive=0.1,
@@ -3218,21 +3225,21 @@ def tavern_hearth(doc):
     h = TAVERN_CEILING
     # Stones at the wall's size: one repeat per TAVERN_STONE_TILE metres (a box gets one repeat count for all its faces:
     # the jambs' by their inner face, the one the fire lights).
-    stone = tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (0.7 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE))
+    stone = tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (0.7 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
     for side in (-1, 1):
         box(doc, f"Tavern_HearthJamb{side + 1}", (side * 0.85, 0.65, -hz + 0.35), (0.4, 1.3, 0.7), (0.3, 0.3, 0.3),
             surface="Stone", mat=stone)
     box(doc, "Tavern_HearthMantel", (0, 1.42, -hz + 0.38), (2.2, 0.24, 0.76), (0.15, 0.1, 0.06), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1, 0.2)))
+        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1, 0.2), TAVERN_PARALLAX_PLANKS))
     # The chimney breast stands only 0.12 m out of the wall: the torches either side (their flames 0.33 m out) light its
     # face from the side, as they light the wall; a deeper breast hides its face from them and reads as a dark slab.
     box(doc, "Tavern_HearthBreast", (0, (1.54 + h) / 2, -hz + 0.06), (1.9, h - 1.54, 0.12), (0.3, 0.3, 0.3),
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.9 / TAVERN_STONE_TILE, (h - 1.54) / TAVERN_STONE_TILE)))
+        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.9 / TAVERN_STONE_TILE, (h - 1.54) / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
     box(doc, "Tavern_HearthStone", (0, 0.06, -hz + 0.55), (2.4, 0.12, 1.1), (0.3, 0.3, 0.3), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (2.4 / TAVERN_STONE_TILE, 1.1 / TAVERN_STONE_TILE)))
+        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (2.4 / TAVERN_STONE_TILE, 1.1 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
     # The firebox: the same stones, blackened by soot but still stones (the owner, 2026-12-17: an untextured black back
     # darker than the wall beside the fire read as false), lit from inside by the fire's glow below.
-    soot = tiled_material("Textures/StoneWall/stone_wall_1002", 0.3, (1.3 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE))
+    soot = tiled_material("Textures/StoneWall/stone_wall_1002", 0.3, (1.3 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
     box(doc, "Tavern_HearthBack", (0, 0.7, -hz + 0.02), (1.3, 1.3, 0.04), (0.1, 0.1, 0.1), collider=False, mat=soot)
     for side in (-1, 1):
         box(doc, f"Tavern_HearthSoot{side + 1}", (side * 0.645, 0.65, -hz + 0.35), (0.01, 1.3, 0.7), (0.1, 0.1, 0.1),

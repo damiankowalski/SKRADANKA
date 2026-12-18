@@ -1323,6 +1323,7 @@ namespace Penumbra {
 					draw.Constants.Emissive = overrideMaterial->EmissiveEnabled ? overrideMaterial->EmissiveColor * overrideMaterial->EmissiveIntensity : glm::vec3(0.0f);
 					draw.Translucent = overrideMaterial->Translucent;
 					draw.Constants.AlphaCutoff = std::clamp(overrideMaterial->AlphaCutoff, 0.0f, 1.0f);
+					draw.Constants.Parallax = std::clamp(overrideMaterial->Parallax, 0.0f, 0.2f);
 					draw.TwoSided = overrideMaterial->DoubleSided;
 					albedo = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->AlbedoTexture), TextureUsage::Color, CommandList);
 					normal = Cache->GetTexture(AssetManager::GetTexture(overrideMaterial->NormalTexture), TextureUsage::Normal, CommandList);

@@ -60,7 +60,7 @@
     "height": "albedo luminance (approximation)",
     "normal_convention": "glTF: +X right, +Y up (green), +Z out",
     "normal_strength": 5.0,
-    "metallic_roughness": "glTF: G roughness, B metallic",
+    "metallic_roughness": "glTF: G roughness, B metallic; R height (parallax)",
     "roughness": [
       0.85,
       0.98

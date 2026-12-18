@@ -261,7 +261,8 @@
           "UVScale": [
             4.8,
             6.3
-          ]
+          ],
+          "Parallax": 0.01
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -324,7 +325,8 @@
           "UVScale": [
             4.8,
             6.3
-          ]
+          ],
+          "Parallax": 0.01
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -387,7 +389,8 @@
           "UVScale": [
             7.875,
             2.406
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -450,7 +453,8 @@
           "UVScale": [
             5.625,
             2.406
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -513,7 +517,8 @@
           "UVScale": [
             5.625,
             2.406
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -576,7 +581,8 @@
           "UVScale": [
             0.875,
             2.406
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -639,7 +645,8 @@
           "UVScale": [
             6.125,
             2.406
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -702,7 +709,8 @@
           "UVScale": [
             0.875,
             1.031
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -1494,7 +1502,8 @@
           "UVScale": [
             6,
             0.2
-          ]
+          ],
+          "Parallax": 0.01
         }
       }
     },
@@ -1546,7 +1555,8 @@
           "UVScale": [
             6,
             0.2
-          ]
+          ],
+          "Parallax": 0.01
         }
       }
     },
@@ -2019,7 +2029,8 @@
           "UVScale": [
             0.437,
             0.812
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -2082,7 +2093,8 @@
           "UVScale": [
             0.437,
             0.812
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -2145,7 +2157,8 @@
           "UVScale": [
             1,
             0.2
-          ]
+          ],
+          "Parallax": 0.01
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -2208,7 +2221,8 @@
           "UVScale": [
             1.187,
             1.444
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -2267,7 +2281,8 @@
           "UVScale": [
             1.5,
             0.688
-          ]
+          ],
+          "Parallax": 0.03
         },
         "BoxCollider": {
           "HalfExtents": [
@@ -2330,7 +2345,8 @@
           "UVScale": [
             0.812,
             0.812
-          ]
+          ],
+          "Parallax": 0.03
         }
       }
     },
@@ -2382,7 +2398,8 @@
           "UVScale": [
             0.812,
             0.812
-          ]
+          ],
+          "Parallax": 0.03
         }
       }
     },
@@ -2434,7 +2451,8 @@
           "UVScale": [
             0.812,
             0.812
-          ]
+          ],
+          "Parallax": 0.03
         }
       }
     },

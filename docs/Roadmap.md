@@ -575,8 +575,9 @@ Each package still needs its own brief and the owner's approval before it starts
    6. **Smoother character heads** (S-M): done. `Tools/ImportCharacters.py` subdivides the face once before its
       shapes and exports the shapes' normals: no flat cheek, a softer nape and jaw; about 14,000 triangles a character.
    Then, approved by the owner on 2026-12-17 (from "is this the most the engine can do?"), in this order:
-   7. **Parallax occlusion mapping** (M): stones stand out of their mortar and boards out of their gaps, self-shadowed
-      in their own hollows under a lamp; height maps from AssetGen's materials.
+   7. **Parallax occlusion mapping** (M): done. `MaterialComponent::Parallax`; the height is the red channel of
+      AssetGen's metallic/roughness texture (`bake_height.py` for the materials made before). On the tavern's stone and
+      boards (about 0.5 ms; within 9 m). Self-shadowing in the hollows is left out (a ray per lamp per pixel).
    8. **Contact shadows** (S-M): a short ray march in the depth buffer towards each lamp, so a tankard, a candle or a
       hand on a table casts a small sharp shadow under any lamp, not only the few with shadow maps.
    9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches

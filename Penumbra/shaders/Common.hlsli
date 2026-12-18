@@ -127,7 +127,7 @@ struct DrawConstants
 	float2 UVScale;          // texture coordinates = mesh UV * UVScale + UVOffset (MaterialComponent)
 	float2 UVOffset;
 	float AlphaCutoff;       // above 0: pixels whose alpha is below it are cut out (alpha-tested: leaves, grates)
-	float Padding;
+	float Parallax;          // relief depth in texture repeats (MaterialComponent::Parallax; 0 flat)
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.

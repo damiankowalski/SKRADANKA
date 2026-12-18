@@ -112,6 +112,7 @@ namespace Penumbra {
 			v("AlbedoTexture", c.AlbedoTexture);
 			v("NormalTexture", c.NormalTexture);
 			v("MetallicRoughnessTexture", c.MetallicRoughnessTexture);
+			v("Parallax", c.Parallax);
 			v("EmissiveTexture", c.EmissiveTexture);
 			v("UVScale", c.UVScale);
 			v("UVOffset", c.UVOffset);

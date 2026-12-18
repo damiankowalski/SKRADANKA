@@ -203,10 +203,11 @@ def encode_normal(normal: np.ndarray) -> np.ndarray:
 
 
 def metallic_roughness(height: np.ndarray, roughness: tuple[float, float], metallic: float) -> np.ndarray:
-    """glTF layout: G = roughness, B = metallic, R unused (1). Raised parts are the smoother end of the range."""
+    """glTF layout: G = roughness, B = metallic; R = the height (1 the top), which glTF leaves free and Penumbra's
+    parallax occlusion mapping reads (MaterialComponent::Parallax). Raised parts are the smoother end of the range."""
     smooth, rough = roughness
     green = rough - (rough - smooth) * height
-    return np.stack([np.ones_like(height), green, np.full_like(height, metallic)], axis=-1).astype(np.float32)
+    return np.stack([height, green, np.full_like(height, metallic)], axis=-1).astype(np.float32)
 
 
 # ---------------------------------------------------------------------------------------------------
