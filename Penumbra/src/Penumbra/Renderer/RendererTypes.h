@@ -122,8 +122,9 @@ namespace Penumbra::GPU {
 		glm::vec4 Row1{ 0.0f };
 		glm::vec4 Row2{ 0.0f };
 		glm::vec4 HalfExtents{ 0.0f };
+		glm::vec4 Grime{ 0.0f }; // x RoomComponent::Grime, y GrimeReach
 	};
-	static_assert(sizeof(Room) == 64, "Room must match Common.hlsli");
+	static_assert(sizeof(Room) == 80, "Room must match Common.hlsli");
 
 	struct DrawConstants
 	{

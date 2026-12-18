@@ -91,6 +91,30 @@ float SkyLightAt(float2 pixel, float viewDepth, float3 position)
 	return 1.0;
 }
 
+// How much of a surface's colour the room's grime leaves (1 clean): the smallest room holding the point, within
+// RoomMargin, darkens it where two of its sides are near. Keep in step with GrimeAt in Scene/RoomUtils.cpp.
+float GrimeAt(float3 position)
+{
+	float4 p = float4(position, 1.0);
+	for (uint index = 0; index < g_View.RoomCount; index++)
+	{
+		GPURoom room = g_Rooms[index]; // smallest first: the first holding the point decides
+		float3 local = abs(float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p)));
+		if (any(local > room.HalfExtents.xyz + 0.1)) // RoomMargin
+			continue;
+		if (room.Grime.x <= 0.0)
+			return 1.0;
+		float3 d = max(room.HalfExtents.xyz - local, 0.0);
+		float lo = min(d.x, min(d.y, d.z));
+		float hi = max(d.x, max(d.y, d.z));
+		float mid = d.x + d.y + d.z - lo - hi;
+		float near1 = 1.0 - smoothstep(0.0, room.Grime.y, lo);
+		float near2 = 1.0 - smoothstep(0.0, room.Grime.y, mid);
+		return 1.0 - room.Grime.x * near1 * near2;
+	}
+	return 1.0;
+}
+
 uint ListedLight(uint first, uint j, bool listed)
 {
 	// if/else, not ?: (which would read the list either way)

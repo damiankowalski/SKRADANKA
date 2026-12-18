@@ -1,0 +1,56 @@
+{
+  "sound": "tavern_music_industrial",
+  "category": "ambience",
+  "loop": true,
+  "game_name": "TavernMusic",
+  "prompt": "Dark industrial folk music for a steam-age tavern, a dark fiddle in the low register over a cello drone, heavy hammer blows on iron and the chug of a steam engine as the rhythm, in a minor key, low and brooding, a slow heavy pulse, acoustic folk instruments over machinery, recorded in a low smoky hall, instrumental only, no vocals, no singing, no electric guitars, no synthesizer leads, no drum kit.",
+  "variation": "a dark fiddle in the low register over a cello drone, heavy hammer blows on iron and the chug of a steam engine as the rhythm",
+  "seed": 3002,
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "generated_seconds": 64.0,
+  "sample_rate": 44100,
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "license": "Stability AI Community License (with the Gemma Terms of Use for its text encoder)",
+  "library": "stable-audio-3 @ Stability-AI/stable-audio-3 4007b6f2987bcb760626c2b4ae3e3541753984e9 (MIT)",
+  "date": "2026-12-17",
+  "ai_generated": true,
+  "generation_seconds": 720.5,
+  "checks": {
+    "measures": {
+      "seconds": 62.0,
+      "channels": 2,
+      "lufs": -30.0,
+      "true_peak_dbtp": -15.05,
+      "clipped_samples": 0,
+      "lead_silence": 0.0,
+      "tail_silence": 0.0,
+      "loop_seam_db": -12.29
+    },
+    "failures": [],
+    "passed": true
+  },
+  "cleaning": {
+    "mode": "light",
+    "before_db": {
+      "floor": -20.1,
+      "body": -14.1
+    },
+    "clicks_replaced": 3583778,
+    "after_db": {
+      "floor": -20.5,
+      "body": -14.4
+    }
+  },
+  "asset": "Audio/Generated/TavernMusic_07.wav",
+  "source": {
+    "series": "tavern3",
+    "file": "tavern_music_industrial_3002.wav"
+  },
+  "owner": {
+    "decision": "accepted",
+    "note": "owner in chat 2026-12-17: keep every track of the industrial series",
+    "date": "2026-12-17T23:05:48"
+  }
+}

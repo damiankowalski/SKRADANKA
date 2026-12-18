@@ -115,7 +115,9 @@
             1.925,
             4.5
           ],
-          "SkyLight": 0.05
+          "SkyLight": 0.05,
+          "Grime": 0.6,
+          "GrimeReach": 0.7
         }
       }
     },
@@ -9990,7 +9992,7 @@
         "Script": {
           "Script": "Scripts/World/Playlist.lua",
           "Properties": {
-            "clips": "Audio/Generated/TavernMusic_01.wav,Audio/Generated/TavernMusic_02.wav,Audio/Generated/TavernMusic_03.wav,Audio/Generated/TavernMusic_04.wav"
+            "clips": "Audio/Generated/TavernMusic_01.wav,Audio/Generated/TavernMusic_02.wav,Audio/Generated/TavernMusic_03.wav,Audio/Generated/TavernMusic_04.wav,Audio/Generated/TavernMusic_05.wav,Audio/Generated/TavernMusic_06.wav,Audio/Generated/TavernMusic_07.wav,Audio/Generated/TavernMusic_08.wav"
           }
         }
       }

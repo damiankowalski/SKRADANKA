@@ -2,6 +2,7 @@
 
 #include "Penumbra/Renderer/LightClusters.h"
 #include "Penumbra/Renderer/RenderCamera.h"
+#include "Penumbra/Scene/RoomUtils.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -173,6 +174,29 @@ TEST_SUITE("Renderer")
 		const double average = static_cast<double>(clusters.Indices.size()) / static_cast<double>(clusters.Cells.size());
 		CHECK(average < 4.0);
 		CHECK(clusters.MostLights < 40);
+	}
+
+	TEST_CASE("Room grime: creases where two sides meet darken, a face's middle and the open room stay clean")
+	{
+		RoomBox room;
+		room.Center = { 0.0f, 1.5f, 0.0f };
+		room.HalfExtents = { 3.0f, 1.5f, 2.0f };
+		room.Grime = 0.6f;
+		room.GrimeReach = 0.5f;
+		const std::vector<RoomBox> rooms = { room };
+		CHECK(GrimeAt(rooms, { 0.0f, 0.0f, -2.0f }) == doctest::Approx(0.4f));  // the foot of the north wall
+		CHECK(GrimeAt(rooms, { 3.0f, 1.5f, -2.0f }) == doctest::Approx(0.4f));  // the north-east corner, halfway up
+		CHECK(GrimeAt(rooms, { 0.0f, 3.0f, 2.0f }) == doctest::Approx(0.4f));   // under the ceiling, the south wall
+		CHECK(GrimeAt(rooms, { 0.0f, 1.5f, -2.0f }) == doctest::Approx(1.0f));  // the middle of a wall
+		CHECK(GrimeAt(rooms, { 0.0f, 0.0f, 0.0f }) == doctest::Approx(1.0f));   // the middle of the floor
+		CHECK(GrimeAt(rooms, { 0.0f, 1.5f, 0.0f }) == doctest::Approx(1.0f));   // the air in the middle
+		const float near = GrimeAt(rooms, { 0.0f, 0.2f, -2.0f }), far = GrimeAt(rooms, { 0.0f, 0.4f, -2.0f });
+		CHECK(near > 0.4f);
+		CHECK(far > near);                                                       // fading up the wall
+		CHECK(GrimeAt(rooms, { 0.0f, 0.0f, -2.08f }) == doctest::Approx(0.4f));  // a wall's face just outside the box
+		CHECK(GrimeAt(rooms, { 0.0f, 0.0f, -2.5f }) == doctest::Approx(1.0f));  // beyond the room
+		room.Grime = 0.0f;
+		CHECK(GrimeAt(std::vector<RoomBox>{ room }, { 0.0f, 0.0f, -2.0f }) == doctest::Approx(1.0f));
 	}
 
 	TEST_CASE("Light clusters list every room holding a point in them, the smaller rooms first")

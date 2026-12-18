@@ -133,6 +133,7 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 	if (g_View.SSAOEnabled > 0.5)
 		ao = g_AmbientOcclusion.SampleLevel(g_PointClamp, input.Position.xy * g_View.InvViewportSize, 0);
 	surface.Roughness = SpecularAntiAliasedRoughness(surface.Normal, surface.Roughness);
+	surface.Albedo *= GrimeAt(input.WorldPosition);
 
 	// Lamps light creases less too (EnvironmentComponent::SSAODirect): with no bounce light in the engine, a corner a
 	// torch reaches would otherwise be as bright as the open wall beside it.

@@ -26,6 +26,8 @@ namespace Penumbra {
 		glm::mat3 ToLocal{ 1.0f }; // world directions into the room's axes (its rotation, inverted)
 		glm::vec3 HalfExtents{ 0.0f };
 		float SkyLight = 1.0f; // RoomComponent::SkyLight, 0..1
+		float Grime = 0.0f;    // RoomComponent::Grime, 0..1
+		float GrimeReach = 0.6f;
 	};
 
 	// The scene's enabled rooms.
@@ -40,5 +42,11 @@ namespace Penumbra {
 	// The share of the sky's ambient light reaching a point: the smallest room holding it says (SkyLight), 1 outside
 	// every room.
 	float SkyLightAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+
+	// How much of a surface's colour the room's grime leaves at a point (1 clean): the smallest room holding the point
+	// (within RoomMargin, so its walls' faces count) darkens it where two of the room's sides are near, the foot of a
+	// wall, a corner, under the ceiling. Keep in step with GrimeAt in shaders/ViewBindings.hlsli.
+	float GrimeAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+	float GrimeAt(const RoomBox& room, const glm::vec3& point);
 
 }

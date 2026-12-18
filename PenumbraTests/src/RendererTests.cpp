@@ -12,6 +12,7 @@
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
 #include "Penumbra/Renderer/VulkanDeviceSelection.h"
+#include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/UI/Overlay.h"
 
 #include <imgui.h>
@@ -1702,6 +1703,48 @@ TEST_SUITE("Renderer")
 		}
 		CHECK(perceived(insidePoint) == doctest::Approx(openAmbient * 0.25f));
 		CHECK(perceived(outsidePoint) == doctest::Approx(openAmbient));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("A room's grime darkens its creases, on screen as for the guards; the open floor stays clean")
+	{
+		// The owner, 2026-12-17: dirt and dust where hands and brooms do not reach. Only the ambient light, a floor under
+		// a room with Grime 0.8: the strip along its side wall darkens, the middle of its floor and the floor outside do not.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.4f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Entity room = scene.CreateEntity("Room");
+		room.Transform().Translation = { -2.0f, 1.5f, 0.0f };
+		auto& bounds = room.AddComponent<RoomComponent>();
+		bounds.HalfExtents = { 1.5f, 1.5f, 3.0f };
+		bounds.SkyLight = 1.0f;
+		bounds.Grime = 0.8f;
+		bounds.GrimeReach = 0.6f;
+		const RenderCamera camera = fixture.Camera();
+		const glm::vec3 creasePoint(-3.4f, 0.0f, 0.0f), middlePoint(-2.0f, 0.0f, 0.0f), outsidePoint(2.0f, 0.0f, 0.0f);
+		const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+		auto luminance = [&](const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+		const float crease = luminance(creasePoint), middle = luminance(middlePoint), outside = luminance(outsidePoint);
+		CAPTURE(crease);
+		CAPTURE(middle);
+		CHECK(middle == doctest::Approx(outside).epsilon(0.02));
+		CHECK(crease < middle * 0.6f);
+		CHECK(crease > 0.01f);
+
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		CHECK(provider.GrimeAt(creasePoint) == doctest::Approx(GrimeAt(GatherRooms(scene), creasePoint)));
+		CHECK(provider.GrimeAt(creasePoint) < 0.35f);
+		CHECK(provider.GrimeAt(middlePoint) == doctest::Approx(1.0f));
+		CHECK(provider.GrimeAt(outsidePoint) == doctest::Approx(1.0f));
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
