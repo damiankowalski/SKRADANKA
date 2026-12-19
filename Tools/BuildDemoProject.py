@@ -3680,6 +3680,7 @@ def street_ends(doc):
 # light for little). (side, bay), each an upper_window bay of STREET_PLAN.
 STREET_LIT_WINDOWS = [(1, -2), (-1, -4), (1, 3)]
 STREET_LIT_PANE = (1.0, 0.55, 0.22)
+STREET_PIPES = [(-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0)]  # rain pipes down the fronts: (side, z)
 STREET_SHUTTERS = [  # (side, bay, storey, open / closed / hanging)
     (-1, -4, "ground", "closed"), (-1, -1, "ground", "open"), (-1, 1, "ground", "open"), (1, -3, "ground", "closed"),
     (1, 0, "ground", "open"),
@@ -3773,7 +3774,7 @@ def street_dressing(doc):
                  yaw=90.0 if side > 0 else -90.0, name=f"Street_Shutter{index}", shadows=False)
     # Rain pipes down the fronts from the eaves, iron gone black: the upper storey's face, then the ground floor's.
     pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
-    for index, (side, z) in enumerate(((-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0))):
+    for index, (side, z) in enumerate(STREET_PIPES):
         for part, (face, y0, y1) in enumerate(((STREET_HALF, STREET_GROUND + STREET_JETTY, STREET_TOP),
                                                (STREET_HALF + STREET_SETBACK, 0.1, STREET_GROUND))):
             doc.add(f"Street_Pipe{index}_{part}", Transform=transform((side * (face - 0.07), (y0 + y1) / 2, z),
@@ -3818,6 +3819,39 @@ def street_dressing(doc):
             (0.1, 0.06, 0.03), emissive=0.35, emissive_color=STREET_LIT_PANE, collider=False)
 
 
+def street_decals(doc):
+    """The lane's marks (DecalComponent, as in the tavern): soot over the wall lanterns, damp running down under the
+    ground floors' windows (and their boxes' watering), mud trodden out of the doors and splashes under the rain
+    pipes. No rising damp along the walls' feet: at night under the fog it did not read, and it cost the most (each
+    long box meets many draws). Each box lies across the ground floor's face (x = +-3.4 m) or on the ground."""
+    face = STREET_HALF + STREET_SETBACK
+
+    def wall(name, side, y, z, half, decal):
+        doc.add(name, Transform=transform((side * face, y, z), (0, 90.0 if side > 0 else -90.0, 0)),
+                Decal={**decal, "HalfExtents": [half[0], half[1], 0.15]})
+
+    def ground(name, x, z, half, decal):
+        doc.add(name, Transform=transform((x, 0.0, z)), Decal={**decal, "HalfExtents": [half[0], 0.08, half[1]]})
+
+    for index, (side, z, _) in enumerate(STREET_LANTERNS):
+        # From the lamp's cage up to the jetty's beam.
+        wall(f"Street_LanternSoot{index}", side, 3.35, z, (0.4, 0.65), TAVERN_SOOT)
+    damp = {"Color": [0.012, 0.015, 0.008], "Strength": 0.8, "Softness": 0.6, "Breakup": 0.6, "NoiseScale": 0.08,
+            "Wetness": 0.5}
+    windows = sorted(key for key, (ground_floor, _) in STREET_PLAN.items() if ground_floor == "stone_window")
+    for index, (side, bay) in enumerate(windows):
+        wall(f"Street_SillDamp{index}", side, 0.55, bay * 4.0 + 2.0, (0.32, 0.42), damp)
+    mud = {"Color": [0.05, 0.035, 0.02], "Strength": 0.5, "Softness": 0.75, "Breakup": 0.55, "NoiseScale": 0.2,
+           "Wetness": 0.8}
+    doors = sorted(key for key, (ground_floor, _) in STREET_PLAN.items() if ground_floor == "stone_door")
+    for index, (side, bay) in enumerate(doors):
+        tavern = side < 0 and bay == STREET_TAVERN_DOOR_BAY
+        ground(f"Street_DoorMud{index}", side * (face - 0.7), bay * 4.0 + 2.0, (0.75 if tavern else 0.55, 1.0 if tavern else 0.7),
+               {**mud, "Strength": 0.6 if tavern else 0.45})
+    for index, (side, z) in enumerate(STREET_PIPES):
+        ground(f"Street_PipeSplash{index}", side * (face - 0.3), z, (0.35, 0.4), {**mud, "Color": [0.02, 0.02, 0.018]})
+
+
 def build_street():
     doc = Document("PenumbraScene")
     add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=dict(STREET_GRADING, **STREET_WET))
@@ -3852,6 +3886,7 @@ def build_street():
     street_lanterns(doc)
     street_ends(doc)
     street_dressing(doc)
+    street_decals(doc)
     # The watch walks the lane (Scripts/World/Watchman.lua): neutral ground, no Perception, he only says good evening.
     doc.add("Navigation", Transform=transform(), NavMesh={})
     route = waypoints(doc, "Street_Watch", [(1.4, 0.05, -13.0), (1.4, 0.05, 13.0)])

@@ -10,6 +10,7 @@
 {"expect": "local w = scene.find('Street_Watchman'); return w ~= nil and not w:has('Perception')", "message": "a watchman walks the lane, and the street is neutral ground: nothing in him perceives the thief"}
 {"expect": "return scene.find('Street_Ivy0') ~= nil and scene.find('Street_Planter0') ~= nil and scene.find('Street_WindowBox0') ~= nil", "message": "ivy climbs the walls, plants stand by the doors and under the windows"}
 {"expect": "return scene.find('Street_Shutter0') ~= nil and scene.find('Street_Shutter14') ~= nil", "message": "shutters stand by the windows"}
+{"expect": "return scene.find('Street_LanternSoot0') ~= nil and scene.find('Street_DoorMud0') ~= nil", "message": "soot over the lanterns, mud before the doors"}
 {"screenshot": "build/drive/Street/1_outside.png"}
 {"expect": "local s = scene.find('Player'):script(); s.yaw = 0; s.pitch = 0; return true", "message": "he turns north, up the lane"}
 {"wait": 0.2}
