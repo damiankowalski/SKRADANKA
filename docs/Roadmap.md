@@ -542,7 +542,8 @@ chimneys, rain pipes, flagstone pavements with a kerb, weeds and straw (PropGen'
 the lane, brighter lanterns, a bench and a slate by the tavern's door, the church's tower with pinnacles on the lane's
 axis; a watchman with a lantern walks the lane (`Scripts/World/Watchman.lua`: no Perception, he only says good
 evening). The frame on the Mac (M1 Pro, 1600x900): 9.8 ms before, 10.4 ms after. Ivy and plants (the owner, 2026-12-19): ivy up four ground floors (PropGen
-`ivy`), pots and half casks of shrubs by doors and window boxes under three windows (`planter`).
+`ivy`), pots and half casks of shrubs by doors and window boxes under three windows (`planter`). Shutters (the owner, 2026-12-19): ledged board leaves by fifteen
+windows (PropGen `shutter`), folded back by the lit and the tavern's, closed over sleeping rooms, one hanging askew.
 
 ## Known bugs
 
