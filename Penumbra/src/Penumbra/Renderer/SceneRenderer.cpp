@@ -1398,6 +1398,8 @@ namespace Penumbra {
 				draw.Constants.TextureFlags = (albedo ? GPU::HasAlbedo : 0u) | (normal ? GPU::HasNormal : 0u) |
 											  (metallicRoughness ? GPU::HasMetallicRoughness : 0u) | (emissive ? GPU::HasEmissive : 0u);
 				draw.TakesDecals = !skinned; // characters walk through decals untouched
+				if (!skinned)
+					draw.Constants.TextureFlags |= GPU::Weathered; // and through the rain's wetness
 				draw.MaterialSet = GetMaterialSet(albedo ? albedo : Cache->GetWhiteTexture(), normal ? normal : Cache->GetFlatNormalTexture(),
 					metallicRoughness ? metallicRoughness : Cache->GetWhiteTexture(), emissive ? emissive : Cache->GetWhiteTexture());
 				if (!modelMarked && !draw.Translucent)
@@ -2025,6 +2027,8 @@ namespace Penumbra {
 		view.SSAORadius = environment.SSAORadius;
 		view.SSAOIntensity = environment.SSAOIntensity;
 		view.SSAODirect = environment.SSAOEnabled ? std::clamp(environment.SSAODirect, 0.0f, 1.0f) : 0.0f;
+		view.Wetness = std::clamp(Math::Finite(environment.Wetness, 0.0f), 0.0f, 1.0f);
+		view.PuddleLevel = std::clamp(Math::Finite(environment.PuddleLevel, 0.0f), 0.0f, 1.0f);
 		view.BloomIntensity = environment.BloomIntensity;
 		if (view.DirectionalShadowIndex < 0.0f)
 			view.CascadeCount = 1.0f;

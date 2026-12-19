@@ -71,7 +71,8 @@ namespace Penumbra::GPU {
 		uint32_t RoomCount; // rooms dimming the sky's light (g_Rooms)
 		float SSAODirect;   // how much ambient occlusion also dims the lamps' light (EnvironmentComponent::SSAODirect)
 		uint32_t DecalCount = 0; // g_Decals
-		glm::vec2 Padding{ 0.0f };
+		float Wetness = 0.0f;     // EnvironmentComponent::Wetness (Scene/WetnessUtils.h)
+		float PuddleLevel = 0.0f; // EnvironmentComponent::PuddleLevel
 	};
 	static_assert(sizeof(ViewConstants) == 848, "ViewConstants must match Common.hlsli");
 
@@ -228,7 +229,8 @@ namespace Penumbra::GPU {
 		HasNormal = 1u << 1,
 		HasMetallicRoughness = 1u << 2,
 		HasEmissive = 1u << 3,
-		AllDecals = 1u << 4 // more decals than DecalMask holds: every pixel looks at all of them
+		AllDecals = 1u << 4, // more decals than DecalMask holds: every pixel looks at all of them
+		Weathered = 1u << 5  // static: rain wets it (EnvironmentComponent::Wetness); characters are not
 	};
 
 	// Rows of the affine part of a glm (column-major) matrix, as consumed by WorldMatrix() in HLSL.

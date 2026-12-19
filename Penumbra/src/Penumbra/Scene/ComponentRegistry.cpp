@@ -186,6 +186,8 @@ namespace Penumbra {
 			v("Contrast", c.Contrast);
 			v("Vignette", c.Vignette);
 			v("Grain", c.Grain);
+			v("Wetness", c.Wetness);
+			v("PuddleLevel", c.PuddleLevel);
 			v("Sound", Group);
 			v("AmbientNoise", c.AmbientNoise);
 		}

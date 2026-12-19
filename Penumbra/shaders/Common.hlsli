@@ -75,7 +75,8 @@ struct ViewConstants
 	uint RoomCount;           // rooms dimming the sky's light (g_Rooms)
 	float SSAODirect;         // how much ambient occlusion also dims the lamps' light (0-1)
 	uint DecalCount;          // g_Decals
-	float2 ViewPadding;
+	float Wetness;            // EnvironmentComponent::Wetness (Scene/WetnessUtils.h)
+	float PuddleLevel;        // EnvironmentComponent::PuddleLevel
 };
 
 struct GPULight
@@ -135,7 +136,7 @@ struct DrawConstants
 	float3 Emissive;
 	float Metallic;
 	float Roughness;
-	uint TextureFlags;       // bit 0 albedo, 1 normal, 2 metallic-roughness, 3 emissive, 4 every decal (DecalMask full)
+	uint TextureFlags;       // bit 0 albedo, 1 normal, 2 metallic-roughness, 3 emissive, 4 every decal (DecalMask full), 5 rain wets it
 	float2 UVScale;          // texture coordinates = mesh UV * UVScale + UVOffset (MaterialComponent)
 	float2 UVOffset;
 	float AlphaCutoff;       // above 0: pixels whose alpha is below it are cut out (alpha-tested: leaves, grates)

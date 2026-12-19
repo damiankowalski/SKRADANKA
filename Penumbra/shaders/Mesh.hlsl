@@ -84,6 +84,25 @@ float2 ParallaxUV(float2 uv, float3 viewTangent, float depth, float2 dx, float2 
 	return p - step * t;
 }
 
+// The ground after rain (EnvironmentComponent::Wetness): static surfaces darken as their pores fill (keep the
+// darkening in step with WetAlbedo in Scene/WetnessUtils.h: the guards see the same wall) and glisten, most where they
+// face up; puddles stand in the hollows of upward faces (their relief below PuddleLevel), mirror-smooth and flat.
+static const float WetAlbedoFloor = 0.6;
+
+void ApplyWetness(uint flags, float3 geometricNormal, float height, inout SurfaceData surface)
+{
+	if (!(flags & 32) || g_View.Wetness <= 0.0)
+		return;
+	const float wetness = saturate(g_View.Wetness);
+	surface.Albedo *= 1.0 - (1.0 - WetAlbedoFloor) * wetness;
+	const float up = saturate(geometricNormal.y);
+	const float sheen = wetness * lerp(0.45, 1.0, up);
+	surface.Roughness = lerp(surface.Roughness, min(surface.Roughness, 0.22), sheen);
+	const float puddle = saturate((g_View.PuddleLevel * wetness - height) / 0.08) * smoothstep(0.85, 0.97, up);
+	surface.Roughness = lerp(surface.Roughness, 0.1, puddle); // not a perfect mirror: a lamp (a point) keeps a glint
+	surface.Normal = normalize(lerp(surface.Normal, geometricNormal, puddle));
+}
+
 SurfaceData GetSurface(VertexOutput input, bool frontFace)
 {
 	SurfaceData surface;
@@ -95,6 +114,7 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	float3 N = normalize(input.Normal);
 	if (!frontFace)
 		N = -N;
+	const float3 geometricNormal = N;
 	float3 T = normalize(input.Tangent.xyz - N * dot(input.Tangent.xyz, N));
 	float3 B = cross(N, T) * input.Tangent.w;
 	if (draw.Parallax > 0.0 && (draw.TextureFlags & 4))
@@ -122,13 +142,16 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 
 	surface.Metallic = draw.Metallic;
 	surface.Roughness = draw.Roughness;
+	float height = 1.0; // no relief: no hollow for a puddle
 	if (draw.TextureFlags & 4)
 	{
 		float4 mr = g_MetallicRoughnessTexture.SampleGrad(g_LinearWrap, uv, dx, dy);
 		surface.Roughness *= mr.g;
 		surface.Metallic *= mr.b;
+		height = mr.r;
 	}
 	surface.Roughness = clamp(surface.Roughness, 0.04, 1.0);
+	ApplyWetness(draw.TextureFlags, geometricNormal, height, surface);
 
 	surface.Emissive = draw.Emissive;
 	if (draw.TextureFlags & 8)

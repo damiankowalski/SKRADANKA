@@ -56,7 +56,9 @@
           ],
           "Contrast": 1.08,
           "Vignette": 0.3,
-          "Grain": 0.12
+          "Grain": 0.12,
+          "Wetness": 0.85,
+          "PuddleLevel": 0.35
         }
       }
     },

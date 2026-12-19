@@ -3515,6 +3515,9 @@ STREET_TAVERN_DOOR_BAY = 0
 # tavern's grading).
 STREET_GRADING = {"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08,
                   "Vignette": 0.3, "Grain": 0.12}
+# After the rain (EnvironmentComponent::Wetness, PuddleLevel): the stones dark and glistening, water standing in the
+# cobbles' joints and hollows.
+STREET_WET = {"Wetness": 0.85, "PuddleLevel": 0.35}
 STREET_LANTERNS = [  # (side, z, casts shadows): wall lanterns, 2.9 m up on the ground floors
     (-1, -1.0, True), (1, -9.0, True), (-1, 9.5, False), (1, 6.0, False)]
 STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 9.0, "Range": 10.0, "Flicker": 0.04}
@@ -3641,7 +3644,7 @@ def street_ends(doc):
 
 def build_street():
     doc = Document("PenumbraScene")
-    add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=STREET_GRADING)
+    add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=dict(STREET_GRADING, **STREET_WET))
     # The lane: cobbles between the ground floors, mud and muddy cobbles along their foot.
     width = 2 * (STREET_HALF + STREET_SETBACK)
     length = 34.0

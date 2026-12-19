@@ -235,6 +235,11 @@ namespace Penumbra {
 		float Contrast = 1.0f;
 		float Vignette = 0.0f;
 		float Grain = 0.0f;
+		// The ground after rain (Scene/WetnessUtils.h): Wetness 0 dry .. 1 soaked darkens every static surface and
+		// makes it glisten; puddles stand on upward faces where their relief (the height map, the metallic/roughness
+		// texture's red channel) lies below PuddleLevel (0 none .. 1 everywhere), mirror-smooth and flat.
+		float Wetness = 0.0f;
+		float PuddleLevel = 0.3f;
 		// Background noise level (0-10: wind, rain, machinery) that masks quieter sounds for NPCs.
 		float AmbientNoise = 0.0f;
 	};
