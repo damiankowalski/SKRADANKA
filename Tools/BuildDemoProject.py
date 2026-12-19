@@ -3730,6 +3730,23 @@ def street_dressing(doc):
                  shadows=False)
     for index, (x, z) in enumerate(((west + 0.7, 5.9), (west + 0.6, -7.5), (east - 0.6, 8.4))):
         add_prop(doc, "weeds", "straw", (x, 0.0, z), yaw=37.0 * index, name=f"Street_Straw{index}", shadows=False)
+    # Ivy up the stone of a few ground floors (PropGen ivy: the pivot 3 cm in front of the wall), clear of lanterns and
+    # doors; plants by doors and in boxes under windows, as in the concept. No shadows: flat on walls or low, they cost
+    # the lanterns' shadow maps hundreds of draws for shadows nobody sees.
+    for index, (variant, side, z) in enumerate((("patch", -1, 11.0), ("tall", 1, -6.6), ("corner", -1, -15.2), ("corner", 1, 12.6))):
+        face = side * (STREET_HALF + STREET_SETBACK)
+        add_prop(doc, "ivy", variant, (face - side * 0.03, 0.0, z), yaw=90.0 if side > 0 else -90.0, name=f"Street_Ivy{index}",
+                 shadows=False)
+    for index, (variant, side, z) in enumerate((("pot", -1, 2.95), ("pot", -1, -11.05), ("tub", -1, -8.95), ("pot", 1, 11.05),
+                                                ("tub", 1, -12.75))):
+        inset = 0.27 if variant == "pot" else 0.38
+        add_prop(doc, "planter", variant, (side * (STREET_HALF + STREET_SETBACK - inset), 0.0, z), yaw=31.0 * index,
+                 name=f"Street_Planter{index}", shadows=False)
+    for index, (side, bay) in enumerate(((1, 0), (-1, -1), (1, 3))):
+        assert STREET_PLAN[(side, bay)][0] == "stone_window", (side, bay)
+        face = side * (STREET_HALF + STREET_SETBACK)
+        add_prop(doc, "planter", "window_box", (face - side * 0.12, 0.84, bay * 4.0 + 2.0), yaw=90.0 if side > 0 else -90.0,
+                 name=f"Street_WindowBox{index}", shadows=False)
     # Rain pipes down the fronts from the eaves, iron gone black: the upper storey's face, then the ground floor's.
     pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
     for index, (side, z) in enumerate(((-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0))):

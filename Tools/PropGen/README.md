@@ -126,6 +126,8 @@ and their committed files checked.
 | stove | box: cast iron on bowed legs, embers behind its grate, a brass hob rail, the flue to the ceiling | 604 / 188 / 36 |
 | timber | upper_4m, upper_window (a half-timbered upper storey, 4 x 3 m: plaster between posts, rails and braces; leaded glass), jetty_4m (the bressumer and joist ends the storey stands out on, 0.4 m over the ground floor); upper_boards_4m, upper_boards_window (boarded between the timbers) | 108-216 / 24-108 / 24-60 |
 | weeds | tuft, tuft_dry (grass at the foot of walls, blades leaning out), straw (spilt from a cart); a thin plate collides | 144-264 / 72-156 / 36-60 |
+| ivy | patch, tall, corner (stems climbing a wall, dark leaves over a mass of darker blobs, thinning upwards; the pivot 3 cm in front of the wall) | 1236-3132 / 828-1980 / 36 |
+| planter | pot (clay, a shrub), tub (a half cask with a bush), window_box (herbs in a dark box under a sill) | 1102-1604 / 600-880 / 60-87 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward

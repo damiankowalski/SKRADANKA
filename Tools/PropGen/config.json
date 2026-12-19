@@ -220,6 +220,24 @@
 			"metallic": 0.0,
 			"note": "weeds: grass gone to seed at the foot of walls (no texture)"
 		},
+		"ivy": {
+			"base_color": [0.05, 0.09, 0.035],
+			"roughness": 0.55,
+			"metallic": 0.0,
+			"note": "dark evergreen leaves, waxy: ivy, shrubs (no texture)"
+		},
+		"ivy_light": {
+			"base_color": [0.09, 0.14, 0.05],
+			"roughness": 0.55,
+			"metallic": 0.0,
+			"note": "younger leaves among the dark ones"
+		},
+		"soil": {
+			"base_color": [0.08, 0.06, 0.045],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "wet earth in a pot"
+		},
 		"linen": {
 			"base_color": [0.58, 0.54, 0.46],
 			"roughness": 0.85,
