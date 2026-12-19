@@ -86,7 +86,8 @@
         "Scenes/Mission1.pscene: HallGuard",
         "Scenes/Mission1.pscene: UpperGuard",
         "Scenes/Mission1.pscene: YardGuard",
-        "Scenes/Stealth.pscene: GuardA"
+        "Scenes/Stealth.pscene: GuardA",
+        "Scenes/Street.pscene: Street_Watchman"
       ],
       "lab": {
         "entity": "Cast_watchman",

@@ -14,6 +14,9 @@ VARIANTS = {
     "upper_4m": {"kind": "upper", "length": 4.0, "window": False},
     "upper_window": {"kind": "upper", "length": 4.0, "window": True},
     "jetty_4m": {"kind": "jetty", "length": 4.0, "window": False},
+    # Boarded between the timbers instead of plastered (the concept's darker houses): oak boards, upright.
+    "upper_boards_4m": {"kind": "upper", "length": 4.0, "window": False, "infill": "wood"},
+    "upper_boards_window": {"kind": "upper", "length": 4.0, "window": True, "infill": "wood"},
 }
 
 HEIGHT = 3.0               # an upper storey
@@ -26,7 +29,7 @@ JOIST = (0.14, 0.16)       # a joist end's width and height
 JOIST_SPACING = 0.5
 
 
-def build(prop, kind, length, window):
+def build(prop, kind, length, window, infill="plaster_old"):
     half = length / 2
     if kind == "jetty":
         height, reach = JETTY
@@ -55,11 +58,11 @@ def build(prop, kind, length, window):
     else:
         pieces.append((-half, half, 0.0, HEIGHT))
     for x0, x1, y0, y1 in pieces:
-        prop.box(((x0 + x1) / 2, (y0 + y1) / 2, 0), (x1 - x0, y1 - y0, THICK), "plaster", grain="y", aligned=True,
+        prop.box(((x0 + x1) / 2, (y0 + y1) / 2, 0), (x1 - x0, y1 - y0, THICK), infill, grain="y", aligned=True,
                  lods=(0, 1) if window else (0, 1, 2), name="infill")
     if window:
         # Far away: one slab, the dark glass laid on its street face.
-        prop.box((0, HEIGHT / 2, 0), (length, HEIGHT, THICK), "plaster", grain="y", aligned=True, lods=(2,), name="infill")
+        prop.box((0, HEIGHT / 2, 0), (length, HEIGHT, THICK), infill, grain="y", aligned=True, lods=(2,), name="infill")
         w, h, sill = WINDOW
         prop.box((0, sill + h / 2, -THICK / 2 - 0.005), (w, h, 0.01), "glass", lods=(2,), name="glass")
 

@@ -534,7 +534,14 @@ the lane and goes in and out of the tavern. Wet surfaces (engine): done in PR #1
 `PuddleLevel`; `docs/Rendering.md`, "Wet surfaces"; the guards see the darkening). The street's dressing: done in this
 PR (`street_dressing` in `Tools/BuildDemoProject.py`): casks and crates at the houses' feet, a rain barrel and a
 washtub, washing hung across the lane, three upper windows still lit; the floor under the ground floors' doorways (the
-pale strips at the thresholds were the fog seen under the doors).
+pale strips at the thresholds were the fog seen under the doors). Closer to the concept (the owner, 2026-12-19: "make
+it look as close to the concept art as you can; a guard may walk the street, but the street is neutral ground"): houses
+turning steep gables to the lane (roof `gable_steep`, `slope_steep`, `ridge_steep`), boarded storeys among the
+plastered ones (timber `upper_boards_*`), weathered plaster (`plaster_old`), smaller rubble stones (wall `rubble_*`),
+chimneys, rain pipes, flagstone pavements with a kerb, weeds and straw (PropGen's new `weeds` family), bunting across
+the lane, brighter lanterns, a bench and a slate by the tavern's door, the church's tower with pinnacles on the lane's
+axis; a watchman with a lantern walks the lane (`Scripts/World/Watchman.lua`: no Perception, he only says good
+evening). The frame on the Mac (M1 Pro, 1600x900): 9.8 ms before, 10.4 ms after.
 
 ## Known bugs
 

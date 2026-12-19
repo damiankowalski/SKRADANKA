@@ -8,7 +8,7 @@
     "length": 4.0,
     "window": false
   },
-  "source_hash": "fd783326341f212b",
+  "source_hash": "d493807b9ca6cc77",
   "budget": "big",
   "triangles": [
     132,
@@ -42,7 +42,7 @@
     }
   ],
   "materials": {
-    "plaster": {
+    "plaster_old": {
       "albedo": "Textures/Plaster/plaster_1000_albedo.png",
       "normal": "Textures/Plaster/plaster_1000_normal.png",
       "metallic_roughness": "Textures/Plaster/plaster_1000_mr.png"
