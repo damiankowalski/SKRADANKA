@@ -541,7 +541,8 @@ plastered ones (timber `upper_boards_*`), weathered plaster (`plaster_old`), sma
 chimneys, rain pipes, flagstone pavements with a kerb, weeds and straw (PropGen's new `weeds` family), bunting across
 the lane, brighter lanterns, a bench and a slate by the tavern's door, the church's tower with pinnacles on the lane's
 axis; a watchman with a lantern walks the lane (`Scripts/World/Watchman.lua`: no Perception, he only says good
-evening). The frame on the Mac (M1 Pro, 1600x900): 9.8 ms before, 10.4 ms after.
+evening). The frame on the Mac (M1 Pro, 1600x900): 9.8 ms before, 10.4 ms after. Ivy and plants (the owner, 2026-12-19): ivy up four ground floors (PropGen
+`ivy`), pots and half casks of shrubs by doors and window boxes under three windows (`planter`).
 
 ## Known bugs
 
