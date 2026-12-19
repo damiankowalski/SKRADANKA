@@ -523,6 +523,16 @@ rubble-stone walls, chairs at the small tables, hooded customers without cloaks 
 music waits for the owner's verdict on a darker series (2026-12-17: folk, lower, the start of the first series' seed
 1003 to his taste).
 
+**The street outside the tavern** (the owner, 2026-12-19; approved with its brief,
+[`research/StreetBrief.md`](research/StreetBrief.md)): its own scene, joined to the tavern by its door; night, fog,
+wet after rain. The concept art (`concept_street`, chosen by the agent on the owner's word) and the scene are done in
+this PR: `Scenes/Street.pscene`, a cobbled lane between stone ground floors under jettied half-timbered storeys
+(PropGen's new `timber` family), the tavern's boar sign and wall lanterns on iron arms (`bracket`), the church's
+tower in the fog at the lane's north end, an archway at its south end. `Scripts/World/Passage.lua` (F at a door loads
+another scene and names where the thief comes out) and `Arrival.lua` (there he stands); `Drives/Street.jsonl` walks
+the lane and goes in and out of the tavern. Next, one PR each: wet surfaces (engine, S-M: the cobbles darker and
+glossy, puddles in their hollows), then the street's dressing and its light (S).
+
 ## Known bugs
 
 **Player character jitters** (reported in a playtest after PR #22, not reproduced yet): after a while of

@@ -233,4 +233,51 @@ TEST_SUITE("Mission")
 			CHECK(demo.Holds("M.over()"));
 		}
 	}
+
+	TEST_CASE("The tavern's door leads into the street and back: F loads the other scene, the thief comes out at its door")
+	{
+		// The street: F at the tavern's door asks for the tavern and names where he comes out there.
+		{
+			Demo street("Scenes/Street.pscene");
+			street.SceneInstance.OnRuntimeStart();
+			street.Run(0.1f);
+			CHECK(street.Lua("return scene.find('Street_DoorW4'):script().use_prompt") == "\"go into the tavern\"");
+			street.Lua("scene.find('Street_DoorW4'):script():on_use(scene.find('Player'))");
+			REQUIRE(street.SceneInstance.GetRequestedScene());
+			CHECK(*street.SceneInstance.GetRequestedScene() == "Scenes/Tavern.pscene");
+			CHECK(std::get<std::string>(street.SceneInstance.GetGameState()["arrival"]) == "FromStreet");
+			CHECK(street.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+		// The tavern loaded with that value: wherever the scene put the thief, he stands at FromStreet, facing its way,
+		// and the value is used up.
+		{
+			Demo tavern("Scenes/Tavern.pscene");
+			tavern.SceneInstance.GetGameState()["arrival"] = std::string("FromStreet");
+			tavern.Entity("Player").Transform().Translation = { 0.0f, 0.05f, 0.0f };
+			tavern.SceneInstance.OnRuntimeStart();
+			tavern.Run(0.2f);
+			const glm::vec3 arrival = tavern.Entity("FromStreet").Transform().Translation;
+			const glm::vec3 thief = tavern.Entity("Player").Transform().Translation;
+			CHECK(glm::length(glm::vec2(thief.x - arrival.x, thief.z - arrival.z)) < 0.2f);
+			CHECK(tavern.Lua("return math.abs(scene.find('Player'):script().yaw) < 1") == "true");
+			CHECK(tavern.SceneInstance.GetGameState().count("arrival") == 0);
+			// Its own door leads back out.
+			tavern.Lua("scene.find('Tavern_Door'):script():on_use(scene.find('Player'))");
+			REQUIRE(tavern.SceneInstance.GetRequestedScene());
+			CHECK(*tavern.SceneInstance.GetRequestedScene() == "Scenes/Street.pscene");
+			CHECK(std::get<std::string>(tavern.SceneInstance.GetGameState()["arrival"]) == "FromTavern");
+			CHECK(tavern.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+		// Loaded any other way (no value, or one naming another place), the scene keeps its own start.
+		{
+			Demo tavern("Scenes/Tavern.pscene");
+			tavern.SceneInstance.GetGameState()["arrival"] = std::string("Elsewhere");
+			tavern.Entity("Player").Transform().Translation = { 0.0f, 0.05f, 0.0f };
+			tavern.SceneInstance.OnRuntimeStart();
+			tavern.Run(0.2f);
+			const glm::vec3 thief = tavern.Entity("Player").Transform().Translation;
+			CHECK(glm::length(glm::vec2(thief.x, thief.z)) < 0.3f);
+			CHECK(std::get<std::string>(tavern.SceneInstance.GetGameState()["arrival"]) == "Elsewhere");
+		}
+	}
 }

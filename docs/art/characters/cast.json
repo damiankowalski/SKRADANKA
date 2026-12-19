@@ -27,6 +27,7 @@
         "Scenes/Cloister.pscene: Player",
         "Scenes/Mission1.pscene: Player",
         "Scenes/Stealth.pscene: Player",
+        "Scenes/Street.pscene: Player",
         "Scenes/Tavern.pscene: Player"
       ],
       "lab": {

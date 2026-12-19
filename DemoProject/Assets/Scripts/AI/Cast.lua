@@ -6,7 +6,7 @@ return {
       role = "The player: a master thief in dark, earthy clothes, a black hood and a black cloak.",
       source = "Quaternius ranger (CC0), recoloured and cloaked by script (#67)",
       kit = { "crossbow (back)", "blackjack (right hip)" },
-      used_in = { "Scenes/Cloister.pscene: Player", "Scenes/Mission1.pscene: Player", "Scenes/Stealth.pscene: Player", "Scenes/Tavern.pscene: Player" },
+      used_in = { "Scenes/Cloister.pscene: Player", "Scenes/Mission1.pscene: Player", "Scenes/Stealth.pscene: Player", "Scenes/Street.pscene: Player", "Scenes/Tavern.pscene: Player" },
       attributes = {} },
     { id = "watchman", name = "a watchman", file = "Male.glb",
       entity = "Cast_watchman", face = "broad",
