@@ -1,9 +1,15 @@
 #include "TestHelpers.h"
 
 #include "Penumbra/Math/Math.h"
+#include "Penumbra/Scene/Components.h"
 #include "Penumbra/Scene/DecalUtils.h"
+#include "Penumbra/Scene/Entity.h"
+#include "Penumbra/Scene/Scene.h"
 
 #include <glm/gtc/quaternion.hpp>
+
+#include <cmath>
+#include <limits>
 
 using namespace Penumbra;
 
@@ -70,5 +76,26 @@ TEST_SUITE("Renderer")
 		decal.Breakup = 0.0f;
 		CHECK(Math::Luminance(ApplyDecals({ decal }, decal.Center, glm::vec3(0.8f))) < 0.2f);
 		CHECK(ApplyDecals({ decal }, { 5.0f, 5.0f, 5.0f }, glm::vec3(0.8f)) == glm::vec3(0.8f));
+	}
+
+	TEST_CASE("Decals: values that are not numbers (a script's 0/0) make a finite decal, never a broken picture")
+	{
+		Scene scene;
+		Entity entity = scene.CreateEntity("Stain");
+		auto& decal = entity.AddComponent<DecalComponent>();
+		const float nan = std::numeric_limits<float>::quiet_NaN();
+		decal.HalfExtents = glm::vec3(nan, 0.5f, nan);
+		decal.Color = glm::vec3(nan, 0.2f, std::numeric_limits<float>::infinity());
+		decal.Softness = decal.Breakup = decal.NoiseScale = decal.Wetness = nan;
+		const std::vector<DecalBox> decals = GatherDecals(scene, glm::vec3(0.0f));
+		REQUIRE(decals.size() == 1);
+		const DecalBox& box = decals.front();
+		auto finite = [](const glm::vec3& v) { return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z); };
+		CHECK(finite(box.HalfExtents));
+		CHECK(finite(box.Color));
+		const glm::vec3 marked = ApplyDecals(decals, glm::vec3(0.0f), glm::vec3(0.5f));
+		CHECK(finite(marked));
+		decal.Strength = nan; // no strength: no decal
+		CHECK(GatherDecals(scene, glm::vec3(0.0f)).empty());
 	}
 }

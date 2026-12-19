@@ -1,3 +1,4 @@
+#include <limits>
 #include "TestHelpers.h"
 
 #include "Penumbra/AI/FogOfWarSystem.h"
@@ -1936,6 +1937,13 @@ TEST_SUITE("Renderer")
 		const std::vector<uint8_t> grainy = fixture.RenderFrame(camera);
 		CHECK(grainy != plain);
 		CHECK(Math::Luminance(middle(grainy)) == doctest::Approx(Math::Luminance(base)).epsilon(0.3));
+		environment.Grain = 0.0f;
+
+		// Values that are not numbers (a script's 0/0) count as neutral: the same picture, not a black one.
+		const float nan = std::numeric_limits<float>::quiet_NaN();
+		environment.ShadowTint = environment.HighlightTint = glm::vec3(nan);
+		environment.Saturation = environment.Contrast = environment.Vignette = environment.Grain = nan;
+		CHECK(fixture.RenderFrame(camera) == plain);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

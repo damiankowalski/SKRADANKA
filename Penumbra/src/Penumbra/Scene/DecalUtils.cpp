@@ -15,8 +15,6 @@ namespace Penumbra {
 
 	namespace {
 
-		float Finite(float value, float fallback) { return std::isfinite(value) ? value : fallback; }
-
 		float Hash(int32_t x, int32_t y, int32_t z)
 		{
 			uint32_t h = static_cast<uint32_t>(x) * 73856093u ^ static_cast<uint32_t>(y) * 19349663u ^ static_cast<uint32_t>(z) * 83492791u;
@@ -51,20 +49,20 @@ namespace Penumbra {
 		std::vector<DecalBox> decals;
 		for (auto [handle, decal] : scene.GetRegistry().view<DecalComponent>().each())
 		{
-			const float strength = std::clamp(Finite(decal.Strength, 0.0f), 0.0f, 1.0f);
+			const float strength = std::clamp(Math::Finite(decal.Strength, 0.0f), 0.0f, 1.0f);
 			if (!decal.Enabled || strength <= 0.0f)
 				continue;
 			Entity entity(handle, &scene);
 			DecalBox box;
 			box.Center = scene.GetWorldPosition(entity);
 			box.ToLocal = glm::mat3_cast(glm::inverse(glm::normalize(scene.GetWorldRotation(entity))));
-			box.HalfExtents = glm::max(decal.HalfExtents, glm::vec3(0.001f));
-			box.Color = glm::clamp(decal.Color, glm::vec3(0.0f), glm::vec3(1.0f));
+			box.HalfExtents = glm::max(Math::Finite(decal.HalfExtents, glm::vec3(0.0f)), glm::vec3(0.001f));
+			box.Color = glm::clamp(Math::Finite(decal.Color, glm::vec3(0.0f)), glm::vec3(0.0f), glm::vec3(1.0f));
 			box.Strength = strength;
-			box.Softness = std::clamp(Finite(decal.Softness, 0.5f), 0.01f, 1.0f);
-			box.Breakup = std::clamp(Finite(decal.Breakup, 0.5f), 0.0f, 1.0f);
-			box.NoiseScale = std::max(Finite(decal.NoiseScale, 0.2f), 0.01f);
-			box.Wetness = std::clamp(Finite(decal.Wetness, 0.0f), 0.0f, 1.0f);
+			box.Softness = std::clamp(Math::Finite(decal.Softness, 0.5f), 0.01f, 1.0f);
+			box.Breakup = std::clamp(Math::Finite(decal.Breakup, 0.5f), 0.0f, 1.0f);
+			box.NoiseScale = std::max(Math::Finite(decal.NoiseScale, 0.2f), 0.01f);
+			box.Wetness = std::clamp(Math::Finite(decal.Wetness, 0.0f), 0.0f, 1.0f);
 			decals.push_back(box);
 		}
 		if (decals.size() > limit)
