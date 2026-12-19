@@ -16851,6 +16851,1326 @@
       "ID": "1488",
       "Components": {
         "Tag": {
+          "Tag": "Street_Shutter0"
+        },
+        "Transform": {
+          "Translation": [
+            -3.36,
+            1.0,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1489",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.44,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1488"
+    },
+    {
+      "ID": "1490",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter1"
+        },
+        "Transform": {
+          "Translation": [
+            -3.37,
+            1.0,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_ground_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1491",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1490"
+    },
+    {
+      "ID": "1492",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1490"
+    },
+    {
+      "ID": "1493",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter2"
+        },
+        "Transform": {
+          "Translation": [
+            -3.37,
+            1.0,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_ground_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1494",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1493"
+    },
+    {
+      "ID": "1495",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1493"
+    },
+    {
+      "ID": "1496",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter3"
+        },
+        "Transform": {
+          "Translation": [
+            3.36,
+            1.0,
+            -10.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1497",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.44,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1496"
+    },
+    {
+      "ID": "1498",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter4"
+        },
+        "Transform": {
+          "Translation": [
+            3.37,
+            1.0,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_ground_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1499",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1498"
+    },
+    {
+      "ID": "1500",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.66,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1498"
+    },
+    {
+      "ID": "1501",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter5"
+        },
+        "Transform": {
+          "Translation": [
+            -2.94,
+            5.1499999999999995,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1502",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1501"
+    },
+    {
+      "ID": "1503",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1501"
+    },
+    {
+      "ID": "1504",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter6"
+        },
+        "Transform": {
+          "Translation": [
+            -2.94,
+            5.083399999999999,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_hanging.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1505",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5666,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1504"
+    },
+    {
+      "ID": "1506",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.6819,
+            0.5322,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.3202,
+            0.5322,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1504"
+    },
+    {
+      "ID": "1507",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter7"
+        },
+        "Transform": {
+          "Translation": [
+            -2.94,
+            5.1499999999999995,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1508",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1507"
+    },
+    {
+      "ID": "1509",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1507"
+    },
+    {
+      "ID": "1510",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter8"
+        },
+        "Transform": {
+          "Translation": [
+            -2.94,
+            5.1499999999999995,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1511",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1510"
+    },
+    {
+      "ID": "1512",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1510"
+    },
+    {
+      "ID": "1513",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter9"
+        },
+        "Transform": {
+          "Translation": [
+            -2.94,
+            5.1499999999999995,
+            14.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1514",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.49,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1513"
+    },
+    {
+      "ID": "1515",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter10"
+        },
+        "Transform": {
+          "Translation": [
+            2.94,
+            5.1499999999999995,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1516",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.49,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1515"
+    },
+    {
+      "ID": "1517",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter11"
+        },
+        "Transform": {
+          "Translation": [
+            2.94,
+            5.1499999999999995,
+            -6.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1518",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1517"
+    },
+    {
+      "ID": "1519",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1517"
+    },
+    {
+      "ID": "1520",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter12"
+        },
+        "Transform": {
+          "Translation": [
+            2.94,
+            5.1499999999999995,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1521",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.49,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1520"
+    },
+    {
+      "ID": "1522",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter13"
+        },
+        "Transform": {
+          "Translation": [
+            2.94,
+            5.1499999999999995,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1523",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1522"
+    },
+    {
+      "ID": "1524",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1522"
+    },
+    {
+      "ID": "1525",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_Shutter14"
+        },
+        "Transform": {
+          "Translation": [
+            2.94,
+            5.1499999999999995,
+            14.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
+          "CastShadows": false
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1526",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            -0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1525"
+    },
+    {
+      "ID": "1527",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.735,
+            0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.245,
+            0.5,
+            0.03
+          ]
+        }
+      },
+      "Parent": "1525"
+    },
+    {
+      "ID": "1528",
+      "Components": {
+        "Tag": {
           "Tag": "Street_Pipe0_0"
         },
         "Transform": {
@@ -16894,7 +18214,7 @@
       }
     },
     {
-      "ID": "1489",
+      "ID": "1529",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe0_1"
@@ -16940,7 +18260,7 @@
       }
     },
     {
-      "ID": "1490",
+      "ID": "1530",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe1_0"
@@ -16986,7 +18306,7 @@
       }
     },
     {
-      "ID": "1491",
+      "ID": "1531",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe1_1"
@@ -17032,7 +18352,7 @@
       }
     },
     {
-      "ID": "1492",
+      "ID": "1532",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe2_0"
@@ -17078,7 +18398,7 @@
       }
     },
     {
-      "ID": "1493",
+      "ID": "1533",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe2_1"
@@ -17124,7 +18444,7 @@
       }
     },
     {
-      "ID": "1494",
+      "ID": "1534",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe3_0"
@@ -17170,7 +18490,7 @@
       }
     },
     {
-      "ID": "1495",
+      "ID": "1535",
       "Components": {
         "Tag": {
           "Tag": "Street_Pipe3_1"
@@ -17216,7 +18536,7 @@
       }
     },
     {
-      "ID": "1496",
+      "ID": "1536",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_0"
@@ -17262,7 +18582,7 @@
       }
     },
     {
-      "ID": "1497",
+      "ID": "1537",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_1"
@@ -17308,7 +18628,7 @@
       }
     },
     {
-      "ID": "1498",
+      "ID": "1538",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_2"
@@ -17354,7 +18674,7 @@
       }
     },
     {
-      "ID": "1499",
+      "ID": "1539",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_3"
@@ -17400,7 +18720,7 @@
       }
     },
     {
-      "ID": "1500",
+      "ID": "1540",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_4"
@@ -17446,7 +18766,7 @@
       }
     },
     {
-      "ID": "1501",
+      "ID": "1541",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_5"
@@ -17492,7 +18812,7 @@
       }
     },
     {
-      "ID": "1502",
+      "ID": "1542",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_6"
@@ -17538,7 +18858,7 @@
       }
     },
     {
-      "ID": "1503",
+      "ID": "1543",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord0_7"
@@ -17584,7 +18904,7 @@
       }
     },
     {
-      "ID": "1504",
+      "ID": "1544",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_1"
@@ -17629,7 +18949,7 @@
       }
     },
     {
-      "ID": "1505",
+      "ID": "1545",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_2"
@@ -17674,7 +18994,7 @@
       }
     },
     {
-      "ID": "1506",
+      "ID": "1546",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_3"
@@ -17719,7 +19039,7 @@
       }
     },
     {
-      "ID": "1507",
+      "ID": "1547",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_4"
@@ -17764,7 +19084,7 @@
       }
     },
     {
-      "ID": "1508",
+      "ID": "1548",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_5"
@@ -17809,7 +19129,7 @@
       }
     },
     {
-      "ID": "1509",
+      "ID": "1549",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_6"
@@ -17854,7 +19174,7 @@
       }
     },
     {
-      "ID": "1510",
+      "ID": "1550",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_7"
@@ -17899,7 +19219,7 @@
       }
     },
     {
-      "ID": "1511",
+      "ID": "1551",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_8"
@@ -17944,7 +19264,7 @@
       }
     },
     {
-      "ID": "1512",
+      "ID": "1552",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_9"
@@ -17989,7 +19309,7 @@
       }
     },
     {
-      "ID": "1513",
+      "ID": "1553",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_10"
@@ -18034,7 +19354,7 @@
       }
     },
     {
-      "ID": "1514",
+      "ID": "1554",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_11"
@@ -18079,7 +19399,7 @@
       }
     },
     {
-      "ID": "1515",
+      "ID": "1555",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_12"
@@ -18124,7 +19444,7 @@
       }
     },
     {
-      "ID": "1516",
+      "ID": "1556",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_13"
@@ -18169,7 +19489,7 @@
       }
     },
     {
-      "ID": "1517",
+      "ID": "1557",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_14"
@@ -18214,7 +19534,7 @@
       }
     },
     {
-      "ID": "1518",
+      "ID": "1558",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_15"
@@ -18259,7 +19579,7 @@
       }
     },
     {
-      "ID": "1519",
+      "ID": "1559",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting0_16"
@@ -18304,7 +19624,7 @@
       }
     },
     {
-      "ID": "1520",
+      "ID": "1560",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_0"
@@ -18350,7 +19670,7 @@
       }
     },
     {
-      "ID": "1521",
+      "ID": "1561",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_1"
@@ -18396,7 +19716,7 @@
       }
     },
     {
-      "ID": "1522",
+      "ID": "1562",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_2"
@@ -18442,7 +19762,7 @@
       }
     },
     {
-      "ID": "1523",
+      "ID": "1563",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_3"
@@ -18488,7 +19808,7 @@
       }
     },
     {
-      "ID": "1524",
+      "ID": "1564",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_4"
@@ -18534,7 +19854,7 @@
       }
     },
     {
-      "ID": "1525",
+      "ID": "1565",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_5"
@@ -18580,7 +19900,7 @@
       }
     },
     {
-      "ID": "1526",
+      "ID": "1566",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_6"
@@ -18626,7 +19946,7 @@
       }
     },
     {
-      "ID": "1527",
+      "ID": "1567",
       "Components": {
         "Tag": {
           "Tag": "Street_BuntingCord1_7"
@@ -18672,7 +19992,7 @@
       }
     },
     {
-      "ID": "1528",
+      "ID": "1568",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_1"
@@ -18717,7 +20037,7 @@
       }
     },
     {
-      "ID": "1529",
+      "ID": "1569",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_2"
@@ -18762,7 +20082,7 @@
       }
     },
     {
-      "ID": "1530",
+      "ID": "1570",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_3"
@@ -18807,7 +20127,7 @@
       }
     },
     {
-      "ID": "1531",
+      "ID": "1571",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_4"
@@ -18852,7 +20172,7 @@
       }
     },
     {
-      "ID": "1532",
+      "ID": "1572",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_5"
@@ -18897,7 +20217,7 @@
       }
     },
     {
-      "ID": "1533",
+      "ID": "1573",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_6"
@@ -18942,7 +20262,7 @@
       }
     },
     {
-      "ID": "1534",
+      "ID": "1574",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_7"
@@ -18987,7 +20307,7 @@
       }
     },
     {
-      "ID": "1535",
+      "ID": "1575",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_8"
@@ -19032,7 +20352,7 @@
       }
     },
     {
-      "ID": "1536",
+      "ID": "1576",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_9"
@@ -19077,7 +20397,7 @@
       }
     },
     {
-      "ID": "1537",
+      "ID": "1577",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_10"
@@ -19122,7 +20442,7 @@
       }
     },
     {
-      "ID": "1538",
+      "ID": "1578",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_11"
@@ -19167,7 +20487,7 @@
       }
     },
     {
-      "ID": "1539",
+      "ID": "1579",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_12"
@@ -19212,7 +20532,7 @@
       }
     },
     {
-      "ID": "1540",
+      "ID": "1580",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_13"
@@ -19257,7 +20577,7 @@
       }
     },
     {
-      "ID": "1541",
+      "ID": "1581",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_14"
@@ -19302,7 +20622,7 @@
       }
     },
     {
-      "ID": "1542",
+      "ID": "1582",
       "Components": {
         "Tag": {
           "Tag": "Street_Bunting1_15"
@@ -19347,7 +20667,7 @@
       }
     },
     {
-      "ID": "1543",
+      "ID": "1583",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney0"
@@ -19399,7 +20719,7 @@
       }
     },
     {
-      "ID": "1544",
+      "ID": "1584",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney1"
@@ -19451,7 +20771,7 @@
       }
     },
     {
-      "ID": "1545",
+      "ID": "1585",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney2"
@@ -19503,7 +20823,7 @@
       }
     },
     {
-      "ID": "1546",
+      "ID": "1586",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney3"
@@ -19555,7 +20875,7 @@
       }
     },
     {
-      "ID": "1547",
+      "ID": "1587",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney4"
@@ -19607,7 +20927,7 @@
       }
     },
     {
-      "ID": "1548",
+      "ID": "1588",
       "Components": {
         "Tag": {
           "Tag": "Street_Chimney5"
@@ -19659,7 +20979,7 @@
       }
     },
     {
-      "ID": "1549",
+      "ID": "1589",
       "Components": {
         "Tag": {
           "Tag": "Street_LitPaneE2"
@@ -19704,7 +21024,7 @@
       }
     },
     {
-      "ID": "1550",
+      "ID": "1590",
       "Components": {
         "Tag": {
           "Tag": "Street_LitPaneW0"
@@ -19749,7 +21069,7 @@
       }
     },
     {
-      "ID": "1551",
+      "ID": "1591",
       "Components": {
         "Tag": {
           "Tag": "Street_LitPaneE7"
@@ -19794,7 +21114,7 @@
       }
     },
     {
-      "ID": "1552",
+      "ID": "1592",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -19820,7 +21140,7 @@
       }
     },
     {
-      "ID": "1553",
+      "ID": "1593",
       "Components": {
         "Tag": {
           "Tag": "Street_Watch1"
@@ -19845,7 +21165,7 @@
       }
     },
     {
-      "ID": "1554",
+      "ID": "1594",
       "Components": {
         "Tag": {
           "Tag": "Street_Watch2"
@@ -19870,7 +21190,7 @@
       }
     },
     {
-      "ID": "1555",
+      "ID": "1595",
       "Components": {
         "Tag": {
           "Tag": "Street_Watchman"
@@ -19905,7 +21225,7 @@
       }
     },
     {
-      "ID": "1556",
+      "ID": "1596",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -19973,10 +21293,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "1555"
+      "Parent": "1595"
     },
     {
-      "ID": "1557",
+      "ID": "1597",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -20007,10 +21327,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1556"
+      "Parent": "1596"
     },
     {
-      "ID": "1558",
+      "ID": "1598",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -20041,10 +21361,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "1556"
+      "Parent": "1596"
     },
     {
-      "ID": "1559",
+      "ID": "1599",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -20079,10 +21399,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1558"
+      "Parent": "1598"
     },
     {
-      "ID": "1560",
+      "ID": "1600",
       "Components": {
         "Tag": {
           "Tag": "FromTavern"
@@ -20110,7 +21430,7 @@
       }
     },
     {
-      "ID": "1561",
+      "ID": "1601",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -20148,7 +21468,7 @@
       }
     },
     {
-      "ID": "1562",
+      "ID": "1602",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -20179,10 +21499,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1561"
+      "Parent": "1601"
     },
     {
-      "ID": "1563",
+      "ID": "1603",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -20213,10 +21533,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1562"
+      "Parent": "1602"
     },
     {
-      "ID": "1564",
+      "ID": "1604",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -20247,10 +21567,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1562"
+      "Parent": "1602"
     },
     {
-      "ID": "1565",
+      "ID": "1605",
       "Components": {
         "Tag": {
           "Tag": "Camera"

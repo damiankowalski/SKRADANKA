@@ -3680,6 +3680,12 @@ def street_ends(doc):
 # light for little). (side, bay), each an upper_window bay of STREET_PLAN.
 STREET_LIT_WINDOWS = [(1, -2), (-1, -4), (1, 3)]
 STREET_LIT_PANE = (1.0, 0.55, 0.22)
+STREET_SHUTTERS = [  # (side, bay, storey, open / closed / hanging)
+    (-1, -4, "ground", "closed"), (-1, -1, "ground", "open"), (-1, 1, "ground", "open"), (1, -3, "ground", "closed"),
+    (1, 0, "ground", "open"),
+    (-1, -4, "upper", "open"), (-1, -2, "upper", "hanging"), (-1, 0, "upper", "open"), (-1, 1, "upper", "open"),
+    (-1, 3, "upper", "closed"), (1, -4, "upper", "closed"), (1, -2, "upper", "open"), (1, -1, "upper", "closed"),
+    (1, 1, "upper", "open"), (1, 3, "upper", "open")]
 
 
 def street_dressing(doc):
@@ -3747,6 +3753,24 @@ def street_dressing(doc):
         face = side * (STREET_HALF + STREET_SETBACK)
         add_prop(doc, "planter", "window_box", (face - side * 0.12, 0.84, bay * 4.0 + 2.0), yaw=90.0 if side > 0 else -90.0,
                  name=f"Street_WindowBox{index}", shadows=False)
+    # Shutters by the windows (PropGen shutter): folded back where people are up or the room is the tavern's, closed
+    # over sleeping rooms, one hanging from its last hinge. The pivot is the sill line on the wall's face; the leaves
+    # stand just proud of the stone or of the timbers (wall.py, timber.py: 0.15 m from the centre line, the timbers
+    # 0.03 m more). None by the ivy's corner (E 3) and none closed over a lit pane.
+    for index, (side, bay, storey, variant) in enumerate(STREET_SHUTTERS):
+        ground, upper = STREET_PLAN[(side, bay)]
+        assert (ground if storey == "ground" else upper) == f"{'stone' if storey == 'ground' else 'upper'}_window", (side, bay)
+        assert not (storey == "upper" and (side, bay) in STREET_LIT_WINDOWS and "closed" in variant), (side, bay)
+        if storey == "ground":
+            surface, sill = street_face_x(side, STREET_SETBACK) - side * 0.15, 1.0
+            out = 0.04 if "closed" in variant else 0.03  # a closed pair clears the frame's posts
+        else:
+            surface, sill = street_face_x(side) - side * 0.18, STREET_GROUND + STREET_JETTY + 0.85
+            out = 0.03
+        # A hanging leaf hangs below the sill: the prop's base is its foot, the sill line 1 m under the prop's top.
+        drop = prop_provenance("shutter", f"{storey}_{variant}")["bounds"]["max"][1] - 1.0
+        add_prop(doc, "shutter", f"{storey}_{variant}", (surface - side * out, sill - drop, bay * 4.0 + 2.0),
+                 yaw=90.0 if side > 0 else -90.0, name=f"Street_Shutter{index}", shadows=False)
     # Rain pipes down the fronts from the eaves, iron gone black: the upper storey's face, then the ground floor's.
     pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
     for index, (side, z) in enumerate(((-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0))):

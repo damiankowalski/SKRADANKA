@@ -128,6 +128,7 @@ and their committed files checked.
 | weeds | tuft, tuft_dry (grass at the foot of walls, blades leaning out), straw (spilt from a cart); a thin plate collides | 144-264 / 72-156 / 36-60 |
 | ivy | patch, tall, corner (stems climbing a wall, dark leaves over a mass of darker blobs, thinning upwards; the pivot 3 cm in front of the wall) | 1236-3132 / 828-1980 / 36 |
 | planter | pot (clay, a shrub), tub (a half cask with a bush), window_box (herbs in a dark box under a sill) | 1102-1604 / 600-880 / 60-87 |
+| shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge) | 240 / 72 / 24 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
