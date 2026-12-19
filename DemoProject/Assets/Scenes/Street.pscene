@@ -21117,6 +21117,842 @@
       "ID": "1592",
       "Components": {
         "Tag": {
+          "Tag": "Street_LanternSoot0"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            3.35,
+            -1.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.65,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1593",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_LanternSoot1"
+        },
+        "Transform": {
+          "Translation": [
+            3.4,
+            3.35,
+            -9.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.65,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1594",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_LanternSoot2"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            3.35,
+            9.5
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.65,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1595",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_LanternSoot3"
+        },
+        "Transform": {
+          "Translation": [
+            3.4,
+            3.35,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "HalfExtents": [
+            0.4,
+            0.65,
+            0.15
+          ],
+          "Color": [
+            0.012,
+            0.011,
+            0.01
+          ],
+          "Strength": 0.9,
+          "Softness": 0.45,
+          "Breakup": 0.45,
+          "NoiseScale": 0.1
+        }
+      }
+    },
+    {
+      "ID": "1596",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp0"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            0.55,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1597",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp1"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            0.55,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1598",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp2"
+        },
+        "Transform": {
+          "Translation": [
+            -3.4,
+            0.55,
+            6.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1599",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp3"
+        },
+        "Transform": {
+          "Translation": [
+            3.4,
+            0.55,
+            -10.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1600",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp4"
+        },
+        "Transform": {
+          "Translation": [
+            3.4,
+            0.55,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1601",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_SillDamp5"
+        },
+        "Transform": {
+          "Translation": [
+            3.4,
+            0.55,
+            14.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.012,
+            0.015,
+            0.008
+          ],
+          "Strength": 0.8,
+          "Softness": 0.6,
+          "Breakup": 0.6,
+          "NoiseScale": 0.08,
+          "Wetness": 0.5,
+          "HalfExtents": [
+            0.32,
+            0.42,
+            0.15
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1602",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud0"
+        },
+        "Transform": {
+          "Translation": [
+            -2.7,
+            0.0,
+            -10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.45,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.55,
+            0.08,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1603",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud1"
+        },
+        "Transform": {
+          "Translation": [
+            -2.7,
+            0.0,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.6,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.75,
+            0.08,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1604",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud2"
+        },
+        "Transform": {
+          "Translation": [
+            -2.7,
+            0.0,
+            14.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.45,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.55,
+            0.08,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1605",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud3"
+        },
+        "Transform": {
+          "Translation": [
+            2.7,
+            0.0,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.45,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.55,
+            0.08,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1606",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud4"
+        },
+        "Transform": {
+          "Translation": [
+            2.7,
+            0.0,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.45,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.55,
+            0.08,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1607",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_DoorMud5"
+        },
+        "Transform": {
+          "Translation": [
+            2.7,
+            0.0,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.05,
+            0.035,
+            0.02
+          ],
+          "Strength": 0.45,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.55,
+            0.08,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1608",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_PipeSplash0"
+        },
+        "Transform": {
+          "Translation": [
+            -3.1,
+            0.0,
+            -8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.02,
+            0.02,
+            0.018
+          ],
+          "Strength": 0.5,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.35,
+            0.08,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1609",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_PipeSplash1"
+        },
+        "Transform": {
+          "Translation": [
+            3.1,
+            0.0,
+            -4.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.02,
+            0.02,
+            0.018
+          ],
+          "Strength": 0.5,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.35,
+            0.08,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1610",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_PipeSplash2"
+        },
+        "Transform": {
+          "Translation": [
+            3.1,
+            0.0,
+            8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.02,
+            0.02,
+            0.018
+          ],
+          "Strength": 0.5,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.35,
+            0.08,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1611",
+      "Components": {
+        "Tag": {
+          "Tag": "Street_PipeSplash3"
+        },
+        "Transform": {
+          "Translation": [
+            -3.1,
+            0.0,
+            12.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Decal": {
+          "Color": [
+            0.02,
+            0.02,
+            0.018
+          ],
+          "Strength": 0.5,
+          "Softness": 0.75,
+          "Breakup": 0.55,
+          "NoiseScale": 0.2,
+          "Wetness": 0.8,
+          "HalfExtents": [
+            0.35,
+            0.08,
+            0.4
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1612",
+      "Components": {
+        "Tag": {
           "Tag": "Navigation"
         },
         "Transform": {
@@ -21140,7 +21976,7 @@
       }
     },
     {
-      "ID": "1593",
+      "ID": "1613",
       "Components": {
         "Tag": {
           "Tag": "Street_Watch1"
@@ -21165,7 +22001,7 @@
       }
     },
     {
-      "ID": "1594",
+      "ID": "1614",
       "Components": {
         "Tag": {
           "Tag": "Street_Watch2"
@@ -21190,7 +22026,7 @@
       }
     },
     {
-      "ID": "1595",
+      "ID": "1615",
       "Components": {
         "Tag": {
           "Tag": "Street_Watchman"
@@ -21225,7 +22061,7 @@
       }
     },
     {
-      "ID": "1596",
+      "ID": "1616",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -21293,10 +22129,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "1595"
+      "Parent": "1615"
     },
     {
-      "ID": "1597",
+      "ID": "1617",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -21327,10 +22163,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1596"
+      "Parent": "1616"
     },
     {
-      "ID": "1598",
+      "ID": "1618",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -21361,10 +22197,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "1596"
+      "Parent": "1616"
     },
     {
-      "ID": "1599",
+      "ID": "1619",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -21399,10 +22235,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1598"
+      "Parent": "1618"
     },
     {
-      "ID": "1600",
+      "ID": "1620",
       "Components": {
         "Tag": {
           "Tag": "FromTavern"
@@ -21430,7 +22266,7 @@
       }
     },
     {
-      "ID": "1601",
+      "ID": "1621",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -21468,7 +22304,7 @@
       }
     },
     {
-      "ID": "1602",
+      "ID": "1622",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -21499,10 +22335,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1601"
+      "Parent": "1621"
     },
     {
-      "ID": "1603",
+      "ID": "1623",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -21533,10 +22369,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1602"
+      "Parent": "1622"
     },
     {
-      "ID": "1604",
+      "ID": "1624",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -21567,10 +22403,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1602"
+      "Parent": "1622"
     },
     {
-      "ID": "1605",
+      "ID": "1625",
       "Components": {
         "Tag": {
           "Tag": "Camera"
