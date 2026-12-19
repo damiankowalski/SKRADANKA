@@ -602,8 +602,11 @@ Each package still needs its own brief and the owner's approval before it starts
    7. **Parallax occlusion mapping** (M): done. `MaterialComponent::Parallax`; the height is the red channel of
       AssetGen's metallic/roughness texture (`bake_height.py` for the materials made before). On the tavern's stone and
       boards (about 0.5 ms; within 9 m). Self-shadowing in the hollows is left out (a ray per lamp per pixel).
-   8. **Contact shadows** (S-M): a short ray march in the depth buffer towards each lamp, so a tankard, a candle or a
-      hand on a table casts a small sharp shadow under any lamp, not only the few with shadow maps.
+   8. **Contact shadows** (S-M): done. A pass of its own at half resolution marches 25 cm through the prepass's depth
+      towards each pixel's strongest lamp (`ContactShadow.hlsl`; `ContactShadowLength`, `ContactShadowDistance`), so
+      chair legs, crates and brackets stand on what holds them under any lamp, not only those with shadow maps.
+      Characters cast them but take none. On by default; about +0.3-0.6 ms on the Mac at 1600x900 (marching inside
+      the lit shader cost 1-1.5 ms, even switched off). Perception does not see them (`Perception.md`).
    9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches
       and candles; perception keeps the light's resting place (or follows it, decided in the brief).
    10. **Colour grading** (S): done. `EnvironmentComponent` `ShadowTint`, `HighlightTint`, `Saturation`, `Contrast`,

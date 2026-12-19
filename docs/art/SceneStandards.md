@@ -62,7 +62,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   stays in budget.
 * **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about
   1.2 m), `SSAOIntensity` about 2 and `SSAODirect` 0.8+, so corners, the foot of walls and the space under furniture
-  darken as bounce light would leave them (the tavern's `TAVERN_OCCLUSION`).
+  darken as bounce light would leave them (the tavern's `TAVERN_OCCLUSION`). Contact shadows are on by default
+  (`ContactShadowLength` 0.25 m): look for legs and props that seem to float without them, never turn them off to
+  save time without measuring (`Rendering.md`).
 * **Every surface a fire faces is lit and textured**: a firebox's inside is sooted stone with its own weak glow, never
   a flat black box darker than the wall beside it.
 * **Bright metal is small.** Brass and pewter catch every flame: keep thin metal parts rough enough (0.4+); the renderer's

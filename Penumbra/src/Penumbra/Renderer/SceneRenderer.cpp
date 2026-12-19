@@ -35,6 +35,7 @@ namespace Penumbra {
 		constexpr nvrhi::Format DepthFormat = nvrhi::Format::D32;
 		constexpr nvrhi::Format NormalFormat = nvrhi::Format::RGBA16_FLOAT;
 		constexpr nvrhi::Format AOFormat = nvrhi::Format::R8_UNORM;
+		constexpr nvrhi::Format ContactShadowFormat = nvrhi::Format::RG16_FLOAT; // factor, its lamp's index
 		constexpr nvrhi::Format HDRFormat = nvrhi::Format::RGBA16_FLOAT;
 		constexpr nvrhi::Format OutputFormat = nvrhi::Format::RGBA8_UNORM;
 		constexpr nvrhi::Format CubeFormat = nvrhi::Format::RGBA16_FLOAT;
@@ -294,6 +295,7 @@ namespace Penumbra {
 		}
 
 		nvrhi::ShaderHandle PrepassCutoutPS, ForwardCutoutPS, ShadowCutoutVS, ShadowCutoutPS; // alpha-tested materials
+		nvrhi::ShaderHandle ContactShadowPS;
 		nvrhi::ShaderHandle MeshVS, PrepassPS, ForwardPS, ShadowVS, FullscreenVS, SkyVS, SkyPS, SSAOPS, SSAOBlurPS, BloomDownPS, BloomUpPS,
 			TonemapPS, EdgeSmoothPS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
 		nvrhi::ShaderHandle EquirectCS, DownsampleCS, IrradianceCS, PrefilterCS, BRDFCS, SkinningCS, FogScatterCS, FogIntegrateCS;
@@ -345,6 +347,9 @@ namespace Penumbra {
 		nvrhi::BindingSetHandle ShadowSet;
 
 		nvrhi::TextureHandle Depth, Normals, AO, AOTemp, HDR, Bloom, FogMask, FogMaskTemp;
+		nvrhi::TextureHandle ContactShadow; // ContactShadow.hlsl: each pixel's contact shadow and its lamp
+		nvrhi::FramebufferHandle ContactShadowFramebuffer;
+		nvrhi::GraphicsPipelineHandle ContactShadowPipeline;
 		uint32_t BloomMips = 1;
 		nvrhi::TextureHandle Graded; // the tone-mapped picture before edge smoothing (SceneRendererSettings::EdgeSmoothing)
 		nvrhi::FramebufferHandle GradedFramebuffer;
@@ -376,7 +381,9 @@ namespace Penumbra {
 		uint64_t EnvironmentGeneration = 0;
 		bool HasEnvironment = false;
 
-		nvrhi::BindingSetHandle ViewSet;
+		// The view set of the lit passes; of the prepass (no prepass target: it writes it); of the contact shadow pass (no
+		// contact shadows: it writes them).
+		nvrhi::BindingSetHandle ViewSet, PrepassViewSet, ContactViewSet;
 		bool ViewSetDirty = true;
 		std::map<std::array<nvrhi::ITexture*, 4>, nvrhi::BindingSetHandle> MaterialSets;
 		std::unordered_map<nvrhi::ITexture*, nvrhi::BindingSetHandle> CutoutSets; // by albedo texture
@@ -429,7 +436,8 @@ namespace Penumbra {
 
 		nvrhi::IBindingSet* GetMaterialSet(nvrhi::ITexture* albedo, nvrhi::ITexture* normal, nvrhi::ITexture* metallicRoughness, nvrhi::ITexture* emissive);
 		nvrhi::IBindingSet* GetPostSet(SampledTexture t0 = {}, SampledTexture t1 = {}, SampledTexture t2 = {});
-		nvrhi::IBindingSet* GetViewSet();
+		enum class ViewSetKind { Lit, Prepass, Contact };
+		nvrhi::IBindingSet* GetViewSet(ViewSetKind kind = ViewSetKind::Lit);
 		void UpdateEnvironment(const EnvironmentComponent* environment);
 		void BuildIBL(const TextureData& equirect);
 
@@ -463,6 +471,7 @@ namespace Penumbra {
 		SkyVS = LoadShader(Device, "SkyVS", ST::Vertex);
 		SkyPS = LoadShader(Device, "SkyPS", ST::Pixel);
 		SSAOPS = LoadShader(Device, "SSAOPS", ST::Pixel);
+		ContactShadowPS = LoadShader(Device, "ContactShadowPS", ST::Pixel);
 		SSAOBlurPS = LoadShader(Device, "SSAOBlurPS", ST::Pixel);
 		BloomDownPS = LoadShader(Device, "BloomDownsamplePS", ST::Pixel);
 		BloomUpPS = LoadShader(Device, "BloomUpsamplePS", ST::Pixel);
@@ -496,7 +505,8 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::Texture_SRV(7), nvrhi::BindingLayoutItem::Texture_SRV(8), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(11),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(13),
-				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(14),
+				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(14), nvrhi::BindingLayoutItem::Texture_SRV(15),
+				nvrhi::BindingLayoutItem::Texture_SRV(16),
 				nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
@@ -821,6 +831,8 @@ namespace Penumbra {
 
 		const nvrhi::RenderState post = MakeRenderState(false, false, CF::Always, Cull::None);
 		SSAOPipeline = graphics(FullscreenVS, SSAOPS, nullptr, { PostLayout }, post, ao);
+		ContactShadowPipeline = graphics(FullscreenVS, ContactShadowPS, nullptr, { ViewLayout }, post,
+			nvrhi::FramebufferInfo().addColorFormat(ContactShadowFormat));
 		SSAOBlurPipeline = graphics(FullscreenVS, SSAOBlurPS, nullptr, { PostLayout }, post, ao);
 		FogMaskPipeline = graphics(FullscreenVS, FogMaskPS, nullptr, { PostLayout }, post, ao);
 		BloomDownPipeline = graphics(FullscreenVS, BloomDownPS, nullptr, { PostLayout }, post, hdr);
@@ -947,6 +959,7 @@ namespace Penumbra {
 		Normals = target("Normals", NormalFormat, width, height, 1, nvrhi::Color(0.0f));
 		AO = target("AO", AOFormat, width, height, 1, nvrhi::Color(1.0f));
 		AOTemp = target("AOTemp", AOFormat, width, height, 1, nvrhi::Color(1.0f));
+		ContactShadow = target("ContactShadow", ContactShadowFormat, std::max(width / 2, 1u), std::max(height / 2, 1u), 1, nvrhi::Color(1.0f, 65504.0f, 0.0f, 0.0f));
 		FogMask = target("FogMask", AOFormat, width, height, 1, nvrhi::Color(1.0f));
 		FogMaskTemp = target("FogMaskTemp", AOFormat, width, height, 1, nvrhi::Color(1.0f));
 		HDR = target("HDR", HDRFormat, width, height, 1, nvrhi::Color(0.0f));
@@ -962,6 +975,7 @@ namespace Penumbra {
 		HDRFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(HDR));
 		AOFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(AO));
 		AOTempFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(AOTemp));
+		ContactShadowFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(ContactShadow));
 		FogMaskFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(FogMask));
 		FogMaskTempFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(FogMaskTemp));
 		OutputFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output));
@@ -1109,10 +1123,13 @@ namespace Penumbra {
 		return PostSets.emplace(key, set).first->second;
 	}
 
-	nvrhi::IBindingSet* SceneRenderer::Impl::GetViewSet()
+	nvrhi::IBindingSet* SceneRenderer::Impl::GetViewSet(ViewSetKind kind)
 	{
+		auto pick = [&]() -> nvrhi::IBindingSet* {
+			return kind == ViewSetKind::Prepass ? PrepassViewSet.Get() : kind == ViewSetKind::Contact ? ContactViewSet.Get() : ViewSet.Get();
+		};
 		if (!ViewSetDirty && ViewSet)
-			return ViewSet;
+			return pick();
 		nvrhi::ITexture* irradiance = HasEnvironment ? IrradianceCube.Get() : Cache->GetBlackCubeTexture();
 		nvrhi::ITexture* prefiltered = HasEnvironment ? PrefilteredCube.Get() : Cache->GetBlackCubeTexture();
 		nvrhi::BindingSetDesc desc;
@@ -1124,12 +1141,23 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(9, InstanceBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(10, LightRoomBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(11, ClusterCellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(12, ClusterLightBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(13, RoomBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(14, DecalBuffer),
+			nvrhi::BindingSetItem::Texture_SRV(15, Normals), // the prepass's normals and view depth (contact shadows)
+			nvrhi::BindingSetItem::Texture_SRV(16, ContactShadow),
 			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
 		ViewSet = Device->createBindingSet(desc, ViewLayout);
+		auto without = [&](uint32_t slot) {
+			nvrhi::BindingSetDesc other = desc;
+			for (nvrhi::BindingSetItem& item : other.bindings)
+				if (item.slot == slot && item.type == nvrhi::ResourceType::Texture_SRV)
+					item.resourceHandle = Cache->GetBlackTexture();
+			return Device->createBindingSet(other, ViewLayout);
+		};
+		PrepassViewSet = without(15);
+		ContactViewSet = without(16);
 		ViewSetDirty = false;
-		return ViewSet;
+		return pick();
 	}
 
 	// ------------------------------------------------------------------------------------------
@@ -2029,6 +2057,10 @@ namespace Penumbra {
 		view.SSAODirect = environment.SSAOEnabled ? std::clamp(environment.SSAODirect, 0.0f, 1.0f) : 0.0f;
 		view.Wetness = std::clamp(Math::Finite(environment.Wetness, 0.0f), 0.0f, 1.0f);
 		view.PuddleLevel = std::clamp(Math::Finite(environment.PuddleLevel, 0.0f), 0.0f, 1.0f);
+		view.ContactShadowLength = std::clamp(Math::Finite(environment.ContactShadowLength, 0.0f), 0.0f, 2.0f);
+		view.ContactShadowDistance = std::max(Math::Finite(environment.ContactShadowDistance, 0.0f), 0.0f);
+		if (view.ContactShadowDistance <= 0.0f)
+			view.ContactShadowLength = 0.0f;
 		view.BloomIntensity = environment.BloomIntensity;
 		if (view.DirectionalShadowIndex < 0.0f)
 			view.CascadeCount = 1.0f;
@@ -2239,7 +2271,8 @@ namespace Penumbra {
 			commandList->writeBuffer(impl.InstanceBuffer, impl.Instances.data(), impl.Instances.size() * sizeof(GPU::DrawConstants));
 
 		auto drawMeshes = [&](const std::vector<MeshBatch>& batches, nvrhi::IGraphicsPipeline* pipeline, nvrhi::IFramebuffer* framebuffer,
-							  nvrhi::IGraphicsPipeline* cutoutPipeline = nullptr, nvrhi::IGraphicsPipeline* twoSidedPipeline = nullptr) {
+							  nvrhi::IGraphicsPipeline* cutoutPipeline = nullptr, nvrhi::IGraphicsPipeline* twoSidedPipeline = nullptr,
+							  nvrhi::IBindingSet* bindings = nullptr) {
 			for (const MeshBatch& batch : batches)
 			{
 				const DrawItem* draw = batch.Draw;
@@ -2251,7 +2284,7 @@ namespace Penumbra {
 					state.pipeline = twoSidedPipeline;
 				state.framebuffer = framebuffer;
 				state.viewport = FullViewport(m_Width, m_Height);
-				state.bindings = { viewSet, draw->MaterialSet };
+				state.bindings = { bindings ? bindings : viewSet, draw->MaterialSet };
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(draw->VertexBuffer).setSlot(0).setOffset(0) };
 				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(draw->Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
 				commandList->setGraphicsState(state);
@@ -2270,7 +2303,8 @@ namespace Penumbra {
 		beginPass(GpuPass::Prepass);
 		commandList->clearDepthStencilTexture(impl.Depth, nvrhi::AllSubresources, true, 1.0f, false, 0);
 		commandList->clearTextureFloat(impl.Normals, nvrhi::AllSubresources, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
-		drawMeshes(opaqueBatches, impl.PrepassPipeline, impl.PrepassFramebuffer, impl.PrepassCutoutPipeline, impl.PrepassTwoSidedPipeline);
+		drawMeshes(opaqueBatches, impl.PrepassPipeline, impl.PrepassFramebuffer, impl.PrepassCutoutPipeline, impl.PrepassTwoSidedPipeline,
+			impl.GetViewSet(Impl::ViewSetKind::Prepass));
 
 		// SSAO
 		beginPass(GpuPass::SSAO);
@@ -2289,6 +2323,17 @@ namespace Penumbra {
 		else
 		{
 			commandList->clearTextureFloat(impl.AO, nvrhi::AllSubresources, nvrhi::Color(1.0f));
+		}
+		// Contact shadows (ContactShadow.hlsl), timed with the ambient occlusion: each pixel's strongest lamp, marched.
+		if (impl.View.ContactShadowLength > 0.0f)
+		{
+			nvrhi::GraphicsState state;
+			state.pipeline = impl.ContactShadowPipeline;
+			state.framebuffer = impl.ContactShadowFramebuffer;
+			state.viewport = FullViewport(std::max(m_Width / 2, 1u), std::max(m_Height / 2, 1u)); // half resolution
+			state.bindings = { impl.GetViewSet(Impl::ViewSetKind::Contact) };
+			commandList->setGraphicsState(state);
+			commandList->draw(nvrhi::DrawArguments().setVertexCount(3));
 		}
 
 		// Lighting

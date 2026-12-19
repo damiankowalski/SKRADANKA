@@ -180,7 +180,12 @@ float4 PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 	if (!frontFace)
 		N = -N;
 	float3 viewNormal = normalize(mul((float3x3)g_View.View, N));
-	return float4(viewNormal * 0.5 + 0.5, 1.0);
+	// Alpha: the view depth (metres; 0 where nothing was drawn) for contact shadows (ContactShadow.hlsl), negative on
+	// characters (no Weathered flag): they cast contact shadows but take none (their smooth low-poly curves would shade
+	// themselves in speckles).
+	float viewDepth = -mul(g_View.View, float4(input.WorldPosition, 1.0)).z;
+	bool character = !(g_Instances[input.Instance].TextureFlags & 32);
+	return float4(viewNormal * 0.5 + 0.5, character ? -viewDepth : viewDepth);
 }
 
 float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Target0

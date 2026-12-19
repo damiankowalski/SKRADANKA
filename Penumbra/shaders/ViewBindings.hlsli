@@ -20,6 +20,8 @@ StructuredBuffer<uint4> g_ClusterCells : register(t11, space0);    // per light 
 StructuredBuffer<uint> g_ClusterLights : register(t12, space0);    // the clusters' lists of light and room indices
 StructuredBuffer<GPURoom> g_Rooms : register(t13, space0);         // the rooms dimming the sky's light, smallest first
 StructuredBuffer<GPUDecal> g_Decals : register(t14, space0);       // the decals (Scene/DecalUtils.h)
+Texture2D<float4> g_PrepassNormalDepth : register(t15, space0);   // the prepass: view normal (rgb), view depth (a; 0: sky)
+Texture2D<float2> g_ContactShadow : register(t16, space0);        // ContactShadow.hlsl: factor (r), its lamp's index (g)
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
