@@ -45,6 +45,11 @@ def build(prop, kind, reach, wall, drop, light=None, board=None):
     for y in (0.08, PLATE[1] - 0.08):
         prop.box((0, y, -PLATE[2] - 0.008), (0.03, 0.03, 0.016), "iron", lods=(0,), name="bolt")
     arm_y = PLATE[1] - 0.05
+    if kind == "lantern":
+        # What bolts and the thief meet: the plate and the arm. Not the lantern under it, whose light (the scene's)
+        # would sit inside a solid box and light nothing (LevelTests: no lamp in a solid body).
+        prop.collide((0, PLATE[1] / 2, -PLATE[2] / 2), (PLATE[0] / 2, PLATE[1] / 2, PLATE[2] / 2))
+        prop.collide((0, arm_y, -reach / 2), (BAR / 2, BAR / 2, reach / 2))
     prop.box((0, arm_y, -reach / 2), (BAR, BAR, reach), "iron", lods=(0, 1, 2) if kind == "sign" else (0, 1), name="arm")
     # The stay: from the plate's foot up to the arm, two thirds out, a diagonal under it.
     import math
@@ -73,7 +78,6 @@ def build(prop, kind, reach, wall, drop, light=None, board=None):
                          "iron", lods=(0,), name="post")
         prop.box((lx, body_bottom - 0.015, lz), (2 * half + 0.03, 0.03, 2 * half + 0.03), "iron", lods=(0, 1), name="base")
         prop.box((lx, body_bottom - 0.05, lz), (0.04, 0.04, 0.04), "iron", lods=(0,), name="drip")
-        prop.collide((0, PLATE[1] / 2, -reach / 2), (half + 0.02, PLATE[1] / 2, reach / 2))
         return
     # The sign: two chains from the arm to the board's top, the board itself (dark oak, the picture laid on by the scene).
     width, height = board

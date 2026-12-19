@@ -9083,6 +9083,39 @@
           "Translation": [
             0.0,
             0.285,
+            0.33
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.25,
+            0.01
+          ]
+        }
+      },
+      "Parent": "1262"
+    },
+    {
+      "ID": "1264",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.485,
             0.065
           ],
           "Rotation": [
@@ -9098,8 +9131,8 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.105,
-            0.25,
+            0.015,
+            0.015,
             0.275
           ]
         }
@@ -9107,7 +9140,7 @@
       "Parent": "1262"
     },
     {
-      "ID": "1264",
+      "ID": "1265",
       "Components": {
         "Tag": {
           "Tag": "Street_LanternLight0"
@@ -9143,7 +9176,7 @@
       }
     },
     {
-      "ID": "1265",
+      "ID": "1266",
       "Components": {
         "Tag": {
           "Tag": "Street_Lantern1"
@@ -9176,7 +9209,7 @@
       }
     },
     {
-      "ID": "1266",
+      "ID": "1267",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9185,6 +9218,39 @@
           "Translation": [
             0.0,
             0.285,
+            0.33
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.25,
+            0.01
+          ]
+        }
+      },
+      "Parent": "1266"
+    },
+    {
+      "ID": "1268",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.485,
             0.065
           ],
           "Rotation": [
@@ -9200,16 +9266,16 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.105,
-            0.25,
+            0.015,
+            0.015,
             0.275
           ]
         }
       },
-      "Parent": "1265"
+      "Parent": "1266"
     },
     {
-      "ID": "1267",
+      "ID": "1269",
       "Components": {
         "Tag": {
           "Tag": "Street_LanternLight1"
@@ -9245,7 +9311,7 @@
       }
     },
     {
-      "ID": "1268",
+      "ID": "1270",
       "Components": {
         "Tag": {
           "Tag": "Street_Lantern2"
@@ -9278,7 +9344,7 @@
       }
     },
     {
-      "ID": "1269",
+      "ID": "1271",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9287,6 +9353,39 @@
           "Translation": [
             0.0,
             0.285,
+            0.33
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.25,
+            0.01
+          ]
+        }
+      },
+      "Parent": "1270"
+    },
+    {
+      "ID": "1272",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.485,
             0.065
           ],
           "Rotation": [
@@ -9302,16 +9401,16 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.105,
-            0.25,
+            0.015,
+            0.015,
             0.275
           ]
         }
       },
-      "Parent": "1268"
+      "Parent": "1270"
     },
     {
-      "ID": "1270",
+      "ID": "1273",
       "Components": {
         "Tag": {
           "Tag": "Street_LanternLight2"
@@ -9347,7 +9446,7 @@
       }
     },
     {
-      "ID": "1271",
+      "ID": "1274",
       "Components": {
         "Tag": {
           "Tag": "Street_Lantern3"
@@ -9380,7 +9479,7 @@
       }
     },
     {
-      "ID": "1272",
+      "ID": "1275",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9389,6 +9488,39 @@
           "Translation": [
             0.0,
             0.285,
+            0.33
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.08,
+            0.25,
+            0.01
+          ]
+        }
+      },
+      "Parent": "1274"
+    },
+    {
+      "ID": "1276",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider1"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0.485,
             0.065
           ],
           "Rotation": [
@@ -9404,16 +9536,16 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.105,
-            0.25,
+            0.015,
+            0.015,
             0.275
           ]
         }
       },
-      "Parent": "1271"
+      "Parent": "1274"
     },
     {
-      "ID": "1273",
+      "ID": "1277",
       "Components": {
         "Tag": {
           "Tag": "Street_LanternLight3"
@@ -9449,7 +9581,7 @@
       }
     },
     {
-      "ID": "1274",
+      "ID": "1278",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthGround0"
@@ -9482,7 +9614,7 @@
       }
     },
     {
-      "ID": "1275",
+      "ID": "1279",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9512,10 +9644,10 @@
           ]
         }
       },
-      "Parent": "1274"
+      "Parent": "1278"
     },
     {
-      "ID": "1276",
+      "ID": "1280",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -9545,10 +9677,10 @@
           ]
         }
       },
-      "Parent": "1274"
+      "Parent": "1278"
     },
     {
-      "ID": "1277",
+      "ID": "1281",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -9578,10 +9710,10 @@
           ]
         }
       },
-      "Parent": "1274"
+      "Parent": "1278"
     },
     {
-      "ID": "1278",
+      "ID": "1282",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -9611,10 +9743,10 @@
           ]
         }
       },
-      "Parent": "1274"
+      "Parent": "1278"
     },
     {
-      "ID": "1279",
+      "ID": "1283",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthGround1"
@@ -9647,7 +9779,7 @@
       }
     },
     {
-      "ID": "1280",
+      "ID": "1284",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9677,10 +9809,10 @@
           ]
         }
       },
-      "Parent": "1279"
+      "Parent": "1283"
     },
     {
-      "ID": "1281",
+      "ID": "1285",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthJetty"
@@ -9713,7 +9845,7 @@
       }
     },
     {
-      "ID": "1282",
+      "ID": "1286",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9743,10 +9875,10 @@
           ]
         }
       },
-      "Parent": "1281"
+      "Parent": "1285"
     },
     {
-      "ID": "1283",
+      "ID": "1287",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthUpper"
@@ -9779,7 +9911,7 @@
       }
     },
     {
-      "ID": "1284",
+      "ID": "1288",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -9809,10 +9941,10 @@
           ]
         }
       },
-      "Parent": "1283"
+      "Parent": "1287"
     },
     {
-      "ID": "1285",
+      "ID": "1289",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -9842,10 +9974,10 @@
           ]
         }
       },
-      "Parent": "1283"
+      "Parent": "1287"
     },
     {
-      "ID": "1286",
+      "ID": "1290",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -9875,10 +10007,10 @@
           ]
         }
       },
-      "Parent": "1283"
+      "Parent": "1287"
     },
     {
-      "ID": "1287",
+      "ID": "1291",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -9908,10 +10040,10 @@
           ]
         }
       },
-      "Parent": "1283"
+      "Parent": "1287"
     },
     {
-      "ID": "1288",
+      "ID": "1292",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthHouse"
@@ -9956,7 +10088,7 @@
       }
     },
     {
-      "ID": "1289",
+      "ID": "1293",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthBlock"
@@ -10008,7 +10140,7 @@
       }
     },
     {
-      "ID": "1290",
+      "ID": "1294",
       "Components": {
         "Tag": {
           "Tag": "Street_NorthInvisible"
@@ -10040,7 +10172,7 @@
       }
     },
     {
-      "ID": "1291",
+      "ID": "1295",
       "Components": {
         "Tag": {
           "Tag": "Street_ChurchTower"
@@ -10092,7 +10224,7 @@
       }
     },
     {
-      "ID": "1292",
+      "ID": "1296",
       "Components": {
         "Tag": {
           "Tag": "Street_ChurchSpire"
@@ -10138,7 +10270,7 @@
       }
     },
     {
-      "ID": "1293",
+      "ID": "1297",
       "Components": {
         "Tag": {
           "Tag": "Street_Arch"
@@ -10171,7 +10303,7 @@
       }
     },
     {
-      "ID": "1294",
+      "ID": "1298",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -10201,10 +10333,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1295",
+      "ID": "1299",
       "Components": {
         "Tag": {
           "Tag": "Collider1"
@@ -10234,10 +10366,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1296",
+      "ID": "1300",
       "Components": {
         "Tag": {
           "Tag": "Collider2"
@@ -10267,10 +10399,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1297",
+      "ID": "1301",
       "Components": {
         "Tag": {
           "Tag": "Collider3"
@@ -10300,10 +10432,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1298",
+      "ID": "1302",
       "Components": {
         "Tag": {
           "Tag": "Collider4"
@@ -10333,10 +10465,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1299",
+      "ID": "1303",
       "Components": {
         "Tag": {
           "Tag": "Collider5"
@@ -10366,10 +10498,10 @@
           ]
         }
       },
-      "Parent": "1293"
+      "Parent": "1297"
     },
     {
-      "ID": "1300",
+      "ID": "1304",
       "Components": {
         "Tag": {
           "Tag": "Street_ArchWall0"
@@ -10433,7 +10565,7 @@
       }
     },
     {
-      "ID": "1301",
+      "ID": "1305",
       "Components": {
         "Tag": {
           "Tag": "Street_ArchWall2"
@@ -10497,7 +10629,7 @@
       }
     },
     {
-      "ID": "1302",
+      "ID": "1306",
       "Components": {
         "Tag": {
           "Tag": "Street_SouthInvisible"
@@ -10529,7 +10661,7 @@
       }
     },
     {
-      "ID": "1303",
+      "ID": "1307",
       "Components": {
         "Tag": {
           "Tag": "FromTavern"
@@ -10557,7 +10689,7 @@
       }
     },
     {
-      "ID": "1304",
+      "ID": "1308",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -10595,7 +10727,7 @@
       }
     },
     {
-      "ID": "1305",
+      "ID": "1309",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -10626,10 +10758,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1304"
+      "Parent": "1308"
     },
     {
-      "ID": "1306",
+      "ID": "1310",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -10660,10 +10792,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1305"
+      "Parent": "1309"
     },
     {
-      "ID": "1307",
+      "ID": "1311",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -10694,10 +10826,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1305"
+      "Parent": "1309"
     },
     {
-      "ID": "1308",
+      "ID": "1312",
       "Components": {
         "Tag": {
           "Tag": "Camera"

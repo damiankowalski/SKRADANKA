@@ -14,7 +14,7 @@
       -0.21
     ]
   },
-  "source_hash": "d3d0ed6d1bf4495b",
+  "source_hash": "b49e08546e775f23",
   "budget": "furniture",
   "triangles": [
     196,
@@ -38,11 +38,23 @@
       "center": [
         0.0,
         0.285,
+        0.33
+      ],
+      "half_extents": [
+        0.08,
+        0.25,
+        0.01
+      ]
+    },
+    {
+      "center": [
+        0.0,
+        0.485,
         0.065
       ],
       "half_extents": [
-        0.105,
-        0.25,
+        0.015,
+        0.015,
         0.275
       ]
     }
