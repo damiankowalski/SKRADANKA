@@ -526,13 +526,22 @@ music waits for the owner's verdict on a darker series (2026-12-17: folk, lower,
 **The street outside the tavern** (the owner, 2026-12-19; approved with its brief,
 [`research/StreetBrief.md`](research/StreetBrief.md)): its own scene, joined to the tavern by its door; night, fog,
 wet after rain. The concept art (`concept_street`, chosen by the agent on the owner's word) and the scene are done in
-this PR: `Scenes/Street.pscene`, a cobbled lane between stone ground floors under jettied half-timbered storeys
+PR #112: `Scenes/Street.pscene`, a cobbled lane between stone ground floors under jettied half-timbered storeys
 (PropGen's new `timber` family), the tavern's boar sign and wall lanterns on iron arms (`bracket`), the church's
 tower in the fog at the lane's north end, an archway at its south end. `Scripts/World/Passage.lua` (F at a door loads
 another scene and names where the thief comes out) and `Arrival.lua` (there he stands); `Drives/Street.jsonl` walks
-the lane and goes in and out of the tavern. Wet surfaces (engine): done in its own PR (`Environment.Wetness`,
-`PuddleLevel`; `docs/Rendering.md`, "Wet surfaces"; the guards see the darkening). Next: the street's dressing and its
-light (S).
+the lane and goes in and out of the tavern. Wet surfaces (engine): done in PR #113 (`Environment.Wetness`,
+`PuddleLevel`; `docs/Rendering.md`, "Wet surfaces"; the guards see the darkening). The street's dressing: done in this
+PR (`street_dressing` in `Tools/BuildDemoProject.py`): casks and crates at the houses' feet, a rain barrel and a
+washtub, washing hung across the lane, three upper windows still lit; the floor under the ground floors' doorways (the
+pale strips at the thresholds were the fog seen under the doors). Closer to the concept (the owner, 2026-12-19: "make
+it look as close to the concept art as you can; a guard may walk the street, but the street is neutral ground"): houses
+turning steep gables to the lane (roof `gable_steep`, `slope_steep`, `ridge_steep`), boarded storeys among the
+plastered ones (timber `upper_boards_*`), weathered plaster (`plaster_old`), smaller rubble stones (wall `rubble_*`),
+chimneys, rain pipes, flagstone pavements with a kerb, weeds and straw (PropGen's new `weeds` family), bunting across
+the lane, brighter lanterns, a bench and a slate by the tavern's door, the church's tower with pinnacles on the lane's
+axis; a watchman with a lantern walks the lane (`Scripts/World/Watchman.lua`: no Perception, he only says good
+evening). The frame on the Mac (M1 Pro, 1600x900): 9.8 ms before, 10.4 ms after.
 
 ## Known bugs
 

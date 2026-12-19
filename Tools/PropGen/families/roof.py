@@ -12,6 +12,10 @@ VARIANTS = {
     "slope": {"kind": "slope", "width": 4.0, "run": 4.0},
     "ridge": {"kind": "ridge", "width": 4.0, "run": 0.0},
     "gable": {"kind": "gable", "width": 6.0, "run": 0.0},
+    # Steep (55 degrees) for a narrow house turning its gable to the street: a 4 m front, slopes 6 m deep from it.
+    "gable_steep": {"kind": "gable", "width": 4.0, "run": 0.0, "pitch": 55.0, "infill": "plaster_old"},
+    "slope_steep": {"kind": "slope", "width": 6.0, "run": 3.7, "pitch": 55.0},
+    "ridge_steep": {"kind": "ridge", "width": 6.0, "run": 0.0, "pitch": 55.0},
 }
 
 PITCH = 40.0
@@ -22,8 +26,8 @@ THICK = 0.3          # a gable's wall
 TIMBER = 0.16
 
 
-def build(prop, kind, width, run):
-    p = math.radians(PITCH)
+def build(prop, kind, width, run, pitch=PITCH, infill="plaster"):
+    p = math.radians(pitch)
     up = (0.0, math.sin(p), math.cos(p))      # along the slope, towards the ridge
     out = (0.0, math.cos(p), -math.sin(p))    # the slope's normal, out of the roof
 
@@ -33,13 +37,13 @@ def build(prop, kind, width, run):
     if kind == "slope":
         depth = RAFTER[1] + DECK
         shift = (0.0, 0.0, -(run * math.cos(p) - depth * math.sin(p)) / 2)
-        prop.box(on_slope(run / 2, RAFTER[1] + DECK / 2, shift), (width, DECK, run), "shingles", rotate=(-PITCH, 0, 0),
+        prop.box(on_slope(run / 2, RAFTER[1] + DECK / 2, shift), (width, DECK, run), "shingles", rotate=(-pitch, 0, 0),
                  grain="z", name="shingles")
         count = int(width / RAFTER_SPACING) + 1
         for n in range(count):
             x = -width / 2 + RAFTER[0] / 2 + (width - RAFTER[0]) * n / (count - 1)
             centre = on_slope(run / 2, RAFTER[1] / 2, shift)
-            prop.box((x, centre[1], centre[2]), (RAFTER[0], RAFTER[1], run), "wood_dark", rotate=(-PITCH, 0, 0), grain="z",
+            prop.box((x, centre[1], centre[2]), (RAFTER[0], RAFTER[1], run), "wood_dark", rotate=(-pitch, 0, 0), grain="z",
                      lods=(0, 1) if n in (0, count - 1) else (0,), name="rafter")
         # The bargeboards' collision follows the slope in three steps.
         for n in range(3):
@@ -54,18 +58,18 @@ def build(prop, kind, width, run):
         for sign in (-1, 1):
             # Two shingled boards over the beam, meeting at its top.
             centre = (0, beam[1] + DECK / 2 + math.sin(p) * cap / 2 - 0.02, sign * math.cos(p) * cap / 2)
-            prop.box(centre, (width, DECK, cap), "shingles", rotate=(sign * PITCH, 0, 0), grain="z", lods=(0, 1), name="cap")
+            prop.box(centre, (width, DECK, cap), "shingles", rotate=(sign * pitch, 0, 0), grain="z", lods=(0, 1), name="cap")
         return
     # The gable: a plaster triangle, its tie beam, bargeboards on its edges and a king post, standing proud.
     half = width / 2
     height = half * math.tan(p)
-    prop.prism([(-half, 0.0), (half, 0.0), (0.0, height)], THICK, "plaster", name="gable")
+    prop.prism([(-half, 0.0), (half, 0.0), (0.0, height)], THICK, infill, name="gable")
     prop.box((0, TIMBER / 2, 0), (width, TIMBER, THICK + 0.04), "wood_dark", grain="x", lods=(0, 1), name="tie_beam")
     edge = math.hypot(half, height)
     for sign in (-1, 1):
         # On the edge, outside the plaster: the roof's slope lies on them.
         centre = (sign * (half / 2 + math.sin(p) * TIMBER / 2), height / 2 + math.cos(p) * TIMBER / 2, 0)
-        prop.box(centre, (edge, TIMBER, THICK + 0.04), "wood_dark", rotate=(0, 0, -sign * PITCH), grain="x", lods=(0, 1),
+        prop.box(centre, (edge, TIMBER, THICK + 0.04), "wood_dark", rotate=(0, 0, -sign * pitch), grain="x", lods=(0, 1),
                  name="bargeboard")
     prop.box((0, height / 2, 0), (TIMBER, height - TIMBER, THICK + 0.04), "wood_dark", grain="y", lods=(0,), name="king_post")
     for n in range(4):

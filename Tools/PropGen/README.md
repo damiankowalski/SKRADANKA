@@ -106,11 +106,11 @@ and their committed files checked.
 | sack (Blender) | grain, flour (tied with a cord), open (rolled mouth, grain inside) | 360-388 / 140-176 / 32-44 |
 | curtain (Blender) | window, tied (drawn back with a cord), doorway (sacking) | 1100-1756 / 380-604 / 52-76 |
 | frame | portrait_gilt, landscape_dark (ebony, a brass lip), painting_oak: picture frames for ArtStudio's pictures, which hang in them as a canvas (`add_picture`) | 156 / 60 / 12 |
-| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window | 12-132 / 12-108 / 12-48 |
+| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window, rubble_2m, rubble_4m, rubble_door, rubble_window (the town's houses: the stone at half the size) | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
 | floor | boards, boards_dark (4 x 2 m), flags, cobble (4 x 4 m), tiles (2 x 2 m) | 12-120 / 12 / 12 |
-| roof | slope (4 m of shingles on rafters, 40 degrees), ridge, gable (6 m, plaster in a timber frame) | 36-84 / 36-44 / 8-12 |
+| roof | slope (4 m of shingles on rafters, 40 degrees), ridge, gable (6 m, plaster in a timber frame); gable_steep, slope_steep, ridge_steep (55 degrees: a 4 m house front turning its gable to the street) | 36-108 / 36-44 / 8-12 |
 | arch (Blender) | round, pointed (1.6 m openings in 4 m walls), passage (2.4 m, dark stone) | 904-1016 / 360-408 / 120-132 |
 | vault (Blender) | barrel (3 m span), barrel_ribbed (4 m long, a dressed rib), crypt (2.4 m span) | 196-592 / 100-208 / 52 |
 | column (Blender) | round (3.6 m), crypt (2.4 m, stout), pier (square, chamfered) | 220-344 / 60-184 / 36 |
@@ -124,7 +124,8 @@ and their committed files checked.
 | sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty | 140-216 / 40-116 / 12-24 |
 | still | copper: a firebox with glowing embers, a copper pot, column and helmet, the swan neck to a condenser, brass gauges, a valve wheel, a whistle, a keg | 1378 / 756 / 192 |
 | stove | box: cast iron on bowed legs, embers behind its grate, a brass hob rail, the flue to the ceiling | 604 / 188 / 36 |
-| timber | upper_4m, upper_window (a half-timbered upper storey, 4 x 3 m: plaster between posts, rails and braces; leaded glass), jetty_4m (the bressumer and joist ends the storey stands out on, 0.4 m over the ground floor) | 108-216 / 24-108 / 24-60 |
+| timber | upper_4m, upper_window (a half-timbered upper storey, 4 x 3 m: plaster between posts, rails and braces; leaded glass), jetty_4m (the bressumer and joist ends the storey stands out on, 0.4 m over the ground floor); upper_boards_4m, upper_boards_window (boarded between the timbers) | 108-216 / 24-108 / 24-60 |
+| weeds | tuft, tuft_dry (grass at the foot of walls, blades leaning out), straw (spilt from a cart); a thin plate collides | 144-264 / 72-156 / 36-60 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward

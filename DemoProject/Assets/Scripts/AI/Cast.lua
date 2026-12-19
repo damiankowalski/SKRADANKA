@@ -13,7 +13,7 @@ return {
       role = "The town watch on patrol: a quilted gambeson over the slate-blue livery, a kettle helmet, a sword, a lantern at night.",
       source = "Quaternius ranger (CC0) in the livery's colours; the helmet (E2) and the gambeson (E3) modelled by script",
       kit = { "sword sheathed (left hip)", "lantern (held up)" },
-      used_in = { "Scenes/Cloister.pscene: GuardNorth", "Scenes/Mission1.pscene: LaneWatch", "Scenes/Mission1.pscene: StreetWatch", "Scenes/Mission1.pscene: SquareWatch", "Scenes/Mission1.pscene: Sexton", "Scenes/Mission1.pscene: CryptWatch", "Scenes/Mission1.pscene: VineWatch", "Scenes/Mission1.pscene: HallGuard", "Scenes/Mission1.pscene: UpperGuard", "Scenes/Mission1.pscene: YardGuard", "Scenes/Stealth.pscene: GuardA" },
+      used_in = { "Scenes/Cloister.pscene: GuardNorth", "Scenes/Mission1.pscene: LaneWatch", "Scenes/Mission1.pscene: StreetWatch", "Scenes/Mission1.pscene: SquareWatch", "Scenes/Mission1.pscene: Sexton", "Scenes/Mission1.pscene: CryptWatch", "Scenes/Mission1.pscene: VineWatch", "Scenes/Mission1.pscene: HallGuard", "Scenes/Mission1.pscene: UpperGuard", "Scenes/Mission1.pscene: YardGuard", "Scenes/Stealth.pscene: GuardA", "Scenes/Street.pscene: Street_Watchman" },
       attributes = {} },
     { id = "sergeant", name = "the sergeant of the watch", file = "Male.glb",
       entity = "Cast_sergeant", face = "stern",

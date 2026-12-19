@@ -280,4 +280,26 @@ TEST_SUITE("Mission")
 			CHECK(std::get<std::string>(tavern.SceneInstance.GetGameState()["arrival"]) == "Elsewhere");
 		}
 	}
+
+	TEST_CASE("The street's watchman walks his round with a lantern and only greets the thief: the street is neutral ground")
+	{
+		Demo street("Scenes/Street.pscene");
+		street.SceneInstance.OnRuntimeStart();
+		// Nothing in him perceives: no suspicion, no search, no alarm on the street.
+		CHECK(street.Lua("return scene.find('Street_Watchman'):has('Perception')") == "false");
+		const float startZ = street.Entity("Street_Watchman").Transform().Translation.z;
+		// Northward first, along the navmesh to his first waypoint at z -13 (7 m at 1.1 m/s).
+		street.Run(6.0f);
+		const float z = street.Entity("Street_Watchman").Transform().Translation.z;
+		CHECK(z < startZ - 4.0f);
+		// The thief steps up to him: he says good evening, and says it once while the thief stays.
+		street.Lua("local w = scene.find('Street_Watchman'):get_position(); scene.find('Player'):set_position(vec3(w.x - 1.2, 0.05, w.z))");
+		street.Run(0.2f);
+		CHECK(street.Lua("return scene.find('Street_Watchman'):script().bark_text ~= nil") == "true");
+		CHECK(street.Lua("return scene.find('Street_Watchman'):script().greeted") == "true");
+		street.Run(3.0f);
+		CHECK(street.Lua("return scene.find('Street_Watchman'):script().bark_text == nil") == "true");
+		CHECK(street.SceneInstance.GetRequestedScene() == std::nullopt);  // nobody catches him here
+		CHECK(street.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
 }

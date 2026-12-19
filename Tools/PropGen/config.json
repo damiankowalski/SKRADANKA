@@ -58,6 +58,14 @@
 			"base_color": [1.0, 1.0, 1.0],
 			"note": "light rubble stone walls (one repeat covers 2 m, as in the mood lab)"
 		},
+		"rubble": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.0,
+			"base_color": [0.85, 0.85, 0.85],
+			"note": "the town's rubble walls: the light stone at half the size (one repeat a metre), the street's houses"
+		},
 		"stone_dark": {
 			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
 			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
@@ -73,6 +81,14 @@
 			"metres_per_repeat": 2.0,
 			"base_color": [1.0, 1.0, 1.0],
 			"note": "lime plaster over the walls of houses"
+		},
+		"plaster_old": {
+			"albedo": "Textures/Plaster/plaster_1000_albedo.png",
+			"normal": "Textures/Plaster/plaster_1000_normal.png",
+			"metallic_roughness": "Textures/Plaster/plaster_1000_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [0.62, 0.57, 0.5],
+			"note": "lime plaster gone grey-brown with soot and rain: the town's half-timbered storeys"
 		},
 		"dressed": {
 			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
@@ -197,6 +213,12 @@
 			"roughness": 0.9,
 			"metallic": 0.0,
 			"note": "broom twigs and straw"
+		},
+		"grass": {
+			"base_color": [0.17, 0.19, 0.08],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "weeds: grass gone to seed at the foot of walls (no texture)"
 		},
 		"linen": {
 			"base_color": [0.58, 0.54, 0.46],

@@ -12,6 +12,11 @@ VARIANTS = {
     "stone_window": {"length": 2.0, "opening": "window", "material": "stone"},
     "plaster_4m": {"length": 4.0, "opening": None, "material": "plaster"},
     "plaster_window": {"length": 2.0, "opening": "window", "material": "plaster"},
+    # The town's houses (the street): smaller stones, as the concept's rubble walls.
+    "rubble_2m": {"length": 2.0, "opening": None, "material": "rubble"},
+    "rubble_4m": {"length": 4.0, "opening": None, "material": "rubble"},
+    "rubble_door": {"length": 4.0, "opening": "door", "material": "rubble"},
+    "rubble_window": {"length": 2.0, "opening": "window", "material": "rubble"},
 }
 
 HEIGHT = 4.0

@@ -6,12 +6,15 @@
 {"expect": "local p = scene.find('Player'):get_position(); return p.x > -3.0 and p.x < -1.0 and p.z > 1.0 and p.z < 3.0", "message": "the thief starts in the lane outside the tavern's door"}
 {"expect": "local n = 0; for i = 0, 3 do if scene.find('Street_LanternLight' .. i):has('PointLight') then n = n + 1 end end return n == 4", "message": "four wall lanterns light the lane"}
 {"expect": "return scene.find('Environment'):get('Environment').FogDensity > 0.01", "message": "fog hangs in the lane"}
+{"expect": "return scene.find('Street_WashingLine') ~= nil and scene.find('Street_Dressing0_barrel') ~= nil and scene.find('Street_LitPaneE2') ~= nil", "message": "the lane is lived in: casks by the tavern, washing across it, a window still lit"}
+{"expect": "local w = scene.find('Street_Watchman'); return w ~= nil and not w:has('Perception')", "message": "a watchman walks the lane, and the street is neutral ground: nothing in him perceives the thief"}
 {"screenshot": "build/drive/Street/1_outside.png"}
 {"expect": "local s = scene.find('Player'):script(); s.yaw = 0; s.pitch = 0; return true", "message": "he turns north, up the lane"}
 {"wait": 0.2}
 {"hold": "W", "seconds": 4.0}
 {"expect": "return scene.find('Player'):get_position().z < -2.0", "message": "W walks him north along the lane"}
 {"screenshot": "build/drive/Street/2_north.png"}
+{"expect": "return scene.find('Street_Watchman'):get_position().z < -8.0", "message": "the watchman has walked north on his round"}
 {"hold": "W", "seconds": 6.0}
 {"expect": "return scene.find('Player'):get_position().z > -16.0", "message": "the house across the lane's end stops him"}
 {"expect": "local p = scene.find('Player'); p:set_position(vec3(1.2, 0.05, 6.5)); local s = p:script(); s.yaw = 115; s.pitch = 5; return true", "message": "he comes back and looks at the tavern's front and its sign"}

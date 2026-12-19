@@ -3511,6 +3511,11 @@ STREET_PLAN = {
     (1, 2): ("stone_door", "upper_4m"), (1, 3): ("stone_window", "upper_window"),
 }
 STREET_TAVERN_DOOR_BAY = 0
+# The concept's houses are not one row: some are boarded between their timbers instead of plastered, and some turn a
+# steep gable to the lane (roof gable_steep, slope_steep, ridge_steep) instead of the row's long slope.
+STREET_BOARDED = {(-1, -3), (-1, -2), (-1, 2), (-1, 3), (1, -4), (1, -1), (1, 2), (1, 3)}
+STREET_GABLES = {(-1, -3), (-1, 2), (1, -4), (1, -1), (1, 2)}
+STREET_TOP = STREET_GROUND + STREET_JETTY + STREET_UPPER  # the upper storeys' heads, where the roofs start
 # The night: thick fog, a low moon behind cloud, cool shadows under warm lanterns (outdoors a little cooler than the
 # tavern's grading).
 STREET_GRADING = {"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08,
@@ -3520,7 +3525,7 @@ STREET_GRADING = {"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0
 STREET_WET = {"Wetness": 0.85, "PuddleLevel": 0.35}
 STREET_LANTERNS = [  # (side, z, casts shadows): wall lanterns, 2.9 m up on the ground floors
     (-1, -1.0, True), (1, -9.0, True), (-1, 9.5, False), (1, 6.0, False)]
-STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 9.0, "Range": 10.0, "Flicker": 0.04}
+STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 13.0, "Range": 10.0, "Flicker": 0.04}
 
 
 def street_face_x(side, setback=0.0):
@@ -3536,7 +3541,10 @@ def street_house_bay(doc, side, bay):
     tag = f"{'W' if side < 0 else 'E'}{bay + 4}"
     if side < 0 and bay == STREET_TAVERN_DOOR_BAY:
         ground = "stone_door"
-    wall = add_prop(doc, "wall", ground, (street_face_x(side, STREET_SETBACK), 0, z), yaw=yaw, name=f"Street_Ground{tag}")
+    if (side, bay) in STREET_BOARDED:
+        upper = upper.replace("upper_", "upper_boards_")
+    wall = add_prop(doc, "wall", ground.replace("stone_", "rubble_"), (street_face_x(side, STREET_SETBACK), 0, z), yaw=yaw,
+                    name=f"Street_Ground{tag}")
     if ground == "stone_door":
         # A closed plank door in the doorway (the tavern's opens the way in, Passage.lua).
         door = add_prop(doc, "door", "house", (street_face_x(side, STREET_SETBACK) - side * 0.05, 0, z), yaw=yaw,
@@ -3569,11 +3577,28 @@ def street_house_bay(doc, side, bay):
                 collider=False)
     add_prop(doc, "timber", "jetty_4m", (street_face_x(side), STREET_GROUND, z), yaw=yaw, name=f"Street_Jetty{tag}")
     add_prop(doc, "timber", upper, (street_face_x(side), STREET_GROUND + STREET_JETTY, z), yaw=yaw, name=f"Street_Upper{tag}")
+    if (side, bay) in STREET_GABLES:
+        street_gable(doc, side, z, yaw, tag)
+        return
     # The roof's slope: its eave 0.3 m out over the upper storey, rising away from the lane.
     run = prop_provenance("roof", "slope")["bounds"]["max"][2]  # the eave is `run` in front of the slope's pivot
     roof_x = side * (STREET_HALF - 0.3) + side * run
     add_prop(doc, "roof", "slope", (roof_x, STREET_GROUND + STREET_JETTY + STREET_UPPER - 0.1, z), yaw=yaw,
              name=f"Street_Roof{tag}")
+
+
+def street_gable(doc, side, z, yaw, tag):
+    """A steep gable over a bay's upper storey, turned to the lane, and its roof running back into the block: two
+    slopes meeting under a ridge across the lane's direction (roof.py, 55 degrees). Numbers from the pieces' bounds:
+    the slope's underside lies on the gable's bargeboards, its eave 0.35 m out over the gable's face."""
+    add_prop(doc, "roof", "gable_steep", (street_face_x(side), STREET_TOP, z), yaw=yaw, name=f"Street_Gable{tag}")
+    half_run = prop_provenance("roof", "slope_steep")["bounds"]["max"][2]
+    x = street_face_x(side) + side * (3.0 - 0.35)
+    base = STREET_TOP - 0.3
+    for index, (offset, turn) in enumerate(((-half_run, 0.0), (half_run, 180.0))):
+        add_prop(doc, "roof", "slope_steep", (x, base, z + offset), yaw=turn, name=f"Street_GableSlope{tag}_{index}")
+    peak = prop_provenance("roof", "gable_steep")["bounds"]["max"][1]
+    add_prop(doc, "roof", "ridge_steep", (x, STREET_TOP + peak - 0.35, z), name=f"Street_GableRidge{tag}")
 
 
 def street_tavern_front(doc):
@@ -3617,8 +3642,8 @@ def street_ends(doc):
     north = -16.0
     # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner.
     front_z = north - 0.15
-    add_prop(doc, "wall", "stone_window", (-2.4, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround0")
-    add_prop(doc, "wall", "stone_2m", (0.6, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround1")
+    add_prop(doc, "wall", "rubble_window", (-2.4, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround0")
+    add_prop(doc, "wall", "rubble_2m", (0.6, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround1")
     add_prop(doc, "timber", "jetty_4m", (-1.4, STREET_GROUND, front_z), yaw=180.0, name="Street_NorthJetty")
     add_prop(doc, "timber", "upper_window", (-1.4, STREET_GROUND + STREET_JETTY, front_z), yaw=180.0, name="Street_NorthUpper")
     box(doc, "Street_NorthHouse", (-1.4, 3.6, front_z - 3.6), (4.0, 7.2, 6.0), (0.02, 0.018, 0.016), collider=False, roughness=1.0)
@@ -3627,11 +3652,20 @@ def street_ends(doc):
     doc.add("Street_NorthInvisible", Transform=transform((2.2, 2.0, north - 1.0), scale=(2.4, 4.0, 0.3)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
     # The church's tower, far in the fog: a dark mass with a pointed roof.
-    tower = (7.0, 0.0, -40.0)
+    # On the lane's axis, as the concept has it: it closes the view up the lane over the house at its end. Square,
+    # pinnacles at its corners, the belfry's openings dark slits.
+    tower = (0.5, 0.0, -44.0)
     box(doc, "Street_ChurchTower", (tower[0], 14.0, tower[2]), (7.0, 28.0, 7.0), (0.2, 0.2, 0.21), collider=False,
         mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.45, (4.0, 16.0)))
-    doc.add("Street_ChurchSpire", Transform=transform((tower[0], 31.0, tower[2]), (0, 45, 0), scale=(5.0, 6.0, 5.0)),
-            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.08, 0.08, 0.09), roughness=0.9))
+    dark = material((0.05, 0.05, 0.055), roughness=0.9)
+    for cx in (-1, 1):
+        for cz in (-1, 1):
+            doc.add(f"Street_ChurchPinnacle{cx + 1}{cz + 1}", Transform=transform((tower[0] + cx * 3.1, 29.6, tower[2] + cz * 3.1),
+                                                                               scale=(0.8, 3.2, 0.8)),
+                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=dark)
+    for index, x in enumerate((-1.3, 1.3)):
+        doc.add(f"Street_ChurchBelfry{index}", Transform=transform((tower[0] + x, 23.5, tower[2] + 3.52), scale=(0.7, 3.2, 0.05)),
+                Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=dark)
     # South: a wall across the lane with an archway, the way out barred for now.
     south = 16.0
     add_prop(doc, "arch", "passage", (0.0, 0.0, south + 0.2), name="Street_Arch")
@@ -3640,6 +3674,107 @@ def street_ends(doc):
             mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.5, 4.4), TAVERN_PARALLAX_STONE))
     doc.add("Street_SouthInvisible", Transform=transform((0.0, 2.0, south - 0.3), scale=(4.0, 4.0, 0.3)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+
+
+# Lit upper windows: somebody still awake behind the glass, a dim warm glow (no light of their own: it would cost a
+# light for little). (side, bay), each an upper_window bay of STREET_PLAN.
+STREET_LIT_WINDOWS = [(1, -2), (-1, -4), (1, 3)]
+STREET_LIT_PANE = (1.0, 0.55, 0.22)
+
+
+def street_dressing(doc):
+    """What lives in the lane: casks and crates by the tavern, a cooper's yard of stock under a jetty, a washtub and a
+    rain barrel, washing hung across the lane between the upper storeys, a few windows still lit. Nothing stands in
+    the thief's way up the lane's middle: the props keep to the houses' feet, under the jetties."""
+    west, east = -(STREET_HALF + STREET_SETBACK), STREET_HALF + STREET_SETBACK
+    # (family, variant, x, y, z, yaw): x from the ground floors' faces, props at their foot.
+    props = [
+        # By the tavern's front, between its door and its second window: the cellar's empties waiting for the cart.
+        ("barrel", "keg", west + 0.32, 0.0, 4.5, 10.0), ("barrel", "keg", west + 0.32, 0.0, 5.15, -25.0),
+        ("barrel", "keg", west + 0.32, 0.5, 4.5, 70.0), ("crate", "banded", west + 0.4, 0.0, 7.4, 4.0),
+        # A neighbour's stock under the jetty, west, north of the tavern.
+        ("crate", "large", west + 0.42, 0.0, -7.1, 2.0), ("crate", "small", west + 0.42, 0.722, -7.15, -12.0),
+        ("sack", "grain", west + 0.3, 0.0, -7.95, 80.0), ("sack", "flour", west + 0.3, 0.0, -6.35, 100.0),
+        # Across the lane: the rain barrel by a door, the washtub turned to drain against the wall, a pail.
+        ("barrel", "water", east - 0.34, 0.0, -9.2, 0.0), ("bucket", "washtub", east - 0.38, 0.0, -2.6, 0.0),
+        ("bucket", "well", east - 0.25, 0.0, -1.95, 30.0),
+        # South, east: the washing's basket and a crate by the door it came out of.
+        ("basket", "laundry", east - 0.3, 0.0, 9.0, 15.0), ("crate", "long", east - 0.32, 0.0, 6.9, 90.0),
+    ]
+    for index, (family, variant, x, y, z, yaw) in enumerate(props):
+        add_prop(doc, family, variant, (x, y, z), yaw=yaw, name=f"Street_Dressing{index}_{family}")
+    # Washing on a line across the lane between two upper windows' sills, out of reach, swaying nowhere (no wind).
+    line_z, line_y = -4.6, 6.55
+    rope = material((0.09, 0.08, 0.06), roughness=0.9)
+    doc.add("Street_WashingLine", Transform=transform((0.0, line_y, line_z), scale=(2 * STREET_HALF, 0.012, 0.012)),
+            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=rope)
+    # (x, width, drop, colour): shirts, a sheet, a red petticoat, linen gone grey; damp, so dark and rough.
+    for index, (x, width, drop, colour) in enumerate([
+            (-2.1, 0.55, 0.75, (0.42, 0.4, 0.34)), (-1.2, 1.0, 1.1, (0.5, 0.47, 0.4)), (0.15, 0.45, 0.6, (0.3, 0.1, 0.08)),
+            (0.85, 0.5, 0.8, (0.22, 0.25, 0.3)), (1.9, 0.7, 0.55, (0.45, 0.42, 0.35))]):
+        doc.add(f"Street_Washing{index}", Transform=transform((x, line_y - drop / 2, line_z), scale=(width, drop, 0.012)),
+                Mesh={"Mesh": "builtin:cube"}, Material=material(colour, roughness=0.95))
+    # By the tavern's door: a bench against the wall, the landlord's slate of the day's fare beside the door.
+    add_prop(doc, "bench", "short", (west + 0.2, 0.0, 0.35), yaw=-90.0, name="Street_TavernBench")
+    box(doc, "Street_TavernSlate", (west + 0.012, 1.6, 3.05), (0.02, 0.42, 0.34), (0.04, 0.035, 0.03), collider=False,
+        roughness=0.7)
+    # Weeds and spilt straw where nobody treads: at the walls' feet and along the kerbs (a fixed scatter).
+    rng = random.Random(11)
+    for index in range(26):
+        side = -1 if index % 2 else 1
+        z = -15.0 + 30.0 * (index + rng.random()) / 26
+        by_wall = rng.random() < 0.6
+        x = side * (STREET_HALF + STREET_SETBACK - (0.12 if by_wall else 1.07))
+        variant = "tuft_dry" if rng.random() < 0.45 else "tuft"
+        add_prop(doc, "weeds", variant, (round(x, 3), 0.0, round(z, 3)), yaw=rng.uniform(0, 360), name=f"Street_Weeds{index}",
+                 shadows=False)
+    for index, (x, z) in enumerate(((west + 0.7, 5.9), (west + 0.6, -7.5), (east - 0.6, 8.4))):
+        add_prop(doc, "weeds", "straw", (x, 0.0, z), yaw=37.0 * index, name=f"Street_Straw{index}", shadows=False)
+    # Rain pipes down the fronts from the eaves, iron gone black: the upper storey's face, then the ground floor's.
+    pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
+    for index, (side, z) in enumerate(((-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0))):
+        for part, (face, y0, y1) in enumerate(((STREET_HALF, STREET_GROUND + STREET_JETTY, STREET_TOP),
+                                               (STREET_HALF + STREET_SETBACK, 0.1, STREET_GROUND))):
+            doc.add(f"Street_Pipe{index}_{part}", Transform=transform((side * (face - 0.07), (y0 + y1) / 2, z),
+                                                                      scale=(0.08, y1 - y0, 0.08)),
+                    Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=pipe)
+    # Bunting across the lane, sagging between the upper storeys (the concept's flags): faded reds, ochres, blues.
+    colours = [(0.32, 0.08, 0.06), (0.45, 0.33, 0.12), (0.1, 0.13, 0.22), (0.4, 0.38, 0.32), (0.12, 0.2, 0.18),
+               (0.28, 0.16, 0.1)]
+    for line, (z0, z1, y, sag) in enumerate(((-9.0, -12.0, 5.6, 0.6), (11.0, 9.5, 5.3, 0.5))):
+        x0, x1 = -STREET_HALF, STREET_HALF
+        span = math.hypot(x1 - x0, z1 - z0)
+        heading = math.degrees(math.atan2(-(z1 - z0), x1 - x0))
+        steps = 8
+        for n in range(steps):
+            t0, t1 = n / steps, (n + 1) / steps
+            mid = (t0 + t1) / 2
+            ya, yb = y - sag * 4 * t0 * (1 - t0), y - sag * 4 * t1 * (1 - t1)
+            doc.add(f"Street_BuntingCord{line}_{n}",
+                    Transform=transform((x0 + (x1 - x0) * mid, (ya + yb) / 2, z0 + (z1 - z0) * mid),
+                                        (0, heading, math.degrees(math.atan2(yb - ya, span / steps))),
+                                        scale=(span / steps + 0.01, 0.01, 0.01)),
+                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=rope)
+        flags = int(span / 0.38)
+        for n in range(1, flags):
+            t = n / flags
+            cord = y - sag * 4 * t * (1 - t)
+            doc.add(f"Street_Bunting{line}_{n}", Transform=transform((x0 + (x1 - x0) * t, cord - 0.17, z0 + (z1 - z0) * t),
+                                                                     (0, heading, 0), scale=(0.24, 0.32, 0.01)),
+                    Mesh={"Mesh": "builtin:cube"}, Material=material(colours[(n + line) % len(colours)], roughness=0.95))
+    # Chimneys of rubble stone through the roofs.
+    chimney = tiled_material("Textures/StoneWall/stone_wall_1002", 0.4, (0.5, 1.5))
+    for index, (side, z) in enumerate(((-1, -5.2), (-1, 6.8), (1, 1.2), (1, 13.0), (-1, -13.5), (1, -10.5))):
+        box(doc, f"Street_Chimney{index}", (side * (STREET_HALF + 2.6), 9.0, z), (0.7, 3.6, 0.9), (0.2, 0.2, 0.2),
+            collider=False, mat=chimney)
+    # Lit upper windows: a warm pane just in front of the prop's dark glass (timber.py: the glass 0.09 m in from the
+    # street face, WINDOW = 0.9 x 1.0 on a 0.85 m sill), behind its mullion and transom.
+    for side, bay in STREET_LIT_WINDOWS:
+        assert STREET_PLAN[(side, bay)][1] == "upper_window", (side, bay)
+        z = bay * 4.0 + 2.0
+        box(doc, f"Street_LitPane{'W' if side < 0 else 'E'}{bay + 4}",
+            (street_face_x(side) - side * 0.105, STREET_GROUND + STREET_JETTY + 0.85 + 0.5, z), (0.008, 1.0, 0.9),
+            (0.1, 0.06, 0.03), emissive=0.35, emissive_color=STREET_LIT_PANE, collider=False)
 
 
 def build_street():
@@ -3651,9 +3786,14 @@ def build_street():
     box(doc, "Street_Cobbles", (0, -0.5, 0), (width, 1.0, length), (0.3, 0.3, 0.3), surface="Stone",
         mat=tiled_material("Textures/Cobblestone/cobblestone_1001", 0.75, (length / 2.0, width / 2.0), 0.03))
     for side in (-1, 1):
-        box(doc, f"Street_Gutter{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.45), 0.004, 0), (0.9, 0.01, length),
+        # Flagstones along the houses' feet, a kerb of dressed stone between them and the cobbles (the concept's
+        # pavement); low enough to walk over without a step.
+        box(doc, f"Street_Pavement{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.45), 0.004, 0), (0.9, 0.01, length),
             (0.3, 0.3, 0.3), collider=False,
-            mat=tiled_material("Textures/MuddyCobbles/muddy_cobbles_1000", 0.7, (length / 2.0, 0.45), 0.02))
+            mat=tiled_material("Textures/StoneFloor/stone_floor_1000", 0.5, (length / 1.2, 0.75), 0.02))
+        box(doc, f"Street_Kerb{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.975), 0.025, 0), (0.15, 0.05, length),
+            (0.3, 0.3, 0.3), collider=False,
+            mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.18, (length / 0.6, 0.25)))
     for side in (-1, 1):
         for bay in STREET_BAYS:
             street_house_bay(doc, side, bay)
@@ -3661,11 +3801,23 @@ def build_street():
         # stand on (nobody goes in; the thief's way in is the tavern's door).
         depth = 6.0
         body_x = side * (STREET_HALF + STREET_SETBACK + 0.3 + depth / 2)
+        # The floor under the ground floors' walls and in their doorways, flush with the cobbles: through the gap
+        # under a door the eye met nothing (the fog's colour, a pale strip at every threshold).
+        box(doc, f"Street_Thresholds{side + 1}", (side * (STREET_HALF + STREET_SETBACK + 0.35), -0.051, 0), (0.7, 0.1, 32.0),
+            (0.02, 0.018, 0.016), collider=False, roughness=1.0)
         box(doc, f"Street_Houses{side + 1}", (body_x, 3.6, 0), (depth, 7.2, 32.0), (0.02, 0.018, 0.016), collider=False,
             roughness=1.0)
     street_tavern_front(doc)
     street_lanterns(doc)
     street_ends(doc)
+    street_dressing(doc)
+    # The watch walks the lane (Scripts/World/Watchman.lua): neutral ground, no Perception, he only says good evening.
+    doc.add("Navigation", Transform=transform(), NavMesh={})
+    route = waypoints(doc, "Street_Watch", [(1.4, 0.05, -13.0), (1.4, 0.05, 13.0)])
+    watchman = doc.add("Street_Watchman", Transform=transform((1.4, 0.05, -6.0), (0, 180, 0)),
+                       CharacterController={"Radius": 0.3, "Height": 1.8},
+                       Script={"Script": "Scripts/World/Watchman.lua", "Properties": {"waypoints": ",".join(route)}})
+    character_model(doc, watchman, WATCHMAN, lantern=True)
     door_z = STREET_TAVERN_DOOR_BAY * 4.0 + 2.0
     arrival = (-(STREET_HALF + STREET_SETBACK) + 1.2, 0.05, door_z)
     doc.add("FromTavern", Transform=transform(arrival), Script={"Script": "Scripts/World/Arrival.lua"})
