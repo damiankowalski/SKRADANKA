@@ -38,7 +38,10 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **Grime where hands, feet and smoke go**: every interior's `Room` sets `Grime` (about 0.6) and `GrimeReach` (about
   0.7 m), which darkens the foot of its walls, its corners and the line under its ceiling. Soot over every torch and
   fireplace, and stains where people drink and walk, are decals (`DecalComponent`; the tavern's `TAVERN_SOOT`,
-  `tavern_decals`): render them on and off and check they read from the hall's usual views.
+  `tavern_decals`): render them on and off and check they read from the hall's usual views. For a fair on/off pair, pause
+  the scene, set the lamps' `Flicker` to 0 and take each shot after a few warm-up shots of the same camera (walking
+  lights, flicker and the fog's history change a frame more than a decal does). Outdoors at night they read less than
+  indoors: keep those that show (mud and spills, soot by lamps) and drop long faint bands that meet many draws.
 * **Relief on stone and boards**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
   0.01 for planks); check a wall at a slant near a lamp: above about 0.05 the stones smear.
 * **Colour grading**: start from the tavern's (`TAVERN_GRADING`: cool shadows, warm lights, contrast 1.08, vignette

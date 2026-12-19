@@ -610,6 +610,21 @@ Each package still needs its own brief and the owner's approval before it starts
        `Vignette`, `Grain`, after the ACES curve; on in the tavern (cool shadows, warm light, soft vignette), free.
    Discussed, not yet ordered: eye adaptation (S-M), wrap lighting for skin (S), material blending at joins (M),
    baked lightmaps with bounce light (L; lamps that go out complicate it).
+   Then, approved by the owner on 2026-12-19 (from "what else makes the street look better, and gives other places a
+   better start without costing the frame?"), in this order:
+   11. **Street decals** (S): soot over the lanterns, damp under the windows, mud before the doors, splashes under
+       the rain pipes (`street_decals`). Done; at night under fog they are subtle (mud reads best), +0.1-0.2 ms.
+   12. Contact shadows (8 above), then flames sway their light (9 above).
+   13. **Environment presets** (S): named sets of fog, wetness, grading, SSAO and bounce ("night street after rain",
+       "candle-lit interior", "cellar", "church") a new place starts from.
+   14. **A facade dressing kit** (S-M): shutters, window boxes, ivy, weeds and rain pipes placed by rules (what may
+       stand where, what clashes with what) from a street's plan, instead of by hand.
+   15. **Per-copy variation** (S-M): each copy of a prop a little different in tint and grime by its place in the
+       world, keeping instancing.
+   16. **A frame budget per scene** (S): a drive's frame time and draws checked against the scene's budget; small or
+       flat props without shadows by default.
+   17. Before the city map: occlusion culling (M-L: houses hide houses) and local reflection probes baked once (M),
+       or screen-space reflections for the wet streets' puddles (M-L, beyond the engine today).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.
