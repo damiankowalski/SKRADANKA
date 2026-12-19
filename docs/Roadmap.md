@@ -530,8 +530,9 @@ this PR: `Scenes/Street.pscene`, a cobbled lane between stone ground floors unde
 (PropGen's new `timber` family), the tavern's boar sign and wall lanterns on iron arms (`bracket`), the church's
 tower in the fog at the lane's north end, an archway at its south end. `Scripts/World/Passage.lua` (F at a door loads
 another scene and names where the thief comes out) and `Arrival.lua` (there he stands); `Drives/Street.jsonl` walks
-the lane and goes in and out of the tavern. Next, one PR each: wet surfaces (engine, S-M: the cobbles darker and
-glossy, puddles in their hollows), then the street's dressing and its light (S).
+the lane and goes in and out of the tavern. Wet surfaces (engine): done in its own PR (`Environment.Wetness`,
+`PuddleLevel`; `docs/Rendering.md`, "Wet surfaces"; the guards see the darkening). Next: the street's dressing and its
+light (S).
 
 ## Known bugs
 

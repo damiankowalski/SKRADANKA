@@ -42,3 +42,20 @@ pixels away) are blended in by the contrast. A lone bright or dark pixel (a thin
 does not vanish. There is no history, so nothing smears when the camera or a guard moves; what it does not fix is the
 shimmer of thin detail from frame to frame (temporal anti-aliasing, still on the Roadmap). About 0.12 ms at 1600 x 900
 on the Mac. `SceneRendererSettings::EdgeSmoothing`, `--debug-ui noedgesmooth` to compare.
+
+## Wet surfaces
+
+A scene after rain: `EnvironmentComponent::Wetness` (0 dry .. 1 soaked) and `PuddleLevel` (0..1). In `GetSurface`
+(`shaders/Mesh.hlsl`, `ApplyWetness`) every static surface (not skinned characters, as for decals: the draw's
+`Weathered` flag) darkens as water fills its pores, down to `WetAlbedoFloor` (0.6) of its albedo when soaked, and its
+roughness falls towards 0.22, fully on what faces up and half as much on walls. Puddles stand on upward faces where
+the relief (the height map, the metallic/roughness texture's red channel, as for parallax) lies below
+`PuddleLevel x Wetness`: roughness 0.1 (not a perfect mirror, so a lamp, a point, keeps a glint a few pixels wide) and
+the normal map flattened to the water's face. A material without the height map has no hollows and no puddles.
+
+The darkening is shared with the guards (`Scene/WetnessUtils.h`, `WetAlbedo`; `MarkedAlbedo`): a thief against wet
+stone is judged against the stone as drawn. The gloss is the picture's only, as perception lights every surface as
+matte. A few instructions per pixel: no measurable cost. The street (`Scenes/Street.pscene`) is wet at 0.85, puddles
+at 0.35.
+
+Tests: `RendererTests.cpp` ("Wet after rain: static surfaces darken ... puddles only in hollows").

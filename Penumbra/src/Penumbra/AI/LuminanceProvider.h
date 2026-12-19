@@ -64,8 +64,8 @@ namespace Penumbra {
 		virtual SurfaceSample GetSurface(UUID entity) const = 0;
 		// The share of a surface's colour a room's grime leaves at a point (RoomUtils.h, GrimeAt; 1 clean).
 		virtual float GrimeAt(const glm::vec3& /*point*/) const { return 1.0f; }
-		// A surface's colour at a point as drawn: its room's grime, then the decals over it (DecalUtils.h; not on
-		// characters, which the renderer leaves out of them too).
+		// A surface's colour at a point as drawn: its room's grime, the rain's wetness (WetnessUtils.h), then the decals
+		// over it (DecalUtils.h); characters take neither wetness nor decals, as the renderer draws them.
 		virtual float MarkedAlbedo(UUID /*entity*/, const glm::vec3& /*point*/, float albedo) const { return albedo; }
 		// Luminance of the sky seen when a sight line escapes the level.
 		virtual float SkyLuminance() const = 0;
@@ -125,6 +125,7 @@ namespace Penumbra {
 		std::vector<DecalBox> m_Decals; // this frame's, all of them
 		float m_Ambient = 0.0f;
 		float m_SkyLuminance = 0.0f;
+		float m_WetAlbedo = 1.0f; // WetAlbedo(EnvironmentComponent::Wetness): the share of a static surface's colour
 	};
 
 }

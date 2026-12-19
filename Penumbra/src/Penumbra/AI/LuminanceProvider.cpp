@@ -7,6 +7,7 @@
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
+#include "Penumbra/Scene/WetnessUtils.h"
 
 #include <glm/gtc/constants.hpp>
 
@@ -111,9 +112,11 @@ namespace Penumbra {
 
 		m_Ambient = 0.0f;
 		m_SkyLuminance = 0.0f;
+		m_WetAlbedo = 1.0f;
 		if (Entity environment = m_Scene.GetEnvironmentEntity())
 		{
 			const auto& env = environment.GetComponent<EnvironmentComponent>();
+			m_WetAlbedo = WetAlbedo(Math::Finite(env.Wetness, 0.0f));
 			const float ambient = Math::Luminance(env.AmbientColor);
 			m_Ambient = ambient * glm::pi<float>() * (env.EnvironmentMap.empty() ? 1.0f : env.EnvironmentIntensity);
 			m_SkyLuminance = ambient * env.SkyboxIntensity;
@@ -310,12 +313,13 @@ namespace Penumbra {
 	float AnalyticLuminanceProvider::MarkedAlbedo(UUID entity, const glm::vec3& point, float albedo) const
 	{
 		const float grimy = albedo * GrimeAt(point);
-		if (m_Decals.empty())
+		if (m_Decals.empty() && m_WetAlbedo >= 1.0f)
 			return grimy;
 		const std::optional<Entity> found = m_Scene.TryGetEntityByUUID(entity);
 		if (found && found->HasComponent<AnimatorComponent>())
-			return grimy; // a character: the renderer leaves skinned bodies out of decals
-		return ApplyDecals(m_Decals, point, grimy);
+			return grimy; // a character: the renderer leaves skinned bodies out of decals and the rain's wetness
+		const float wet = grimy * m_WetAlbedo; // WetnessUtils.h: as drawn (the shader wets before the decals)
+		return m_Decals.empty() ? wet : ApplyDecals(m_Decals, point, wet);
 	}
 
 	SurfaceSample AnalyticLuminanceProvider::GetSurface(UUID entityID) const

@@ -15,6 +15,7 @@
 #include "Penumbra/Renderer/VulkanDeviceSelection.h"
 #include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
+#include "Penumbra/Scene/WetnessUtils.h"
 #include "Penumbra/UI/Overlay.h"
 
 #include <imgui.h>
@@ -1826,6 +1827,81 @@ TEST_SUITE("Renderer")
 		CHECK(provider.MarkedAlbedo(id, inside, 0.8f) == doctest::Approx(drawn));
 		CHECK(provider.MarkedAlbedo(id, inside, 0.8f) < 0.2f);
 		CHECK(provider.MarkedAlbedo(id, outside, 0.8f) == doctest::Approx(0.8f));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Wet after rain: static surfaces darken (as for the guards) and glisten under a lamp; puddles only in hollows")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.15f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Entity ground = Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 10.0f, 0.5f, 10.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		ground.GetComponent<MaterialComponent>().Roughness = 0.9f;
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 0.0f, 1.0f, 0.0f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Intensity = 0.6f; // dim: the glints stay below white, where the tone curve would flatten them
+		light.Range = 10.0f;
+		light.Flicker = 0.0f;
+		scene.OnRuntimeStart();
+		const RenderCamera camera = fixture.Camera(); // from (0, 4, 8): the lamp's mirror image lies on the floor at z 1.6
+		auto luminance = [&](const std::vector<uint8_t>& pixels, const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+		const glm::vec3 glint(0.0f, 0.0f, 1.6f), aside(-3.5f, 0.0f, 5.5f);
+		// The brightest pixel within a few of the lamp's mirror image (a smooth surface's glint is small).
+		auto peak = [&](const std::vector<uint8_t>& pixels) {
+			const glm::uvec2 centre = RendererFixture::ToPixel(camera, glint);
+			float best = 0.0f;
+			for (uint32_t y = centre.y - 6; y <= centre.y + 6; y++)
+				for (uint32_t x = centre.x - 6; x <= centre.x + 6; x++)
+					best = std::max(best, Math::Luminance(RendererFixture::Pixel(pixels, x, y)));
+			return best;
+		};
+
+		const std::vector<uint8_t> dry = fixture.RenderFrame(camera);
+		environment.Wetness = 1.0f;
+		environment.PuddleLevel = 1.0f; // no relief (no metallic/roughness texture): no hollow, so no puddle
+		const std::vector<uint8_t> wet = fixture.RenderFrame(camera);
+		CHECK(luminance(wet, aside) < 0.85f * luminance(dry, aside)); // darker where the lamp's gloss does not reach
+		CHECK(luminance(wet, glint) > 1.2f * luminance(dry, glint));  // its reflection glistens
+		environment.PuddleLevel = 0.0f;
+		CHECK(fixture.RenderFrame(camera) == wet);
+
+		// The guards see the same darkening on the ground; a character stays as it is.
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		CHECK(provider.MarkedAlbedo(ground.GetUUID(), aside, 0.6f) == doctest::Approx(0.6f * WetAlbedo(1.0f)));
+		Entity walker = Test::CreateBox(scene, "Walker", { 3.0f, 1.0f, 0.0f }, { 0.3f, 0.9f, 0.3f }, glm::vec4(0.6f));
+		walker.AddComponent<AnimatorComponent>();
+		CHECK(provider.MarkedAlbedo(walker.GetUUID(), { 3.0f, 1.0f, 0.0f }, 0.6f) == doctest::Approx(0.6f));
+		CHECK(WetAlbedo(0.0f) == 1.0f);
+		CHECK(WetAlbedo(0.5f) == doctest::Approx(1.0f - 0.5f * (1.0f - WetAlbedoFloor)));
+		CHECK(WetAlbedo(7.0f) == WetAlbedo(1.0f));
+
+		// Relief: the whole floor sunk (height 0 in the metallic/roughness texture's red channel). Below the puddle
+		// level it is mirror-smooth water: the lamp's reflection sharpens and brightens.
+		std::vector<uint8_t> mr(4 * 4 * 4, 255);
+		for (size_t i = 0; i < mr.size(); i += 4)
+		{
+			mr[i] = 0;
+			mr[i + 2] = 0;
+		}
+		REQUIRE(TextureImporter::WritePNG(fixture.Project.GetAssetDirectory() / "Textures" / "Sunk.png", 4, 4, mr.data(), 16));
+		ground.GetComponent<MaterialComponent>().MetallicRoughnessTexture = "Textures/Sunk.png";
+		environment.PuddleLevel = 0.0f;
+		const std::vector<uint8_t> noPuddle = fixture.RenderFrame(camera);
+		environment.PuddleLevel = 0.5f;
+		const std::vector<uint8_t> puddle = fixture.RenderFrame(camera);
+		CHECK(puddle != noPuddle);
+		CHECK(peak(puddle) >= peak(noPuddle));
+		environment.Wetness = 0.0f; // dry: no puddle whatever the level
+		CHECK(peak(fixture.RenderFrame(camera)) < peak(noPuddle));
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
