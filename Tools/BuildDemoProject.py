@@ -3642,6 +3642,54 @@ def street_ends(doc):
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
 
+# Lit upper windows: somebody still awake behind the glass, a dim warm glow (no light of their own: it would cost a
+# light for little). (side, bay), each an upper_window bay of STREET_PLAN.
+STREET_LIT_WINDOWS = [(1, -2), (-1, -4), (1, 3)]
+STREET_LIT_PANE = (1.0, 0.55, 0.22)
+
+
+def street_dressing(doc):
+    """What lives in the lane: casks and crates by the tavern, a cooper's yard of stock under a jetty, a washtub and a
+    rain barrel, washing hung across the lane between the upper storeys, a few windows still lit. Nothing stands in
+    the thief's way up the lane's middle: the props keep to the houses' feet, under the jetties."""
+    west, east = -(STREET_HALF + STREET_SETBACK), STREET_HALF + STREET_SETBACK
+    # (family, variant, x, y, z, yaw): x from the ground floors' faces, props at their foot.
+    props = [
+        # By the tavern's front, between its door and its second window: the cellar's empties waiting for the cart.
+        ("barrel", "keg", west + 0.32, 0.0, 4.5, 10.0), ("barrel", "keg", west + 0.32, 0.0, 5.15, -25.0),
+        ("barrel", "keg", west + 0.32, 0.5, 4.5, 70.0), ("crate", "banded", west + 0.4, 0.0, 7.4, 4.0),
+        # A neighbour's stock under the jetty, west, north of the tavern.
+        ("crate", "large", west + 0.42, 0.0, -7.1, 2.0), ("crate", "small", west + 0.42, 0.722, -7.15, -12.0),
+        ("sack", "grain", west + 0.3, 0.0, -7.95, 80.0), ("sack", "flour", west + 0.3, 0.0, -6.35, 100.0),
+        # Across the lane: the rain barrel by a door, the washtub turned to drain against the wall, a pail.
+        ("barrel", "water", east - 0.34, 0.0, -9.2, 0.0), ("bucket", "washtub", east - 0.38, 0.0, -2.6, 0.0),
+        ("bucket", "well", east - 0.25, 0.0, -1.95, 30.0),
+        # South, east: the washing's basket and a crate by the door it came out of.
+        ("basket", "laundry", east - 0.3, 0.0, 9.0, 15.0), ("crate", "long", east - 0.32, 0.0, 6.9, 90.0),
+    ]
+    for index, (family, variant, x, y, z, yaw) in enumerate(props):
+        add_prop(doc, family, variant, (x, y, z), yaw=yaw, name=f"Street_Dressing{index}_{family}")
+    # Washing on a line across the lane between two upper windows' sills, out of reach, swaying nowhere (no wind).
+    line_z, line_y = -4.6, 6.55
+    rope = material((0.09, 0.08, 0.06), roughness=0.9)
+    doc.add("Street_WashingLine", Transform=transform((0.0, line_y, line_z), scale=(2 * STREET_HALF, 0.012, 0.012)),
+            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=rope)
+    # (x, width, drop, colour): shirts, a sheet, a red petticoat, linen gone grey; damp, so dark and rough.
+    for index, (x, width, drop, colour) in enumerate([
+            (-2.1, 0.55, 0.75, (0.42, 0.4, 0.34)), (-1.2, 1.0, 1.1, (0.5, 0.47, 0.4)), (0.15, 0.45, 0.6, (0.3, 0.1, 0.08)),
+            (0.85, 0.5, 0.8, (0.22, 0.25, 0.3)), (1.9, 0.7, 0.55, (0.45, 0.42, 0.35))]):
+        doc.add(f"Street_Washing{index}", Transform=transform((x, line_y - drop / 2, line_z), scale=(width, drop, 0.012)),
+                Mesh={"Mesh": "builtin:cube"}, Material=material(colour, roughness=0.95))
+    # Lit upper windows: a warm pane just in front of the prop's dark glass (timber.py: the glass 0.09 m in from the
+    # street face, WINDOW = 0.9 x 1.0 on a 0.85 m sill), behind its mullion and transom.
+    for side, bay in STREET_LIT_WINDOWS:
+        assert STREET_PLAN[(side, bay)][1] == "upper_window", (side, bay)
+        z = bay * 4.0 + 2.0
+        box(doc, f"Street_LitPane{'W' if side < 0 else 'E'}{bay + 4}",
+            (street_face_x(side) - side * 0.105, STREET_GROUND + STREET_JETTY + 0.85 + 0.5, z), (0.008, 1.0, 0.9),
+            (0.1, 0.06, 0.03), emissive=0.35, emissive_color=STREET_LIT_PANE, collider=False)
+
+
 def build_street():
     doc = Document("PenumbraScene")
     add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=dict(STREET_GRADING, **STREET_WET))
@@ -3661,11 +3709,16 @@ def build_street():
         # stand on (nobody goes in; the thief's way in is the tavern's door).
         depth = 6.0
         body_x = side * (STREET_HALF + STREET_SETBACK + 0.3 + depth / 2)
+        # The floor under the ground floors' walls and in their doorways, flush with the cobbles: through the gap
+        # under a door the eye met nothing (the fog's colour, a pale strip at every threshold).
+        box(doc, f"Street_Thresholds{side + 1}", (side * (STREET_HALF + STREET_SETBACK + 0.35), -0.051, 0), (0.7, 0.1, 32.0),
+            (0.02, 0.018, 0.016), collider=False, roughness=1.0)
         box(doc, f"Street_Houses{side + 1}", (body_x, 3.6, 0), (depth, 7.2, 32.0), (0.02, 0.018, 0.016), collider=False,
             roughness=1.0)
     street_tavern_front(doc)
     street_lanterns(doc)
     street_ends(doc)
+    street_dressing(doc)
     door_z = STREET_TAVERN_DOOR_BAY * 4.0 + 2.0
     arrival = (-(STREET_HALF + STREET_SETBACK) + 1.2, 0.05, door_z)
     doc.add("FromTavern", Transform=transform(arrival), Script={"Script": "Scripts/World/Arrival.lua"})
