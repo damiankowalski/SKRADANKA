@@ -67,6 +67,10 @@ namespace Penumbra {
 		// Block compression of textures (BC7, normal maps BC5; docs/Rendering.md, "Texture compression"), applied to
 		// textures as they are first uploaded. Off: 8-bit RGBA with mips, as before (--debug-ui nocompress, to compare).
 		bool TextureCompression = true;
+		// Edge smoothing after the tone curve (shaders/Post.hlsl, PSEdgeSmooth): a short blur along each edge the
+		// picture's brightness shows, no history (nothing smears). Off: hard stair-stepped edges, as before
+		// (--debug-ui noedgesmooth, to compare).
+		bool EdgeSmoothing = true;
 		LodThresholds Lods;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;

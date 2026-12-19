@@ -19,6 +19,7 @@ set(PENUMBRA_SHADERS
     "TonemapPS|Post.hlsl|PSTonemap|ps_6_0"
     "FogMaskPS|FogOfWar.hlsl|PSFogMask|ps_6_0"
     "BlitPS|Post.hlsl|PSBlit|ps_6_0"
+    "EdgeSmoothPS|Post.hlsl|PSEdgeSmooth|ps_6_0"
     "SmokePS|Effects.hlsl|PSSmoke|ps_6_0"
     "FlameVS|Effects.hlsl|VSFlame|vs_6_0"
     "FlamePS|Effects.hlsl|PSFlame|ps_6_0"

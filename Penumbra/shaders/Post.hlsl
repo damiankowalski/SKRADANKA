@@ -239,6 +239,51 @@ float4 PSTonemap(FullscreenOutput input) : SV_Target0
 }
 
 // =============================================================================================
+// Edge smoothing (SceneRendererSettings::EdgeSmoothing): the tone-mapped picture (g_HDR) blurred a little along each
+// edge its brightness shows, so a stair-stepped edge reads as a line. No history: nothing smears when things move.
+// =============================================================================================
+
+float EdgeLuma(float2 uv)
+{
+	return dot(g_HDR.SampleLevel(g_PointClamp, uv, 0).rgb, float3(0.299, 0.587, 0.114));
+}
+
+float4 PSEdgeSmooth(FullscreenOutput input) : SV_Target0
+{
+	float2 texel = g_View.InvViewportSize;
+	float2 uv = input.TexCoord;
+	float3 centre = g_HDR.SampleLevel(g_PointClamp, uv, 0).rgb;
+	float c = dot(centre, float3(0.299, 0.587, 0.114));
+	float n = EdgeLuma(uv + float2(0, -texel.y)), s = EdgeLuma(uv + float2(0, texel.y));
+	float w = EdgeLuma(uv + float2(-texel.x, 0)), e = EdgeLuma(uv + float2(texel.x, 0));
+	float nw = EdgeLuma(uv - texel), se = EdgeLuma(uv + texel);
+	float ne = EdgeLuma(uv + float2(texel.x, -texel.y)), sw = EdgeLuma(uv + float2(-texel.x, texel.y));
+	float lo = min(c, min(min(n, s), min(w, e))), hi = max(c, max(max(n, s), max(w, e)));
+	float contrast = hi - lo;
+	// Flat areas and faint texture stay as they are.
+	if (contrast < max(0.04, hi * 0.15))
+		return float4(centre, 1.0);
+	// The brightness's slope (a Sobel kernel): the edge runs across it.
+	float gx = (ne + 2.0 * e + se) - (nw + 2.0 * w + sw);
+	float gy = (sw + 2.0 * s + se) - (nw + 2.0 * n + ne);
+	float2 along = float2(-gy, gx);
+	float length2 = dot(along, along);
+	if (length2 < 1e-8)
+		return float4(centre, 1.0);
+	along *= rsqrt(length2);
+	// Samples along the edge, near and farther, filtered between texels.
+	float2 step = along * texel;
+	float3 nearPair = g_HDR.SampleLevel(g_LinearClamp, uv + step * 0.5, 0).rgb + g_HDR.SampleLevel(g_LinearClamp, uv - step * 0.5, 0).rgb;
+	float3 farPair = g_HDR.SampleLevel(g_LinearClamp, uv + step * 1.75, 0).rgb + g_HDR.SampleLevel(g_LinearClamp, uv - step * 1.75, 0).rgb;
+	float3 blurred = (nearPair * 0.6 + farPair * 0.4) * 0.5;
+	// A lone bright or dark pixel (a thin rail, a spark) is softened less than a long edge, so it does not vanish.
+	float average = (n + s + w + e) * 0.25;
+	float lone = saturate(abs(average - c) / contrast);
+	float amount = saturate(contrast * 4.0) * lerp(1.0, 0.5, lone);
+	return float4(lerp(centre, blurred, amount), 1.0);
+}
+
+// =============================================================================================
 // Blit: copies an LDR image (already tonemapped and sRGB encoded) to another target.
 // =============================================================================================
 

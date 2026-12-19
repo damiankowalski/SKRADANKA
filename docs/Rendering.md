@@ -32,3 +32,13 @@ and a quarter of the bandwidth when a pixel samples them.
 
 Tests: `TextureCompressionTests.cpp` (quality on a real material sheet, alpha, sizes, the cache), `RendererTests.cpp`
 ("Compressed textures look as the 8-bit ones").
+
+## Edge smoothing
+
+After the tone curve and the colour grading, `PSEdgeSmooth` (`shaders/Post.hlsl`) blurs the picture a little along
+each edge its brightness shows: where the 3 x 3 neighbourhood's contrast passes a threshold, the slope of the
+brightness (a Sobel kernel) gives the edge's direction, and two pairs of samples along it (half a pixel and 1.75
+pixels away) are blended in by the contrast. A lone bright or dark pixel (a thin rail, a spark) is softened less, so it
+does not vanish. There is no history, so nothing smears when the camera or a guard moves; what it does not fix is the
+shimmer of thin detail from frame to frame (temporal anti-aliasing, still on the Roadmap). About 0.12 ms at 1600 x 900
+on the Mac. `SceneRendererSettings::EdgeSmoothing`, `--debug-ui noedgesmooth` to compare.
