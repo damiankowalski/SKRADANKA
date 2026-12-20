@@ -32,6 +32,7 @@ and their committed files checked.
 | The kit: `propgen/mesh.py` (parts, UVs, LODs), `propgen/glb.py` (writer, reader), `propgen/check.py` | `Tools/PropGen/` | yes |
 | The Blender half: `propgen/blender.py` (finds and runs Blender), `propgen/blender_kit.py` (runs inside it) | `Tools/PropGen/` | yes |
 | Families: `families/<family>.py` (`FAMILY`, `BUDGET`, `VARIANTS`, `build`) | `Tools/PropGen/families/` | yes |
+| The facade dressing kit: `propgen/facade.py` (what dresses a row of fronts, and where; "Dressing house fronts") | `Tools/PropGen/` | yes |
 | Budgets, LOD ratios, the materials (texture sheets) | `Tools/PropGen/config.json` | yes |
 | Props: `<family>_<variant>.glb` (LOD0), `_lod1.glb`, `_lod2.glb`, `.json` (provenance) | `DemoProject/Assets/Models/Props/<family>/` | yes, generated |
 | The prop lab: every family under the game's light | `Scenes/PropLab.pscene` (`Tools/BuildDemoProject.py`) | yes, generated |
@@ -150,6 +151,19 @@ show their straps on the same side), fitted to the leaf by a scale within a few 
 (`DOOR_ALBEDO`, their sheets' mean linear albedo) for perception; the model hangs in it as its `Leaf`, drawn only. A
 test walks every door of every level (`LevelTests`, "Every level's doors").
 
+## Dressing house fronts
+
+`propgen/facade.py` places the fronts' dressing by rules instead of by hand: shutters (open, closed, one hanging),
+window boxes, pots and tubs by the doors, ivy, rain pipes where houses meet, weeds at the walls' feet and along a
+kerb. A scene describes its fronts (`Facade`: the openings, what is fixed on the walls or stands at their foot, the
+houses' joints, the kerb), picks `Rules` (shares, clearances, a seed) and gets `Placement`s: what, and where along
+which front and storey. It stands them on its own walls (`street_dressing` in `Tools/BuildDemoProject.py`).
+
+The rules: nothing in or before a doorway; nothing over a window but its own shutters and box; open shutters only
+where the wall beside the window is clear, else closed, else none; a lit window never shut; ivy clear of lanterns
+(0.6 m) and frames (0.25 m), on one house; pipes at joints, clear of openings; weeds never before a door or on a
+planter. The same plan and seed give the same street; another seed another street.
+
 ## Blender
 
 Most families need no Blender: boards, beams, staves and iron are boxes and lathes, which the kit builds exactly,
@@ -178,7 +192,9 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
 
 ## Tests
 
-`Tools.PropGen` (CTest, any Python 3): the kit (faces out, UVs along the grain, a board on one texture board,
+`Tools.PropGen` (CTest, any Python 3): the facade kit's rules (`test_facade.py`: the same seed the same dressing, nothing
+overlapping on a wall or over another's opening, ivy clear of lanterns and joints, lit windows never shut, one shutter
+hanging at most, nothing before a door), the kit (faces out, UVs along the grain, a board on one texture board,
 lathes and caps, prisms, the Blender kit's UVs, the seed), the Blender families where Blender is (bevelled LOD0 the
 size of LOD1, faces wound with their normals, an arch's opening free up to its springing, a vault's intrados facing
 its axis, a basket's inside facing its axis, a tablecloth clear of its table, a bed's blanket and pillows above its
