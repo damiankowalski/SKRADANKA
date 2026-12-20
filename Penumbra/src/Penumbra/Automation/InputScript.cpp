@@ -145,24 +145,58 @@ namespace Penumbra {
 			else if (object.contains("budget") && object["budget"].is_object())
 			{
 				step.Type = InputScriptStep::Kind::Budget;
-				const json& budget = object["budget"];
-				auto limit = [&](const char* name, std::optional<float>& into) -> bool {
-					if (!budget.contains(name))
-						return true;
-					if (!budget[name].is_number() || !(budget[name].get<float>() > 0.0f))
+				auto limits = [&](const json& budget, InputScriptBudget& into) -> bool {
+					for (const auto& [name, value] : budget.items())
 					{
-						error = std::format("budget '{}' must be a positive number", name);
+						std::optional<float>* field = name == "frame_ms" ? &into.MaxFrameMs
+													  : name == "gpu_ms" ? &into.MaxGpuMs
+													  : name == "draws"	 ? &into.MaxDraws
+																		 : nullptr;
+						if (!field)
+						{
+							error = std::format("budget: '{}' is not frame_ms, gpu_ms or draws", name);
+							return false;
+						}
+						if (!value.is_number() || !(value.get<float>() > 0.0f))
+						{
+							error = std::format("budget '{}' must be a positive number", name);
+							return false;
+						}
+						*field = value.get<float>();
+					}
+					if (!into.MaxFrameMs && !into.MaxGpuMs && !into.MaxDraws)
+					{
+						error = "a budget needs frame_ms, gpu_ms or draws";
 						return false;
 					}
-					into = budget[name].get<float>();
 					return true;
 				};
-				if (!limit("frame_ms", step.MaxFrameMs) || !limit("gpu_ms", step.MaxGpuMs) || !limit("draws", step.MaxDraws))
-					return std::nullopt;
-				if (!step.MaxFrameMs && !step.MaxGpuMs && !step.MaxDraws)
+				const json& budget = object["budget"];
+				// By quality level when every key is a level ({"medium": {...}, "high": {...}}), else one for all.
+				const bool byLevel = !budget.empty() && std::all_of(budget.items().begin(), budget.items().end(), [](const auto& item) {
+					return item.value().is_object();
+				});
+				if (byLevel)
 				{
-					error = "a budget needs frame_ms, gpu_ms or draws";
-					return std::nullopt;
+					for (const auto& [level, limitsOf] : budget.items())
+					{
+						if (level != "low" && level != "medium" && level != "high" && level != "ultra")
+						{
+							error = std::format("budget: '{}' is not a quality level (low, medium, high, ultra)", level);
+							return std::nullopt;
+						}
+						InputScriptBudget limitsForLevel;
+						if (!limits(limitsOf, limitsForLevel))
+							return std::nullopt;
+						step.Budgets.emplace_back(level, limitsForLevel);
+					}
+				}
+				else
+				{
+					InputScriptBudget all;
+					if (!limits(budget, all))
+						return std::nullopt;
+					step.Budgets.emplace_back("", all);
 				}
 				step.Seconds = object.value("seconds", 2.0f);
 				if (!(step.Seconds > 0.0f))
@@ -268,8 +302,17 @@ namespace Penumbra {
 		}
 	}
 
-	void InputScript::CheckBudget(const InputScriptStep& step)
+	void InputScript::CheckBudget(const InputScriptStep& step, const std::string& quality)
 	{
+		const InputScriptBudget* budget = nullptr;
+		for (const auto& [level, limits] : step.Budgets)
+			if (level.empty() || level == quality)
+				budget = &limits;
+		if (!budget)
+		{
+			Record(step, true, std::format("{}: no budget for the {} quality level, not judged", step.Message, quality.empty() ? "unknown" : quality));
+			return;
+		}
 		if (m_Frames.empty())
 		{
 			Record(step, false, std::format("{}: no frame was rendered to measure", step.Message));
@@ -304,13 +347,13 @@ namespace Penumbra {
 			if (median > *limit)
 				over.push_back(name);
 		};
-		check("frame_ms", step.MaxFrameMs, frameMs, timed);
-		check("gpu_ms", step.MaxGpuMs, gpuMs, timed);
-		check("draws", step.MaxDraws, draws, true);
+		check("frame_ms", budget->MaxFrameMs, frameMs, timed);
+		check("gpu_ms", budget->MaxGpuMs, gpuMs, timed);
+		check("draws", budget->MaxDraws, draws, true);
 		std::string detail;
 		for (const std::string& part : measured)
 			detail += (detail.empty() ? "" : ", ") + part;
-		Record(step, over.empty(), std::format("{} ({} frames: {}){}", step.Message, m_Frames.size(), detail,
+		Record(step, over.empty(), std::format("{} ({}{} frames: {}){}", step.Message, quality.empty() ? "" : quality + ", ", m_Frames.size(), detail,
 										   over.empty() ? "" : " over budget"));
 	}
 
@@ -413,7 +456,7 @@ namespace Penumbra {
 					const bool untimed = !m_Frames.empty() && !m_Frames.back().Timed;
 					if (m_Elapsed < step.Seconds && !(untimed && m_Frames.size() >= UntimedBudgetFrames))
 						return;
-					CheckBudget(step);
+					CheckBudget(step, view.Quality);
 					m_Frames.clear();
 					Next();
 					break;

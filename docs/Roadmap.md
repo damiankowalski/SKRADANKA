@@ -635,8 +635,18 @@ Each package still needs its own brief and the owner's approval before it starts
        (in a window on a real GPU) and the draw calls (every run, CTest too) within the scene's limits; the street
        (13 ms, 14 ms GPU, 900 draws) and the tavern (20, 19, 2100) have theirs. Props under 15 cm cast no shadow map
        shadow by default: about 80 draws fewer in the tavern, the same time (its lamps' shadow maps are cached).
-   17. Before the city map: occlusion culling (M-L: houses hide houses) and local reflection probes baked once (M),
-       or screen-space reflections for the wet streets' puddles (M-L, beyond the engine today).
+   17. **The picture beyond the M1 Pro** (the owner, 2026-12-20: "Przyjmij RTX 3060"; the plan approved the same day):
+       the game targets an RTX 3060 at 1080p for High at 60 fps (about 23 ms of the M1 Pro's GPU at 1600 x 900); the
+       M1 Pro plays Medium at 60. In this order:
+       a. **Quality levels** (S-M): done. Low, Medium, High, Ultra (`Renderer/RenderQuality.h`): shadow maps, the sun's
+          reach, the fog's grid; the user's setting, the panel, `--quality`; drives budget Medium and High.
+       b. **Temporal anti-aliasing with upscaling** (M): no more shimmer of thin detail; the picture drawn at fewer
+          pixels and brought up to the screen's frees the GPU for the rest.
+       c. **Bounced light from probes baked once** for the still lamps (M-L), read by the guards too: candle-lit rooms
+          lit by their walls, not one even fill per room.
+       d. **Every torch's shadow on High** (S-M) and a finer volumetric fog where it shows (S).
+       e. Before the city map: occlusion culling (M-L: houses hide houses) and reflections for the wet streets'
+          puddles, screen-space (M-L) or probes baked once (M).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.

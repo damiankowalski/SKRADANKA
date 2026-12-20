@@ -8,6 +8,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace Penumbra {
@@ -29,9 +30,18 @@ namespace Penumbra {
 	//   {"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "the street's budget"}
 	//                                      the medians over the next seconds within the scene's budget: draws always,
 	//                                      the times only on a real GPU in a window (a headless or software run's times
-	//                                      say nothing about the game's)
+	//                                      say nothing about the game's). By quality level:
+	//                                      {"budget": {"medium": {...}, "high": {...}}} (a level without one: not judged)
 	//
 	// A failed expectation or an unknown widget counts as a failure and the run goes on; the report lists each.
+	// A budget's limits (each optional): the median frame and GPU times in milliseconds, the median draw calls.
+	struct InputScriptBudget
+	{
+		std::optional<float> MaxFrameMs;
+		std::optional<float> MaxGpuMs;
+		std::optional<float> MaxDraws;
+	};
+
 	struct InputScriptStep
 	{
 		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Screenshot, Budget };
@@ -41,10 +51,8 @@ namespace Penumbra {
 		float Seconds = 0.0f;
 		int Count = 0;           // frames
 		glm::vec2 Point{ 0.0f }; // logical HUD pixels
-		// A budget's limits (each optional): the median frame and GPU times in milliseconds, the median draw calls.
-		std::optional<float> MaxFrameMs;
-		std::optional<float> MaxGpuMs;
-		std::optional<float> MaxDraws;
+		// A budget's limits by quality level ("" for every level): each optional.
+		std::vector<std::pair<std::string, InputScriptBudget>> Budgets;
 		int Line = 0;
 	};
 
@@ -63,6 +71,7 @@ namespace Penumbra {
 		float WindowUnitsPerLogicalPixel = 1.0f;
 		std::function<void(const std::filesystem::path&)> Screenshot;
 		std::function<std::optional<InputScriptFrame>()> LastFrame; // empty or nullopt: nothing rendered
+		std::string Quality; // the picture's quality level ("medium", "high"...): picks a budget's limits by level
 	};
 
 	class InputScript
@@ -86,7 +95,7 @@ namespace Penumbra {
 		void Next();
 		void Record(const InputScriptStep& step, bool passed, const std::string& detail);
 		void ReleaseHeld();
-		void CheckBudget(const InputScriptStep& step);
+		void CheckBudget(const InputScriptStep& step, const std::string& quality);
 
 	private:
 		std::vector<InputScriptStep> m_Steps;

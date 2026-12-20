@@ -21,6 +21,9 @@ namespace Penumbra {
 		// The 3D picture's resolution as a part of the window's pixels; 0 = automatic (one 3D pixel per
 		// window unit: full resolution on a normal screen, half on Retina, the frame rate of a normal screen).
 		float RenderScale = 0.0f;
+		// The picture's quality level by name (Renderer/RenderQuality.h: "low", "medium", "high", "ultra"); the runtime
+		// reads it, and an unknown name is Medium.
+		std::string Quality = "medium";
 
 		// Missing file: defaults, true. Unreadable or invalid file: defaults, false and `error`.
 		// Values out of range are clamped.

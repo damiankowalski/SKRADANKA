@@ -36,6 +36,8 @@ namespace Penumbra {
 		std::optional<std::filesystem::path> PlaytestOut;
 		// The 3D picture's resolution for this run (--render-scale 0.25-1), overriding the user's setting.
 		std::optional<float> RenderScale;
+		// The picture's quality for this run (--quality low|medium|high|ultra), overriding the user's setting.
+		std::optional<RenderQuality> Quality;
 		// Plays the run from a script of keys, clicks and checks (--drive, Automation/InputScript.h); exits 0 when
 		// every check passed, 1 otherwise.
 		std::optional<std::filesystem::path> DrivePath;
@@ -66,6 +68,8 @@ namespace Penumbra {
 		bool LoadScene(const std::string& path);
 		void Finish(int exitCode);
 		void ApplyCursorLock();
+		// The quality the picture should have: --quality, else the user's setting (an unknown name: Medium).
+		RenderQuality DesiredQuality();
 		InputScriptView DriveView();
 		// Windowed: the renderer follows the window's pixels times the render scale.
 		void UpdateViewportSize();
@@ -78,7 +82,8 @@ namespace Penumbra {
 		UserSettings m_Settings; // windowed runs only; headless runs never read or write the user's settings
 		bool m_GameCursorLocked = false; // what the game's scripts asked for
 		std::chrono::steady_clock::time_point m_LastFrame;
-		float m_LastFrameMs = 0.0f; // the wall time of the frame before this one (drive budgets)
+		float m_LastFrameMs = 0.0f;
+		bool m_WarnedQuality = false; // the wall time of the frame before this one (drive budgets)
 		bool m_Finished = false;
 		std::ofstream m_PlaytestOut;
 		std::optional<InputScript> m_Drive;

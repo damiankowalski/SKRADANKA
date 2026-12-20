@@ -907,6 +907,9 @@ namespace Penumbra {
 
 	void SceneRenderer::Impl::CreateShadowMaps(const SceneRendererSettings& settings)
 	{
+		for (std::vector<nvrhi::FramebufferHandle>* framebuffers :
+			{ &CascadeFramebuffers, &SpotFramebuffers, &PointFramebuffers, &EyeFramebuffers, &SpotStillFramebuffers, &PointStillFramebuffers })
+			framebuffers->clear();
 		auto create = [&](const char* name, uint32_t resolution, uint32_t slices, nvrhi::TextureDimension dimension,
 						  std::vector<nvrhi::FramebufferHandle>& framebuffers) {
 			nvrhi::TextureDesc desc;
@@ -1927,6 +1930,22 @@ namespace Penumbra {
 		impl.CreateBRDFLut();
 		impl.CreateFogVolumes(m_Settings);
 		SetViewportSize(1280, 720);
+	}
+
+	void SceneRenderer::SetQuality(RenderQuality quality)
+	{
+		if (quality == m_Settings.Quality)
+			return;
+		ApplyRenderQuality(quality, m_Settings);
+		Impl& impl = *m_Impl;
+		impl.Device->waitForIdle();
+		impl.CreateShadowMaps(m_Settings);
+		impl.CreateFogVolumes(m_Settings);
+		impl.ShadowCacheScene = nullptr; // every lamp's map is drawn again
+		impl.FogHistoryValid = false;
+		impl.PostSets.clear();
+		impl.ViewSetDirty = true;
+		PN_CORE_INFO("Picture quality: {}", RenderQualityName(quality));
 	}
 
 	SceneRenderer::~SceneRenderer()

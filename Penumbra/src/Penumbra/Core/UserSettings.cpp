@@ -51,6 +51,15 @@ namespace Penumbra {
 		UserSettings loaded;
 		if (!number("UiScale", loaded.UiScale) || !number("RenderScale", loaded.RenderScale))
 			return false;
+		if (const auto quality = root.find("Quality"); quality != root.end())
+		{
+			if (!quality->is_string())
+			{
+				error = std::format("{}: 'Quality' must be a name (low, medium, high, ultra)", path.string());
+				return false;
+			}
+			loaded.Quality = quality->get<std::string>();
+		}
 		loaded.UiScale = ClampUiScale(loaded.UiScale);
 		loaded.RenderScale = ClampRenderScale(loaded.RenderScale);
 		settings = loaded;
@@ -62,7 +71,7 @@ namespace Penumbra {
 		std::error_code ignored;
 		if (path.has_parent_path())
 			std::filesystem::create_directories(path.parent_path(), ignored);
-		const nlohmann::json root = { { "UiScale", ClampUiScale(UiScale) }, { "RenderScale", ClampRenderScale(RenderScale) } };
+		const nlohmann::json root = { { "UiScale", ClampUiScale(UiScale) }, { "RenderScale", ClampRenderScale(RenderScale) }, { "Quality", Quality } };
 		if (!FileSystem::WriteTextFile(path, root.dump(2) + "\n"))
 		{
 			error = std::format("cannot write {}", path.string());

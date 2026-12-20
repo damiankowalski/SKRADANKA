@@ -593,6 +593,59 @@ TEST_SUITE("Renderer")
 		CHECK(openOn < openOff * 1.05f);
 	}
 
+	TEST_CASE("Quality levels: named, Medium is the renderer's default, and switching remakes the shadow maps without breaking the picture")
+	{
+		// The owner chose the target (2026-12-20): High is an RTX 3060 at 1080p, Medium the M1 Pro at 60 fps.
+		CHECK(RenderQualityFromName("HIGH") == RenderQuality::High);
+		CHECK_FALSE(RenderQualityFromName("best"));
+		for (RenderQuality quality : AllRenderQualities)
+			CHECK(RenderQualityFromName(RenderQualityName(quality)) == quality);
+		SceneRendererSettings medium;
+		ApplyRenderQuality(RenderQuality::Medium, medium);
+		const SceneRendererSettings defaults;
+		CHECK(medium.CascadeResolution == defaults.CascadeResolution);
+		CHECK(medium.SpotShadowResolution == defaults.SpotShadowResolution);
+		CHECK(medium.PointShadowResolution == defaults.PointShadowResolution);
+		CHECK(medium.FogGridWidth == defaults.FogGridWidth);
+		CHECK(medium.ShadowDistance == defaults.ShadowDistance);
+		SceneRendererSettings low = defaults, high = defaults;
+		ApplyRenderQuality(RenderQuality::Low, low);
+		ApplyRenderQuality(RenderQuality::High, high);
+		CHECK(low.PointShadowResolution < medium.PointShadowResolution);
+		CHECK(high.CascadeResolution > medium.CascadeResolution);
+		CHECK(high.EyeMapResolution == medium.EyeMapResolution); // the fog of war is gameplay: the same at every level
+
+		// The picture before and after switching up and back: a lit, shadowed floor, alike at Medium after the round trip.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>().BloomIntensity = 0.0f;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 4.0f, 0.5f, 4.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Test::CreateBox(scene, "Box", { 0.0f, 0.5f, 0.0f }, { 0.5f, 0.5f, 0.5f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 1.5f, 2.0f, 1.5f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Intensity = 4.0f;
+		light.Range = 8.0f;
+		light.Flicker = 0.0f;
+		scene.OnRuntimeStart();
+		const RenderCamera camera = fixture.Camera();
+		fixture.RenderFrame(camera);
+		const std::vector<uint8_t> before = fixture.RenderFrame(camera);
+		fixture.Renderer->SetQuality(RenderQuality::High);
+		CHECK(fixture.Renderer->GetSettings().Quality == RenderQuality::High);
+		CHECK(fixture.Renderer->GetSettings().PointShadowResolution == high.PointShadowResolution);
+		fixture.RenderFrame(camera);
+		const std::vector<uint8_t> atHigh = fixture.RenderFrame(camera);
+		fixture.Renderer->SetQuality(RenderQuality::Medium);
+		fixture.RenderFrame(camera);
+		const std::vector<uint8_t> after = fixture.RenderFrame(camera);
+		const glm::uvec2 shaded = RendererFixture::ToPixel(camera, { -0.8f, 0.0f, -0.8f }); // behind the box from the lamp
+		const glm::uvec2 lit = RendererFixture::ToPixel(camera, { 1.0f, 0.0f, 2.0f });
+		for (const std::vector<uint8_t>* pixels : { &before, &atHigh, &after })
+			CHECK(Math::Luminance(RendererFixture::Pixel(*pixels, shaded.x, shaded.y)) < 0.5f * Math::Luminance(RendererFixture::Pixel(*pixels, lit.x, lit.y)));
+		CHECK(Math::Luminance(RendererFixture::Pixel(after, lit.x, lit.y)) == doctest::Approx(Math::Luminance(RendererFixture::Pixel(before, lit.x, lit.y))).epsilon(0.02));
+	}
+
 	TEST_CASE("Per-copy variation: copies of one box differ in shade by their place, drawn together, and the guards read each as drawn")
 	{
 		// The owner approved per-copy variation (2026-12-17, Roadmap): a row of crates must not look stamped out. Six

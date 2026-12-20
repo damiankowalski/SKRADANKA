@@ -633,6 +633,16 @@ namespace Penumbra {
 				m_Settings.RenderScale = RenderScales[current];
 				m_Settings.SaveDefault();
 			}
+			// Saved with the user's settings; a run started with --quality keeps that level until this is changed.
+			static constexpr const char* QualityNames[] = { "Low", "Medium (M1 Pro at 60 fps)", "High (RTX 3060 at 1080p)", "Ultra" };
+			int quality = static_cast<int>(RenderQualityFromName(m_Settings.Quality).value_or(RenderQuality::Medium));
+			if (ImGui::Combo("Picture quality", &quality, QualityNames, 4))
+			{
+				m_Settings.Quality = RenderQualityName(static_cast<RenderQuality>(quality));
+				m_Settings.SaveDefault();
+				m_QualityChanged = true;
+			}
+			ImGui::SetItemTooltip("Shadow sharpness and reach, the fog's detail. The guards see the same at every level.");
 			ImGui::EndTabItem();
 		}
 		ImGui::EndTabBar();

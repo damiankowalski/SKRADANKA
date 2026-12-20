@@ -35,7 +35,8 @@ panel's size follows the window's height (1080 lines = 1, in window units, so Re
 sharpness, not size) times **UI size** (F4 → Camera and time, 0.5 to 2). **3D resolution** sets how many pixels the
 3D picture has: *Automatic* is one per window unit (all of them on a normal screen, half on Retina, the frame
 rate of a normal screen), or 50%, 75% or 100% of the window's pixels. `--render-scale 0.25-1` overrides it for
-one run.
+one run. **Picture quality** (Low, Medium, High, Ultra; `docs/Rendering.md`, "Quality levels") is kept with them and
+switches at once; `--quality low|medium|high|ultra` sets it for one run, until it is changed in the panel.
 
 Both choices are shared with the editor (View → UI size, 3D resolution) and kept per user, outside projects, in
 `Settings.json`, next to the panels' layouts (`EditorLayout.ini`, `RuntimeLayout.ini`): `%APPDATA%/Penumbra` on

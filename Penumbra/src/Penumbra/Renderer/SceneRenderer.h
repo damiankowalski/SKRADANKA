@@ -4,6 +4,7 @@
 #include "Penumbra/Renderer/DebugDraw.h"
 #include "Penumbra/Renderer/LevelOfDetail.h"
 #include "Penumbra/Renderer/RenderCamera.h"
+#include "Penumbra/Renderer/RenderQuality.h"
 #include "Penumbra/Renderer/RendererTypes.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
 #include "Penumbra/Scene/FogUtils.h"
@@ -39,6 +40,9 @@ namespace Penumbra {
 
 	struct SceneRendererSettings
 	{
+		// The quality level the fields below it come from (RenderQuality.h; ApplyRenderQuality sets them, the defaults
+		// are Medium's). Change it with SceneRenderer::SetQuality, which makes the shadow maps and the fog's grid again.
+		RenderQuality Quality = RenderQuality::Medium;
 		uint32_t CascadeResolution = 2048;
 		uint32_t SpotShadowResolution = 1024;
 		uint32_t PointShadowResolution = 256; // 32 cube maps at 256 take the memory 8 at 512 did
@@ -120,6 +124,9 @@ namespace Penumbra {
 		// The same frame's GPU time by pass (GpuPass), in milliseconds; empty with GetGpuTimeMs().
 		std::optional<GpuPassTimes> GetGpuPassTimesMs() const;
 		SceneRendererSettings& GetSettings() { return m_Settings; }
+		// Switches the quality level (RenderQuality.h): waits for the GPU, then makes the shadow maps and the fog's grid
+		// at the new sizes (every lamp's map is drawn again on the next frame). Nothing happens when it is already in use.
+		void SetQuality(RenderQuality quality);
 
 		// Reads the last rendered frame back to the CPU (RGBA8, sRGB encoded).
 		bool ReadOutputPixels(std::vector<uint8_t>& pixels, uint32_t& width, uint32_t& height);

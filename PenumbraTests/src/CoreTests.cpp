@@ -253,13 +253,19 @@ TEST_SUITE("Core")
 		CHECK(settings.UiScale == 1.0f);
 		CHECK(settings.RenderScale == 0.0f);
 
+		CHECK(settings.Quality == "medium");
 		settings.UiScale = 1.25f;
 		settings.RenderScale = 0.75f;
+		settings.Quality = "high";
 		REQUIRE(settings.Save(path, error)); // creates the folder
 		UserSettings loaded;
 		REQUIRE(UserSettings::Load(path, loaded, error));
 		CHECK(loaded.UiScale == 1.25f);
 		CHECK(loaded.RenderScale == 0.75f);
+		CHECK(loaded.Quality == "high");
+		REQUIRE(FileSystem::WriteTextFile(path, R"({ "Quality": 3 })"));
+		CHECK_FALSE(UserSettings::Load(path, loaded, error));
+		CHECK(error.find("Quality") != std::string::npos);
 
 		REQUIRE(FileSystem::WriteTextFile(path, R"({ "UiScale": 9, "RenderScale": 0.01 })"));
 		REQUIRE(UserSettings::Load(path, loaded, error));
