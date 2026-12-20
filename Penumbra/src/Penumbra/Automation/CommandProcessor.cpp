@@ -9,6 +9,7 @@
 #include "Penumbra/Renderer/RenderDevice.h"
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Scene/ComponentRegistry.h"
+#include "Penumbra/Scene/EnvironmentPresets.h"
 #include "Penumbra/Scene/JsonSerialization.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
@@ -456,6 +457,27 @@ namespace Penumbra {
 				components[info.Name] = { { "removable", info.Removable }, { "defaults", info.Defaults() } };
 			return components;
 		});
+
+		Register("environment.presets", "", "The built-in environment presets: name, what they are for, their Environment values.", [](const json&) {
+			json presets = json::array();
+			for (const EnvironmentPreset& preset : EnvironmentPresets::GetAll())
+				presets.push_back({ { "name", preset.Name }, { "description", preset.Description }, { "environment", preset.Environment } });
+			return presets;
+		});
+
+		Register("environment.apply_preset", "preset, id|name?",
+			"Give an entity's Environment (default: the scene's, created when there is none) a preset's values; the other "
+			"fields return to their defaults, the sky map stays.",
+			[&host](const json& args) {
+				Ref<Scene> scene = RequireScene(host);
+				Entity entity = args.contains("id") || args.contains("name") ? RequireEntity(*scene, args) : scene->GetEnvironmentEntity();
+				if (!entity)
+					entity = scene->CreateEntity("Environment");
+				std::string error;
+				if (!EnvironmentPresets::Apply(entity, RequireString(args, "preset"), error))
+					throw CommandError(error);
+				return DescribeEntity(entity, false);
+			});
 
 		// ----------------------------------------------------------------- prefabs and assets
 		Register("prefab.save", "id|name, path", "Save an entity tree as a prefab file.", [&host](const json& args) {

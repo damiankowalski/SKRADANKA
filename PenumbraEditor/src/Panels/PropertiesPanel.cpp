@@ -27,7 +27,7 @@ namespace Penumbra {
 			ImGui::PushID(info.Name.c_str());
 			const bool open = ImGui::CollapsingHeader(info.Name.c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_AllowOverlap);
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-				ImGui::SetTooltip("Right-click: reset, copy, paste%s", info.Removable ? ", remove" : "");
+				ImGui::SetTooltip("Right-click: reset, copy, paste%s%s", info.Name == "Environment" ? ", apply a preset" : "", info.Removable ? ", remove" : "");
 			bool removed = false;
 			changed |= ComponentInspector::DrawComponentMenu(entity, info, removed);
 			if (open && !removed)

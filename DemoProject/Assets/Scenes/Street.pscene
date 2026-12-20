@@ -41,9 +41,9 @@
             0.025,
             0.035
           ],
+          "FogScattering": 0.35,
           "SSAOEnabled": true,
           "BloomIntensity": 0.05,
-          "FogScattering": 0.35,
           "ShadowTint": [
             0.9,
             0.96,

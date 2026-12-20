@@ -40,6 +40,7 @@ namespace Penumbra {
 					{ "description", "Components by name with (partial) field values, e.g. {\"Mesh\":{\"Mesh\":\"builtin:cube\"}}. "
 									 "component.list shows every component, field and default." } };
 				t["component"] = string("Component name (see component.list).");
+				t["preset"] = string("Environment preset name (see environment.presets), e.g. NightStreetAfterRain.");
 				t["runtime"] = boolean("Include runtime state.");
 				t["keepWorld"] = boolean("Keep the world transform when re-parenting (default true).");
 				t["count"] = integer("Number of messages.");

@@ -32,7 +32,7 @@
           "AmbientColor": [
             0.01,
             0.01,
-            0.013999999999999999
+            0.014
           ],
           "Exposure": 1.4,
           "FogDensity": 0.0,
@@ -41,13 +41,13 @@
             0.025,
             0.035
           ],
-          "SSAOEnabled": true,
-          "BloomIntensity": 0.05,
           "FogScattering": 0.35,
+          "SSAOEnabled": true,
           "SSAORadius": 1.2,
           "SSAOIntensity": 2.2,
           "SSAOFineRadius": 0.18,
           "SSAODirect": 0.85,
+          "BloomIntensity": 0.05,
           "ShadowTint": [
             0.92,
             0.97,

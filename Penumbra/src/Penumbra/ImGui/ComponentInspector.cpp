@@ -2,6 +2,7 @@
 #include "Penumbra/ImGui/ComponentInspector.h"
 
 #include "Penumbra/Asset/AssetManager.h"
+#include "Penumbra/Scene/EnvironmentPresets.h"
 #include "Penumbra/Scene/JsonSerialization.h"
 
 #include <imgui.h>
@@ -453,6 +454,17 @@ namespace Penumbra {
 			const char* clipboard = ImGui::GetClipboardText();
 			if (ImGui::MenuItem("Paste values", nullptr, false, clipboard && *clipboard))
 				changed = PasteComponent(entity, info, clipboard, error);
+			if (info.Name == "Environment" && ImGui::BeginMenu("Apply preset"))
+			{
+				for (const EnvironmentPreset& preset : EnvironmentPresets::GetAll())
+				{
+					if (ImGui::MenuItem(preset.Name.c_str()))
+						changed = EnvironmentPresets::Apply(entity, preset.Name, error);
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+						ImGui::SetTooltip("%s", preset.Description.c_str());
+				}
+				ImGui::EndMenu();
+			}
 			if (info.Removable)
 			{
 				ImGui::Separator();
