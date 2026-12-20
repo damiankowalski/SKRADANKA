@@ -44,8 +44,13 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   indoors: keep those that show (mud and spills, soot by lamps) and drop long faint bands that meet many draws.
 * **Relief on stone and boards**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
   0.01 for planks); check a wall at a slant near a lamp: above about 0.05 the stones smear.
-* **Colour grading**: start from the tavern's (`TAVERN_GRADING`: cool shadows, warm lights, contrast 1.08, vignette
-  0.3, grain 0.12) and compare a stronger and a weaker one in renders; never so strong that the darks lose detail.
+* **Start from an environment preset** (`Penumbra/presets/EnvironmentPresets.json`; the editor's Environment
+  right-click menu, `environment.apply_preset`, or `add_environment(doc, preset=...)` in `BuildDemoProject.py`):
+  `NightStreetAfterRain` (the street's), `CandleLitInterior` (the tavern's), `Cellar`, `Church`. Each sets fog,
+  wetness, grading and ambient occlusion together and says what goes with it (the moon, the rooms' `Grime`, `Bounce`
+  and `SkyLight`). Change a place's look from there; a look two places share becomes a preset.
+* **Colour grading**: the presets' is the start (cool shadows, warm lights, contrast 1.08, vignette 0.3, grain 0.12);
+  compare a stronger and a weaker one in renders; never so strong that the darks lose detail.
 * **Bounce light in lamp-lit interiors**: the `Room` sets `Bounce` from what its sides are made of (0.15 for dark
   stone, wood and soot; up to 0.4 for whitewash). Compare 0, 0.1, 0.2 and 0.3 in renders: too much flattens the room
   and leaves no dark corner for the thief.
@@ -62,7 +67,7 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   stays in budget.
 * **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about
   1.2 m), `SSAOIntensity` about 2 and `SSAODirect` 0.8+, so corners, the foot of walls and the space under furniture
-  darken as bounce light would leave them (the tavern's `TAVERN_OCCLUSION`). Contact shadows are on by default
+  darken as bounce light would leave them (`CandleLitInterior`). Contact shadows are on by default
   (`ContactShadowLength` 0.25 m): look for legs and props that seem to float without them, never turn them off to
   save time without measuring (`Rendering.md`).
 * **Every surface a fire faces is lit and textured**: a firebox's inside is sooted stone with its own weak glow, never

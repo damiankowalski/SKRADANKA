@@ -10,6 +10,13 @@ set_source_files_properties(${PENUMBRA_SHADER_SOURCES} PROPERTIES HEADER_FILE_ON
 penumbra_configure_target(Penumbra)
 
 target_include_directories(Penumbra PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+# Environment presets (Scene/EnvironmentPresets.h): one JSON file, read by the engine and by Tools/BuildDemoProject.py.
+set(PENUMBRA_PRESETS_JSON "${CMAKE_CURRENT_SOURCE_DIR}/presets/EnvironmentPresets.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PENUMBRA_PRESETS_JSON}")
+file(READ "${PENUMBRA_PRESETS_JSON}" PENUMBRA_ENVIRONMENT_PRESETS)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/presets/EnvironmentPresetsData.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/Penumbra/Generated/EnvironmentPresetsData.h" @ONLY)
+target_include_directories(Penumbra PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_definitions(Penumbra PRIVATE PN_VERSION_STRING="${PROJECT_VERSION}")
 target_precompile_headers(Penumbra PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/pnpch.h")
 

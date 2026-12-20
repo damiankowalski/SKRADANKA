@@ -23,7 +23,7 @@ JSON-Lines files may contain `#` comments; a JSON array of requests also works. 
 | Project | `project.new {path,name}`, `project.open {path}`, `project.info`, `project.set {name?,startScene?,windowWidth?,windowHeight?}`, `project.export {output}` |
 | Scene | `scene.new`, `scene.open {path}`, `scene.save {path?}`, `scene.get`, `scene.list {component?}` |
 | Entities | `entity.create {name?,parent?,components?}`, `entity.get {id\|name,runtime?}`, `entity.set {id\|name,components}`, `entity.remove_component`, `entity.destroy`, `entity.duplicate`, `entity.set_parent {parent\|null}`, `entity.select` |
-| Data | `component.list` (every component with defaults), `prefab.save {id\|name,path}`, `prefab.instantiate {path,position?,rotation?}` |
+| Data | `component.list` (every component with defaults), `environment.presets` (the built-in looks: name, use, values), `environment.apply_preset {preset, id\|name?}` (the scene's Environment unless an entity is named; made when missing), `prefab.save {id\|name,path}`, `prefab.instantiate {path,position?,rotation?}` |
 | Assets | `asset.list {directory?}`, `asset.read {path}`, `asset.write {path,content}`, `asset.import {source,destination}` |
 | Play | `play`, `stop`, `pause {paused}`, `simulate {seconds\|frames,dt?}`, `input.key {key,down}`, `input.mouse {button?,down?,x?,y?}`, `script.exec {code}`, `script.errors` |
 | Verify | `test.run {scene,seconds?}` (fails unless the scene's `test.*` assertions all pass), `render.screenshot {path,width?,height?,camera?}`, `log.tail {count?}` |

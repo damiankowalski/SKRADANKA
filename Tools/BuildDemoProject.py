@@ -883,7 +883,23 @@ def add_world_events(doc, windows=(), dogs_position=(0, 1, 30)):
                     "Properties": {"windows": ",".join(windows), "dogs_position": list(dogs_position)}})
 
 
-def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08, fog_scattering=None, occlusion=None, grading=None):
+ENVIRONMENT_PRESETS = ROOT.parent / "Penumbra" / "presets" / "EnvironmentPresets.json"
+
+
+def environment_preset(name):
+    """An engine environment preset's Environment values (Penumbra/presets/EnvironmentPresets.json, the engine's own)."""
+    with open(ENVIRONMENT_PRESETS, encoding="utf-8") as file:
+        return dict(json.load(file)[name]["Environment"])
+
+
+def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08, fog_scattering=None, occlusion=None, grading=None,
+                    preset=None):
+    if preset is not None:  # a place built on an engine preset: its values, the night sky; the rest at their defaults
+        doc.add("Environment", Transform=transform(),
+                Environment={"EnvironmentMap": "Environment/NightSky_1k.hdr", **environment_preset(preset)})
+        doc.add("Moon", Transform=transform(rotation=(-35, 140, 0)),
+                DirectionalLight={"Color": [0.55, 0.65, 1.0], "Intensity": moon, "CastShadows": True, "ShadowSoftness": 1.5})
+        return
     environment = {"EnvironmentMap": "Environment/NightSky_1k.hdr", "EnvironmentIntensity": map_intensity,
                    "SkyboxIntensity": 0.6, "AmbientColor": [ambient, ambient, ambient * 1.4], "Exposure": 1.4,
                    "FogDensity": fog, "FogColor": [0.02, 0.025, 0.035], "SSAOEnabled": True, "BloomIntensity": 0.05}
@@ -3133,9 +3149,6 @@ TAVERN_HALF = (6.0, 4.5)   # the hall's inner half sizes (x, z): its walls' room
 TAVERN_CEILING = 3.85      # the boards' underside; the beams hang 0.25 m below
 TAVERN_WALL = 0.3
 TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
-# Interiors lit only by lamps: ambient occlusion at the room's scale, strong, and over the lamps' light too (the owner,
-# 2026-12-17: lit edges and corners looked false; SceneStandards.md, "Light").
-TAVERN_OCCLUSION = {"SSAORadius": 1.2, "SSAOIntensity": 2.2, "SSAOFineRadius": 0.18, "SSAODirect": 0.85}
 # Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
 # the ceiling (the owner, 2026-12-17: dust where no broom reaches).
 TAVERN_GRIME = (0.6, 0.7)
@@ -3149,10 +3162,6 @@ TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "
 # (a 1.6 m tile), the boards about 1 cm out of their gaps (a 1 m tile).
 TAVERN_PARALLAX_STONE = 0.03
 TAVERN_PARALLAX_PLANKS = 0.01
-# The hall's colour grading (EnvironmentComponent): cooler shadows under warmer lamp light, a little contrast, a soft
-# vignette and fine grain. Stronger settings were tried (2026-12-17) and lost the dark detail the thief hides in.
-TAVERN_GRADING = {"ShadowTint": [0.92, 0.97, 1.08], "HighlightTint": [1.04, 1.0, 0.94], "Contrast": 1.08,
-                  "Vignette": 0.3, "Grain": 0.12}
 TAVERN_STONE_TILE = 1.6    # metres of wall one repeat of the stone texture covers (stones about 0.35 m high)
 TAVERN_BAR_X = 3.6         # the bar's middle line (it runs along Z)
 TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up
@@ -3450,8 +3459,9 @@ def tavern_decals(doc):
 
 def build_tavern():
     doc = Document("PenumbraScene")
-    add_environment(doc, ambient=0.01, map_intensity=0.05, fog=0.0, moon=0.0, fog_scattering=0.35, occlusion=TAVERN_OCCLUSION,
-                    grading=TAVERN_GRADING)
+    # The engine's candle-lit interior (it was made from this hall, 2026-12-17: ambient occlusion over the lamps' light,
+    # cool shadows under warm light; stronger grading lost the dark detail the thief hides in).
+    add_environment(doc, moon=0.0, preset="CandleLitInterior")
     hx, hz = TAVERN_HALF
     doc.add("Tavern_Room", Transform=transform((0, TAVERN_CEILING / 2, 0)),
             Room={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "SkyLight": 0.05, "Grime": TAVERN_GRIME[0],
@@ -3516,13 +3526,6 @@ STREET_TAVERN_DOOR_BAY = 0
 STREET_BOARDED = {(-1, -3), (-1, -2), (-1, 2), (-1, 3), (1, -4), (1, -1), (1, 2), (1, 3)}
 STREET_GABLES = {(-1, -3), (-1, 2), (1, -4), (1, -1), (1, 2)}
 STREET_TOP = STREET_GROUND + STREET_JETTY + STREET_UPPER  # the upper storeys' heads, where the roofs start
-# The night: thick fog, a low moon behind cloud, cool shadows under warm lanterns (outdoors a little cooler than the
-# tavern's grading).
-STREET_GRADING = {"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08,
-                  "Vignette": 0.3, "Grain": 0.12}
-# After the rain (EnvironmentComponent::Wetness, PuddleLevel): the stones dark and glistening, water standing in the
-# cobbles' joints and hollows.
-STREET_WET = {"Wetness": 0.85, "PuddleLevel": 0.35}
 STREET_LANTERNS = [  # (side, z, casts shadows): wall lanterns, 2.9 m up on the ground floors
     (-1, -1.0, True), (1, -9.0, True), (-1, 9.5, False), (1, 6.0, False)]
 STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 13.0, "Range": 10.0, "Flicker": 0.04}
@@ -3854,7 +3857,9 @@ def street_decals(doc):
 
 def build_street():
     doc = Document("PenumbraScene")
-    add_environment(doc, ambient=0.006, map_intensity=0.05, fog=0.018, moon=0.03, fog_scattering=0.35, grading=dict(STREET_GRADING, **STREET_WET))
+    # The engine's night street after rain (made from this lane: thin glowing fog, wet stones, water in the hollows,
+    # a low moon behind cloud).
+    add_environment(doc, moon=0.03, preset="NightStreetAfterRain")
     # The lane: cobbles between the ground floors, mud and muddy cobbles along their foot.
     width = 2 * (STREET_HALF + STREET_SETBACK)
     length = 34.0

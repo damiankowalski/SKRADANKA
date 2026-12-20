@@ -66,6 +66,29 @@ TEST_SUITE("Automation")
 		CHECK(f.Ok({ { "cmd", "component.list" } }).contains("Perception"));
 	}
 
+	TEST_CASE("Environment presets: listed, applied to the scene's Environment (made when missing), an unknown one refused")
+	{
+		AutomationFixture f;
+		const json presets = f.Ok({ { "cmd", "environment.presets" } });
+		std::vector<std::string> names;
+		for (const json& preset : presets)
+		{
+			names.push_back(preset["name"].get<std::string>());
+			CHECK_FALSE(preset["description"].get<std::string>().empty());
+			CHECK(preset["environment"].is_object());
+		}
+		CHECK(names == std::vector<std::string>{ "NightStreetAfterRain", "CandleLitInterior", "Cellar", "Church" });
+
+		const json applied = f.Ok({ { "cmd", "environment.apply_preset" }, { "preset", "Cellar" } });
+		CHECK(applied["components"]["Environment"]["SSAORadius"].get<float>() == doctest::Approx(0.9f));
+		f.Ok({ { "cmd", "entity.set" }, { "name", "Environment" }, { "components", { { "Environment", { { "EnvironmentMap", "Sky.hdr" } } } } } });
+		const json street = f.Ok({ { "cmd", "environment.apply_preset" }, { "name", "Environment" }, { "preset", "NightStreetAfterRain" } });
+		CHECK(street["components"]["Environment"]["Wetness"].get<float>() == doctest::Approx(0.85f));
+		CHECK(street["components"]["Environment"]["EnvironmentMap"] == "Sky.hdr");
+		CHECK(f.Ok({ { "cmd", "scene.list" }, { "component", "Environment" } }).size() == 1); // the same one, not another
+		CHECK(f.Fail({ { "cmd", "environment.apply_preset" }, { "preset", "Moonbase" } }).find("no environment preset 'Moonbase'") != std::string::npos);
+	}
+
 	TEST_CASE("An agent builds, saves, reloads and plays a scene")
 	{
 		AutomationFixture f;

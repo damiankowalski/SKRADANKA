@@ -1,0 +1,45 @@
+{
+	"NightStreetAfterRain": {
+		"Description": "A lane at night after rain: thin fog that glows round the lamps, wet glistening stones with water in their hollows, cool shadows and warm lamplight. With it: a moon at about 0.03, lanterns about 13 with range 10.",
+		"Environment": {
+			"EnvironmentIntensity": 0.05, "SkyboxIntensity": 0.6, "AmbientColor": [0.006, 0.006, 0.0084], "Exposure": 1.4,
+			"FogDensity": 0.018, "FogColor": [0.02, 0.025, 0.035], "FogScattering": 0.35,
+			"SSAOEnabled": true, "BloomIntensity": 0.05,
+			"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08, "Vignette": 0.3, "Grain": 0.12,
+			"Wetness": 0.85, "PuddleLevel": 0.35
+		}
+	},
+	"CandleLitInterior": {
+		"Description": "A room lit by its fire, torches and candles: no fog, ambient occlusion over the lamps' light in its corners and under its furniture, warm light and cool shadows. With it: a Room with Grime about 0.5 and Bounce about 0.35, no moon.",
+		"Environment": {
+			"EnvironmentIntensity": 0.05, "SkyboxIntensity": 0.6, "AmbientColor": [0.01, 0.01, 0.014], "Exposure": 1.4,
+			"FogDensity": 0.0, "FogColor": [0.02, 0.025, 0.035], "FogScattering": 0.35,
+			"SSAOEnabled": true, "SSAORadius": 1.2, "SSAOIntensity": 2.2, "SSAOFineRadius": 0.18, "SSAODirect": 0.85,
+			"BloomIntensity": 0.05,
+			"ShadowTint": [0.92, 0.97, 1.08], "HighlightTint": [1.04, 1.0, 0.94], "Contrast": 1.08, "Vignette": 0.3, "Grain": 0.12
+		}
+	},
+	"Cellar": {
+		"Description": "Below ground: next to no light from outside, dust that catches the lamps, damp stone, deep corners, a greenish cast in the dark. With it: a Room with Grime about 0.7, Bounce about 0.25 and SkyLight 0; few lamps, low.",
+		"Environment": {
+			"EnvironmentIntensity": 0.02, "SkyboxIntensity": 0.0, "AmbientColor": [0.004, 0.0045, 0.004], "Exposure": 1.5,
+			"FogDensity": 0.004, "FogColor": [0.01, 0.012, 0.01], "FogScattering": 0.3,
+			"SSAOEnabled": true, "SSAORadius": 0.9, "SSAOIntensity": 2.5, "SSAOFineRadius": 0.15, "SSAODirect": 0.9,
+			"BloomIntensity": 0.05,
+			"ShadowTint": [0.92, 1.0, 0.98], "HighlightTint": [1.04, 1.0, 0.92], "Saturation": 0.9, "Contrast": 1.1,
+			"Vignette": 0.4, "Grain": 0.14,
+			"Wetness": 0.3, "PuddleLevel": 0.1
+		}
+	},
+	"Church": {
+		"Description": "A tall stone nave at night: haze high up that shows the moonlight's shafts through the windows, wide soft occlusion for its scale, muted cool colours, candles warm. With it: a moon at about 0.1 through the windows, a Room with Bounce about 0.3 and SkyLight about 0.1.",
+		"Environment": {
+			"EnvironmentIntensity": 0.08, "SkyboxIntensity": 0.6, "AmbientColor": [0.007, 0.0075, 0.011], "Exposure": 1.5,
+			"FogDensity": 0.005, "FogColor": [0.015, 0.018, 0.028], "FogScattering": 0.4,
+			"SSAOEnabled": true, "SSAORadius": 2.5, "SSAOIntensity": 1.8, "SSAOFineRadius": 0.2, "SSAODirect": 0.6,
+			"BloomIntensity": 0.06,
+			"ShadowTint": [0.9, 0.95, 1.12], "HighlightTint": [1.03, 1.0, 0.95], "Saturation": 0.85, "Contrast": 1.05,
+			"Vignette": 0.25, "Grain": 0.1
+		}
+	}
+}

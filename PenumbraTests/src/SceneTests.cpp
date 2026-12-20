@@ -1,11 +1,61 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/Scene/ComponentRegistry.h"
+#include "Penumbra/Scene/EnvironmentPresets.h"
 #include "Penumbra/Scene/Scene.h"
 
 using namespace Penumbra;
 
 TEST_SUITE("Scene")
 {
+	TEST_CASE("Every environment preset applies cleanly: its values, the rest at their defaults, the sky map kept")
+	{
+		Scene scene;
+		Entity entity = scene.CreateEntity("Environment");
+		const ComponentInfo* info = ComponentRegistry::Find("Environment");
+		REQUIRE(info);
+		REQUIRE(EnvironmentPresets::GetAll().size() >= 4);
+		for (const EnvironmentPreset& preset : EnvironmentPresets::GetAll())
+		{
+			CAPTURE(preset.Name);
+			auto& environment = entity.HasComponent<EnvironmentComponent>() ? entity.GetComponent<EnvironmentComponent>()
+																			  : entity.AddComponent<EnvironmentComponent>();
+			environment.EnvironmentMap = "Environment/Sky.hdr";
+			environment.AmbientNoise = 7.0f; // no preset sets it: back to its default
+			std::string error;
+			REQUIRE(EnvironmentPresets::Apply(entity, preset.Name, error));
+			const nlohmann::json values = info->Serialize(entity, {});
+			for (const auto& [key, value] : preset.Environment.items())
+			{
+				CAPTURE(key);
+				REQUIRE(values.contains(key)); // every key is a field
+				if (value.is_number())
+					CHECK(values[key].get<double>() == doctest::Approx(value.get<double>()));
+				else if (value.is_array())
+				{
+					REQUIRE(values[key].size() == value.size());
+					for (size_t i = 0; i < value.size(); i++)
+						CHECK(values[key][i].get<double>() == doctest::Approx(value[i].get<double>()));
+				}
+				else
+					CHECK(values[key] == value);
+			}
+			CHECK(entity.GetComponent<EnvironmentComponent>().EnvironmentMap == "Environment/Sky.hdr");
+			CHECK(entity.GetComponent<EnvironmentComponent>().AmbientNoise == EnvironmentComponent{}.AmbientNoise);
+		}
+
+		// An unknown preset changes nothing.
+		entity.GetComponent<EnvironmentComponent>().FogDensity = 0.5f;
+		std::string error;
+		CHECK_FALSE(EnvironmentPresets::Apply(entity, "Nowhere", error));
+		CHECK(error.find("Nowhere") != std::string::npos);
+		CHECK(entity.GetComponent<EnvironmentComponent>().FogDensity == 0.5f);
+		// An entity without an Environment gets one.
+		Entity bare = scene.CreateEntity("Bare");
+		CHECK(EnvironmentPresets::Apply(bare, "Church", error));
+		CHECK(bare.GetComponent<EnvironmentComponent>().SSAORadius == doctest::Approx(2.5f));
+	}
+
 	TEST_CASE("Entities are created with identity components and found by name and id")
 	{
 		Scene scene;

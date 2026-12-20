@@ -607,8 +607,10 @@ Each package still needs its own brief and the owner's approval before it starts
       chair legs, crates and brackets stand on what holds them under any lamp, not only those with shadow maps.
       Characters cast them but take none. On by default; about +0.3-0.6 ms on the Mac at 1600x900 (marching inside
       the lit shader cost 1-1.5 ms, even switched off). Perception does not see them (`Perception.md`).
-   9. **Flames sway their light** (S): a flame's light moves with its flicker, so shadows breathe with the torches
-      and candles; perception keeps the light's resting place (or follows it, decided in the brief).
+   9. **Flames sway their light** (S): tried and dropped (2026-12-20). Swaying the light 3-6 cm with its shadow map
+      kept at the resting place cost 0.1 ms and barely showed (near a lamp the falloff is flat; only contact shadows
+      moved). Redrawing the maps as the flames sway showed it, but cost 2.6 ms for the tavern's six shadowed flames
+      (0.8 ms for the hearth alone), and the soft shadows blurred the few centimetres away.
    10. **Colour grading** (S): done. `EnvironmentComponent` `ShadowTint`, `HighlightTint`, `Saturation`, `Contrast`,
        `Vignette`, `Grain`, after the ACES curve; on in the tavern (cool shadows, warm light, soft vignette), free.
    Discussed, not yet ordered: eye adaptation (S-M), wrap lighting for skin (S), material blending at joins (M),
@@ -617,9 +619,11 @@ Each package still needs its own brief and the owner's approval before it starts
    better start without costing the frame?"), in this order:
    11. **Street decals** (S): soot over the lanterns, damp under the windows, mud before the doors, splashes under
        the rain pipes (`street_decals`). Done; at night under fog they are subtle (mud reads best), +0.1-0.2 ms.
-   12. Contact shadows (8 above), then flames sway their light (9 above).
-   13. **Environment presets** (S): named sets of fog, wetness, grading, SSAO and bounce ("night street after rain",
-       "candle-lit interior", "cellar", "church") a new place starts from.
+   12. Contact shadows (8 above, done), then flames sway their light (9 above, dropped).
+   13. **Environment presets** (S): done. `Penumbra/presets/EnvironmentPresets.json`, built into the engine and read by
+       `BuildDemoProject.py`: `NightStreetAfterRain` and `CandleLitInterior` (the street's and the tavern's, which now
+       use them), `Cellar`, `Church`; each says what goes with it (moon, rooms' bounce and grime). The editor's
+       Environment menu and `environment.apply_preset` apply one (the sky map stays). Free at run time.
    14. **A facade dressing kit** (S-M): shutters, window boxes, ivy, weeds and rain pipes placed by rules (what may
        stand where, what clashes with what) from a street's plan, instead of by hand.
    15. **Per-copy variation** (S-M): each copy of a prop a little different in tint and grime by its place in the

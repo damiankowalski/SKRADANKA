@@ -55,7 +55,7 @@ namespace Penumbra {
 
 		// Commands that never change anything: annotated readOnlyHint so clients can auto-approve them.
 		const std::unordered_set<std::string> ReadOnlyCommands = { "log.tail", "project.info", "scene.get", "scene.list", "entity.get",
-			"component.list", "asset.list", "asset.read", "script.errors" };
+			"component.list", "environment.presets", "asset.list", "asset.read", "script.errors" };
 
 		constexpr const char* Instructions =
 			"Penumbra game engine automation. Tools mirror the JSON command API (penumbra://docs/Automation.md): entity ids are "
