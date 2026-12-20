@@ -2707,7 +2707,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_mug.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -2773,7 +2773,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_bowl.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -9308,7 +9308,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/floor/floor_boards.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -9374,7 +9374,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/floor/floor_boards_dark.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -9440,7 +9440,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/floor/floor_tiles.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -9506,7 +9506,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/floor/floor_flags.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -9572,7 +9572,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/floor/floor_cobble.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -10749,7 +10749,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -10816,7 +10816,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -10883,7 +10883,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -10950,7 +10950,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_trencher.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -11151,7 +11151,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cutlery/cutlery_knife.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -11217,7 +11217,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cutlery/cutlery_spoon.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -11283,7 +11283,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_platter.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -11617,7 +11617,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cutlery/cutlery_ladle.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -11882,7 +11882,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_open.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -12016,7 +12016,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_lying.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -12149,7 +12149,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/candle/candle_stub.glb",
-          "CastShadows": true
+          "CastShadows": false
         },
         "Surface": {
           "Material": "Wood",
@@ -12349,7 +12349,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/basket/basket_bread.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -14019,7 +14019,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_blanket_folded.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -14086,7 +14086,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_pillow.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -14153,7 +14153,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_rug.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -14819,7 +14819,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {

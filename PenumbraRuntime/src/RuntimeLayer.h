@@ -78,6 +78,7 @@ namespace Penumbra {
 		UserSettings m_Settings; // windowed runs only; headless runs never read or write the user's settings
 		bool m_GameCursorLocked = false; // what the game's scripts asked for
 		std::chrono::steady_clock::time_point m_LastFrame;
+		float m_LastFrameMs = 0.0f; // the wall time of the frame before this one (drive budgets)
 		bool m_Finished = false;
 		std::ofstream m_PlaytestOut;
 		std::optional<InputScript> m_Drive;

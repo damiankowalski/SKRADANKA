@@ -224,6 +224,56 @@ TEST_SUITE("InputScript")
 		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+\"}\n", error));
 	}
 
+	TEST_CASE("A drive's budget checks the median frame time, GPU time and draws; times only count on a real GPU in a window")
+	{
+		// The owner approved a frame budget per scene (2026-12-17, Roadmap): a drive fails when its scene grows over it.
+		Scene scene;
+		scene.OnRuntimeStart();
+		std::string error;
+		auto run = [&](const std::string& text, std::function<std::optional<InputScriptFrame>(int)> frames) {
+			std::optional<InputScript> script = InputScript::Parse(text, error);
+			REQUIRE_MESSAGE(script, error);
+			InputScriptView view;
+			int index = 0;
+			if (frames)
+				view.LastFrame = [&]() { return frames(index); };
+			for (; index < 100 && !script->IsDone(); index++)
+				script->Update(0.1f, scene, view);
+			CHECK(script->IsDone());
+			return std::pair(script->GetFailures(), script->GetReport().empty() ? std::string() : script->GetReport().back());
+		};
+		const std::string budget = "{\"budget\": {\"frame_ms\": 16, \"gpu_ms\": 14, \"draws\": 900}, \"seconds\": 0.5, \"message\": \"b\"}\n";
+		// Steady frames within it; one slow frame (a hitch) does not move the median.
+		auto within = [](int index) {
+			return InputScriptFrame{ index == 3 ? 80.0f : 12.0f, 11.0f, 800u, true };
+		};
+		auto [failures, line] = run(budget, within);
+		CHECK(failures == 0);
+		CHECK(line.find("frame_ms 12.0 of 16.0") != std::string::npos);
+		CHECK(line.find("draws 800.0 of 900.0") != std::string::npos);
+
+		// Over: the GPU's median is over its limit.
+		std::tie(failures, line) = run(budget, [](int) { return InputScriptFrame{ 12.0f, 15.0f, 800u, true }; });
+		CHECK(failures == 1);
+		CHECK(line.find("over budget") != std::string::npos);
+
+		// Headless or software: the times are not judged, the draws still are.
+		std::tie(failures, line) = run(budget, [](int) { return InputScriptFrame{ 90.0f, 90.0f, 800u, false }; });
+		CHECK(failures == 0);
+		CHECK(line.find("frame_ms not timed here") != std::string::npos);
+		std::tie(failures, line) = run(budget, [](int) { return InputScriptFrame{ 90.0f, 90.0f, 1000u, false }; });
+		CHECK(failures == 1);
+
+		// Nothing rendered: nothing to measure is a failure, not a pass.
+		std::tie(failures, line) = run(budget, nullptr);
+		CHECK(failures == 1);
+
+		CHECK_FALSE(InputScript::Parse("{\"budget\": {}}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"draws\": -1}}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"draws\": 10}, \"seconds\": 0}\n", error));
+		scene.OnRuntimeStop();
+	}
+
 	TEST_CASE("A drive holds keys together: Shift and W for a run")
 	{
 		Input::Reset();

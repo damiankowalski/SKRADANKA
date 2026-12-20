@@ -9,6 +9,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <format>
 #include <fstream>
 #include <sstream>
@@ -141,9 +142,39 @@ namespace Penumbra {
 				step.Type = InputScriptStep::Kind::Screenshot;
 				step.Text = object["screenshot"].get<std::string>();
 			}
+			else if (object.contains("budget") && object["budget"].is_object())
+			{
+				step.Type = InputScriptStep::Kind::Budget;
+				const json& budget = object["budget"];
+				auto limit = [&](const char* name, std::optional<float>& into) -> bool {
+					if (!budget.contains(name))
+						return true;
+					if (!budget[name].is_number() || !(budget[name].get<float>() > 0.0f))
+					{
+						error = std::format("budget '{}' must be a positive number", name);
+						return false;
+					}
+					into = budget[name].get<float>();
+					return true;
+				};
+				if (!limit("frame_ms", step.MaxFrameMs) || !limit("gpu_ms", step.MaxGpuMs) || !limit("draws", step.MaxDraws))
+					return std::nullopt;
+				if (!step.MaxFrameMs && !step.MaxGpuMs && !step.MaxDraws)
+				{
+					error = "a budget needs frame_ms, gpu_ms or draws";
+					return std::nullopt;
+				}
+				step.Seconds = object.value("seconds", 2.0f);
+				if (!(step.Seconds > 0.0f))
+				{
+					error = "a budget's seconds must be positive";
+					return std::nullopt;
+				}
+				step.Message = object.value("message", std::string("the frame budget"));
+			}
 			else
 			{
-				error = "expected one of wait, frames, press, hold, move, click, click_ui, expect, screenshot";
+				error = "expected one of wait, frames, press, hold, move, click, click_ui, expect, screenshot, budget";
 				return std::nullopt;
 			}
 			return step;
@@ -228,6 +259,61 @@ namespace Penumbra {
 		m_Report.push_back(std::format("{} line {}: {}", passed ? "PASS" : "FAIL", step.Line, detail));
 	}
 
+	namespace {
+		float Median(std::vector<float> values)
+		{
+			std::sort(values.begin(), values.end());
+			const size_t middle = values.size() / 2;
+			return values.size() % 2 ? values[middle] : 0.5f * (values[middle - 1] + values[middle]);
+		}
+	}
+
+	void InputScript::CheckBudget(const InputScriptStep& step)
+	{
+		if (m_Frames.empty())
+		{
+			Record(step, false, std::format("{}: no frame was rendered to measure", step.Message));
+			return;
+		}
+		std::vector<float> frameMs, gpuMs, draws;
+		bool timed = true;
+		for (const InputScriptFrame& frame : m_Frames)
+		{
+			frameMs.push_back(frame.FrameMs);
+			if (frame.GpuMs)
+				gpuMs.push_back(*frame.GpuMs);
+			draws.push_back(static_cast<float>(frame.DrawCalls));
+			timed = timed && frame.Timed;
+		}
+		std::vector<std::string> over, measured;
+		auto check = [&](const char* name, const std::optional<float>& limit, const std::vector<float>& values, bool counts) {
+			if (!limit)
+				return;
+			if (!counts)
+			{
+				measured.push_back(std::format("{} not timed here", name));
+				return;
+			}
+			if (values.empty())
+			{
+				measured.push_back(std::format("{} not measured", name));
+				return;
+			}
+			const float median = Median(values);
+			measured.push_back(std::format("{} {:.1f} of {:.1f}", name, median, *limit));
+			if (median > *limit)
+				over.push_back(name);
+		};
+		check("frame_ms", step.MaxFrameMs, frameMs, timed);
+		check("gpu_ms", step.MaxGpuMs, gpuMs, timed);
+		check("draws", step.MaxDraws, draws, true);
+		std::string detail;
+		for (const std::string& part : measured)
+			detail += (detail.empty() ? "" : ", ") + part;
+		Record(step, over.empty(), std::format("{} ({} frames: {}){}", step.Message, m_Frames.size(), detail,
+										   over.empty() ? "" : " over budget"));
+	}
+
 	void InputScript::Update(float dt, Scene& scene, const InputScriptView& view)
 	{
 		// A finished hold kept its keys down through its last frame (the scripts saw them): they go up now.
@@ -309,6 +395,23 @@ namespace Penumbra {
 					Record(step, ran && output == "true",
 						   ran ? std::format("{}{}", step.Message, output == "true" ? "" : " (got " + output + ")")
 							   : std::format("{} (Lua error: {})", step.Message, output));
+					Next();
+					break;
+				}
+				case InputScriptStep::Kind::Budget:
+				{
+					// Frame 0 reports the frame before the budget began (a screenshot's read-back, a scene's first
+					// frame): it is left out.
+					if (phase > 0 && view.LastFrame)
+					{
+						if (std::optional<InputScriptFrame> frame = view.LastFrame())
+							m_Frames.push_back(*frame);
+					}
+					m_Elapsed += phase == 0 ? 0.0f : dt;
+					if (m_Elapsed < step.Seconds)
+						return;
+					CheckBudget(step);
+					m_Frames.clear();
 					Next();
 					break;
 				}

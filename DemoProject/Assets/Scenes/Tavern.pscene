@@ -4424,7 +4424,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_bowl.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -4491,7 +4491,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_bowl.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -4558,7 +4558,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_mug.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -4625,7 +4625,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_mug.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
@@ -7250,7 +7250,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_trencher.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -7652,7 +7652,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 0.6
         },
         "Surface": {
@@ -8188,7 +8188,7 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_mug.glb",
-          "CastShadows": true,
+          "CastShadows": false,
           "Variation": 1.0
         },
         "Surface": {
