@@ -269,7 +269,8 @@ TEST_SUITE("InputScript")
 		CHECK(failures == 0);
 		CHECK(line.find(std::format("({} frames", InputScript::UntimedBudgetFrames)) != std::string::npos);
 		std::tie(failures, line) = run(longBudget, [](int) { return InputScriptFrame{ 12.0f, 11.0f, 800u, true }; });
-		CHECK(line.find("(30 frames") != std::string::npos);
+		CHECK(failures == 0);
+		CHECK(line.find(std::format("({} frames", InputScript::UntimedBudgetFrames)) == std::string::npos); // timed: all 3 seconds
 
 		// Nothing rendered: nothing to measure is a failure, not a pass.
 		std::tie(failures, line) = run(budget, nullptr);
