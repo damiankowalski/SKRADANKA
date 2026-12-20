@@ -624,8 +624,10 @@ Each package still needs its own brief and the owner's approval before it starts
        `BuildDemoProject.py`: `NightStreetAfterRain` and `CandleLitInterior` (the street's and the tavern's, which now
        use them), `Cellar`, `Church`; each says what goes with it (moon, rooms' bounce and grime). The editor's
        Environment menu and `environment.apply_preset` apply one (the sky map stays). Free at run time.
-   14. **A facade dressing kit** (S-M): shutters, window boxes, ivy, weeds and rain pipes placed by rules (what may
-       stand where, what clashes with what) from a street's plan, instead of by hand.
+   14. **A facade dressing kit** (S-M): done. `Tools/PropGen/propgen/facade.py`: shutters, window boxes, plants by the
+       doors, ivy, rain pipes and weeds from a row of fronts' plan by rules (nothing before a door or over another's
+       window, open shutters only where the wall allows, a lit window never shut, ivy clear of lanterns and on one
+       house) and a seed. The street is dressed by it (the hand-placed ivy had grown over a lantern).
    15. **Per-copy variation** (S-M): each copy of a prop a little different in tint and grime by its place in the
        world, keeping instancing.
    16. **A frame budget per scene** (S): a drive's frame time and draws checked against the scene's budget; small or

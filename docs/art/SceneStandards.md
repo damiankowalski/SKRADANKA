@@ -25,6 +25,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   "Nothing set down in the demo's scenes floats" casts a ray under each one in every scene.
 * **Props against walls touch them**: placed from their bounds (`x = wall - depth`), never by eye, so nothing floats
   off the wall or sinks into it.
+* **House fronts are dressed by the facade kit** (`Tools/PropGen/README.md`, "Dressing house fronts"), not by hand:
+  describe the fronts (openings, lanterns, what already stands at their feet) and choose the rules and a seed; look
+  at the result in renders and change the plan or the seed, never move a piece by hand.
 * **Lights sit outside solid bodies** (the "No lamp in a solid body" test): a flame's light is a child just above or
   in front of its wick, and blockers are moved around it.
 

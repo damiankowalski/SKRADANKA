@@ -13,6 +13,10 @@ import struct
 import zlib
 import wave
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
+from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
 ASSETS = ROOT / "Assets"
@@ -3683,13 +3687,62 @@ def street_ends(doc):
 # light for little). (side, bay), each an upper_window bay of STREET_PLAN.
 STREET_LIT_WINDOWS = [(1, -2), (-1, -4), (1, 3)]
 STREET_LIT_PANE = (1.0, 0.55, 0.22)
-STREET_PIPES = [(-1, -8.0), (1, -4.0), (1, 8.0), (-1, 12.0)]  # rain pipes down the fronts: (side, z)
-STREET_SHUTTERS = [  # (side, bay, storey, open / closed / hanging)
-    (-1, -4, "ground", "closed"), (-1, -1, "ground", "open"), (-1, 1, "ground", "open"), (1, -3, "ground", "closed"),
-    (1, 0, "ground", "open"),
-    (-1, -4, "upper", "open"), (-1, -2, "upper", "hanging"), (-1, 0, "upper", "open"), (-1, 1, "upper", "open"),
-    (-1, 3, "upper", "closed"), (1, -4, "upper", "closed"), (1, -2, "upper", "open"), (1, -1, "upper", "closed"),
-    (1, 1, "upper", "open"), (1, 3, "upper", "open")]
+# The fronts' dressing (shutters, window boxes, plants by the doors, ivy, rain pipes, weeds) comes from the facade kit
+# (Tools/PropGen/propgen/facade.py): its rules on this plan, this seed.
+# Livelier than the kit's defaults (pipes, plants and weeds as in the concept); seed 48 hangs one shutter from its last
+# hinge and puts four pipes down the fronts. Ivy finds room in one bay a side: the rest of the stone is windows, doors
+# and lanterns (the hand-placed ivy before the kit had grown over a lantern).
+STREET_DRESSING_RULES = facade_kit.Rules(seed=48, pipes=0.25, weeds=0.7, ivy=0.8, door_plants=0.8, window_boxes=0.5)
+# What already stands at the houses' feet or hangs on their walls (the kit keeps clear): (side, storey, z, half).
+STREET_KEEP_CLEAR = [
+    (-1, "foot", 4.8, 0.65), (-1, "foot", 7.4, 0.45), (-1, "foot", -7.15, 1.1), (-1, "foot", 0.35, 0.75),  # casks, stock, bench
+    (1, "foot", -9.2, 0.4), (1, "foot", -2.3, 0.7), (1, "foot", 9.0, 0.4), (1, "foot", 6.9, 0.75),
+    (-1, "ground", 3.3, 0.6), (-1, "ground", 3.05, 0.25),                                            # the sign, the slate
+    (-1, "upper", -4.6, 0.15), (1, "upper", -4.6, 0.15),                                             # the washing line
+    (-1, "upper", -9.0, 0.15), (1, "upper", -12.0, 0.15), (-1, "upper", 11.0, 0.15), (1, "upper", 9.5, 0.15),  # bunting
+]
+
+
+def street_facades():
+    """The lane's two fronts for the facade kit: their openings, lanterns and kept-clear spots, the houses' joints."""
+    sizes = {}
+    for family, variants in (("shutter", ("ground_open", "ground_closed", "ground_hanging", "upper_open", "upper_closed",
+                                          "upper_hanging")),
+                             ("ivy", ("patch", "tall", "corner")), ("planter", ("pot", "tub", "window_box")),
+                             ("weeds", ("tuft", "tuft_dry"))):
+        for variant in variants:
+            try:
+                bounds = prop_provenance(family, variant)["bounds"]
+            except FileNotFoundError:
+                continue  # no such prop (a ground floor's shutter never hangs)
+            sizes[(family, variant)] = max(-bounds["min"][0], bounds["max"][0])
+    facades = []
+    for side in (-1, 1):
+        openings, fixtures = [], []
+        for bay in STREET_BAYS:
+            ground, upper = STREET_PLAN.get((side, bay), ("stone_4m", "upper_4m"))
+            if side < 0 and bay == STREET_TAVERN_DOOR_BAY:
+                ground = "stone_door"
+            z = bay * 4.0 + 2.0
+            if ground == "stone_window":  # the tavern's windows are lit
+                openings.append(facade_kit.Opening("window", facade_kit.GROUND, z, 0.8, lit=side < 0 and bay in STREET_TAVERN_BAYS))
+            elif ground == "stone_door":
+                openings.append(facade_kit.Opening("door", facade_kit.GROUND, z, 1.4))
+            if upper == "upper_window":
+                openings.append(facade_kit.Opening("window", facade_kit.UPPER, z, 0.9, lit=(side, bay) in STREET_LIT_WINDOWS))
+        fixtures += [facade_kit.Fixture(facade_kit.GROUND, z, 0.35, "lantern") for s, z, _ in STREET_LANTERNS if s == side]
+        fixtures += [facade_kit.Fixture(storey, z, half) for s, storey, z, half in STREET_KEEP_CLEAR if s == side]
+        joints = [bay * 4.0 for bay in STREET_BAYS if bay > STREET_BAYS[0]]
+        facades.append(facade_kit.Facade("W" if side < 0 else "E", STREET_BAYS[0] * 4.0, (STREET_BAYS[-1] + 1) * 4.0,
+                                         openings, fixtures, joints, kerb=1.07))
+    return facades, sizes
+
+
+def street_facade_dressing():
+    """The kit's pieces for the lane, each with its side (-1 west, +1 east)."""
+    facades, sizes = street_facades()
+    return [(-1 if piece.facade == "W" else 1, piece)
+            for piece in facade_kit.dress(facades, STREET_DRESSING_RULES, sizes)]
 
 
 def street_dressing(doc):
@@ -3728,61 +3781,47 @@ def street_dressing(doc):
     add_prop(doc, "bench", "short", (west + 0.2, 0.0, 0.35), yaw=-90.0, name="Street_TavernBench")
     box(doc, "Street_TavernSlate", (west + 0.012, 1.6, 3.05), (0.02, 0.42, 0.34), (0.04, 0.035, 0.03), collider=False,
         roughness=0.7)
-    # Weeds and spilt straw where nobody treads: at the walls' feet and along the kerbs (a fixed scatter).
-    rng = random.Random(11)
-    for index in range(26):
-        side = -1 if index % 2 else 1
-        z = -15.0 + 30.0 * (index + rng.random()) / 26
-        by_wall = rng.random() < 0.6
-        x = side * (STREET_HALF + STREET_SETBACK - (0.12 if by_wall else 1.07))
-        variant = "tuft_dry" if rng.random() < 0.45 else "tuft"
-        add_prop(doc, "weeds", variant, (round(x, 3), 0.0, round(z, 3)), yaw=rng.uniform(0, 360), name=f"Street_Weeds{index}",
-                 shadows=False)
+    # The fronts' dressing from the facade kit (street_facade_dressing): shutters, window boxes, plants by the doors,
+    # ivy, rain pipes and weeds. No shadows: flat on walls or low, they cost the lanterns' shadow maps hundreds of draws
+    # for shadows nobody sees.
+    counts = {}
+    pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
+    for side, piece in street_facade_dressing():
+        index = counts[piece.kind] = counts.get(piece.kind, -1) + 1
+        yaw = 90.0 if side > 0 else -90.0
+        face = side * (STREET_HALF + STREET_SETBACK)  # the ground floor's street face
+        z = piece.along
+        if piece.kind == "shutter":
+            # The pivot is the sill line on the wall's face; the leaves stand just proud of the stone or of the timbers
+            # (wall.py, timber.py: 0.15 m from the centre line, the timbers 0.03 m more).
+            closed = piece.variant.endswith("_closed")
+            if piece.storey == facade_kit.GROUND:
+                surface, sill, out = street_face_x(side, STREET_SETBACK) - side * 0.15, 1.0, 0.04 if closed else 0.03
+            else:
+                surface, sill, out = street_face_x(side) - side * 0.18, STREET_GROUND + STREET_JETTY + 0.85, 0.03
+            # A hanging leaf hangs below the sill: the prop's base is its foot, the sill line 1 m under the prop's top.
+            drop = prop_provenance("shutter", piece.variant)["bounds"]["max"][1] - 1.0
+            add_prop(doc, "shutter", piece.variant, (surface - side * out, sill - drop, z), yaw=yaw,
+                     name=f"Street_Shutter{index}", shadows=False)
+        elif piece.kind == "window_box":
+            add_prop(doc, "planter", "window_box", (face - side * 0.12, 0.84, z), yaw=yaw, name=f"Street_WindowBox{index}",
+                     shadows=False)
+        elif piece.kind == "planter":
+            add_prop(doc, "planter", piece.variant, (face - side * piece.offset, 0.0, z), yaw=31.0 * index,
+                     name=f"Street_Planter{index}", shadows=False)
+        elif piece.kind == "ivy":  # PropGen ivy: the pivot 3 cm in front of the wall
+            add_prop(doc, "ivy", piece.variant, (face - side * 0.03, 0.0, z), yaw=yaw, name=f"Street_Ivy{index}", shadows=False)
+        elif piece.kind == "pipe":  # down the fronts from the eaves, iron gone black: the upper storey's face, then the ground's
+            for part, (wall_face, y0, y1) in enumerate(((STREET_HALF, STREET_GROUND + STREET_JETTY, STREET_TOP),
+                                                        (STREET_HALF + STREET_SETBACK, 0.1, STREET_GROUND))):
+                doc.add(f"Street_Pipe{index}_{part}", Transform=transform((side * (wall_face - 0.07), (y0 + y1) / 2, z),
+                                                                          scale=(0.08, y1 - y0, 0.08)),
+                        Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=pipe)
+        elif piece.kind == "weeds":
+            add_prop(doc, "weeds", piece.variant, (round(face - side * piece.offset, 3), 0.0, z), yaw=(97.0 * index) % 360,
+                     name=f"Street_Weeds{index}", shadows=False)
     for index, (x, z) in enumerate(((west + 0.7, 5.9), (west + 0.6, -7.5), (east - 0.6, 8.4))):
         add_prop(doc, "weeds", "straw", (x, 0.0, z), yaw=37.0 * index, name=f"Street_Straw{index}", shadows=False)
-    # Ivy up the stone of a few ground floors (PropGen ivy: the pivot 3 cm in front of the wall), clear of lanterns and
-    # doors; plants by doors and in boxes under windows, as in the concept. No shadows: flat on walls or low, they cost
-    # the lanterns' shadow maps hundreds of draws for shadows nobody sees.
-    for index, (variant, side, z) in enumerate((("patch", -1, 11.0), ("tall", 1, -6.6), ("corner", -1, -15.2), ("corner", 1, 12.6))):
-        face = side * (STREET_HALF + STREET_SETBACK)
-        add_prop(doc, "ivy", variant, (face - side * 0.03, 0.0, z), yaw=90.0 if side > 0 else -90.0, name=f"Street_Ivy{index}",
-                 shadows=False)
-    for index, (variant, side, z) in enumerate((("pot", -1, 2.95), ("pot", -1, -11.05), ("tub", -1, -8.95), ("pot", 1, 11.05),
-                                                ("tub", 1, -12.75))):
-        inset = 0.27 if variant == "pot" else 0.38
-        add_prop(doc, "planter", variant, (side * (STREET_HALF + STREET_SETBACK - inset), 0.0, z), yaw=31.0 * index,
-                 name=f"Street_Planter{index}", shadows=False)
-    for index, (side, bay) in enumerate(((1, 0), (-1, -1), (1, 3))):
-        assert STREET_PLAN[(side, bay)][0] == "stone_window", (side, bay)
-        face = side * (STREET_HALF + STREET_SETBACK)
-        add_prop(doc, "planter", "window_box", (face - side * 0.12, 0.84, bay * 4.0 + 2.0), yaw=90.0 if side > 0 else -90.0,
-                 name=f"Street_WindowBox{index}", shadows=False)
-    # Shutters by the windows (PropGen shutter): folded back where people are up or the room is the tavern's, closed
-    # over sleeping rooms, one hanging from its last hinge. The pivot is the sill line on the wall's face; the leaves
-    # stand just proud of the stone or of the timbers (wall.py, timber.py: 0.15 m from the centre line, the timbers
-    # 0.03 m more). None by the ivy's corner (E 3) and none closed over a lit pane.
-    for index, (side, bay, storey, variant) in enumerate(STREET_SHUTTERS):
-        ground, upper = STREET_PLAN[(side, bay)]
-        assert (ground if storey == "ground" else upper) == f"{'stone' if storey == 'ground' else 'upper'}_window", (side, bay)
-        assert not (storey == "upper" and (side, bay) in STREET_LIT_WINDOWS and "closed" in variant), (side, bay)
-        if storey == "ground":
-            surface, sill = street_face_x(side, STREET_SETBACK) - side * 0.15, 1.0
-            out = 0.04 if "closed" in variant else 0.03  # a closed pair clears the frame's posts
-        else:
-            surface, sill = street_face_x(side) - side * 0.18, STREET_GROUND + STREET_JETTY + 0.85
-            out = 0.03
-        # A hanging leaf hangs below the sill: the prop's base is its foot, the sill line 1 m under the prop's top.
-        drop = prop_provenance("shutter", f"{storey}_{variant}")["bounds"]["max"][1] - 1.0
-        add_prop(doc, "shutter", f"{storey}_{variant}", (surface - side * out, sill - drop, bay * 4.0 + 2.0),
-                 yaw=90.0 if side > 0 else -90.0, name=f"Street_Shutter{index}", shadows=False)
-    # Rain pipes down the fronts from the eaves, iron gone black: the upper storey's face, then the ground floor's.
-    pipe = material((0.04, 0.04, 0.045), roughness=0.5, metallic=0.6)
-    for index, (side, z) in enumerate(STREET_PIPES):
-        for part, (face, y0, y1) in enumerate(((STREET_HALF, STREET_GROUND + STREET_JETTY, STREET_TOP),
-                                               (STREET_HALF + STREET_SETBACK, 0.1, STREET_GROUND))):
-            doc.add(f"Street_Pipe{index}_{part}", Transform=transform((side * (face - 0.07), (y0 + y1) / 2, z),
-                                                                      scale=(0.08, y1 - y0, 0.08)),
-                    Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=pipe)
     # Bunting across the lane, sagging between the upper storeys (the concept's flags): faded reds, ochres, blues.
     colours = [(0.32, 0.08, 0.06), (0.45, 0.33, 0.12), (0.1, 0.13, 0.22), (0.4, 0.38, 0.32), (0.12, 0.2, 0.18),
                (0.28, 0.16, 0.1)]
@@ -3851,7 +3890,8 @@ def street_decals(doc):
         tavern = side < 0 and bay == STREET_TAVERN_DOOR_BAY
         ground(f"Street_DoorMud{index}", side * (face - 0.7), bay * 4.0 + 2.0, (0.75 if tavern else 0.55, 1.0 if tavern else 0.7),
                {**mud, "Strength": 0.6 if tavern else 0.45})
-    for index, (side, z) in enumerate(STREET_PIPES):
+    pipes = [(side, piece.along) for side, piece in street_facade_dressing() if piece.kind == "pipe"]
+    for index, (side, z) in enumerate(pipes):
         ground(f"Street_PipeSplash{index}", side * (face - 0.3), z, (0.35, 0.4), {**mud, "Color": [0.02, 0.02, 0.018]})
 
 
