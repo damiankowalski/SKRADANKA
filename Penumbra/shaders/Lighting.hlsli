@@ -181,6 +181,24 @@ float PointShadow(GPULight light, float3 worldPosition, float3 normal, float noi
 	return lit / 16.0;
 }
 
+// Contact shadows (EnvironmentComponent::ContactShadowLength; ContactShadow.hlsl marches them for each pixel's strongest
+// lamp before the lit pass): the march's result (r: 1 lit .. 0 shaded) and its lamp's index in g_Lights (g). Only for the
+// surface the prepass saw at this pixel (not glass in front of it).
+void ContactShadowAt(float2 pixel, float viewDepth, out float factor, out uint light)
+{
+	factor = 1.0;
+	light = 0xFFFFFFFF;
+	if (g_View.ContactShadowLength <= 0.0)
+		return;
+	float prepassDepth = abs(g_PrepassNormalDepth.Load(int3(pixel, 0)).a);
+	if (abs(prepassDepth - viewDepth) > 0.02 + viewDepth * 0.002)
+		return;
+	// Half resolution: the lamp from the nearest texel, the factor filtered between the four around (smooths the
+	// march's steps; a texel of no lamp counts as lit).
+	light = (uint)(g_ContactShadow.Load(int3(int2(pixel) / 2, 0)).y + 0.5);
+	factor = g_ContactShadow.SampleLevel(g_LinearClamp, pixel * g_View.InvViewportSize, 0).x;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Direct + image-based lighting
 // ---------------------------------------------------------------------------------------------
@@ -218,6 +236,9 @@ float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metalli
 	uint first, count;
 	bool listed;
 	LightList(pixel, viewDepth, first, count, listed);
+	float contactFactor;
+	uint contactLight;
+	ContactShadowAt(pixel, viewDepth, contactFactor, contactLight);
 	for (uint j = 0; j < count; j++)
 	{
 		uint i = ListedLight(first, j, listed);
@@ -245,6 +266,8 @@ float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metalli
 			else
 				shadow = PointShadow(light, P, N, noise);
 		}
+		if (i == contactLight)
+			shadow *= contactFactor;
 		if (shadow <= 0.0)
 			continue;
 		result += EvaluateBRDF(N, V, L, albedo, metallic, roughness) * light.Color * attenuation * shadow;

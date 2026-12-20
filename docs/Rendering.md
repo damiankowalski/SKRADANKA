@@ -43,6 +43,26 @@ does not vanish. There is no history, so nothing smears when the camera or a gua
 shimmer of thin detail from frame to frame (temporal anti-aliasing, still on the Roadmap). About 0.12 ms at 1600 x 900
 on the Mac. `SceneRendererSettings::EdgeSmoothing`, `--debug-ui noedgesmooth` to compare.
 
+## Contact shadows
+
+`EnvironmentComponent::ContactShadowLength` (metres, 0.25 by default, 0 off) and `ContactShadowDistance` (metres from
+the camera, 12 by default; they fade out over its last fifth). The few lamps with shadow maps cannot resolve a
+tankard on a table or a chair's foot on the floor, and the rest have none: a short march from each surface towards
+its lamp finds what stands in the way.
+
+* The prepass writes each pixel's view depth into the normals target's alpha (negative on characters).
+* `shaders/ContactShadow.hlsl`, a full-screen pass at half resolution after SSAO (timed with it, `ssao`): for each
+  texel the strongest of its cluster's lamps (attenuation, the angle, the lamp's brightness), then up to 8 steps
+  towards it through the depth (a step per two pixels the ray crosses, so far rays cost one). A surface in front of
+  the ray by less than `0.06 + length / 2` m shades the point; the result and the lamp's index go to an RG16F target.
+* The lit pass (`Lighting.hlsli`, `ContactShadowAt`) multiplies that one lamp's light by the factor, filtered between
+  the four nearest texels; translucent surfaces take none (their depth is not the prepass's).
+* Characters cast contact shadows and take none: smooth normals on their low-poly curves would shade them in
+  speckles. The march also fades where the lamp grazes a surface, for the same reason on pottery.
+* Marching inside the lit shader for every lamp cost 1-1.5 ms even when switched off (the heavy shader's registers);
+  the separate pass costs about 0.3-0.6 ms on the Mac at 1600x900, and nothing when off.
+* Screen-space only: what is off screen casts none, and perception does not see them.
+
 ## Wet surfaces
 
 A scene after rain: `EnvironmentComponent::Wetness` (0 dry .. 1 soaked) and `PuddleLevel` (0..1). In `GetSurface`

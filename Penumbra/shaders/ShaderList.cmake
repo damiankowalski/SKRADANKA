@@ -14,6 +14,7 @@ set(PENUMBRA_SHADERS
     "SkyPS|Post.hlsl|PSSky|ps_6_0"
     "SSAOPS|Post.hlsl|PSSSAO|ps_6_0"
     "SSAOBlurPS|Post.hlsl|PSSSAOBlur|ps_6_0"
+    "ContactShadowPS|ContactShadow.hlsl|PSContactShadow|ps_6_0"
     "BloomDownsamplePS|Post.hlsl|PSBloomDownsample|ps_6_0"
     "BloomUpsamplePS|Post.hlsl|PSBloomUpsample|ps_6_0"
     "TonemapPS|Post.hlsl|PSTonemap|ps_6_0"

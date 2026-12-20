@@ -224,6 +224,12 @@ namespace Penumbra {
 		float SSAOIntensity = 1.0f;
 		float SSAOFineRadius = 0.12f;
 		float SSAODirect = 0.5f;
+		// Contact shadows: a short march through the depth buffer from each lit pixel towards each lamp, so a tankard, a
+		// foot or a crate casts a small sharp shadow under any lamp, not only the few with shadow maps (0 = off;
+		// metres the march reaches, up to ContactShadowDistance from the camera, where they fade). Screen-space only:
+		// perception does not see them.
+		float ContactShadowLength = 0.25f;
+		float ContactShadowDistance = 12.0f;
 		float BloomIntensity = 0.04f;
 		// Colour grading, after the tone curve (shaders/Post.hlsl, PSTonemap): the darks tinted by ShadowTint and the
 		// lights by HighlightTint (1,1,1 = none), Saturation and Contrast (1 = as rendered; contrast pivots on mid grey),

@@ -73,8 +73,11 @@ namespace Penumbra::GPU {
 		uint32_t DecalCount = 0; // g_Decals
 		float Wetness = 0.0f;     // EnvironmentComponent::Wetness (Scene/WetnessUtils.h)
 		float PuddleLevel = 0.0f; // EnvironmentComponent::PuddleLevel
+		float ContactShadowLength = 0.0f;   // EnvironmentComponent::ContactShadowLength (0: off)
+		float ContactShadowDistance = 0.0f; // EnvironmentComponent::ContactShadowDistance
+		glm::vec2 ContactShadowPad{ 0.0f };
 	};
-	static_assert(sizeof(ViewConstants) == 848, "ViewConstants must match Common.hlsli");
+	static_assert(sizeof(ViewConstants) == 864, "ViewConstants must match Common.hlsli");
 
 	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume

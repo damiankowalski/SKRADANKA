@@ -77,6 +77,9 @@ struct ViewConstants
 	uint DecalCount;          // g_Decals
 	float Wetness;            // EnvironmentComponent::Wetness (Scene/WetnessUtils.h)
 	float PuddleLevel;        // EnvironmentComponent::PuddleLevel
+	float ContactShadowLength;   // EnvironmentComponent::ContactShadowLength (0: off)
+	float ContactShadowDistance; // EnvironmentComponent::ContactShadowDistance
+	float2 ContactShadowPad;
 };
 
 struct GPULight

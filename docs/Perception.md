@@ -28,7 +28,8 @@ corners, the AI lab guard end to end).
    backdrop's and the floor's albedo as on screen (`MarkedAlbedo`, `Scene/DecalUtils.h`), after the rain's wetness has
    darkened it (`WetAlbedo`, `Scene/WetnessUtils.h`; the gloss and the puddles are the picture's only: surfaces are
    lit as matte). Screen-space ambient occlusion
-   (`SSAODirect`) is not modelled: it only darkens creases a few centimetres to a metre deep.
+   (`SSAODirect`) is not modelled: it only darkens creases a few centimetres to a metre deep. Nor are contact shadows
+   (`ContactShadowLength`): a few centimetres beside what stands on a surface, and none on characters.
 3. **Contrast** — Weber `C = |L_b − L_p| / max(L_b, L_p, ε)` with `ε = LuminanceFloor` (eye noise floor:
    two black values give ≈ 0 contrast). Points outside the focus cone (`FocusFieldOfView`, 90°) but inside
    the full cone (`FieldOfView`, 130°: 20° bands on each side) count with `PeripheralContrast` (0.5) of

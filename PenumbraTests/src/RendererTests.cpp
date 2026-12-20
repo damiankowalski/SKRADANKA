@@ -543,6 +543,55 @@ TEST_SUITE("Renderer")
 		CHECK(openDimmed > openLit * 0.95f);       // the open floor stays as it was
 	}
 
+	TEST_CASE("Contact shadows: a small box casts a sharp shadow beside it under a lamp with no shadow map; the open floor is untouched")
+	{
+		// The owner approved contact shadows (2026-12-17, Roadmap): a tankard, a foot or a crate grounded under any lamp,
+		// not only the few with shadow maps. Here the lamp has none, low to the side, so the box's shadow lies on the
+		// floor right beside it.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		environment.FogDensity = 0.0f;
+		environment.SSAOEnabled = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 4.0f, 0.5f, 4.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Test::CreateBox(scene, "Box", { 0.0f, 0.1f, 0.0f }, { 0.1f, 0.1f, 0.1f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { 1.2f, 0.35f, 0.0f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Intensity = 3.0f;
+		light.Range = 6.0f;
+		light.Flicker = 0.0f;
+		light.CastShadows = false;
+		scene.OnRuntimeStart();
+
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const glm::vec3 eye(0.0f, 0.9f, 0.9f);
+		const RenderCamera camera = RenderCamera::Perspective(eye, Math::LookRotation(glm::normalize(glm::vec3(0.0f, 0.0f, 0.0f) - eye)),
+			60.0f, aspect, 0.05f, 20.0f);
+		const glm::uvec2 beside = RendererFixture::ToPixel(camera, { -0.16f, 0.0f, 0.0f }); // behind the box from the lamp
+		const glm::uvec2 open = RendererFixture::ToPixel(camera, { -0.16f, 0.0f, 0.35f });  // as far from the lamp, in the open
+		auto brightness = [&](float length) {
+			environment.ContactShadowLength = length;
+			fixture.RenderFrame(camera);
+			const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+			return std::pair(Math::Luminance(RendererFixture::Pixel(pixels, beside.x, beside.y)),
+				Math::Luminance(RendererFixture::Pixel(pixels, open.x, open.y)));
+		};
+		const auto [besideOff, openOff] = brightness(0.0f);
+		const auto [besideOn, openOn] = brightness(0.25f);
+		CAPTURE(besideOff);
+		CAPTURE(besideOn);
+		CAPTURE(openOff);
+		CAPTURE(openOn);
+		CHECK(besideOff > 0.05f);                     // without them the lamp lights the floor behind the box
+		CHECK(besideOn < besideOff * 0.5f);           // with them the box shades it
+		CHECK(openOn > openOff * 0.95f);              // the open floor stays as it was
+		CHECK(openOn < openOff * 1.05f);
+	}
+
 	TEST_CASE("Sixteen shadowed lamps in view all light the floor, and the light gem agrees with the picture under each")
 	{
 		// The renderer used to give its shadow maps to the eight nearest lamps and leave the rest dark, while the guards
