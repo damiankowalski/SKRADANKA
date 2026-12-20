@@ -153,6 +153,7 @@ namespace Penumbra {
 		const Clock::time_point frameStart = Clock::now();
 		const float frameMs = std::chrono::duration<float, std::milli>(frameStart - m_LastFrame).count();
 		m_LastFrame = frameStart;
+		m_LastFrameMs = frameMs;
 
 		if (m_Drive)
 		{
@@ -265,6 +266,17 @@ namespace Penumbra {
 		view.Screenshot = [this](const std::filesystem::path& path) {
 			if (!Application::Get().RequestWindowScreenshot(path) && m_Renderer)
 				m_Renderer->SaveScreenshot(path);
+		};
+		view.LastFrame = [this]() -> std::optional<InputScriptFrame> {
+			if (!m_Renderer)
+				return std::nullopt;
+			Application& app = Application::Get();
+			InputScriptFrame frame;
+			frame.FrameMs = m_LastFrameMs;
+			frame.GpuMs = m_Renderer->GetGpuTimeMs();
+			frame.DrawCalls = m_Renderer->GetStatistics().DrawCalls;
+			frame.Timed = app.GetWindow() != nullptr && !app.GetRenderDevice().IsWarp();
+			return frame;
 		};
 		return view;
 	}

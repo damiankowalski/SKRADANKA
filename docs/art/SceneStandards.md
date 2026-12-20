@@ -28,6 +28,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **House fronts are dressed by the facade kit** (`Tools/PropGen/README.md`, "Dressing house fronts"), not by hand:
   describe the fronts (openings, lanterns, what already stands at their feet) and choose the rules and a seed; look
   at the result in renders and change the plan or the seed, never move a piece by hand.
+* **Every scene the owner plays has a frame budget** in its drive (`docs/Automation.md`, "A scene's frame budget").
+* **Small props cast no shadow map shadow**: `add_prop` leaves props lower than `SMALL_PROP_HEIGHT` (15 cm: mugs,
+  bowls, plates) out of the lamps' shadow maps; contact shadows ground them. Pass `shadows=True` for one that must.
 * **Copies of a prop vary** (`MeshComponent::Variation`, `PROP_VARIATION` in `Tools/BuildDemoProject.py`): a new
   family gets its amount there (movables and growing things most, furniture less); walls, doors, stairs and what glows
   or moves stay at 0.

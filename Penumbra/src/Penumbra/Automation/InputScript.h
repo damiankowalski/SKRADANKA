@@ -26,18 +26,35 @@ namespace Penumbra {
 	//   {"click": [960, 540]}              move, left button down, up  {"click_ui": "Effects"}  (a marked widget)
 	//   {"expect": "return lab.open", "message": "the panel opens"}   Lua that must return true
 	//   {"screenshot": "out/panel.png"}    the window, HUD included (the 3D picture when headless)
+	//   {"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "the street's budget"}
+	//                                      the medians over the next seconds within the scene's budget: draws always,
+	//                                      the times only on a real GPU in a window (a headless or software run's times
+	//                                      say nothing about the game's)
 	//
 	// A failed expectation or an unknown widget counts as a failure and the run goes on; the report lists each.
 	struct InputScriptStep
 	{
-		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Screenshot };
+		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Screenshot, Budget };
 		Kind Type = Kind::Wait;
 		std::string Text;        // key, widget name, Lua, path
 		std::string Message;     // what an expectation means
 		float Seconds = 0.0f;
 		int Count = 0;           // frames
 		glm::vec2 Point{ 0.0f }; // logical HUD pixels
+		// A budget's limits (each optional): the median frame and GPU times in milliseconds, the median draw calls.
+		std::optional<float> MaxFrameMs;
+		std::optional<float> MaxGpuMs;
+		std::optional<float> MaxDraws;
 		int Line = 0;
+	};
+
+	// The frame before this one, as the runtime measured it (for budgets).
+	struct InputScriptFrame
+	{
+		float FrameMs = 0.0f;       // wall time
+		std::optional<float> GpuMs; // when the device has a timer
+		uint32_t DrawCalls = 0;
+		bool Timed = false;         // a window on a real GPU: the times mean something
 	};
 
 	// How HUD pixels map to the window's units (the mouse's): the runtime knows its window.
@@ -45,11 +62,15 @@ namespace Penumbra {
 	{
 		float WindowUnitsPerLogicalPixel = 1.0f;
 		std::function<void(const std::filesystem::path&)> Screenshot;
+		std::function<std::optional<InputScriptFrame>()> LastFrame; // empty or nullopt: nothing rendered
 	};
 
 	class InputScript
 	{
 	public:
+		// Untimed frames judge only the draws: a budget step ends after this many of them.
+		static constexpr size_t UntimedBudgetFrames = 10;
+
 		static std::optional<InputScript> Parse(const std::string& text, std::string& error);
 		static std::optional<InputScript> Load(const std::filesystem::path& path, std::string& error);
 
@@ -65,6 +86,7 @@ namespace Penumbra {
 		void Next();
 		void Record(const InputScriptStep& step, bool passed, const std::string& detail);
 		void ReleaseHeld();
+		void CheckBudget(const InputScriptStep& step);
 
 	private:
 		std::vector<InputScriptStep> m_Steps;
@@ -72,6 +94,7 @@ namespace Penumbra {
 		int m_Phase = 0;        // frames spent on the current step
 		float m_Elapsed = 0.0f; // seconds spent on the current step
 		std::string m_Release; // keys of the hold that just ended, released at the next update
+		std::vector<InputScriptFrame> m_Frames; // the current budget's frames
 		int m_Failures = 0;
 		std::vector<std::string> m_Report;
 	};

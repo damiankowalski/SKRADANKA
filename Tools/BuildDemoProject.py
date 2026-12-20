@@ -2586,10 +2586,20 @@ PROP_VARIATION = {"crate": 1.0, "basket": 1.0, "sack": 1.0, "pottery": 1.0, "boo
                   "timber": 0.5, "beam": 0.4}
 
 
-def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, shadows=True, variation=None):
+# Props lower than this cast no shadow map shadow by default: a mug, a plate or a book lying down is grounded by its
+# contact shadow (EnvironmentComponent::ContactShadowLength) and ambient occlusion, and drawing it into every lamp's
+# shadow map costs more than it shows.
+SMALL_PROP_HEIGHT = 0.15
+
+
+def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, shadows=None, variation=None):
     """A generated prop standing at `position` (its pivot is the middle of its base), turned by `yaw` degrees; its copies
-    vary by `variation` (default: its family's in PROP_VARIATION)."""
+    vary by `variation` (default: its family's in PROP_VARIATION). It casts shadows unless `shadows` is False or, by
+    default, it is lower than SMALL_PROP_HEIGHT."""
     provenance = prop_provenance(family, variant)
+    if shadows is None:
+        bounds = provenance["bounds"]
+        shadows = bounds["max"][1] - bounds["min"][1] >= SMALL_PROP_HEIGHT
     mesh = {"Mesh": f"{PROPS}/{family}/{provenance['files']['lod0']}", "CastShadows": shadows}
     variation = PROP_VARIATION.get(family, 0.0) if variation is None else variation
     if variation:

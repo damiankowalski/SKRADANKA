@@ -631,8 +631,10 @@ Each package still needs its own brief and the owner's approval before it starts
    15. **Per-copy variation** (S-M): done. `MeshComponent::Variation`: each copy of a prop a little lighter or darker,
        warmer or cooler, seeded by its place (`Scene/VariationUtils.h`), still one instanced draw; the guards read the
        shade as drawn. The tavern's and the street's props vary by family (`PROP_VARIATION`). No measurable cost.
-   16. **A frame budget per scene** (S): a drive's frame time and draws checked against the scene's budget; small or
-       flat props without shadows by default.
+   16. **A frame budget per scene** (S): done. A drive's `budget` step: the medians of the frame time, the GPU time
+       (in a window on a real GPU) and the draw calls (every run, CTest too) within the scene's limits; the street
+       (13 ms, 14 ms GPU, 900 draws) and the tavern (20, 19, 2100) have theirs. Props under 15 cm cast no shadow map
+       shadow by default: about 80 draws fewer in the tavern, the same time (its lamps' shadow maps are cached).
    17. Before the city map: occlusion culling (M-L: houses hide houses) and local reflection probes baked once (M),
        or screen-space reflections for the wet streets' puddles (M-L, beyond the engine today).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
