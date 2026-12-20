@@ -606,7 +606,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -672,7 +673,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -1167,7 +1169,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -1233,7 +1236,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -1860,7 +1864,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -1926,7 +1931,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -2433,7 +2439,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -2499,7 +2506,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -2903,7 +2911,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -2969,7 +2978,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -4065,7 +4075,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -4131,7 +4142,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -4494,7 +4506,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -4560,7 +4573,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -5319,7 +5333,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -5385,7 +5400,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -5970,7 +5986,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -6036,7 +6053,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -6906,7 +6924,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -6972,7 +6991,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -7236,7 +7256,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -7302,7 +7323,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -7797,7 +7819,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -7863,7 +7886,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -8733,7 +8757,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -8799,7 +8824,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -9063,7 +9089,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -9129,7 +9156,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -9624,7 +9652,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -9690,7 +9719,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -10461,7 +10491,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -10527,7 +10558,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_boards_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -11847,7 +11879,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_jetty_4m.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -11913,7 +11946,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/timber/timber_upper_window.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -12926,7 +12960,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/barrel/barrel_keg.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -12992,7 +13027,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/barrel/barrel_keg.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -13058,7 +13094,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/barrel/barrel_keg.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -13124,7 +13161,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/crate/crate_banded.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13190,7 +13228,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/crate/crate_large.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13256,7 +13295,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/crate/crate_small.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13322,7 +13362,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/sack/sack_grain.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13388,7 +13429,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/sack/sack_flour.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13454,7 +13496,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/barrel/barrel_water.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -13520,7 +13563,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bucket/bucket_washtub.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -13586,7 +13630,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bucket/bucket_well.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -13652,7 +13697,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/basket/basket_laundry.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13718,7 +13764,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/crate/crate_long.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -14055,7 +14102,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bench/bench_short.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14534,7 +14582,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14633,7 +14682,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14699,7 +14749,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14765,7 +14816,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14864,7 +14916,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_ground_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -14963,7 +15016,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15029,7 +15083,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15128,7 +15183,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15194,7 +15250,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15260,7 +15317,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15359,7 +15417,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15425,7 +15484,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15491,7 +15551,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_hanging.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15590,7 +15651,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_ground_closed.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15656,7 +15718,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/shutter/shutter_upper_open.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.7
         },
         "Surface": {
           "Material": "Wood",
@@ -15755,7 +15818,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_window_box.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -15821,7 +15885,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_window_box.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -15887,7 +15952,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_window_box.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -15953,7 +16019,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_tub.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16019,7 +16086,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_pot.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16085,7 +16153,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_pot.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16151,7 +16220,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_tub.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16217,7 +16287,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_pot.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16283,7 +16354,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/planter/planter_pot.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16349,7 +16421,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/ivy/ivy_patch.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16415,7 +16488,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/ivy/ivy_patch.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16481,7 +16555,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16547,7 +16622,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16613,7 +16689,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16679,7 +16756,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16745,7 +16823,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16811,7 +16890,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16877,7 +16957,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -16943,7 +17024,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17009,7 +17091,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17075,7 +17158,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17141,7 +17225,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17207,7 +17292,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17273,7 +17359,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17339,7 +17426,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17405,7 +17493,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17471,7 +17560,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17537,7 +17627,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17603,7 +17694,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17669,7 +17761,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17735,7 +17828,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17801,7 +17895,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17867,7 +17962,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17933,7 +18029,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -17999,7 +18096,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18065,7 +18163,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18131,7 +18230,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18197,7 +18297,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18263,7 +18364,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18329,7 +18431,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18395,7 +18498,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_straw.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18461,7 +18565,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_straw.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -18527,7 +18632,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/weeds/weeds_straw.glb",
-          "CastShadows": false
+          "CastShadows": false,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",

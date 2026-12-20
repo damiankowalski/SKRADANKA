@@ -628,8 +628,9 @@ Each package still needs its own brief and the owner's approval before it starts
        doors, ivy, rain pipes and weeds from a row of fronts' plan by rules (nothing before a door or over another's
        window, open shutters only where the wall allows, a lit window never shut, ivy clear of lanterns and on one
        house) and a seed. The street is dressed by it (the hand-placed ivy had grown over a lantern).
-   15. **Per-copy variation** (S-M): each copy of a prop a little different in tint and grime by its place in the
-       world, keeping instancing.
+   15. **Per-copy variation** (S-M): done. `MeshComponent::Variation`: each copy of a prop a little lighter or darker,
+       warmer or cooler, seeded by its place (`Scene/VariationUtils.h`), still one instanced draw; the guards read the
+       shade as drawn. The tavern's and the street's props vary by family (`PROP_VARIATION`). No measurable cost.
    16. **A frame budget per scene** (S): a drive's frame time and draws checked against the scene's budget; small or
        flat props without shadows by default.
    17. Before the city map: occlusion culling (M-L: houses hide houses) and local reflection probes baked once (M),

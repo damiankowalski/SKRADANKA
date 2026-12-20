@@ -28,6 +28,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **House fronts are dressed by the facade kit** (`Tools/PropGen/README.md`, "Dressing house fronts"), not by hand:
   describe the fronts (openings, lanterns, what already stands at their feet) and choose the rules and a seed; look
   at the result in renders and change the plan or the seed, never move a piece by hand.
+* **Copies of a prop vary** (`MeshComponent::Variation`, `PROP_VARIATION` in `Tools/BuildDemoProject.py`): a new
+  family gets its amount there (movables and growing things most, furniture less); walls, doors, stairs and what glows
+  or moves stay at 0.
 * **Lights sit outside solid bodies** (the "No lamp in a solid body" test): a flame's light is a child just above or
   in front of its wick, and blockers are moved around it.
 

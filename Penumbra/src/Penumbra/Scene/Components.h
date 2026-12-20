@@ -82,6 +82,10 @@ namespace Penumbra {
 		// Shapes of the file (glTF morph targets, e.g. a face's jaw or nose) blended in by weight; names the file does not
 		// have are ignored. Skinned meshes (characters) only.
 		std::vector<MeshShape> Shapes;
+		// How much this copy differs from the other copies of its mesh (0 none .. 1 full): a little lighter or darker,
+		// warmer or cooler, by where it stands (Scene/VariationUtils.h), so a row of crates does not look stamped out.
+		// Seen by the guards as drawn. For props that stay put: a copy that moves changes its shade.
+		float Variation = 0.0f;
 	};
 
 	// Plays the skeletal animation clips of the entity's mesh (a glTF with skins/animations).

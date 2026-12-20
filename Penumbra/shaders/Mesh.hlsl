@@ -150,6 +150,10 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 		surface.Metallic *= mr.b;
 		height = mr.r;
 	}
+	// This copy's shade and warmth (Scene/VariationUtils.h, VariationTint: change both or neither); a darker copy is a
+	// grimier one, a little rougher too (the picture only: perception lights surfaces as matte).
+	surface.Albedo *= (1.0 + draw.Variation.x) * float3(1.0 + draw.Variation.y, 1.0, 1.0 - draw.Variation.y);
+	surface.Roughness -= draw.Variation.x * 0.5;
 	surface.Roughness = clamp(surface.Roughness, 0.04, 1.0);
 	ApplyWetness(draw.TextureFlags, geometricNormal, height, surface);
 

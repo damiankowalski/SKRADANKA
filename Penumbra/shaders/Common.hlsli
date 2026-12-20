@@ -145,7 +145,7 @@ struct DrawConstants
 	float AlphaCutoff;       // above 0: pixels whose alpha is below it are cut out (alpha-tested: leaves, grates)
 	float Parallax;          // relief depth in texture repeats (MaterialComponent::Parallax; 0 flat)
 	uint2 DecalMask;         // the decals meeting the draw (bit i: g_Decals[i]), unless TextureFlags bit 4 (all of them)
-	float2 DrawPadding;
+	float2 Variation;        // this copy's x Shade, y Warmth (MeshComponent::Variation, Scene/VariationUtils.h)
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.

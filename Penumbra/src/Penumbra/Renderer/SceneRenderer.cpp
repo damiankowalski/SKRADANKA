@@ -18,6 +18,7 @@
 #include "Penumbra/Scene/LightUtils.h"
 #include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
+#include "Penumbra/Scene/VariationUtils.h"
 #include "Penumbra/UI/HudFont.h"
 #include "Penumbra/UI/Overlay.h"
 
@@ -1354,6 +1355,7 @@ namespace Penumbra {
 			const bool moving = StillLayers && (Motion.Update(static_cast<uint64_t>(entity.GetUUID()), world, FrameIndex) || skinned);
 			const bool sightBlocker = fogActive && !skinned && meshComponent.CastShadows && isSightBlocker(entity);
 			const int variant = mesh->FindVariant(meshComponent.Variant);
+			const CopyVariation copyVariation = skinned ? CopyVariation{} : VariationAt(glm::vec3(world[3]), meshComponent.Variation);
 			bool modelMarked = false;
 			for (const Submesh& submesh : mesh->Submeshes)
 			{
@@ -1372,6 +1374,7 @@ namespace Penumbra {
 				draw.Moving = moving;
 				draw.CameraDistance = glm::distance(glm::vec3(world[3]), camera.Position);
 				GPU::PackWorldRows(world, draw.Constants.WorldRow0, draw.Constants.WorldRow1, draw.Constants.WorldRow2);
+				draw.Constants.Variation = glm::vec2(copyVariation.Shade, copyVariation.Warmth);
 
 				nvrhi::ITexture* albedo = nullptr;
 				nvrhi::ITexture* normal = nullptr;

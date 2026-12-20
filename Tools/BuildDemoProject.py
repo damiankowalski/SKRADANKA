@@ -2576,11 +2576,26 @@ def prop_provenance(family, variant):
         return json.load(f)
 
 
-def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, shadows=True):
-    """A generated prop standing at `position` (its pivot is the middle of its base), turned by `yaw` degrees."""
+# How much each copy of a family differs from the others in shade and warmth by where it stands (MeshComponent::Variation):
+# movables and growing things most, furniture less, the building's own pieces (walls, doors, stairs) and what glows or
+# is iron not at all, since a seam between two wall pieces of different shades would show.
+PROP_VARIATION = {"crate": 1.0, "basket": 1.0, "sack": 1.0, "pottery": 1.0, "book": 1.0, "ivy": 1.0, "weeds": 1.0,
+                  "barrel": 0.8, "cask": 0.8, "bucket": 0.8, "chair": 0.8, "stool": 0.8, "planter": 0.8,
+                  "bench": 0.7, "shutter": 0.7, "chest": 0.6, "table": 0.6, "tankard": 0.6, "bottle": 0.6,
+                  "tableware": 0.6, "cloth": 0.6, "bed": 0.6, "shelf": 0.5, "bookcase": 0.5, "wine_rack": 0.5,
+                  "timber": 0.5, "beam": 0.4}
+
+
+def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, shadows=True, variation=None):
+    """A generated prop standing at `position` (its pivot is the middle of its base), turned by `yaw` degrees; its copies
+    vary by `variation` (default: its family's in PROP_VARIATION)."""
     provenance = prop_provenance(family, variant)
+    mesh = {"Mesh": f"{PROPS}/{family}/{provenance['files']['lod0']}", "CastShadows": shadows}
+    variation = PROP_VARIATION.get(family, 0.0) if variation is None else variation
+    if variation:
+        mesh["Variation"] = variation
     prop = doc.add(name or f"{family}_{variant}", parent, Transform=transform(position, (0, yaw, 0)),
-                   Mesh={"Mesh": f"{PROPS}/{family}/{provenance['files']['lod0']}", "CastShadows": shadows},
+                   Mesh=mesh,
                    Surface={"Material": "Wood", "NoiseModifier": SURFACES["Wood"]["NoiseModifier"]})
     for index, box_ in enumerate(provenance["collision"]):
         doc.add(f"Collider{index}", prop, Transform=transform(box_["center"]), BoxCollider={"HalfExtents": box_["half_extents"]})
@@ -2638,7 +2653,7 @@ def build_prop_lab():
         total = sum(widths) + 0.8 * (len(variants) - 1)
         x = -total / 2
         for variant, width in zip(variants, widths):
-            add_prop(doc, family, variant, (round(x + width / 2, 3), 0, z))
+            add_prop(doc, family, variant, (round(x + width / 2, 3), 0, z), variation=0.0)  # as made, for the verdicts
             x += width + 0.8
     # The kit: a stone street front (a wall, a doorway, a window, a short wall), a plaster house end turned towards
     # it, timber in front, a storey flight and a cellar flight.
@@ -2647,10 +2662,10 @@ def build_prop_lab():
         add_prop(doc, "wall", name, (x, 0, back), name=f"Kit_{name}")
     add_prop(doc, "wall", "plaster_4m", (-7.15, 0, back + 2.15), yaw=90, name="Kit_plaster_4m")
     add_prop(doc, "wall", "plaster_window", (-7.15, 0, back + 5.15), yaw=90, name="Kit_plaster_window")
-    add_prop(doc, "beam", "post_braced", (2.0, 0, back + 2.5), name="Kit_post_braced")
-    add_prop(doc, "beam", "post", (-3.0, 0, back + 2.5), name="Kit_post")
-    add_prop(doc, "beam", "ceiling_4m", (-0.5, 3.6, back + 2.5), name="Kit_beam")
-    add_prop(doc, "beam", "ceiling_6m", (-4.0, 0, back + 4.5), name="Kit_beam_long")
+    add_prop(doc, "beam", "post_braced", (2.0, 0, back + 2.5), name="Kit_post_braced", variation=0.0)
+    add_prop(doc, "beam", "post", (-3.0, 0, back + 2.5), name="Kit_post", variation=0.0)
+    add_prop(doc, "beam", "ceiling_4m", (-0.5, 3.6, back + 2.5), name="Kit_beam", variation=0.0)
+    add_prop(doc, "beam", "ceiling_6m", (-4.0, 0, back + 4.5), name="Kit_beam_long", variation=0.0)
     add_prop(doc, "stairs", "storey", (8.5, 0, round(kit + 0.5, 3)), yaw=180, name="Kit_stairs_storey")
     add_prop(doc, "stairs", "cellar", (6.2, 0, round(kit + 1.5, 3)), yaw=180, name="Kit_stairs_cellar")
     add_prop(doc, "stairs", "short", (-1.0, 0, back + 0.95), yaw=180, name="Kit_stairs_short")

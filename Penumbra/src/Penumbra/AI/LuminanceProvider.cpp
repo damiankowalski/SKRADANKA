@@ -7,6 +7,7 @@
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
+#include "Penumbra/Scene/VariationUtils.h"
 #include "Penumbra/Scene/WetnessUtils.h"
 
 #include <glm/gtc/constants.hpp>
@@ -332,6 +333,13 @@ namespace Penumbra {
 		// The colour as drawn: the material's (or the mesh's parts') base colour times the albedo texture's mean.
 		if (std::optional<float> albedo = m_Albedo.Of(*entity))
 			sample.Albedo = *albedo;
+		// This copy's shade (MeshComponent::Variation), as the renderer tints it; skinned bodies are never varied.
+		if (const MeshComponent* varied = entity->TryGetComponent<MeshComponent>(); varied && varied->Variation > 0.0f)
+		{
+			const std::shared_ptr<const MeshData> mesh = AssetManager::GetMesh(varied->Mesh);
+			if (!mesh || !mesh->IsSkinned())
+				sample.Albedo *= VariationAlbedo(VariationAt(m_Scene.GetWorldPosition(*entity), varied->Variation));
+		}
 		if (const MaterialComponent* material = entity->TryGetComponent<MaterialComponent>())
 		{
 			sample.Emissive = material->EmissiveEnabled ? Math::Luminance(material->EmissiveColor) * material->EmissiveIntensity : 0.0f;
