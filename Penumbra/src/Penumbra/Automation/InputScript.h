@@ -68,6 +68,9 @@ namespace Penumbra {
 	class InputScript
 	{
 	public:
+		// Untimed frames judge only the draws: a budget step ends after this many of them.
+		static constexpr size_t UntimedBudgetFrames = 10;
+
 		static std::optional<InputScript> Parse(const std::string& text, std::string& error);
 		static std::optional<InputScript> Load(const std::filesystem::path& path, std::string& error);
 

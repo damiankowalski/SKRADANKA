@@ -408,7 +408,10 @@ namespace Penumbra {
 							m_Frames.push_back(*frame);
 					}
 					m_Elapsed += phase == 0 ? 0.0f : dt;
-					if (m_Elapsed < step.Seconds)
+					// Untimed frames (headless, a software rasterizer) judge only the draws, which a few frames settle:
+					// the rest of the step's time would only make a slow test slower.
+					const bool untimed = !m_Frames.empty() && !m_Frames.back().Timed;
+					if (m_Elapsed < step.Seconds && !(untimed && m_Frames.size() >= UntimedBudgetFrames))
 						return;
 					CheckBudget(step);
 					m_Frames.clear();

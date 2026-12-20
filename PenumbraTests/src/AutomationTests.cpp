@@ -263,6 +263,13 @@ TEST_SUITE("InputScript")
 		CHECK(line.find("frame_ms not timed here") != std::string::npos);
 		std::tie(failures, line) = run(budget, [](int) { return InputScriptFrame{ 90.0f, 90.0f, 1000u, false }; });
 		CHECK(failures == 1);
+		// Untimed, a long budget ends after a few frames: they settle the draws, and the rest would only slow CI.
+		const std::string longBudget = "{\"budget\": {\"draws\": 900}, \"seconds\": 3, \"message\": \"b\"}\n";
+		std::tie(failures, line) = run(longBudget, [](int) { return InputScriptFrame{ 90.0f, 90.0f, 800u, false }; });
+		CHECK(failures == 0);
+		CHECK(line.find(std::format("({} frames", InputScript::UntimedBudgetFrames)) != std::string::npos);
+		std::tie(failures, line) = run(longBudget, [](int) { return InputScriptFrame{ 12.0f, 11.0f, 800u, true }; });
+		CHECK(line.find("(30 frames") != std::string::npos);
 
 		// Nothing rendered: nothing to measure is a failure, not a pass.
 		std::tie(failures, line) = run(budget, nullptr);
