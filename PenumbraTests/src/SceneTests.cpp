@@ -1,8 +1,11 @@
 #include "TestHelpers.h"
 
+#include <limits>
+
 #include "Penumbra/Scene/ComponentRegistry.h"
 #include "Penumbra/Scene/EnvironmentPresets.h"
 #include "Penumbra/Scene/Scene.h"
+#include "Penumbra/Scene/VariationUtils.h"
 
 using namespace Penumbra;
 
@@ -193,5 +196,47 @@ TEST_SUITE("Scene")
 		CHECK(scene.GetFrameCount() == 2);
 		CHECK(Test::Near(scene.GetTime(), 1.0f));
 		scene.OnRuntimeStop();
+	}
+
+	TEST_CASE("Per-copy variation is seeded by the copy's place: the same spot the same shade, bounded, none at 0, safe on bad input")
+	{
+		CHECK(VariationAt({ 1.0f, 2.0f, 3.0f }, 0.0f).Shade == 0.0f);
+		CHECK(VariationAt({ 1.0f, 2.0f, 3.0f }, -1.0f).Warmth == 0.0f);
+		const float nan = std::numeric_limits<float>::quiet_NaN();
+		CHECK(VariationAt({ 1.0f, 2.0f, 3.0f }, nan).Shade == 0.0f);
+		CHECK(std::isfinite(VariationAt({ nan, 1e30f, -1e30f }, 1.0f).Shade));
+
+		// The same place (to the centimetre) gives the same copy; amount scales it; 1 is the most.
+		const CopyVariation a = VariationAt({ 1.0f, 2.0f, 3.0f }, 1.0f);
+		const CopyVariation b = VariationAt({ 1.002f, 2.0f, 3.0f }, 1.0f);
+		CHECK(a.Shade == b.Shade);
+		CHECK(a.Warmth == b.Warmth);
+		CHECK(VariationAt({ 1.0f, 2.0f, 3.0f }, 0.5f).Shade == doctest::Approx(a.Shade * 0.5f));
+		CHECK(VariationAt({ 1.0f, 2.0f, 3.0f }, 5.0f).Shade == a.Shade);
+
+		// Over many places: bounded, spread on both sides, about even around none.
+		float sum = 0.0f, lowest = 1.0f, highest = -1.0f;
+		int distinct = 0;
+		float previous = 2.0f;
+		for (int i = 0; i < 1000; i++)
+		{
+			const CopyVariation v = VariationAt({ 0.37f * static_cast<float>(i), 0.0f, -0.11f * static_cast<float>(i % 7) }, 1.0f);
+			CHECK(std::abs(v.Shade) <= VariationMaxShade);
+			CHECK(std::abs(v.Warmth) <= VariationMaxWarmth);
+			sum += v.Shade;
+			lowest = std::min(lowest, v.Shade);
+			highest = std::max(highest, v.Shade);
+			distinct += v.Shade != previous ? 1 : 0;
+			previous = v.Shade;
+		}
+		CHECK(std::abs(sum / 1000.0f) < 0.02f);
+		CHECK(lowest < -0.8f * VariationMaxShade);
+		CHECK(highest > 0.8f * VariationMaxShade);
+		CHECK(distinct > 990);
+
+		// What the guards read is the tint's luminance.
+		const glm::vec3 tint = VariationTint(a);
+		CHECK(VariationAlbedo(a) == doctest::Approx(Math::Luminance(tint)));
+		CHECK(VariationAlbedo(CopyVariation{}) == doctest::Approx(1.0f));
 	}
 }

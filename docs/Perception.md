@@ -27,7 +27,8 @@ corners, the AI lab guard end to end).
    (`Bounce`, `FillAt`) adds to the ambient light as on screen; a decal's colour (soot, a stain) is laid over the
    backdrop's and the floor's albedo as on screen (`MarkedAlbedo`, `Scene/DecalUtils.h`), after the rain's wetness has
    darkened it (`WetAlbedo`, `Scene/WetnessUtils.h`; the gloss and the puddles are the picture's only: surfaces are
-   lit as matte). Screen-space ambient occlusion
+   lit as matte); a varied copy of a prop (`MeshComponent::Variation`) is as much lighter or darker as drawn
+   (`VariationAlbedo`, `Scene/VariationUtils.h`). Screen-space ambient occlusion
    (`SSAODirect`) is not modelled: it only darkens creases a few centimetres to a metre deep. Nor are contact shadows
    (`ContactShadowLength`): a few centimetres beside what stands on a surface, and none on characters.
 3. **Contrast** — Weber `C = |L_b − L_p| / max(L_b, L_p, ε)` with `ε = LuminanceFloor` (eye noise floor:

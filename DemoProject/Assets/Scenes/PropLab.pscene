@@ -10282,7 +10282,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bookcase/bookcase_tall.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -10348,7 +10349,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bookcase/bookcase_tall_empty.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -10414,7 +10416,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bookcase/bookcase_low.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.5
         },
         "Surface": {
           "Material": "Wood",
@@ -10480,7 +10483,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_standing.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -10546,7 +10550,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/table/table_feast.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -10744,7 +10749,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -10810,7 +10816,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -10876,7 +10883,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -10942,7 +10950,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_trencher.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11008,7 +11017,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_goblet.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11074,7 +11084,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_goblet.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11272,7 +11283,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_platter.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11338,7 +11350,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bottle/bottle_wine.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11404,7 +11417,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bottle/bottle_squat.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11470,7 +11484,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bottle/bottle_tall.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11668,7 +11683,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/table/table_small.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -11866,7 +11882,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_open.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -11932,7 +11949,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_stack.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -11998,7 +12016,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/book/book_lying.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -12196,7 +12215,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/basket/basket_round.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -12262,7 +12282,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/basket/basket_laundry.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -12328,7 +12349,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/basket/basket_bread.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -13432,7 +13454,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bed/bed_grand.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -13564,7 +13587,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bed/bed_plain.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -13663,7 +13687,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/bed/bed_pallet.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -13927,7 +13952,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/chest/chest_dowry.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -13993,7 +14019,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_blanket_folded.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14059,7 +14086,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_pillow.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14125,7 +14153,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_rug.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14191,7 +14220,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/table/table_feast.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14389,7 +14419,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_tablecloth_feast.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14455,7 +14486,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/table/table_kitchen.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14653,7 +14685,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cloth/cloth_tablecloth_kitchen.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14719,7 +14752,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/pottery/pottery_jug.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -14785,7 +14819,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tableware/tableware_plate.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -14851,7 +14886,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/sack/sack_grain.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -14917,7 +14953,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/sack/sack_flour.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -14983,7 +15020,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/sack/sack_open.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 1.0
         },
         "Surface": {
           "Material": "Wood",
@@ -15901,7 +15939,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cask/cask_great.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16033,7 +16072,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/cask/cask_bar.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.8
         },
         "Surface": {
           "Material": "Wood",
@@ -16099,7 +16139,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tankard/tankard_wood.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -16165,7 +16206,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tankard/tankard_pewter.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",
@@ -16231,7 +16273,8 @@
         },
         "Mesh": {
           "Mesh": "Models/Props/tankard/tankard_wood.glb",
-          "CastShadows": true
+          "CastShadows": true,
+          "Variation": 0.6
         },
         "Surface": {
           "Material": "Wood",

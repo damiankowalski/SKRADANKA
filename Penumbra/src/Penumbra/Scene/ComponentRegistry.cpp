@@ -66,6 +66,7 @@ namespace Penumbra {
 			v("HiddenNodes", c.HiddenNodes);
 			v("Variant", c.Variant);
 			v("Shapes", c.Shapes);
+			v("Variation", c.Variation);
 		}
 
 		template<typename V>

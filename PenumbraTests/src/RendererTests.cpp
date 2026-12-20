@@ -15,6 +15,7 @@
 #include "Penumbra/Renderer/VulkanDeviceSelection.h"
 #include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
+#include "Penumbra/Scene/VariationUtils.h"
 #include "Penumbra/Scene/WetnessUtils.h"
 #include "Penumbra/UI/Overlay.h"
 
@@ -590,6 +591,74 @@ TEST_SUITE("Renderer")
 		CHECK(besideOn < besideOff * 0.5f);           // with them the box shades it
 		CHECK(openOn > openOff * 0.95f);              // the open floor stays as it was
 		CHECK(openOn < openOff * 1.05f);
+	}
+
+	TEST_CASE("Per-copy variation: copies of one box differ in shade by their place, drawn together, and the guards read each as drawn")
+	{
+		// The owner approved per-copy variation (2026-12-17, Roadmap): a row of crates must not look stamped out. Six
+		// copies of one box under an even ambient light: alike without variation, apart with it, in as many draw calls.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.6f);
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		environment.FogDensity = 0.0f;
+		environment.SSAOEnabled = false;
+		environment.ContactShadowLength = 0.0f;
+		std::vector<Entity> boxes;
+		for (int i = 0; i < 6; i++)
+			boxes.push_back(Test::CreateBox(scene, "Box", { -2.5f + static_cast<float>(i), 0.3f, 2.0f }, { 0.3f, 0.3f, 0.3f },
+				glm::vec4(0.4f, 0.4f, 0.4f, 1.0f)));
+		scene.OnRuntimeStart();
+		const RenderCamera camera = fixture.Camera();
+		auto shades = [&]() {
+			fixture.RenderFrame(camera);
+			const std::vector<uint8_t> pixels = fixture.RenderFrame(camera);
+			std::vector<glm::vec3> result;
+			for (Entity box : boxes)
+			{
+				const glm::uvec2 top = RendererFixture::ToPixel(camera, box.Transform().Translation + glm::vec3(0.0f, 0.3f, 0.0f));
+				result.push_back(RendererFixture::Pixel(pixels, top.x, top.y));
+			}
+			return result;
+		};
+
+		const std::vector<glm::vec3> plain = shades();
+		const uint32_t plainDraws = fixture.Renderer->GetStatistics().DrawCalls;
+		for (Entity box : boxes)
+			box.GetComponent<MeshComponent>().Variation = 1.0f;
+		const std::vector<glm::vec3> varied = shades();
+		CHECK(fixture.Renderer->GetStatistics().DrawCalls == plainDraws); // still drawn together
+
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		float lightest = 0.0f, darkest = 10.0f;
+		for (size_t i = 0; i < boxes.size(); i++)
+		{
+			CAPTURE(i);
+			CHECK(Math::Luminance(plain[i]) == doctest::Approx(Math::Luminance(plain[0])).epsilon(0.01));
+			const CopyVariation v = VariationAt(boxes[i].Transform().Translation, 1.0f);
+			const float ratio = Math::Luminance(varied[i]) / Math::Luminance(plain[i]);
+			CAPTURE(v.Shade);
+			CAPTURE(ratio);
+			// Lighter where the copy is lighter, darker where darker (the tone curve bends the ratio, not its side).
+			if (v.Shade > 0.03f)
+				CHECK(ratio > 1.0f);
+			if (v.Shade < -0.03f)
+				CHECK(ratio < 1.0f);
+			// Warmer: redder than blue.
+			if (v.Warmth > 0.03f)
+				CHECK(varied[i].r > varied[i].b);
+			if (v.Warmth < -0.03f)
+				CHECK(varied[i].r < varied[i].b);
+			lightest = std::max(lightest, ratio);
+			darkest = std::min(darkest, ratio);
+			// The guards read the copy's albedo as drawn.
+			CHECK(provider.GetSurface(boxes[i].GetUUID()).Albedo ==
+				  doctest::Approx(Math::Luminance(glm::vec3(0.4f)) * VariationAlbedo(v)).epsilon(0.001));
+		}
+		CHECK(lightest - darkest > 0.1f); // the row is visibly uneven
 	}
 
 	TEST_CASE("Sixteen shadowed lamps in view all light the floor, and the light gem agrees with the picture under each")

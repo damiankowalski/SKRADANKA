@@ -160,7 +160,8 @@ namespace Penumbra::GPU {
 		float Parallax = 0.0f;    // MaterialComponent::Parallax (0 for glTF materials)
 		// The decals whose box meets the draw's (bit i: g_Decals[i]); with AllDecals, every one (more than 64).
 		glm::uvec2 DecalMask{ 0u };
-		glm::vec2 Padding{ 0.0f };
+		// This copy's variation (MeshComponent::Variation, Scene/VariationUtils.h): x Shade, y Warmth; 0, 0 none.
+		glm::vec2 Variation{ 0.0f };
 	};
 	static_assert(sizeof(DrawConstants) == 128, "DrawConstants must match Common.hlsli");
 

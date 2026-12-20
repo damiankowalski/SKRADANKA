@@ -78,4 +78,16 @@ stone is judged against the stone as drawn. The gloss is the picture's only, as 
 matte. A few instructions per pixel: no measurable cost. The street (`Scenes/Street.pscene`) is wet at 0.85, puddles
 at 0.35.
 
+## Per-copy variation
+
+`MeshComponent::Variation` (0..1): copies of one prop differ a little by where they stand. The renderer seeds each
+copy from its world origin rounded to the centimetre (`Scene/VariationUtils.h`, `VariationAt`): a shade (the albedo
+times 1 +- up to 0.22) and a warmth (red up and blue down, or the reverse, by up to 0.08), carried in the instance's
+constants (`DrawConstants::Variation`), so copies stay one instanced draw. `GetSurface` (`shaders/Mesh.hlsl`) tints the
+albedo by `VariationTint` and makes a darker (grimier) copy a little rougher. Perception reads the tint's luminance
+(`VariationAlbedo`) on the copy's albedo: a thief against a dark crate is judged against the crate as drawn. The
+roughness is the picture's only. Skinned meshes are never varied. No measurable cost. `Tools/BuildDemoProject.py`
+gives each prop family its amount (`PROP_VARIATION`: crates, sacks and pottery 1, furniture 0.5-0.8, the building's
+own pieces, doors and what glows none); the prop lab shows the props as made.
+
 Tests: `RendererTests.cpp` ("Wet after rain: static surfaces darken ... puddles only in hollows").
