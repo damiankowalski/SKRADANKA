@@ -10,19 +10,19 @@ to measure, High's budget is translated to the M1 Pro: the 3060 has about twice 
 against 200 GB/s) and 1080p has 1.44 times 1600 x 900's pixels, so 60 frames on the 3060 at 1080p is about **23 ms of the
 M1 Pro's GPU at 1600 x 900** (an estimate within 20-30%: MoltenVK against D3D12). Medium's are the renderer's defaults.
 
-| Level | Sun's maps (cascades, reach) | Spot / point maps | Fog grid | Shadow maps' memory |
-|---|---|---|---|---|
-| Low | 1024 (3, 40 m) | 512 / 128 | 120 x 68 x 48 | about 80 MB |
-| Medium | 2048 (4, 60 m) | 1024 / 256 | 160 x 90 x 64 | about 300 MB |
-| High | 3072 (4, 80 m) | 2048 / 512 | 160 x 90 x 64 | about 800 MB |
-| Ultra | 4096 (4, 100 m) | 2048 / 512 | 240 x 135 x 96 | about 1 GB |
+| Level | Sun's maps (cascades, reach) | Spot / point maps | Fog grid | Shadow maps' memory | Edges |
+|---|---|---|---|---|---|
+| Low | 1024 (3, 40 m) | 512 / 128 | 120 x 68 x 48 | about 80 MB | edge smoothing |
+| Medium | 2048 (4, 60 m) | 1024 / 256 | 160 x 90 x 64 | about 300 MB | temporal anti-aliasing |
+| High | 3072 (4, 80 m) | 2048 / 512 | 160 x 90 x 64 | about 800 MB | temporal anti-aliasing |
+| Ultra | 4096 (4, 100 m) | 2048 / 512 | 240 x 135 x 96 | about 1 GB | temporal anti-aliasing |
 
 The level is the user's (`Settings.json` `Quality`, F3/F4 panel "Picture quality", `--quality` for one run);
 `SceneRenderer::SetQuality` remakes the shadow maps and the fog's grid (every lamp's map is drawn again once). Only
 the picture changes: the guards read the shared light, fog and room math, never a map's resolution, and the player's
 fog of war (`EyeMapResolution`) is the same at every level. On the M1 Pro High costs about 1 ms more than Medium and
-looks nearly the same today (3 of 1.44 million pixels differ in the tavern): it is where the coming work goes
-(temporal anti-aliasing, bounced light, every torch's shadow). A finer fog grid costs 1.4 ms and shows nothing in
+looks nearly the same as Medium in the tavern and the street: it is where the coming work goes (bounced light, every
+torch's shadow). A finer fog grid costs 1.4 ms and shows nothing in
 these scenes, so only Ultra has it. Each scene's drive budgets Medium and High (`docs/Automation.md`).
 
 ## Texture compression
@@ -63,8 +63,35 @@ each edge its brightness shows: where the 3 x 3 neighbourhood's contrast passes 
 brightness (a Sobel kernel) gives the edge's direction, and two pairs of samples along it (half a pixel and 1.75
 pixels away) are blended in by the contrast. A lone bright or dark pixel (a thin rail, a spark) is softened less, so it
 does not vanish. There is no history, so nothing smears when the camera or a guard moves; what it does not fix is the
-shimmer of thin detail from frame to frame (temporal anti-aliasing, still on the Roadmap). About 0.12 ms at 1600 x 900
-on the Mac. `SceneRendererSettings::EdgeSmoothing`, `--debug-ui noedgesmooth` to compare.
+shimmer of thin detail from frame to frame. About 0.12 ms at 1600 x 900 on the Mac. It is what Low uses; from Medium up
+the temporal anti-aliasing below takes its place. `SceneRendererSettings::EdgeSmoothing`, `--debug-ui noedgesmooth` to
+compare.
+
+## Temporal anti-aliasing
+
+Every frame the camera moves by a fraction of a pixel (`Renderer/TemporalAA.h`: eight points of the Halton 2, 3
+sequence, the same every run), so over a few frames each pixel sees several points of what it covers.
+`shaders/TemporalAA.hlsl` blends the frame into the picture of the frames before it (the history, a tenth of the new
+frame where nothing moves), following each point to where it was:
+
+* **Motion vectors**: the prepass (`Mesh.hlsl`, `PSPrepass`) writes each pixel's move on screen since the last frame,
+  from the camera then and now and each mesh's world matrix then and now (`DrawConstants::PrevWorldRow*`, kept by entity
+  in `SceneRenderer`). A skinned body moves by its entity only: its limbs' own swing is caught by the next step. Where
+  nothing was drawn (the sky) the camera's turn alone moves the pixel.
+* **No trail**: the history is clipped to the colours of the frame's own 3 x 3 neighbourhood (in YCoCg, along the line
+  to their mean), so what came into view or changed takes its new colour at once. Fast movers take more of the new frame.
+  The history is sampled with a Catmull-Rom filter, which keeps it sharp frame after frame.
+* **Fire stays alive**: flames change every frame and blended with the frames before they would burn dimmer and smear,
+  so they are drawn over the result (into a copy, never into the history), unjittered.
+* **A fresh start**: no history on the first frame, after a cut (the camera moved more than 2 m in a frame), a new
+  scene, a resize or a change of quality: that frame is drawn unjittered and stands alone.
+
+Drawn after it, unjittered: the fire, the bloom, the tone curve, the fog of war's mask and the HUD (`Effects.hlsl` uses
+`ViewProjNoJitter` for world-space HUD and debug lines). Guards are untouched: it is a picture-only pass.
+On from Medium up (`RenderQuality.cpp`); `SceneRendererSettings::TemporalAA`, `--debug-ui notaa` to compare. Cost on the
+M1 Pro at 1600 x 900: about 0.35 ms of GPU (tavern 15.8 -> 16.2 ms, street 11.1 -> 11.5 ms, medians of A/B runs);
+4 textures of the screen's size (the motion vectors, two histories, the picture under the fire), about 40 MB at
+1600 x 900.
 
 ## Contact shadows
 

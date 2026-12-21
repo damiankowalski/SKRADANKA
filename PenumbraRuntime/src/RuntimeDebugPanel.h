@@ -108,6 +108,7 @@ namespace Penumbra {
 		bool m_NoLod = false;               // --debug-ui nolod
 		bool m_NoCompression = false;       // --debug-ui nocompress
 		bool m_NoEdgeSmoothing = false;     // --debug-ui noedgesmooth
+		bool m_NoTemporalAA = false;        // --debug-ui notaa
 		PerformanceMonitor m_Monitor;
 		PerformanceSample m_PendingSample;
 		std::ofstream m_PerformanceLog;

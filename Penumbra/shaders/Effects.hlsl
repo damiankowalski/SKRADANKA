@@ -80,7 +80,8 @@ FlameOutput VSFlame(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID
 	// Widen the quad: the flame shape is narrower than the billboard.
 	float3 world = base + right * (corner.x * radius * 1.6 + sway) + float3(0, corner.y * height, 0) + toCamera * (0.02 * layer);
 	FlameOutput output;
-	output.Position = mul(g_View.ViewProj, float4(world, 1.0));
+	// The steady camera: with the temporal anti-aliasing the fire is drawn over its result.
+	output.Position = mul(g_View.ViewProjNoJitter, float4(world, 1.0));
 	output.Local = float2(corner.x * 1.6, corner.y);
 	output.Layer = layer;
 	output.Depth = output.Position.w;
@@ -177,7 +178,8 @@ OverlayOutput VSOverlay2D(OverlayVertex input)
 OverlayOutput VSOverlay3D(OverlayVertex input)
 {
 	OverlayOutput output;
-	output.Position = mul(g_View.ViewProj, float4(input.Position, 1.0));
+	// Drawn after the temporal anti-aliasing: the steady camera, not this frame's jittered one.
+	output.Position = mul(g_View.ViewProjNoJitter, float4(input.Position, 1.0));
 	output.Color = input.Color;
 	output.TexCoord = input.TexCoord;
 	return output;
