@@ -276,6 +276,28 @@ TEST_SUITE("InputScript")
 		std::tie(failures, line) = run(budget, nullptr);
 		CHECK(failures == 1);
 
+		// By quality level: the running level's limits, none for a level without them.
+		const std::string byLevel = "{\"budget\": {\"medium\": {\"draws\": 900}, \"high\": {\"gpu_ms\": 23}}, \"seconds\": 0.5, \"message\": \"b\"}\n";
+		auto runAt = [&](const std::string& quality, InputScriptFrame frame) {
+			std::optional<InputScript> script = InputScript::Parse(byLevel, error);
+			REQUIRE_MESSAGE(script, error);
+			InputScriptView view;
+			view.Quality = quality;
+			view.LastFrame = [&]() { return std::optional<InputScriptFrame>(frame); };
+			for (int i = 0; i < 100 && !script->IsDone(); i++)
+				script->Update(0.1f, scene, view);
+			return std::pair(script->GetFailures(), script->GetReport().back());
+		};
+		CHECK(runAt("medium", InputScriptFrame{ 30.0f, 30.0f, 800u, true }).first == 0); // Medium judges the draws only
+		CHECK(runAt("medium", InputScriptFrame{ 10.0f, 10.0f, 1000u, true }).first == 1);
+		CHECK(runAt("high", InputScriptFrame{ 10.0f, 25.0f, 1000u, true }).first == 1); // High judges the GPU only
+		CHECK(runAt("high", InputScriptFrame{ 10.0f, 20.0f, 5000u, true }).first == 0);
+		const auto [ultraFailures, ultraLine] = runAt("ultra", InputScriptFrame{ 99.0f, 99.0f, 9999u, true });
+		CHECK(ultraFailures == 0);
+		CHECK(ultraLine.find("no budget for the ultra quality level") != std::string::npos);
+		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"best\": {\"draws\": 1}}}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"medium\": {\"fps\": 60}}}\n", error));
+
 		CHECK_FALSE(InputScript::Parse("{\"budget\": {}}\n", error));
 		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"draws\": -1}}\n", error));
 		CHECK_FALSE(InputScript::Parse("{\"budget\": {\"draws\": 10}, \"seconds\": 0}\n", error));

@@ -62,7 +62,7 @@ line per check. One JSON object per line:
 | `{"click_ui": "Effects"}` | a click in the middle of the widget marked `Effects` this frame; a missing one fails |
 | `{"expect": "return ...", "message": "..."}` | Lua that must return true (globals carry values between steps) |
 | `{"screenshot": "build/drive/x.png"}` | the window with the HUD (the 3D picture when headless) |
-| `{"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "..."}` | the scene's frame budget: the medians over the next seconds (the first frame left out, so a screenshot's read-back does not count) must stay within each limit given. Draw calls are judged in every run; the frame and GPU times only in a window on a real GPU (a headless or software run's times say nothing about the game's: there the line says "not timed here", and the step ends after 10 frames, which settle the draws). Nothing rendered fails |
+| `{"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "..."}` | the scene's frame budget: the medians over the next seconds (the first frame left out, so a screenshot's read-back does not count) must stay within each limit given. Draw calls are judged in every run; the frame and GPU times only in a window on a real GPU (a headless or software run's times say nothing about the game's: there the line says "not timed here", and the step ends after 10 frames, which settle the draws). Nothing rendered fails. By quality level: `{"budget": {"medium": {...}, "high": {...}}}`, the running level's limits (`--quality`; a level without any is not judged) |
 
 **Before an interactive scene goes to the owner** (a lab, a menu, anything with a panel or controls), the agent writes
 a drive for what the owner will do in it, runs it **windowed** on the Mac (a Retina window catches what a headless run
@@ -73,9 +73,11 @@ cannot: window units against framebuffer pixels) and looks at its screenshots; t
 build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/AudioLab.pscene --drive DemoProject/Drives/AudioLab.jsonl
 ```
 
-**A scene's frame budget** lives in its drive: a `budget` step where the scene is busiest to draw, its limits about a
-fifth over what the owner's machine (M1 Pro, windowed at 1600 x 900) measures, the measures in a comment above it
-(`DemoProject/Drives/Street.jsonl`, `Tavern.jsonl`). The windowed run before handing a scene over checks the times;
+**A scene's frame budget** lives in its drive: a `budget` step where the scene is busiest to draw, by quality level.
+Medium's limits are about a fifth over what the owner's machine (M1 Pro, windowed at 1600 x 900) measures; High's are
+the target card's, an RTX 3060 at 1080p, translated to the M1 Pro (23 ms of GPU; `docs/Rendering.md`, "Quality
+levels"); the measures sit in a comment above it (`DemoProject/Drives/Street.jsonl`, `Tavern.jsonl`). Run it with
+`--quality high` too before handing a scene over. The windowed run before handing a scene over checks the times;
 CTest's headless runs check the draw calls on every platform. A change that pushes a scene over its budget either
 pays for itself elsewhere or comes with a new budget the owner agreed to.
 

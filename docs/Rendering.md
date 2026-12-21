@@ -2,6 +2,29 @@
 
 How the renderer treats what it is given, where that is not obvious from the components (`docs/Components.md`).
 
+## Quality levels
+
+`Renderer/RenderQuality.h`: Low, Medium, High, Ultra. The owner's decision (2026-12-20): the game targets an
+**RTX 3060 at 1080p** for High at 60 frames a second; the owner's M1 Pro plays Medium at 60 at 1600 x 900. With no 3060
+to measure, High's budget is translated to the M1 Pro: the 3060 has about twice its GPU (12.7 against 5.2 TFLOPS, 360
+against 200 GB/s) and 1080p has 1.44 times 1600 x 900's pixels, so 60 frames on the 3060 at 1080p is about **23 ms of the
+M1 Pro's GPU at 1600 x 900** (an estimate within 20-30%: MoltenVK against D3D12). Medium's are the renderer's defaults.
+
+| Level | Sun's maps (cascades, reach) | Spot / point maps | Fog grid | Shadow maps' memory |
+|---|---|---|---|---|
+| Low | 1024 (3, 40 m) | 512 / 128 | 120 x 68 x 48 | about 80 MB |
+| Medium | 2048 (4, 60 m) | 1024 / 256 | 160 x 90 x 64 | about 300 MB |
+| High | 3072 (4, 80 m) | 2048 / 512 | 160 x 90 x 64 | about 800 MB |
+| Ultra | 4096 (4, 100 m) | 2048 / 512 | 240 x 135 x 96 | about 1 GB |
+
+The level is the user's (`Settings.json` `Quality`, F3/F4 panel "Picture quality", `--quality` for one run);
+`SceneRenderer::SetQuality` remakes the shadow maps and the fog's grid (every lamp's map is drawn again once). Only
+the picture changes: the guards read the shared light, fog and room math, never a map's resolution, and the player's
+fog of war (`EyeMapResolution`) is the same at every level. On the M1 Pro High costs about 1 ms more than Medium and
+looks nearly the same today (3 of 1.44 million pixels differ in the tavern): it is where the coming work goes
+(temporal anti-aliasing, bounced light, every torch's shadow). A finer fog grid costs 1.4 ms and shows nothing in
+these scenes, so only Ultra has it. Each scene's drive budgets Medium and High (`docs/Automation.md`).
+
 ## Texture compression
 
 Textures are block-compressed on the GPU (A6 in `docs/research/MissionOne.md`): a quarter of the memory of 8-bit RGBA,

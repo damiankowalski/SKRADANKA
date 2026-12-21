@@ -207,11 +207,28 @@ namespace Penumbra {
 		}
 	}
 
+	RenderQuality RuntimeLayer::DesiredQuality()
+	{
+		if (m_DebugPanel && m_DebugPanel->ConsumeQualityChange())
+			m_Options.Quality.reset(); // chosen in the panel: the user's setting from now on
+		if (m_Options.Quality)
+			return *m_Options.Quality;
+		if (std::optional<RenderQuality> quality = RenderQualityFromName(m_Settings.Quality))
+			return *quality;
+		if (!m_WarnedQuality)
+		{
+			PN_CORE_WARN("Unknown picture quality '{}' in the user settings: medium", m_Settings.Quality);
+			m_WarnedQuality = true;
+		}
+		return RenderQuality::Medium;
+	}
+
 	void RuntimeLayer::OnRender()
 	{
 		if (!m_Renderer || !m_Scene)
 			return;
 		UpdateViewportSize();
+		m_Renderer->SetQuality(DesiredQuality());
 		const float aspect = static_cast<float>(m_Renderer->GetViewportWidth()) / static_cast<float>(m_Renderer->GetViewportHeight());
 		RenderDevice& device = Application::Get().GetRenderDevice();
 		if (!m_DebugPanel || !device.HasSwapChain())
@@ -278,6 +295,7 @@ namespace Penumbra {
 			frame.Timed = app.GetWindow() != nullptr && !app.GetRenderDevice().IsWarp();
 			return frame;
 		};
+		view.Quality = m_Renderer ? RenderQualityName(m_Renderer->GetSettings().Quality) : "";
 		return view;
 	}
 

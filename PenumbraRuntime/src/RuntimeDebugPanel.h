@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <utility>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -62,6 +63,8 @@ namespace Penumbra {
 		bool BlocksGameInput() const { return m_PanelOpen || m_FreeLook; }
 		// The cursor state the panel needs, or empty to leave it to the game's scripts.
 		std::optional<bool> GetCursorOverride() const;
+		// True once after the picture quality was chosen in the panel (it then wins over --quality).
+		bool ConsumeQualityChange() { return std::exchange(m_QualityChanged, false); }
 
 		// After the simulation step: records the frame and the noises made in it.
 		void AfterUpdate(Scene& scene, float frameMs, float updateMs);
@@ -95,6 +98,7 @@ namespace Penumbra {
 		Scope<ImGuiHost> m_ImGui;
 		GLFWwindow* m_Window = nullptr;
 		UserSettings& m_Settings;
+		bool m_QualityChanged = false;
 
 		// Performance
 		bool m_ShowPerformance = false;

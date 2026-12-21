@@ -37,6 +37,8 @@ namespace {
 			"  --width <px> --height <px>  resolution\n"
 			"  --render-scale <0.25-1>  the 3D picture's resolution as a part of the window's pixels (default:\n"
 			"                           the user's setting; automatic = one 3D pixel per window unit)\n"
+			"  --quality <level>        the picture's quality: low, medium, high (the target card, an RTX 3060\n"
+			"                           at 1080p), ultra (default: the user's setting, else medium)\n"
 			"  --window-screenshot <file.png>  with --frames: save the window's last frame, UI included\n"
 			"  --drive <file.jsonl>     play the run from a script of keys, clicks, checks and screenshots\n"
 			"                           (docs/Automation.md); exit 0 when every check passed\n"
@@ -130,6 +132,16 @@ namespace {
 		options.DebugToolsOpen = args.GetValue("debug-ui").value_or("");
 		if (args.GetValue("render-scale"))
 			options.RenderScale = std::clamp(ParseFloat(args, "render-scale", 1.0f), UserSettings::MinRenderScale, UserSettings::MaxRenderScale);
+		if (const std::optional<std::string> quality = args.GetValue("quality"))
+		{
+			options.Quality = RenderQualityFromName(*quality);
+			if (!options.Quality)
+			{
+				PN_CORE_CRITICAL("--quality: '{}' is not low, medium, high or ultra", *quality);
+				Log::Shutdown();
+				return 1;
+			}
+		}
 		if (const std::optional<std::string> values = args.GetValue("set"))
 		{
 			if (!ParseGameValues(*values, options.GameValues, error))
