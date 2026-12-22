@@ -22,6 +22,7 @@ set(PENUMBRA_SHADERS
     "BlitPS|Post.hlsl|PSBlit|ps_6_0"
     "EdgeSmoothPS|Post.hlsl|PSEdgeSmooth|ps_6_0"
     "TemporalResolvePS|TemporalAA.hlsl|PSTemporalResolve|ps_6_0"
+    "UpscaleDepthPS|TemporalAA.hlsl|PSUpscaleDepth|ps_6_0"
     "SmokePS|Effects.hlsl|PSSmoke|ps_6_0"
     "FlameVS|Effects.hlsl|VSFlame|vs_6_0"
     "FlamePS|Effects.hlsl|PSFlame|ps_6_0"

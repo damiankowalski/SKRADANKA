@@ -16,16 +16,17 @@ namespace Penumbra {
 			float ShadowDistance;
 			uint32_t FogGridWidth, FogGridHeight, FogGridDepth;
 			bool TemporalAA;
+			float SceneScale;
 		};
 
 		// Shadow maps (depth, 4 bytes a texel; the lamps' maps twice, with their still layers): Medium about 300 MB,
 		// High about 800 MB, Ultra about 1 GB. The fog's grid keeps the screen's 16:9 shape; a finer one than Medium's
 		// costs about 1.4 ms on the M1 Pro and shows nothing in the tavern or the street, so only Ultra has it.
 		constexpr QualityLevel Levels[] = {
-			{ "low", 1024, 512, 128, 3, 40.0f, 120, 68, 48, false },
-			{ "medium", 2048, 1024, 256, 4, 60.0f, 160, 90, 64, true },
-			{ "high", 3072, 2048, 512, 4, 80.0f, 160, 90, 64, true },
-			{ "ultra", 4096, 2048, 512, 4, 100.0f, 240, 135, 96, true },
+			{ "low", 1024, 512, 128, 3, 40.0f, 120, 68, 48, false, 1.0f },
+			{ "medium", 2048, 1024, 256, 4, 60.0f, 160, 90, 64, true, 0.75f },
+			{ "high", 3072, 2048, 512, 4, 80.0f, 160, 90, 64, true, 1.0f },
+			{ "ultra", 4096, 2048, 512, 4, 100.0f, 240, 135, 96, true, 1.0f },
 		};
 
 		const QualityLevel& LevelOf(RenderQuality quality) { return Levels[static_cast<size_t>(quality)]; }
@@ -60,6 +61,7 @@ namespace Penumbra {
 		settings.FogGridHeight = level.FogGridHeight;
 		settings.FogGridDepth = level.FogGridDepth;
 		settings.TemporalAA = level.TemporalAA;
+		settings.SceneScale = level.SceneScale;
 	}
 
 }

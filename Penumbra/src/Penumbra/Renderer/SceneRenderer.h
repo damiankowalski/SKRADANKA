@@ -80,6 +80,12 @@ namespace Penumbra {
 		// fine texture stop crawling; the edge smoothing above is left out while it is on. Off on Low (RenderQuality.h);
 		// --debug-ui notaa to compare.
 		bool TemporalAA = true;
+		// Upscaling: the share of the screen's width and height the scene is drawn at (0.5 to 1); the temporal
+		// anti-aliasing gathers the full-size picture from the jittered frames (docs/Rendering.md). The HUD, the fire, the
+		// bloom and the tone curve stay full size. Without TemporalAA the scene is always drawn full size. A picture of
+		// one frame has nothing to gather from: draw stills at 1. --debug-ui scale100 to compare. (The user's render scale,
+		// UserSettings::RenderScale, is another thing: the size of the whole viewport, the HUD included.)
+		float SceneScale = 0.75f;
 		LodThresholds Lods;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
@@ -117,6 +123,8 @@ namespace Penumbra {
 		void SetViewportSize(uint32_t width, uint32_t height);
 		uint32_t GetViewportWidth() const { return m_Width; }
 		uint32_t GetViewportHeight() const { return m_Height; }
+		// The size the last frame's scene was drawn at (SceneRendererSettings::SceneScale of the viewport's).
+		glm::uvec2 GetRenderSize() const { return { m_RenderWidth, m_RenderHeight }; }
 
 		void Render(Scene& scene, const RenderCamera& camera);
 		void Present(nvrhi::IFramebuffer* target);
@@ -143,6 +151,10 @@ namespace Penumbra {
 		bool SaveScreenshot(const std::filesystem::path& path);
 
 	private:
+		// The size the scene should be drawn at with the settings as they are.
+		glm::uvec2 DesiredRenderSize() const;
+		void CreateTargets(); // at the viewport's size and DesiredRenderSize(), once the GPU is idle
+
 		struct Impl;
 		Scope<Impl> m_Impl;
 
@@ -151,6 +163,8 @@ namespace Penumbra {
 		DebugDraw m_DebugDraw;
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
+		uint32_t m_RenderWidth = 0; // the size the scene is drawn at (SceneRendererSettings::SceneScale)
+		uint32_t m_RenderHeight = 0;
 		nvrhi::TextureHandle m_Output;
 	};
 

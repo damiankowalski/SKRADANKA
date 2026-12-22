@@ -6,6 +6,9 @@
 // covers. This pass blends the frame into the picture of the frames before it (the history), followed to where each
 // point was by the motion vectors, and keeps the history only as far as the frame's own neighbourhood allows: what
 // came into view or changed takes the new colour at once instead of leaving a trail.
+// Upscaling: with SceneRendererSettings::SceneScale below 1 the frame has fewer pixels than the history and the picture
+// (ViewportSize against OutputSize). Each output pixel then takes the drawn pixels around it by their distance, and
+// counts the frame by how near the nearest one lies: over the jitter's frames every output pixel gets its own samples.
 //   t0 this frame (HDR, jittered), t1 the history (HDR, resolved), t2 the motion vectors (Mesh.hlsl, PSPrepass).
 //   Params0: x 1 when the history is usable, y the share of the new frame (the rest is the history's).
 // =============================================================================================
@@ -38,7 +41,7 @@ float Weight(float3 c)
 // every frame), from five bilinear samples.
 float3 SampleHistory(float2 uv)
 {
-	float2 size = g_View.ViewportSize;
+	float2 size = g_View.OutputSize;
 	float2 position = uv * size;
 	float2 centre = floor(position - 0.5) + 0.5;
 	float2 f = position - centre;
@@ -47,7 +50,7 @@ float3 SampleHistory(float2 uv)
 	float2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
 	float2 w3 = f * f * (-0.5 + 0.5 * f);
 	float2 w12 = w1 + w2;
-	float2 texel = g_View.InvViewportSize;
+	float2 texel = g_View.InvOutputSize;
 	float2 p0 = (centre - 1.0) * texel;
 	float2 p3 = (centre + 2.0) * texel;
 	float2 p12 = (centre + w2 / w12) * texel;
@@ -77,8 +80,13 @@ ResolveOutput Output(float3 color)
 
 ResolveOutput PSTemporalResolve(FullscreenOutput input)
 {
-	int2 pixel = int2(input.Position.xy);
-	float3 current = g_Current.Load(int3(pixel, 0)).rgb;
+	// Drawn at the output's size, a pixel's colour is its own texel (its jitter is the anti-aliasing). Drawn smaller,
+	// `at` is where this output pixel lies in the frame, moved by the frame's jitter.
+	const bool upscale = g_View.ViewportSize.x < g_View.OutputSize.x || g_View.ViewportSize.y < g_View.OutputSize.y;
+	const float2 at = upscale ? input.TexCoord * g_View.ViewportSize + g_View.Jitter * float2(0.5, -0.5) * g_View.ViewportSize : input.Position.xy;
+	const int2 pixel = clamp(int2(floor(at)), int2(0, 0), int2(g_View.ViewportSize) - 1);
+	// The frame alone, for where there is no history.
+	float3 current = upscale ? g_Current.SampleLevel(g_LinearClamp, at * g_View.InvViewportSize, 0).rgb : g_Current.Load(int3(pixel, 0)).rgb;
 	if (g_Post.Params0.x < 0.5)
 		return Output(current);
 
@@ -87,15 +95,25 @@ ResolveOutput PSTemporalResolve(FullscreenOutput input)
 	float3 mean = 0.0, square = 0.0;
 	float2 motion = 0.0;
 	float fastest = -1.0;
+	const float2 toOutput = g_View.OutputSize * g_View.InvViewportSize;
+	float3 gathered = 0.0;
+	float gatheredWeight = 0.0, nearest = 0.0;
 	[unroll] for (int y = -1; y <= 1; y++)
 	{
 		[unroll] for (int x = -1; x <= 1; x++)
 		{
-			int2 at = clamp(pixel + int2(x, y), int2(0, 0), int2(g_View.ViewportSize) - 1);
-			float3 c = ToYCoCg(g_Current.Load(int3(at, 0)).rgb);
+			const int2 texel = clamp(pixel + int2(x, y), int2(0, 0), int2(g_View.ViewportSize) - 1);
+			const float3 colour = g_Current.Load(int3(texel, 0)).rgb;
+			// A bell about one output pixel wide: near 0 a pixel and a half away.
+			const float2 away = (float2(texel) + 0.5 - at) * toOutput;
+			const float near = exp(-2.29 * dot(away, away));
+			gathered += colour * near * Weight(colour);
+			gatheredWeight += near * Weight(colour);
+			nearest = max(nearest, near);
+			float3 c = ToYCoCg(colour);
 			mean += c;
 			square += c * c;
-			float2 m = g_Motion.Load(int3(at, 0));
+			float2 m = g_Motion.Load(int3(texel, 0));
 			if (m.x > NoMotion * 0.5)
 			{
 				float speed = dot(m, m);
@@ -121,7 +139,7 @@ ResolveOutput PSTemporalResolve(FullscreenOutput input)
 		motion = (now.xy / now.w - then.xy / max(then.w, 1e-5)) * float2(0.5, -0.5);
 	}
 
-	float2 previousUV = input.TexCoord - motion;
+	const float2 previousUV = input.TexCoord - motion;
 	if (any(previousUV < 0.0) || any(previousUV > 1.0))
 		return Output(current); // it was off screen: nothing to keep
 
@@ -136,11 +154,25 @@ ResolveOutput PSTemporalResolve(FullscreenOutput input)
 		history = mean + offset / most;
 	history = FromYCoCg(history);
 
+	if (upscale)
+		current = gathered / max(gatheredWeight, 1e-6);
+
 	// The new frame's share: more of it where things move fast (less blur on moving edges).
-	float speedPixels = length(motion * g_View.ViewportSize);
-	float share = lerp(g_Post.Params0.y, 0.5, saturate(speedPixels / 32.0));
+	float speedPixels = length(motion * g_View.OutputSize);
+	float share = lerp(g_Post.Params0.y * (upscale ? nearest : 1.0), 0.5, saturate(speedPixels / 32.0));
 	float wc = Weight(current) * share;
 	float wh = Weight(history) * (1.0 - share);
 	float3 result = (current * wc + history * wh) / max(wc + wh, 1e-5);
 	return Output(max(result, 0.0));
+}
+
+// =============================================================================================
+// The depth brought up to the picture's size (upscaling only), for what is drawn over the resolved picture and hidden
+// behind the scene: the fire, the world-space HUD, the debug lines. t0: the depth as drawn. Nearest texel: a blend of a
+// near and a far depth would be a surface that is not there.
+// =============================================================================================
+
+float PSUpscaleDepth(FullscreenOutput input) : SV_Depth
+{
+	return g_Current.SampleLevel(g_PointClamp, input.TexCoord + g_View.Jitter * float2(0.5, -0.5), 0).x;
 }

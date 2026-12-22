@@ -80,8 +80,14 @@ namespace Penumbra::GPU {
 		glm::vec2 Jitter{ 0.0f };
 		glm::mat4 ViewProjNoJitter{ 1.0f };
 		glm::mat4 PrevViewProjNoJitter{ 1.0f };
+		// Upscaling (docs/Rendering.md): the picture's size on screen. ViewportSize is the size the scene is drawn at,
+		// smaller by SceneRendererSettings::SceneScale while the temporal anti-aliasing brings it up; else the same.
+		glm::vec2 OutputSize{ 1.0f };
+		glm::vec2 InvOutputSize{ 1.0f };
+		float TextureDetail = 1.0f; // scales the texture gradients: mips picked for the output's pixels, not the drawn ones
+		float UpscalePad[3] = {};
 	};
-	static_assert(sizeof(ViewConstants) == 992, "ViewConstants must match Common.hlsli");
+	static_assert(sizeof(ViewConstants) == 1024, "ViewConstants must match Common.hlsli");
 
 	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume

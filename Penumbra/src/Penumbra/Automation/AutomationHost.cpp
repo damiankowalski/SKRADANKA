@@ -77,7 +77,12 @@ namespace Penumbra {
 		if (!m_Renderer)
 		{
 			if (RenderDevice* device = GetRenderDevice())
-				m_Renderer = CreateScope<SceneRenderer>(*device);
+			{
+				// Screenshots here are single frames, with nothing for the upscaling to gather from: full size.
+				SceneRendererSettings settings;
+				settings.SceneScale = 1.0f;
+				m_Renderer = CreateScope<SceneRenderer>(*device, settings);
+			}
 		}
 		return m_Renderer.get();
 	}

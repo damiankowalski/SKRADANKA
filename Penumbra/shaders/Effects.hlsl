@@ -168,7 +168,7 @@ struct OverlayOutput
 OverlayOutput VSOverlay2D(OverlayVertex input)
 {
 	OverlayOutput output;
-	float2 ndc = input.Position.xy * g_View.InvViewportSize * float2(2.0, -2.0) + float2(-1.0, 1.0);
+	float2 ndc = input.Position.xy * g_View.InvOutputSize * float2(2.0, -2.0) + float2(-1.0, 1.0);
 	output.Position = float4(ndc, 0.0, 1.0);
 	output.Color = input.Color;
 	output.TexCoord = input.TexCoord;

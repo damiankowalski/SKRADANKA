@@ -62,6 +62,7 @@ namespace {
 			// Each frame alone: most tests compare frames pixel for pixel, which the temporal anti-aliasing's jitter and
 			// history would blend (its own tests turn it on).
 			settings.TemporalAA = false;
+			settings.SceneScale = 1.0f; // and full size when they do (the upscaling has its own tests)
 			Renderer = CreateScope<SceneRenderer>(*Device, settings);
 			Renderer->SetViewportSize(Width, Height);
 			SceneInstance.SetAudioDeviceEnabled(false);
@@ -612,6 +613,8 @@ TEST_SUITE("Renderer")
 		CHECK(medium.PointShadowResolution == defaults.PointShadowResolution);
 		CHECK(medium.FogGridWidth == defaults.FogGridWidth);
 		CHECK(medium.ShadowDistance == defaults.ShadowDistance);
+		CHECK(medium.TemporalAA == defaults.TemporalAA);
+		CHECK(medium.SceneScale == defaults.SceneScale);
 		SceneRendererSettings low = defaults, high = defaults;
 		ApplyRenderQuality(RenderQuality::Low, low);
 		ApplyRenderQuality(RenderQuality::High, high);
@@ -2068,6 +2071,8 @@ TEST_SUITE("Renderer")
 			aspect, 0.5f, 50.0f);
 
 		fixture.Renderer->GetSettings().TemporalAA = true;
+		SUBCASE("full size") { fixture.Renderer->GetSettings().SceneScale = 1.0f; }
+		SUBCASE("upscaled") { fixture.Renderer->GetSettings().SceneScale = 0.75f; }
 		const glm::uvec2 start = RendererFixture::ToPixel(above, { -3.0f, 0.0f, 0.0f });
 		std::vector<uint8_t> pixels;
 		for (int frame = 0; frame < 16; frame++)
@@ -2095,6 +2100,134 @@ TEST_SUITE("Renderer")
 		}
 		const glm::uvec2 now = RendererFixture::ToPixel(above, { 0.0f, 0.0f, 0.0f });
 		CHECK(RendererFixture::Pixel(pixels, now.x, now.y).r == doctest::Approx(boxShade).epsilon(0.03)); // and the box where it is, as bright
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Upscaling: the render size and the jitter's length follow the scale, held to sensible values")
+	{
+		CHECK(ScaledRenderSize(1600, 900, 0.75f) == glm::uvec2(1200, 675));
+		CHECK(ScaledRenderSize(1600, 900, 1.0f) == glm::uvec2(1600, 900));
+		CHECK(ScaledRenderSize(1600, 900, 3.0f) == glm::uvec2(1600, 900));
+		CHECK(ScaledRenderSize(1600, 900, 0.01f) == glm::uvec2(800, 450));
+		CHECK(ScaledRenderSize(1600, 900, std::numeric_limits<float>::quiet_NaN()) == glm::uvec2(1600, 900));
+		CHECK(ScaledRenderSize(1, 1, 0.5f) == glm::uvec2(1, 1));
+		CHECK(TemporalJitterPhaseCount(1.0f) == TemporalJitterPhases);
+		CHECK(TemporalJitterPhaseCount(0.75f) == 15);
+		CHECK(TemporalJitterPhaseCount(0.5f) == 32);
+		CHECK(TemporalJitter(15, 15) == TemporalJitter(0, 15));
+		CHECK(TemporalJitter(8, 15) != TemporalJitter(0, 15));
+	}
+
+	TEST_CASE("Upscaling: a scene drawn smaller gathers the full-size picture over frames, in place, with the HUD at full size")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// Thin glowing slats at a slant, about two pixels wide: the detail a smaller picture loses.
+		for (int i = 0; i < 9; i++)
+		{
+			Entity slat = Test::CreateBox(scene, "Slat", { -2.0f + 0.5f * static_cast<float>(i), 0.0f, 0.0f }, { 0.035f, 0.02f, 1.5f }, glm::vec4(1.0f));
+			slat.Transform().Rotation = glm::angleAxis(glm::radians(12.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+			auto& material = slat.AddOrReplaceComponent<MaterialComponent>();
+			material.EmissiveColor = glm::vec3(1.0f);
+			material.EmissiveIntensity = 1.0f;
+		}
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 6.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 50.0f,
+			aspect, 0.5f, 50.0f);
+		auto difference = [](const std::vector<uint8_t>& a, const std::vector<uint8_t>& b) {
+			double sum = 0.0;
+			for (size_t i = 0; i < a.size(); i += 4)
+				sum += std::abs(static_cast<int>(a[i]) - static_cast<int>(b[i]));
+			return sum / static_cast<double>(a.size() / 4);
+		};
+		SceneRendererSettings& settings = fixture.Renderer->GetSettings();
+		settings.EdgeSmoothing = false;
+		auto settle = [&](float scale) {
+			settings.TemporalAA = true;
+			settings.SceneScale = scale;
+			std::vector<uint8_t> pixels;
+			for (int frame = 0; frame < 96; frame++)
+				pixels = fixture.RenderFrame(above);
+			return pixels;
+		};
+
+		const std::vector<uint8_t> full = settle(1.0f);
+		CHECK(fixture.Renderer->GetRenderSize() == glm::uvec2(RendererFixture::Width, RendererFixture::Height));
+		settings.SceneScale = 0.75f;
+		const std::vector<uint8_t> first = fixture.RenderFrame(above); // no history: the small picture stretched
+		CHECK(fixture.Renderer->GetRenderSize() == glm::uvec2(240, 135));
+		const std::vector<uint8_t> gathered = settle(0.75f);
+		MESSAGE("difference from full size: one frame ", difference(first, full), ", gathered ", difference(gathered, full));
+		CHECK(difference(gathered, full) < 0.5 * difference(first, full));
+		// And it stands still: one frame to the next changes little, though each draws other points.
+		double shimmer = 0.0;
+		std::vector<uint8_t> previous = gathered;
+		for (int frame = 0; frame < 15; frame++)
+		{
+			std::vector<uint8_t> next = fixture.RenderFrame(above);
+			shimmer = std::max(shimmer, difference(next, previous));
+			previous = std::move(next);
+		}
+		MESSAGE("frame to frame at most ", shimmer);
+		CHECK(shimmer < 0.25 * difference(first, full));
+
+		// Without the temporal anti-aliasing there is nothing to gather with: full size again.
+		settings.TemporalAA = false;
+		fixture.RenderFrame(above);
+		CHECK(fixture.Renderer->GetRenderSize() == glm::uvec2(RendererFixture::Width, RendererFixture::Height));
+
+		// A HUD rectangle keeps its pixels: laid out for the screen's size, drawn at it.
+		settings.TemporalAA = true;
+		scene.GetOverlay().AddRect(OverlayRect{ { 200.0f, 100.0f }, { 50.0f, 40.0f }, { 0.0f, 1.0f, 0.0f, 1.0f } });
+		const std::vector<uint8_t> hud = fixture.RenderFrame(above);
+		const float scale = scene.GetUIScale();
+		CHECK(scale == doctest::Approx(1.0f));
+		CHECK(RendererFixture::Pixel(hud, 201, 101).g > 0.95f);
+		CHECK(RendererFixture::Pixel(hud, 248, 138).g > 0.95f);
+		CHECK(RendererFixture::Pixel(hud, 198, 98).r == doctest::Approx(RendererFixture::Pixel(hud, 198, 98).g).epsilon(0.02));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Upscaling: the fire drawn over the picture still hides behind what stands before it")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Entity fire = scene.CreateEntity("Fire");
+		auto& flame = fire.AddComponent<FlameComponent>();
+		flame.Height = 2.0f;
+		flame.Radius = 0.8f;
+		flame.Intensity = 4.0f;
+		// A wall over the right half of the flame.
+		Test::CreateBox(scene, "Wall", { 1.0f, 1.0f, 1.0f }, { 1.0f, 2.0f, 0.1f }, glm::vec4(1.0f));
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 1.0f, 6.0f }, Math::LookRotation(glm::vec3(0.0f, 0.0f, -1.0f)), 40.0f, aspect,
+			0.5f, 50.0f);
+		SceneRendererSettings& settings = fixture.Renderer->GetSettings();
+		settings.TemporalAA = true;
+		settings.SceneScale = 0.6f;
+		std::vector<uint8_t> pixels;
+		for (int frame = 0; frame < 4; frame++)
+			pixels = fixture.RenderFrame(camera);
+		float left = 0.0f, right = 0.0f;
+		for (uint32_t y = 0; y < RendererFixture::Height; y++)
+		{
+			for (uint32_t x = 0; x < RendererFixture::Width; x++)
+				(x < RendererFixture::Width / 2 - 1 ? left : right) += x > RendererFixture::Width / 2 - 2 && x < RendererFixture::Width / 2 + 3
+					? 0.0f
+					: RendererFixture::Pixel(pixels, x, y).r;
+		}
+		CHECK(left > 50.0f);
+		CHECK(right < 0.02f * left);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
