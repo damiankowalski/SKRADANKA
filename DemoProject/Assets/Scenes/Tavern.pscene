@@ -131,7 +131,7 @@
           "SkyLight": 0.05,
           "Grime": 0.6,
           "GrimeReach": 0.7,
-          "Bounce": 0.15
+          "Bounce": 0.3
         }
       }
     },

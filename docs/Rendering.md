@@ -159,8 +159,8 @@ is `RoomBox::Fill` (`Scene/RoomUtils.h`); where it falls is traced once, when th
 * Light can leak through a thin partition inside one room by up to a probe's spacing: give each side its own `Room`.
 
 Measured in the tavern on the M1 Pro (18 lamps, 960 probes): 0.1 ms of GPU, about a second when the scene starts, half
-of it loading textures the picture needs anyway. The difference there is small: with 18 lamps spread over the hall the
-bounced light varies about 3.5 times from the darkest corner to the brightest wall, at a `Bounce` of only 0.15.
+of it loading textures the picture needs anyway. With 18 lamps spread over the hall the bounced light varies about 3.5
+times from the darkest corner to the brightest wall: hard to see at a `Bounce` of 0.15, so the hall uses 0.3.
 
 ## Wet surfaces
 

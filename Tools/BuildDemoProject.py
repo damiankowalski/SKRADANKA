@@ -3181,9 +3181,9 @@ TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
 # Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
 # the ceiling (the owner, 2026-12-17: dust where no broom reaches).
 TAVERN_GRIME = (0.6, 0.7)
-# The hall's bounce light (RoomComponent::Bounce): dark stone, wood and soot give back little; 0.15 lifts the shadowed
-# sides of people and furniture and keeps the corners dark enough to hide in (0.3 flattened the room).
-TAVERN_BOUNCE = 0.15
+# The hall's bounce light (RoomComponent::Bounce). Traced light keeps the corners dark, so it can lift the people, the
+# bar and the shelves out of black (the owner, 2026-12-22; spread evenly, 0.3 flattened the room and 0.15 was the most).
+TAVERN_BOUNCE = 0.3
 # Soot over a torch (DecalComponent): a patchy dark smudge on the wall, from the flame to the beams.
 TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "Strength": 0.9, "Softness": 0.45,
                "Breakup": 0.45, "NoiseScale": 0.1}
