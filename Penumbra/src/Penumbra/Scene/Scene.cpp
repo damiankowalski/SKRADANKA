@@ -11,6 +11,7 @@
 #include "Penumbra/Audio/AudioScene.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
+#include "Penumbra/Scene/BounceLight.h"
 #include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 #include "Penumbra/Stim/StimSystem.h"
@@ -391,6 +392,8 @@ namespace Penumbra {
 
 		m_IsUpdating = true;
 		m_PhysicsWorld->Start();
+		m_BounceLight = CreateScope<BounceLight>();
+		m_BounceLight->Bake(*this);
 		// Scenes that declare navmesh settings bake before scripts start (others bake on first use).
 		if (!m_Registry.view<NavMeshComponent>().empty())
 		{
@@ -420,6 +423,7 @@ namespace Penumbra {
 		if (m_AudioScene)
 			m_AudioScene->Stop();
 		m_AudioScene.reset();
+		m_BounceLight.reset();
 		if (m_PhysicsWorld)
 			m_PhysicsWorld->Stop();
 		m_PhysicsWorld.reset();

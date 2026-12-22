@@ -25,13 +25,16 @@ namespace Penumbra {
 			box.Grime = std::isfinite(room.Grime) ? std::clamp(room.Grime, 0.0f, 1.0f) : 0.0f;
 			box.GrimeReach = std::isfinite(room.GrimeReach) ? std::max(room.GrimeReach, 0.01f) : 0.6f;
 			box.Bounce = std::isfinite(room.Bounce) ? std::clamp(room.Bounce, 0.0f, 0.9f) : 0.0f;
+			box.Owner = entity.GetUUID();
 			rooms.push_back(box);
 		}
 
 		// Bounce light: each lamp's flux (4 pi intensity for a point light, the cone's share of it for a spot) goes to
 		// the room it stands in, the smallest holding it.
 		std::vector<glm::vec3> flux(rooms.size(), glm::vec3(0.0f));
-		auto addLamp = [&](const glm::vec3& position, const glm::vec3& power) {
+		std::vector<std::vector<BounceLamp>> lamps(rooms.size());
+		auto addLamp = [&](Entity lamp, const glm::vec3& power) {
+			const glm::vec3 position = scene.GetWorldPosition(lamp);
 			const RoomBox* best = nullptr;
 			float smallest = 0.0f;
 			for (const RoomBox& box : rooms)
@@ -46,27 +49,35 @@ namespace Penumbra {
 				}
 			}
 			if (best)
-				flux[static_cast<size_t>(best - rooms.data())] += power;
+			{
+				const size_t index = static_cast<size_t>(best - rooms.data());
+				flux[index] += power;
+				lamps[index].push_back({ lamp.GetUUID(), best->ToLocal * (position - best->Center), power });
+			}
 		};
 		for (auto [handle, light] : scene.GetRegistry().view<PointLightComponent>().each())
 		{
 			if (light.Enabled && light.Intensity > 0.0f)
-				addLamp(scene.GetWorldPosition(Entity(handle, &scene)), light.Color * (light.Intensity * 4.0f * glm::pi<float>()));
+				addLamp(Entity(handle, &scene), light.Color * (light.Intensity * 4.0f * glm::pi<float>()));
 		}
 		for (auto [handle, light] : scene.GetRegistry().view<SpotLightComponent>().each())
 		{
 			if (!light.Enabled || light.Intensity <= 0.0f)
 				continue;
 			const float cone = 2.0f * glm::pi<float>() * (1.0f - std::cos(glm::radians(std::clamp(light.OuterAngle, 0.0f, 90.0f))));
-			addLamp(scene.GetWorldPosition(Entity(handle, &scene)), light.Color * (light.Intensity * cone));
+			addLamp(Entity(handle, &scene), light.Color * (light.Intensity * cone));
 		}
 		for (size_t i = 0; i < rooms.size(); i++)
 		{
 			RoomBox& box = rooms[i];
 			const glm::vec3 e = box.HalfExtents;
 			const float area = 8.0f * (e.x * e.y + e.y * e.z + e.x * e.z);
-			if (box.Bounce > 0.0f && area > 1e-4f)
-				box.Fill = flux[i] * (box.Bounce / (area * (1.0f - box.Bounce)));
+			if (box.Bounce <= 0.0f || area <= 1e-4f)
+				continue;
+			const float gain = box.Bounce / (area * (1.0f - box.Bounce));
+			box.Fill = flux[i] * gain;
+			if (BounceLight* bounce = scene.GetBounceLight())
+				box.Probes = bounce->Combine(box.Owner, box.HalfExtents, lamps[i], gain);
 		}
 		return rooms;
 	}
@@ -137,7 +148,7 @@ namespace Penumbra {
 		return found ? GrimeAt(*found, point) : 1.0f;
 	}
 
-	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point)
+	BounceSample BounceAt(const std::vector<RoomBox>& rooms, const glm::vec3& point)
 	{
 		const RoomBox* found = nullptr;
 		float smallest = 0.0f;
@@ -152,7 +163,20 @@ namespace Penumbra {
 				smallest = volume;
 			}
 		}
-		return found ? found->Fill : glm::vec3(0.0f);
+		BounceSample sample;
+		if (!found)
+			return sample;
+		if (found->Probes)
+			sample.Faces = found->Probes->Sample(found->ToLocal * (point - found->Center), found->HalfExtents);
+		else
+			sample.Faces.fill(found->Fill);
+		sample.ToLocal = found->ToLocal;
+		return sample;
+	}
+
+	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point, const glm::vec3& normal)
+	{
+		return BounceAt(rooms, point).Facing(normal);
 	}
 
 }

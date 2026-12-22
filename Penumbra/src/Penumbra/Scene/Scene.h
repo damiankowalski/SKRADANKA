@@ -19,6 +19,7 @@
 namespace Penumbra {
 
 	class Entity;
+	class BounceLight;
 	class PhysicsWorld;
 	class ScriptEngine;
 	class AudioScene;
@@ -180,6 +181,8 @@ namespace Penumbra {
 		}
 
 		PhysicsWorld* GetPhysicsWorld() const { return m_PhysicsWorld.get(); }
+		// Where the rooms' lamps' bounce light falls (Scene/BounceLight.h), traced when the scene starts; null in edit mode.
+		BounceLight* GetBounceLight() const { return m_BounceLight.get(); }
 		ScriptEngine* GetScriptEngine() const { return m_ScriptEngine.get(); }
 		AudioScene* GetAudioScene() const { return m_AudioScene.get(); }
 		PerceptionSystem* GetPerceptionSystem() const { return m_PerceptionSystem.get(); }
@@ -217,6 +220,7 @@ namespace Penumbra {
 		std::vector<UUID> m_PendingDestroy;
 
 		Scope<PhysicsWorld> m_PhysicsWorld;
+		Scope<BounceLight> m_BounceLight;
 		Scope<ScriptEngine> m_ScriptEngine;
 		Scope<AudioScene> m_AudioScene;
 		Scope<PerceptionSystem> m_PerceptionSystem;

@@ -1,0 +1,84 @@
+#pragma once
+
+#include "Penumbra/Core/Base.h"
+#include "Penumbra/Core/UUID.h"
+
+#include <glm/glm.hpp>
+
+#include <array>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+// Bounced light (RoomComponent::Bounce): where a room's lamps' light lands after it comes back off the walls, the floor
+// and the furniture. When a scene starts, rays from a grid of probes in each room find what each still lamp lights and
+// what that sends back, tinted by the surface's colour. The light itself (how much on average) stays RoomBox::Fill's;
+// the probes say where it falls. Shared by the renderer (Renderer/SceneRenderer.cpp uploads the grids, sampled by
+// FillAt in shaders/ViewBindings.hlsli) and the perception system: a guard sees the same bright wall as the player.
+
+namespace Penumbra {
+
+	class Scene;
+
+	// The irradiance on a surface facing each way along the room's axes.
+	using BounceFaces = std::array<glm::vec3, 6>; // +x, -x, +y, -y, +z, -z
+
+	struct BounceSample
+	{
+		BounceFaces Faces{};
+		glm::mat3 ToLocal{ 1.0f }; // world directions into the room's axes
+
+		glm::vec3 Facing(const glm::vec3& normal) const;
+		glm::vec3 Average() const;
+	};
+
+	// A room's probes: Count along each of its axes, each in the middle of its cell, x fastest.
+	struct BounceGrid
+	{
+		glm::ivec3 Count{ 0 };
+		std::vector<BounceFaces> Probes;
+
+		size_t Index(int x, int y, int z) const { return static_cast<size_t>((z * Count.y + y) * Count.x + x); }
+		// Between the eight probes around a point in the room's axes (from its centre).
+		BounceFaces Sample(const glm::vec3& local, const glm::vec3& halfExtents) const;
+	};
+
+	// A lamp shining in a room now.
+	struct BounceLamp
+	{
+		UUID Entity = UUID::Invalid;
+		glm::vec3 Position{ 0.0f }; // in the room's axes, from its centre
+		glm::vec3 Power{ 0.0f };    // its flux (linear RGB)
+	};
+
+	class BounceLight
+	{
+	public:
+		// Traces every room with Bounce against the physics world's still bodies. Deterministic.
+		void Bake(Scene& scene);
+
+		// A room's grid for the lamps shining now: each traced lamp's light where it falls, the others' (lit later, or
+		// moved from where they were traced) evenly. gain: RoomBox::Fill per unit of flux. Null for a room that was not
+		// traced. Kept until the lamps change.
+		std::shared_ptr<const BounceGrid> Combine(UUID room, const glm::vec3& halfExtents, const std::vector<BounceLamp>& lamps, float gain);
+
+	private:
+		struct TracedLamp
+		{
+			glm::vec3 Position{ 0.0f };
+			std::vector<BounceFaces> Shape; // per probe; its mean luminance over the room is 1
+		};
+		struct TracedRoom
+		{
+			glm::ivec3 Count{ 0 };
+			glm::vec3 HalfExtents{ 0.0f };
+			std::unordered_map<UUID, TracedLamp> Lamps;
+			std::vector<BounceLamp> Current; // what Combined was made from
+			float CurrentGain = 0.0f;
+			std::shared_ptr<const BounceGrid> Combined;
+		};
+
+		std::unordered_map<UUID, TracedRoom> m_Rooms;
+	};
+
+}

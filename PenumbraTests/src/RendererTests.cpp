@@ -2519,6 +2519,87 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("The probes' bounce light on screen is what the guards read: two rooms, one turned, floor and wall")
+	{
+		// The picture's tone mapping hides the light's amount, so it is asked the other way round: with the scene
+		// stopped the room is filled evenly (Fill, a known amount); a lamp made so strong that Fill equals what the
+		// guards read at a point must draw that point as the running scene does.
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		environment.ContactShadowLength = 0.0f;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f });
+		Test::CreateBox(scene, "Back", { 0.0f, 1.5f, -3.25f }, { 8.0f, 1.5f, 0.25f });
+		constexpr float Strength = 80.0f;
+		std::vector<Entity> lamps;
+		auto addRoom = [&](const glm::vec3& centre, const glm::vec3& halfExtents, float degrees, const glm::vec3& lampAt) {
+			Entity room = scene.CreateEntity("Room");
+			room.Transform().Translation = centre;
+			room.Transform().Rotation = glm::angleAxis(glm::radians(degrees), glm::vec3(0.0f, 1.0f, 0.0f));
+			auto& bounds = room.AddComponent<RoomComponent>();
+			bounds.HalfExtents = halfExtents;
+			bounds.SkyLight = 0.0f;
+			bounds.Bounce = 0.4f;
+			Entity lamp = scene.CreateEntity("Lamp");
+			lamp.Transform().Translation = lampAt;
+			auto& light = lamp.AddComponent<PointLightComponent>();
+			light.Color = glm::vec3(1.0f);
+			light.Intensity = Strength;
+			light.Range = 1.5f; // the points below lie beyond it: bounce light only
+			light.Flicker = 0.0f;
+			lamps.push_back(lamp);
+		};
+		addRoom({ -2.5f, 1.5f, 0.0f }, { 2.0f, 1.5f, 3.0f }, 0.0f, { -3.8f, 1.0f, -2.5f });
+		addRoom({ 2.5f, 1.5f, 0.0f }, { 3.0f, 1.5f, 2.0f }, 90.0f, { 3.8f, 1.0f, -2.5f }); // long along world Z once turned
+
+		struct Probe
+		{
+			glm::vec3 Point, Normal;
+			size_t Lamp;
+		};
+		const std::vector<Probe> points = { { { -1.5f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 0 }, { { -2.5f, 0.0f, 1.5f }, { 0.0f, 1.0f, 0.0f }, 0 },
+			{ { -1.5f, 1.2f, -3.0f }, { 0.0f, 0.0f, 1.0f }, 0 }, { { 1.5f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 1 },
+			{ { 1.5f, 1.2f, -3.0f }, { 0.0f, 0.0f, 1.0f }, 1 } };
+		const RenderCamera camera = fixture.Camera();
+		auto drawn = [&](const std::vector<uint8_t>& pixels, const glm::vec3& point) {
+			const glm::uvec2 pixel = RendererFixture::ToPixel(camera, point);
+			return Math::Luminance(RendererFixture::Pixel(pixels, pixel.x, pixel.y));
+		};
+
+		scene.OnRuntimeStart();
+		const std::vector<RoomBox> rooms = GatherRooms(scene);
+		REQUIRE(rooms.size() == 2);
+		REQUIRE(rooms[0].Probes);
+		REQUIRE(rooms[1].Probes);
+		const std::vector<uint8_t> running = fixture.RenderFrame(camera);
+		std::vector<float> read;
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		for (const Probe& at : points)
+			read.push_back(provider.GatherLighting(at.Point, {}).AmbientFacing(at.Normal));
+		scene.OnRuntimeStop();
+
+		CHECK(*std::max_element(read.begin(), read.end()) > 1.5f * *std::min_element(read.begin(), read.end())); // not even
+		for (size_t i = 0; i < points.size(); i++)
+		{
+			CAPTURE(i);
+			CAPTURE(read[i]);
+			auto& light = lamps[points[i].Lamp].GetComponent<PointLightComponent>();
+			const float fill = FillAt(GatherRooms(scene), points[i].Point, points[i].Normal).x;
+			light.Intensity = Strength * read[i] / fill;
+			const std::vector<uint8_t> even = fixture.RenderFrame(camera);
+			light.Intensity = Strength;
+			const float expected = drawn(even, points[i].Point);
+			CHECK(expected > 0.1f);
+			CHECK(std::abs(drawn(running, points[i].Point) - expected) < 0.006f + 0.02f * expected);
+		}
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Guards' fog glow agrees with the renderer's: the CPU estimate along sight lines matches the froxels")
 	{
 		// Perception integrates the fog's glow on the CPU (FogMedium::Integrate with the lamps' FogLight); the

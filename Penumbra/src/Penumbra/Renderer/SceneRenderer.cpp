@@ -337,6 +337,12 @@ namespace Penumbra {
 		LightClusterGrid ClusterGrid;
 		LightClusters Clusters;
 		nvrhi::BufferHandle ClusterCellBuffer, ClusterLightBuffer, RoomBuffer, DecalBuffer;
+		// The rooms' bounce light (Scene/BounceLight.h): every grid in one 3D texture, uploaded when one changes.
+		nvrhi::TextureHandle BounceProbes;
+		std::vector<std::shared_ptr<const BounceGrid>> BounceGrids; // what it holds, in the rooms' order
+		std::vector<uint64_t> BounceTexels;                         // RGBA16F
+		glm::uvec3 BounceSize{ 0 };
+		bool BounceDirty = true;
 		size_t ClusterCellCapacity = 0, ClusterLightCapacity = 0, RoomCapacity = 0;
 		std::vector<GPU::Room> Rooms; // the rooms dimming the sky's light this frame, smallest first (RoomUtils.h)
 		std::vector<GPU::Decal> Decals; // the decals this frame (DecalUtils.h)
@@ -472,6 +478,7 @@ namespace Penumbra {
 		nvrhi::IBindingSet* GetMaterialSet(nvrhi::ITexture* albedo, nvrhi::ITexture* normal, nvrhi::ITexture* metallicRoughness, nvrhi::ITexture* emissive);
 		nvrhi::IBindingSet* GetPostSet(SampledTexture t0 = {}, SampledTexture t1 = {}, SampledTexture t2 = {});
 		enum class ViewSetKind { Lit, Prepass, Contact };
+		void PlaceBounceProbes(std::vector<std::shared_ptr<const BounceGrid>> grids);
 		nvrhi::IBindingSet* GetViewSet(ViewSetKind kind = ViewSetKind::Lit);
 		void UpdateEnvironment(const EnvironmentComponent* environment);
 		void BuildIBL(const TextureData& equirect);
@@ -543,7 +550,7 @@ namespace Penumbra {
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(10), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(11),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(12), nvrhi::BindingLayoutItem::StructuredBuffer_SRV(13),
 				nvrhi::BindingLayoutItem::StructuredBuffer_SRV(14), nvrhi::BindingLayoutItem::Texture_SRV(15),
-				nvrhi::BindingLayoutItem::Texture_SRV(16),
+				nvrhi::BindingLayoutItem::Texture_SRV(16), nvrhi::BindingLayoutItem::Texture_SRV(17),
 				nvrhi::BindingLayoutItem::Sampler(0),
 				nvrhi::BindingLayoutItem::Sampler(1), nvrhi::BindingLayoutItem::Sampler(2), nvrhi::BindingLayoutItem::Sampler(3) };
 			ViewLayout = Device->createBindingLayout(desc);
@@ -687,6 +694,30 @@ namespace Penumbra {
 					.setDebugName("Rooms"));
 			ViewSetDirty = true;
 		}
+		if (!BounceProbes || BounceProbes->getDesc().width != BounceSize.x || BounceProbes->getDesc().height != BounceSize.y ||
+			BounceProbes->getDesc().depth != BounceSize.z)
+		{
+			BounceSize = glm::max(BounceSize, glm::uvec3(1));
+			BounceTexels.resize(static_cast<size_t>(BounceSize.x) * BounceSize.y * BounceSize.z, 0);
+			nvrhi::TextureDesc desc;
+			desc.width = BounceSize.x;
+			desc.height = BounceSize.y;
+			desc.depth = BounceSize.z;
+			desc.dimension = nvrhi::TextureDimension::Texture3D;
+			desc.format = nvrhi::Format::RGBA16_FLOAT;
+			desc.debugName = "BounceProbes";
+			desc.initialState = nvrhi::ResourceStates::ShaderResource;
+			desc.keepInitialState = true;
+			BounceProbes = Device->createTexture(desc);
+			BounceDirty = true;
+			ViewSetDirty = true;
+		}
+		if (commandList && BounceDirty)
+		{
+			const size_t rowPitch = BounceSize.x * sizeof(uint64_t);
+			commandList->writeTexture(BounceProbes, 0, 0, BounceTexels.data(), rowPitch, rowPitch * BounceSize.y);
+			BounceDirty = false;
+		}
 		if (!DecalBuffer)
 		{
 			DecalBuffer = Device->createBuffer(nvrhi::BufferDesc()
@@ -727,6 +758,53 @@ namespace Penumbra {
 			commandList->writeBuffer(DecalBuffer, Decals.data(), Decals.size() * sizeof(GPU::Decal));
 		if (commandList && !Clusters.Indices.empty())
 			commandList->writeBuffer(ClusterLightBuffer, Clusters.Indices.data(), Clusters.Indices.size() * sizeof(uint32_t));
+	}
+
+	void SceneRenderer::Impl::PlaceBounceProbes(std::vector<std::shared_ptr<const BounceGrid>> grids)
+	{
+		// The grids stand one behind another along Z, in as many columns along X as they need (a 3D texture reaches 2048).
+		constexpr uint32_t MaxDepth = 1024;
+		glm::uvec3 size(1);
+		uint32_t column = 0, columnWidth = 0, depth = 0;
+		for (size_t i = 0; i < grids.size(); i++)
+		{
+			if (!grids[i])
+				continue;
+			const glm::uvec3 count(grids[i]->Count);
+			if (depth + count.z > MaxDepth)
+			{
+				column += columnWidth;
+				columnWidth = 0;
+				depth = 0;
+			}
+			Rooms[i].ProbeCount = glm::vec4(glm::vec3(count), 1.0f);
+			Rooms[i].ProbeOffset = glm::vec4(static_cast<float>(column), 0.0f, static_cast<float>(depth), 0.0f);
+			depth += count.z;
+			columnWidth = std::max(columnWidth, count.x);
+			size = glm::max(size, glm::uvec3(column + count.x, count.y * 6, depth));
+		}
+		if (grids == BounceGrids && size == BounceSize)
+			return;
+		BounceGrids = std::move(grids); // holding them keeps a changed grid from reusing the old one's address
+		BounceSize = size;
+		BounceTexels.assign(static_cast<size_t>(size.x) * size.y * size.z, 0);
+		for (size_t i = 0; i < BounceGrids.size(); i++)
+		{
+			if (!BounceGrids[i])
+				continue;
+			const BounceGrid& grid = *BounceGrids[i];
+			const glm::uvec3 offset(Rooms[i].ProbeOffset);
+			for (int z = 0; z < grid.Count.z; z++)
+				for (int y = 0; y < grid.Count.y; y++)
+					for (int x = 0; x < grid.Count.x; x++)
+						for (int face = 0; face < 6; face++)
+						{
+							const glm::uvec3 at = offset + glm::uvec3(x, face * grid.Count.y + y, z);
+							BounceTexels[(static_cast<size_t>(at.z) * size.y + at.y) * size.x + at.x] =
+								glm::packHalf4x16(glm::vec4(grid.Probes[grid.Index(x, y, z)][static_cast<size_t>(face)], 1.0f));
+						}
+		}
+		BounceDirty = true;
 	}
 
 	void SceneRenderer::Impl::ReserveInstances(size_t instances, size_t shadowInstances)
@@ -1200,7 +1278,7 @@ namespace Penumbra {
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(11, ClusterCellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(12, ClusterLightBuffer),
 			nvrhi::BindingSetItem::StructuredBuffer_SRV(13, RoomBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(14, DecalBuffer),
 			nvrhi::BindingSetItem::Texture_SRV(15, Normals), // the prepass's normals and view depth (contact shadows)
-			nvrhi::BindingSetItem::Texture_SRV(16, ContactShadow),
+			nvrhi::BindingSetItem::Texture_SRV(16, ContactShadow), nvrhi::BindingSetItem::Texture_SRV(17, BounceProbes),
 			nvrhi::BindingSetItem::Sampler(0, LinearWrap),
 			nvrhi::BindingSetItem::Sampler(1, ShadowSampler), nvrhi::BindingSetItem::Sampler(2, LinearClamp),
 			nvrhi::BindingSetItem::Sampler(3, PointClamp) };
@@ -1716,6 +1794,7 @@ namespace Penumbra {
 		const std::vector<RoomBox> rooms = GatherRooms(scene);
 		// The rooms dim the sky's ambient light inside them too: the smallest holding a point says how much (SkyLightAt).
 		Rooms.clear();
+		std::vector<std::shared_ptr<const BounceGrid>> grids;
 		{
 			std::vector<size_t> order(rooms.size());
 			for (size_t i = 0; i < order.size(); i++)
@@ -1734,8 +1813,10 @@ namespace Penumbra {
 				gpu.HalfExtents = glm::vec4(room.HalfExtents, room.SkyLight);
 				gpu.Grime = glm::vec4(room.Grime, room.GrimeReach, 0.0f, 0.0f);
 				gpu.Fill = glm::vec4(room.Fill, 0.0f);
+				grids.push_back(room.Probes);
 			}
 		}
+		PlaceBounceProbes(std::move(grids));
 		// Decals (DecalUtils.h): laid over the albedo, as for the guards.
 		Decals.clear();
 		std::vector<std::pair<glm::vec3, glm::vec3>> decalBounds;

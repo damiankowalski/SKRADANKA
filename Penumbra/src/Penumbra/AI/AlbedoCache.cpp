@@ -16,6 +16,12 @@ namespace Penumbra {
 
 	std::optional<float> AlbedoCache::Of(Entity entity)
 	{
+		const std::optional<glm::vec3> colour = ColorOf(entity);
+		return colour ? std::optional<float>(Math::Luminance(*colour)) : std::nullopt;
+	}
+
+	std::optional<glm::vec3> AlbedoCache::ColorOf(Entity entity)
+	{
 		if (!entity)
 			return std::nullopt;
 		const MaterialComponent* material = entity.TryGetComponent<MaterialComponent>();
@@ -54,10 +60,10 @@ namespace Penumbra {
 			glm::vec3 colour = glm::vec3(material->BaseColor);
 			if (texture && texture->IsValid())
 				colour *= texture->MeanColor;
-			entry.Value = Math::Luminance(colour);
+			entry.Value = colour;
 		}
 		else
-			entry.Value = mesh ? mesh->MeanAlbedo(meshComponent->HiddenNodes, mesh->FindVariant(meshComponent->Variant)) : std::nullopt;
+			entry.Value = mesh ? mesh->MeanColor(meshComponent->HiddenNodes, mesh->FindVariant(meshComponent->Variant)) : std::nullopt;
 		return entry.Value;
 	}
 

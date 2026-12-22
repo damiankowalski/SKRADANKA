@@ -7,6 +7,7 @@
 
 #include <glm/glm.hpp>
 
+#include <array>
 #include <vector>
 
 namespace Penumbra {
@@ -23,8 +24,16 @@ namespace Penumbra {
 	// gather can be evaluated for any normal or viewing direction.
 	struct PointLighting
 	{
-		float Ambient = 0.0f;
+		float Ambient = 0.0f; // the sky's share and the room's bounce light, averaged over every direction
+		// How much more (or less) of the bounce light a surface facing each way along the room's axes takes than that
+		// average (+x, -x, +y, -y, +z, -z; BounceSample), and the world's directions into those axes.
+		std::array<float, 6> Bounce{};
+		glm::mat3 BounceToLocal{ 1.0f };
 		std::vector<IncomingLight> Lights;
+
+		// The ambient light on a flat surface with normal n, and on the visible half of a rounded body.
+		float AmbientFacing(const glm::vec3& normal) const;
+		float AmbientRounded(const glm::vec3& viewDirection) const;
 
 		// Flat surface with normal n (Lambert).
 		float Facing(const glm::vec3& normal) const;

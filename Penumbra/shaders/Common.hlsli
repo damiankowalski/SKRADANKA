@@ -121,6 +121,8 @@ struct GPURoom
 	float4 HalfExtents; // xyz half extents, w SkyLight
 	float4 Grime;       // x Grime (0..1), y GrimeReach (m)
 	float4 Fill;        // rgb the bounce light's irradiance
+	float4 ProbeCount;  // xyz its probes in g_BounceProbes along each axis, w 1 (0: Fill everywhere)
+	float4 ProbeOffset; // xyz where they start (texels)
 };
 
 // A decal (Scene/DecalUtils.h, RendererTypes.h GPU::Decal).

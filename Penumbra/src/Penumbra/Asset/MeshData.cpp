@@ -45,7 +45,14 @@ namespace Penumbra {
 
 	std::optional<float> MeshData::MeanAlbedo(const std::vector<std::string>& hiddenNodes, int variant) const
 	{
-		double totalArea = 0.0, weighted = 0.0;
+		const std::optional<glm::vec3> colour = MeanColor(hiddenNodes, variant);
+		return colour ? std::optional<float>(Math::Luminance(*colour)) : std::nullopt;
+	}
+
+	std::optional<glm::vec3> MeshData::MeanColor(const std::vector<std::string>& hiddenNodes, int variant) const
+	{
+		double totalArea = 0.0;
+		glm::dvec3 weighted(0.0);
 		for (const Submesh& submesh : Submeshes)
 		{
 			if (std::find(hiddenNodes.begin(), hiddenNodes.end(), submesh.Node) != hiddenNodes.end())
@@ -72,11 +79,11 @@ namespace Penumbra {
 				area += 0.5 * static_cast<double>(glm::length(glm::cross(ab, ac)));
 			}
 			totalArea += area;
-			weighted += area * static_cast<double>(Math::Luminance(colour));
+			weighted += area * glm::dvec3(colour);
 		}
 		if (totalArea <= 0.0)
 			return std::nullopt;
-		return static_cast<float>(weighted / totalArea);
+		return glm::vec3(weighted / totalArea);
 	}
 
 	std::vector<Vertex> MeshData::ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const
