@@ -141,6 +141,27 @@ its lamp finds what stands in the way.
   the separate pass costs about 0.3-0.6 ms on the Mac at 1600x900, and nothing when off.
 * Screen-space only: what is off screen casts none, and perception does not see them.
 
+## Bounced light
+
+A room with `RoomComponent::Bounce` gets its lamps' light back off its walls, floor and furniture. How much, on average,
+is `RoomBox::Fill` (`Scene/RoomUtils.h`); where it falls is traced once, when the scene starts (`Scene/BounceLight.h`):
+
+* A grid of probes about 0.75 m apart (at most 24 x 8 x 24 a room) sends 64 rays each against the still collision
+  bodies. What they meet sends back the lamp's light and one more bounce, tinted by the surface's mean colour. People,
+  loose things and invisible walls neither stop nor send light.
+* Each lamp is traced on its own (also one that is out), so its light goes when it is put out, and follows its colour
+  and strength. A lamp moved more than 0.25 m, carried, or added later lights the room evenly. A door or a wall that
+  moves later does not change where the light falls.
+* A probe keeps the light for six directions. The renderer packs every room's grid into one 3D texture
+  (`g_BounceProbes`) and mixes three of them by the surface's normal (`FillAt` in `ViewBindings.hlsli`); perception
+  reads the same grid (`BounceGrid::Sample`). A test compares the two.
+* In edit mode there is no physics world to trace: the light is even until the scene runs.
+* Light can leak through a thin partition inside one room by up to a probe's spacing: give each side its own `Room`.
+
+Measured in the tavern on the M1 Pro (18 lamps, 960 probes): 0.1 ms of GPU, about a second when the scene starts, half
+of it loading textures the picture needs anyway. The difference there is small: with 18 lamps spread over the hall the
+bounced light varies about 3.5 times from the darkest corner to the brightest wall, at a `Bounce` of only 0.15.
+
 ## Wet surfaces
 
 A scene after rain: `EnvironmentComponent::Wetness` (0 dry .. 1 soaked) and `PuddleLevel` (0..1). In `GetSurface`

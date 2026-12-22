@@ -644,8 +644,9 @@ Each package still needs its own brief and the owner's approval before it starts
           pixels and brought up to the screen's frees the GPU for the rest. The anti-aliasing: done (jitter, motion
           vectors, a clipped history, the fire drawn over it; Medium and up, `docs/Rendering.md`). The
           upscaling: done (Medium draws the scene at 75% of each side: 4 ms of GPU less in the tavern, 3 ms in the street).
-       c. **Bounced light from probes baked once** for the still lamps (M-L), read by the guards too: candle-lit rooms
-          lit by their walls, not one even fill per room.
+       c. **Bounced light from probes baked once** for the still lamps (M-L), read by the guards too: done
+          (`Scene/BounceLight.h`): traced when the scene starts, no baked files; a lamp put out takes its light with it.
+          0.1 ms of GPU in the tavern, where its 18 lamps leave little difference to see; rooms of few lamps show it.
        d. **Every torch's shadow on High** (S-M) and a finer volumetric fog where it shows (S).
        e. Before the city map: occlusion culling (M-L: houses hide houses) and reflections for the wet streets'
           puddles, screen-space (M-L) or probes baked once (M).

@@ -22,6 +22,7 @@ StructuredBuffer<GPURoom> g_Rooms : register(t13, space0);         // the rooms 
 StructuredBuffer<GPUDecal> g_Decals : register(t14, space0);       // the decals (Scene/DecalUtils.h)
 Texture2D<float4> g_PrepassNormalDepth : register(t15, space0);   // the prepass: view normal (rgb), view depth (a; 0: sky)
 Texture2D<float2> g_ContactShadow : register(t16, space0);        // ContactShadow.hlsl: factor (r), its lamp's index (g)
+Texture3D<float4> g_BounceProbes : register(t17, space0);         // the rooms' bounce light (Scene/BounceLight.h)
 SamplerState g_LinearWrap : register(s0, space0);
 SamplerComparisonState g_ShadowSampler : register(s1, space0);
 SamplerState g_LinearClamp : register(s2, space0);
@@ -118,17 +119,33 @@ float GrimeAt(float3 position)
 	return 1.0;
 }
 
-// The bounce light reaching a point: the Fill of the smallest room holding it, within RoomMargin (0 outside every room).
-// Keep in step with FillAt in Scene/RoomUtils.cpp.
-float3 FillAt(float3 position)
+// The bounce light on a surface at a point: the smallest room holding it says, within RoomMargin, by its probes or,
+// without them, its Fill (0 outside every room). Keep in step with FillAt in Scene/RoomUtils.cpp and BounceGrid::Sample.
+float3 FillAt(float3 position, float3 normal)
 {
 	float4 p = float4(position, 1.0);
 	for (uint index = 0; index < g_View.RoomCount; index++)
 	{
 		GPURoom room = g_Rooms[index]; // smallest first
-		float3 local = abs(float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p)));
-		if (all(local <= room.HalfExtents.xyz + 0.1)) // RoomMargin
+		float3 local = float3(dot(room.Row0, p), dot(room.Row1, p), dot(room.Row2, p));
+		if (any(abs(local) > room.HalfExtents.xyz + 0.1)) // RoomMargin
+			continue;
+		if (room.ProbeCount.w == 0.0)
 			return room.Fill.rgb;
+		float3 size;
+		g_BounceProbes.GetDimensions(size.x, size.y, size.z);
+		// Clamped to the middles of the outer probes: the filter never reaches a neighbour's texels.
+		float3 count = room.ProbeCount.xyz;
+		float3 texel = room.ProbeOffset.xyz + clamp((local / room.HalfExtents.xyz * 0.5 + 0.5) * count, 0.5, count - 0.5);
+		float3 n = float3(dot(room.Row0.xyz, normal), dot(room.Row1.xyz, normal), dot(room.Row2.xyz, normal));
+		float3 total = 0.0;
+		[unroll] for (uint axis = 0; axis < 3; axis++)
+		{
+			float face = axis * 2 + (n[axis] < 0.0 ? 1 : 0);
+			float3 uvw = (texel + float3(0.0, face * count.y, 0.0)) / size;
+			total += n[axis] * n[axis] * g_BounceProbes.SampleLevel(g_LinearClamp, uvw, 0).rgb;
+		}
+		return total;
 	}
 	return 0.0;
 }

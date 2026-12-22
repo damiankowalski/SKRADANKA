@@ -139,8 +139,12 @@ namespace Penumbra::GPU {
 		glm::vec4 HalfExtents{ 0.0f };
 		glm::vec4 Grime{ 0.0f }; // x RoomComponent::Grime, y GrimeReach
 		glm::vec4 Fill{ 0.0f };  // rgb the bounce light's irradiance (RoomBox::Fill)
+		// Its probes in g_BounceProbes (RoomBox::Probes): their count along each axis (w 1; 0: Fill everywhere) and
+		// where they start (texels). The six ways a surface can face lie one after another along Y.
+		glm::vec4 ProbeCount{ 0.0f };
+		glm::vec4 ProbeOffset{ 0.0f };
 	};
-	static_assert(sizeof(Room) == 96, "Room must match Common.hlsli");
+	static_assert(sizeof(Room) == 128, "Room must match Common.hlsli");
 
 	// A decal (Scene/DecalUtils.h): world to its axes as rows, its centre folded into w.
 	struct Decal

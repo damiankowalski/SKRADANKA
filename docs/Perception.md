@@ -24,7 +24,8 @@ corners, the AI lab guard end to end).
    lamp in a room (`Room`) lights only inside it, as on screen (`Scene/RoomUtils.h`), and inside a room the sky's
    ambient light is its `SkyLight` share (the smallest room holding the point says), as on screen; a backdrop in a
    room's crease is as much darker as its `Grime` makes it on screen (`GrimeAt`), and a room's bounce light
-   (`Bounce`, `FillAt`) adds to the ambient light as on screen; a decal's colour (soot, a stain) is laid over the
+   (`Bounce`, `FillAt`) adds to the ambient light as on screen, from the same probes (`Scene/BounceLight.h`): more by a
+   lit wall, less in a far corner, and more on the side of a body that faces the lit wall; a decal's colour (soot, a stain) is laid over the
    backdrop's and the floor's albedo as on screen (`MarkedAlbedo`, `Scene/DecalUtils.h`), after the rain's wetness has
    darkened it (`WetAlbedo`, `Scene/WetnessUtils.h`; the gloss and the puddles are the picture's only: surfaces are
    lit as matte); a varied copy of a prop (`MeshComponent::Variation`) is as much lighter or darker as drawn

@@ -136,6 +136,8 @@ namespace Penumbra {
 		// their surface area: how bright the model's clothes or walls are on average, as perception weighs them.
 		// nullopt when nothing is drawn.
 		std::optional<float> MeanAlbedo(const std::vector<std::string>& hiddenNodes, int variant) const;
+		// The same mean as a linear colour: what the light bouncing off it is tinted by (Scene/BounceLight.h).
+		std::optional<glm::vec3> MeanColor(const std::vector<std::string>& hiddenNodes, int variant) const;
 		// The vertices with shapes blended in: (index into Morphs, weight) pairs; normals renormalised.
 		std::vector<Vertex> ApplyMorphs(const std::vector<std::pair<uint32_t, float>>& weights) const;
 

@@ -1,9 +1,12 @@
 #pragma once
 
 #include "Penumbra/Core/Base.h"
+#include "Penumbra/Core/UUID.h"
+#include "Penumbra/Scene/BounceLight.h"
 
 #include <glm/glm.hpp>
 
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -33,6 +36,10 @@ namespace Penumbra {
 		// (their resting strength, no flicker) send their whole flux at its sides, which give back Bounce of it, again
 		// and again: E = Bounce * flux / (area * (1 - Bounce)).
 		glm::vec3 Fill{ 0.0f };
+		// Where that light really falls (Scene/BounceLight.h), while the scene runs: the same light on average as Fill,
+		// more by a lit wall and less in a far corner. Null: Fill everywhere.
+		std::shared_ptr<const BounceGrid> Probes;
+		UUID Owner = UUID::Invalid; // the room's entity
 	};
 
 	// The scene's enabled rooms, with their bounce light (RoomBox::Fill) from the enabled lamps standing in them.
@@ -54,8 +61,10 @@ namespace Penumbra {
 	float GrimeAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
 	float GrimeAt(const RoomBox& room, const glm::vec3& point);
 
-	// The bounce light reaching a point (RoomBox::Fill of the smallest room holding it, within RoomMargin; 0 outside
-	// every room). Keep in step with FillAt in shaders/ViewBindings.hlsli.
-	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+	// The bounce light reaching a point, on a surface facing each way: the smallest room holding it says (within
+	// RoomMargin), by its Probes or, without them, its Fill; 0 outside every room.
+	BounceSample BounceAt(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+	// The same on a surface with this normal (unit). Keep in step with FillAt in shaders/ViewBindings.hlsli.
+	glm::vec3 FillAt(const std::vector<RoomBox>& rooms, const glm::vec3& point, const glm::vec3& normal);
 
 }

@@ -175,9 +175,33 @@ namespace Penumbra {
 		return 0.0f;
 	}
 
+	float PointLighting::AmbientFacing(const glm::vec3& normal) const
+	{
+		const glm::vec3 n = BounceToLocal * normal;
+		float total = Ambient;
+		for (int axis = 0; axis < 3; axis++)
+			total += n[axis] * n[axis] * Bounce[static_cast<size_t>(axis * 2 + (n[axis] < 0.0f ? 1 : 0))];
+		return std::max(total, 0.0f);
+	}
+
+	float PointLighting::AmbientRounded(const glm::vec3& viewDirection) const
+	{
+		// The mean of AmbientFacing over the half of a sphere the viewer sees (by its area in the view): each axis
+		// weighs (1 + v^2) / 4, shared between its two ends by how far each one turns to the viewer.
+		const glm::vec3 v = BounceToLocal * viewDirection;
+		float total = Ambient;
+		for (int axis = 0; axis < 3; axis++)
+		{
+			const float weight = (1.0f + v[axis] * v[axis]) * 0.25f;
+			const float towards = (1.0f + v[axis]) * 0.5f;
+			total += weight * (Bounce[static_cast<size_t>(axis * 2)] * towards + Bounce[static_cast<size_t>(axis * 2 + 1)] * (1.0f - towards));
+		}
+		return std::max(total, 0.0f);
+	}
+
 	float PointLighting::Facing(const glm::vec3& normal) const
 	{
-		float total = Ambient;
+		float total = AmbientFacing(normal);
 		for (const IncomingLight& light : Lights)
 			total += light.Illuminance * std::max(glm::dot(normal, light.Direction), 0.0f);
 		return total;
@@ -185,7 +209,7 @@ namespace Penumbra {
 
 	float PointLighting::Rounded(const glm::vec3& viewDirection) const
 	{
-		float total = Ambient;
+		float total = AmbientRounded(viewDirection);
 		for (const IncomingLight& light : Lights)
 			total += light.Illuminance * (1.0f + glm::dot(viewDirection, light.Direction)) * 0.5f;
 		return total;
@@ -201,7 +225,7 @@ namespace Penumbra {
 
 	void PointLighting::Shading(const glm::vec3& viewDirection, float& bright, float& dark) const
 	{
-		float level = Ambient;
+		float level = AmbientRounded(viewDirection);
 		glm::vec3 across(0.0f);
 		for (const IncomingLight& light : Lights)
 		{
@@ -224,7 +248,12 @@ namespace Penumbra {
 		// Inside a room only its share of the sky's ambient light (RoomComponent::SkyLight), as on screen.
 		lighting.Ambient = m_Ambient > 0.0f ? m_Ambient * SkyLightAt(m_Rooms, point) : 0.0f;
 		// And its bounce light (RoomComponent::Bounce), as on screen (without the screen's ambient occlusion).
-		lighting.Ambient += Math::Luminance(FillAt(m_Rooms, point));
+		const BounceSample bounce = BounceAt(m_Rooms, point);
+		const float mean = Math::Luminance(bounce.Average());
+		lighting.Ambient += mean;
+		lighting.BounceToLocal = bounce.ToLocal;
+		for (size_t face = 0; face < lighting.Bounce.size(); face++)
+			lighting.Bounce[face] = Math::Luminance(bounce.Faces[face]) - mean;
 		for (const LightSample& light : m_Lights)
 		{
 			float contribution = 0.0f;
