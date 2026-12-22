@@ -75,9 +75,13 @@ namespace Penumbra::GPU {
 		float PuddleLevel = 0.0f; // EnvironmentComponent::PuddleLevel
 		float ContactShadowLength = 0.0f;   // EnvironmentComponent::ContactShadowLength (0: off)
 		float ContactShadowDistance = 0.0f; // EnvironmentComponent::ContactShadowDistance
-		glm::vec2 ContactShadowPad{ 0.0f };
+		// Temporal anti-aliasing (shaders/TemporalAA.hlsl): this frame's sub-pixel offset of the projection, in clip
+		// space (0, 0 without it), and the camera without that offset, now and last frame, for the motion vectors.
+		glm::vec2 Jitter{ 0.0f };
+		glm::mat4 ViewProjNoJitter{ 1.0f };
+		glm::mat4 PrevViewProjNoJitter{ 1.0f };
 	};
-	static_assert(sizeof(ViewConstants) == 864, "ViewConstants must match Common.hlsli");
+	static_assert(sizeof(ViewConstants) == 992, "ViewConstants must match Common.hlsli");
 
 	// A local fog box or sphere (FogVolumeComponent) for shaders/Fog.hlsl: world to box space as rows of a rotation.
 	struct FogVolume
@@ -162,8 +166,12 @@ namespace Penumbra::GPU {
 		glm::uvec2 DecalMask{ 0u };
 		// This copy's variation (MeshComponent::Variation, Scene/VariationUtils.h): x Shade, y Warmth; 0, 0 none.
 		glm::vec2 Variation{ 0.0f };
+		// The world matrix last frame (rows, like WorldRow*): the motion vectors of a moving copy (TemporalAA.hlsl).
+		glm::vec4 PrevWorldRow0;
+		glm::vec4 PrevWorldRow1;
+		glm::vec4 PrevWorldRow2;
 	};
-	static_assert(sizeof(DrawConstants) == 128, "DrawConstants must match Common.hlsli");
+	static_assert(sizeof(DrawConstants) == 176, "DrawConstants must match Common.hlsli");
 
 	// A mesh draw's push constants: where its instances (DrawConstants) start in the frame's instance buffer.
 	struct InstanceConstants

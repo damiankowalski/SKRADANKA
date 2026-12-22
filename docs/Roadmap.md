@@ -641,7 +641,8 @@ Each package still needs its own brief and the owner's approval before it starts
        a. **Quality levels** (S-M): done. Low, Medium, High, Ultra (`Renderer/RenderQuality.h`): shadow maps, the sun's
           reach, the fog's grid; the user's setting, the panel, `--quality`; drives budget Medium and High.
        b. **Temporal anti-aliasing with upscaling** (M): no more shimmer of thin detail; the picture drawn at fewer
-          pixels and brought up to the screen's frees the GPU for the rest.
+          pixels and brought up to the screen's frees the GPU for the rest. The anti-aliasing: done (jitter, motion
+          vectors, a clipped history, the fire drawn over it; Medium and up, `docs/Rendering.md`). Next: the upscaling.
        c. **Bounced light from probes baked once** for the still lamps (M-L), read by the guards too: candle-lit rooms
           lit by their walls, not one even fill per room.
        d. **Every torch's shadow on High** (S-M) and a finer volumetric fog where it shows (S).

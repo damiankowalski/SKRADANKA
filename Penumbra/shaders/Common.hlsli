@@ -79,7 +79,9 @@ struct ViewConstants
 	float PuddleLevel;        // EnvironmentComponent::PuddleLevel
 	float ContactShadowLength;   // EnvironmentComponent::ContactShadowLength (0: off)
 	float ContactShadowDistance; // EnvironmentComponent::ContactShadowDistance
-	float2 ContactShadowPad;
+	float2 Jitter;            // temporal anti-aliasing: this frame's sub-pixel offset, clip space (0, 0 without it)
+	float4x4 ViewProjNoJitter;     // the camera without that offset, now
+	float4x4 PrevViewProjNoJitter; // and last frame (motion vectors)
 };
 
 struct GPULight
@@ -146,6 +148,9 @@ struct DrawConstants
 	float Parallax;          // relief depth in texture repeats (MaterialComponent::Parallax; 0 flat)
 	uint2 DecalMask;         // the decals meeting the draw (bit i: g_Decals[i]), unless TextureFlags bit 4 (all of them)
 	float2 Variation;        // this copy's x Shade, y Warmth (MeshComponent::Variation, Scene/VariationUtils.h)
+	float4 PrevWorldRow0;    // the world matrix last frame (motion vectors, TemporalAA.hlsl)
+	float4 PrevWorldRow1;
+	float4 PrevWorldRow2;
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.
@@ -158,6 +163,11 @@ struct InstanceConstants
 float4x4 WorldMatrix(DrawConstants draw)
 {
 	return float4x4(draw.WorldRow0, draw.WorldRow1, draw.WorldRow2, float4(0, 0, 0, 1));
+}
+
+float4x4 PrevWorldMatrix(DrawConstants draw)
+{
+	return float4x4(draw.PrevWorldRow0, draw.PrevWorldRow1, draw.PrevWorldRow2, float4(0, 0, 0, 1));
 }
 
 // Cofactor matrix: transforms normals correctly under non-uniform scale (up to length).

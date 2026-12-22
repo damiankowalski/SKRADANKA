@@ -23,6 +23,9 @@ struct VertexOutput
 	float4 Tangent : TANGENT;
 	float2 TexCoord : TEXCOORD0;
 	nointerpolation uint Instance : INSTANCE; // index into g_Instances
+	// Where the point is on screen now and was last frame, without the jitter (the prepass's motion vectors).
+	float4 CurrentClip : CURRENT_CLIP;
+	float4 PreviousClip : PREVIOUS_CLIP;
 };
 
 // The prepass and the lighting pass share this vertex shader so depths match exactly.
@@ -40,6 +43,8 @@ VertexOutput VSMain(VertexInput input, uint instanceId : SV_InstanceID)
 	output.Tangent = float4(mul((float3x3)world, input.Tangent.xyz), input.Tangent.w);
 	output.TexCoord = input.TexCoord;
 	output.Instance = instance;
+	output.CurrentClip = mul(g_View.ViewProjNoJitter, worldPosition);
+	output.PreviousClip = mul(g_View.PrevViewProjNoJitter, mul(PrevWorldMatrix(g_Instances[instance]), float4(input.Position, 1.0)));
 	return output;
 }
 
@@ -176,8 +181,14 @@ void ClipCutout(VertexOutput input)
 #endif
 }
 
-// Depth + view-space normal prepass (feeds SSAO).
-float4 PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Target0
+struct PrepassOutput
+{
+	float4 NormalDepth : SV_Target0;
+	float2 Motion : SV_Target1; // how far the point moved on screen since last frame, in texture coordinates (now - then)
+};
+
+// Depth + view-space normal prepass (feeds SSAO), and the motion vectors (TemporalAA.hlsl).
+PrepassOutput PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace)
 {
 	ClipCutout(input);
 	float3 N = normalize(input.Normal);
@@ -189,7 +200,12 @@ float4 PSPrepass(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 	// themselves in speckles).
 	float viewDepth = -mul(g_View.View, float4(input.WorldPosition, 1.0)).z;
 	bool character = !(g_Instances[input.Instance].TextureFlags & 32);
-	return float4(viewNormal * 0.5 + 0.5, character ? -viewDepth : viewDepth);
+	PrepassOutput output;
+	output.NormalDepth = float4(viewNormal * 0.5 + 0.5, character ? -viewDepth : viewDepth);
+	float2 now = input.CurrentClip.xy / input.CurrentClip.w;
+	float2 then = input.PreviousClip.xy / max(input.PreviousClip.w, 1e-5);
+	output.Motion = (now - then) * float2(0.5, -0.5);
+	return output;
 }
 
 float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Target0

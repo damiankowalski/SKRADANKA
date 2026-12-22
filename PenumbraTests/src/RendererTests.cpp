@@ -12,6 +12,7 @@
 #include "Penumbra/Renderer/RenderDevice.h"
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Renderer/ShadowSlots.h"
+#include "Penumbra/Renderer/TemporalAA.h"
 #include "Penumbra/Renderer/VulkanDeviceSelection.h"
 #include "Penumbra/Scene/DecalUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
@@ -58,6 +59,9 @@ namespace {
 			settings.CascadeResolution = 512;
 			settings.SpotShadowResolution = 256;
 			settings.PointShadowResolution = 128;
+			// Each frame alone: most tests compare frames pixel for pixel, which the temporal anti-aliasing's jitter and
+			// history would blend (its own tests turn it on).
+			settings.TemporalAA = false;
 			Renderer = CreateScope<SceneRenderer>(*Device, settings);
 			Renderer->SetViewportSize(Width, Height);
 			SceneInstance.SetAudioDeviceEnabled(false);
@@ -1956,6 +1960,141 @@ TEST_SUITE("Renderer")
 		const glm::uvec2 away = RendererFixture::ToPixel(above, { 2.5f, 0.0f, 2.0f });
 		CHECK(RendererFixture::Pixel(smooth, middle.x, middle.y) == RendererFixture::Pixel(hard, middle.x, middle.y));
 		CHECK(RendererFixture::Pixel(smooth, away.x, away.y) == RendererFixture::Pixel(hard, away.x, away.y));
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Temporal jitter: eight sub-pixel offsets spread over the pixel, the same every run; the projection moves every depth alike")
+	{
+		std::vector<glm::vec2> offsets;
+		glm::vec2 sum(0.0f);
+		for (uint32_t i = 0; i < TemporalJitterPhases; i++)
+		{
+			const glm::vec2 offset = TemporalJitter(i);
+			CHECK(std::abs(offset.x) < 0.5f);
+			CHECK(std::abs(offset.y) < 0.5f);
+			for (const glm::vec2& other : offsets)
+				CHECK(glm::distance(offset, other) > 0.1f);
+			offsets.push_back(offset);
+			sum += offset;
+			CHECK(TemporalJitter(i + TemporalJitterPhases) == offset);
+		}
+		CHECK(glm::length(sum / static_cast<float>(TemporalJitterPhases)) < 0.1f); // centred on the pixel
+
+		// A quarter pixel right and a half pixel down on a 320 x 180 picture, near and far alike.
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 1.0f, 5.0f }, Math::LookRotation(glm::vec3(0.0f, 0.0f, -1.0f)), 60.0f,
+			320.0f / 180.0f, 0.1f, 100.0f);
+		const glm::mat4 jittered = JitterProjection(camera.Projection, { 0.25f, 0.5f }, 320, 180);
+		for (const glm::vec3& point : { glm::vec3(0.3f, 1.2f, 3.0f), glm::vec3(-4.0f, 0.0f, -40.0f) })
+		{
+			auto screen = [&](const glm::mat4& projection) {
+				const glm::vec4 clip = projection * camera.View * glm::vec4(point, 1.0f);
+				return glm::vec2((clip.x / clip.w * 0.5f + 0.5f) * 320.0f, (0.5f - clip.y / clip.w * 0.5f) * 180.0f);
+			};
+			const glm::vec2 moved = screen(jittered) - screen(camera.Projection);
+			CHECK(moved.x == doctest::Approx(0.25f).epsilon(0.01));
+			CHECK(moved.y == doctest::Approx(0.5f).epsilon(0.01));
+		}
+	}
+
+	TEST_CASE("Temporal anti-aliasing: a slanted edge gathers in-between shades over frames, flat areas keep their colour, a cut starts afresh")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// The edge smoothing's test picture: a white glowing slab turned 20 degrees against black.
+		Entity slab = Test::CreateBox(scene, "Slab", { 0.0f, 0.5f, 0.0f }, { 1.0f, 0.5f, 1.0f }, glm::vec4(1.0f));
+		slab.Transform().Rotation = glm::angleAxis(glm::radians(20.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		auto& material = slab.AddOrReplaceComponent<MaterialComponent>();
+		material.EmissiveColor = glm::vec3(1.0f);
+		material.EmissiveIntensity = 1.0f;
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 6.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 50.0f,
+			aspect, 0.5f, 50.0f);
+		auto between = [](const std::vector<uint8_t>& pixels) {
+			size_t count = 0;
+			for (size_t i = 0; i < pixels.size(); i += 4)
+				count += pixels[i] > 40 && pixels[i] < 215 ? 1 : 0;
+			return count;
+		};
+
+		SceneRendererSettings& settings = fixture.Renderer->GetSettings();
+		settings.EdgeSmoothing = false;
+		const std::vector<uint8_t> hard = fixture.RenderFrame(above);
+		settings.TemporalAA = true;
+		// Its first frame has no history: drawn unjittered, it is the frame alone.
+		CHECK(fixture.RenderFrame(above) == hard);
+		std::vector<uint8_t> resolved;
+		for (int frame = 0; frame < 24; frame++)
+			resolved = fixture.RenderFrame(above);
+		CHECK(between(resolved) > between(hard) + 40); // the steps filled in from the jittered frames
+		const glm::uvec2 middle = RendererFixture::ToPixel(above, { 0.0f, 1.0f, 0.0f });
+		const glm::uvec2 away = RendererFixture::ToPixel(above, { 2.5f, 0.0f, 2.0f });
+		CHECK(glm::distance(RendererFixture::Pixel(resolved, middle.x, middle.y), RendererFixture::Pixel(hard, middle.x, middle.y)) < 0.02f);
+		CHECK(glm::distance(RendererFixture::Pixel(resolved, away.x, away.y), RendererFixture::Pixel(hard, away.x, away.y)) < 0.02f);
+
+		// A cut (the camera somewhere else): the history is dropped, the first frame is that view alone.
+		const RenderCamera side = RenderCamera::Perspective({ 5.0f, 3.0f, 5.0f }, Math::LookRotation(glm::vec3(-5.0f, -2.5f, -5.0f)), 50.0f,
+			aspect, 0.5f, 50.0f);
+		const std::vector<uint8_t> afterCut = fixture.RenderFrame(side);
+		settings.TemporalAA = false;
+		CHECK(fixture.RenderFrame(side) == afterCut);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("Temporal anti-aliasing: a moving box leaves no trail; where it was shows the floor again within a few frames")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		// A dim grey floor and a bright box sliding across it, as a guard's lantern or a thrown crate would.
+		Entity floor = Test::CreateBox(scene, "Floor", { 0.0f, -0.05f, 0.0f }, { 8.0f, 0.05f, 8.0f }, glm::vec4(1.0f));
+		auto& floorMaterial = floor.AddOrReplaceComponent<MaterialComponent>();
+		floorMaterial.EmissiveColor = glm::vec3(0.1f);
+		floorMaterial.EmissiveIntensity = 1.0f;
+		Entity box = Test::CreateBox(scene, "Box", { -3.0f, 0.5f, 0.0f }, { 0.5f, 0.5f, 0.5f }, glm::vec4(1.0f));
+		auto& boxMaterial = box.AddOrReplaceComponent<MaterialComponent>();
+		boxMaterial.EmissiveColor = glm::vec3(1.0f);
+		boxMaterial.EmissiveIntensity = 1.0f;
+		const float aspect = static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height);
+		const RenderCamera above = RenderCamera::Perspective({ 0.0f, 8.0f, 0.01f }, Math::LookRotation(glm::vec3(0.0f, -1.0f, -0.001f)), 60.0f,
+			aspect, 0.5f, 50.0f);
+
+		fixture.Renderer->GetSettings().TemporalAA = true;
+		const glm::uvec2 start = RendererFixture::ToPixel(above, { -3.0f, 0.0f, 0.0f });
+		std::vector<uint8_t> pixels;
+		for (int frame = 0; frame < 16; frame++)
+			pixels = fixture.RenderFrame(above);
+		const float boxShade = RendererFixture::Pixel(pixels, start.x, start.y).r; // the box, settled
+		CHECK(boxShade > 0.7f);
+		// It slides 3 m right, 0.1 m a frame (about 4 pixels).
+		for (int frame = 1; frame <= 30; frame++)
+		{
+			box.Transform().Translation.x = -3.0f + 0.1f * static_cast<float>(frame);
+			pixels = fixture.RenderFrame(above);
+		}
+		const std::vector<uint8_t> floorOnly = [&] {
+			fixture.Renderer->GetSettings().TemporalAA = false;
+			box.Transform().Translation.x = 100.0f;
+			std::vector<uint8_t> alone = fixture.RenderFrame(above);
+			box.Transform().Translation.x = 0.0f;
+			return alone;
+		}();
+		// Where it started and along the way: the floor's shade, no bright smear.
+		for (float x : { -3.0f, -2.0f, -1.2f })
+		{
+			const glm::uvec2 at = RendererFixture::ToPixel(above, { x, 0.0f, 0.0f });
+			CHECK(glm::distance(RendererFixture::Pixel(pixels, at.x, at.y), RendererFixture::Pixel(floorOnly, at.x, at.y)) < 0.04f);
+		}
+		const glm::uvec2 now = RendererFixture::ToPixel(above, { 0.0f, 0.0f, 0.0f });
+		CHECK(RendererFixture::Pixel(pixels, now.x, now.y).r == doctest::Approx(boxShade).epsilon(0.03)); // and the box where it is, as bright
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

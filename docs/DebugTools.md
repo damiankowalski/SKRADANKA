@@ -18,7 +18,8 @@ reach (to measure the still shadow layers against); `noinstancing` draws every c
 measure instancing against); `nolightculling` has every pixel loop over every light (to measure light culling against); `nolod` draws every model at
 full detail at any distance (to measure the levels of detail against); `nocompress` uploads textures as 8-bit RGBA (to
 measure texture compression against, `docs/Rendering.md`); `noedgesmooth` leaves edges stair-stepped (to measure
-edge smoothing against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
+edge smoothing against); `notaa` draws each frame alone, without the temporal anti-aliasing's jitter and history (to
+measure it against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
 update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and

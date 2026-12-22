@@ -75,6 +75,11 @@ namespace Penumbra {
 		// picture's brightness shows, no history (nothing smears). Off: hard stair-stepped edges, as before
 		// (--debug-ui noedgesmooth, to compare).
 		bool EdgeSmoothing = true;
+		// Temporal anti-aliasing (TemporalAA.h, shaders/TemporalAA.hlsl): the camera jitters by a fraction of a pixel each
+		// frame and each frame is blended into the ones before, followed along the motion vectors. Edges, thin rails and
+		// fine texture stop crawling; the edge smoothing above is left out while it is on. Off on Low (RenderQuality.h);
+		// --debug-ui notaa to compare.
+		bool TemporalAA = true;
 		LodThresholds Lods;
 		uint32_t CascadeCount = 4;
 		bool DrawOverlay = true;
@@ -97,7 +102,8 @@ namespace Penumbra {
 	// Physically based forward renderer:
 	//   shadows (cascades, spot, point cube maps; PCSS soft filtering) -> volumetric fog (froxels lit by the
 	//   lamps, integrated along every view ray) -> depth/normal prepass -> SSAO -> forward PBR with IBL, seen
-	//   through the fog -> sky -> translucent + smoke -> bloom -> ACES tonemap -> HUD.
+	//   through the fog -> sky -> translucent + smoke -> temporal anti-aliasing (then the fire) -> bloom -> ACES tonemap
+	//   -> HUD.
 	// The final sRGB-encoded image is GetOutputTexture(); Present() copies it into a swap chain.
 	class SceneRenderer
 	{
