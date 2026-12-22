@@ -10,18 +10,18 @@ to measure, High's budget is translated to the M1 Pro: the 3060 has about twice 
 against 200 GB/s) and 1080p has 1.44 times 1600 x 900's pixels, so 60 frames on the 3060 at 1080p is about **23 ms of the
 M1 Pro's GPU at 1600 x 900** (an estimate within 20-30%: MoltenVK against D3D12). Medium's are the renderer's defaults.
 
-| Level | Sun's maps (cascades, reach) | Spot / point maps | Fog grid | Shadow maps' memory | Edges |
-|---|---|---|---|---|---|
-| Low | 1024 (3, 40 m) | 512 / 128 | 120 x 68 x 48 | about 80 MB | edge smoothing |
-| Medium | 2048 (4, 60 m) | 1024 / 256 | 160 x 90 x 64 | about 300 MB | temporal anti-aliasing |
-| High | 3072 (4, 80 m) | 2048 / 512 | 160 x 90 x 64 | about 800 MB | temporal anti-aliasing |
-| Ultra | 4096 (4, 100 m) | 2048 / 512 | 240 x 135 x 96 | about 1 GB | temporal anti-aliasing |
+| Level | Sun's maps (cascades, reach) | Spot / point maps | Fog grid | Shadow maps' memory | Edges | Scene drawn at |
+|---|---|---|---|---|---|---|
+| Low | 1024 (3, 40 m) | 512 / 128 | 120 x 68 x 48 | about 80 MB | edge smoothing | 100% |
+| Medium | 2048 (4, 60 m) | 1024 / 256 | 160 x 90 x 64 | about 300 MB | temporal anti-aliasing | 75%, upscaled |
+| High | 3072 (4, 80 m) | 2048 / 512 | 160 x 90 x 64 | about 800 MB | temporal anti-aliasing | 100% |
+| Ultra | 4096 (4, 100 m) | 2048 / 512 | 240 x 135 x 96 | about 1 GB | temporal anti-aliasing | 100% |
 
 The level is the user's (`Settings.json` `Quality`, F3/F4 panel "Picture quality", `--quality` for one run);
 `SceneRenderer::SetQuality` remakes the shadow maps and the fog's grid (every lamp's map is drawn again once). Only
 the picture changes: the guards read the shared light, fog and room math, never a map's resolution, and the player's
-fog of war (`EyeMapResolution`) is the same at every level. On the M1 Pro High costs about 1 ms more than Medium and
-looks nearly the same as Medium in the tavern and the street: it is where the coming work goes (bounced light, every
+fog of war (`EyeMapResolution`) is the same at every level. On the M1 Pro High costs about 1 ms more than
+Medium drawn full size (4-5 ms more than Medium upscaled) and looks nearly the same as Medium in the tavern and the street: it is where the coming work goes (bounced light, every
 torch's shadow). A finer fog grid costs 1.4 ms and shows nothing in
 these scenes, so only Ultra has it. Each scene's drive budgets Medium and High (`docs/Automation.md`).
 
@@ -92,6 +92,34 @@ On from Medium up (`RenderQuality.cpp`); `SceneRendererSettings::TemporalAA`, `-
 M1 Pro at 1600 x 900: about 0.35 ms of GPU (tavern 15.8 -> 16.2 ms, street 11.1 -> 11.5 ms, medians of A/B runs);
 4 textures of the screen's size (the motion vectors, two histories, the picture under the fire), about 40 MB at
 1600 x 900.
+
+## Upscaling
+
+`SceneRendererSettings::SceneScale` (0.5 to 1; 0.75 on Medium, 1 elsewhere): the 3D scene is drawn at that share of the
+picture's width and height, and the temporal anti-aliasing gathers the full-size picture from the jittered frames. At
+0.75 the scene has 56% of the pixels. Needs `TemporalAA`; without it the scene is always drawn full size.
+
+* **Small**: the depth, normals, motion vectors, ambient occlusion, contact shadows, lighting, fog of war's mask
+  (`ViewConstants::ViewportSize`, and the light clusters with it). **Full size**: the history, the fire, the bloom, the
+  tone curve, the HUD and debug lines (`ViewConstants::OutputSize`).
+* **The gathering** (`TemporalAA.hlsl`): each output pixel takes the drawn pixels around it by their distance, and counts
+  the frame by how near the nearest one lies. The jitter runs through more points the smaller the scene (15 at 0.75, 32
+  at 0.5: `TemporalJitterPhaseCount`), so every output pixel gets about eight samples of its own.
+* **Textures** keep the full-size picture's detail: their gradients are scaled (`ViewConstants::TextureDetail`).
+* **The depth** is brought up too (`PSUpscaleDepth`, nearest texel), so the fire, world-space HUD and debug lines still
+  hide behind the scene.
+* **Stills are drawn full size**: one frame has nothing to gather from, so the editor and headless screenshots use 1.
+  Likewise the first frame after a cut is soft for a moment.
+* Not the user's *3D resolution* (`UserSettings::RenderScale`), which sizes the whole viewport, HUD included.
+
+On the M1 Pro, Medium, 1600 x 900 (one drive each, 2026-12-22; `--debug-ui scale100`, `scale75`, `scale67`):
+
+| Scene | 100%: frame / GPU | 75% | 67% |
+|---|---|---|---|
+| Tavern | 18.4 / 17.7 ms | 15.0 / 13.7 ms | 14.1 / 12.5 ms |
+| Street | 12.6 / 12.1 ms | 9.4 / 9.2 ms | 8.7 / 8.4 ms |
+
+75% keeps the picture nearly indistinguishable from full size; 67% saves about 1 ms more and softens thin detail.
 
 ## Contact shadows
 

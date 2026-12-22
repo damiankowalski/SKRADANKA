@@ -19,7 +19,8 @@ measure instancing against); `nolightculling` has every pixel loop over every li
 full detail at any distance (to measure the levels of detail against); `nocompress` uploads textures as 8-bit RGBA (to
 measure texture compression against, `docs/Rendering.md`); `noedgesmooth` leaves edges stair-stepped (to measure
 edge smoothing against); `notaa` draws each frame alone, without the temporal anti-aliasing's jitter and history (to
-measure it against). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
+measure it against); `scale50` to `scale100` sets the percent of the picture's size the 3D scene is drawn at before the
+upscaling (`scale100`: none; `docs/Rendering.md`, "Upscaling"). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
 update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and
@@ -38,6 +39,7 @@ sharpness, not size) times **UI size** (F4 → Camera and time, 0.5 to 2). **3D 
 rate of a normal screen), or 50%, 75% or 100% of the window's pixels. `--render-scale 0.25-1` overrides it for
 one run. **Picture quality** (Low, Medium, High, Ultra; `docs/Rendering.md`, "Quality levels") is kept with them and
 switches at once; `--quality low|medium|high|ultra` sets it for one run, until it is changed in the panel.
+Medium draws the scene at 75% of that resolution and brings it up (`docs/Rendering.md`, "Upscaling"); the HUD keeps all of it.
 
 Both choices are shared with the editor (View → UI size, 3D resolution) and kept per user, outside projects, in
 `Settings.json`, next to the panels' layouts (`EditorLayout.ini`, `RuntimeLayout.ini`): `%APPDATA%/Penumbra` on

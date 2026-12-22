@@ -2,8 +2,8 @@
 # the door, walks into the hall, goes to the bar and cannot get behind it, then looks at the barmaid, the tables, the
 # hearth and the still. Run it windowed before handing it over:
 #   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Tavern.pscene --drive DemoProject/Drives/Tavern.jsonl
-# The budget (docs/Automation.md), measured on the owner's M1 Pro, windowed at 1600 x 900: Medium the frame 16.8 ms,
-# the GPU 16.1 ms, 1860 draws; High (the target card, an RTX 3060 at 1080p: about 23 ms of this GPU) 17.2, 16.7, 1850.
+# The budget (docs/Automation.md), measured on the owner's M1 Pro, windowed at 1600 x 900: Medium the frame 15.0 ms,
+# the GPU 13.7 ms, 1830 draws (upscaled from 75%; its limits stay, the room is for the bounced light to come); High (the target card, an RTX 3060 at 1080p: about 23 ms of this GPU) 17.2, 16.7, 1850.
 {"wait": 0.5}
 {"expect": "local p = scene.find('Player'):get_position(); return p.x < -3.5 and p.z > 3.0", "message": "the thief starts just inside the door"}
 {"expect": "local music = scene.find('Tavern_Music'); local r = scene.find('Tavern_Murmur'):get('AudioSource'); return music ~= nil and music:has('Script') and string.find(music:get('AudioSource').Clip, 'TavernMusic_') ~= nil and r.Loop and r.PlayOnStart", "message": "the music (a playlist of the tavern's tracks) and the guests' murmur play through the room"}

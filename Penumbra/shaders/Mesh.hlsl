@@ -114,7 +114,8 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	DrawConstants draw = g_Instances[input.Instance];
 	// The material's tiling (MaterialComponent::UVScale, UVOffset) applies to every texture alike.
 	float2 uv = input.TexCoord * draw.UVScale + draw.UVOffset;
-	float2 dx = ddx(uv), dy = ddy(uv);
+	// Drawn small and brought up (upscaling), the textures keep the detail of the full-size picture.
+	float2 dx = ddx(uv) * g_View.TextureDetail, dy = ddy(uv) * g_View.TextureDetail;
 
 	float3 N = normalize(input.Normal);
 	if (!frontFace)
@@ -176,7 +177,10 @@ void ClipCutout(VertexOutput input)
 	DrawConstants draw = g_Instances[input.Instance];
 	float alpha = draw.BaseColor.a;
 	if (draw.TextureFlags & 1)
-		alpha *= g_AlbedoTexture.Sample(g_LinearWrap, input.TexCoord * draw.UVScale + draw.UVOffset).a;
+	{
+		const float2 uv = input.TexCoord * draw.UVScale + draw.UVOffset;
+		alpha *= g_AlbedoTexture.SampleGrad(g_LinearWrap, uv, ddx(uv) * g_View.TextureDetail, ddy(uv) * g_View.TextureDetail).a;
+	}
 	clip(alpha - draw.AlphaCutoff);
 #endif
 }

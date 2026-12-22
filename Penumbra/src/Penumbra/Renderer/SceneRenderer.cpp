@@ -301,7 +301,7 @@ namespace Penumbra {
 		nvrhi::ShaderHandle PrepassCutoutPS, ForwardCutoutPS, ShadowCutoutVS, ShadowCutoutPS; // alpha-tested materials
 		nvrhi::ShaderHandle ContactShadowPS;
 		nvrhi::ShaderHandle MeshVS, PrepassPS, ForwardPS, ShadowVS, FullscreenVS, SkyVS, SkyPS, SSAOPS, SSAOBlurPS, BloomDownPS, BloomUpPS,
-			TonemapPS, EdgeSmoothPS, TemporalResolvePS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
+			TonemapPS, EdgeSmoothPS, TemporalResolvePS, UpscaleDepthPS, BlitPS, SmokePS, Overlay2DVS, Overlay3DVS, OverlayPS, FlameVS, FlamePS, FogMaskPS;
 		nvrhi::ShaderHandle EquirectCS, DownsampleCS, IrradianceCS, PrefilterCS, BRDFCS, SkinningCS, FogScatterCS, FogIntegrateCS;
 
 		nvrhi::BindingLayoutHandle CutoutLayout; // an alpha-tested shadow caster's albedo (Shadow.hlsl, space 1)
@@ -362,6 +362,8 @@ namespace Penumbra {
 		nvrhi::TextureHandle MotionVectors;
 		nvrhi::TextureHandle Resolved; // this frame's resolved picture, with the fire drawn over it (not kept in the history)
 		nvrhi::FramebufferHandle ResolvedFramebuffer; // Resolved with the depth, for the fire
+		nvrhi::TextureHandle OutputDepth; // the depth at the picture's size (Depth itself unless the scene is drawn smaller)
+		nvrhi::FramebufferHandle OutputDepthOnlyFramebuffer; // null unless the scene is drawn smaller
 		std::array<nvrhi::TextureHandle, 2> History;
 		std::array<nvrhi::FramebufferHandle, 2> HistoryFramebuffers;
 		uint32_t HistoryIndex = 0;
@@ -370,7 +372,7 @@ namespace Penumbra {
 		uint64_t JitterIndex = 0;
 		glm::mat4 PrevViewProjNoJitter{ 1.0f };
 		glm::vec3 PrevCameraPosition{ 0.0f };
-		nvrhi::GraphicsPipelineHandle TemporalResolvePipeline;
+		nvrhi::GraphicsPipelineHandle TemporalResolvePipeline, UpscaleDepthPipeline;
 		// Each entity's world matrix in the frame it was last drawn (by UUID): a mesh's motion vectors.
 		struct PreviousWorld
 		{
@@ -463,7 +465,7 @@ namespace Penumbra {
 		void CreateShadowMaps(const SceneRendererSettings& settings);
 		// The still and the moving shadow casters in a lamp's reach, hashed (ShadowContent without its pose).
 		std::pair<uint64_t, uint64_t> ShadowCasters(const glm::vec3& position, float range) const;
-		void CreateTargets(uint32_t width, uint32_t height, nvrhi::TextureHandle& output);
+		void CreateTargets(uint32_t width, uint32_t height, uint32_t renderWidth, uint32_t renderHeight, nvrhi::TextureHandle& output);
 		void CreateBRDFLut();
 		void CreateFogVolumes(const SceneRendererSettings& settings);
 
@@ -512,6 +514,7 @@ namespace Penumbra {
 		BlitPS = LoadShader(Device, "BlitPS", ST::Pixel);
 		EdgeSmoothPS = LoadShader(Device, "EdgeSmoothPS", ST::Pixel);
 		TemporalResolvePS = LoadShader(Device, "TemporalResolvePS", ST::Pixel);
+		UpscaleDepthPS = LoadShader(Device, "UpscaleDepthPS", ST::Pixel);
 		SmokePS = LoadShader(Device, "SmokePS", ST::Pixel);
 		FlameVS = LoadShader(Device, "FlameVS", ST::Vertex);
 		FlamePS = LoadShader(Device, "FlamePS", ST::Pixel);
@@ -874,6 +877,7 @@ namespace Penumbra {
 		TonemapPipeline = graphics(FullscreenVS, TonemapPS, nullptr, { PostLayout }, post, output);
 		EdgeSmoothPipeline = graphics(FullscreenVS, EdgeSmoothPS, nullptr, { PostLayout }, post, output);
 		TemporalResolvePipeline = graphics(FullscreenVS, TemporalResolvePS, nullptr, { PostLayout }, post, nvrhi::FramebufferInfo().addColorFormat(HDRFormat).addColorFormat(HDRFormat));
+		UpscaleDepthPipeline = graphics(FullscreenVS, UpscaleDepthPS, nullptr, { PostLayout }, MakeRenderState(true, true, CF::Always, Cull::None), depthOnly);
 		FlamePipeline = graphics(FlameVS, FlamePS, nullptr, { PostLayout }, MakeRenderState(true, false, CF::LessOrEqual, Cull::None, false, true), hdrDepth);
 		SmokePipeline = graphics(FullscreenVS, SmokePS, nullptr, { PostLayout }, MakeRenderState(false, false, CF::Always, Cull::None, true), hdr);
 		Overlay2DPipeline = graphics(Overlay2DVS, OverlayPS, OverlayInput, { PostLayout }, MakeRenderState(false, false, CF::Always, Cull::None, true), output);
@@ -977,7 +981,7 @@ namespace Penumbra {
 		EyeDepth = create("EyeDepth", settings.EyeMapResolution, 6, nvrhi::TextureDimension::TextureCube, EyeFramebuffers);
 	}
 
-	void SceneRenderer::Impl::CreateTargets(uint32_t width, uint32_t height, nvrhi::TextureHandle& output)
+	void SceneRenderer::Impl::CreateTargets(uint32_t width, uint32_t height, uint32_t renderWidth, uint32_t renderHeight, nvrhi::TextureHandle& output)
 	{
 		auto target = [&](const char* name, nvrhi::Format format, uint32_t w, uint32_t h, uint32_t mips, nvrhi::Color clear, bool depth = false) {
 			nvrhi::TextureDesc desc;
@@ -993,17 +997,20 @@ namespace Penumbra {
 			return Device->createTexture(desc);
 		};
 
-		Depth = target("Depth", DepthFormat, width, height, 1, nvrhi::Color(1.0f), true);
-		Normals = target("Normals", NormalFormat, width, height, 1, nvrhi::Color(0.0f));
-		AO = target("AO", AOFormat, width, height, 1, nvrhi::Color(1.0f));
-		AOTemp = target("AOTemp", AOFormat, width, height, 1, nvrhi::Color(1.0f));
-		ContactShadow = target("ContactShadow", ContactShadowFormat, std::max(width / 2, 1u), std::max(height / 2, 1u), 1, nvrhi::Color(1.0f, 65504.0f, 0.0f, 0.0f));
-		FogMask = target("FogMask", AOFormat, width, height, 1, nvrhi::Color(1.0f));
-		FogMaskTemp = target("FogMaskTemp", AOFormat, width, height, 1, nvrhi::Color(1.0f));
-		HDR = target("HDR", HDRFormat, width, height, 1, nvrhi::Color(0.0f));
-		output = target("Output", OutputFormat, width, height, 1, nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f));
+		// The scene, at its own size (SceneRendererSettings::SceneScale)...
+		Depth = target("Depth", DepthFormat, renderWidth, renderHeight, 1, nvrhi::Color(1.0f), true);
+		Normals = target("Normals", NormalFormat, renderWidth, renderHeight, 1, nvrhi::Color(0.0f));
+		AO = target("AO", AOFormat, renderWidth, renderHeight, 1, nvrhi::Color(1.0f));
+		AOTemp = target("AOTemp", AOFormat, renderWidth, renderHeight, 1, nvrhi::Color(1.0f));
+		ContactShadow = target("ContactShadow", ContactShadowFormat, std::max(renderWidth / 2, 1u), std::max(renderHeight / 2, 1u), 1, nvrhi::Color(1.0f, 65504.0f, 0.0f, 0.0f));
+		FogMask = target("FogMask", AOFormat, renderWidth, renderHeight, 1, nvrhi::Color(1.0f));
+		FogMaskTemp = target("FogMaskTemp", AOFormat, renderWidth, renderHeight, 1, nvrhi::Color(1.0f));
+		HDR = target("HDR", HDRFormat, renderWidth, renderHeight, 1, nvrhi::Color(0.0f));
+		MotionVectors = target("MotionVectors", MotionFormat, renderWidth, renderHeight, 1, nvrhi::Color(NoMotion));
+		// ...and the picture, at the screen's. The output outlives a change of the scene's size (the editor shows it).
+		if (!output || output->getDesc().width != width || output->getDesc().height != height)
+			output = target("Output", OutputFormat, width, height, 1, nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f));
 		Graded = target("Graded", OutputFormat, width, height, 1, nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f));
-		MotionVectors = target("MotionVectors", MotionFormat, width, height, 1, nvrhi::Color(NoMotion));
 		Resolved = target("Resolved", HDRFormat, width, height, 1, nvrhi::Color(0.0f));
 		for (size_t i = 0; i < History.size(); i++)
 		{
@@ -1011,6 +1018,10 @@ namespace Penumbra {
 			HistoryFramebuffers[i] = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(History[i]).addColorAttachment(Resolved));
 		}
 		HistoryValid = false;
+		// The depth at the picture's size: the scene's own, or a copy brought up each frame (UpscaleDepthPS).
+		const bool upscale = renderWidth != width || renderHeight != height;
+		OutputDepth = upscale ? target("OutputDepth", DepthFormat, width, height, 1, nvrhi::Color(1.0f), true) : Depth;
+		OutputDepthOnlyFramebuffer = upscale ? Device->createFramebuffer(nvrhi::FramebufferDesc().setDepthAttachment(OutputDepth)) : nullptr;
 
 		const uint32_t bloomWidth = std::max(width / 2, 1u), bloomHeight = std::max(height / 2, 1u);
 		BloomMips = std::clamp(MipCount(std::min(bloomWidth, bloomHeight)) - 2, 1u, MaxBloomMips);
@@ -1026,8 +1037,8 @@ namespace Penumbra {
 		FogMaskTempFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(FogMaskTemp));
 		OutputFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output));
 		GradedFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(Graded));
-		ResolvedFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(Resolved).setDepthAttachment(Depth));
-		OutputDepthFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output).setDepthAttachment(Depth));
+		ResolvedFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(Resolved).setDepthAttachment(OutputDepth));
+		OutputDepthFramebuffer = Device->createFramebuffer(nvrhi::FramebufferDesc().addColorAttachment(output).setDepthAttachment(OutputDepth));
 		BloomFramebuffers.clear();
 		for (uint32_t mip = 0; mip < BloomMips; mip++)
 			BloomFramebuffers.push_back(Device->createFramebuffer(
@@ -2013,10 +2024,23 @@ namespace Penumbra {
 		height = std::max(height, 1u);
 		if (width == m_Width && height == m_Height)
 			return;
-		m_Impl->Device->waitForIdle();
 		m_Width = width;
 		m_Height = height;
-		m_Impl->CreateTargets(width, height, m_Output);
+		CreateTargets();
+	}
+
+	glm::uvec2 SceneRenderer::DesiredRenderSize() const
+	{
+		return ScaledRenderSize(m_Width, m_Height, m_Settings.TemporalAA ? m_Settings.SceneScale : 1.0f);
+	}
+
+	void SceneRenderer::CreateTargets()
+	{
+		const glm::uvec2 size = DesiredRenderSize();
+		m_Impl->Device->waitForIdle();
+		m_RenderWidth = size.x;
+		m_RenderHeight = size.y;
+		m_Impl->CreateTargets(m_Width, m_Height, size.x, size.y, m_Output);
 	}
 
 	void SceneRenderer::Render(Scene& scene, const RenderCamera& camera)
@@ -2024,6 +2048,10 @@ namespace Penumbra {
 		Impl& impl = *m_Impl;
 		nvrhi::ICommandList* commandList = impl.CommandList;
 		m_Statistics = {};
+
+		// The scene's size follows the settings (a quality level, a debug switch): its targets are made again.
+		if (const glm::uvec2 size = DesiredRenderSize(); size != GetRenderSize())
+			CreateTargets();
 
 		// Assets reloaded on disk: drop GPU copies whose CPU source is gone.
 		if (impl.AssetGeneration != AssetManager::GetGeneration())
@@ -2083,22 +2111,28 @@ namespace Penumbra {
 		const bool temporal = m_Settings.TemporalAA;
 		const bool cameraCut = glm::distance(camera.Position, impl.PrevCameraPosition) > TemporalCutDistance;
 		const bool temporalHistory = temporal && impl.HistoryValid && impl.HistoryScene == &scene && !cameraCut;
-		const glm::vec2 jitterPixels = temporalHistory ? TemporalJitter(impl.JitterIndex++) : glm::vec2(0.0f);
-		const glm::mat4 projection = JitterProjection(camera.Projection, jitterPixels, m_Width, m_Height);
+		const bool upscale = m_RenderWidth != m_Width || m_RenderHeight != m_Height; // only with the temporal anti-aliasing
+		const glm::vec2 jitterPixels = temporalHistory
+			? TemporalJitter(impl.JitterIndex++, TemporalJitterPhaseCount(upscale ? m_Settings.SceneScale : 1.0f))
+			: glm::vec2(0.0f);
+		const glm::mat4 projection = JitterProjection(camera.Projection, jitterPixels, m_RenderWidth, m_RenderHeight);
 		view.View = camera.View;
 		view.Proj = projection;
 		view.ViewProj = projection * camera.View;
 		view.InvProj = glm::inverse(projection);
 		view.InvViewProj = glm::inverse(view.ViewProj);
-		view.Jitter = jitterPixels * glm::vec2(2.0f / static_cast<float>(m_Width), -2.0f / static_cast<float>(m_Height));
+		view.Jitter = jitterPixels * glm::vec2(2.0f / static_cast<float>(m_RenderWidth), -2.0f / static_cast<float>(m_RenderHeight));
 		view.ViewProjNoJitter = camera.Projection * camera.View;
 		view.PrevViewProjNoJitter = temporalHistory ? impl.PrevViewProjNoJitter : view.ViewProjNoJitter;
 		impl.PrevViewProjNoJitter = view.ViewProjNoJitter;
 		impl.PrevCameraPosition = camera.Position;
 		view.CameraPosition = camera.Position;
 		view.Time = scene.GetTime();
-		view.ViewportSize = glm::vec2(static_cast<float>(m_Width), static_cast<float>(m_Height));
+		view.ViewportSize = glm::vec2(static_cast<float>(m_RenderWidth), static_cast<float>(m_RenderHeight));
 		view.InvViewportSize = 1.0f / view.ViewportSize;
+		view.OutputSize = glm::vec2(static_cast<float>(m_Width), static_cast<float>(m_Height));
+		view.InvOutputSize = 1.0f / view.OutputSize;
+		view.TextureDetail = view.ViewportSize.y * view.InvOutputSize.y;
 		view.AmbientColor = environment.AmbientColor;
 		view.EnvironmentIntensity = environment.EnvironmentIntensity;
 		// Fog (Scene/FogUtils.h): volumetric when the environment asks for it and there is fog to light.
@@ -2124,7 +2158,7 @@ namespace Penumbra {
 		while (directional < impl.Lights.size() && impl.Lights[directional].Type == GPU::LightDirectional)
 			directional++;
 		view.DirectionalLightCount = directional;
-		impl.ClusterGrid = m_Settings.LightCulling ? MakeLightClusterGrid(m_Width, m_Height, camera.Projection) : LightClusterGrid{};
+		impl.ClusterGrid = m_Settings.LightCulling ? MakeLightClusterGrid(m_RenderWidth, m_RenderHeight, camera.Projection) : LightClusterGrid{};
 		BuildLightClusters(impl.ClusterGrid, camera.View, camera.Projection, impl.Lights, impl.LightRooms, directional, impl.Rooms, impl.Clusters);
 		view.RoomCount = static_cast<uint32_t>(impl.Rooms.size());
 		view.DecalCount = static_cast<uint32_t>(impl.Decals.size());
@@ -2371,7 +2405,7 @@ namespace Penumbra {
 				else if (draw->TwoSided && twoSidedPipeline)
 					state.pipeline = twoSidedPipeline;
 				state.framebuffer = framebuffer;
-				state.viewport = FullViewport(m_Width, m_Height);
+				state.viewport = FullViewport(m_RenderWidth, m_RenderHeight);
 				state.bindings = { bindings ? bindings : viewSet, draw->MaterialSet };
 				state.vertexBuffers = { nvrhi::VertexBufferBinding().setBuffer(draw->VertexBuffer).setSlot(0).setOffset(0) };
 				state.indexBuffer = nvrhi::IndexBufferBinding().setBuffer(draw->Mesh->IndexBuffer).setFormat(nvrhi::Format::R32_UINT).setOffset(0);
@@ -2402,12 +2436,12 @@ namespace Penumbra {
 			GPU::PostConstants constants;
 			constants.Params0 = glm::vec4(std::max(environment.SSAORadius, 0.01f), std::max(environment.SSAOIntensity, 0.0f), 0.02f,
 				std::clamp(environment.SSAOFineRadius, 0.0f, environment.SSAORadius));
-			impl.DrawFullscreen(impl.SSAOPipeline, impl.AOFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }), constants, m_Width, m_Height);
+			impl.DrawFullscreen(impl.SSAOPipeline, impl.AOFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }), constants, m_RenderWidth, m_RenderHeight);
 			GPU::PostConstants blur;
-			blur.Params0 = glm::vec4(1.0f / static_cast<float>(m_Width), 0.0f, 0.0f, 0.0f);
-			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.AOTempFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.AO }), blur, m_Width, m_Height);
-			blur.Params0 = glm::vec4(0.0f, 1.0f / static_cast<float>(m_Height), 0.0f, 0.0f);
-			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.AOFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.AOTemp }), blur, m_Width, m_Height);
+			blur.Params0 = glm::vec4(1.0f / static_cast<float>(m_RenderWidth), 0.0f, 0.0f, 0.0f);
+			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.AOTempFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.AO }), blur, m_RenderWidth, m_RenderHeight);
+			blur.Params0 = glm::vec4(0.0f, 1.0f / static_cast<float>(m_RenderHeight), 0.0f, 0.0f);
+			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.AOFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.AOTemp }), blur, m_RenderWidth, m_RenderHeight);
 		}
 		else
 		{
@@ -2419,7 +2453,7 @@ namespace Penumbra {
 			nvrhi::GraphicsState state;
 			state.pipeline = impl.ContactShadowPipeline;
 			state.framebuffer = impl.ContactShadowFramebuffer;
-			state.viewport = FullViewport(std::max(m_Width / 2, 1u), std::max(m_Height / 2, 1u)); // half resolution
+			state.viewport = FullViewport(std::max(m_RenderWidth / 2, 1u), std::max(m_RenderHeight / 2, 1u)); // half resolution
 			state.bindings = { impl.GetViewSet(Impl::ViewSetKind::Contact) };
 			commandList->setGraphicsState(state);
 			commandList->draw(nvrhi::DrawArguments().setVertexCount(3));
@@ -2432,14 +2466,14 @@ namespace Penumbra {
 
 		nvrhi::ITexture* skyCube = impl.HasEnvironment ? impl.EnvironmentCube.Get() : impl.Cache->GetBlackCubeTexture();
 		impl.DrawFullscreen(impl.SkyPipeline, impl.ForwardFramebuffer,
-			impl.GetPostSet({ skyCube }, { impl.FogIntegrated, -1, nvrhi::TextureDimension::Texture3D }), {}, m_Width, m_Height);
+			impl.GetPostSet({ skyCube }, { impl.FogIntegrated, -1, nvrhi::TextureDimension::Texture3D }), {}, m_RenderWidth, m_RenderHeight);
 
 		drawMeshes(translucentBatches, impl.TranslucentPipeline, impl.ForwardFramebuffer);
 
 		// Fire: additive layered billboards, depth-tested against the opaque scene. With the temporal anti-aliasing they are
 		// drawn over its result instead (below): a flame changes every frame, and blended with the frames before it would
 		// burn dimmer and smear.
-		auto drawFlames = [&](nvrhi::IFramebuffer* framebuffer) {
+		auto drawFlames = [&](nvrhi::IFramebuffer* framebuffer, uint32_t width, uint32_t height) {
 			for (auto [handle, flame] : scene.GetRegistry().view<FlameComponent>().each())
 			{
 				if (!flame.Enabled || flame.Height <= 0.0f || flame.Intensity <= 0.0f)
@@ -2458,7 +2492,7 @@ namespace Penumbra {
 				nvrhi::GraphicsState state;
 				state.pipeline = impl.FlamePipeline;
 				state.framebuffer = framebuffer;
-				state.viewport = FullViewport(m_Width, m_Height);
+				state.viewport = FullViewport(width, height);
 				state.bindings = { impl.GetPostSet() };
 				commandList->setGraphicsState(state);
 				commandList->setPushConstants(&constants, sizeof(constants));
@@ -2467,7 +2501,7 @@ namespace Penumbra {
 			}
 		};
 		if (!temporal)
-			drawFlames(impl.ForwardFramebuffer);
+			drawFlames(impl.ForwardFramebuffer, m_RenderWidth, m_RenderHeight);
 
 		// Smoke volumes (same extinction model as the perception system).
 		for (auto [handle, smoke] : scene.GetRegistry().view<SmokeVolumeComponent>().each())
@@ -2478,7 +2512,7 @@ namespace Penumbra {
 			GPU::PostConstants constants;
 			constants.Params0 = glm::vec4(center, smoke.Radius);
 			constants.Params1 = glm::vec4(smoke.Density, fade, 0.0f, 0.0f);
-			impl.DrawFullscreen(impl.SmokePipeline, impl.HDRFramebuffer, impl.GetPostSet({ impl.Depth }), constants, m_Width, m_Height);
+			impl.DrawFullscreen(impl.SmokePipeline, impl.HDRFramebuffer, impl.GetPostSet({ impl.Depth }), constants, m_RenderWidth, m_RenderHeight);
 		}
 
 		// --- Temporal anti-aliasing: this frame blended into the ones before (shaders/TemporalAA.hlsl) ------------------
@@ -2495,7 +2529,9 @@ namespace Penumbra {
 			impl.HistoryIndex = next;
 			impl.HistoryValid = true;
 			impl.HistoryScene = &scene;
-			drawFlames(impl.ResolvedFramebuffer);
+			if (upscale)
+				impl.DrawFullscreen(impl.UpscaleDepthPipeline, impl.OutputDepthOnlyFramebuffer, impl.GetPostSet({ impl.Depth }), {}, m_Width, m_Height);
+			drawFlames(impl.ResolvedFramebuffer, m_Width, m_Height);
 			picture = impl.Resolved;
 		}
 		else
@@ -2512,16 +2548,16 @@ namespace Penumbra {
 			constants.Params2 = glm::vec4(fogView->AwarenessRadius, eyeNear, eyeFar, 0.0f);
 			constants.Params3 = glm::vec4(fogView->ConeOrigin.value_or(fogView->Eye), fogView->SeeOverHeight);
 			impl.DrawFullscreen(impl.FogMaskPipeline, impl.FogMaskFramebuffer,
-				impl.GetPostSet({ impl.Depth }, { impl.EyeDepth, -1, nvrhi::TextureDimension::TextureCube }), constants, m_Width, m_Height);
+				impl.GetPostSet({ impl.Depth }, { impl.EyeDepth, -1, nvrhi::TextureDimension::TextureCube }), constants, m_RenderWidth, m_RenderHeight);
 			// Depth-aware blur (the SSAO one), with wide steps: the edge of sight is a soft gradient.
-			const float step = std::max(1.0f, static_cast<float>(m_Height) / 540.0f) * 2.0f;
+			const float step = std::max(1.0f, static_cast<float>(m_RenderHeight) / 540.0f) * 2.0f;
 			GPU::PostConstants blur;
-			blur.Params0 = glm::vec4(step / static_cast<float>(m_Width), 0.0f, 0.0f, 0.0f);
+			blur.Params0 = glm::vec4(step / static_cast<float>(m_RenderWidth), 0.0f, 0.0f, 0.0f);
 			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.FogMaskTempFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.FogMask }), blur,
-				m_Width, m_Height);
-			blur.Params0 = glm::vec4(0.0f, step / static_cast<float>(m_Height), 0.0f, 0.0f);
+				m_RenderWidth, m_RenderHeight);
+			blur.Params0 = glm::vec4(0.0f, step / static_cast<float>(m_RenderHeight), 0.0f, 0.0f);
 			impl.DrawFullscreen(impl.SSAOBlurPipeline, impl.FogMaskFramebuffer, impl.GetPostSet({ impl.Depth }, { impl.Normals }, { impl.FogMaskTemp }), blur,
-				m_Width, m_Height);
+				m_RenderWidth, m_RenderHeight);
 		}
 
 		// --- Bloom ---------------------------------------------------------------------------

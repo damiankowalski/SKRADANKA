@@ -82,6 +82,10 @@ struct ViewConstants
 	float2 Jitter;            // temporal anti-aliasing: this frame's sub-pixel offset, clip space (0, 0 without it)
 	float4x4 ViewProjNoJitter;     // the camera without that offset, now
 	float4x4 PrevViewProjNoJitter; // and last frame (motion vectors)
+	float2 OutputSize;        // the picture's size on screen; ViewportSize is the size the scene is drawn at (upscaling)
+	float2 InvOutputSize;
+	float TextureDetail;      // scales the texture gradients (Mesh.hlsl): mips for the output's pixels, not the drawn ones
+	float3 UpscalePad;
 };
 
 struct GPULight

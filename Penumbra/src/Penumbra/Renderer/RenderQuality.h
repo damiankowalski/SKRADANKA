@@ -30,7 +30,8 @@ namespace Penumbra {
 	const char* RenderQualityName(RenderQuality quality); // "low", "medium", "high", "ultra"
 	std::optional<RenderQuality> RenderQualityFromName(std::string_view name); // case-insensitive; nullopt when unknown
 
-	// Sets the fields a quality decides (shadow map sizes, cascades, the sun's shadow distance, the fog's grid) and
+	// Sets the fields a quality decides (shadow map sizes, cascades, the sun's shadow distance, the fog's grid, the
+	// temporal anti-aliasing and the size the scene is drawn at) and
 	// leaves the rest as they are.
 	void ApplyRenderQuality(RenderQuality quality, SceneRendererSettings& settings);
 

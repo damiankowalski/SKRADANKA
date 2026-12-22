@@ -88,7 +88,9 @@ namespace Penumbra {
 		m_Settings = UserSettings::LoadDefault();
 		m_ImGui = CreateScope<ImGuiHost>(app.GetWindow()->GetNativeWindow(), app.GetRenderDevice().GetDevice(),
 			FileSystem::GetUserDataDirectory() / "EditorLayout.ini");
+		// Full size: a screenshot or a view just moved is one frame, with nothing for the upscaling to gather from.
 		m_Renderer = CreateScope<SceneRenderer>(app.GetRenderDevice());
+		m_Renderer->GetSettings().SceneScale = 1.0f;
 		m_Commands = CreateScope<CommandProcessor>(*this);
 
 		if (!m_Options.ProjectPath.empty())
