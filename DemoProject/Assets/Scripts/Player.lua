@@ -122,7 +122,8 @@ function Player:on_create()
         local f = self.model:forward()
         self.model_yaw = math.deg(math.atan(-f.x, -f.z)) - self.yaw
     end
-    self.help_time = self.help_seconds
+    -- The keys are shown once, not again in every place a mission's thief comes to (Mission.carry).
+    self.help_time = game.get("carried_scene", nil) and 0 or self.help_seconds
     self.controls = input
     local route = game.get("playtest", nil)
     if route then self.controls = require("Scripts/Playtest/Bot").attach(self, route) end

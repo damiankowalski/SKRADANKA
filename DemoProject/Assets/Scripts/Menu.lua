@@ -49,6 +49,7 @@ end
 function Menu:begin()
     game.set("difficulty", self:difficulty())
     game.set("mission", self.list[self.mission_index])
+    Mission.forget()
     scene.load(self.definition.scene)
     return self:difficulty()
 end

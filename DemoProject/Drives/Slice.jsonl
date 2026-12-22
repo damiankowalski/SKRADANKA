@@ -1,0 +1,33 @@
+# The vertical slice as the owner starts it (docs/research/VerticalSlice.md): Enter in the menu, out of the tavern, up
+# the street to the sexton's door, down into the crypt and east past the watchman's loop; the mission goes with him.
+# Run it windowed before handing it over:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Menu.pscene --drive DemoProject/Drives/Slice.jsonl
+{"wait": 0.3}
+{"expect": "return scene.find('Menu'):script().definition.name == \"The Mayor's Leftovers\"", "message": "the menu offers the mayor's manor first"}
+{"screenshot": "build/drive/Slice/1_menu.png"}
+{"press": "Enter"}
+{"wait": 0.5}
+{"expect": "return scene.find('Tavern_Bar') ~= nil and require('Scripts/Mission/Mission').current ~= nil", "message": "Enter starts the mission in the tavern"}
+{"screenshot": "build/drive/Slice/2_tavern.png"}
+{"expect": "local s = scene.find('Player'):script(); s.yaw = 180; s.pitch = -5; return true", "message": "he turns to the tavern's door"}
+{"wait": 0.3}
+{"press": "F"}
+{"wait": 0.5}
+{"expect": "return scene.find('Street_Cobbles') ~= nil and require('Scripts/Mission/Mission').current ~= nil", "message": "F takes him into the street, the mission with him"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(1.0, 0.05, -11.2)); local s = p:script(); s.yaw = -50; s.pitch = 5; return true", "message": "he goes up the lane to the sexton's door under its iron cross"}
+{"wait": 0.4}
+{"screenshot": "build/drive/Slice/3_sextons_door.png"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(2.4, 0.05, -14.0)); local s = p:script(); s.yaw = -90; s.pitch = -5; return true", "message": "he steps up to it"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script():interaction_prompt() == '[F] go down into the old crypt'", "message": "the door offers the way down"}
+{"press": "F"}
+{"wait": 0.5}
+{"expect": "return scene.find('CryptWatch') ~= nil and scene.find('Player'):get_position().y < -3.5", "message": "F takes him down into the crypt"}
+{"expect": "local M = require('Scripts/Mission/Mission').current; return M ~= nil and time.elapsed() - M.started > 1.5", "message": "the same mission runs on"}
+{"screenshot": "build/drive/Slice/4_crypt.png"}
+{"press": "C"}
+{"hold": "W", "seconds": 3.0}
+{"expect": "return scene.find('Player'):get_position().x > 2.5", "message": "he creeps east into the crypt"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(39.5, 0.05, -4.0)); local s = p:script(); s.yaw = -90; s.pitch = 3; return true", "message": "he comes up out of the tunnel in the garden"}
+{"wait": 0.4}
+{"screenshot": "build/drive/Slice/5_garden.png"}

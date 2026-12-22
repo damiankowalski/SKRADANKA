@@ -1,9 +1,10 @@
 # Missions
 
-A mission is a level plus a small Lua table that says what the thief must do there. The demo has two:
-`Scripts/Missions/Manor.lua` on `Scenes/Stealth.pscene`, and the first mission's blockout,
-`Scripts/Missions/Mission1.lua` on `Scenes/Mission1.pscene` (the whole route in grey boxes:
-`docs/research/MissionOneBlockout.md`). Everything is gameplay script; the engine only keeps values across scene
+A mission is a level (or several) plus a small Lua table that says what the thief must do there. The demo's menu offers
+two: the vertical slice, `Scripts/Missions/Leftovers.lua`, over the tavern, the street and the mayor's manor
+(`docs/research/VerticalSlice.md`), and `Scripts/Missions/Manor.lua` on `Scenes/Stealth.pscene`. The first mission's
+blockout, `Scripts/Missions/Mission1.lua` on `Scenes/Mission1.pscene` (the whole route in grey boxes:
+`docs/research/MissionOneBlockout.md`), is started by its scene. Everything is gameplay script; the engine only keeps values across scene
 loads (`game.get` / `game.set`).
 
 ## Flow
@@ -22,6 +23,20 @@ loads (`game.get` / `game.set`).
 4. **Summary**: time, loot (and how many of the level's pieces), pickpockets, knockouts, kills, alarms,
    bodies found and the objectives. Enter goes back to the menu after a success, or tries again after a
    failure. A caught thief starts over with the same difficulty (it lives in the game values).
+
+## A mission over several scenes
+
+`Scripts/World/Passage.lua` (a door into another scene) carries the mission in progress: `Mission.carry(scene)` keeps
+the loot, the items, the counts and the time in the game values `carried_*`, and the next scene's `MissionControl` takes
+them up (`Mission.resume`). Each scene has its own `Mission` entity naming the same mission. What was taken from a scene
+is there again if the thief comes back to it, so put loot only behind a passage that leads one way.
+
+* A passage with `mission_only` is a shut door unless a mission runs.
+* `MissionControl`'s `when_chosen`: the mission runs in this scene only when the menu chose it (`game.get("mission")`), so
+  the place can also be visited without one. To start in the middle: `PenumbraRuntime --scene Scenes/Street.pscene --set
+  mission=Scripts/Missions/Leftovers`.
+* A failed or caught thief starts again at the start of the scene he is in, with what he had when he came there (the
+  guards' `catch_scene` names their own scene). The menu forgets what was carried (`Mission.forget`).
 
 ## Definition
 

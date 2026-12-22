@@ -96,7 +96,13 @@ add_test(NAME Scene.StreetDrive
             --fixed-timestep 0.0166667 --frames 1500 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Street.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive PROPERTIES LABELS gpu TIMEOUT 2400)
+# The vertical slice from the menu to the catacombs, as the owner starts it: three scenes, the mission going with him.
+add_test(NAME Scene.SliceDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/Menu.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 900 --width 640 --height 360
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Slice.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.
     add_test(NAME Automation.EditorCLI

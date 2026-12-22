@@ -1068,7 +1068,7 @@ def build_menu():
     box(doc, "Wall", (0, 3, -2), (20, 6, 0.6), (0.3, 0.29, 0.28))
     torch_prefab_entities(doc, (2.5, 0, -1.5))
     doc.add("Menu", Transform=transform(), Script={"Script": "Scripts/Menu.lua",
-                                                    "Properties": {"missions": "Scripts/Missions/Manor,Scripts/Missions/Mission1"}})
+                                                    "Properties": {"missions": "Scripts/Missions/Leftovers,Scripts/Missions/Manor"}})
     doc.save("Scenes/Menu.pscene")
 
 
@@ -2087,16 +2087,21 @@ def m1_catacombs(doc):
     stairs(doc, "TunnelStairs", (16, -4.85, 22, -3.15), -4.0, 0.0, "+x", c["rock"])
 
 
+def m1_well_house(doc):
+    """The tunnel's mouth: low broken walls around the stairwell, open to the east."""
+    rock = M1_COLOURS["rock"]
+    box(doc, "WellHouseNorth", (19, 0.6, -5.15), (6.4, 1.2, 0.3), rock)
+    box(doc, "WellHouseSouth", (19, 0.6, -2.85), (6.4, 1.2, 0.3), rock)
+    box(doc, "WellHouseWest", (15.85, 0.6, -4.0), (0.3, 1.4, 2.6), rock)
+
+
 def m1_vineyard(doc):
     """The mayor's vineyard east of the city wall: rows of vines (cover for a crouching thief), a press house, the
     tunnel's mouth in a ruined well house, and the grounds' walls."""
     c = M1_COLOURS
     slab(doc, "VineyardSoil", (3, -21, 45, 21), 0.02, 0.02, SURFACE_COLORS["Grass"], holes=((15.7, -5.3, 22, -2.7),),
          surface="Grass")  # open over the tunnel's stairs
-    # The tunnel's mouth: low broken walls around the stairwell, open to the east.
-    box(doc, "WellHouseNorth", (19, 0.6, -5.15), (6.4, 1.2, 0.3), c["rock"])
-    box(doc, "WellHouseSouth", (19, 0.6, -2.85), (6.4, 1.2, 0.3), c["rock"])
-    box(doc, "WellHouseWest", (15.85, 0.6, -4.0), (0.3, 1.4, 2.6), c["rock"])
+    m1_well_house(doc)
     # Rows of vines along X, 2 m apart, broken by crossing paths; the middle path (z = 0) leads to the manor.
     for row in range(19):
         z = -18 + row * 2
@@ -2239,8 +2244,52 @@ def m1_manor(doc):
         box(doc, f"Hedge{index + 1}", (x, 0.6, z), (w, 1.2, d), (0.1, 0.22, 0.08), roughness=1.0)
 
 
+def m1_crypt_watch(doc, start, beat, scene):
+    """The catacombs' watchman, with a lantern, on his loop."""
+    return add_guard(doc, "CryptWatch", start, 90, waypoints(doc, "WP_Crypt", beat), lantern=True, **scene)
+
+
+def m1_manor_people(doc, scene):
+    """The manor's guards by name, its two servants and their alarm bell in the hall."""
+    guards = {}
+    guards["TerraceWatch"] = add_guard(doc, "TerraceWatch", (47.5, 0.05, -14), 180,
+                                       waypoints(doc, "WP_Terrace", ((47.5, 0, -14), (47.5, 0, 14))), character=KNIGHT, **scene)
+    guards["HallGuard"] = add_guard(doc, "HallGuard", (66, 0.05, 6), 0,
+                                    waypoints(doc, "WP_Hall", ((66, 0, 6), (71, 0, -5), (66, 0, 6), (68, 4, 1.5))), **scene)
+    guards["UpperGuard"] = add_guard(doc, "UpperGuard", (60, 4.05, 1.5), 90,
+                                     waypoints(doc, "WP_Upper", ((52, 4, 1.5), (78, 4, 1.5))), **scene)
+    guards["YardGuard"] = add_guard(doc, "YardGuard", (56, 0.05, 14), 90,
+                                    waypoints(doc, "WP_Yard", ((56, 0, 13.5), (70, 0, 24), (86, 0, 12), (70, 0, 24))), **scene)
+    add_bell(doc, (63, 0, 9.3))
+    # The scullion carries the feast's scraps out to the cart and comes back for more.
+    # The manor's bell calls the manor's guards (within 60 m: the grounds), not the city watch beyond the wall.
+    add_servant(doc, "Scullion", (55, 0.05, 2), 90, waypoints(doc, "WP_Scullion", ((55, 0, 2), (57.5, 0, 14.6))), bell_reach=60.0)
+    add_servant(doc, "Maid", (52, 4.05, 6), 90, waypoints(doc, "WP_Maid", ((52, 4, 6), (77, 4, 6), (66, 4, 1.5))), bell_reach=60.0,
+                character=MAID)
+    return guards
+
+
+def m1_crypt_loot(doc):
+    add_loot(doc, "GraveRing", (-9.5, -3.48, -16.5), (0.08, 0.03, 0.08), "gold ring", 125)
+    add_loot(doc, "Reliquary", (-9, -1.85, -31.4), (0.35, 0.3, 0.25), "silver reliquary", 150, mesh="builtin:cube", color=SILVER)
+
+
+def m1_manor_loot(doc):
+    """The manor's silver and the two items the objectives name."""
+    for index, x in enumerate((54.0, 56.0, 58.0)):
+        add_loot(doc, f"SilverPlate{index + 1}", (x, 0.815, -5.15), (0.4, 0.03, 0.4), "silver plate", 75, color=SILVER)
+    add_loot(doc, "FeastGoblet", (55.0, 0.92, -4.8), (0.12, 0.24, 0.12), "gold goblet", 150)
+    add_loot(doc, "Snuffbox", (70.0, 1.86, -9.55), (0.15, 0.06, 0.1), "gold snuffbox", 125, mesh="builtin:cube")
+    add_loot(doc, "Candelabrum", (78.9, 2.0, -4.0), (0.1, 0.4, 0.1), "silver candelabrum", 100, color=SILVER)
+    add_loot(doc, "JewelBox", (79.4, 6.3, -3.5), (0.4, 0.2, 0.3), "jewel box", 250, mesh="builtin:cube")
+    add_loot(doc, "SignetRing", (73.4, 4.63, -8.5), (0.06, 0.03, 0.06), "the mayor's signet ring", 100, item="SignetRing")
+    add_loot(doc, "Ledger", (58.3, 4.84, -4.6), (0.3, 0.08, 0.4), "the mayor's ledger", 0, mesh="builtin:cube", color=LEATHER,
+             item="Ledger")
+    add_loot(doc, "Inkwell", (57.4, 4.86, -4.3), (0.08, 0.1, 0.08), "gold inkwell", 75)
+
+
 def m1_people(doc):
-    """Eleven guards, two servants (their alarm bell in the hall) and the loot."""
+    """Eleven guards, two servants (their alarm bell in the hall) and the loot (about 1,800 in all)."""
     scene = {"catch_scene": M1_SCENE}
     guards = {}
     # The city's watch walks loops round the blocks (a dead-end beat leaves no way past a watchman but to follow him
@@ -2259,44 +2308,17 @@ def m1_people(doc):
                                       waypoints(doc, "WP_Square", ((-38, 0, 10), (-31, 0, 2.5), (-31, 0, -2.5), (-36, 0, 4))), **scene)
     guards["Sexton"] = add_guard(doc, "Sexton", (-24, 0.05, 3.5), 90,
                                  waypoints(doc, "WP_Church", ((-25, 0, 3.6), (-8.5, 0, 3.6), (-7.5, 0, 1.8))), **scene)
-    guards["CryptWatch"] = add_guard(doc, "CryptWatch", (-8, -3.95, -4), 90,
-                                     waypoints(doc, "WP_Crypt", ((-8, -4, -4), (7, -4, -4), (7, -4, -28), (-7, -4, -28), (-8, -4, -10))),
-                                     lantern=True, **scene)
+    guards["CryptWatch"] = m1_crypt_watch(doc, (-8, -3.95, -4), ((-8, -4, -4), (7, -4, -4), (7, -4, -28), (-7, -4, -28), (-8, -4, -10)), scene)
     guards["VineWatch"] = add_guard(doc, "VineWatch", (8, 0.05, -19), 90,
                                     waypoints(doc, "WP_Vine", ((8, 0, -19.5), (43, 0, -19.5), (45, 0, 19.5), (8, 0, 19.5))),
                                     lantern=True, **scene)
-    guards["TerraceWatch"] = add_guard(doc, "TerraceWatch", (47.5, 0.05, -14), 180,
-                                       waypoints(doc, "WP_Terrace", ((47.5, 0, -14), (47.5, 0, 14))), character=KNIGHT, **scene)
-    guards["HallGuard"] = add_guard(doc, "HallGuard", (66, 0.05, 6), 0,
-                                    waypoints(doc, "WP_Hall", ((66, 0, 6), (71, 0, -5), (66, 0, 6), (68, 4, 1.5))), **scene)
-    guards["UpperGuard"] = add_guard(doc, "UpperGuard", (60, 4.05, 1.5), 90,
-                                     waypoints(doc, "WP_Upper", ((52, 4, 1.5), (78, 4, 1.5))), **scene)
-    guards["YardGuard"] = add_guard(doc, "YardGuard", (56, 0.05, 14), 90,
-                                    waypoints(doc, "WP_Yard", ((56, 0, 13.5), (70, 0, 24), (86, 0, 12), (70, 0, 24))), **scene)
-    add_bell(doc, (63, 0, 9.3))
-    # The scullion carries the feast's scraps out to the cart and comes back for more.
-    # The manor's bell calls the manor's guards (within 60 m: the grounds), not the city watch beyond the wall.
-    add_servant(doc, "Scullion", (55, 0.05, 2), 90, waypoints(doc, "WP_Scullion", ((55, 0, 2), (57.5, 0, 14.6))), bell_reach=60.0)
-    add_servant(doc, "Maid", (52, 4.05, 6), 90, waypoints(doc, "WP_Maid", ((52, 4, 6), (77, 4, 6), (66, 4, 1.5))), bell_reach=60.0,
-                character=MAID)
-
-    # Loot (about 1,800 in all) and the two items the objectives name.
+    guards.update(m1_manor_people(doc, scene))
     add_loot(doc, "AltarCandlestick1", (-6.0, 1.3, -0.6), (0.08, 0.4, 0.08), "altar candlestick", 100, color=SILVER)
     add_loot(doc, "AltarCandlestick2", (-6.0, 1.3, 0.6), (0.08, 0.4, 0.08), "altar candlestick", 100, color=SILVER)
     box(doc, "OfferingStand", (-26.5, 0.325, 5.0), (0.5, 0.65, 0.4), M1_COLOURS["wood"])
     add_loot(doc, "OfferingBox", (-26.5, 0.8, 5.0), (0.4, 0.3, 0.3), "offering box", 75, mesh="builtin:cube", color=LEATHER)
-    add_loot(doc, "GraveRing", (-9.5, -3.48, -16.5), (0.08, 0.03, 0.08), "gold ring", 125)
-    add_loot(doc, "Reliquary", (-9, -1.85, -31.4), (0.35, 0.3, 0.25), "silver reliquary", 150, mesh="builtin:cube", color=SILVER)
-    for index, x in enumerate((54.0, 56.0, 58.0)):
-        add_loot(doc, f"SilverPlate{index + 1}", (x, 0.815, -5.15), (0.4, 0.03, 0.4), "silver plate", 75, color=SILVER)
-    add_loot(doc, "FeastGoblet", (55.0, 0.92, -4.8), (0.12, 0.24, 0.12), "gold goblet", 150)
-    add_loot(doc, "Snuffbox", (70.0, 1.86, -9.55), (0.15, 0.06, 0.1), "gold snuffbox", 125, mesh="builtin:cube")
-    add_loot(doc, "Candelabrum", (78.9, 2.0, -4.0), (0.1, 0.4, 0.1), "silver candelabrum", 100, color=SILVER)
-    add_loot(doc, "JewelBox", (79.4, 6.3, -3.5), (0.4, 0.2, 0.3), "jewel box", 250, mesh="builtin:cube")
-    add_loot(doc, "SignetRing", (73.4, 4.63, -8.5), (0.06, 0.03, 0.06), "the mayor's signet ring", 100, item="SignetRing")
-    add_loot(doc, "Ledger", (58.3, 4.84, -4.6), (0.3, 0.08, 0.4), "the mayor's ledger", 0, mesh="builtin:cube", color=LEATHER,
-             item="Ledger")
-    add_loot(doc, "Inkwell", (57.4, 4.86, -4.3), (0.08, 0.1, 0.08), "gold inkwell", 75)
+    m1_crypt_loot(doc)
+    m1_manor_loot(doc)
     add_purse(doc, guards["StreetWatch"], 50)
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
@@ -2338,6 +2360,89 @@ def mission1_document():
 
 def build_mission1():
     mission1_document().save(M1_SCENE)
+
+
+# --------------------------------------------------------------------------------------------
+# The vertical slice (docs/research/VerticalSlice.md): the first mission, shorter, its places finished one by one. Three
+# scenes joined by doors (Scripts/World/Passage.lua), the mission going with the thief: the tavern, the street, and the
+# mayor's manor with the catacombs that lead to it. The manor is the blockout's until its own packages; the city, the
+# church and the vineyard are left out: the tunnel comes up in the manor's garden.
+# --------------------------------------------------------------------------------------------
+
+SLICE_MISSION = "Scripts/Missions/Leftovers"
+SLICE_MANOR = "Scenes/MayorsManor.pscene"
+SLICE_CATACOMBS_X = 16.0  # how far east of the blockout's the catacombs lie, so the tunnel ends 12 m from the manor
+
+
+def add_slice_mission(doc):
+    """The slice's mission in a place it shares with free play: it runs only when it is the one chosen in the menu."""
+    doc.add("Mission", Transform=transform(), Script={"Script": "Scripts/MissionControl.lua",
+                                                      "Properties": {"mission": SLICE_MISSION, "when_chosen": True}})
+
+
+def shifted_east(doc, distance, build):
+    """Runs `build` and moves what it added to the document `distance` metres east."""
+    first = len(doc.entities)
+    result = build()
+    for entity in doc.entities[first:]:
+        if "Parent" not in entity and "Transform" in entity["Components"]:
+            entity["Components"]["Transform"]["Translation"][0] += distance
+    return result
+
+
+def slice_garden(doc):
+    """Between the tunnel's mouth and the manor: a strip of the vineyard (cover for a crouching thief) and the grounds'
+    walls with the gate."""
+    c = M1_COLOURS
+    slab(doc, "GardenSoil", (22.2, -21, 45, 21), 0.02, 0.02, SURFACE_COLORS["Grass"], holes=((31.7, -5.3, 38, -2.7),),
+         surface="Grass")
+    for row in range(19):
+        z = -18 + row * 2
+        if abs(z) < 1.5:
+            continue
+        for segment, (x0, x1) in enumerate(((25, 30), (40, 45))):
+            if segment == 1 and -6 < z < -2:
+                continue  # the way from the well house to the garden door
+            box(doc, f"Vines{row + 1}_{segment + 1}", ((x0 + x1) / 2, 0.7, z), (x1 - x0, 1.4, 0.35), c["vine"], roughness=1.0)
+    box(doc, "GroundsWallWest", (22, 2, 0), (0.4, 4, 60.8), c["rock"])
+    box(doc, "GroundsWallNorth", (56, 2, -30.2), (68.4, 4, 0.4), c["rock"])
+    box(doc, "GroundsWallEast", (90.2, 2, 0), (0.4, 4, 60.8), c["rock"])
+    box(doc, "GroundsWallSouthA", (48, 2, 30.2), (52, 4, 0.4), c["rock"])
+    box(doc, "GroundsWallSouthB", (84, 2, 30.2), (12, 4, 0.4), c["rock"])
+    box(doc, "Gate", (76, 1.75, 30.2), (4, 3.5, 0.3), c["iron"])  # closed: the cart's way out comes with its package
+    lamp(doc, "GateLamp1", (73.4, 3.0, 29.6), intensity=9.0, light_range=10.0)
+    lamp(doc, "GateLamp2", (78.6, 3.0, 29.6), intensity=9.0, light_range=10.0)
+
+
+def build_mayors_manor():
+    doc = Document("PenumbraScene")
+    add_environment(doc)
+    start = (-16.8 + SLICE_CATACOMBS_X, -3.95, -4.75)  # at the foot of the way down from the street
+    doc.add("Camera", Transform=transform((start[0], -2.4, start[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
+    slab(doc, "Ground", (-6, -34, 91, 31), 0.0, 1.0, M1_COLOURS["street"], holes=((32, -4.85, 38, -3.15),))
+    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_catacombs(doc), m1_well_house(doc)))
+    # The sexton's door he came in by: shut behind him.
+    add_prop(doc, "door", "house", (-17.8 + SLICE_CATACOMBS_X, -4.0, -4.75), yaw=-90.0, name="CryptDoor")
+    slice_garden(doc)
+    m1_manor(doc)
+    scene = {"catch_scene": SLICE_MANOR}
+    # He starts at the loop's far side: the thief has time to look about him.
+    beat = ((7, -4, -28), (-7, -4, -28), (-8, -4, -10), (-8, -4, -4), (7, -4, -4))
+    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_crypt_watch(doc, (7, -3.95, -12), beat, scene), m1_crypt_loot(doc)))
+    guards = m1_manor_people(doc, scene)
+    m1_manor_loot(doc)
+    add_purse(doc, guards["HallGuard"], 75)
+    add_purse(doc, guards["UpperGuard"], 75)
+    for name, center, half in (("CatacombsFogClear", (18, -2.5, -17), (21, 2.5, 16)), ("ManorFogClear", (65, 4, 0), (15.5, 5, 10.5))):
+        doc.add(name, Transform=transform(center), FogVolume={"Mode": "Clear", "HalfExtents": list(half), "EdgeFade": 1.0})
+    doc.add("Navigation", Transform=transform(), NavMesh={})
+    add_player(doc, start, yaw=-90)
+    doc.add("Goal", Transform=transform((12 + SLICE_CATACOMBS_X, -2.5, -4.0)), BoxCollider={"HalfExtents": [1.0, 1.5, 1.0]},
+            RigidBody={"Type": "Static", "IsTrigger": True}, Script={"Script": "Scripts/Goal.lua", "Properties": {"remind": False}})
+    doc.add("Mission", Transform=transform(), Script={"Script": "Scripts/MissionControl.lua", "Properties": {"mission": SLICE_MISSION}})
+    doc.add("Ambience", Transform=transform((40, 3, 0)),
+            AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
+    doc.save(SLICE_MANOR)
 
 
 # --------------------------------------------------------------------------------------------
@@ -3530,6 +3635,7 @@ def build_tavern():
     doc.add("FromStreet", Transform=transform((door_x, 0.05, hz - 1.0)), Script={"Script": "Scripts/World/Arrival.lua"})
     add_player(doc, (door_x, 0.05, hz - 1.0), yaw=0)
     doc.add("Camera", Transform=transform((door_x, 1.6, hz - 1.0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 100.0})
+    add_slice_mission(doc)
     doc.save("Scenes/Tavern.pscene")
 
 
@@ -3538,8 +3644,8 @@ def build_tavern():
 # Textures/Pictures/concept_street.png. The lane runs north-south, 6 m between the upper storeys' faces; the houses'
 # stone ground floors stand back under jettied half-timbered upper storeys (PropGen timber), roofs of shingles over
 # them. The tavern's front is on the west side, its door, its sign and two lit windows; the door takes the thief in
-# (Scripts/World/Passage.lua) and he comes out at FromTavern. North the lane bends east towards the church's tower in
-# the fog; south it ends at an archway.
+# (Scripts/World/Passage.lua) and he comes out at FromTavern. North it ends at the churchyard's wall under the
+# church's tower in the fog; south at an archway.
 # --------------------------------------------------------------------------------------------
 
 STREET_HALF = 3.0          # the upper storeys' faces from the lane's middle
@@ -3557,6 +3663,9 @@ STREET_PLAN = {
     (1, 2): ("stone_door", "upper_4m"), (1, 3): ("stone_window", "upper_window"),
 }
 STREET_TAVERN_DOOR_BAY = 0
+STREET_CRYPT_DOOR = (1, -4)  # the sexton's door at the lane's north end: down into the catacombs, on the mission only
+SEXTONS_NOTICE = ("The old crypt is shut to all after dark. The far passage has fallen in under the mayor's garden and is "
+                  "not safe. Whoever has my spare key, bring it back.")
 # The concept's houses are not one row: some are boarded between their timbers instead of plastered, and some turn a
 # steep gable to the lane (roof gable_steep, slope_steep, ridge_steep) instead of the row's long slope.
 STREET_BOARDED = {(-1, -3), (-1, -2), (-1, 2), (-1, 3), (1, -4), (1, -1), (1, 2), (1, 3)}
@@ -3591,6 +3700,9 @@ def street_house_bay(doc, side, bay):
         if side < 0 and bay == STREET_TAVERN_DOOR_BAY:
             doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
                 "scene": "Scenes/Tavern.pscene", "arrival": "FromStreet", "prompt": "go into the tavern"}})
+        if (side, bay) == STREET_CRYPT_DOOR:
+            doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
+                "scene": SLICE_MANOR, "prompt": "go down into the old crypt", "mission_only": True}})
     if ground == "stone_window":
         tavern = side < 0 and bay in STREET_TAVERN_BAYS
         # Leaded panes: the tavern's glow warm onto the cobbles, the houses' dark.
@@ -3673,8 +3785,32 @@ def street_lanterns(doc):
                 PointLight=dict(STREET_LANTERN, **flame_shadows(shadows)))
 
 
+def street_crypt_door(doc):
+    """What marks the sexton's door among the houses': an iron cross over it, his notice beside it and, so the eye finds
+    both from down the lane, a votive lamp under the cross and candles somebody lit on the pavement."""
+    side, bay = STREET_CRYPT_DOOR
+    z = bay * 4.0 + 2.0
+    face = side * (STREET_HALF + STREET_SETBACK)
+    iron = material((0.05, 0.05, 0.055), roughness=0.5, metallic=0.7)
+    for name, offset, size in (("Upright", 0.0, (0.04, 0.7, 0.07)), ("Arm", 0.12, (0.04, 0.07, 0.42))):
+        doc.add(f"Street_CryptCross{name}", Transform=transform((face - side * 0.03, 2.95 + offset, z), scale=size),
+                Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=iron)
+    add_readable(doc, "SextonsNotice", (face - side * 0.012, 1.55, z + 1.1), 90.0 if side > 0 else -90.0, "notice",
+                 SEXTONS_NOTICE, "The sexton")
+    # On the door's other side: a planter stands under the notice.
+    tavern_candle(doc, "Street_CryptCandles", (face - side * 0.3, 0.01, z - 1.0), cluster=True)
+    # The votive lamp: red glass on a short bracket over the door, just under the cross; no shadow map.
+    doc.add("Street_CryptLamp", Transform=transform((face - side * 0.3, 2.5, z), scale=(0.09, 0.14, 0.09)),
+            Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
+            Material=material((0.25, 0.03, 0.02), roughness=0.3, emissive=2.5, emissive_color=(1.0, 0.22, 0.08)))
+    doc.add("Street_CryptLampArm", Transform=transform((face - side * 0.15, 2.59, z), scale=(0.3, 0.025, 0.025)),
+            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=iron)
+    doc.add("Street_CryptLampLight", Transform=transform((face - side * 0.4, 2.45, z)),
+            PointLight={"Color": [1.0, 0.36, 0.16], "Intensity": 3.0, "Range": 4.5, "Flicker": 0.1, "CastShadows": False})
+
+
 def street_ends(doc):
-    """North: a house across the lane's end leaves a turning east into the fog, the church's tower beyond it. South:
+    """North: a house and the churchyard's wall across the lane's end, the church's tower beyond them. South:
     an archway. Invisible walls keep the thief in the lane."""
     stone = tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (2.5, 3.0), TAVERN_PARALLAX_STONE)
     # North: across the lane from the west houses to a gap on the east.
@@ -3686,8 +3822,11 @@ def street_ends(doc):
     add_prop(doc, "timber", "jetty_4m", (-1.4, STREET_GROUND, front_z), yaw=180.0, name="Street_NorthJetty")
     add_prop(doc, "timber", "upper_window", (-1.4, STREET_GROUND + STREET_JETTY, front_z), yaw=180.0, name="Street_NorthUpper")
     box(doc, "Street_NorthHouse", (-1.4, 3.6, front_z - 3.6), (4.0, 7.2, 6.0), (0.02, 0.018, 0.016), collider=False, roughness=1.0)
-    box(doc, "Street_NorthBlock", (3.0, 0.9, north - 3.0), (0.4, 1.8, 6.0), (0.3, 0.3, 0.3), collider=True,
-        mat=material((0, 0, 0), roughness=1.0))
+    # The churchyard's wall closes the gap beside it: the mission brings the thief to the sexton's door right here.
+    box(doc, "Street_ChurchyardWall", (2.6, 1.5, north - 0.35), (2.8, 3.4, 0.5), (0.3, 0.3, 0.3), surface="Stone",
+        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.75, 2.1), TAVERN_PARALLAX_STONE))
+    box(doc, "Street_ChurchyardCoping", (2.6, 3.25, north - 0.35), (2.8, 0.12, 0.62), (0.3, 0.3, 0.3), collider=False,
+        mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.3, (4.0, 0.8)))
     doc.add("Street_NorthInvisible", Transform=transform((2.2, 2.0, north - 1.0), scale=(2.4, 4.0, 0.3)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
     # The church's tower, far in the fog: a dark mass with a pointed roof.
@@ -3961,6 +4100,7 @@ def build_street():
             roughness=1.0)
     street_tavern_front(doc)
     street_lanterns(doc)
+    street_crypt_door(doc)
     street_ends(doc)
     street_dressing(doc)
     street_decals(doc)
@@ -3977,6 +4117,7 @@ def build_street():
     add_player(doc, arrival, yaw=0)  # up the lane, north, as the concept looks
     doc.add("Camera", Transform=transform((arrival[0], 1.6, arrival[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05,
                                                                                  "FarClip": 150.0})
+    add_slice_mission(doc)
     doc.save("Scenes/Street.pscene")
 
 
@@ -4001,6 +4142,7 @@ if __name__ == "__main__":
     build_cloister()
     build_mood_lab()
     build_mission1()
+    build_mayors_manor()
     build_stress()
     build_audio()
     build_audio_lab()

@@ -10,6 +10,10 @@
 --   { no_kill = "all" | { "Cook", ... }, text = "..." }          kill nobody (or none of them)
 --   { escape = true, text = "..." }                               leave once the rest is done
 -- Killing someone a no_kill objective protects fails the mission.
+--
+-- A mission may span several scenes: a Passage carries it (Mission.carry) in the game values, the next scene's
+-- MissionControl takes it up (Mission.resume). The carried values stay until the next passage or the menu: a thief
+-- caught there starts again at that scene's start with what he had when he came in.
 
 local Mission = {}
 
@@ -67,6 +71,41 @@ function Mission.start(definition, difficulty)
     }
     Mission.current = self
     return self
+end
+
+local CARRIED_STATS = { "pickpocketed", "knockouts", "kills", "alerts", "bodies_found" }
+
+-- Keeps the mission in progress for `scene_path`, the scene the thief is on his way to.
+function Mission.carry(scene_path)
+    local mission = Mission.active()
+    if not mission then return end
+    local items = {}
+    for item in pairs(mission.items) do items[#items + 1] = item end
+    table.sort(items)
+    game.set("carried_scene", scene_path)
+    game.set("carried_loot", mission.loot)
+    game.set("carried_loot_items", mission.loot_items)
+    game.set("carried_items", table.concat(items, ","))
+    game.set("carried_time", time.elapsed() - mission.started)
+    for _, stat in ipairs(CARRIED_STATS) do game.set("carried_" .. stat, mission.stats[stat]) end
+end
+
+-- Takes up what the thief carried into this scene; false when he starts here with nothing.
+function Mission.resume()
+    local mission = Mission.active()
+    if not mission or not game.get("carried_scene", nil) then return false end
+    mission.loot = game.get("carried_loot", 0)
+    mission.loot_items = math.floor(game.get("carried_loot_items", 0))
+    for item in string.gmatch(game.get("carried_items", ""), "[^,]+") do mission.items[item] = true end
+    mission.started = time.elapsed() - game.get("carried_time", 0)
+    for _, stat in ipairs(CARRIED_STATS) do mission.stats[stat] = math.floor(game.get("carried_" .. stat, 0)) end
+    return true
+end
+
+-- Forgets what was carried: the next mission starts from nothing.
+function Mission.forget()
+    for _, key in ipairs({ "scene", "loot", "loot_items", "items", "time" }) do game.set("carried_" .. key, nil) end
+    for _, stat in ipairs(CARRIED_STATS) do game.set("carried_" .. stat, nil) end
 end
 
 -- True once the mission ended (escaped or failed): the thief stops, guards stop chasing.

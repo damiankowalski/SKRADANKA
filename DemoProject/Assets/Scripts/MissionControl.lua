@@ -1,7 +1,8 @@
 -- Runs the mission of a level: starts it at the difficulty chosen in the menu (game.get), keeps
 -- count of what happens (knockouts, kills, alarms, bodies found), shows the loot and the
 -- objectives (Tab), and the summary when the thief escapes or fails.
--- Enter on the summary: back to the menu after a success, try again after a failure.
+-- Enter on the summary: back to the menu after a success, try again after a failure (from the start of the place the
+-- thief came to last, when the mission spans several scenes).
 
 local Mission = require("Scripts/Mission/Mission")
 
@@ -9,6 +10,7 @@ local MissionControl = {
     Properties = {
         mission = "Scripts/Missions/Manor",
         menu_scene = "Scenes/Menu.pscene",
+        when_chosen = false, -- a place the mission shares with free play: runs only when the menu chose this mission
     }
 }
 
@@ -17,7 +19,12 @@ local COLOR = { done = { 0.55, 0.95, 0.6, 1 }, open = { 0.85, 0.85, 0.85, 1 }, f
 local RANK = { Unaware = 0, Suspicious = 1, Investigating = 2, Searching = 3, Alarmed = 4 }
 
 function MissionControl:on_create()
+    if self.when_chosen and game.get("mission", "") ~= self.mission then
+        self.idle = true
+        return
+    end
     self.mission = Mission.start(self.mission, game.get("difficulty", "Normal"))
+    Mission.resume()
     local total = 0
     for _, entity in ipairs(scene.entities_with("Script")) do
         local instance = entity:script()
@@ -107,13 +114,14 @@ function MissionControl:continue()
         scene.load(self.menu_scene)
         return "menu"
     elseif self.mission.state == "failed" then
-        scene.load(self.mission.definition.scene or self.menu_scene)
+        scene.load(game.get("carried_scene", nil) or self.mission.definition.scene or self.menu_scene)
         return "retry"
     end
     return nil
 end
 
 function MissionControl:on_update(dt)
+    if self.idle then return end
     if self.mission.state == "running" then
         self:watch_npcs()
         -- A note held up to the eyes (Scripts/World/Readable.lua) covers the screen: the HUD's text would lie on it.

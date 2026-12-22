@@ -298,6 +298,44 @@ TEST_SUITE("MissionOne")
 		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The slice's manor: from the crypt's door the tunnel leads up into the garden and on to the library; everyone walks his round")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		const glm::vec3 crypt = manor.Position("Player");
+		CHECK(crypt.y < -3.5f);
+		const NavPath garden = manor.Path(crypt, { 39.5f, 0.0f, -4.0f });
+		CHECK(garden.Complete);
+		CHECK(garden.Length < 60.0f);
+		const NavPath library = manor.Path(crypt, { 58.0f, 4.0f, -6.0f });
+		CHECK(library.Complete);
+		CHECK(library.Length < 130.0f); // the blockout's thief walks over 150 m from the tavern
+		// Nothing leads out over the garden's walls or up from the crypt by another way.
+		CHECK(manor.Holds("M.current.definition.name == \"The Mayor's Leftovers\" and M.current.total_items == 13"));
+
+		const std::vector<std::string> walkers = { "CryptWatch", "TerraceWatch", "HallGuard", "UpperGuard", "YardGuard", "Scullion", "Maid" };
+		std::map<std::string, glm::vec3> last;
+		std::map<std::string, float> travelled;
+		for (const std::string& name : walkers)
+			last[name] = manor.Position(name);
+		for (int step = 0; step < 60 * 2; ++step)
+		{
+			manor.Run(0.5f);
+			for (const std::string& name : walkers)
+			{
+				const glm::vec3 position = manor.Position(name);
+				travelled[name] += glm::distance(position, last[name]);
+				last[name] = position;
+			}
+		}
+		for (const std::string& name : walkers)
+		{
+			INFO(name);
+			CHECK(travelled[name] > 20.0f);
+		}
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Mission 1 on Hard also asks for the signet ring")
 	{
 		MissionOne mission("Hard");
