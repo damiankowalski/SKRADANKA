@@ -156,7 +156,8 @@ void CSFogScatter(uint3 id : SV_DispatchThreadID)
 			if (attenuation <= 0.0)
 				continue;
 			float shadow = g_FogPush.Params0.y; // no shadow map: light would show through walls, so less of it
-			if (lamp.ShadowIndex >= 0)
+			// A map only High draws (HighShadows) does not change the fog: the guards see through the same fog at every level.
+			if (lamp.ShadowIndex >= 0 && !(lamp.Type == LightPoint && lamp.CosInner > 0.5))
 			{
 				if (lamp.Type == LightSpot)
 					shadow = FogSpotShadow(lamp, position);

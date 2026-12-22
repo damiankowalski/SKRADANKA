@@ -408,7 +408,8 @@
           "Intensity": 11.0,
           "Range": 10.0,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         },
         "StimSource": {
           "Stim": "Fire",

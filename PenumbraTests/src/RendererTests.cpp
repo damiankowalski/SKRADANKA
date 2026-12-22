@@ -614,12 +614,15 @@ TEST_SUITE("Renderer")
 		CHECK(medium.FogGridWidth == defaults.FogGridWidth);
 		CHECK(medium.ShadowDistance == defaults.ShadowDistance);
 		CHECK(medium.TemporalAA == defaults.TemporalAA);
+		CHECK(medium.HighShadows == defaults.HighShadows);
+		CHECK_FALSE(medium.HighShadows);
 		CHECK(medium.SceneScale == defaults.SceneScale);
 		SceneRendererSettings low = defaults, high = defaults;
 		ApplyRenderQuality(RenderQuality::Low, low);
 		ApplyRenderQuality(RenderQuality::High, high);
 		CHECK(low.PointShadowResolution < medium.PointShadowResolution);
 		CHECK(high.CascadeResolution > medium.CascadeResolution);
+		CHECK(high.HighShadows);
 		CHECK(high.EyeMapResolution == medium.EyeMapResolution); // the fog of war is gameplay: the same at every level
 
 		// The picture before and after switching up and back: a lit, shadowed floor, alike at Medium after the round trip.
@@ -902,7 +905,9 @@ TEST_SUITE("Renderer")
 		pixels = fixture.RenderFrame(above);
 		// It keeps moving: only the copy of the still layer (the ground) and the box drawn over it.
 		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 0);
-		CHECK(fixture.Renderer->GetStatistics().ShadowCopies == 6);
+		// Only the faces it stands in or has left, not the lamp's whole cube.
+		CHECK(fixture.Renderer->GetStatistics().ShadowCopies >= 1);
+		CHECK(fixture.Renderer->GetStatistics().ShadowCopies < 6);
 		CHECK(at(pixels, left) + 0.1f < at(pixels, right)); // and the shadow went with the box, none left behind
 		const float leftMoving = at(pixels, left), rightMoving = at(pixels, right);
 
@@ -1681,6 +1686,76 @@ TEST_SUITE("Renderer")
 		CAPTURE(beside);
 		CHECK(beside > 0.1f);
 		CHECK(behind < beside * 0.3f);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
+	TEST_CASE("HighShadows: a lamp casts its shadow from High up, takes only a map left over, and changes no fog")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 20.0f, 0.5f, 20.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Test::CreateBox(scene, "Wall", { 0.0f, 1.0f, 0.0f }, { 1.5f, 1.0f, 0.1f });
+		auto addLamp = [&](const char* name, const glm::vec3& position, float intensity, float range) -> PointLightComponent& {
+			Entity entity = scene.CreateEntity(name);
+			entity.Transform().Translation = position;
+			auto& light = entity.AddComponent<PointLightComponent>();
+			light.Intensity = intensity;
+			light.Range = range;
+			light.Flicker = 0.0f;
+			return light;
+		};
+		addLamp("Torch", { 0.0f, 1.0f, -2.0f }, 40.0f, 10.0f).HighShadows = true;
+
+		const RenderCamera camera = RenderCamera::Perspective({ 0.0f, 5.0f, 7.0f }, Math::LookRotation(glm::vec3(0.0f, -5.0f, -6.0f)), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.1f, 100.0f);
+		const glm::uvec2 behind = RendererFixture::ToPixel(camera, { 0.0f, 0.0f, 1.5f }); // in the wall's shadow
+		auto brightness = [&] { return Math::Luminance(RendererFixture::Pixel(fixture.RenderFrame(camera), behind.x, behind.y)); };
+		SceneRendererSettings& settings = fixture.Renderer->GetSettings();
+
+		settings.HighShadows = false; // Medium: as a lamp without CastShadows
+		const float medium = brightness();
+		CHECK(medium > 0.1f);
+		CHECK(fixture.Renderer->GetStatistics().ShadowMaps == 0);
+		settings.HighShadows = true;
+		CHECK(brightness() < medium * 0.3f);
+		CHECK(fixture.Renderer->GetStatistics().ShadowMaps == 1);
+
+		// The guards see through the same fog at every level, so the lit fog does not change either.
+		environment.VolumetricFog = true;
+		environment.FogDensity = 0.15f;
+		environment.FogScattering = 1.0f;
+		environment.FogColor = glm::vec3(0.0f);
+		auto litFog = [&](bool highShadows) {
+			settings.HighShadows = highShadows;
+			for (int i = 0; i < 40; i++) // the fog's history settles
+				fixture.RenderFrame(camera);
+			std::vector<glm::vec4> volume;
+			glm::uvec3 size(0);
+			REQUIRE(fixture.Renderer->ReadFogVolume(volume, size));
+			// Behind the wall as seen from the camera: the columns through the middle, at the far end of the fog.
+			float light = 0.0f;
+			for (uint32_t y = size.y / 3; y < size.y * 2 / 3; y++)
+				for (uint32_t x = size.x * 2 / 5; x < size.x * 3 / 5; x++)
+					light += Math::Luminance(glm::vec3(volume[(static_cast<size_t>(size.z - 1) * size.y + y) * size.x + x]));
+			return light;
+		};
+		litFog(false);
+		const float fogMedium = litFog(false);
+		CHECK(fogMedium > 0.0f);
+		CHECK(litFog(true) == doctest::Approx(fogMedium).epsilon(0.05)); // the froxels' jitter alone moves it by 2%
+		environment.VolumetricFog = false;
+		environment.FogDensity = 0.0f;
+
+		// Lamps that must cast shadows take every map: the torch shines on without one, it is not left out.
+		for (int i = 0; i < static_cast<int>(GPU::MaxPointShadows); i++)
+			addLamp("Candle", { -1.6f + 0.1f * static_cast<float>(i), 0.3f, 3.0f }, 0.01f, 0.3f).CastShadows = true;
+		CHECK(brightness() == doctest::Approx(medium).epsilon(0.05));
+		CHECK(fixture.Renderer->GetStatistics().LeftOutLamps == 0);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

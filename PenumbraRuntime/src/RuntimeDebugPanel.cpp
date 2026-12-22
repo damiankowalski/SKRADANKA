@@ -112,11 +112,13 @@ namespace Penumbra {
 				m_NoEdgeSmoothing = true;
 			else if (name == "notaa") // each frame alone, no jitter or history (SceneRendererSettings::TemporalAA)
 				m_NoTemporalAA = true;
+			else if (name == "nohighshadows") // only lamps with CastShadows get maps (SceneRendererSettings::HighShadows)
+				m_NoHighShadows = true;
 			else if (int percent = 0; name.starts_with("scale") &&
 				std::from_chars(name.data() + 5, name.data() + name.size(), percent).ptr == name.data() + name.size() && percent >= 50 && percent <= 100)
 				m_SceneScale = static_cast<float>(percent) / 100.0f; // SceneRendererSettings::SceneScale (scale100: no upscaling)
 			else if (!name.empty())
-				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod, nocompress, noedgesmooth, notaa, scale50 to scale100)",
+				PN_CORE_WARN("--debug-ui: unknown tool '{}' (performance, panel, freelook, notarget, noshadowcache, noinstancing, nolightculling, nolod, nocompress, noedgesmooth, notaa, nohighshadows, scale50 to scale100)",
 					name);
 			start = end + 1;
 		}
@@ -316,6 +318,8 @@ namespace Penumbra {
 			renderer.GetSettings().LevelsOfDetail = false;
 		if (m_NoEdgeSmoothing)
 			renderer.GetSettings().EdgeSmoothing = false;
+		if (m_NoHighShadows)
+			renderer.GetSettings().HighShadows = false;
 		if (m_NoTemporalAA)
 			renderer.GetSettings().TemporalAA = false;
 		if (m_SceneScale)

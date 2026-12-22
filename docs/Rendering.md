@@ -21,9 +21,26 @@ The level is the user's (`Settings.json` `Quality`, F3/F4 panel "Picture quality
 `SceneRenderer::SetQuality` remakes the shadow maps and the fog's grid (every lamp's map is drawn again once). Only
 the picture changes: the guards read the shared light, fog and room math, never a map's resolution, and the player's
 fog of war (`EyeMapResolution`) is the same at every level. On the M1 Pro High costs about 1 ms more than
-Medium drawn full size (4-5 ms more than Medium upscaled) and looks nearly the same as Medium in the tavern and the street: it is where the coming work goes (bounced light, every
-torch's shadow). A finer fog grid costs 1.4 ms and shows nothing in
-these scenes, so only Ultra has it. Each scene's drive budgets Medium and High (`docs/Automation.md`).
+Medium drawn full size (4-5 ms more than Medium upscaled) and looks nearly the same as Medium in the tavern and the street: it is where the coming work goes. From High up every
+torch casts its shadow ("Lamps' shadows" below). A finer fog grid costs 1.4 ms and shows nothing: High against Ultra
+from the start of six scenes (MoodLab, Stealth, Mission1, SightLab, Cloister, Street) differs by 5 of 255 at most, so
+only Ultra has it. Each scene's drive budgets Medium and High (`docs/Automation.md`).
+
+## Lamps' shadows
+
+A lamp with `CastShadows` has a shadow map at every level (`Renderer/ShadowSlots.h`, 32 point and 8 spot maps, kept
+between frames; `docs/Components.md`). A point light with `HighShadows` instead gets one from High up, from the maps the
+others leave; when none is left it shines unshadowed, as on Medium. The guards see the same at every level: walls always
+block a lamp for them, and a `HighShadows` map does not shadow the volumetric fog (`CSFogScatter`), which they see
+through. `--debug-ui nohighshadows` to compare.
+
+* **In the tavern** (every torch, the bar's candles and the small tables'; M1 Pro, High, 1600 x 900): about 2 ms of GPU.
+  Benches, stools and shelves shade what is behind them, and the candles no longer shine through the tables and the
+  counter onto its foot (on Medium they do). The shadows of the last stub and the mantel's candles would hardly be seen. **In the street** (all four lanterns): 12.7 -> 13.4 ms.
+* **What people walking about cost.** A map is a still layer copied, with the moving bodies drawn over it. Only the
+  faces of the cube somebody is in, or has just left, are copied, and a body's opaque parts (clothes, hair, belt) that
+  follow each other in its index buffer are one draw. In the tavern on Medium: 1830 -> 880 draws, the frame
+  15.3 -> 13.2 ms.
 
 ## Texture compression
 
@@ -159,8 +176,8 @@ is `RoomBox::Fill` (`Scene/RoomUtils.h`); where it falls is traced once, when th
 * Light can leak through a thin partition inside one room by up to a probe's spacing: give each side its own `Room`.
 
 Measured in the tavern on the M1 Pro (18 lamps, 960 probes): 0.1 ms of GPU, about a second when the scene starts, half
-of it loading textures the picture needs anyway. The difference there is small: with 18 lamps spread over the hall the
-bounced light varies about 3.5 times from the darkest corner to the brightest wall, at a `Bounce` of only 0.15.
+of it loading textures the picture needs anyway. With 18 lamps spread over the hall the bounced light varies about 3.5
+times from the darkest corner to the brightest wall: hard to see at a `Bounce` of 0.15, so the hall uses 0.3.
 
 ## Wet surfaces
 

@@ -96,7 +96,7 @@ struct GPULight
 	uint Type;
 	float3 Direction;
 	float CosOuter;
-	float CosInner;
+	float CosInner;          // point lights: 1 when the shadow map comes from HighShadows (the fog leaves it alone)
 	int ShadowIndex;         // slice (spot) or cube index (point), -1 = no shadow
 	float ShadowNear;
 	float ShadowFar;

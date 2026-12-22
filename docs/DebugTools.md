@@ -19,7 +19,7 @@ measure instancing against); `nolightculling` has every pixel loop over every li
 full detail at any distance (to measure the levels of detail against); `nocompress` uploads textures as 8-bit RGBA (to
 measure texture compression against, `docs/Rendering.md`); `noedgesmooth` leaves edges stair-stepped (to measure
 edge smoothing against); `notaa` draws each frame alone, without the temporal anti-aliasing's jitter and history (to
-measure it against); `scale50` to `scale100` sets the percent of the picture's size the 3D scene is drawn at before the
+measure it against); `nohighshadows` leaves out the shadows lamps cast from High up only (`HighShadows`); `scale50` to `scale100` sets the percent of the picture's size the 3D scene is drawn at before the
 upscaling (`scale100`: none; `docs/Rendering.md`, "Upscaling"). F1 (the game's controls panel) and F12 (screenshot) stay with the game.
 
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,

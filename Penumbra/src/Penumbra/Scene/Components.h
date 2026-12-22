@@ -185,6 +185,9 @@ namespace Penumbra {
 		float Range = 8.0f;
 		bool Enabled = true;
 		bool CastShadows = false;
+		// Without CastShadows: a shadow map from the High quality level up, when one is left (every torch's shadow where
+		// the graphics card affords it). Guards see the same at every level.
+		bool HighShadows = false;
 		// Animated flicker amplitude (0 = steady), handy for torches.
 		float Flicker = 0.0f;
 	};

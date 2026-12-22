@@ -125,6 +125,11 @@ def material_of(color, surface):
 # Prefabs
 # --------------------------------------------------------------------------------------------
 
+def flame_shadows(always):
+    """A flame's shadow map: at every quality level, or from High up only (PointLightComponent::HighShadows)."""
+    return {"CastShadows": True} if always else {"CastShadows": False, "HighShadows": True}
+
+
 def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, name="Torch"):
     """Wall torch: a post plus a flame child (flickering light, emissive, continuous fire)."""
     post = doc.add(name, parent,
@@ -143,7 +148,7 @@ def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, n
             Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=material((0.08, 0.06, 0.04), roughness=1.0))
     doc.add("Flame", post, Transform=transform((0, 1.28, 0)),
             Flame={"Height": 0.5, "Radius": 0.11, "Intensity": 4.5},
-            PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 11.0, "Range": 10.0, "Flicker": 0.18, "CastShadows": shadows},
+            PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 11.0, "Range": 10.0, "Flicker": 0.18, **flame_shadows(shadows)},
             StimSource={"Stim": "Fire", "Delivery": "Continuous", "Radius": 0.5, "Intensity": 1.0},
             # A generous sensor around the flame: arrows aimed at it register a hit (sensors never block sight).
             SphereCollider={"Radius": 1.2}, RigidBody={"Type": "Static", "IsTrigger": True})
@@ -3181,9 +3186,9 @@ TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
 # Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
 # the ceiling (the owner, 2026-12-17: dust where no broom reaches).
 TAVERN_GRIME = (0.6, 0.7)
-# The hall's bounce light (RoomComponent::Bounce): dark stone, wood and soot give back little; 0.15 lifts the shadowed
-# sides of people and furniture and keeps the corners dark enough to hide in (0.3 flattened the room).
-TAVERN_BOUNCE = 0.15
+# The hall's bounce light (RoomComponent::Bounce). Traced light keeps the corners dark, so it can lift the people, the
+# bar and the shelves out of black (the owner, 2026-12-22; spread evenly, 0.3 flattened the room and 0.15 was the most).
+TAVERN_BOUNCE = 0.3
 # Soot over a torch (DecalComponent): a patchy dark smudge on the wall, from the flame to the beams.
 TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "Strength": 0.9, "Softness": 0.45,
                "Breakup": 0.45, "NoiseScale": 0.1}
@@ -3343,7 +3348,7 @@ def tavern_bar(doc):
         add_prop(doc, "tankard", variant, (bx - 0.1, top, z), yaw=yaw, name=f"Tavern_BarTankard{index}")
     for index, (variant, z) in enumerate((("wine", 1.9), ("squat", 2.05), ("tall", 1.15))):
         add_prop(doc, "bottle", variant, (bx + 0.12, top, z), name=f"Tavern_BarBottle{index}")
-    tavern_candle(doc, "Tavern_BarCandle", (bx + 0.05, top, 0.9), cluster=True, shadows=False)
+    tavern_candle(doc, "Tavern_BarCandle", (bx + 0.05, top, 0.9), cluster=True, high=True)
     for index, z in enumerate((-1.3, -0.2, 0.9)):
         add_prop(doc, "stool", "tavern", (bx - 0.85, 0, z), yaw=15 * index, name=f"Tavern_BarStool{index}")
     # Behind the bar: the great cask against the wall at the north end, a shelf of crockery, the barmaid.
@@ -3373,8 +3378,8 @@ def tavern_bar(doc):
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
 
-def tavern_candle(doc, name, position, cluster=False, shadows=False):
-    """A candle (or a cluster of three) on a table: its flame, a small warm light."""
+def tavern_candle(doc, name, position, cluster=False, shadows=False, high=False):
+    """A candle (or a cluster of three) on a table: its flame, a small warm light; high: its shadow on High only."""
     variant = "cluster" if cluster else "stub"
     candle = add_prop(doc, "candle", variant, position, name=name, shadows=False)
     height = prop_provenance("candle", variant)["bounds"]["max"][1]
@@ -3383,7 +3388,7 @@ def tavern_candle(doc, name, position, cluster=False, shadows=False):
     # The light at the flame's tip, clear of the candle's own collision.
     doc.add("Light", flame, Transform=transform((0, 0.075, 0)),
             PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": 2.2 if not cluster else 3.2, "Range": 3.6, "Flicker": 0.12,
-                        "CastShadows": shadows})
+                        **(flame_shadows(shadows) if high or shadows else {"CastShadows": False})})
     return candle
 
 
@@ -3412,7 +3417,9 @@ def tavern_tables(doc):
         (small, 1.7, 2.6, None, None, 0), (small, 1.9, 2.5, "tankard", "wood", 80), (small, 1.55, 2.75, "pottery", "mug", 0)]
     for index, (top, x, z, family, variant, yaw) in enumerate(laid):
         if family is None:
-            tavern_candle(doc, f"Tavern_Candle{index}", (x, top, z), shadows=index == 0)
+            # Without a shadow the small tables' stubs shine through their boards onto the counter's foot (on Medium they
+            # still do: 2 ms of GPU). The other stub's and the mantel candles' shadows would hardly be seen.
+            tavern_candle(doc, f"Tavern_Candle{index}", (x, top, z), shadows=index == 0, high=top == small)
         else:
             add_prop(doc, family, variant, (x, top, z), yaw=yaw, name=f"Tavern_{family}_{index}")
 
@@ -3464,7 +3471,7 @@ def tavern_torches(doc):
             x, z = wx + (out if wall == "west" else -out), along
         sconce = add_prop(doc, "sconce", "torch", (x, 1.55, z), yaw=yaw, name=f"Tavern_Torch{index}", shadows=False)
         doc.add("Flame", sconce, Transform=transform((0, 0.84, 0.2)), Flame={"Height": 0.38, "Radius": 0.08, "Intensity": 4.0},
-                PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 6.0, "Range": 7.5, "Flicker": 0.18, "CastShadows": shadows})
+                PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 6.0, "Range": 7.5, "Flicker": 0.18, **flame_shadows(shadows)})
         # The torch's soot on the wall above it, widening as it rises (DecalComponent).
         doc.add(f"Tavern_TorchSoot{index}", Transform=transform((x if wall in ("north", "south") else wx, 2.95,
                                                                    z if wall in ("west", "east") else wz), (0, yaw, 0)),
@@ -3663,7 +3670,7 @@ def street_lanterns(doc):
         add_prop(doc, "bracket", "lantern", (x, y, z), yaw=yaw, name=f"Street_Lantern{index}", shadows=False)
         # The light in the lantern's panes: `light` from the pivot, its -Z towards the lane.
         doc.add(f"Street_LanternLight{index}", Transform=transform((x - side * -p["light"][2], y + p["light"][1], z)),
-                PointLight=dict(STREET_LANTERN, CastShadows=shadows))
+                PointLight=dict(STREET_LANTERN, **flame_shadows(shadows)))
 
 
 def street_ends(doc):
