@@ -3925,7 +3925,8 @@
           "Intensity": 3.2,
           "Range": 3.6,
           "Flicker": 0.12,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1093"
@@ -7890,7 +7891,8 @@
           "Intensity": 2.2,
           "Range": 3.6,
           "Flicker": 0.12,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1210"
@@ -8091,7 +8093,8 @@
           "Intensity": 2.2,
           "Range": 3.6,
           "Flicker": 0.12,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1216"
@@ -9557,7 +9560,8 @@
           "Intensity": 6.0,
           "Range": 7.5,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1249"
@@ -9855,7 +9859,8 @@
           "Intensity": 6.0,
           "Range": 7.5,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1257"
@@ -10153,7 +10158,8 @@
           "Intensity": 6.0,
           "Range": 7.5,
           "Flicker": 0.18,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       },
       "Parent": "1265"

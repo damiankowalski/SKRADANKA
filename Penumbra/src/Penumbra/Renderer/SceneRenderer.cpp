@@ -145,6 +145,7 @@ namespace Penumbra {
 			const DrawItem* Draw = nullptr; // the first copy: mesh, vertex buffer, index range, textures
 			uint32_t Base = 0;
 			uint32_t Count = 0;
+			uint32_t IndexCount = 0; // the draw's, or more: a body's parts that follow each other in one shadow draw
 		};
 
 		// What makes two draws one batch: the same mesh part from the same vertex buffer (a skinned body has its own)
@@ -187,6 +188,7 @@ namespace Penumbra {
 			nvrhi::IFramebuffer* StillFramebuffer = nullptr;
 			nvrhi::ITexture* StillTexture = nullptr;
 			ShadowRefresh Refresh = ShadowRefresh::Full;
+			uint8_t* HasMovers = nullptr; // whether movers are drawn over the live map's copy of the still layer
 		};
 
 		struct SampledTexture
@@ -446,6 +448,7 @@ namespace Penumbra {
 		// Shadow maps kept between frames (ShadowSlots.h), per scene: a lamp's map is drawn again only when the lamp or
 		// a shadow caster in its reach changed, at most MaxShadowRefreshes a frame for what moved (new maps always).
 		std::vector<ShadowCacheSlot> PointShadowCache, SpotShadowCache;
+		std::vector<uint8_t> PointMovers, SpotMovers; // per map slice (a cube's face): ShadowView::HasMovers
 		const Scene* ShadowCacheScene = nullptr;
 		uint64_t ShadowCacheAssets = 0;
 		// A draw's world-space bounds: its mesh part's box through its world matrix.
@@ -883,7 +886,20 @@ namespace Penumbra {
 		std::vector<MeshBatch> batches;
 		for (const std::vector<const DrawItem*>& copies : GroupDraws(items, Instancing, false))
 		{
-			batches.push_back({ copies.front(), static_cast<uint32_t>(ShadowInstances.size()), static_cast<uint32_t>(copies.size()) });
+			// A shadow needs no material: the opaque parts of one model (a body's clothes, hair, belt) that follow each other
+			// in its index buffer are one draw.
+			const DrawItem& next = *copies.front();
+			if (Instancing && copies.size() == 1 && !next.Cutout && !batches.empty())
+			{
+				MeshBatch& last = batches.back();
+				if (last.Count == 1 && !last.Draw->Cutout && last.Draw->Mesh == next.Mesh && last.Draw->VertexBuffer == next.VertexBuffer &&
+					last.Draw->IndexOffset + last.IndexCount == next.IndexOffset && last.Draw->World == next.World)
+				{
+					last.IndexCount += next.IndexCount;
+					continue;
+				}
+			}
+			batches.push_back({ &next, static_cast<uint32_t>(ShadowInstances.size()), static_cast<uint32_t>(copies.size()), next.IndexCount });
 			for (const DrawItem* draw : copies)
 			{
 				const GPU::DrawConstants& c = draw->Constants;
@@ -1052,6 +1068,8 @@ namespace Penumbra {
 		PointShadows = create("PointShadows", settings.PointShadowResolution, GPU::MaxPointShadows * 6, nvrhi::TextureDimension::TextureCubeArray, PointFramebuffers);
 		SpotStillShadows = create("SpotStillShadows", settings.SpotShadowResolution, GPU::MaxSpotShadows, nvrhi::TextureDimension::Texture2DArray,
 			SpotStillFramebuffers);
+		PointMovers.assign(static_cast<size_t>(GPU::MaxPointShadows) * 6, 0);
+		SpotMovers.assign(GPU::MaxSpotShadows, 0);
 		PointStillShadows = create("PointStillShadows", settings.PointShadowResolution, GPU::MaxPointShadows * 6,
 			nvrhi::TextureDimension::TextureCubeArray, PointStillFramebuffers);
 		PointShadowCache.assign(GPU::MaxPointShadows, {});
@@ -1788,7 +1806,7 @@ namespace Penumbra {
 		if (View.DirectionalShadowIndex < 0.0f)
 			View.ShadowSoftness = 1.0f;
 
-		std::vector<ShadowCandidate> spotCandidates, pointCandidates;
+		std::vector<ShadowCandidate> spotCandidates, pointCandidates, highCandidates;
 		// A lamp in a room lights only inside it (Scene/RoomUtils.h, as perception): one that gets no shadow map still
 		// lights its own room, unshadowed, instead of going out.
 		const std::vector<RoomBox> rooms = GatherRooms(scene);
@@ -1911,6 +1929,8 @@ namespace Penumbra {
 			setRoom(gpu);
 			if (light.CastShadows)
 				pointCandidates.push_back({ Lights.size(), gpu.Position, gpu.Range });
+			else if (light.HighShadows && settings.HighShadows)
+				highCandidates.push_back({ Lights.size(), gpu.Position, gpu.Range });
 			Lights.push_back(gpu);
 			LightIds.push_back(static_cast<uint64_t>(entity.GetUUID()));
 		}
@@ -1919,7 +1939,14 @@ namespace Penumbra {
 		// maps, nearest first; the rest are left out of the picture (ShadowSlots.h).
 		const Frustum frustum(camera.Projection * camera.View);
 		const ShadowSlotAssignment spots = AssignShadowSlots(spotCandidates, frustum, camera.Position, GPU::MaxSpotShadows);
-		const ShadowSlotAssignment points = AssignShadowSlots(pointCandidates, frustum, camera.Position, GPU::MaxPointShadows);
+		ShadowSlotAssignment points = AssignShadowSlots(pointCandidates, frustum, camera.Position, GPU::MaxPointShadows);
+		// The maps left go to the lamps that cast shadows on High only; those that find none shine unshadowed, as on Medium.
+		const uint32_t mapsLeft = GPU::MaxPointShadows - static_cast<uint32_t>(points.Shadowed.size());
+		for (size_t index : AssignShadowSlots(highCandidates, frustum, camera.Position, mapsLeft).Shadowed)
+		{
+			Lights[index].CosInner = 1.0f;
+			points.Shadowed.push_back(index);
+		}
 		LeftOutLamps = 0;
 		ShadowMaps = static_cast<uint32_t>(spots.Shadowed.size() + points.Shadowed.size());
 
@@ -1987,7 +2014,7 @@ namespace Penumbra {
 		}
 		for (const auto& [index, slot, refresh] : useCache(spots, SpotShadowCache))
 			shadowViews.push_back({ Lights[index].ShadowViewProj, SpotFramebuffers[slot], SpotShadows, slot, settings.SpotShadowResolution,
-				SpotStillFramebuffers[slot], SpotStillShadows, refresh });
+				SpotStillFramebuffers[slot], SpotStillShadows, refresh, &SpotMovers[slot] });
 
 		for (size_t index : points.Shadowed)
 		{
@@ -2002,7 +2029,8 @@ namespace Penumbra {
 			{
 				const uint32_t layer = slot * 6 + face;
 				shadowViews.push_back({ CubeFaceViewProj(light.Position, face, light.ShadowNear, light.ShadowFar), PointFramebuffers[layer],
-					PointShadows, layer, settings.PointShadowResolution, PointStillFramebuffers[layer], PointStillShadows, refresh });
+					PointShadows, layer, settings.PointShadowResolution, PointStillFramebuffers[layer], PointStillShadows, refresh,
+					&PointMovers[layer] });
 			}
 		}
 
@@ -2180,7 +2208,6 @@ namespace Penumbra {
 		m_Statistics.Lights = static_cast<uint32_t>(impl.Lights.size());
 		m_Statistics.ShadowViews = static_cast<uint32_t>(
 			std::count_if(shadowViews.begin(), shadowViews.end(), [](const ShadowView& shadow) { return shadow.Refresh == ShadowRefresh::Full; }));
-		m_Statistics.ShadowCopies = static_cast<uint32_t>(shadowViews.size()) - m_Statistics.ShadowViews;
 		m_Statistics.LeftOutLamps = impl.LeftOutLamps;
 		m_Statistics.ShadowMaps = impl.ShadowMaps;
 
@@ -2366,7 +2393,7 @@ namespace Penumbra {
 				constants.InstanceBase = batch.Base;
 				commandList->setPushConstants(&constants, sizeof(constants));
 				commandList->drawIndexed(nvrhi::DrawArguments()
-						.setVertexCount(batch.Draw->IndexCount)
+						.setVertexCount(batch.IndexCount)
 						.setInstanceCount(batch.Count)
 						.setStartIndexLocation(batch.Draw->IndexOffset));
 				m_Statistics.DrawCalls++;
@@ -2388,6 +2415,12 @@ namespace Penumbra {
 				commandList->clearDepthStencilTexture(shadow.StillTexture, slice, true, 1.0f, false, 0);
 				drawCasters(shadow, shadow.StillFramebuffer, job.Still);
 			}
+			// A face of the map nobody moves in, now or when it was last drawn, already shows its still layer.
+			else if (job.Moving.Count == 0 && !*shadow.HasMovers)
+				continue;
+			else
+				m_Statistics.ShadowCopies++;
+			*shadow.HasMovers = job.Moving.Count > 0 ? 1 : 0;
 			const nvrhi::TextureSlice layer = nvrhi::TextureSlice().setArraySlice(shadow.Slice);
 			commandList->copyTexture(shadow.Texture, layer, shadow.StillTexture, layer);
 			drawCasters(shadow, shadow.Framebuffer, job.Moving);

@@ -11484,7 +11484,8 @@
           "Intensity": 13.0,
           "Range": 10.0,
           "Flicker": 0.04,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       }
     },
@@ -11619,7 +11620,8 @@
           "Intensity": 13.0,
           "Range": 10.0,
           "Flicker": 0.04,
-          "CastShadows": false
+          "CastShadows": false,
+          "HighShadows": true
         }
       }
     },

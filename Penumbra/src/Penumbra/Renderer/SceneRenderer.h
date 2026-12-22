@@ -54,6 +54,9 @@ namespace Penumbra {
 		float FogDistance = 64.0f;
 		float FogUnshadowedLight = Penumbra::FogUnshadowedLight; // share of a lamp without a shadow map that lights the fog (it would shine through walls; perception uses the same, Scene/FogUtils.h)
 		float ShadowDistance = 60.0f;
+		// Lamps with PointLightComponent::HighShadows get the shadow maps those with CastShadows leave (High and Ultra).
+		// --debug-ui nohighshadows to compare.
+		bool HighShadows = false;
 		// Lamps keep a still shadow layer and draw only the moving casters over a copy of it (ShadowRefresh). Off: any
 		// change in a lamp's reach draws its whole map again (the earlier way; --debug-ui noshadowcache, to compare).
 		bool ShadowStillLayers = true;

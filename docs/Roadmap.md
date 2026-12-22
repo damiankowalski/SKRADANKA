@@ -647,7 +647,9 @@ Each package still needs its own brief and the owner's approval before it starts
        c. **Bounced light from probes baked once** for the still lamps (M-L), read by the guards too: done
           (`Scene/BounceLight.h`): traced when the scene starts, no baked files; a lamp put out takes its light with it.
           0.1 ms of GPU in the tavern, where its 18 lamps leave little difference to see; rooms of few lamps show it.
-       d. **Every torch's shadow on High** (S-M) and a finer volumetric fog where it shows (S).
+       d. **Every torch's shadow on High** (S-M): done (`PointLight.HighShadows`: tavern about +2 ms, street +0.7 ms on
+          High). Shadow maps got cheaper at every level on the way (half the tavern's draws, 2 ms off Medium's frame).
+          A finer volumetric fog (S): tried, not done: it shows in none of six scenes and costs 1.4 ms.
        e. Before the city map: occlusion culling (M-L: houses hide houses) and reflections for the wet streets'
           puddles, screen-space (M-L) or probes baked once (M).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).

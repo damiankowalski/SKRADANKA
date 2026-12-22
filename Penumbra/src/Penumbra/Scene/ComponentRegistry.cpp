@@ -141,6 +141,7 @@ namespace Penumbra {
 			v("Range", c.Range, "m");
 			v("Enabled", c.Enabled);
 			v("CastShadows", c.CastShadows);
+			v("HighShadows", c.HighShadows);
 			v("Flicker", c.Flicker);
 		}
 

@@ -109,7 +109,7 @@ namespace Penumbra::GPU {
 		uint32_t Type;
 		glm::vec3 Direction;
 		float CosOuter;
-		float CosInner;
+		float CosInner; // point lights: 1 when the shadow map comes from HighShadows (the fog leaves it alone)
 		int32_t ShadowIndex;
 		float ShadowNear;
 		float ShadowFar;
