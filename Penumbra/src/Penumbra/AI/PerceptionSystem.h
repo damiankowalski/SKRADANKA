@@ -101,6 +101,11 @@ namespace Penumbra {
 		float Damage(Entity npc, float amount);
 		static bool IsAwake(Entity entity);
 
+		// Each body and arrow is news to an observer once. Knows: has he already noticed it. Remember: from now on it is no
+		// news to him (a checkpoint puts back what he knew).
+		bool Knows(Entity observer, Entity target) const;
+		void Remember(Entity observer, Entity target);
+
 		// The speaker calls out what he is reacting to. Every other awake NPC who hears the shout
 		// (loudness 0-10, like any noise) gets a Reported stimulus at the speaker's stimulus
 		// position, one level weaker than the speaker's reaction. Returns those who took it.

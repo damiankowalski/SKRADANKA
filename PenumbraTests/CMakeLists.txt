@@ -109,7 +109,13 @@ add_test(NAME Scene.LeftoversCartDrive
             --fixed-timestep 0.0166667 --frames 4200
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/LeftoversCart.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.LeftoversCartDrive PROPERTIES TIMEOUT 600)
+# Caught in the manor: back to the last checkpoint, then the whole mission over.
+add_test(NAME Scene.CheckpointsDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/MayorsManor.pscene --headless --no-render
+            --fixed-timestep 0.0166667 --frames 1500
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Checkpoints.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.LeftoversCartDrive Scene.CheckpointsDrive PROPERTIES TIMEOUT 600)
 set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.

@@ -98,4 +98,8 @@ function Servant:on_update(dt)
     Actor.draw_bark(self, dt)
 end
 
+-- His part of a checkpoint (Scripts/Mission/Checkpoint.lua): he goes on with his round, calm, or lies where he fell.
+function Servant:checkpoint_save() return Actor.save(self) end
+function Servant:checkpoint_load(data) Actor.restore(self, data) end
+
 return Servant

@@ -220,4 +220,15 @@ function Cart:on_update(dt)
     end
 end
 
+-- Its part of a checkpoint (Scripts/Mission/Checkpoint.lua): where it stands on its way, and whether the bell rang for it.
+function Cart:checkpoint_save()
+    return { position = self.entity:get_position(), facing = flat(self.entity:forward()), leg = self.leg, called = self.called }
+end
+
+function Cart:checkpoint_load(data)
+    self.entity:set_position(data.position)
+    self.entity:look_at(data.position + data.facing, true)
+    self.leg, self.called = data.leg, data.called
+end
+
 return Cart

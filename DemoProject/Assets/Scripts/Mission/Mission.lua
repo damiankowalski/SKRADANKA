@@ -13,7 +13,8 @@
 --
 -- A mission may span several scenes: a Passage carries it (Mission.carry) in the game values, the next scene's
 -- MissionControl takes it up (Mission.resume). The carried values stay until the next passage or the menu: a thief
--- caught there starts again at that scene's start with what he had when he came in.
+-- caught there starts again at that scene's start with what he had when he came in, or from the last checkpoint he
+-- reached in it (Scripts/Mission/Checkpoint.lua).
 
 local Mission = {}
 
@@ -82,6 +83,7 @@ function Mission.carry(scene_path)
     local items = {}
     for item in pairs(mission.items) do items[#items + 1] = item end
     table.sort(items)
+    Mission.forget_checkpoint() -- it was the last scene's
     game.set("carried_scene", scene_path)
     game.set("carried_loot", mission.loot)
     game.set("carried_loot_items", mission.loot_items)
@@ -102,8 +104,13 @@ function Mission.resume()
     return true
 end
 
--- Forgets what was carried: the next mission starts from nothing.
+function Mission.forget_checkpoint()
+    for _, key in ipairs({ "checkpoint", "checkpoint_label", "checkpoint_scene" }) do game.set(key, nil) end
+end
+
+-- Forgets what was carried and the last checkpoint: the next mission starts from nothing.
 function Mission.forget()
+    Mission.forget_checkpoint()
     for _, key in ipairs({ "scene", "loot", "loot_items", "items", "time" }) do game.set("carried_" .. key, nil) end
     for _, stat in ipairs(CARRIED_STATS) do game.set("carried_" .. stat, nil) end
 end

@@ -123,7 +123,7 @@ function Player:on_create()
         self.model_yaw = math.deg(math.atan(-f.x, -f.z)) - self.yaw
     end
     -- The keys are shown once, not again in every place a mission's thief comes to (Mission.carry).
-    self.help_time = game.get("carried_scene", nil) and 0 or self.help_seconds
+    self.help_time = (game.get("carried_scene", nil) or game.get("checkpoint_scene", nil)) and 0 or self.help_seconds
     self.controls = input
     local route = game.get("playtest", nil)
     if route then self.controls = require("Scripts/Playtest/Bot").attach(self, route) end
@@ -728,6 +728,20 @@ function Player:update_hands(dt)
     self.swing_cooldown = math.max(self.swing_cooldown - dt, 0)
     if self.controls.key_pressed("F") then self:use() end
     if self.controls.key_pressed("V") then self:blackjack() end
+end
+
+-- The thief's part of a checkpoint (Scripts/Mission/Checkpoint.lua).
+function Player:checkpoint_save()
+    return { position = self.entity:get_position(), yaw = self.yaw, pitch = self.pitch, arrow = self.arrow, crouch = self.want_crouch }
+end
+
+function Player:checkpoint_load(data)
+    self.entity:set_position(data.position)
+    self.entity:set_rotation(vec3(0, data.yaw, 0))
+    self.yaw, self.pitch, self.arrow, self.want_crouch = data.yaw, data.pitch, data.arrow, data.crouch
+    self.visual_height = data.crouch and self.crouch_height or self.stand_height
+    self.entity:set("CharacterController", { Height = self.visual_height }) -- he may have been under a low ceiling
+    self:update_camera(0)
 end
 
 return Player

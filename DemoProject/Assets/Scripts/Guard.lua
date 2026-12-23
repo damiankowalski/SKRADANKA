@@ -7,7 +7,7 @@
 --   Suspicious    stop, face the stimulus and look around; if it keeps bothering him, walk over
 --   Investigating walk to the stimulus, look around, check a few spots nearby
 --   Searching     hurry there, then search the area, darkest spots first
---   Alarmed       run at the intruder; catching him restarts the level. Lost him: search.
+--   Alarmed       run at the intruder; catching him fails the mission (without one: the level restarts). Lost him: search.
 --
 -- Bumping into the player (or being bumped into) alarms him whatever the light (cause "Touch").
 --
@@ -37,7 +37,7 @@ local Guard = {
         search_radius = 7.0,
         catch_distance = 1.2,
         shout_loudness = 8.0,    -- how far his shouts carry (0-10 loudness scale)
-        catch_scene = "Scenes/Stealth.pscene", -- loaded when the player is caught
+        catch_scene = "Scenes/Stealth.pscene", -- loaded when the player is caught and no mission runs
     }
 }
 
@@ -157,7 +157,7 @@ function Guard:hiding_place()
 end
 
 function Guard:catch()
-    self.caught_timer = 3.0
+    self.caught_timer = Mission.active() and 1.5 or 3.0
     nav.stop(self.entity)
     Actor.animate(self, "Catch")
     if self.player:has("CharacterController") then character.move(self.player, vec3(0, 0, 0)) end
@@ -191,8 +191,13 @@ function Guard:on_update(dt)
     if Actor.down(self, dt) then return end
     if self.caught_timer then
         self.caught_timer = self.caught_timer - dt
-        ui.text(ui.width() / 2 - 150, ui.height() / 2 - 20, "YOU HAVE BEEN CAUGHT", 4, { 1, 0.2, 0.15, 1 })
-        if self.caught_timer <= 0 then scene.load(self.catch_scene) end
+        if self.caught_timer > 0 then
+            ui.text(ui.width() / 2 - 150, ui.height() / 2 - 20, "YOU HAVE BEEN CAUGHT", 4, { 1, 0.2, 0.15, 1 })
+        elseif Mission.current then
+            Mission.fail("You have been caught.") -- MissionControl offers another try
+        else
+            scene.load(self.catch_scene)
+        end
         return
     end
 
@@ -248,5 +253,9 @@ function Guard:on_update(dt)
     end
     Actor.draw_bark(self, dt)
 end
+
+-- His part of a checkpoint (Scripts/Mission/Checkpoint.lua): he goes on with his round, calm, or lies where he fell.
+function Guard:checkpoint_save() return Actor.save(self) end
+function Guard:checkpoint_load(data) Actor.restore(self, data) end
 
 return Guard
