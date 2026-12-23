@@ -1,0 +1,46 @@
+# The way out in the leftovers cart (docs/research/VerticalSlice.md, package 2) as the owner plays it: too early the cart is
+# refused; with the ledger he rings, climbs in with F, is pushed to the gate, and the mission is over.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/LeftoversCart.jsonl
+{"wait": 0.4}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(60.0, 0.05, 14.4)); local s = p:script(); s.yaw = 0; s.pitch = -38; return true", "message": "he stands beside the cart behind the kitchen"}
+{"wait": 0.4}
+{"expect": "return scene.find('Player'):script():interaction_prompt() == '[F] hide in the leftovers cart'", "message": "the cart offers itself"}
+{"press": "F"}
+{"wait": 0.2}
+{"expect": "return scene.find('LeftoversCart'):script().rider == nil and scene.find('LeftoversCart'):script().notice ~= nil", "message": "without the ledger and the loot he is told what is missing"}
+{"screenshot": "build/drive/LeftoversCart/1_too_early.png"}
+{"expect": "require('Scripts/Mission/Mission').take(400, 'Ledger'); return true", "message": "the ledger is his"}
+{"wait": 0.2}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script().hidden_in ~= nil", "message": "now F takes him in"}
+{"wait": 1.0}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script().hidden_in == nil and scene.find('Player'):has('PerceptionTarget')", "message": "F again: out beside the cart"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(52.4, 0.05, 12.2)); local s = p:script(); s.yaw = 0; s.pitch = -12; return true", "message": "he goes to the bell"}
+{"wait": 0.4}
+{"expect": "local s = scene.find('Player'):script(); local d = scene.find('CartBell'):get_position() + vec3(0, 1.6, 0) - s.aim_origin; s.yaw = math.deg(math.atan(-d.x, -d.z)); s.pitch = math.deg(math.asin(d.y / d:length())); return true", "message": "he puts the crosshair on it"}
+{"wait": 0.3}
+{"expect": "local s = scene.find('Player'):script(); local d = scene.find('CartBell'):get_position() + vec3(0, 1.6, 0) - s.aim_origin; s.yaw = math.deg(math.atan(-d.x, -d.z)); s.pitch = math.deg(math.asin(d.y / d:length())); return true", "message": "he puts the crosshair on it"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script():interaction_prompt() == '[F] ring for the leftovers cart'", "message": "the bell offers itself"}
+{"screenshot": "build/drive/LeftoversCart/2_bell.png"}
+{"press": "F"}
+{"wait": 0.2}
+{"expect": "return scene.find('LeftoversCart'):script().called", "message": "the bell calls for the cart"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(60.0, 0.05, 14.4)); local s = p:script(); s.yaw = 0; s.pitch = -38; return true", "message": "back to the cart"}
+{"wait": 0.4}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return scene.find('Player'):script().hidden_in ~= nil", "message": "F: under the scraps"}
+{"screenshot": "build/drive/LeftoversCart/3_hidden.png"}
+{"expect": "local s = scene.find('Player'):script(); local f = scene.find('LeftoversCart'):forward(); s.yaw = math.deg(math.atan(-f.x, -f.z)) + 180; s.pitch = 4; return true", "message": "he looks back over the shafts"}
+{"wait": 24}
+{"expect": "local c = scene.find('LeftoversCart'):script(); return c.hauler ~= nil and c.hauler.haul_job.phase == 'push' and c:left_to_go() < 18", "message": "a guard pushes the cart along the yard"}
+{"screenshot": "build/drive/LeftoversCart/4_pushed.png"}
+{"wait": 14}
+{"screenshot": "build/drive/LeftoversCart/5_gate.png"}
+{"wait": 12}
+{"expect": "local M = require('Scripts/Mission/Mission').current; return M.state == 'complete' and M.stats.alerts == 0", "message": "out of the gate: the mission is over, without an alarm"}
+{"screenshot": "build/drive/LeftoversCart/6_summary.png"}

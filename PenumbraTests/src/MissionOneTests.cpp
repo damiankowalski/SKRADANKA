@@ -336,6 +336,148 @@ TEST_SUITE("MissionOne")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The leftovers cart: with the ledger and the loot he hides in it, the bell brings a guard, and he is pushed out of the gate")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		manor.Lua("scene.find('Player'):set_position(vec3(60, 0.05, 14.2))");
+		manor.Run(0.2f);
+		// Too early: he is told what is missing and stays outside.
+		manor.Lua("scene.find('LeftoversCart'):script():on_use(scene.find('Player'))");
+		CHECK(manor.Holds("scene.find('LeftoversCart'):script().rider == nil and scene.find('LeftoversCart'):script().notice ~= nil"));
+
+		manor.Lua("local M = require('Scripts/Mission/Mission'); M.take(400, 'Ledger')");
+		manor.Lua("scene.find('CartBell'):script():on_use(scene.find('Player'))");
+		manor.Lua("scene.find('LeftoversCart'):script():on_use(scene.find('Player'))");
+		CHECK(manor.Holds("scene.find('Player'):script().hidden_in ~= nil"));
+		CHECK_FALSE(manor.Entity("Player").HasComponent<PerceptionTargetComponent>());
+		CHECK_FALSE(manor.Entity("Player").HasComponent<CharacterControllerComponent>());
+
+		const glm::vec3 start = manor.Position("LeftoversCart");
+		float seconds = 0.0f, gap = 0.0f;
+		bool calm = true;
+		while (seconds < 150.0f && !manor.Holds("M.over()"))
+		{
+			manor.Run(0.5f);
+			seconds += 0.5f;
+			calm = calm && manor.Holds("M.current.stats.alerts == 0");
+			// Whoever pushes it keeps to its handles.
+			if (manor.Holds("(function() local c = scene.find('LeftoversCart'):script(); return c.hauler ~= nil and c.hauler.haul_job.phase == 'push' end)()"))
+				gap = std::max(gap, std::stof(manor.Lua("local c = scene.find('LeftoversCart'):script(); "
+													"return c.hauler.entity:get_position():distance(c:standing_point())")));
+		}
+		MESSAGE("out after ", seconds, " s, the guard at most ", gap, " m from the handles");
+		CHECK(manor.Holds("M.current.state == 'complete'"));
+		CHECK(calm);
+		CHECK(gap > 0.0f);
+		CHECK(gap < 0.8f);
+		CHECK(glm::distance(manor.Position("LeftoversCart"), start) > 15.0f);
+		CHECK(manor.Holds("scene.find('GateLeft'):script().target ~= 0"));
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Hidden in the cart nobody makes the thief out, unless he saw him climb in: that guard pulls him out")
+	{
+		const std::string point = "vec3(60, 0.05, 14.3)";
+		for (const bool watched : { false, true })
+		{
+			CAPTURE(watched);
+			MissionOne manor("", "Scenes/MayorsManor.pscene");
+			manor.Entity("Player").GetComponent<PerceptionTargetComponent>() = PerceptionTargetComponent{};
+			manor.Lua("local M = require('Scripts/Mission/Mission'); M.take(400, 'Ledger'); scene.find('Player'):set_position(" + point + ")");
+			manor.Lua("local l = scene.create('TestLamp'); l:set_position(vec3(60, 2.6, 15.2)); l:add('PointLight', { Intensity = 30, Range = 8, CastShadows = false })");
+			// The yard guard three metres off, looking at him, or his back turned.
+			manor.Lua("local g = scene.find('YardGuard'); g:script().points = {}; g:set_position(vec3(60, 0.05, 17.5)); g:look_at(vec3(60, 0, " +
+				std::string(watched ? "0" : "40") + "), true)");
+			manor.Run(0.1f);
+			CHECK(manor.Holds("(ai.visibility(scene.find('YardGuard'), scene.find('Player')).stimulus >= 1) == " + std::string(watched ? "true" : "false")));
+			// What is seen of him, counted over his whole model.
+			const std::string seen = "(function() local function n(e) local c = (e:has('Mesh') and e:get('Mesh').Visible) and 1 or 0; "
+									 "for _, k in ipairs(e:children()) do c = c + n(k) end return c end return n(scene.find('Player'):script().model) end)()";
+			const std::string parts = manor.Lua("return " + seen);
+			CHECK(parts != "0");
+			manor.Lua("scene.find('LeftoversCart'):script():on_use(scene.find('Player'))");
+			CHECK(manor.Lua("return " + seen) == "0");
+			CHECK(manor.Holds("scene.find('LeftoversCart'):script():gave_away_to(scene.find('YardGuard')) == " + std::string(watched ? "true" : "false")));
+			manor.Run(5.0f);
+			CHECK(manor.Holds("(scene.find('YardGuard'):script().caught_timer ~= nil or scene.find('Player'):script().hidden_in == nil) == " +
+							  std::string(watched ? "true" : "false")));
+			if (!watched)
+			{
+				CHECK(manor.Holds("ai.state(scene.find('YardGuard')) == 'Unaware'"));
+				// Out again he is somebody to see and to bump into, beside the cart.
+				CHECK(manor.Lua("return scene.find('Player'):script():unhide()") == "true");
+				manor.Run(0.1f);
+				CHECK(manor.Lua("return " + seen) == parts);
+				CHECK(manor.Entity("Player").HasComponent<PerceptionTargetComponent>());
+				CHECK(manor.Entity("Player").HasComponent<CharacterControllerComponent>());
+				CHECK(manor.Entity("Player").GetComponent<PerceptionTargetComponent>().SilhouettePoints.size() == 7);
+				CHECK(manor.Holds("scene.find('LeftoversCart'):script().rider == nil"));
+			}
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+	}
+
+	TEST_CASE("The cart without the thief is left at the shut gate; with every guard down nobody comes, and the tunnel still lets him out")
+	{
+		{
+			MissionOne manor("", "Scenes/MayorsManor.pscene");
+			manor.Lua("scene.find('CartBell'):script():on_use(scene.find('Player'))");
+			for (int second = 0; second < 150 && manor.Holds("scene.find('LeftoversCart'):script().called"); ++second)
+				manor.Run(1.0f);
+			CHECK_FALSE(manor.Holds("scene.find('LeftoversCart'):script().called"));
+			CHECK(manor.Position("LeftoversCart").z > 28.5f);
+			CHECK(manor.Holds("scene.find('GateLeft'):script().target == 0"));
+			CHECK(manor.Holds("M.current.state == 'running'"));
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Lua("for _, n in ipairs({'YardGuard','HallGuard','UpperGuard','TerraceWatch','CryptWatch'}) do ai.knock_out(scene.find(n)) end");
+		manor.Lua("scene.find('CartBell'):script():on_use(scene.find('Player'))");
+		manor.Run(10.0f);
+		CHECK(manor.Holds("scene.find('LeftoversCart'):script().hauler == nil"));
+		manor.Lua("local M = require('Scripts/Mission/Mission'); M.take(400, 'Ledger')");
+		CHECK(manor.Lua("return scene.find('Goal'):script():reach()") == "true");
+		CHECK(manor.Holds("M.current.state == 'complete'"));
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("A noise calls the guard away from the cart; calm again, someone takes it up where it stands")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Lua("scene.find('CartBell'):script():on_use(scene.find('Player'))");
+		const std::string pushing = "(function() local c = scene.find('LeftoversCart'):script(); return c.hauler ~= nil and c.hauler.haul_job.phase == 'push' end)()";
+		for (int second = 0; second < 90 && !manor.Holds(pushing); ++second)
+			manor.Run(1.0f);
+		REQUIRE(manor.Holds(pushing));
+		manor.Run(4.0f);
+		manor.Lua("local g = scene.find('LeftoversCart'):script().hauler; g.entity:set_name('Hauler'); "
+				  "ai.notify(g.entity, g.entity:get_position() + vec3(3, 0, 0), 4.0, 'Noise')");
+		manor.Run(0.5f);
+		CHECK(manor.Holds("scene.find('Hauler'):script().haul_job == nil"));
+		const glm::vec3 left = manor.Position("LeftoversCart");
+		for (int second = 0; second < 90 && glm::distance(manor.Position("LeftoversCart"), left) < 1.0f; ++second)
+			manor.Run(1.0f);
+		CHECK(glm::distance(manor.Position("LeftoversCart"), left) >= 1.0f);
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The manor's keys open their doors at once; without them the thief has to pick the lock")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.1f);
+		for (const auto& [door, key] : { std::pair<std::string, std::string>{ "GardenDoor", "GardenKey" }, { "BedroomDoor", "BedroomKey" } })
+		{
+			CAPTURE(door);
+			CHECK(manor.Holds("string.find(scene.find('" + door + "'):script().use_prompt, 'pick the lock') ~= nil"));
+			manor.Lua("scene.find('" + key + "'):script():take()");
+			CHECK(manor.Holds("M.has('" + key + "')"));
+			manor.Lua("scene.find('" + door + "'):script():on_use(scene.find('Player'))");
+			CHECK(manor.Holds("scene.find('" + door + "'):script():is_open() and scene.find('Player'):script().busy == nil"));
+		}
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Mission 1 on Hard also asks for the signet ring")
 	{
 		MissionOne mission("Hard");

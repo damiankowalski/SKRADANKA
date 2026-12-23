@@ -293,6 +293,37 @@ TEST_SUITE("Physics")
 		fixture.SceneInstance.OnRuntimeStop();
 	}
 
+	TEST_CASE("A character whose controller is taken off is in nobody's way; given back, he stands where he was put")
+	{
+		Scene scene;
+		Entity floor = scene.CreateEntity("Floor");
+		floor.Transform().Translation = { 0.0f, -0.5f, 0.0f };
+		floor.AddComponent<BoxColliderComponent>().HalfExtents = { 20.0f, 0.5f, 20.0f };
+		Entity hidden = scene.CreateEntity("Hidden");
+		hidden.Transform().Translation = { 2.0f, 0.05f, 0.0f };
+		hidden.AddComponent<CharacterControllerComponent>();
+		Entity walker = scene.CreateEntity("Walker");
+		walker.Transform().Translation = { 0.0f, 0.05f, 0.0f };
+		walker.AddComponent<CharacterControllerComponent>();
+		scene.OnRuntimeStart();
+		Test::Simulate(scene, 0.2f);
+		REQUIRE(scene.GetPhysicsWorld()->HasCharacter(hidden.GetUUID()));
+
+		hidden.RemoveComponent<CharacterControllerComponent>();
+		Test::Simulate(scene, 0.1f);
+		CHECK_FALSE(scene.GetPhysicsWorld()->HasCharacter(hidden.GetUUID()));
+		walker.GetComponent<CharacterControllerComponent>().RuntimeDesiredVelocity = { 2.0f, 0.0f, 0.0f };
+		Test::Simulate(scene, 2.0f);
+		CHECK(scene.GetWorldPosition(walker).x > 3.0f); // straight through where the other had stood
+
+		hidden.Transform().Translation = { -5.0f, 0.05f, 0.0f };
+		hidden.AddComponent<CharacterControllerComponent>();
+		Test::Simulate(scene, 0.2f);
+		CHECK(scene.GetPhysicsWorld()->HasCharacter(hidden.GetUUID()));
+		CHECK(scene.GetWorldPosition(hidden).x == doctest::Approx(-5.0f).epsilon(0.01));
+		scene.OnRuntimeStop();
+	}
+
 	TEST_CASE("Contacts and trigger overlaps are reported")
 	{
 		PhysicsFixture fixture;

@@ -8613,12 +8613,12 @@
       "ID": "1166",
       "Components": {
         "Tag": {
-          "Tag": "Gate"
+          "Tag": "GateLeft"
         },
         "Transform": {
           "Translation": [
-            76,
-            1.75,
+            74,
+            0,
             30.2
           ],
           "Rotation": [
@@ -8627,9 +8627,40 @@
             0
           ],
           "Scale": [
-            4,
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Gate.lua",
+          "Properties": {
+            "open_angle": -100.0
+          }
+        }
+      }
+    },
+    {
+      "ID": "1167",
+      "Components": {
+        "Tag": {
+          "Tag": "Leaf"
+        },
+        "Transform": {
+          "Translation": [
+            0.99,
+            1.75,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.98,
             3.5,
-            0.3
+            0.12
           ]
         },
         "Mesh": {
@@ -8642,8 +8673,8 @@
             0.11,
             1.0
           ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
+          "Roughness": 0.6,
+          "Metallic": 0.6,
           "EmissiveIntensity": 0.0,
           "EmissiveColor": [
             1,
@@ -8658,11 +8689,147 @@
             0.5,
             0.5
           ]
+        },
+        "RigidBody": {
+          "Type": "Kinematic"
+        }
+      },
+      "Parent": "1166"
+    },
+    {
+      "ID": "1168",
+      "Components": {
+        "Tag": {
+          "Tag": "GateRight"
+        },
+        "Transform": {
+          "Translation": [
+            78,
+            0,
+            30.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Gate.lua",
+          "Properties": {
+            "open_angle": 100.0
+          }
         }
       }
     },
     {
-      "ID": "1167",
+      "ID": "1169",
+      "Components": {
+        "Tag": {
+          "Tag": "Leaf"
+        },
+        "Transform": {
+          "Translation": [
+            -0.99,
+            1.75,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.98,
+            3.5,
+            0.12
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.1,
+            0.1,
+            0.11,
+            1.0
+          ],
+          "Roughness": 0.6,
+          "Metallic": 0.6,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "RigidBody": {
+          "Type": "Kinematic"
+        }
+      },
+      "Parent": "1168"
+    },
+    {
+      "ID": "1170",
+      "Components": {
+        "Tag": {
+          "Tag": "LaneOutside"
+        },
+        "Transform": {
+          "Translation": [
+            75.5,
+            -0.02,
+            45.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            31,
+            0.02,
+            29
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.2,
+            0.2,
+            0.19,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1171",
       "Components": {
         "Tag": {
           "Tag": "GateLamp1"
@@ -8698,7 +8865,7 @@
       }
     },
     {
-      "ID": "1168",
+      "ID": "1172",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -8742,10 +8909,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1167"
+      "Parent": "1171"
     },
     {
-      "ID": "1169",
+      "ID": "1173",
       "Components": {
         "Tag": {
           "Tag": "GateLamp2"
@@ -8781,7 +8948,7 @@
       }
     },
     {
-      "ID": "1170",
+      "ID": "1174",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -8825,10 +8992,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1169"
+      "Parent": "1173"
     },
     {
-      "ID": "1171",
+      "ID": "1175",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundDiningRoom0"
@@ -8860,7 +9027,7 @@
       }
     },
     {
-      "ID": "1172",
+      "ID": "1176",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundDrawingRoom0"
@@ -8892,7 +9059,7 @@
       }
     },
     {
-      "ID": "1173",
+      "ID": "1177",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundKitchenRoom0"
@@ -8924,7 +9091,7 @@
       }
     },
     {
-      "ID": "1174",
+      "ID": "1178",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundBackStairsRoom0"
@@ -8956,7 +9123,7 @@
       }
     },
     {
-      "ID": "1175",
+      "ID": "1179",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundHallRoom0"
@@ -8988,7 +9155,7 @@
       }
     },
     {
-      "ID": "1176",
+      "ID": "1180",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundBathRoom0"
@@ -9020,7 +9187,7 @@
       }
     },
     {
-      "ID": "1177",
+      "ID": "1181",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundCloakRoom0"
@@ -9052,7 +9219,7 @@
       }
     },
     {
-      "ID": "1178",
+      "ID": "1182",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall0"
@@ -9104,7 +9271,7 @@
       }
     },
     {
-      "ID": "1179",
+      "ID": "1183",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall1"
@@ -9156,7 +9323,7 @@
       }
     },
     {
-      "ID": "1180",
+      "ID": "1184",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel2"
@@ -9208,7 +9375,7 @@
       }
     },
     {
-      "ID": "1181",
+      "ID": "1185",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall3"
@@ -9260,7 +9427,7 @@
       }
     },
     {
-      "ID": "1182",
+      "ID": "1186",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall4"
@@ -9312,7 +9479,7 @@
       }
     },
     {
-      "ID": "1183",
+      "ID": "1187",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel5"
@@ -9364,7 +9531,7 @@
       }
     },
     {
-      "ID": "1184",
+      "ID": "1188",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall6"
@@ -9416,7 +9583,7 @@
       }
     },
     {
-      "ID": "1185",
+      "ID": "1189",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall7"
@@ -9468,7 +9635,7 @@
       }
     },
     {
-      "ID": "1186",
+      "ID": "1190",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel8"
@@ -9520,7 +9687,7 @@
       }
     },
     {
-      "ID": "1187",
+      "ID": "1191",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall9"
@@ -9572,7 +9739,7 @@
       }
     },
     {
-      "ID": "1188",
+      "ID": "1192",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall10"
@@ -9624,7 +9791,7 @@
       }
     },
     {
-      "ID": "1189",
+      "ID": "1193",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall11"
@@ -9676,7 +9843,7 @@
       }
     },
     {
-      "ID": "1190",
+      "ID": "1194",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel12"
@@ -9728,7 +9895,7 @@
       }
     },
     {
-      "ID": "1191",
+      "ID": "1195",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel13"
@@ -9780,7 +9947,7 @@
       }
     },
     {
-      "ID": "1192",
+      "ID": "1196",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall14"
@@ -9832,7 +9999,7 @@
       }
     },
     {
-      "ID": "1193",
+      "ID": "1197",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall15"
@@ -9884,7 +10051,7 @@
       }
     },
     {
-      "ID": "1194",
+      "ID": "1198",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall16"
@@ -9936,7 +10103,7 @@
       }
     },
     {
-      "ID": "1195",
+      "ID": "1199",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall17"
@@ -9988,7 +10155,7 @@
       }
     },
     {
-      "ID": "1196",
+      "ID": "1200",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall18"
@@ -10040,7 +10207,7 @@
       }
     },
     {
-      "ID": "1197",
+      "ID": "1201",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel19"
@@ -10092,7 +10259,7 @@
       }
     },
     {
-      "ID": "1198",
+      "ID": "1202",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel20"
@@ -10144,7 +10311,7 @@
       }
     },
     {
-      "ID": "1199",
+      "ID": "1203",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall21"
@@ -10196,7 +10363,7 @@
       }
     },
     {
-      "ID": "1200",
+      "ID": "1204",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall22"
@@ -10248,7 +10415,7 @@
       }
     },
     {
-      "ID": "1201",
+      "ID": "1205",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall23"
@@ -10300,7 +10467,7 @@
       }
     },
     {
-      "ID": "1202",
+      "ID": "1206",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundWall24"
@@ -10352,7 +10519,7 @@
       }
     },
     {
-      "ID": "1203",
+      "ID": "1207",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel25"
@@ -10404,7 +10571,7 @@
       }
     },
     {
-      "ID": "1204",
+      "ID": "1208",
       "Components": {
         "Tag": {
           "Tag": "ManorGroundLintel26"
@@ -10456,7 +10623,7 @@
       }
     },
     {
-      "ID": "1205",
+      "ID": "1209",
       "Components": {
         "Tag": {
           "Tag": "GardenDoor"
@@ -10484,157 +10651,8 @@
             "label": "garden door",
             "width": 1.4,
             "locked": true,
-            "key": "",
-            "key_label": "key",
-            "pins": 6
-          }
-        }
-      }
-    },
-    {
-      "ID": "1206",
-      "Components": {
-        "Tag": {
-          "Tag": "Panel"
-        },
-        "Transform": {
-          "Translation": [
-            0.7,
-            1.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.38,
-            2.2,
-            0.08
-          ]
-        },
-        "Material": {
-          "BaseColor": [
-            0.174,
-            0.11,
-            0.061,
-            1.0
-          ],
-          "Roughness": 0.9,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        },
-        "RigidBody": {
-          "Type": "Kinematic"
-        },
-        "Surface": {
-          "Material": "Wood",
-          "NoiseModifier": 0.5,
-          "SoundLoss": 2.5
-        }
-      },
-      "Parent": "1205"
-    },
-    {
-      "ID": "1207",
-      "Components": {
-        "Tag": {
-          "Tag": "Leaf"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            -0.5,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.7230657989877078,
-            0.45871559633027514,
-            12.5
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/door/door_house.glb"
-        }
-      },
-      "Parent": "1206"
-    },
-    {
-      "ID": "1208",
-      "Components": {
-        "Tag": {
-          "Tag": "Lock"
-        },
-        "Transform": {
-          "Translation": [
-            1.24,
-            0.95,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        }
-      },
-      "Parent": "1205"
-    },
-    {
-      "ID": "1209",
-      "Components": {
-        "Tag": {
-          "Tag": "KitchenDoor"
-        },
-        "Transform": {
-          "Translation": [
-            53.3,
-            0.0,
-            10
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Script": {
-          "Script": "Scripts/World/Door.lua",
-          "Properties": {
-            "label": "kitchen door",
-            "width": 1.4,
-            "locked": false,
-            "key": "",
-            "key_label": "key",
+            "key": "GardenKey",
+            "key_label": "gardener's key",
             "pins": 6
           }
         }
@@ -10757,11 +10775,11 @@
       "ID": "1213",
       "Components": {
         "Tag": {
-          "Tag": "MainDoorLeft"
+          "Tag": "KitchenDoor"
         },
         "Transform": {
           "Translation": [
-            64.8,
+            53.3,
             0.0,
             10
           ],
@@ -10779,8 +10797,8 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "front door",
-            "width": 1.2,
+            "label": "kitchen door",
+            "width": 1.4,
             "locked": false,
             "key": "",
             "key_label": "key",
@@ -10797,7 +10815,7 @@
         },
         "Transform": {
           "Translation": [
-            0.6,
+            0.7,
             1.1,
             0
           ],
@@ -10807,7 +10825,7 @@
             0
           ],
           "Scale": [
-            1.18,
+            1.38,
             2.2,
             0.08
           ]
@@ -10865,13 +10883,13 @@
             0
           ],
           "Scale": [
-            0.84530853761623,
+            0.7230657989877078,
             0.45871559633027514,
             12.5
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner.glb"
+          "Mesh": "Models/Props/door/door_house.glb"
         }
       },
       "Parent": "1214"
@@ -10884,7 +10902,7 @@
         },
         "Transform": {
           "Translation": [
-            1.04,
+            1.24,
             0.95,
             0
           ],
@@ -10906,17 +10924,17 @@
       "ID": "1217",
       "Components": {
         "Tag": {
-          "Tag": "MainDoorRight"
+          "Tag": "MainDoorLeft"
         },
         "Transform": {
           "Translation": [
-            67.2,
+            64.8,
             0.0,
             10
           ],
           "Rotation": [
             0,
-            180,
+            0,
             0
           ],
           "Scale": [
@@ -11020,7 +11038,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner_back.glb"
+          "Mesh": "Models/Props/door/door_inner.glb"
         }
       },
       "Parent": "1218"
@@ -11055,17 +11073,17 @@
       "ID": "1221",
       "Components": {
         "Tag": {
-          "Tag": "PantryDoor"
+          "Tag": "MainDoorRight"
         },
         "Transform": {
           "Translation": [
-            53.3,
+            67.2,
             0.0,
-            0
+            10
           ],
           "Rotation": [
             0,
-            0,
+            180,
             0
           ],
           "Scale": [
@@ -11077,8 +11095,8 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "dining room door",
-            "width": 1.4,
+            "label": "front door",
+            "width": 1.2,
             "locked": false,
             "key": "",
             "key_label": "key",
@@ -11095,7 +11113,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            0.6,
             1.1,
             0
           ],
@@ -11105,7 +11123,7 @@
             0
           ],
           "Scale": [
-            1.38,
+            1.18,
             2.2,
             0.08
           ]
@@ -11163,13 +11181,13 @@
             0
           ],
           "Scale": [
-            0.7230657989877078,
+            0.84530853761623,
             0.45871559633027514,
             12.5
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_house.glb"
+          "Mesh": "Models/Props/door/door_inner_back.glb"
         }
       },
       "Parent": "1222"
@@ -11182,7 +11200,7 @@
         },
         "Transform": {
           "Translation": [
-            1.24,
+            1.04,
             0.95,
             0
           ],
@@ -11204,17 +11222,17 @@
       "ID": "1225",
       "Components": {
         "Tag": {
-          "Tag": "BackStairsDoor"
+          "Tag": "PantryDoor"
         },
         "Transform": {
           "Translation": [
-            58,
+            53.3,
             0.0,
-            9.799999999999999
+            0
           ],
           "Rotation": [
             0,
-            90,
+            0,
             0
           ],
           "Scale": [
@@ -11226,7 +11244,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "back stairs door",
+            "label": "dining room door",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -11353,13 +11371,13 @@
       "ID": "1229",
       "Components": {
         "Tag": {
-          "Tag": "DrawingDoorLeft"
+          "Tag": "BackStairsDoor"
         },
         "Transform": {
           "Translation": [
-            62,
+            58,
             0.0,
-            -3.8
+            9.799999999999999
           ],
           "Rotation": [
             0,
@@ -11375,8 +11393,8 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "drawing room door",
-            "width": 1.2,
+            "label": "back stairs door",
+            "width": 1.4,
             "locked": false,
             "key": "",
             "key_label": "key",
@@ -11393,7 +11411,7 @@
         },
         "Transform": {
           "Translation": [
-            0.6,
+            0.7,
             1.1,
             0
           ],
@@ -11403,7 +11421,7 @@
             0
           ],
           "Scale": [
-            1.18,
+            1.38,
             2.2,
             0.08
           ]
@@ -11461,13 +11479,13 @@
             0
           ],
           "Scale": [
-            0.84530853761623,
+            0.7230657989877078,
             0.45871559633027514,
             12.5
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner.glb"
+          "Mesh": "Models/Props/door/door_house.glb"
         }
       },
       "Parent": "1230"
@@ -11480,7 +11498,7 @@
         },
         "Transform": {
           "Translation": [
-            1.04,
+            1.24,
             0.95,
             0
           ],
@@ -11502,17 +11520,17 @@
       "ID": "1233",
       "Components": {
         "Tag": {
-          "Tag": "DrawingDoorRight"
+          "Tag": "DrawingDoorLeft"
         },
         "Transform": {
           "Translation": [
             62,
             0.0,
-            -6.2
+            -3.8
           ],
           "Rotation": [
             0,
-            -90,
+            90,
             0
           ],
           "Scale": [
@@ -11616,7 +11634,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner_back.glb"
+          "Mesh": "Models/Props/door/door_inner.glb"
         }
       },
       "Parent": "1234"
@@ -11651,17 +11669,17 @@
       "ID": "1237",
       "Components": {
         "Tag": {
-          "Tag": "HallDrawingDoorLeft"
+          "Tag": "DrawingDoorRight"
         },
         "Transform": {
           "Translation": [
-            64.8,
+            62,
             0.0,
-            0
+            -6.2
           ],
           "Rotation": [
             0,
-            0,
+            -90,
             0
           ],
           "Scale": [
@@ -11765,7 +11783,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner.glb"
+          "Mesh": "Models/Props/door/door_inner_back.glb"
         }
       },
       "Parent": "1238"
@@ -11800,17 +11818,17 @@
       "ID": "1241",
       "Components": {
         "Tag": {
-          "Tag": "HallDrawingDoorRight"
+          "Tag": "HallDrawingDoorLeft"
         },
         "Transform": {
           "Translation": [
-            67.2,
+            64.8,
             0.0,
             0
           ],
           "Rotation": [
             0,
-            180,
+            0,
             0
           ],
           "Scale": [
@@ -11914,7 +11932,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_inner_back.glb"
+          "Mesh": "Models/Props/door/door_inner.glb"
         }
       },
       "Parent": "1242"
@@ -11949,17 +11967,17 @@
       "ID": "1245",
       "Components": {
         "Tag": {
-          "Tag": "BathDoor"
+          "Tag": "HallDrawingDoorRight"
         },
         "Transform": {
           "Translation": [
-            74,
+            67.2,
             0.0,
-            3.2
+            0
           ],
           "Rotation": [
             0,
-            90,
+            180,
             0
           ],
           "Scale": [
@@ -11971,8 +11989,8 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "bathroom door",
-            "width": 1.4,
+            "label": "drawing room door",
+            "width": 1.2,
             "locked": false,
             "key": "",
             "key_label": "key",
@@ -11989,7 +12007,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            0.6,
             1.1,
             0
           ],
@@ -11999,7 +12017,7 @@
             0
           ],
           "Scale": [
-            1.38,
+            1.18,
             2.2,
             0.08
           ]
@@ -12057,13 +12075,13 @@
             0
           ],
           "Scale": [
-            0.7230657989877078,
+            0.84530853761623,
             0.45871559633027514,
             12.5
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/door/door_house.glb"
+          "Mesh": "Models/Props/door/door_inner_back.glb"
         }
       },
       "Parent": "1246"
@@ -12076,7 +12094,7 @@
         },
         "Transform": {
           "Translation": [
-            1.24,
+            1.04,
             0.95,
             0
           ],
@@ -12098,13 +12116,13 @@
       "ID": "1249",
       "Components": {
         "Tag": {
-          "Tag": "CloakDoor"
+          "Tag": "BathDoor"
         },
         "Transform": {
           "Translation": [
             74,
             0.0,
-            9.899999999999999
+            3.2
           ],
           "Rotation": [
             0,
@@ -12120,7 +12138,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "cloakroom door",
+            "label": "bathroom door",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -12247,1573 +12265,17 @@
       "ID": "1253",
       "Components": {
         "Tag": {
-          "Tag": "ManorUpperLibraryRoom0"
+          "Tag": "CloakDoor"
         },
         "Transform": {
           "Translation": [
-            57.0,
-            6.0,
-            -5.0
+            74,
+            0.0,
+            9.899999999999999
           ],
           "Rotation": [
             0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            7.0,
-            2.0,
-            5.0
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1254",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperBedroomRoom0"
-        },
-        "Transform": {
-          "Translation": [
-            72.0,
-            6.0,
-            -5.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            8.0,
-            2.0,
-            5.0
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1255",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperCorridorRoom0"
-        },
-        "Transform": {
-          "Translation": [
-            65.0,
-            6.0,
-            1.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            15.0,
-            2.0,
-            1.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1256",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperCorridorRoom1"
-        },
-        "Transform": {
-          "Translation": [
-            60.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            2.0,
-            2.0,
-            3.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1257",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperCorridorRoom2"
-        },
-        "Transform": {
-          "Translation": [
-            72.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            2.0,
-            2.0,
-            3.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1258",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperMaidRoomRoom0"
-        },
-        "Transform": {
-          "Translation": [
-            54.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            4.0,
-            2.0,
-            3.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1259",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperGuestRoom0"
-        },
-        "Transform": {
-          "Translation": [
-            66.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            4.0,
-            2.0,
-            3.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1260",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperUpperBathRoom0"
-        },
-        "Transform": {
-          "Translation": [
-            77.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Room": {
-          "HalfExtents": [
-            3.0,
-            2.0,
-            3.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1261",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall0"
-        },
-        "Transform": {
-          "Translation": [
-            50.0,
-            6.0,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            20.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1262",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall1"
-        },
-        "Transform": {
-          "Translation": [
-            58.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            7.300000000000001
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1263",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall2"
-        },
-        "Transform": {
-          "Translation": [
-            62.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            7.300000000000001
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1264",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall3"
-        },
-        "Transform": {
-          "Translation": [
-            64.0,
-            6.0,
-            -6.425000000000001
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            7.45
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1265",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall4"
-        },
-        "Transform": {
-          "Translation": [
-            64.0,
-            6.0,
-            -0.5750000000000001
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            1.45
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1266",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel5"
-        },
-        "Transform": {
-          "Translation": [
-            64.0,
-            7.2,
-            -2.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            1.6,
-            1.4000000000000001
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1267",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall6"
-        },
-        "Transform": {
-          "Translation": [
-            70.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            7.300000000000001
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1268",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall7"
-        },
-        "Transform": {
-          "Translation": [
-            74.0,
-            6.0,
-            6.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            7.300000000000001
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1269",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall8"
-        },
-        "Transform": {
-          "Translation": [
-            80.0,
-            6.0,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.3,
-            4.0,
-            20.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1270",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall9"
-        },
-        "Transform": {
-          "Translation": [
-            65.0,
-            6.0,
-            -10.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            30.300000000000004,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1271",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall10"
-        },
-        "Transform": {
-          "Translation": [
-            53.075,
-            6.0,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            6.449999999999996,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1272",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall11"
-        },
-        "Transform": {
-          "Translation": [
-            64.5,
-            6.0,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            13.599999999999994,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1273",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall12"
-        },
-        "Transform": {
-          "Translation": [
-            76.42500000000001,
-            6.0,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            7.450000000000003,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1274",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel13"
-        },
-        "Transform": {
-          "Translation": [
-            57.0,
-            7.2,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4000000000000057,
-            1.6,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1275",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel14"
-        },
-        "Transform": {
-          "Translation": [
-            72.0,
-            7.2,
-            0.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4000000000000057,
-            1.6,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1276",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall15"
-        },
-        "Transform": {
-          "Translation": [
-            51.575,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            3.4499999999999957,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1277",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall16"
-        },
-        "Transform": {
-          "Translation": [
-            56.425,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            3.4499999999999957,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1278",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel17"
-        },
-        "Transform": {
-          "Translation": [
-            54.0,
-            7.2,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4000000000000057,
-            1.6,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1279",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall18"
-        },
-        "Transform": {
-          "Translation": [
-            63.575,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            3.4499999999999957,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1280",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall19"
-        },
-        "Transform": {
-          "Translation": [
-            68.42500000000001,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            3.450000000000003,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1281",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel20"
-        },
-        "Transform": {
-          "Translation": [
-            66.0,
-            7.2,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4000000000000057,
-            1.6,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1282",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall21"
-        },
-        "Transform": {
-          "Translation": [
-            75.07499999999999,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            2.450000000000003,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1283",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall22"
-        },
-        "Transform": {
-          "Translation": [
-            78.92500000000001,
-            6.0,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            2.450000000000003,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1284",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperLintel23"
-        },
-        "Transform": {
-          "Translation": [
-            77.0,
-            7.2,
-            3.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4000000000000057,
-            1.6,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1285",
-      "Components": {
-        "Tag": {
-          "Tag": "ManorUpperWall24"
-        },
-        "Transform": {
-          "Translation": [
-            65.0,
-            6.0,
-            10.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            30.300000000000004,
-            4.0,
-            0.3
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.36,
-            0.33,
-            0.29,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1286",
-      "Components": {
-        "Tag": {
-          "Tag": "LibraryDoor"
-        },
-        "Transform": {
-          "Translation": [
-            56.3,
-            4.0,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
+            90,
             0
           ],
           "Scale": [
@@ -13825,7 +12287,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "library door",
+            "label": "cloakroom door",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -13836,7 +12298,7 @@
       }
     },
     {
-      "ID": "1287",
+      "ID": "1254",
       "Components": {
         "Tag": {
           "Tag": "Panel"
@@ -13891,10 +12353,10 @@
           "SoundLoss": 2.5
         }
       },
-      "Parent": "1286"
+      "Parent": "1253"
     },
     {
-      "ID": "1288",
+      "ID": "1255",
       "Components": {
         "Tag": {
           "Tag": "Leaf"
@@ -13920,10 +12382,10 @@
           "Mesh": "Models/Props/door/door_house.glb"
         }
       },
-      "Parent": "1287"
+      "Parent": "1254"
     },
     {
-      "ID": "1289",
+      "ID": "1256",
       "Components": {
         "Tag": {
           "Tag": "Lock"
@@ -13946,17 +12408,1573 @@
           ]
         }
       },
-      "Parent": "1286"
+      "Parent": "1253"
+    },
+    {
+      "ID": "1257",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLibraryRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            57.0,
+            6.0,
+            -5.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            7.0,
+            2.0,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1258",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperBedroomRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            72.0,
+            6.0,
+            -5.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            8.0,
+            2.0,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1259",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperCorridorRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            65.0,
+            6.0,
+            1.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            15.0,
+            2.0,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1260",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperCorridorRoom1"
+        },
+        "Transform": {
+          "Translation": [
+            60.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1261",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperCorridorRoom2"
+        },
+        "Transform": {
+          "Translation": [
+            72.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            2.0,
+            2.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1262",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperMaidRoomRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            54.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            4.0,
+            2.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1263",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperGuestRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            66.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            4.0,
+            2.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1264",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperUpperBathRoom0"
+        },
+        "Transform": {
+          "Translation": [
+            77.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Room": {
+          "HalfExtents": [
+            3.0,
+            2.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1265",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall0"
+        },
+        "Transform": {
+          "Translation": [
+            50.0,
+            6.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            20.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1266",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall1"
+        },
+        "Transform": {
+          "Translation": [
+            58.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            7.300000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1267",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall2"
+        },
+        "Transform": {
+          "Translation": [
+            62.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            7.300000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1268",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall3"
+        },
+        "Transform": {
+          "Translation": [
+            64.0,
+            6.0,
+            -6.425000000000001
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            7.45
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1269",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall4"
+        },
+        "Transform": {
+          "Translation": [
+            64.0,
+            6.0,
+            -0.5750000000000001
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            1.45
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1270",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel5"
+        },
+        "Transform": {
+          "Translation": [
+            64.0,
+            7.2,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            1.6,
+            1.4000000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1271",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall6"
+        },
+        "Transform": {
+          "Translation": [
+            70.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            7.300000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1272",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall7"
+        },
+        "Transform": {
+          "Translation": [
+            74.0,
+            6.0,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            7.300000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1273",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall8"
+        },
+        "Transform": {
+          "Translation": [
+            80.0,
+            6.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            4.0,
+            20.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1274",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall9"
+        },
+        "Transform": {
+          "Translation": [
+            65.0,
+            6.0,
+            -10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            30.300000000000004,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1275",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall10"
+        },
+        "Transform": {
+          "Translation": [
+            53.075,
+            6.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            6.449999999999996,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1276",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall11"
+        },
+        "Transform": {
+          "Translation": [
+            64.5,
+            6.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            13.599999999999994,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1277",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall12"
+        },
+        "Transform": {
+          "Translation": [
+            76.42500000000001,
+            6.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            7.450000000000003,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1278",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel13"
+        },
+        "Transform": {
+          "Translation": [
+            57.0,
+            7.2,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4000000000000057,
+            1.6,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1279",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel14"
+        },
+        "Transform": {
+          "Translation": [
+            72.0,
+            7.2,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4000000000000057,
+            1.6,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1280",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall15"
+        },
+        "Transform": {
+          "Translation": [
+            51.575,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.4499999999999957,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1281",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall16"
+        },
+        "Transform": {
+          "Translation": [
+            56.425,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.4499999999999957,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1282",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel17"
+        },
+        "Transform": {
+          "Translation": [
+            54.0,
+            7.2,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4000000000000057,
+            1.6,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1283",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall18"
+        },
+        "Transform": {
+          "Translation": [
+            63.575,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.4499999999999957,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1284",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall19"
+        },
+        "Transform": {
+          "Translation": [
+            68.42500000000001,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.450000000000003,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1285",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel20"
+        },
+        "Transform": {
+          "Translation": [
+            66.0,
+            7.2,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4000000000000057,
+            1.6,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1286",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall21"
+        },
+        "Transform": {
+          "Translation": [
+            75.07499999999999,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.450000000000003,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1287",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall22"
+        },
+        "Transform": {
+          "Translation": [
+            78.92500000000001,
+            6.0,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.450000000000003,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1288",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperLintel23"
+        },
+        "Transform": {
+          "Translation": [
+            77.0,
+            7.2,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4000000000000057,
+            1.6,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1289",
+      "Components": {
+        "Tag": {
+          "Tag": "ManorUpperWall24"
+        },
+        "Transform": {
+          "Translation": [
+            65.0,
+            6.0,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            30.300000000000004,
+            4.0,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.33,
+            0.29,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
     },
     {
       "ID": "1290",
       "Components": {
         "Tag": {
-          "Tag": "BedroomDoor"
+          "Tag": "LibraryDoor"
         },
         "Transform": {
           "Translation": [
-            71.3,
+            56.3,
             4.0,
             0
           ],
@@ -13974,12 +13992,12 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "bedroom door",
+            "label": "library door",
             "width": 1.4,
-            "locked": true,
+            "locked": false,
             "key": "",
             "key_label": "key",
-            "pins": 7
+            "pins": 6
           }
         }
       }
@@ -14101,17 +14119,17 @@
       "ID": "1294",
       "Components": {
         "Tag": {
-          "Tag": "StudyDoor"
+          "Tag": "BedroomDoor"
         },
         "Transform": {
           "Translation": [
-            64,
+            71.3,
             4.0,
-            -1.3
+            0
           ],
           "Rotation": [
             0,
-            90,
+            0,
             0
           ],
           "Scale": [
@@ -14123,12 +14141,12 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "door to the bedroom",
+            "label": "bedroom door",
             "width": 1.4,
-            "locked": false,
-            "key": "",
-            "key_label": "key",
-            "pins": 6
+            "locked": true,
+            "key": "BedroomKey",
+            "key_label": "bedroom key",
+            "pins": 7
           }
         }
       }
@@ -14250,17 +14268,17 @@
       "ID": "1298",
       "Components": {
         "Tag": {
-          "Tag": "MaidDoor"
+          "Tag": "StudyDoor"
         },
         "Transform": {
           "Translation": [
-            53.3,
+            64,
             4.0,
-            3
+            -1.3
           ],
           "Rotation": [
             0,
-            0,
+            90,
             0
           ],
           "Scale": [
@@ -14272,7 +14290,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "maid's room door",
+            "label": "door to the bedroom",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -14399,11 +14417,11 @@
       "ID": "1302",
       "Components": {
         "Tag": {
-          "Tag": "GuestDoor"
+          "Tag": "MaidDoor"
         },
         "Transform": {
           "Translation": [
-            65.3,
+            53.3,
             4.0,
             3
           ],
@@ -14421,7 +14439,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "guest room door",
+            "label": "maid's room door",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -14548,11 +14566,11 @@
       "ID": "1306",
       "Components": {
         "Tag": {
-          "Tag": "UpperBathDoor"
+          "Tag": "GuestDoor"
         },
         "Transform": {
           "Translation": [
-            76.3,
+            65.3,
             4.0,
             3
           ],
@@ -14570,7 +14588,7 @@
         "Script": {
           "Script": "Scripts/World/Door.lua",
           "Properties": {
-            "label": "bathroom door",
+            "label": "guest room door",
             "width": 1.4,
             "locked": false,
             "key": "",
@@ -14697,6 +14715,155 @@
       "ID": "1310",
       "Components": {
         "Tag": {
+          "Tag": "UpperBathDoor"
+        },
+        "Transform": {
+          "Translation": [
+            76.3,
+            4.0,
+            3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Door.lua",
+          "Properties": {
+            "label": "bathroom door",
+            "width": 1.4,
+            "locked": false,
+            "key": "",
+            "key_label": "key",
+            "pins": 6
+          }
+        }
+      }
+    },
+    {
+      "ID": "1311",
+      "Components": {
+        "Tag": {
+          "Tag": "Panel"
+        },
+        "Transform": {
+          "Translation": [
+            0.7,
+            1.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.38,
+            2.2,
+            0.08
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.174,
+            0.11,
+            0.061,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "RigidBody": {
+          "Type": "Kinematic"
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5,
+          "SoundLoss": 2.5
+        }
+      },
+      "Parent": "1310"
+    },
+    {
+      "ID": "1312",
+      "Components": {
+        "Tag": {
+          "Tag": "Leaf"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            -0.5,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.7230657989877078,
+            0.45871559633027514,
+            12.5
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/door/door_house.glb"
+        }
+      },
+      "Parent": "1311"
+    },
+    {
+      "ID": "1313",
+      "Components": {
+        "Tag": {
+          "Tag": "Lock"
+        },
+        "Transform": {
+          "Translation": [
+            1.24,
+            0.95,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "Parent": "1310"
+    },
+    {
+      "ID": "1314",
+      "Components": {
+        "Tag": {
           "Tag": "ManorFirstFloor0"
         },
         "Transform": {
@@ -14750,7 +14917,7 @@
       }
     },
     {
-      "ID": "1311",
+      "ID": "1315",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor1"
@@ -14806,7 +14973,7 @@
       }
     },
     {
-      "ID": "1312",
+      "ID": "1316",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor2"
@@ -14862,7 +15029,7 @@
       }
     },
     {
-      "ID": "1313",
+      "ID": "1317",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor3"
@@ -14918,7 +15085,7 @@
       }
     },
     {
-      "ID": "1314",
+      "ID": "1318",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor4"
@@ -14974,7 +15141,7 @@
       }
     },
     {
-      "ID": "1315",
+      "ID": "1319",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor5"
@@ -15030,7 +15197,7 @@
       }
     },
     {
-      "ID": "1316",
+      "ID": "1320",
       "Components": {
         "Tag": {
           "Tag": "ManorFirstFloor6"
@@ -15086,7 +15253,7 @@
       }
     },
     {
-      "ID": "1317",
+      "ID": "1321",
       "Components": {
         "Tag": {
           "Tag": "ManorRoof0"
@@ -15138,7 +15305,7 @@
       }
     },
     {
-      "ID": "1318",
+      "ID": "1322",
       "Components": {
         "Tag": {
           "Tag": "DiningFloor"
@@ -15194,7 +15361,7 @@
       }
     },
     {
-      "ID": "1319",
+      "ID": "1323",
       "Components": {
         "Tag": {
           "Tag": "DrawingFloor"
@@ -15250,7 +15417,7 @@
       }
     },
     {
-      "ID": "1320",
+      "ID": "1324",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep1"
@@ -15306,7 +15473,7 @@
       }
     },
     {
-      "ID": "1321",
+      "ID": "1325",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep2"
@@ -15362,7 +15529,7 @@
       }
     },
     {
-      "ID": "1322",
+      "ID": "1326",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep3"
@@ -15418,7 +15585,7 @@
       }
     },
     {
-      "ID": "1323",
+      "ID": "1327",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep4"
@@ -15474,7 +15641,7 @@
       }
     },
     {
-      "ID": "1324",
+      "ID": "1328",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep5"
@@ -15530,7 +15697,7 @@
       }
     },
     {
-      "ID": "1325",
+      "ID": "1329",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep6"
@@ -15586,7 +15753,7 @@
       }
     },
     {
-      "ID": "1326",
+      "ID": "1330",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep7"
@@ -15642,7 +15809,7 @@
       }
     },
     {
-      "ID": "1327",
+      "ID": "1331",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep8"
@@ -15698,7 +15865,7 @@
       }
     },
     {
-      "ID": "1328",
+      "ID": "1332",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep9"
@@ -15754,7 +15921,7 @@
       }
     },
     {
-      "ID": "1329",
+      "ID": "1333",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep10"
@@ -15810,7 +15977,7 @@
       }
     },
     {
-      "ID": "1330",
+      "ID": "1334",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep11"
@@ -15866,7 +16033,7 @@
       }
     },
     {
-      "ID": "1331",
+      "ID": "1335",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep12"
@@ -15922,7 +16089,7 @@
       }
     },
     {
-      "ID": "1332",
+      "ID": "1336",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep13"
@@ -15978,7 +16145,7 @@
       }
     },
     {
-      "ID": "1333",
+      "ID": "1337",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep14"
@@ -16034,7 +16201,7 @@
       }
     },
     {
-      "ID": "1334",
+      "ID": "1338",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep15"
@@ -16090,7 +16257,7 @@
       }
     },
     {
-      "ID": "1335",
+      "ID": "1339",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep16"
@@ -16146,7 +16313,7 @@
       }
     },
     {
-      "ID": "1336",
+      "ID": "1340",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep17"
@@ -16202,7 +16369,7 @@
       }
     },
     {
-      "ID": "1337",
+      "ID": "1341",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep18"
@@ -16258,7 +16425,7 @@
       }
     },
     {
-      "ID": "1338",
+      "ID": "1342",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep19"
@@ -16314,7 +16481,7 @@
       }
     },
     {
-      "ID": "1339",
+      "ID": "1343",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep20"
@@ -16370,7 +16537,7 @@
       }
     },
     {
-      "ID": "1340",
+      "ID": "1344",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep21"
@@ -16426,7 +16593,7 @@
       }
     },
     {
-      "ID": "1341",
+      "ID": "1345",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep22"
@@ -16482,7 +16649,7 @@
       }
     },
     {
-      "ID": "1342",
+      "ID": "1346",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep23"
@@ -16538,7 +16705,7 @@
       }
     },
     {
-      "ID": "1343",
+      "ID": "1347",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep24"
@@ -16594,7 +16761,7 @@
       }
     },
     {
-      "ID": "1344",
+      "ID": "1348",
       "Components": {
         "Tag": {
           "Tag": "BackStairsStep25"
@@ -16650,7 +16817,7 @@
       }
     },
     {
-      "ID": "1345",
+      "ID": "1349",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep1"
@@ -16706,7 +16873,7 @@
       }
     },
     {
-      "ID": "1346",
+      "ID": "1350",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep2"
@@ -16762,7 +16929,7 @@
       }
     },
     {
-      "ID": "1347",
+      "ID": "1351",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep3"
@@ -16818,7 +16985,7 @@
       }
     },
     {
-      "ID": "1348",
+      "ID": "1352",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep4"
@@ -16874,7 +17041,7 @@
       }
     },
     {
-      "ID": "1349",
+      "ID": "1353",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep5"
@@ -16930,7 +17097,7 @@
       }
     },
     {
-      "ID": "1350",
+      "ID": "1354",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep6"
@@ -16986,7 +17153,7 @@
       }
     },
     {
-      "ID": "1351",
+      "ID": "1355",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep7"
@@ -17042,7 +17209,7 @@
       }
     },
     {
-      "ID": "1352",
+      "ID": "1356",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep8"
@@ -17098,7 +17265,7 @@
       }
     },
     {
-      "ID": "1353",
+      "ID": "1357",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep9"
@@ -17154,7 +17321,7 @@
       }
     },
     {
-      "ID": "1354",
+      "ID": "1358",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep10"
@@ -17210,7 +17377,7 @@
       }
     },
     {
-      "ID": "1355",
+      "ID": "1359",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep11"
@@ -17266,7 +17433,7 @@
       }
     },
     {
-      "ID": "1356",
+      "ID": "1360",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep12"
@@ -17322,7 +17489,7 @@
       }
     },
     {
-      "ID": "1357",
+      "ID": "1361",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep13"
@@ -17378,7 +17545,7 @@
       }
     },
     {
-      "ID": "1358",
+      "ID": "1362",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep14"
@@ -17434,7 +17601,7 @@
       }
     },
     {
-      "ID": "1359",
+      "ID": "1363",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep15"
@@ -17490,7 +17657,7 @@
       }
     },
     {
-      "ID": "1360",
+      "ID": "1364",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep16"
@@ -17546,7 +17713,7 @@
       }
     },
     {
-      "ID": "1361",
+      "ID": "1365",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep17"
@@ -17602,7 +17769,7 @@
       }
     },
     {
-      "ID": "1362",
+      "ID": "1366",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep18"
@@ -17658,7 +17825,7 @@
       }
     },
     {
-      "ID": "1363",
+      "ID": "1367",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep19"
@@ -17714,7 +17881,7 @@
       }
     },
     {
-      "ID": "1364",
+      "ID": "1368",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep20"
@@ -17770,7 +17937,7 @@
       }
     },
     {
-      "ID": "1365",
+      "ID": "1369",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep21"
@@ -17826,7 +17993,7 @@
       }
     },
     {
-      "ID": "1366",
+      "ID": "1370",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep22"
@@ -17882,7 +18049,7 @@
       }
     },
     {
-      "ID": "1367",
+      "ID": "1371",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep23"
@@ -17938,7 +18105,7 @@
       }
     },
     {
-      "ID": "1368",
+      "ID": "1372",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep24"
@@ -17994,7 +18161,7 @@
       }
     },
     {
-      "ID": "1369",
+      "ID": "1373",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsStep25"
@@ -18050,7 +18217,7 @@
       }
     },
     {
-      "ID": "1370",
+      "ID": "1374",
       "Components": {
         "Tag": {
           "Tag": "BackStairsRailing"
@@ -18102,7 +18269,7 @@
       }
     },
     {
-      "ID": "1371",
+      "ID": "1375",
       "Components": {
         "Tag": {
           "Tag": "GrandStairsRailing"
@@ -18154,7 +18321,7 @@
       }
     },
     {
-      "ID": "1372",
+      "ID": "1376",
       "Components": {
         "Tag": {
           "Tag": "FeastTable"
@@ -18210,7 +18377,7 @@
       }
     },
     {
-      "ID": "1373",
+      "ID": "1377",
       "Components": {
         "Tag": {
           "Tag": "Sideboard"
@@ -18266,7 +18433,7 @@
       }
     },
     {
-      "ID": "1374",
+      "ID": "1378",
       "Components": {
         "Tag": {
           "Tag": "Fireplace"
@@ -18318,7 +18485,7 @@
       }
     },
     {
-      "ID": "1375",
+      "ID": "1379",
       "Components": {
         "Tag": {
           "Tag": "Settee"
@@ -18374,7 +18541,7 @@
       }
     },
     {
-      "ID": "1376",
+      "ID": "1380",
       "Components": {
         "Tag": {
           "Tag": "DrawingCabinet"
@@ -18430,7 +18597,7 @@
       }
     },
     {
-      "ID": "1377",
+      "ID": "1381",
       "Components": {
         "Tag": {
           "Tag": "KitchenHearth"
@@ -18482,7 +18649,7 @@
       }
     },
     {
-      "ID": "1378",
+      "ID": "1382",
       "Components": {
         "Tag": {
           "Tag": "KitchenTable"
@@ -18538,7 +18705,7 @@
       }
     },
     {
-      "ID": "1379",
+      "ID": "1383",
       "Components": {
         "Tag": {
           "Tag": "Bathtub"
@@ -18590,7 +18757,7 @@
       }
     },
     {
-      "ID": "1380",
+      "ID": "1384",
       "Components": {
         "Tag": {
           "Tag": "HallChest"
@@ -18646,7 +18813,7 @@
       }
     },
     {
-      "ID": "1381",
+      "ID": "1385",
       "Components": {
         "Tag": {
           "Tag": "Bookcase1"
@@ -18698,7 +18865,7 @@
       }
     },
     {
-      "ID": "1382",
+      "ID": "1386",
       "Components": {
         "Tag": {
           "Tag": "Bookcase2"
@@ -18750,7 +18917,7 @@
       }
     },
     {
-      "ID": "1383",
+      "ID": "1387",
       "Components": {
         "Tag": {
           "Tag": "Bookcase3"
@@ -18802,7 +18969,7 @@
       }
     },
     {
-      "ID": "1384",
+      "ID": "1388",
       "Components": {
         "Tag": {
           "Tag": "Bookcase4"
@@ -18854,7 +19021,7 @@
       }
     },
     {
-      "ID": "1385",
+      "ID": "1389",
       "Components": {
         "Tag": {
           "Tag": "Bookcase5"
@@ -18906,7 +19073,7 @@
       }
     },
     {
-      "ID": "1386",
+      "ID": "1390",
       "Components": {
         "Tag": {
           "Tag": "BookcaseWest1"
@@ -18958,7 +19125,7 @@
       }
     },
     {
-      "ID": "1387",
+      "ID": "1391",
       "Components": {
         "Tag": {
           "Tag": "BookcaseWest2"
@@ -19010,7 +19177,7 @@
       }
     },
     {
-      "ID": "1388",
+      "ID": "1392",
       "Components": {
         "Tag": {
           "Tag": "LibraryDesk"
@@ -19066,7 +19233,7 @@
       }
     },
     {
-      "ID": "1389",
+      "ID": "1393",
       "Components": {
         "Tag": {
           "Tag": "Bed"
@@ -19122,7 +19289,7 @@
       }
     },
     {
-      "ID": "1390",
+      "ID": "1394",
       "Components": {
         "Tag": {
           "Tag": "Nightstand"
@@ -19174,7 +19341,7 @@
       }
     },
     {
-      "ID": "1391",
+      "ID": "1395",
       "Components": {
         "Tag": {
           "Tag": "Wardrobe"
@@ -19226,7 +19393,7 @@
       }
     },
     {
-      "ID": "1392",
+      "ID": "1396",
       "Components": {
         "Tag": {
           "Tag": "MaidBed"
@@ -19278,7 +19445,7 @@
       }
     },
     {
-      "ID": "1393",
+      "ID": "1397",
       "Components": {
         "Tag": {
           "Tag": "GuestBed"
@@ -19330,7 +19497,7 @@
       }
     },
     {
-      "ID": "1394",
+      "ID": "1398",
       "Components": {
         "Tag": {
           "Tag": "UpperBathtub"
@@ -19382,7 +19549,7 @@
       }
     },
     {
-      "ID": "1395",
+      "ID": "1399",
       "Components": {
         "Tag": {
           "Tag": "FireplaceLight"
@@ -19418,7 +19585,7 @@
       }
     },
     {
-      "ID": "1396",
+      "ID": "1400",
       "Components": {
         "Tag": {
           "Tag": "KitchenHearthLight"
@@ -19454,7 +19621,7 @@
       }
     },
     {
-      "ID": "1397",
+      "ID": "1401",
       "Components": {
         "Tag": {
           "Tag": "DiningCandles"
@@ -19484,172 +19651,6 @@
           ],
           "Intensity": 4.0,
           "Range": 7.0,
-          "Flicker": 0.05,
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1398",
-      "Components": {
-        "Tag": {
-          "Tag": "Glow"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.18,
-            0.24,
-            0.18
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            1.0,
-            0.85,
-            0.6,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 5.0,
-          "EmissiveColor": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1397"
-    },
-    {
-      "ID": "1399",
-      "Components": {
-        "Tag": {
-          "Tag": "HallLamp"
-        },
-        "Transform": {
-          "Translation": [
-            67,
-            3.3,
-            5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Intensity": 8.0,
-          "Range": 9.0,
-          "Flicker": 0.05,
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1400",
-      "Components": {
-        "Tag": {
-          "Tag": "Glow"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            0.1,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.18,
-            0.24,
-            0.18
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube",
-          "CastShadows": false
-        },
-        "Material": {
-          "BaseColor": [
-            1.0,
-            0.85,
-            0.6,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 5.0,
-          "EmissiveColor": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1399"
-    },
-    {
-      "ID": "1401",
-      "Components": {
-        "Tag": {
-          "Tag": "BackStairsLamp"
-        },
-        "Transform": {
-          "Translation": [
-            60,
-            3.3,
-            1.5
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.8,
-            0.55
-          ],
-          "Intensity": 4.0,
-          "Range": 6.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -19706,13 +19707,13 @@
       "ID": "1403",
       "Components": {
         "Tag": {
-          "Tag": "BathLamp"
+          "Tag": "HallLamp"
         },
         "Transform": {
           "Translation": [
-            77,
+            67,
             3.3,
-            2.5
+            5
           ],
           "Rotation": [
             0,
@@ -19731,8 +19732,8 @@
             0.8,
             0.55
           ],
-          "Intensity": 3.0,
-          "Range": 5.0,
+          "Intensity": 8.0,
+          "Range": 9.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -19789,12 +19790,12 @@
       "ID": "1405",
       "Components": {
         "Tag": {
-          "Tag": "CorridorLamp1"
+          "Tag": "BackStairsLamp"
         },
         "Transform": {
           "Translation": [
-            55,
-            7.3,
+            60,
+            3.3,
             1.5
           ],
           "Rotation": [
@@ -19814,8 +19815,8 @@
             0.8,
             0.55
           ],
-          "Intensity": 5.0,
-          "Range": 8.0,
+          "Intensity": 4.0,
+          "Range": 6.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -19872,13 +19873,13 @@
       "ID": "1407",
       "Components": {
         "Tag": {
-          "Tag": "CorridorLamp2"
+          "Tag": "BathLamp"
         },
         "Transform": {
           "Translation": [
-            76,
-            7.3,
-            1.5
+            77,
+            3.3,
+            2.5
           ],
           "Rotation": [
             0,
@@ -19897,8 +19898,8 @@
             0.8,
             0.55
           ],
-          "Intensity": 5.0,
-          "Range": 8.0,
+          "Intensity": 3.0,
+          "Range": 5.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -19955,13 +19956,13 @@
       "ID": "1409",
       "Components": {
         "Tag": {
-          "Tag": "LibraryLamp"
+          "Tag": "CorridorLamp1"
         },
         "Transform": {
           "Translation": [
-            58,
-            5.6,
-            -4.0
+            55,
+            7.3,
+            1.5
           ],
           "Rotation": [
             0,
@@ -20038,13 +20039,13 @@
       "ID": "1411",
       "Components": {
         "Tag": {
-          "Tag": "BedsideCandle"
+          "Tag": "CorridorLamp2"
         },
         "Transform": {
           "Translation": [
-            73.4,
-            4.9,
-            -8.6
+            76,
+            7.3,
+            1.5
           ],
           "Rotation": [
             0,
@@ -20063,8 +20064,8 @@
             0.8,
             0.55
           ],
-          "Intensity": 2.5,
-          "Range": 6.0,
+          "Intensity": 5.0,
+          "Range": 8.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -20121,13 +20122,13 @@
       "ID": "1413",
       "Components": {
         "Tag": {
-          "Tag": "MaidCandle"
+          "Tag": "LibraryLamp"
         },
         "Transform": {
           "Translation": [
-            52.5,
-            5.2,
-            9.3
+            58,
+            5.6,
+            -4.0
           ],
           "Rotation": [
             0,
@@ -20146,8 +20147,8 @@
             0.8,
             0.55
           ],
-          "Intensity": 2.5,
-          "Range": 6.0,
+          "Intensity": 5.0,
+          "Range": 8.0,
           "Flicker": 0.05,
           "CastShadows": true
         }
@@ -20204,6 +20205,172 @@
       "ID": "1415",
       "Components": {
         "Tag": {
+          "Tag": "BedsideCandle"
+        },
+        "Transform": {
+          "Translation": [
+            73.4,
+            4.9,
+            -8.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 2.5,
+          "Range": 6.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1416",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1415"
+    },
+    {
+      "ID": "1417",
+      "Components": {
+        "Tag": {
+          "Tag": "MaidCandle"
+        },
+        "Transform": {
+          "Translation": [
+            52.5,
+            5.2,
+            9.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Intensity": 2.5,
+          "Range": 6.0,
+          "Flicker": 0.05,
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1418",
+      "Components": {
+        "Tag": {
+          "Tag": "Glow"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.1,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.18,
+            0.24,
+            0.18
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            1.0,
+            0.85,
+            0.6,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 5.0,
+          "EmissiveColor": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1417"
+    },
+    {
+      "ID": "1419",
+      "Components": {
+        "Tag": {
           "Tag": "ManorWindowNorth1"
         },
         "Transform": {
@@ -20246,7 +20413,7 @@
       }
     },
     {
-      "ID": "1416",
+      "ID": "1420",
       "Components": {
         "Tag": {
           "Tag": "ManorWindowNorth2"
@@ -20291,7 +20458,7 @@
       }
     },
     {
-      "ID": "1417",
+      "ID": "1421",
       "Components": {
         "Tag": {
           "Tag": "ManorWindowNorth3"
@@ -20336,7 +20503,7 @@
       }
     },
     {
-      "ID": "1418",
+      "ID": "1422",
       "Components": {
         "Tag": {
           "Tag": "ManorWindowNorth4"
@@ -20381,7 +20548,7 @@
       }
     },
     {
-      "ID": "1419",
+      "ID": "1423",
       "Components": {
         "Tag": {
           "Tag": "ManorWindowWest1"
@@ -20426,7 +20593,7 @@
       }
     },
     {
-      "ID": "1420",
+      "ID": "1424",
       "Components": {
         "Tag": {
           "Tag": "ManorWindowWest2"
@@ -20471,233 +20638,7 @@
       }
     },
     {
-      "ID": "1421",
-      "Components": {
-        "Tag": {
-          "Tag": "LeftoversCart"
-        },
-        "Transform": {
-          "Translation": [
-            58,
-            0.7,
-            16
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.4,
-            1.0,
-            2.6
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.3,
-            0.2,
-            0.12,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1422",
-      "Components": {
-        "Tag": {
-          "Tag": "CartScraps"
-        },
-        "Transform": {
-          "Translation": [
-            58,
-            1.3,
-            16
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1.2,
-            0.3,
-            2.2
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.35,
-            0.12,
-            0.1,
-            1.0
-          ],
-          "Roughness": 0.85,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        }
-      }
-    },
-    {
-      "ID": "1423",
-      "Components": {
-        "Tag": {
-          "Tag": "CartBell"
-        },
-        "Transform": {
-          "Translation": [
-            52.4,
-            0,
-            10.8
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.1,
-            1.0,
-            0.1
-          ],
-          "Offset": [
-            0,
-            1.0,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1424",
-      "Components": {
-        "Tag": {
-          "Tag": "Post"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            1.0,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.1,
-            2.0,
-            0.1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cube"
-        },
-        "Material": {
-          "BaseColor": [
-            0.3,
-            0.2,
-            0.12,
-            1.0
-          ],
-          "Roughness": 0.8,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1423"
-    },
-    {
       "ID": "1425",
-      "Components": {
-        "Tag": {
-          "Tag": "BellBody"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            2.0,
-            0.15
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.22,
-            0.25,
-            0.22
-          ]
-        },
-        "Mesh": {
-          "Mesh": "builtin:cylinder"
-        },
-        "Material": {
-          "BaseColor": [
-            0.6,
-            0.45,
-            0.15,
-            1.0
-          ],
-          "Roughness": 0.3,
-          "Metallic": 0.9,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        }
-      },
-      "Parent": "1423"
-    },
-    {
-      "ID": "1426",
       "Components": {
         "Tag": {
           "Tag": "ManuelsNote"
@@ -20760,7 +20701,7 @@
       }
     },
     {
-      "ID": "1427",
+      "ID": "1426",
       "Components": {
         "Tag": {
           "Tag": "KitchenDoorLamp"
@@ -20796,7 +20737,7 @@
       }
     },
     {
-      "ID": "1428",
+      "ID": "1427",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -20840,10 +20781,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1427"
+      "Parent": "1426"
     },
     {
-      "ID": "1429",
+      "ID": "1428",
       "Components": {
         "Tag": {
           "Tag": "FrontDoorLamp1"
@@ -20879,7 +20820,7 @@
       }
     },
     {
-      "ID": "1430",
+      "ID": "1429",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -20923,10 +20864,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1429"
+      "Parent": "1428"
     },
     {
-      "ID": "1431",
+      "ID": "1430",
       "Components": {
         "Tag": {
           "Tag": "FrontDoorLamp2"
@@ -20962,7 +20903,7 @@
       }
     },
     {
-      "ID": "1432",
+      "ID": "1431",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -21006,10 +20947,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1431"
+      "Parent": "1430"
     },
     {
-      "ID": "1433",
+      "ID": "1432",
       "Components": {
         "Tag": {
           "Tag": "Fountain"
@@ -21061,7 +21002,7 @@
       }
     },
     {
-      "ID": "1434",
+      "ID": "1433",
       "Components": {
         "Tag": {
           "Tag": "Hedge1"
@@ -21113,7 +21054,7 @@
       }
     },
     {
-      "ID": "1435",
+      "ID": "1434",
       "Components": {
         "Tag": {
           "Tag": "Hedge2"
@@ -21165,7 +21106,7 @@
       }
     },
     {
-      "ID": "1436",
+      "ID": "1435",
       "Components": {
         "Tag": {
           "Tag": "Hedge3"
@@ -21217,7 +21158,7 @@
       }
     },
     {
-      "ID": "1437",
+      "ID": "1436",
       "Components": {
         "Tag": {
           "Tag": "Hedge4"
@@ -21269,7 +21210,294 @@
       }
     },
     {
+      "ID": "1437",
+      "Components": {
+        "Tag": {
+          "Tag": "CartRoute1"
+        },
+        "Transform": {
+          "Translation": [
+            66.0,
+            0,
+            17.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
       "ID": "1438",
+      "Components": {
+        "Tag": {
+          "Tag": "CartRoute2"
+        },
+        "Transform": {
+          "Translation": [
+            72.6,
+            0,
+            21.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1439",
+      "Components": {
+        "Tag": {
+          "Tag": "CartRoute3"
+        },
+        "Transform": {
+          "Translation": [
+            75.6,
+            0,
+            25.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1440",
+      "Components": {
+        "Tag": {
+          "Tag": "CartRoute4"
+        },
+        "Transform": {
+          "Translation": [
+            76.0,
+            0,
+            29.4
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1441",
+      "Components": {
+        "Tag": {
+          "Tag": "LeftoversCart"
+        },
+        "Transform": {
+          "Translation": [
+            60.0,
+            0.0,
+            12.9
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cart/cart_leftovers.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.48,
+            0.26,
+            0.95
+          ],
+          "Offset": [
+            0,
+            0.66,
+            0
+          ]
+        },
+        "RigidBody": {
+          "Type": "Kinematic"
+        },
+        "Script": {
+          "Script": "Scripts/World/Cart.lua",
+          "Properties": {
+            "route": "CartRoute1,CartRoute2,CartRoute3,CartRoute4",
+            "gate": "GateLeft,GateRight"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1442",
+      "Components": {
+        "Tag": {
+          "Tag": "CartBell"
+        },
+        "Transform": {
+          "Translation": [
+            52.4,
+            0,
+            10.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.22,
+            1.1,
+            0.22
+          ],
+          "Offset": [
+            0,
+            1.1,
+            0
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/CartBell.lua"
+        }
+      }
+    },
+    {
+      "ID": "1443",
+      "Components": {
+        "Tag": {
+          "Tag": "Post"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            1.0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.1,
+            2.0,
+            0.1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.3,
+            0.2,
+            0.12,
+            1.0
+          ],
+          "Roughness": 0.8,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1442"
+    },
+    {
+      "ID": "1444",
+      "Components": {
+        "Tag": {
+          "Tag": "BellBody"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            2.0,
+            0.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.22,
+            0.25,
+            0.22
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cylinder"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.45,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.3,
+          "Metallic": 0.9,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      },
+      "Parent": "1442"
+    },
+    {
+      "ID": "1445",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt1"
@@ -21294,7 +21522,7 @@
       }
     },
     {
-      "ID": "1439",
+      "ID": "1446",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt2"
@@ -21319,7 +21547,7 @@
       }
     },
     {
-      "ID": "1440",
+      "ID": "1447",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt3"
@@ -21344,7 +21572,7 @@
       }
     },
     {
-      "ID": "1441",
+      "ID": "1448",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt4"
@@ -21369,7 +21597,7 @@
       }
     },
     {
-      "ID": "1442",
+      "ID": "1449",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt5"
@@ -21394,7 +21622,7 @@
       }
     },
     {
-      "ID": "1443",
+      "ID": "1450",
       "Components": {
         "Tag": {
           "Tag": "CryptWatch"
@@ -21484,7 +21712,7 @@
       }
     },
     {
-      "ID": "1444",
+      "ID": "1451",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -21552,10 +21780,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "1443"
+      "Parent": "1450"
     },
     {
-      "ID": "1445",
+      "ID": "1452",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -21586,10 +21814,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1444"
+      "Parent": "1451"
     },
     {
-      "ID": "1446",
+      "ID": "1453",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -21620,10 +21848,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "1444"
+      "Parent": "1451"
     },
     {
-      "ID": "1447",
+      "ID": "1454",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -21658,10 +21886,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "1446"
+      "Parent": "1453"
     },
     {
-      "ID": "1448",
+      "ID": "1455",
       "Components": {
         "Tag": {
           "Tag": "GraveRing"
@@ -21723,7 +21951,7 @@
       }
     },
     {
-      "ID": "1449",
+      "ID": "1456",
       "Components": {
         "Tag": {
           "Tag": "Reliquary"
@@ -21785,7 +22013,7 @@
       }
     },
     {
-      "ID": "1450",
+      "ID": "1457",
       "Components": {
         "Tag": {
           "Tag": "WP_Terrace1"
@@ -21810,7 +22038,7 @@
       }
     },
     {
-      "ID": "1451",
+      "ID": "1458",
       "Components": {
         "Tag": {
           "Tag": "WP_Terrace2"
@@ -21835,7 +22063,7 @@
       }
     },
     {
-      "ID": "1452",
+      "ID": "1459",
       "Components": {
         "Tag": {
           "Tag": "TerraceWatch"
@@ -21925,7 +22153,7 @@
       }
     },
     {
-      "ID": "1453",
+      "ID": "1460",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -21991,10 +22219,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1452"
+      "Parent": "1459"
     },
     {
-      "ID": "1454",
+      "ID": "1461",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -22025,10 +22253,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1453"
+      "Parent": "1460"
     },
     {
-      "ID": "1455",
+      "ID": "1462",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall1"
@@ -22053,7 +22281,7 @@
       }
     },
     {
-      "ID": "1456",
+      "ID": "1463",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall2"
@@ -22078,7 +22306,7 @@
       }
     },
     {
-      "ID": "1457",
+      "ID": "1464",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall3"
@@ -22103,7 +22331,7 @@
       }
     },
     {
-      "ID": "1458",
+      "ID": "1465",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall4"
@@ -22128,7 +22356,7 @@
       }
     },
     {
-      "ID": "1459",
+      "ID": "1466",
       "Components": {
         "Tag": {
           "Tag": "HallGuard"
@@ -22218,7 +22446,7 @@
       }
     },
     {
-      "ID": "1460",
+      "ID": "1467",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -22282,10 +22510,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1459"
+      "Parent": "1466"
     },
     {
-      "ID": "1461",
+      "ID": "1468",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -22316,10 +22544,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1460"
+      "Parent": "1467"
     },
     {
-      "ID": "1462",
+      "ID": "1469",
       "Components": {
         "Tag": {
           "Tag": "WP_Upper1"
@@ -22344,7 +22572,7 @@
       }
     },
     {
-      "ID": "1463",
+      "ID": "1470",
       "Components": {
         "Tag": {
           "Tag": "WP_Upper2"
@@ -22369,7 +22597,7 @@
       }
     },
     {
-      "ID": "1464",
+      "ID": "1471",
       "Components": {
         "Tag": {
           "Tag": "UpperGuard"
@@ -22459,7 +22687,7 @@
       }
     },
     {
-      "ID": "1465",
+      "ID": "1472",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -22523,10 +22751,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1464"
+      "Parent": "1471"
     },
     {
-      "ID": "1466",
+      "ID": "1473",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -22557,10 +22785,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1465"
+      "Parent": "1472"
     },
     {
-      "ID": "1467",
+      "ID": "1474",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard1"
@@ -22585,7 +22813,7 @@
       }
     },
     {
-      "ID": "1468",
+      "ID": "1475",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard2"
@@ -22610,7 +22838,7 @@
       }
     },
     {
-      "ID": "1469",
+      "ID": "1476",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard3"
@@ -22635,7 +22863,7 @@
       }
     },
     {
-      "ID": "1470",
+      "ID": "1477",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard4"
@@ -22660,7 +22888,7 @@
       }
     },
     {
-      "ID": "1471",
+      "ID": "1478",
       "Components": {
         "Tag": {
           "Tag": "YardGuard"
@@ -22750,7 +22978,7 @@
       }
     },
     {
-      "ID": "1472",
+      "ID": "1479",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -22800,10 +23028,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1471"
+      "Parent": "1478"
     },
     {
-      "ID": "1473",
+      "ID": "1480",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -22834,10 +23062,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1472"
+      "Parent": "1479"
     },
     {
-      "ID": "1474",
+      "ID": "1481",
       "Components": {
         "Tag": {
           "Tag": "Bell"
@@ -22874,7 +23102,7 @@
       }
     },
     {
-      "ID": "1475",
+      "ID": "1482",
       "Components": {
         "Tag": {
           "Tag": "Post"
@@ -22917,10 +23145,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1474"
+      "Parent": "1481"
     },
     {
-      "ID": "1476",
+      "ID": "1483",
       "Components": {
         "Tag": {
           "Tag": "BellBody"
@@ -22963,10 +23191,10 @@
           "Translucent": false
         }
       },
-      "Parent": "1474"
+      "Parent": "1481"
     },
     {
-      "ID": "1477",
+      "ID": "1484",
       "Components": {
         "Tag": {
           "Tag": "WP_Scullion1"
@@ -22991,7 +23219,7 @@
       }
     },
     {
-      "ID": "1478",
+      "ID": "1485",
       "Components": {
         "Tag": {
           "Tag": "WP_Scullion2"
@@ -23016,7 +23244,7 @@
       }
     },
     {
-      "ID": "1479",
+      "ID": "1486",
       "Components": {
         "Tag": {
           "Tag": "Scullion"
@@ -23109,7 +23337,7 @@
       }
     },
     {
-      "ID": "1480",
+      "ID": "1487",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -23175,10 +23403,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1479"
+      "Parent": "1486"
     },
     {
-      "ID": "1481",
+      "ID": "1488",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid1"
@@ -23203,7 +23431,7 @@
       }
     },
     {
-      "ID": "1482",
+      "ID": "1489",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid2"
@@ -23228,7 +23456,7 @@
       }
     },
     {
-      "ID": "1483",
+      "ID": "1490",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid3"
@@ -23253,7 +23481,7 @@
       }
     },
     {
-      "ID": "1484",
+      "ID": "1491",
       "Components": {
         "Tag": {
           "Tag": "Maid"
@@ -23346,7 +23574,7 @@
       }
     },
     {
-      "ID": "1485",
+      "ID": "1492",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -23419,10 +23647,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1484"
+      "Parent": "1491"
     },
     {
-      "ID": "1486",
+      "ID": "1493",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate1"
@@ -23484,7 +23712,7 @@
       }
     },
     {
-      "ID": "1487",
+      "ID": "1494",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate2"
@@ -23546,7 +23774,7 @@
       }
     },
     {
-      "ID": "1488",
+      "ID": "1495",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate3"
@@ -23608,7 +23836,7 @@
       }
     },
     {
-      "ID": "1489",
+      "ID": "1496",
       "Components": {
         "Tag": {
           "Tag": "FeastGoblet"
@@ -23670,7 +23898,7 @@
       }
     },
     {
-      "ID": "1490",
+      "ID": "1497",
       "Components": {
         "Tag": {
           "Tag": "Snuffbox"
@@ -23732,7 +23960,7 @@
       }
     },
     {
-      "ID": "1491",
+      "ID": "1498",
       "Components": {
         "Tag": {
           "Tag": "Candelabrum"
@@ -23794,7 +24022,7 @@
       }
     },
     {
-      "ID": "1492",
+      "ID": "1499",
       "Components": {
         "Tag": {
           "Tag": "JewelBox"
@@ -23856,7 +24084,7 @@
       }
     },
     {
-      "ID": "1493",
+      "ID": "1500",
       "Components": {
         "Tag": {
           "Tag": "SignetRing"
@@ -23918,7 +24146,7 @@
       }
     },
     {
-      "ID": "1494",
+      "ID": "1501",
       "Components": {
         "Tag": {
           "Tag": "Ledger"
@@ -23980,7 +24208,7 @@
       }
     },
     {
-      "ID": "1495",
+      "ID": "1502",
       "Components": {
         "Tag": {
           "Tag": "Inkwell"
@@ -24042,7 +24270,7 @@
       }
     },
     {
-      "ID": "1496",
+      "ID": "1503",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -24095,10 +24323,10 @@
           }
         }
       },
-      "Parent": "1459"
+      "Parent": "1466"
     },
     {
-      "ID": "1497",
+      "ID": "1504",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -24151,10 +24379,128 @@
           }
         }
       },
-      "Parent": "1464"
+      "Parent": "1471"
     },
     {
-      "ID": "1498",
+      "ID": "1505",
+      "Components": {
+        "Tag": {
+          "Tag": "GardenKey"
+        },
+        "Transform": {
+          "Translation": [
+            8.0,
+            -2.985,
+            -1.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.05,
+            0.02,
+            0.16
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.4,
+            0.36,
+            0.28,
+            1.0
+          ],
+          "Roughness": 0.3,
+          "Metallic": 1.0,
+          "EmissiveIntensity": 0.25,
+          "EmissiveColor": [
+            0.4,
+            0.36,
+            0.28
+          ],
+          "Translucent": false
+        },
+        "Script": {
+          "Script": "Scripts/Loot.lua",
+          "Properties": {
+            "label": "gardener's key",
+            "value": 0.0,
+            "item": "GardenKey",
+            "pickpocket": false
+          }
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1506",
+      "Components": {
+        "Tag": {
+          "Tag": "BedroomKey"
+        },
+        "Transform": {
+          "Translation": [
+            -0.22,
+            0.95,
+            0.12
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.04,
+            0.14,
+            0.02
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube",
+          "CastShadows": false
+        },
+        "Material": {
+          "BaseColor": [
+            0.4,
+            0.36,
+            0.28,
+            1.0
+          ],
+          "Roughness": 0.3,
+          "Metallic": 1.0,
+          "EmissiveIntensity": 0.25,
+          "EmissiveColor": [
+            0.4,
+            0.36,
+            0.28
+          ],
+          "Translucent": false
+        },
+        "Script": {
+          "Script": "Scripts/Loot.lua",
+          "Properties": {
+            "label": "bedroom key",
+            "value": 0.0,
+            "item": "BedroomKey",
+            "pickpocket": true
+          }
+        }
+      },
+      "Parent": "1471"
+    },
+    {
+      "ID": "1507",
       "Components": {
         "Tag": {
           "Tag": "CatacombsFogClear"
@@ -24188,7 +24534,7 @@
       }
     },
     {
-      "ID": "1499",
+      "ID": "1508",
       "Components": {
         "Tag": {
           "Tag": "ManorFogClear"
@@ -24222,7 +24568,7 @@
       }
     },
     {
-      "ID": "1500",
+      "ID": "1509",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -24248,7 +24594,7 @@
       }
     },
     {
-      "ID": "1501",
+      "ID": "1510",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -24286,7 +24632,7 @@
       }
     },
     {
-      "ID": "1502",
+      "ID": "1511",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -24317,10 +24663,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1501"
+      "Parent": "1510"
     },
     {
-      "ID": "1503",
+      "ID": "1512",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -24351,10 +24697,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1502"
+      "Parent": "1511"
     },
     {
-      "ID": "1504",
+      "ID": "1513",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -24385,10 +24731,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1502"
+      "Parent": "1511"
     },
     {
-      "ID": "1505",
+      "ID": "1514",
       "Components": {
         "Tag": {
           "Tag": "Goal"
@@ -24430,7 +24776,7 @@
       }
     },
     {
-      "ID": "1506",
+      "ID": "1515",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -24461,7 +24807,7 @@
       }
     },
     {
-      "ID": "1507",
+      "ID": "1516",
       "Components": {
         "Tag": {
           "Tag": "Ambience"

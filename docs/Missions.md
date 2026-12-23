@@ -20,6 +20,8 @@ loads (`game.get` / `game.set`).
 3. **The way out** (`Scripts/Goal.lua`): reaching it completes the mission once every other objective
    is done; otherwise the thief is told what is missing, unless its `remind` property is off (an exit on the
    way in, like the first mission's tunnel, which he walks through before he has done anything).
+   The manor has a second one, the leftovers cart (`Scripts/World/Cart.lua`): the thief hides in it, a guard called by a
+   bell pushes it out, and `Mission.try_escape` ends the mission at the gate.
 4. **Summary**: time, loot (and how many of the level's pieces), pickpockets, knockouts, kills, alarms,
    bodies found and the objectives. Enter goes back to the menu after a success, or tries again after a
    failure. A caught thief starts over with the same difficulty (it lives in the game values).

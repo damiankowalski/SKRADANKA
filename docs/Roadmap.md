@@ -580,7 +580,8 @@ Each package still needs its own brief and the owner's approval before it starts
 0. **The vertical slice first** (the owner, 2026-12-22): the first mission made shorter, tavern, street, catacombs, manor,
    away in the leftovers cart, each with its final look, before anything else in this list. Eight packages, their order
    and state: [`research/VerticalSlice.md`](research/VerticalSlice.md). Package 1, done: the finished tavern and street
-   are in the mission, three scenes joined by doors, the mission going with the thief. Next: package 2, the cart.
+   are in the mission, three scenes joined by doors, the mission going with the thief. Package 2, done: the way out in the leftovers cart
+   (the bell, the hiding place, the guard who pushes it out) and two keys. Next: package 3, checkpoints.
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this

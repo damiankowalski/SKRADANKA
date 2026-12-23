@@ -35,6 +35,7 @@ local USE_TIMEOUT = 8.0     -- seconds to aim at and use something
 local PICK_INTERVAL = 0.3   -- seconds between lockpick letters
 local DEFAULT_TIME_LIMIT = 300
 local START_DELAY = 2.0     -- seconds of start delay at jitter 1 (uniform 0..2)
+local REACTION = 1.0        -- seconds he may take to move once a guard he waited for is off (uniform 0..1 at jitter 1)
 local WAIT_SPREAD = 0.2     -- waits vary by +-20% at jitter 1
 
 local RANK = { Unaware = 0, Suspicious = 1, Investigating = 2, Searching = 3, Alarmed = 4 }
@@ -272,8 +273,9 @@ function Bot:step_label(step)
     if step.to then return "to " .. (type(step.to) == "string" and step.to or "point") end
     if step.use then return "use " .. tostring(step.use) end
     if step.goal then return "escape" end
+    if step.ride then return "ride out" end
     if step.wait then return "wait" end
-    if step.wait_for then return "wait for " .. step.wait_for end
+    if step.wait_for then return "wait for " .. (type(step.wait_for) == "table" and table.concat(step.wait_for, ", ") or step.wait_for) end
     if step.lean then return "lean " .. step.lean end
     return "step"
 end
@@ -370,6 +372,8 @@ local function used(entity, step)
     local instance = entity:has("Script") and entity:script() or nil
     if not instance then return true end
     if instance.taken ~= nil then return instance.taken end
+    if instance.is_cart then return instance.rider ~= nil end
+    if instance.is_cart_bell then return instance.rung > 0 end
     if instance.is_light_switch then return instance.lit == (step.lit == true) end -- default: put the lamps out
     if type(instance.is_open) == "function" then return instance:is_open() end
     return false
@@ -431,22 +435,40 @@ function Bot:use_step(dt)
 end
 
 -- Wait until a guard is farther than `away` metres from the thief and walking off (as a careful player does),
--- at most `timeout` seconds (then carry on regardless, recorded).
+-- at most `timeout` seconds (then carry on regardless, recorded). A list of names waits until none of them is near or
+-- coming closer.
 function Bot:wait_for_step(dt)
     local step = self.step
-    local guard = scene.find(step.wait_for)
-    if not guard or not guard:valid() or ai.vital_state(guard) ~= "Awake" then return true end
-    local distance = guard:get_position():distance(self.player.entity:get_position())
-    local leaving = self.last_distance and distance > self.last_distance + 1e-4
-    self.last_distance = distance
-    self.timer = self.timer + dt
-    if distance > (step.away or 10) and (leaving or step.leaving == false) then
-        self.last_distance = nil
+    if self.react then -- the moment has come: a player takes a while to move
+        self.react = self.react - dt
+        if self.react > 0 then return false end
+        self.react = nil
         return true
     end
+    local several = type(step.wait_for) == "table"
+    local names = several and step.wait_for or { step.wait_for }
+    local last, now = self.last_distances or {}, {}
+    local clear, anyone = true, false
+    for _, name in ipairs(names) do
+        local guard = scene.find(name)
+        if guard and guard:valid() and ai.vital_state(guard) == "Awake" then
+            anyone = true
+            now[name] = guard:get_position():distance(self.player.entity:get_position())
+            local change = last[name] and now[name] - last[name]
+            local leaving = change ~= nil and (change > 1e-4 or (several and change > -1e-4))
+            clear = clear and now[name] > (step.away or 10) and (leaving or step.leaving == false)
+        end
+    end
+    self.last_distances = now
+    self.timer = self.timer + dt
+    if clear or not anyone then
+        self.last_distances = nil
+        self.react = self.random() * REACTION * self.jitter
+        return false
+    end
     if self.timer > (step.timeout or 60) then
-        self:record({ type = "wait", t = round(self:now(), 2), guard = step.wait_for, ok = false })
-        self.last_distance = nil
+        self:record({ type = "wait", t = round(self:now(), 2), guard = table.concat(names, ", "), ok = false })
+        self.last_distances = nil
         return true
     end
     return false
@@ -491,6 +513,9 @@ function Bot:run_step(dt)
         return self:use_step(dt)
     elseif step.goal then
         return self:goal_step(dt)
+    elseif step.ride then
+        if not self.player.hidden_in then self:finish("error", "nothing to ride: not in the cart") end
+        return false -- the mission ends at the gate, or the time limit passes
     elseif step.face then
         return self:look(step.face, -10, dt) < 1
     end
@@ -516,7 +541,7 @@ function Bot:watch(dt)
     local t = round(self:now(), 3)
     local thief = self.player.entity
     local at = thief:get_position()
-    local target = thief:get("PerceptionTarget")
+    local target = thief:get("PerceptionTarget") or {} -- none while he is hidden
     for _, guard in ipairs(self.guards) do
         local entity = guard.entity
         if entity:valid() then

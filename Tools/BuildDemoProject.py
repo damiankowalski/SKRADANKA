@@ -2144,9 +2144,10 @@ def add_readable(doc, name, position, yaw, title, text, signature="", paper="Tex
                            "Properties": {"title": title, "text": text, "signature": signature, "paper": paper}})
 
 
-def m1_manor(doc):
+def m1_manor(doc, cart=True):
     """The mayor's manor: two floors of 4 m with the rooms the owner asked for, two staircases (the grand one in the
-    hall, the servants' one from the kitchen), the kitchen yard with the leftovers cart, its bell and Manuel's note."""
+    hall, the servants' one from the kitchen), the kitchen yard with Manuel's note and, unless `cart` is False (the slice
+    has the working one: slice_cart), the leftovers cart and its bell in grey boxes."""
     c = M1_COLOURS
     ground = {"Dining": [(50, -10, 62, 0)], "Drawing": [(62, -10, 80, 0)], "Kitchen": [(50, 0, 58, 10)],
               "BackStairs": [(58, 0, 62, 10)], "Hall": [(62, 0, 74, 10)], "Bath": [(74, 0, 80, 5)], "Cloak": [(74, 5, 80, 10)]}
@@ -2225,15 +2226,11 @@ def m1_manor(doc):
     for index, z in enumerate((-7.5, -2.5)):
         lit_window(doc, f"ManorWindowWest{index + 1}", (49.8, 6.2, z), (0.05, 1.6, 1.2))
 
-    # The kitchen yard: the leftovers cart, the bell to call the guards for it and Manuel's note (the way out
-    # through the cart comes with its own package; here they only stand where they will be).
-    box(doc, "LeftoversCart", (58, 0.7, 16), (1.4, 1.0, 2.6), c["wood"])
-    box(doc, "CartScraps", (58, 1.3, 16), (1.2, 0.3, 2.2), (0.35, 0.12, 0.1), collider=False)
-    cart_bell = doc.add("CartBell", Transform=transform((52.4, 0, 10.8)), BoxCollider={"HalfExtents": [0.1, 1.0, 0.1], "Offset": [0, 1.0, 0]})
-    doc.add("Post", cart_bell, Transform=transform((0, 1.0, 0), scale=(0.1, 2.0, 0.1)), Mesh={"Mesh": "builtin:cube"},
-            Material=material(c["wood"]))
-    doc.add("BellBody", cart_bell, Transform=transform((0, 2.0, 0.15), scale=(0.22, 0.25, 0.22)), Mesh={"Mesh": "builtin:cylinder"},
-            Material=material((0.6, 0.45, 0.15), roughness=0.3, metallic=0.9))
+    # The kitchen yard: the leftovers cart, the bell to call the guards for it and Manuel's note (inert here).
+    if cart:
+        box(doc, "LeftoversCart", (58, 0.7, 16), (1.4, 1.0, 2.6), c["wood"])
+        box(doc, "CartScraps", (58, 1.3, 16), (1.2, 0.3, 2.2), (0.35, 0.12, 0.1), collider=False)
+        add_cart_bell(doc, (52.4, 0, 10.8))
     add_readable(doc, "ManuelsNote", (55.2, 1.6, 9.83), 0, "note", MANUELS_NOTE, "Manuel")
     lamp(doc, "KitchenDoorLamp", (55.6, 2.6, 10.4), intensity=6.0, light_range=8.0)
     lamp(doc, "FrontDoorLamp1", (64.3, 2.8, 10.4), intensity=7.0, light_range=8.0)
@@ -2242,6 +2239,16 @@ def m1_manor(doc):
             Material=material(c["church"]), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
     for index, (x, z, w, d) in enumerate(((70, 14, 4, 1), (86, 14, 4, 1), (70, 26, 4, 1), (86, 26, 4, 1))):
         box(doc, f"Hedge{index + 1}", (x, 0.6, z), (w, 1.2, d), (0.1, 0.22, 0.08), roughness=1.0)
+
+
+def add_cart_bell(doc, position):
+    """The small bell on a post by the kitchen's back door that calls a guard for the leftovers cart."""
+    bell = doc.add("CartBell", Transform=transform(position), BoxCollider={"HalfExtents": [0.1, 1.0, 0.1], "Offset": [0, 1.0, 0]})
+    doc.add("Post", bell, Transform=transform((0, 1.0, 0), scale=(0.1, 2.0, 0.1)), Mesh={"Mesh": "builtin:cube"},
+            Material=material(M1_COLOURS["wood"]))
+    doc.add("BellBody", bell, Transform=transform((0, 2.0, 0.15), scale=(0.22, 0.25, 0.22)), Mesh={"Mesh": "builtin:cylinder"},
+            Material=material((0.6, 0.45, 0.15), roughness=0.3, metallic=0.9))
+    return bell
 
 
 def m1_crypt_watch(doc, start, beat, scene):
@@ -2409,9 +2416,52 @@ def slice_garden(doc):
     box(doc, "GroundsWallEast", (90.2, 2, 0), (0.4, 4, 60.8), c["rock"])
     box(doc, "GroundsWallSouthA", (48, 2, 30.2), (52, 4, 0.4), c["rock"])
     box(doc, "GroundsWallSouthB", (84, 2, 30.2), (12, 4, 0.4), c["rock"])
-    box(doc, "Gate", (76, 1.75, 30.2), (4, 3.5, 0.3), c["iron"])  # closed: the cart's way out comes with its package
+    # The gate's two leaves, opened for the cart; the lane outside is only there to be seen.
+    for name, hinge, side in (("GateLeft", 74, 1), ("GateRight", 78, -1)):
+        leaf = doc.add(name, Transform=transform((hinge, 0, 30.2)), Script={"Script": "Scripts/World/Gate.lua",
+                                                                         "Properties": {"open_angle": -100.0 * side}})
+        doc.add("Leaf", leaf, Transform=transform((side * 0.99, 1.75, 0), scale=(1.98, 3.5, 0.12)), Mesh={"Mesh": "builtin:cube"},
+                Material=material(c["iron"], roughness=0.6, metallic=0.6), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]},
+                RigidBody={"Type": "Kinematic"})
+    box(doc, "LaneOutside", (75.5, -0.02, 45.5), (31, 0.02, 29), c["street"], collider=False)
     lamp(doc, "GateLamp1", (73.4, 3.0, 29.6), intensity=9.0, light_range=10.0)
     lamp(doc, "GateLamp2", (78.6, 3.0, 29.6), intensity=9.0, light_range=10.0)
+
+
+# The way the cart is pushed: along the house front, past the fountain, to the gate's threshold.
+CART_START, CART_ROUTE = (60.0, 0.0, 12.9), ((66.0, 0, 17.0), (72.6, 0, 21.0), (75.6, 0, 25.0), (76.0, 0, 29.4))
+
+
+def slice_cart(doc):
+    """The leftovers cart by the kitchen's back door, its bell, and the way it is pushed out (Scripts/World/Cart.lua)."""
+    provenance = prop_provenance("cart", "leftovers")
+    tray = provenance["collision"][0]
+    names = []
+    for index, point in enumerate(CART_ROUTE):
+        names.append(f"CartRoute{index + 1}")
+        doc.add(names[-1], Transform=transform(point))
+    doc.add("LeftoversCart", Transform=transform(CART_START, (0, -90, 0)),
+            Mesh={"Mesh": f"{PROPS}/cart/{provenance['files']['lod0']}", "CastShadows": True},
+            Surface={"Material": "Wood", "NoiseModifier": SURFACES["Wood"]["NoiseModifier"]},
+            BoxCollider={"HalfExtents": tray["half_extents"], "Offset": tray["center"]}, RigidBody={"Type": "Kinematic"},
+            Script={"Script": "Scripts/World/Cart.lua", "Properties": {"route": ",".join(names), "gate": "GateLeft,GateRight"}})
+    bell = add_cart_bell(doc, (52.4, 0, 10.8))
+    doc.set_component(bell, "Script", {"Script": "Scripts/World/CartBell.lua"})
+    # Wider than the post, so the thief's crosshair finds it easily.
+    doc.set_component(bell, "BoxCollider", {"HalfExtents": [0.22, 1.1, 0.22], "Offset": [0, 1.1, 0]})
+
+
+def slice_keys(doc, guards):
+    """Keys to the manor's two locked doors; without them the thief picks the locks. The garden door's hung in the crypt,
+    on the sarcophagus by the loop's start; the bedroom's on the upstairs guard's belt."""
+    for door, key, label in (("GardenDoor", "GardenKey", "gardener's key"), ("BedroomDoor", "BedroomKey", "bedroom key")):
+        entity = next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == door)
+        entity["Components"]["Script"]["Properties"].update({"key": key, "key_label": label})
+    iron = (0.4, 0.36, 0.28)
+    add_loot(doc, "GardenKey", (-8.0 + SLICE_CATACOMBS_X, -2.985, -1.3), (0.05, 0.02, 0.16), "gardener's key", 0, color=iron,
+             mesh="builtin:cube", item="GardenKey")
+    add_loot(doc, "BedroomKey", (-0.22, 0.95, 0.12), (0.04, 0.14, 0.02), "bedroom key", 0, color=iron, mesh="builtin:cube",
+             parent=guards["UpperGuard"], item="BedroomKey", pickpocket=True)
 
 
 def build_mayors_manor():
@@ -2424,7 +2474,8 @@ def build_mayors_manor():
     # The sexton's door he came in by: shut behind him.
     add_prop(doc, "door", "house", (-17.8 + SLICE_CATACOMBS_X, -4.0, -4.75), yaw=-90.0, name="CryptDoor")
     slice_garden(doc)
-    m1_manor(doc)
+    m1_manor(doc, cart=False)
+    slice_cart(doc)
     scene = {"catch_scene": SLICE_MANOR}
     # He starts at the loop's far side: the thief has time to look about him.
     beat = ((7, -4, -28), (-7, -4, -28), (-8, -4, -10), (-8, -4, -4), (7, -4, -4))
@@ -2433,6 +2484,7 @@ def build_mayors_manor():
     m1_manor_loot(doc)
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
+    slice_keys(doc, guards)
     for name, center, half in (("CatacombsFogClear", (18, -2.5, -17), (21, 2.5, 16)), ("ManorFogClear", (65, 4, 0), (15.5, 5, 10.5))):
         doc.add(name, Transform=transform(center), FogVolume={"Mode": "Clear", "HalfExtents": list(half), "EdgeFade": 1.0})
     doc.add("Navigation", Transform=transform(), NavMesh={})
