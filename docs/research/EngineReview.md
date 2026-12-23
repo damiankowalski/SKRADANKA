@@ -1,7 +1,7 @@
 # Engine review: the state of Penumbra
 
 Status: **for the owner to discuss** (2026-12-23). An audit of the code and of measurements at commit `9b18581` (#129).
-It compares nothing with other engines and recommends neither staying nor leaving. Ideas in it are "to discuss": none
+Checkpoints (#130) were merged while this was written: they are in no measurement or count below. It compares nothing with other engines and recommends neither staying nor leaving. Ideas in it are "to discuss": none
 of them is on the roadmap.
 
 Every claim is marked:
@@ -45,7 +45,7 @@ of war's black patches. [J]
 
 **Was it Sisyphean work?** 130 changes in 45 days: 52 to the engine, 29 to assets, 28 to the game, 18 to tools, 3 to
 documents. There is little repeated repair, but the weeks lean towards the engine and the assets: since
-2026-11-16 the game itself got 16 of 106. Of the slice's six remaining packages none needs a large engine feature. [M] / [J]
+2026-11-16 the game itself got 16 of 106. Of the slice's five remaining packages none needs a large engine feature. [M] / [J]
 
 **What would survive a change of engine.** Models, textures, sounds, the Python tools and the design survive nearly
 whole. The perception formulas survive; what feeds them light does not. Scenes need a converter, the 6,800 lines of
@@ -99,8 +99,7 @@ Release, one file touched, then built again [M]:
 
 One debug suite, `Unit.World`, takes 272 of the 277 seconds; the same suite takes 43 s in release.
 
-**CI.** Windows debug, release and dist passed for the newest pull request (#130); its macOS job was still running, on the
-fourth attempt, when this was written. That job often gets no runner
+**CI.** The macOS job needed several attempts for the newest pull request (#130) before all checks passed. That job often gets no runner
 ("The job was not acquired by Runner of type hosted"), so the audited commit has **no macOS result in CI**; this
 review's local run stands in for it.
 
@@ -509,7 +508,7 @@ in long sessions. [M] / [J]
 
 | Needed for the vertical slice | State |
 |---|---|
-| Checkpoints | Written, waiting in #130 |
+| Checkpoints | Done in #130, after the audited commit |
 | Frame rate on Windows | Not measured; possibly work |
 | Hiding the debugging HUD (it is in every screenshot) | S |
 | A loading screen or a hidden load at the three doors | S-M |
@@ -565,7 +564,7 @@ in long sessions. [M] / [J]
 | Full screen, resolution, monitor | Missing; a window only | `Core/Window.cpp` never asks for a monitor | S |
 | Volume | The engine can (`AudioScene.h:37`), the player cannot | | S |
 | Pause menu | Missing; Esc frees the mouse | | S |
-| Saved game | Missing. Checkpoints (#130) are not a file that survives closing the game (to confirm when it lands) | no save code | M for progress, L for the middle of a mission |
+| Saved game | Missing. Checkpoints (#130) live in memory only | `docs/research/VerticalSlice.md`, package 3 | M for progress, L for the middle of a mission |
 | Translation | Missing; English text sits inside scripts, about 40 drawing calls. The font has Polish letters | `ui.text` in `Assets/Scripts` | M |
 | Subtitles and accessibility | Missing | | S-M |
 | Installer | Missing, and Steam needs none; `ProjectExporter` makes a ready folder | `Project/ProjectExporter.h` | S for a depot script |
@@ -597,4 +596,4 @@ D3D12 path is closest. Nobody can test any of this today, so the size is a guess
 * **Whether CI compares Direct3D 12 with Vulkan**: the test skips itself without a Vulkan device, and the logs of passing
   tests do not say (`RendererTests.cpp:1263`).
 * **The end of the stress test's route**: another program took the GPU after 310 s (section 5).
-* **Pull request #130**: open while this was written, not reviewed.
+* **Checkpoints (#130)** and the catacombs' final look (#131, open): newer than the audited commit, not reviewed.
