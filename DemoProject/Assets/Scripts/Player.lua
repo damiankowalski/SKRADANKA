@@ -443,16 +443,20 @@ end
 function Player:on_update(dt)
     if self.controls.tick then self.controls.tick(dt) end -- the playtester decides what to press this frame
     if Mission.over() then -- escaped or failed: the summary is up
-        character.move(self.entity, vec3(0, 0, 0))
+        if not self.hidden_in then character.move(self.entity, vec3(0, 0, 0)) end
         return
     end
     -- An in-game panel has the mouse (game value "ui_open", e.g. the audio lab's): the thief stands, the view holds.
     if game.get("ui_open", false) then
-        character.move(self.entity, vec3(0, 0, 0))
+        if not self.hidden_in then character.move(self.entity, vec3(0, 0, 0)) end
         return
     end
     if self.controls.key_pressed("Escape") then input.set_cursor_locked(false) end
     if self.controls.mouse_pressed("Left") then input.set_cursor_locked(true) end
+    if self.hidden_in then
+        self:update_hidden(dt)
+        return
+    end
     self:update_look()
     self.aiming = self.controls.mouse_button("Right") and not self.busy and not self.carrying
     self:update_movement(dt)
@@ -464,6 +468,7 @@ function Player:on_update(dt)
         self:update_arrows(dt)
         self:update_hands(dt)
     end
+    if self.hidden_in then return end -- he has just climbed in
     self:update_props(dt)
     self:update_noise_probe()
     self:draw_hud(dt)
@@ -595,6 +600,72 @@ function Player:use()
         return "used"
     end
     return nil
+end
+
+-- Into a hiding place (Scripts/World/Cart.lua): he is not there for anyone's eyes, ears or shoulders any more; the view
+-- looks out over its rim until F climbs out.
+function Player:hide(place)
+    self.hidden_in = place
+    self.hidden = { target = self.entity:get("PerceptionTarget"), controller = self.entity:get("CharacterController"),
+                    forward = place.entity:forward() }
+    self.entity:remove("PerceptionTarget")
+    self.entity:remove("CharacterController")
+    self.lean, self.aiming, self.busy = 0, false, nil
+    self.want_crouch = false
+    self:update_props(0)
+    self:show_model(false)
+    Noises.emit("Rustle", place.entity:get_position(), self.entity)
+end
+
+-- Out again at the hiding place's side; false when there is no room.
+function Player:unhide()
+    local spot = self.hidden_in:way_out()
+    if not spot then return false end
+    local place, kept = self.hidden_in, self.hidden
+    self.hidden_in, self.hidden = nil, nil
+    self.entity:set_position(spot + vec3(0, 0.05, 0))
+    self.entity:add("CharacterController", kept.controller)
+    self.entity:add("PerceptionTarget", kept.target)
+    self.silhouette_key = nil -- rebuilt for the height he has now
+    self:show_model(true)
+    place:left()
+    Noises.emit("Rustle", spot, self.entity)
+    return true
+end
+
+local function visible_meshes(entity, found)
+    if entity:has("Mesh") and entity:get("Mesh").Visible then found[#found + 1] = entity end
+    for _, child in ipairs(entity:children()) do visible_meshes(child, found) end
+    return found
+end
+
+-- Hides what is seen of him (his model and the props on it), or shows just that again.
+function Player:show_model(visible)
+    if not visible then self.unseen = self.model and visible_meshes(self.model, {}) or {} end
+    for _, entity in ipairs(self.unseen) do entity:set("Mesh", { Visible = visible }) end
+end
+
+function Player:update_hidden(dt)
+    local place = self.hidden_in
+    -- The view turns with the cart; the mouse looks about from there.
+    local before, now = self.hidden.forward, place.entity:forward()
+    self.yaw = self.yaw + math.deg(math.atan(-now.x, -now.z)) - math.deg(math.atan(-before.x, -before.z))
+    self.hidden.forward = now
+    self:update_look()
+    self.entity:set_position(place.entity:get_position())
+    if self.camera then
+        local yaw, pitch = math.rad(self.yaw), math.rad(self.pitch)
+        local look = vec3(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
+        self.camera:set_position(place:eye_point())
+        self.camera:look_at(place:eye_point() + look * 10)
+    end
+    if not place.gone and self.controls.key_pressed("F") and self:unhide() then return end
+    local w, h = ui.width(), ui.height()
+    if not place.gone then
+        local text = "hidden   [F] climb out"
+        ui.text((w - ui.text_width(text, 2)) / 2, h - 58, text, 2, { 0.75, 0.75, 0.75, 1 })
+    end
+    Compass.draw(w - 20, 16, Compass.heading(self.yaw, self.north_yaw))
 end
 
 function Player:pick_up(body)

@@ -12,8 +12,8 @@ other rooms) follows it.
 | # | Package | Size | State |
 |---|---|---|---|
 | 1 | The finished tavern and street in the mission, the shorter route | M | done |
-| 2 | The leftovers cart: hiding in it, the bell, a guard who hauls it out, the ending; keys | M | next |
-| 3 | Checkpoints | S-M | |
+| 2 | The leftovers cart: hiding in it, the bell, a guard who hauls it out, the ending; keys | M | done |
+| 3 | Checkpoints | S-M | next |
 | 4 | The catacombs' final look | M | |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | |
 | 6 | The library and the story's end | S-M | |
@@ -22,7 +22,8 @@ other rooms) follows it.
 
 * **Story**: the last entry in the mayor's ledger is the thief's own client (package 6).
 * **Weapons**: no new ones; the crossbow's five bolts, the blackjack and the lockpicks are enough for the slice.
-* **Models**: a proof of concept of Kimodo with package 2, of voices after package 6 (`AITools.md`). Each download is
+* **Models**: Kimodo is the fallback, not a step (the owner, 2026-12-23): package 2 was made without it, and it is tried
+  only if the guard's pushing does not satisfy, or to liven up the manor's people. Voices after package 6 (`AITools.md`). Each download is
   asked for separately.
 * **Set aside until after the slice**: occlusion culling and reflections in puddles (roadmap 17e), level layouts proposed
   by a script (M: it varies patrols, lamps and loot, the bot plays each; needs a generator of scene variants and the
@@ -37,7 +38,7 @@ has its own environment (light, fog, grading) and frame budget:
 |---|---|---|
 | `Tavern.pscene` | the finished tavern; the start | its door |
 | `Street.pscene` | the finished street, neutral ground | the sexton's door at the north end: an iron cross, a red votive lamp and candles mark it, his notice beside it hints at the tunnel |
-| `MayorsManor.pscene` | the blockout's catacombs and manor in grey boxes; the tunnel comes up in the garden, 12 m from the garden door | the tunnel, until the cart (package 2) |
+| `MayorsManor.pscene` | the blockout's catacombs and manor in grey boxes; the tunnel comes up in the garden, 12 m from the garden door | the leftovers cart (package 2), or back into the tunnel |
 
 The tavern and the street stay places of their own too: without the mission chosen in the menu they have no objectives,
 and the sexton's door is shut. How the mission travels between scenes: `docs/Missions.md`, "A mission over several
@@ -50,3 +51,24 @@ Playtest (`Playtest/MayorsManor/BackStairs`, 20 seeds, M1 Pro, release): 20/20 t
 back into the tunnel (the blockout's whole route: 9:27). The closest call: the maid registers the thief (B 1.8, no
 reaction) while he takes the ledger. The bot does not play the tavern and the street: nobody there is against him; the
 drive `Drives/Slice.jsonl` goes from the menu through both down to the crypt and looks at the garden.
+
+## Package 2: the way out in the leftovers cart
+
+The design is the owner's (`MissionOne.md`, "The way out"); all of it is in `MayorsManor.pscene`, the blockout keeps grey
+boxes that do nothing.
+
+* **The cart** (`Scripts/World/Cart.lua`, PropGen's `cart`): F hides the thief under the scraps once he has the ledger and
+  the loot, else he is told what is missing. In it he has no silhouette and no body: nobody sees, hears or touches him.
+  Whoever has made him out as he climbs in (`ai.visibility`, stimulus 1 or more) comes and pulls him out. F climbs out.
+* **The bell** (`Scripts/World/CartBell.lua`): no alarm and no noise the guards look into. After 7 seconds (the way from
+  the bell to the cart) the nearest calm guard goes there.
+* **The haul** (`Scripts/AI/Haul.lua`, a chore like the lamps): he takes the shafts and pushes the cart along
+  `CartRoute1`-`4`. Anything alarming makes him let go; the cart stands where he left it until someone is calm again. With
+  the thief in it the gate opens and the picture fades; empty, it is left at the shut gate. No guard left: nobody comes,
+  and the tunnel lets him out as before.
+* **His motion**: the legs of `Walk` under the arms of `Walk_Carry`; the cart's shafts were built to where those hands
+  are. The library's own `Push_Loop` holds the hands at 1.8 m once the legs are another clip's, and its steps are a crawl
+  (0.26 m/s).
+* **Keys**: the gardener's key on the crypt's sarcophagus opens the garden door, the bedroom key on the upstairs guard's
+  belt the mayor's bedroom; both locks can still be picked.
+* **Checked by** `Drives/LeftoversCart.jsonl` and the playtester's `Playtest/MayorsManor/LeftoversCart` and `BackStairs`.

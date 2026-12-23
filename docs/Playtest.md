@@ -48,6 +48,7 @@ Windows may differ (Jolt is not built cross-platform deterministic). Two kinds o
 * **The player's timing**: patrols are deterministic, so the bot's own generator (seeded by `playtest_seed`, never
   touching `math.random`) delays the start by 0-2 s and varies waits by ±20% (route `jitter`, default 1; 0 turns it
   off). That is when a person sets off compared with the patrol.
+  After a `wait_for` he takes up to a second to move, so the seeds still differ once he has fallen in with a patrol.
 
 A route that succeeds in 10-90% of seeds is **luck-sensitive**: a methodical stealth game should not depend on it.
 
@@ -69,6 +70,8 @@ return {
         { use = "GoldGoblet" },                          -- loot: walk up, aim the camera at it, F until taken
         { wait = 4 },                                    -- seconds (varied by the jitter)
         { wait_for = "GuardB", away = 10, timeout = 60 },-- until the guard is farther than 10 m and walking off
+        { wait_for = { "GuardA", "GuardB" }, away = 10 },-- until neither is near nor coming closer
+        { ride = true },                                 -- stay hidden in the leftovers cart until it is out
         { lean = "left", hold = 2 },                     -- Q / E held
         { face = 90 },                                   -- turn the view to a yaw
         { goal = true, label = "to the gate" },          -- the level's exit (Goal.lua); the mission must be complete

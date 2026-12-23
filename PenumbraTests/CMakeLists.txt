@@ -102,6 +102,14 @@ add_test(NAME Scene.SliceDrive
             --fixed-timestep 0.0166667 --frames 900 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Slice.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+# The way out in the leftovers cart: refused without the ledger, the bell, the ride, the mission's end. Without drawing:
+# it is 45 seconds of play in a whole level, and what it checks is the scripts (windowed it takes the screenshots).
+add_test(NAME Scene.LeftoversCartDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/MayorsManor.pscene --headless --no-render
+            --fixed-timestep 0.0166667 --frames 4200
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/LeftoversCart.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.LeftoversCartDrive PROPERTIES TIMEOUT 600)
 set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive PROPERTIES LABELS gpu TIMEOUT 2400)
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.

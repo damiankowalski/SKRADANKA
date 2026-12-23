@@ -24,7 +24,7 @@ return {
         { use = "Inkwell", label = "the gold inkwell" },
         { to = vec3(59.2, 4, -1.8), label = "beside the library door (away from its hinge), behind the wall" },
         { wait_for = "HallGuard", away = 12, timeout = 120, label = "until the hall guard is not about" },
-        { wait_for = "UpperGuard", away = 12, timeout = 120, label = "until the upstairs guard walks off again" },
+        { wait_for = { "UpperGuard", "Maid" }, away = 11, timeout = 180, label = "until neither the upstairs guard nor the maid is near" },
         { to = vec3(60, 4, 1.5), label = "back to the servants' stairs" },
         { to = vec3(60, 0, 9.2), label = "down the servants' stairs" },
         { wait_for = "Scullion", away = 9, timeout = 90, label = "until the scullion takes scraps out again" },

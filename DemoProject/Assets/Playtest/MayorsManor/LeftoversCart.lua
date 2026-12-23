@@ -1,0 +1,38 @@
+-- The slice's manor (Scenes/MayorsManor.pscene), Normal, out in the cart of leftovers: in and up to the library as in
+-- BackStairs.lua, then out by the kitchen's back door, ring the small bell and hide under the scraps
+-- (Scripts/World/Cart.lua); a guard pushes him out of the gate. Format: docs/Playtest.md.
+return {
+    name = "Crypt, library, out in the leftovers cart",
+    time_limit = 900,
+    steps = {
+        { wait_for = "CryptWatch", away = 14, timeout = 90, label = "at the crypt's door until the watchman is off", gait = "crouch" },
+        { to = vec3(8, -4, -4), label = "through the crypt" },
+        { to = vec3(25, -4, -4), label = "east through the catacombs" },
+        { to = vec3(39.5, 0, -4), label = "up the collapsed tunnel into the garden" },
+        { wait_for = "TerraceWatch", away = 10, timeout = 90, label = "until the terrace guard walks off" },
+        { to = vec3(52, 0, -6.5), label = "in by the garden door (picked)" },
+        { use = "FeastGoblet", label = "the gold goblet" },
+        { use = "SilverPlate1", label = "a silver plate" },
+        { use = "SilverPlate2", label = "a silver plate" },
+        { use = "SilverPlate3", label = "a silver plate" },
+        { wait_for = "Scullion", away = 9, timeout = 90, label = "until the scullion takes scraps out to the cart" },
+        { to = vec3(60, 0, 9.2), label = "through the kitchen to the back stairs" },
+        { to = vec3(60, 2.1, 6.0), label = "up the servants' stairs, below the landing" },
+        { wait_for = "HallGuard", away = 12, timeout = 120, label = "until the hall guard has gone back down" },
+        { wait_for = "UpperGuard", away = 12, timeout = 120, label = "until the upstairs guard walks off east" },
+        { use = "Ledger", label = "the ledger in the library" },
+        { use = "Inkwell", label = "the gold inkwell" },
+        { to = vec3(59.2, 4, -1.8), label = "beside the library door (away from its hinge), behind the wall" },
+        { wait_for = "HallGuard", away = 12, timeout = 120, label = "until the hall guard is not about" },
+        { wait_for = { "UpperGuard", "Maid" }, away = 11, timeout = 180, label = "until neither the upstairs guard nor the maid is near" },
+        { to = vec3(60, 4, 1.5), label = "back to the servants' stairs" },
+        { to = vec3(60, 0, 9.2), label = "down the servants' stairs" },
+        { to = vec3(57.6, 0, 9.2), label = "along the kitchen's dark wall, nearer the back door" },
+        { wait_for = "Scullion", away = 6.9, timeout = 90, label = "until the scullion has gone deep into the kitchen" },
+        { wait_for = "YardGuard", away = 11, leaving = false, timeout = 5, label = "and the yard guard is not at the door" },
+        { to = vec3(54.5, 0, 12.0), gait = "walk", label = "out by the kitchen door, round its open leaf" },
+        { use = "CartBell", label = "ring the small bell by the back door" },
+        { use = "LeftoversCart", label = "into the cart, under the scraps" },
+        { ride = true, label = "pushed out through the gate" },
+    },
+}

@@ -15,9 +15,12 @@
 -- search or raises the alarm he shouts, which sends guards within earshot to the same place
 -- (ai.shout). Knocked out (blackjack, gas) he falls and stays down: a body others may find.
 --
--- Calm, he notices lamps put out at a switch and goes to light them again (Scripts/AI/Lamps.lua).
+-- Calm, he notices lamps put out at a switch and goes to light them again (Scripts/AI/Lamps.lua), and comes to push the
+-- leftovers cart out when its bell rings (Scripts/AI/Haul.lua). A thief hidden in the cart is out of his reach unless
+-- he saw him climb in.
 
 local Actor = require("Scripts/AI/Actor")
+local Haul = require("Scripts/AI/Haul")
 local Lamps = require("Scripts/AI/Lamps")
 local Mission = require("Scripts/Mission/Mission")
 
@@ -67,6 +70,7 @@ end
 
 function Guard:on_create()
     Actor.init(self)
+    self.hauls = true -- may be called to push the leftovers cart
     self.walk_clip = "Walk_Formal" -- the watch walks its rounds upright
     self.points = parse_waypoints(self.waypoints)
     self.index = 1
@@ -146,11 +150,17 @@ function Guard:patrol(dt)
     end
 end
 
+-- The cart (its script) the thief lies hidden in, or nil.
+function Guard:hiding_place()
+    local thief = self.player and self.player:valid() and self.player:script()
+    return thief and thief.hidden_in or nil
+end
+
 function Guard:catch()
     self.caught_timer = 3.0
     nav.stop(self.entity)
     Actor.animate(self, "Catch")
-    character.move(self.player, vec3(0, 0, 0))
+    if self.player:has("CharacterController") then character.move(self.player, vec3(0, 0, 0)) end
     audio.play_at("Audio/Alarm.wav", self.entity:get_position(), 1.0)
 end
 
@@ -192,7 +202,10 @@ function Guard:on_update(dt)
         self:on_state_change(self.state, state, reaction)
         -- A calmer state keeps the place being checked; a new or stronger one starts over.
         if RANK[state] > RANK[self.state] or state == "Unaware" then self:reset_activity() end
-        if state ~= "Unaware" then Lamps.release(self) end
+        if state ~= "Unaware" then
+            Lamps.release(self)
+            Haul.release(self)
+        end
         self.state = state
         self.glance = 0
     end
@@ -204,7 +217,7 @@ function Guard:on_update(dt)
 
     local center = reaction.position or self.entity:get_position()
     if state == "Unaware" then
-        if not Lamps.chore(self, dt, self.walk_speed) then self:patrol(dt) end
+        if not Haul.chore(self, dt) and not Lamps.chore(self, dt, self.walk_speed) then self:patrol(dt) end
     elseif state == "Suspicious" then
         self.glance = self.glance + dt
         if self.glance < self.glance_patience or not reaction.position then
@@ -219,11 +232,14 @@ function Guard:on_update(dt)
         self:check_area(dt, center, self.search_speed, self.search_radius, true)
     else -- Alarmed
         -- The engine keeps the stimulus on the player while he is in sight.
-        local seeing = reaction.kind == "Seen" and self.player and self.player:valid() and
-            self.player:get_position():distance(center) < 1.0
+        local hiding = self:hiding_place()
+        local betrayed = hiding and hiding:gave_away_to(self.entity) -- he saw the thief climb in
+        local seeing = betrayed or (not hiding and reaction.kind == "Seen" and self.player and self.player:valid() and
+            self.player:get_position():distance(center) < 1.0)
         if seeing then
-            Actor.go(self, center, self.run_speed, "Sprint")
-            if self.entity:get_position():distance(self.player:get_position()) < self.catch_distance and not Mission.over() then
+            Actor.go(self, betrayed and hiding:way_out() or center, self.run_speed, "Sprint")
+            local reach = betrayed and hiding.grip + 0.2 or self.catch_distance -- he reaches over the cart's side
+            if self.entity:get_position():distance(self.player:get_position()) < reach and not Mission.over() then
                 self:catch()
             end
         else

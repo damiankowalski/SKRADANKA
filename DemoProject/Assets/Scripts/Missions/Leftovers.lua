@@ -1,6 +1,7 @@
 -- The first mission as the vertical slice plays it (docs/research/VerticalSlice.md): the tavern, the street, the
--- catacombs and the mayor's manor, three scenes joined by doors. The whole route in grey boxes, the church and the
--- vineyard with it, is Mission1.lua. The way out through the cart of the feast's leftovers comes with its own package.
+-- catacombs and the mayor's manor, three scenes joined by doors. Two ways out: in the cart of the feast's
+-- leftovers (Scripts/World/Cart.lua; Manuel's note on the kitchen wall tells how), or back into the tunnel. The whole
+-- route in grey boxes, the church and the vineyard with it, is Mission1.lua.
 return {
     name = "The Mayor's Leftovers",
     scene = "Scenes/Tavern.pscene",
@@ -14,6 +15,6 @@ return {
         { loot = { Normal = 400, Hard = 700, Expert = 1000 } },
         { item = "SignetRing", text = "Take the mayor's signet ring from his bedroom", difficulty = { "Hard", "Expert" } },
         { no_kill = "all", text = "Do not kill anyone", difficulty = { "Expert" } },
-        { escape = true, text = "Get away the way you came: through the garden into the tunnel" },
+        { escape = true, text = "Get away: back into the tunnel, or find a quicker way out" },
     },
 }

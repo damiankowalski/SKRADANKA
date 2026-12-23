@@ -7,7 +7,7 @@ pivot at the middle of the base and may add collision boxes (one box around the 
 ENGINE = "blender": its build(kit, **parameters) runs inside Blender (propgen/blender_kit.py).
 """
 
-from . import (arch, bar, barrel, basket, beam, bed, bracket, bench, book, bookcase, bottle, bucket, candle, candlestick, cask, chair, chest,
+from . import (arch, bar, barrel, basket, beam, bed, bracket, bench, book, bookcase, bottle, bucket, candle, candlestick, cart, cask, chair, chest,
                cloth, column, crate, curtain, cutlery, door, fence, floor, frame, lantern, pottery, roof, sack, shelf, staff,
                sconce, stairs, still, stool, stove, table, tableware, tankard, timber, tool, vault, wall, weapon, weeds, wine_rack, ivy, planter,
                shutter)
@@ -17,4 +17,4 @@ FAMILIES = {module.FAMILY: module for module in (crate, barrel, chest, table, ch
                                                           bed, cloth, sack, curtain,
                                                           wall, timber, beam, stairs, floor, roof, arch, vault, column, fence, bracket,
                                                           weapon, lantern, staff,
-                                                          bar, cask, tankard, sconce, still, stove, weeds, ivy, planter, shutter)}
+                                                          bar, cask, tankard, sconce, still, stove, weeds, ivy, planter, shutter, cart)}

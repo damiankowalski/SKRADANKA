@@ -240,6 +240,12 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/candlestick_table.png", "width": 256, "height": 256, "camera": {"position": [200.287, 0.519, 199.304], "target": [200.0, 0.151, 200.0], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.212, 4.722, 197.051]}, "PointLight": {"Intensity": 81.07, "Range": 17.962}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.182, 1.934, 197.981]}, "PointLight": {"Intensity": 15.502, "Range": 14.951}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/cart/cart_leftovers.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/cart_leftovers.png", "width": 256, "height": 256, "camera": {"position": [201.627, 2.631, 196.354], "target": [200.0, 0.54, 200.304], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.166, 1.491, 199.02]}, "PointLight": {"Intensity": 9.255, "Range": 5.372}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.251, 0.657, 199.298]}, "PointLight": {"Intensity": 1.933, "Range": 4.471}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/cask/cask_bar.glb", "CastShadows": true}}}

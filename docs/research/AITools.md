@@ -38,7 +38,7 @@ At most one at a time; each download is asked for first.
 
 | # | Model | When | Downloads | Failed when |
 |---|---|---|---|---|
-| 1 | **Kimodo** through [kimodo-turbo](https://github.com/octaviusp/kimodo-turbo) | with the leftovers cart (`VerticalSlice.md`, 2) | 16.3 GB | peak memory over 10 GB, or the cart-pushing motion needs reworking by hand after the retarget |
+| 1 | **Kimodo** through [kimodo-turbo](https://github.com/octaviusp/kimodo-turbo) | only if the cart's pushing, made without it, does not satisfy the owner, or to liven up the manor (the owner, 2026-12-23) | 16.3 GB | peak memory over 10 GB, or the cart-pushing motion needs reworking by hand after the retarget |
 | 2 | **dots.tts** or **VoxCPM2** | after the slice's package 6; the language is chosen first (the game's lines are English today) | about 2.5-5 GB | the owner accepts none of 10 lines |
 | 3 | **Pixal3D** | with the catacombs (statues, bones), only if PropGen's look too plain | about 25 GB | over 45 minutes a model, or out of memory |
 

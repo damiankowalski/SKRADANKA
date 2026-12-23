@@ -394,6 +394,20 @@ namespace Penumbra {
 				tryCreate(handle);
 			for (entt::entity handle : registry.view<MeshColliderComponent>())
 				tryCreate(handle);
+			// A character whose controller was taken off (the thief hidden in a cart) is no longer in anyone's way.
+			std::vector<UUID> released;
+			for (const auto& [uuid, character] : Characters)
+			{
+				const std::optional<Entity> entity = SceneRef.TryGetEntityByUUID(uuid);
+				if (entity && !entity->HasComponent<CharacterControllerComponent>())
+					released.push_back(uuid);
+			}
+			for (UUID uuid : released)
+			{
+				CharacterCollisions.Remove(Characters.at(uuid));
+				Characters.erase(uuid);
+				CharacterHeights.erase(uuid);
+			}
 			for (entt::entity handle : registry.view<CharacterControllerComponent>())
 				CreateCharacter(Entity(handle, &SceneRef));
 		}
