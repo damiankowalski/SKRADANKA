@@ -58,7 +58,7 @@ def in_blender(module):
 def sources(module):
     """The files a family's props are made from (their hash goes into the provenance)."""
     kit = HERE / "propgen"
-    return [module.__file__, kit / "mesh.py"] + ([kit / "blender_kit.py"] if in_blender(module) else [])
+    return [module.__file__, kit / "mesh.py"] + [kit / name for name in getattr(module, "KIT", ())] + ([kit / "blender_kit.py"] if in_blender(module) else [])
 
 
 def generate(names, settings, assets, out_root, blender_executable=None):

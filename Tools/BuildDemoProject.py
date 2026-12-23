@@ -16,6 +16,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
+from families import catacomb  # noqa: E402  (the catacombs' plan, shared with their masonry)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -2056,17 +2057,23 @@ def m1_church(doc):
         lit_window(doc, f"ChurchWindow{index + 1}", (x, 6.5, 6.2), (1.2, 3.0, 0.05))
 
 
+# The catacombs' plan (x0, z0, x1, z1), the blockout's and the slice's; Tools/PropGen/families/catacomb.py builds the
+# slice's masonry on the same lines.
+CATACOMB_PASSAGES = [(-18, -6, -12, -3.5),                      # the stairs' shaft
+                     (-12, -8, -4, 0),                          # the crypt under the church's east end
+                     (-4, -5, 10, -3),                          # east, towards the wall
+                     (-9, -24, -7, -8),                         # north under the churchyard
+                     (-12, -32, -2, -24),                       # the ossuary
+                     (-2, -29, 8, -27), (6, -27, 8, -5)]        # round to the east passage
+CATACOMB_NICHES = [(-10, z, -9, z + 1) for z in (-21, -17, -13)] + [(8, z, 9, z + 1) for z in (-24, -18, -12)]
+CATACOMB_TUNNEL = (10, -5, 22, -3)
+
+
 def m1_catacombs(doc):
     """Under the church and the churchyard: the crypt, a loop of passages with niches past the ossuary, and the
     collapsed tunnel that runs on under the city wall and climbs into the vineyard."""
     c = M1_COLOURS
-    passages = [(-18, -6, -12, -3.5),                      # the stairs' shaft
-                (-12, -8, -4, 0),                          # the crypt under the church's east end
-                (-4, -5, 10, -3),                          # east, towards the wall
-                (-9, -24, -7, -8),                         # north under the churchyard
-                (-12, -32, -2, -24),                       # the ossuary
-                (-2, -29, 8, -27), (6, -27, 8, -5)]        # round to the east passage
-    niches = [(-10, z, -9, z + 1) for z in (-21, -17, -13)] + [(8, z, 9, z + 1) for z in (-24, -18, -12)]
+    passages, niches = CATACOMB_PASSAGES, CATACOMB_NICHES
     # No rooms down here: a lamp in a passage lights the niches beside it (they are rectangles of their own).
     floor_plan(doc, "Catacombs", {"Catacombs": passages + niches + [(10, -5, 22, -3)]}, -4.0, 3.0, c["rock"], bound_lamps=False)
     for index, (x0, z0, x1, z1) in enumerate(passages + niches + [(10, -5, 22, -3)]):
@@ -2087,12 +2094,12 @@ def m1_catacombs(doc):
     stairs(doc, "TunnelStairs", (16, -4.85, 22, -3.15), -4.0, 0.0, "+x", c["rock"])
 
 
-def m1_well_house(doc):
-    """The tunnel's mouth: low broken walls around the stairwell, open to the east."""
-    rock = M1_COLOURS["rock"]
-    box(doc, "WellHouseNorth", (19, 0.6, -5.15), (6.4, 1.2, 0.3), rock)
-    box(doc, "WellHouseSouth", (19, 0.6, -2.85), (6.4, 1.2, 0.3), rock)
-    box(doc, "WellHouseWest", (15.85, 0.6, -4.0), (0.3, 1.4, 2.6), rock)
+def m1_well_house(doc, textured=False):
+    """The tunnel's mouth: low broken walls around the stairwell, open to the east (`textured`: the slice's old stone)."""
+    for name, position, size in (("North", (19, 0.6, -5.15), (6.4, 1.2, 0.3)), ("South", (19, 0.6, -2.85), (6.4, 1.2, 0.3)),
+                                 ("West", (15.85, 0.6, -4.0), (0.3, 1.4, 2.6))):
+        mat = tiled_material("Textures/MossyStone/mossy_stone_1002", 0.9, (max(size[0], size[2]) / 1.4, size[1] / 1.4)) if textured else None
+        box(doc, f"WellHouse{name}", position, size, M1_COLOURS["rock"], mat=mat)
 
 
 def m1_vineyard(doc):
@@ -2276,8 +2283,8 @@ def m1_manor_people(doc, scene):
     return guards
 
 
-def m1_crypt_loot(doc):
-    add_loot(doc, "GraveRing", (-9.5, -3.48, -16.5), (0.08, 0.03, 0.08), "gold ring", 125)
+def m1_crypt_loot(doc, ring=(-9.5, -3.48, -16.5)):
+    add_loot(doc, "GraveRing", ring, (0.08, 0.03, 0.08), "gold ring", 125)
     add_loot(doc, "Reliquary", (-9, -1.85, -31.4), (0.35, 0.3, 0.25), "silver reliquary", 150, mesh="builtin:cube", color=SILVER)
 
 
@@ -2397,6 +2404,159 @@ def shifted_east(doc, distance, build):
     return result
 
 
+# The mean linear albedo of the catacombs' masonry (config.json's sheets as they are drawn): what the guards see behind
+# the thief, on the plain boxes that carry the collision.
+CATACOMB_ALBEDO = {"stone": (0.105, 0.104, 0.083), "dark": (0.048, 0.058, 0.057), "mossy": (0.078, 0.082, 0.061),
+                   "ossuary": (0.119, 0.09, 0.051), "rock": (0.061, 0.062, 0.048), "flags": (0.099, 0.101, 0.088)}
+CATACOMB_Y = -4.0
+
+
+def catacomb_stone(x, z):
+    """Which masonry stands at a point of the plan."""
+    if x > 10.2:
+        return "rock"
+    if z < -23.9 and x < -1.9:
+        return "ossuary"
+    if (z < -26 and x > -2.1) or x > 5.9:
+        return "mossy"
+    return "stone" if x < -3.9 and z > -8.1 else "dark"
+
+
+def drawn_elsewhere(entity, albedo):
+    """A box that only collides: a model draws it. Its colour stays for the guards' eyes and the bounced light."""
+    del entity["Components"]["Mesh"]
+    entity["Components"]["Material"] = material(albedo, roughness=0.9)
+
+
+def stone_prop(doc, family, variant, position, yaw=0.0, name=None, **options):
+    """add_prop for what is stone or bone: it sounds like it."""
+    prop = add_prop(doc, family, variant, position, yaw=yaw, name=name, **options)
+    doc.set_component(prop, "Surface", dict(SURFACES["Stone"]))
+    return prop
+
+
+def catacomb_flame(doc, name, holder, height, intensity, light_range, size=0.08, shadows=True):
+    """A lit candle's flame and light, `height` over the pivot of what holds it."""
+    flame = doc.add(f"{name}Flame", holder, Transform=transform((0, height + 0.005, 0)),
+                    Flame={"Height": size, "Radius": size * 0.3, "Intensity": 4.0})
+    doc.add(name, flame, Transform=transform((0, 0.075, 0)),
+            PointLight={"Color": [1.0, 0.7, 0.4], "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": shadows})
+
+
+def slice_catacombs(doc):
+    """The catacombs with their final look (package 4): the blockout's plan, collision and lamps, drawn by PropGen's
+    masonry (families catacomb, bones, tomb, tunnel). In the plan's coordinates, as m1_catacombs."""
+    y = CATACOMB_Y
+    first = len(doc.entities)
+    floor_plan(doc, "Catacombs", {"Catacombs": CATACOMB_PASSAGES + CATACOMB_NICHES + [CATACOMB_TUNNEL]}, y, 3.0,
+               M1_COLOURS["rock"], bound_lamps=False)
+    for index, (x0, z0, x1, z1) in enumerate(CATACOMB_PASSAGES + CATACOMB_NICHES + [CATACOMB_TUNNEL]):
+        box(doc, f"CatacombFloor{index + 1}", ((x0 + x1) / 2, y - 0.1, (z0 + z1) / 2), (x1 - x0, 0.2, z1 - z0),
+            M1_COLOURS["rock"], surface="Stone")
+    stairs(doc, "TunnelStairs", (16, -4.85, 22, -3.15), y, 0.0, "+x", M1_COLOURS["rock"])
+    for entity in doc.entities[first:]:
+        name, (x, _, z) = entity["Components"]["Tag"]["Tag"], entity["Components"]["Transform"]["Translation"]
+        drawn_elsewhere(entity, CATACOMB_ALBEDO[catacomb_stone(x, z) if "Wall" in name else "flags"])
+    for place in catacomb.VARIANTS:
+        x, z = catacomb.origin(place)
+        shell = stone_prop(doc, "catacomb", place, (x, y, z), name=f"Catacomb_{place}")
+        doc.entities[:] = [e for e in doc.entities if e.get("Parent") != shell]  # its floor and walls are the boxes above
+        # The vaults, arches and niches hang inside those boxes: their middle level of detail, not drawn, stops the camera,
+        # bolts and eyes. A centimetre low, so feet and the light's rays meet the boxes' floor and never two at once.
+        rect = catacomb.PLAN[place]["rect"]
+        doc.add(f"CatacombVault_{place}", Transform=transform((x, y - 0.01, z)),
+                Mesh={"Mesh": f"Models/Props/catacomb/catacomb_{place}_lod1.glb", "Visible": False, "CastShadows": False},
+                Material=material(CATACOMB_ALBEDO[catacomb_stone((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2)], roughness=0.9),
+                MeshCollider={"UseMeshComponent": True}, Surface=SURFACES["Stone"])
+
+    # The crypt: four columns under the vaults, the sarcophagus, a candle on a tall iron stand in the corner.
+    for index, (x, z) in enumerate(catacomb.columns()):
+        stone_prop(doc, "column", "crypt", (round(x, 3), y, round(z, 3)), name=f"CryptColumn{index + 1}")
+    stone_prop(doc, "tomb", "sarcophagus", (-8, y, -2), name="Sarcophagus")
+    stand = prop_provenance("candlestick", "pricket")["bounds"]["max"][1]
+    crypt = add_prop(doc, "candlestick", "pricket", (-4.6, y, -7.4), name="CryptStand", shadows=False)
+    catacomb_flame(doc, "CryptCandle", crypt, stand, 6.5, 9.0)
+
+    # The niches: two ledges of skulls over stacked bones, against their backs; room for a thief before them.
+    for index, (x0, z0, x1, z1) in enumerate(CATACOMB_NICHES):
+        west = x0 < 0
+        x = x0 + catacomb.INNER + 0.165 if west else x1 - catacomb.INNER - 0.165
+        stone_prop(doc, "bones", "niche", (round(x, 3), y, (z0 + z1) / 2), yaw=-90 if west else 90, name=f"Bones{index + 1}",
+                   shadows=False)
+
+    # The ossuary: walls of bones, shelves of skulls, the reliquary on one of them between two votive lights.
+    for index, x in enumerate((-11, -9, -5, -3)):
+        stone_prop(doc, "bones", "shelf", (x, y, -31.54), yaw=180, name=f"OssuaryShelf{index + 1}", variation=0.5)
+    ossuary = add_prop(doc, "candlestick", "pricket", (-6.2, y, -24.55), name="OssuaryStand", shadows=False)
+    catacomb_flame(doc, "OssuaryCandle", ossuary, stand, 6.5, 9.0)
+    stub = prop_provenance("candle", "stub")["bounds"]["max"][1]
+    for index, x in enumerate((-9.42, -8.58)):
+        votive = add_prop(doc, "candle", "stub", (x, y + 2.0, -31.42), name=f"Votive{index + 1}", shadows=False)
+        catacomb_flame(doc, f"VotiveLight{index + 1}", votive, stub, 1.1, 3.0, size=0.06, shadows=False)
+    for index, (kind, x, z, yaw) in enumerate((("heap", -11.35, -24.7, 30), ("heap", -2.75, -30.9, -70), ("skull", -7.05, -31.55, 160),
+                                               ("skull_side", -6.75, -31.4, 200), ("long", -7.2, -31.2, 25),
+                                               ("skull", 7.62, -28.6, 60), ("long", 6.4, -19.6, 80), ("skull_side", -7.35, -10.2, 100))):
+        bone = stone_prop(doc, "bones", kind, (x, y, z), yaw=yaw, name=f"LooseBones{index + 1}", variation=0.6)
+        if kind != "heap":  # too small to stop a boot
+            doc.entities[:] = [e for e in doc.entities if e.get("Parent") != bone]
+
+    # Candles on stone corbels: where the passages meet, across from the ring's niche, half way round the loop. Between
+    # them the passages stay dark.
+    top = prop_provenance("candle", "cluster")["bounds"]["max"][1]
+    for name, x, z, yaw, intensity, light_range in (("Junction", 7.72, -5.6, 90, 5.0, 7.5), ("North", -7.28, -16.5, 90, 3.0, 5.5),
+                                                    ("Link", 2.0, -27.28, 0, 3.0, 5.5)):
+        stone_prop(doc, "tomb", "corbel", (x, y + 1.1, z), yaw=yaw, name=f"{name}Corbel", shadows=False)
+        cluster = add_prop(doc, "candle", "cluster", (x, y + 1.4, z), name=f"{name}Candles", shadows=False)
+        catacomb_flame(doc, f"{name}Candle", cluster, top, intensity, light_range)
+
+    # The collapsed tunnel: pit props, one of them broken, fallen rock along its sides, roots through its roof.
+    for index, (kind, x) in enumerate((("frame", 10.75), ("frame_broken", 13.0), ("frame", 15.75))):
+        add_prop(doc, "tunnel", kind, (x, y, -4.0), yaw=90, name=f"PitProp{index + 1}")
+    for index, (kind, x, z, yaw) in enumerate((("rubble_long", 11.85, -4.64, 0), ("rubble_short", 13.85, -3.34, 180),
+                                               ("rubble_short", 14.9, -4.66, 0))):
+        stone_prop(doc, "tunnel", kind, (x, y, z), yaw=yaw, name=f"Rubble{index + 1}")
+    for index, (x, z, yaw) in enumerate(((12.6, -3.5, 40), (15.1, -3.4, 200))):
+        scatter = stone_prop(doc, "tunnel", "rubble_scatter", (x, y, z), yaw=yaw, name=f"RubbleScatter{index + 1}", shadows=False)
+        doc.entities[:] = [e for e in doc.entities if e.get("Parent") != scatter]
+    for index, (x, z, yaw) in enumerate(((14.3, -3.9, 15), (15.35, -4.1, 95))):
+        roots = add_prop(doc, "tunnel", "roots", (x, y + 1.95, z), yaw=yaw, name=f"Roots{index + 1}", shadows=False)
+        doc.entities[:] = [e for e in doc.entities if e.get("Parent") != roots]
+
+    # Somebody still comes this way: a lantern hung from the broken prop.
+    lantern = add_prop(doc, "lantern", "hand", (12.86, y + 2.1, -4.3), yaw=20, name="TunnelLantern", shadows=False)
+    doc.entities[:] = [e for e in doc.entities if e.get("Parent") != lantern]
+    doc.add("TunnelLanternLight", lantern, Transform=transform((0, -0.16, 0)),
+            PointLight={"Color": [1.0, 0.7, 0.4], "Intensity": 3.5, "Range": 6.5, "Flicker": 0.05, "CastShadows": True})
+
+    # The air and the light: no sky down here up to the tunnel's steps, a thin damp haze, light off the stone.
+    doc.add("CatacombsRoom", Transform=transform((2.0, y + 1.5, -16.0)),
+            Room={"HalfExtents": [20.2, 1.52, 16.2], "SkyLight": CATACOMB_SKY, "Bounce": CATACOMB_BOUNCE})
+    # The moon on the steps out: what falls through the well house's open top, seen from down the tunnel.
+    doc.add("MoonOnSteps", Transform=transform((17.0, 0.5, -4.0)),
+            PointLight={"Color": [0.55, 0.66, 1.0], "Intensity": 6.0, "Range": 10.0, "Flicker": 0.0, "CastShadows": True})
+    catacomb_decals(doc)
+
+
+# No sky reaches down there, but a passage in full black cannot be played: a share of the night's faint light stands for
+# eyes used to the dark.
+CATACOMB_SKY, CATACOMB_BOUNCE = 1.0, 0.3
+
+
+def catacomb_decals(doc):
+    """Soot over the candles; damp and moss at the walls' feet, more of it towards the tunnel; the way worn by feet."""
+    y = CATACOMB_Y
+    for name, x, z, half in (("CryptSoot", -4.6, -7.4, (0.5, 0.35, 0.5)), ("OssuarySoot", -6.2, -24.55, (0.5, 0.35, 0.5)),
+                             ("JunctionSoot", 7.72, -5.6, (0.5, 0.45, 0.6)),
+                             ("NorthSoot", -7.28, -16.5, (0.5, 0.45, 0.6)), ("LinkSoot", 2.0, -27.28, (0.6, 0.45, 0.5))):
+        doc.add(name, Transform=transform((x, y + 2.3, z)), Decal={**TAVERN_SOOT, "HalfExtents": list(half), "Strength": 0.7})
+    damp = {"Color": [0.02, 0.03, 0.016], "Strength": 0.75, "Softness": 0.6, "Breakup": 0.75, "NoiseScale": 0.3, "Wetness": 0.6}
+    for index, (x, z, hx, hy, hz) in enumerate((
+            (-11.8, -2.2, 0.35, 0.8, 1.6), (-4.2, -1.2, 0.35, 0.9, 1.0), (-8.9, -18.6, 0.3, 0.7, 1.0), (-7.1, -13.0, 0.3, 0.9, 1.8),
+            (1.4, -3.1, 1.6, 0.7, 0.3), (6.1, -22.5, 0.3, 1.0, 2.2), (7.9, -14.8, 0.3, 0.8, 2.0), (6.1, -10.5, 0.3, 0.7, 1.8),
+            (2.5, -28.9, 2.0, 0.8, 0.3), (-2.1, -25.4, 0.35, 0.8, 1.1), (11.2, -4.0, 1.0, 0.5, 0.95))):
+        doc.add(f"CatacombDamp{index + 1}", Transform=transform((x, y + hy * 0.7, z)), Decal={**damp, "HalfExtents": [hx, hy, hz]})
+
+
 def slice_garden(doc):
     """Between the tunnel's mouth and the manor: a strip of the vineyard (cover for a crouching thief) and the grounds'
     walls with the gate."""
@@ -2481,7 +2641,7 @@ def build_mayors_manor():
     start = (-16.8 + SLICE_CATACOMBS_X, -3.95, -4.75)  # at the foot of the way down from the street
     doc.add("Camera", Transform=transform((start[0], -2.4, start[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     slab(doc, "Ground", (-6, -34, 91, 31), 0.0, 1.0, M1_COLOURS["street"], holes=((32, -4.85, 38, -3.15),))
-    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_catacombs(doc), m1_well_house(doc)))
+    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (slice_catacombs(doc), m1_well_house(doc, textured=True)))
     # The sexton's door he came in by: shut behind him.
     add_prop(doc, "door", "house", (-17.8 + SLICE_CATACOMBS_X, -4.0, -4.75), yaw=-90.0, name="CryptDoor")
     slice_garden(doc)
@@ -2490,12 +2650,25 @@ def build_mayors_manor():
     scene = {"catch_scene": SLICE_MANOR}
     # He starts at the loop's far side: the thief has time to look about him.
     beat = ((7, -4, -28), (-7, -4, -28), (-8, -4, -10), (-8, -4, -4), (7, -4, -4))
-    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_crypt_watch(doc, (7, -3.95, -12), beat, scene), m1_crypt_loot(doc)))
+    shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_crypt_watch(doc, (7, -3.95, -12), beat, scene),
+                                                    m1_crypt_loot(doc, ring=(-9.565, -3.484, -16.5))))  # on the niche's ledge
+    # The reliquary as it looks (tomb_reliquary, its pivot at its base); its collision stays the blockout's box.
+    reliquary = next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == "Reliquary")["Components"]
+    reliquary["Transform"] = transform((-9 + SLICE_CATACOMBS_X, -2.0, -31.42), (0, 180, 0))
+    reliquary["Mesh"]["Mesh"] = f"{PROPS}/tomb/tomb_reliquary.glb"
+    reliquary["BoxCollider"] = {"HalfExtents": [0.175, 0.15, 0.125], "Offset": [0, 0.15, 0]}
+    del reliquary["Material"]
     guards = m1_manor_people(doc, scene)
     m1_manor_loot(doc)
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
     slice_keys(doc, guards)
+    # Small things in the dark: a hand's width to aim at, not the two centimetres they are thick.
+    for name, reach in (("GardenKey", (0.2, 0.08, 0.28)), ("GraveRing", (0.2, 0.1, 0.2))):
+        small = next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == name)["Components"]
+        size = small["Transform"]["Scale"]
+        small["BoxCollider"] = {"HalfExtents": [round(r / 2 / s, 3) for r, s in zip(reach, size)],
+                                "Offset": [0, round((reach[1] - size[1]) / 2 / size[1], 3), 0]}  # it still lies on what it lies on
     for name, center, half in (("CatacombsFogClear", (18, -2.5, -17), (21, 2.5, 16)), ("ManorFogClear", (65, 4, 0), (15.5, 5, 10.5))):
         doc.add(name, Transform=transform(center), FogVolume={"Mode": "Clear", "HalfExtents": list(half), "EdgeFade": 1.0})
     doc.add("Navigation", Transform=transform(), NavMesh={})
