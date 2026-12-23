@@ -24801,13 +24801,108 @@
         "Script": {
           "Script": "Scripts/MissionControl.lua",
           "Properties": {
-            "mission": "Scripts/Missions/Leftovers"
+            "mission": "Scripts/Missions/Leftovers",
+            "scene": "Scenes/MayorsManor.pscene"
           }
         }
       }
     },
     {
       "ID": "1516",
+      "Components": {
+        "Tag": {
+          "Tag": "CheckpointGarden"
+        },
+        "Transform": {
+          "Translation": [
+            31,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            17.6,
+            3.5,
+            60
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Checkpoint.lua",
+          "Properties": {
+            "label": "the garden"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1517",
+      "Components": {
+        "Tag": {
+          "Tag": "CheckpointHouse"
+        },
+        "Transform": {
+          "Translation": [
+            65,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            28.4,
+            8,
+            18.4
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Checkpoint.lua",
+          "Properties": {
+            "label": "inside the manor"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1518",
+      "Components": {
+        "Tag": {
+          "Tag": "CheckpointLedger"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Script": {
+          "Script": "Scripts/World/Checkpoint.lua",
+          "Properties": {
+            "label": "the ledger",
+            "item": "Ledger"
+          }
+        }
+      }
+    },
+    {
+      "ID": "1519",
       "Components": {
         "Tag": {
           "Tag": "Ambience"

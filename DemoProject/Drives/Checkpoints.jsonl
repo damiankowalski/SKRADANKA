@@ -1,0 +1,35 @@
+# Checkpoints (docs/Missions.md) as the owner meets them: the garden, the house, caught by a guard, Enter back into the
+# house as he left it, R for the whole mission again.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Checkpoints.jsonl
+{"wait": 0.4}
+{"expect": "ai.knock_out(scene.find('YardGuard')); return true", "message": "a guard is struck down in the yard"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(38.9, 0.05, -1.0)); local s = p:script(); s.yaw = -90; s.pitch = -5; return true", "message": "he comes up in the garden"}
+{"wait": 0.6}
+{"expect": "return game.get('checkpoint_label', '') == 'the garden'", "message": "the garden is a checkpoint"}
+{"screenshot": "build/drive/Checkpoints/1_garden.png"}
+{"expect": "scene.find('SilverPlate1'):script():on_use(scene.find('Player')); stim.set_lights(scene.find('HallLamp'), false); return true", "message": "a silver plate is his, the hall's lamp is out"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(57, 0.05, -7.0)); local s = p:script(); s.yaw = -40; s.pitch = -10; return true", "message": "he is in the dining room"}
+{"wait": 0.6}
+{"expect": "return game.get('checkpoint_label', '') == 'inside the manor'", "message": "the house is the next one"}
+{"screenshot": "build/drive/Checkpoints/2_house.png"}
+{"expect": "scene.find('FeastGoblet'):script():on_use(scene.find('Player')); return require('Scripts/Mission/Mission').current.loot == 225", "message": "he takes the goblet too"}
+{"expect": "local g = scene.find('HallGuard'); local f = g:forward(); local p = scene.find('Player'); p:set_position(g:get_position() + f * 1.6); local s = p:script(); s.yaw = math.deg(math.atan(f.x, f.z)); s.pitch = -5; return true", "message": "he walks into the hall guard's arms"}
+{"hold": "W", "seconds": 0.8}
+{"wait": 5}
+{"expect": "return require('Scripts/Mission/Mission').current.state == 'failed' and require('Scripts/Mission/Mission').current.reason == 'You have been caught.'", "message": "the guard catches him: the mission has failed"}
+{"screenshot": "build/drive/Checkpoints/3_caught.png"}
+{"press": "Enter"}
+{"wait": 0.5}
+{"expect": "local p = scene.find('Player'):get_position(); return require('Scripts/Mission/Mission').current.state == 'running' and p:distance(vec3(57, 0, -7)) < 0.5", "message": "Enter: back in the dining room"}
+{"expect": "return require('Scripts/Mission/Mission').current.loot == 75 and scene.find('SilverPlate1') == nil and scene.find('FeastGoblet') ~= nil and not scene.find('HallLamp'):get('PointLight').Enabled", "message": "the plate is his and the lamp is out as before, the goblet stands on the table again"}
+{"screenshot": "build/drive/Checkpoints/4_back.png"}
+{"expect": "return ai.vital_state(scene.find('YardGuard')) == 'Unconscious' and ai.state(scene.find('HallGuard')) == 'Unaware'", "message": "the struck guard still lies there, the one who caught him knows nothing"}
+{"expect": "local b = scene.find('YardGuard'):get_position(); local p = scene.find('Player'); p:set_position(b + vec3(-0.9, 0.1, 1.6)); local s = p:script(); s.yaw = -10; s.pitch = -32; return true", "message": "he looks at him"}
+{"wait": 1.0}
+{"screenshot": "build/drive/Checkpoints/5_body.png"}
+{"expect": "local M = require('Scripts/Mission/Mission'); M.fail('You have been caught.'); return true", "message": "caught once more"}
+{"wait": 0.3}
+{"press": "R"}
+{"wait": 0.6}
+{"expect": "return scene.find('Tavern_Bar') ~= nil and require('Scripts/Mission/Mission').current ~= nil and require('Scripts/Mission/Mission').current.loot == 0 and game.get('checkpoint', nil) == nil", "message": "R: the whole mission again, from the tavern"}
+{"screenshot": "build/drive/Checkpoints/6_over_again.png"}

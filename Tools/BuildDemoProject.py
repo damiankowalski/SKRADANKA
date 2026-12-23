@@ -2464,6 +2464,17 @@ def slice_keys(doc, guards):
              parent=guards["UpperGuard"], item="BedroomKey", pickpocket=True)
 
 
+def slice_checkpoints(doc):
+    """Where a caught thief starts again (Scripts/Mission/Checkpoint.lua): the garden, once inside the house by whichever
+    door, and with the ledger in his hands. Before them it is the scene's start, the crypt."""
+    for name, label, center, size in (("CheckpointGarden", "the garden", (31, 0, 0), (17.6, 3.5, 60)),
+                                      ("CheckpointHouse", "inside the manor", (65, 0, 0), (28.4, 8, 18.4))):
+        doc.add(name, Transform=transform(center, scale=size),
+                Script={"Script": "Scripts/World/Checkpoint.lua", "Properties": {"label": label}})
+    doc.add("CheckpointLedger", Transform=transform(),
+            Script={"Script": "Scripts/World/Checkpoint.lua", "Properties": {"label": "the ledger", "item": "Ledger"}})
+
+
 def build_mayors_manor():
     doc = Document("PenumbraScene")
     add_environment(doc)
@@ -2491,7 +2502,9 @@ def build_mayors_manor():
     add_player(doc, start, yaw=-90)
     doc.add("Goal", Transform=transform((12 + SLICE_CATACOMBS_X, -2.5, -4.0)), BoxCollider={"HalfExtents": [1.0, 1.5, 1.0]},
             RigidBody={"Type": "Static", "IsTrigger": True}, Script={"Script": "Scripts/Goal.lua", "Properties": {"remind": False}})
-    doc.add("Mission", Transform=transform(), Script={"Script": "Scripts/MissionControl.lua", "Properties": {"mission": SLICE_MISSION}})
+    doc.add("Mission", Transform=transform(), Script={"Script": "Scripts/MissionControl.lua",
+                                                       "Properties": {"mission": SLICE_MISSION, "scene": SLICE_MANOR}})
+    slice_checkpoints(doc)
     doc.add("Ambience", Transform=transform((40, 3, 0)),
             AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
     doc.save(SLICE_MANOR)

@@ -241,4 +241,17 @@ function Door:on_update(dt)
     if self.picking then self.picking:draw() end
 end
 
+-- Its part of a checkpoint (Scripts/Mission/Checkpoint.lua): locked or not, and which way it stands open.
+function Door:checkpoint_save()
+    return { locked = self.locked, target = self.target, npc_opened = self.npc_opened,
+             opened_by = self.opened_by and self.opened_by:valid() and self.opened_by.id or nil }
+end
+
+function Door:checkpoint_load(data)
+    self.locked, self.target, self.angle, self.npc_opened = data.locked, data.target, data.target, data.npc_opened
+    self.opened_by = data.opened_by and scene.get(data.opened_by) or nil
+    self.entity:set_rotation(vec3(0, self.base_yaw + self.angle, 0))
+    self:refresh()
+end
+
 return Door

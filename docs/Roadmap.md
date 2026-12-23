@@ -581,7 +581,8 @@ Each package still needs its own brief and the owner's approval before it starts
    away in the leftovers cart, each with its final look, before anything else in this list. Eight packages, their order
    and state: [`research/VerticalSlice.md`](research/VerticalSlice.md). Package 1, done: the finished tavern and street
    are in the mission, three scenes joined by doors, the mission going with the thief. Package 2, done: the way out in the leftovers cart
-   (the bell, the hiding place, the guard who pushes it out) and two keys. Next: package 3, checkpoints.
+   (the bell, the hiding place, the guard who pushes it out) and two keys. Package 3, done: checkpoints
+   (the garden, the house, the ledger). Next: package 4, the catacombs' final look.
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
