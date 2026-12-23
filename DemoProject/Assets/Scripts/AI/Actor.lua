@@ -2,6 +2,7 @@
 -- animation, falling when knocked out (letting go of a lantern), and spoken lines ("barks") shown above the head.
 -- Use: Actor.init(self) in on_create, then Actor.go(self, ...), Actor.bark(self, ...) etc.
 -- Every call takes the script instance; the state lives in it.
+-- Actor.save / Actor.restore: his part of a checkpoint (Scripts/Mission/Checkpoint.lua).
 
 local Clips = require("Scripts/AI/Clips")
 local Props = require("Scripts/AI/Props")
@@ -71,10 +72,96 @@ function Actor.down(self, dt)
         end
     end
     self.fallen = self.fallen + dt
+    -- Laid down by a checkpoint: limp once the lying pose is on him.
+    if self.settle then
+        self.settle = self.settle - 1
+        if self.settle <= 0 then
+            self.settle = nil
+            if self.entity:has("Ragdoll") then
+                self.entity:set("Ragdoll", { Enabled = true })
+                physics.ragdoll_start(self.entity)
+            end
+        end
+    end
     if self.model and self.fallen > 1.5 and anim.is_playing(self.model, "Death") == false then
         anim.play(self.model, "Death_Pose", 0.0, true)
     end
     return true
+end
+
+local LYING_CENTER = 0.8 -- metres from a lying body's feet (its origin, the head along +Z) to its middle
+
+local function flat(v) return vec3(v.x, 0, v.z) end
+
+local function floor_under(entity, point)
+    local hit = physics.raycast(point + vec3(0, 0.5, 0), vec3(0, -1, 0), 3, entity)
+    return hit and hit.point or point
+end
+
+-- What a checkpoint keeps of him: where he stands on his round, or where and which way he lies, his health and the
+-- bodies he already knows of.
+function Actor.save(self)
+    local entity = self.entity
+    local data = { vital = ai.vital_state(entity), position = entity:get_position(), index = self.index, wait = self.wait, knows = {} }
+    if entity:has("Vitality") then data.health = entity:get("Vitality").Health end
+    local forward = entity:forward()
+    if data.vital == "Awake" then
+        data.facing = flat(forward)
+        for _, body in ipairs(scene.entities_with("PerceptionTarget")) do
+            if body ~= entity and ai.knows(entity, body) then data.knows[#data.knows + 1] = body.id end
+        end
+        return data
+    end
+    local carrier = entity:parent()
+    if carrier then -- on the thief's shoulders: he lies behind him
+        local back = flat(carrier:forward()):normalized() * -1
+        data.position, data.facing = floor_under(carrier, carrier:get_position()) + back * 0.6, back
+    else
+        -- Limp, his origin follows his hips; else it is at his feet. The way he lies: from there to his head.
+        data.facing = flat(forward) * -1
+        if self.model and physics.ragdoll_active(entity) then
+            local along = flat(anim.bone_transform(self.model, "Head") - data.position)
+            if along:length() > 0.1 then data.facing = along:normalized() end
+        else
+            data.position = data.position + data.facing * LYING_CENTER
+        end
+        data.position = floor_under(entity, data.position)
+    end
+    return data
+end
+
+function Actor.restore(self, data)
+    local entity = self.entity
+    self.index, self.wait = data.index, data.wait
+    self.goal = nil
+    if data.health then
+        if entity:has("Vitality") then entity:set("Vitality", { Health = data.health }) else entity:add("Vitality", { Health = data.health }) end
+    end
+    if data.vital == "Awake" then
+        entity:set_position(data.position)
+        entity:look_at(data.position + data.facing, true)
+        for _, id in ipairs(data.knows) do
+            local body = scene.get(id)
+            if body then ai.remember(entity, body) end
+        end
+        return
+    end
+    -- He lies there already: no fall, no noise. His own body goes limp from the lying pose (Actor.down).
+    if entity:has("Ragdoll") then entity:set("Ragdoll", { Enabled = false }) end
+    ai.knock_out(entity, data.vital == "Dead")
+    entity:set_position(data.position - data.facing * LYING_CENTER)
+    entity:look_at(entity:get_position() - data.facing, true)
+    self.fallen, self.settle = 10, 3
+    if self.model then
+        anim.play(self.model, "Death_Pose", 0.0, true)
+        anim.set_speed(self.model, 1.0)
+        anim.clear_layer(self.model)
+    end
+    if self.lantern then
+        Props.drop(self.lantern)
+        self.lantern:set_position(data.position + data.facing:cross(vec3(0, 1, 0)) * 0.6 + vec3(0, 0.3, 0))
+        self.lantern = nil
+    end
 end
 
 -- Says a line: one picked at random from a list (or the string itself), shown above the head for

@@ -74,4 +74,11 @@ function LightSwitch:standing_point()
     return floor and floor.point or position
 end
 
+-- A checkpoint (Scripts/Mission/Checkpoint.lua) has put its lamps back: the lever follows them.
+function LightSwitch:checkpoint_save() return {} end
+function LightSwitch:checkpoint_load()
+    self.lit = self:lamps_lit()
+    self:refresh()
+end
+
 return LightSwitch

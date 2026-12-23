@@ -132,6 +132,14 @@ namespace Penumbra {
 		return true;
 	}
 
+	bool PerceptionSystem::Knows(Entity observer, Entity target) const
+	{
+		const auto it = m_Noticed.find(observer.GetUUID());
+		return it != m_Noticed.end() && it->second.contains(target.GetUUID());
+	}
+
+	void PerceptionSystem::Remember(Entity observer, Entity target) { m_Noticed[observer.GetUUID()].insert(target.GetUUID()); }
+
 	float PerceptionSystem::Damage(Entity npc, float amount)
 	{
 		auto& vitality = npc.HasComponent<VitalityComponent>() ? npc.GetComponent<VitalityComponent>() : npc.AddComponent<VitalityComponent>();

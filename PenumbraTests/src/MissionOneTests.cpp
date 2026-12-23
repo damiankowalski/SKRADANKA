@@ -7,6 +7,7 @@
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 
+#include <chrono>
 #include <map>
 #include <set>
 
@@ -22,13 +23,15 @@ namespace {
 	{
 		Scene SceneInstance;
 
-		explicit MissionOne(const std::string& difficulty = "", const std::string& scenePath = "Scenes/Mission1.pscene")
+		explicit MissionOne(const std::string& difficulty = "", const std::string& scenePath = "Scenes/Mission1.pscene",
+			const GameState& carried = {})
 		{
 			std::string error;
 			REQUIRE_MESSAGE(Project::Load(std::filesystem::path(PENUMBRA_DEMO_PROJECT_DIR) / "project.json", error), error);
 			SceneInstance.SetAudioDeviceEnabled(false);
 			const std::filesystem::path scene = Project::GetAssetDirectory() / scenePath;
 			REQUIRE_MESSAGE(SceneSerializer::Deserialize(SceneInstance, scene, error), error);
+			SceneInstance.GetGameState() = carried;
 			if (!difficulty.empty())
 				SceneInstance.GetGameState()["difficulty"] = difficulty;
 			// The thief unseen: these tests are about the level, not about being spotted.
@@ -509,5 +512,180 @@ TEST_SUITE("MissionOne")
 		// The props have no colliders: the navmesh and the patrols are the blockout's, and the playtester's route runs on both.
 		mission.Run(5.0f);
 		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	// ------------------------------------------------------------------ checkpoints
+
+	namespace {
+		const std::string Manor = "Scenes/MayorsManor.pscene";
+		const std::string CP = "local C, M = require('Scripts/Mission/Checkpoint'), require('Scripts/Mission/Mission'); ";
+		const std::string Player = "local p = scene.find('Player'); ";
+
+		// Every difference between two states, numbers and places within `eps`.
+		const std::string Compare = R"(
+			local function same(a, b, path, eps, out)
+				if type(a) == 'number' and type(b) == 'number' then
+					if math.abs(a - b) > eps then out[#out + 1] = path .. ': ' .. a .. ' / ' .. b end
+				elseif type(a) == 'userdata' and type(b) == 'userdata' then
+					if a:distance(b) > eps then out[#out + 1] = path .. ': ' .. tostring(a) .. ' / ' .. tostring(b) end
+				elseif type(a) == 'table' and type(b) == 'table' then
+					for k, v in pairs(a) do same(v, b[k], path .. '.' .. tostring(k), eps, out) end
+					for k, v in pairs(b) do if a[k] == nil then out[#out + 1] = path .. '.' .. tostring(k) .. ': new' end end
+				elseif a ~= b then out[#out + 1] = path .. ': ' .. tostring(a) .. ' / ' .. tostring(b) end
+				return out
+			end
+		)";
+	}
+
+	TEST_CASE("Checkpoints: the garden, the house and the ledger each take one, once; before them a caught thief starts from the crypt")
+	{
+		MissionOne manor("", Manor);
+		manor.Run(0.5f);
+		CHECK(manor.Lua("return game.get('checkpoint_scene', nil) == nil") == "true");
+		const auto label = [&] { return manor.Lua("return game.get('checkpoint_label', '')"); };
+		manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6))");
+		manor.Run(0.5f);
+		CHECK(label() == "\"the garden\"");
+		CHECK(manor.Lua("return game.get('checkpoint_scene', '')") == "\"" + Manor + "\"");
+		manor.Lua(Player + "p:set_position(vec3(60, 0.05, -2))");
+		manor.Run(0.5f);
+		CHECK(label() == "\"inside the manor\"");
+		const auto before = std::chrono::steady_clock::now();
+		manor.Lua(CP + "C.capture('')");
+		MESSAGE("a snapshot takes ", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - before).count(), " ms");
+		// Back out and in again: nothing new is taken.
+		const std::string taken = manor.Lua("return game.get('checkpoint', '')");
+		manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6))");
+		manor.Run(0.5f);
+		CHECK(manor.Lua("return game.get('checkpoint', '')") == taken);
+		manor.Lua(Player + "p:set_position(vec3(58, 4.05, -2)); scene.find('Ledger'):script():on_use(p)");
+		manor.Run(0.5f);
+		CHECK(label() == "\"the ledger\"");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Checkpoints: none is taken while a guard is after the thief; it waits until he is calm")
+	{
+		MissionOne manor("", Manor);
+		manor.Run(0.2f);
+		manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6)); ai.notify(scene.find('YardGuard'), vec3(70, 0, 24), 9.5, 'Test')");
+		manor.Run(0.5f);
+		CHECK(manor.Lua(CP + "return C.waiting() and game.get('checkpoint_scene', nil) == nil") == "true");
+		manor.Lua("for _, n in ipairs(scene.entities_with('Perception')) do ai.calm(n) end");
+		manor.Run(0.3f);
+		CHECK(manor.Lua(CP + "return not C.waiting() and game.get('checkpoint_scene', nil) ~= nil") == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Checkpoints: caught, the thief comes back to the world as he left it: loot, doors, lamps, the cart, the fallen")
+	{
+		GameState carried;
+		std::string state;
+		{
+			MissionOne manor("", Manor);
+			manor.Run(0.3f);
+			// He robs, unlocks, puts out a lamp, knocks one guard out in the garden and kills another in the yard.
+			manor.Lua(Player + "for _, n in ipairs({ 'GardenKey', 'GraveRing', 'SilverPlate1' }) do scene.find(n):script():on_use(p) end "
+							   "scene.find('GardenDoor'):script():on_use(p); stim.set_lights(scene.find('DiningCandles'), false) "
+							   "local s = p:script(); s.arrow = 3; s.yaw = 35; s.want_crouch = true "
+							   "local c = scene.find('LeftoversCart'); c:set_position(c:get_position() + vec3(1.5, 0, 0)) "
+							   "for _, k in ipairs(scene.find('UpperGuard'):children()) do if k:get_name() == 'BedroomKey' then k:script():take() end end "
+							   "ai.knock_out(scene.find('CryptWatch')); ai.knock_out(scene.find('YardGuard'), true)");
+			manor.Run(4.0f); // the bodies come to rest
+			// The terrace's watchman has found one of them and calmed down since.
+			manor.Lua("ai.remember(scene.find('TerraceWatch'), scene.find('YardGuard')); "
+					  "for _, n in ipairs(scene.entities_with('Perception')) do ai.calm(n) end");
+			manor.Lua(Player + "p:set_position(vec3(60, 0.05, -2))");
+			manor.Run(0.6f);
+			REQUIRE(manor.Lua("return game.get('checkpoint_label', '')") == "\"inside the manor\"");
+			CHECK(manor.Holds("M.current.stats.knockouts == 1 and M.current.stats.kills == 1"));
+			// Then he takes more, opens more and is caught: none of that lasts.
+			manor.Lua(Player + "scene.find('FeastGoblet'):script():on_use(p); scene.find('PantryDoor'):script():on_use(p); "
+							   "scene.find('HallGuard'):script():catch()");
+			manor.Run(2.0f);
+			CHECK(manor.Holds("M.current.state == 'failed'"));
+			CHECK_FALSE(manor.SceneInstance.GetRequestedScene()); // the summary asks him first
+			CHECK(manor.Lua("return scene.find('Mission'):script():continue()") == "\"retry\"");
+			CHECK(manor.SceneInstance.GetRequestedScene().value_or("") == Manor);
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+			carried = manor.SceneInstance.GetGameState();
+		}
+		MissionOne manor("", Manor, carried);
+		Test::Simulate(manor.SceneInstance, 1.0f / 60.0f);
+		// The same snapshot taken again right away is the one he came back to.
+		CHECK(manor.Lua(CP + Compare + "return table.concat(same(C.saved(), C.capture(C.saved().label), '', 0.15, {}), '; ')") == "\"\"");
+		CHECK(manor.Holds("M.current.loot == 200 and M.has('GardenKey') and M.has('BedroomKey') and not M.has('Ledger')"));
+		CHECK(manor.Lua("return scene.find('SilverPlate1') == nil and scene.find('BedroomKey') == nil and scene.find('FeastGoblet') ~= nil") == "true");
+		CHECK(manor.Lua("return scene.find('GardenDoor'):script():is_open() and not scene.find('PantryDoor'):script():is_open()") == "true");
+		CHECK(manor.Lua("return ai.vital_state(scene.find('CryptWatch')) .. ' ' .. ai.vital_state(scene.find('YardGuard')) .. ' ' .. "
+						"ai.vital_state(scene.find('HallGuard'))") == "\"Unconscious Dead Awake\"");
+		CHECK(manor.Lua("return ai.knows(scene.find('TerraceWatch'), scene.find('YardGuard'))") == "true");
+
+		// A while later: the bodies lie where they lay, limp, nobody was counted twice and nobody is alarmed.
+		manor.Run(3.0f);
+		CHECK(manor.Lua(CP + Compare + "local now, was, out = C.capture('').scripts, C.saved().scripts, {} "
+						"for _, n in ipairs({ 'CryptWatch', 'YardGuard' }) do local id = scene.find(n).id; "
+						"same(was[id].position, now[id].position, n, 0.6, out) "
+						"if not physics.ragdoll_active(scene.find(n)) then out[#out + 1] = n .. ' is stiff' end end "
+						"return table.concat(out, '; ')") == "\"\"");
+		CHECK(manor.Holds("M.current.stats.knockouts == 1 and M.current.stats.kills == 1 and M.current.stats.alerts == 0 and M.current.stats.bodies_found == 0"));
+		CHECK(manor.Lua("local out = {} for _, n in ipairs(scene.entities_with('Perception')) do if ai.state(n) ~= 'Unaware' then "
+						"out[#out + 1] = n:get_name() .. ' ' .. ai.reaction(n).cause end end return table.concat(out, '; ')") == "\"\"");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Checkpoints: a body carried into the house lies behind the thief when he comes back")
+	{
+		GameState carried;
+		{
+			MissionOne manor("", Manor);
+			manor.Run(0.2f);
+			manor.Lua(Player + "local g = scene.find('TerraceWatch'); ai.knock_out(g)");
+			manor.Run(2.0f);
+			manor.Lua(Player + "p:script():pick_up(scene.find('TerraceWatch')); p:set_position(vec3(58, 0.05, -8)); p:look_at(vec3(40, 0, -8), true)");
+			manor.Run(0.5f);
+			REQUIRE(manor.Lua("return game.get('checkpoint_label', '')") == "\"inside the manor\"");
+			carried = manor.SceneInstance.GetGameState();
+		}
+		MissionOne manor("", Manor, carried);
+		manor.Run(2.0f);
+		const glm::vec3 body = manor.Position("TerraceWatch");
+		CHECK(glm::distance(body, manor.Position("Player")) < 1.8f);
+		CHECK(body.y < 0.5f);
+		CHECK(body.y > -0.3f);
+		CHECK(manor.Lua(Player + "return p:script().carrying == nil") == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Checkpoints: R on the failure's summary starts the whole mission over; a snapshot that cannot be read is dropped")
+	{
+		{
+			MissionOne manor("", Manor);
+			manor.Run(0.2f);
+			CHECK(manor.Lua("return scene.find('Mission'):script():can_start_over()") == "false"); // still running
+			manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6))");
+			manor.Run(0.5f);
+			manor.Lua("require('Scripts/Mission/Mission').fail('Seen.')");
+			manor.Run(0.1f);
+			Input::SetKeyState(Key::R, true);
+			manor.Run(0.05f);
+			Input::SetKeyState(Key::R, false);
+			CHECK(manor.SceneInstance.GetRequestedScene().value_or("") == "Scenes/Tavern.pscene");
+			const GameState& values = manor.SceneInstance.GetGameState();
+			CHECK(values.count("checkpoint") == 0);
+			CHECK(values.count("checkpoint_scene") == 0);
+			CHECK(std::get<std::string>(values.at("mission")) == "Scripts/Missions/Leftovers");
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+
+		GameState broken;
+		broken["checkpoint"] = std::string("{ nonsense");
+		broken["checkpoint_scene"] = Manor;
+		MissionOne again("", Manor, broken);
+		again.Run(0.2f);
+		CHECK(again.Holds("M.current.state == 'running' and M.current.loot == 0"));
+		CHECK(again.Position("Player").y < -3.5f); // the crypt
+		CHECK(again.SceneInstance.GetGameState().count("checkpoint") == 0);
+		CHECK(again.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 }

@@ -13,8 +13,8 @@ other rooms) follows it.
 |---|---|---|---|
 | 1 | The finished tavern and street in the mission, the shorter route | M | done |
 | 2 | The leftovers cart: hiding in it, the bell, a guard who hauls it out, the ending; keys | M | done |
-| 3 | Checkpoints | S-M | next |
-| 4 | The catacombs' final look | M | |
+| 3 | Checkpoints | S-M | done |
+| 4 | The catacombs' final look | M | next |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | |
 | 6 | The library and the story's end | S-M | |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
@@ -72,3 +72,15 @@ boxes that do nothing.
 * **Keys**: the gardener's key on the crypt's sarcophagus opens the garden door, the bedroom key on the upstairs guard's
   belt the mayor's bedroom; both locks can still be picked.
 * **Checked by** `Drives/LeftoversCart.jsonl` and the playtester's `Playtest/MayorsManor/LeftoversCart` and `BackStairs`.
+
+## Package 3: checkpoints
+
+Four places a caught thief starts again from: the crypt's door (the scene's start, as before), the garden, inside the house
+by whichever door, and the ledger (the owner's yes, 2026-12-23: without it a mistake on the way out costs the whole
+first floor). How they work and what they keep: `docs/Missions.md`, "Checkpoints".
+
+* Nothing is saved while anybody is alert; the calm guards go on from where they were, the fallen stay where they lay.
+* The failure's screen: Enter for the last checkpoint, R for the whole mission again.
+* In memory only; saving to disk and anywhere stays for later.
+* **Checked by** `Drives/Checkpoints.jsonl` (caught by the hall guard, back in the dining room, then over again) and tests
+  that take the snapshot again after the return and compare the two. The playtester's routes are unchanged: 20/20 and 20/20.

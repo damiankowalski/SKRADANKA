@@ -37,8 +37,32 @@ is there again if the thief comes back to it, so put loot only behind a passage 
 * `MissionControl`'s `when_chosen`: the mission runs in this scene only when the menu chose it (`game.get("mission")`), so
   the place can also be visited without one. To start in the middle: `PenumbraRuntime --scene Scenes/Street.pscene --set
   mission=Scripts/Missions/Leftovers`.
-* A failed or caught thief starts again at the start of the scene he is in, with what he had when he came there (the
-  guards' `catch_scene` names their own scene). The menu forgets what was carried (`Mission.forget`).
+* A failed or caught thief starts again at the start of the scene he is in, with what he had when he came there, or from
+  his last checkpoint in it (below). The menu forgets what was carried (`Mission.forget`).
+
+## Checkpoints
+
+A scene may keep the thief's progress in it (`Scripts/Mission/Checkpoint.lua`): caught, he starts again from the last
+checkpoint he reached there instead of from the scene's start.
+
+* **Where**: `Scripts/World/Checkpoint.lua` on an entity: a box as large as its scale, or with `item` the moment the thief
+  has that item. Each counts once. The scene's `MissionControl` names its own path in `scene`. The manor has three: the
+  garden, inside the house (by any door) and the ledger; before them it is the crypt, where the scene starts.
+* **When**: as soon as every guard and servant is calm and the thief stands free (not hidden, reading or picking a lock).
+  Until then it waits, so nobody comes back into a chase. The HUD says which one was taken.
+* **What**: the thief's place, bolt and stance; the loot, items, counts and time; everything gone from the scene; lights
+  put out or lit; doors and locks; the cart; every guard and servant: the calm go on with their rounds from where they
+  were, the fallen lie where they lay (a body on the thief's shoulders lies behind him), and a body someone has found is
+  no news to him again (`ai.knows`, `ai.remember`). Bolts, moss and gas shot meanwhile and loose things pushed about are not kept.
+* **A script's own state**: `checkpoint_save()` returns a table (booleans, numbers, strings, `vec3`, tables of them),
+  `checkpoint_load(data)` gets it in the freshly loaded scene. A new kind of object that changes during play needs both.
+* **After a failure** the summary offers Enter (the last checkpoint, else the scene's start) and, when there is more to go back
+  over, R (the whole mission from its first scene). A guard who catches the thief fails the mission; where no mission runs,
+  his `catch_scene` loads as before.
+* The snapshot is a string in the game values (`checkpoint`, `checkpoint_label`, `checkpoint_scene`): it ends with the
+  session, with a passage into another scene and with the menu. Saving to disk and anywhere is for later.
+
+Checked by the `Checkpoints:` tests (`MissionOneTests.cpp`) and `Drives/Checkpoints.jsonl`.
 
 ## Definition
 

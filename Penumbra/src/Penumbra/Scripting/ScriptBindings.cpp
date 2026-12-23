@@ -606,6 +606,14 @@ namespace Penumbra {
 		ai.set_function("knock_out", [requirePerception](const ScriptEntity& e, sol::optional<bool> dead) {
 			return requirePerception().KnockOut(e.Resolve(), dead.value_or(false) ? VitalState::Dead : VitalState::Unconscious);
 		});
+		ai.set_function("knows", [requirePerception, requirePerceptionComponent](const ScriptEntity& observer, const ScriptEntity& target) {
+			requirePerceptionComponent(observer);
+			return requirePerception().Knows(observer.Resolve(), target.Resolve());
+		});
+		ai.set_function("remember", [requirePerception, requirePerceptionComponent](const ScriptEntity& observer, const ScriptEntity& target) {
+			requirePerceptionComponent(observer);
+			requirePerception().Remember(observer.Resolve(), target.Resolve());
+		});
 		ai.set_function("damage", [requirePerception](const ScriptEntity& e, float amount) {
 			return requirePerception().Damage(e.Resolve(), amount);
 		});
