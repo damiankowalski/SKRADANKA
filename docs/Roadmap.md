@@ -577,7 +577,12 @@ follow it.
 Each package still needs its own brief and the owner's approval before it starts. The first mission comes first
 (`research/MissionOne.md`, "Order"); the earlier list follows it.
 
-0. **Next, right after the tavern: the image-quality package** (the owner approved it on 2026-12-17, from his look at
+0. **The vertical slice first** (the owner, 2026-12-22): the first mission made shorter, tavern, street, catacombs, manor,
+   away in the leftovers cart, each with its final look, before anything else in this list. Eight packages, their order
+   and state: [`research/VerticalSlice.md`](research/VerticalSlice.md). Package 1, done: the finished tavern and street
+   are in the mission, three scenes joined by doors, the mission going with the thief. Next: package 2, the cart.
+   Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
+   **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
    order, each judged on the tavern and the mission's scenes:
    1. **Ambient occlusion for every light** (S): done with the tavern (the owner made it the priority, 2026-12-17):
@@ -650,8 +655,10 @@ Each package still needs its own brief and the owner's approval before it starts
        d. **Every torch's shadow on High** (S-M): done (`PointLight.HighShadows`: tavern about +2 ms, street +0.7 ms on
           High). Shadow maps got cheaper at every level on the way (half the tavern's draws, 2 ms off Medium's frame).
           A finer volumetric fog (S): tried, not done: it shows in none of six scenes and costs 1.4 ms.
-       e. Before the city map: occlusion culling (M-L: houses hide houses) and reflections for the wet streets'
-          puddles, screen-space (M-L) or probes baked once (M).
+       e. Set aside until after the vertical slice (the owner, 2026-12-22). The depth pass, what culling saves for
+          certain, is only 0.2-0.4 ms of the GPU in the street, the tavern, the stress test and the blockout (M1 Pro);
+          what hidden lamps would save was not measured. Before the city map: occlusion culling (M-L: houses hide
+          houses) and reflections for the wet streets' puddles, screen-space (M-L) or probes baked once (M).
    The rules every scene follows meanwhile: [`art/SceneStandards.md`](art/SceneStandards.md).
 1. **The asset library** (the owner, 2026-11-27: before the places): materials batch 2 (done), the prop pipeline (3 below),
    the characters (4 below), AudioGen A and B (7 below), each into its catalog.

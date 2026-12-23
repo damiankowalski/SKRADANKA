@@ -25,6 +25,7 @@
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: Player",
+        "Scenes/MayorsManor.pscene: Player",
         "Scenes/Mission1.pscene: Player",
         "Scenes/Stealth.pscene: Player",
         "Scenes/Street.pscene: Player",
@@ -77,6 +78,10 @@
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardNorth",
+        "Scenes/MayorsManor.pscene: CryptWatch",
+        "Scenes/MayorsManor.pscene: HallGuard",
+        "Scenes/MayorsManor.pscene: UpperGuard",
+        "Scenes/MayorsManor.pscene: YardGuard",
         "Scenes/Mission1.pscene: LaneWatch",
         "Scenes/Mission1.pscene: StreetWatch",
         "Scenes/Mission1.pscene: SquareWatch",
@@ -137,6 +142,7 @@
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardSouth",
+        "Scenes/MayorsManor.pscene: TerraceWatch",
         "Scenes/Mission1.pscene: SouthWatch",
         "Scenes/Mission1.pscene: TerraceWatch",
         "Scenes/Stealth.pscene: GuardB"
@@ -182,6 +188,7 @@
       "source": "Quaternius peasant (CC0); the cap modelled by script (E2)",
       "attributes": {},
       "used_in": [
+        "Scenes/MayorsManor.pscene: Scullion",
         "Scenes/Mission1.pscene: Innkeeper",
         "Scenes/Mission1.pscene: Scullion",
         "Scenes/Stealth.pscene: Cook",
@@ -234,6 +241,7 @@
       "source": "The owner's photo 1 (2026-12-04), modelled by script (#70)",
       "attributes": {},
       "used_in": [
+        "Scenes/MayorsManor.pscene: Maid",
         "Scenes/Mission1.pscene: Maid"
       ],
       "lab": {

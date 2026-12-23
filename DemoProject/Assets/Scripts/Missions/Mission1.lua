@@ -2,7 +2,7 @@
 -- the old town and the church's catacombs, by a collapsed tunnel into the mayor's vineyard and manor, and back the
 -- same way. The way out through the cart of the feast's leftovers comes with its own package.
 return {
-    name = "The Mayor's Leftovers",
+    name = "The Mayor's Leftovers (blockout)",
     scene = "Scenes/Mission1.pscene",
     briefing = {
         "Last night the mayor feasted the city council at his manor beyond the walls. Tonight the house sleeps it off.",

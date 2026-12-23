@@ -25,8 +25,9 @@ The tool, its files, checks and limits: `Tools/AudioGen/README.md`. Read it firs
    `Tools/AudioGen/.venv` (uv, `uv.lock`) and `HF_HOME` (default `~/AI/huggingface`).
 3. The weights and the Hugging Face token are shared with the owner's other tools. If `check` sees them, do not
    log in or download again. Never print, copy or commit the token. Never remove the model unless the owner asks.
-4. Only `stabilityai/stable-audio-3-small-sfx` at the revision in `config.json`. A different model, revision or
-   library commit is a deliberate change in its own PR.
+4. Only the models in `config.json`, at its revisions: `stabilityai/stable-audio-3-medium` (the default) and
+   `stable-audio-3-small-sfx` (`--model small-sfx`, quick drafts). A different model, revision or library commit is a
+   deliberate change in its own PR.
 5. One model at a time: close `PenumbraEditor` (or ask the owner to) and do not run AssetGen at the same time.
 6. Only accepted sounds and their provenance enter the repository: never `out/`, `.venv`, weights or the token.
 

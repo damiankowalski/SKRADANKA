@@ -1,9 +1,11 @@
 # Local AI tools for making the game
 
-Research notes on AI models that could help make Penumbra games, run locally on the owner's MacBook Pro (M1 Pro,
-16 GB), as of 2026-11-22 (researched in the design project). Nothing here is installed or implemented; each tool
-enters the repository only through its own approved package (`docs/Roadmap.md`, "Local AI tools"). Licences,
-sizes and memory figures are as researched; re-check them against the model card before each brief.
+Which AI models could help make Penumbra games, run locally on the owner's MacBook Pro (M1 Pro, 16 GB). Checked on
+**2026-12-22** at the sources linked below (first written 2026-11-22); the owner accepted the verdicts that day. Nothing
+new was installed or downloaded for it. Each tool enters the repository only through its own approved package.
+
+How sure each figure is: **[M]** measured by us on the owner's Mac, **[A]** stated by the author (their machine),
+**[?]** not confirmed. Licences and repository sizes are from the model cards. Re-check before each brief.
 
 ## Criteria
 
@@ -21,40 +23,47 @@ sizes and memory figures are as researched; re-check them against the model card
   `ai_generated: true`), like AssetGen's `.json`.
 * The owner approves every install, download and removal before it runs.
 
-## For the game
+## In use
 
-| Tool | What it makes | Licence | On 16 GB | Notes |
+| Job | Model | Tool |
+|---|---|---|
+| Tileable materials | FLUX.2 klein 4B (Apache-2.0) | `Tools/AssetGen` |
+| Pictures | Z-Image Turbo, FLUX.2 klein 4B (Apache-2.0) | `Tools/ArtStudio` |
+| Effects, ambience, the tavern's music | **Stable Audio 3 Medium** (Stability AI Community License: free up to USD 1M revenue a year; Gemma Terms for its text encoder); Small SFX for quick drafts | `Tools/AudioGen` |
+| Props, architecture | no model: scripts | `Tools/PropGen` |
+
+## Proofs of concept, in this order
+
+At most one at a time; each download is asked for first.
+
+| # | Model | When | Downloads | Failed when |
 |---|---|---|---|---|
-| **Pixal3D** (MLX port, e.g. github.com/lyonsno/pixal3d-mlx) | One photo → a 3D model with PBR textures | MIT; the image encoder is under the DINOv3 licence | At the limit: 512 px, about 10 min on an M4 Max, so longer here; close other apps | Props only (a jug, a chair, a lantern), not characters or architecture. Meshes need cleaning in Blender (retopology, scale, pivot, collision) |
-| **Blender MCP** (github.com/ahujasid/blender-mcp) | Claude drives Blender through its Python API | MIT | Yes (no model) | Architecture (walls, doors, crates, stairs) is built procedurally, not generated: exact sizes, clean topology, UVs that tile with `Material.UVScale` |
-| **Kimodo** (NVIDIA) through kimodo-turbo (github.com/octaviusp/kimodo-turbo) | Text → body animation → BVH | NVIDIA Open Model License (commercial use allowed); its text encoder is under the Llama 3 Community License | To check | Retargeted in Blender onto our skeleton (`Tools/ImportCharacters.py`); a proof of concept first |
-| **Stable Audio 3 Small SFX** (433M; replaced Stable Audio Open Small) | Sound effects and ambience, up to 120 s | Stability AI Community License: commercial use up to USD 1M revenue a year; its T5Gemma text encoder under the Gemma Terms | Yes, on the CPU: 60 s in 8.8 s, 4.5 GB | In use: `Tools/AudioGen` (footsteps per surface, doors, wind, rain, fire crackle) |
-| **ACE-Step 1.5** | Music | MIT | Yes (MLX backend) | Ambient loops, tension and alarm cues |
-| **Chatterbox Multilingual** | Character voices, 23 languages including Polish, with emotion | MIT | Yes | Guards' barks and lines. Output carries a PerTh watermark. Clone only the owner's own voice or a voice given with consent |
+| 1 | **Kimodo** through [kimodo-turbo](https://github.com/octaviusp/kimodo-turbo) | with the leftovers cart (`VerticalSlice.md`, 2) | 16.3 GB | peak memory over 10 GB, or the cart-pushing motion needs reworking by hand after the retarget |
+| 2 | **dots.tts** or **VoxCPM2** | after the slice's package 6; the language is chosen first (the game's lines are English today) | about 2.5-5 GB | the owner accepts none of 10 lines |
+| 3 | **Pixal3D** | with the catacombs (statues, bones), only if PropGen's look too plain | about 25 GB | over 45 minutes a model, or out of memory |
 
-## General purpose
+Measured the same way each time: wall clock and peak process footprint (`/usr/bin/time -l`), other heavy apps closed.
 
-| Tool | Job | Licence | Notes |
-|---|---|---|---|
-| **Whisper large-v3-turbo** | Speech → text: subtitles for voiced lines | MIT | Pairs with Chatterbox: subtitles from the generated audio |
-| **BiRefNet** | Background removal | MIT | Inventory icons, cut-outs for concept art |
-| **Depth Anything V2 Small** | Depth / height maps from an image | Apache-2.0 (the larger variants are non-commercial: Small only) | Better height and normal maps for AssetGen than the albedo's brightness |
-| **Real-ESRGAN** | Image upscaling | BSD-3-Clause | 1024 px textures to 2048 where needed |
-| **Qwen3.5-9B** | A local language model | as published (check) | Little value next to Claude; listed for completeness |
+## Verdicts
 
-## Rejected
+| Model | Job (roadmap) | Licence | Size and memory | Verdict |
+|---|---|---|---|---|
+| **Kimodo** ([card](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1)), kimodo-turbo | text to body motion (Kimodo PoC, M) | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/): commercial, no claim on outputs; text encoder under the Llama 3 licence. Only the SOMA and G1 models: the SMPL-X one is for research | peak 3.74 GB on an M5 Pro [A]; on the M1 Pro [?] | **Now** (PoC 1). Risk: feet slide, the retarget onto our skeleton |
+| [kimodo.cpp](https://github.com/localai-org/kimodo.cpp) | the same | Apache-2.0 code | Vulkan or CPU; macOS [?]; exports the skeleton only | Rejected: kimodo-turbo is made for Apple Silicon |
+| **dots.tts** ([MLX](https://huggingface.co/shraey/dots-tts-mlx)) | voices (AudioGen C, M) | Apache-2.0 | 2.4 GB (int4); about 6 GB for a short clip, 13 GB for 30 s [A] | **Later** (PoC 2). Polish listed; its quality [?] |
+| **VoxCPM2** ([card](https://huggingface.co/openbmb/VoxCPM2)) | the same | Apache-2.0 | 5 GB; about 8 GB of VRAM [A] | **Later** (PoC 2). Polish listed; makes a voice from a description, so no recording is needed |
+| [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) | the same | MIT; its MLX port's tokenizer states no licence | 2.7 GB (MLX, V3) | Rejected: retired and unmaintained since August 2026 |
+| **Pixal3D** ([MLX port](https://github.com/lyonsno/pixal3d-mlx)) | hero props from a picture (Pixal3D PoC, M) | MIT; image encoder under the DINOv3 licence | 512 px: about 12 GB, 10 min on an M4 Max [A]; 1024 px: 33 GB | **Later** (PoC 3). Meshes need cleaning in Blender |
+| [TRELLIS.2](https://github.com/lyonsno/trellis2mlx) (MLX) | the same | MIT; some bundles add DINOv3 and RMBG-2.0: check the latter before use | a shoe on a 16 GB M2 Pro: 21 min, 6.75 GB; a figure at 768 px: 63.8 GB [A] | In reserve for Pixal3D: the old reason (no room in 16 GB) no longer holds for simple objects |
+| [Stable Fast 3D](https://github.com/Stability-AI/stable-fast-3d) | the same | Stability AI Community License | about 6 GB; the authors advise the CPU under 32 GB | Rejected: simple props are PropGen's; one model per job |
+| [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) | music (AudioGen B) | MIT | 10 GB; under 4 GB of VRAM [A]; the XL models do not suit 16 GB; seamless loops [?] | Later, only if Stable Audio 3 Medium, whose tavern music the owner accepted, falls short |
+| [SkinTokens](https://huggingface.co/mlx-community/SkinTokens-bf16) | automatic rigs | MIT | 1.7 GB; the MLX port is Swift | Rejected for now: our people have a rig. Again if the game gets animals |
+| Depth Anything ([V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small), [3 Mono Large](https://huggingface.co/depth-anything/DA3MONO-LARGE)) | height maps (AssetGen add-on, S) | Apache-2.0 | 0.1 GB, 1.3 GB | Later; whether it beats `bake_height.py` [?] |
+| [BiRefNet](https://huggingface.co/ZhengPeng7/BiRefNet) | icons' backgrounds (AssetGen add-on, S-M) | MIT | 0.4 GB | Later, with the inventory |
+| Real-ESRGAN | upscaling (AssetGen add-on, S) | BSD-3-Clause | [?] | Not now: the slice does not need it; tiling and successors not checked |
+| [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | subtitles | MIT | 1.6 GB | Rejected: the lines' text is known |
+| [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | a local language model | Apache-2.0 | 19.3 GB | Rejected: adds nothing beside Claude |
+| Hunyuan3D, [HY-Motion 1.0](https://huggingface.co/tencent/HY-Motion-1.0/raw/main/LICENSE.txt) | 3D, motion | Tencent's community licence | | Rejected: the licence does not apply in the European Union |
+| Other non-commercial models (FLUX.2 klein 9B, larger Depth Anything V2) | | non-commercial | | Rejected: the game may be sold |
 
-| Tool | Why |
-|---|---|
-| **Hunyuan3D** | Its licence excludes the European Union |
-| **AssetFurnace** (as a whole) | Recommends 32 GB of memory |
-| **TRELLIS.2** | About 15 GB at peak: no room on a 16 GB machine |
-| Non-commercial models (e.g. FLUX.2 klein 9B, larger Depth Anything V2 variants) | The game may be sold |
-
-## Where they would fit
-
-* **Props**: Pixal3D for a few hero props from photos; Blender MCP for everything built from boxes and planks.
-* **Animation**: Kimodo for extra moves (leaning, climbing, carrying) on our skeleton, if 16 GB suffices.
-* **Audio**: an AudioGen tool on the AssetGen model (`Tools/AudioGen`: Stable Audio 3 Small SFX; then ACE-Step 1.5, Chatterbox), with
-  Whisper for subtitles.
-* **Textures**: AssetGen add-ons (Depth Anything V2 Small, BiRefNet, Real-ESRGAN).
+Blender MCP (no model) stays an option for live sessions beside the scripts (`MissionOne.md`, "Scripts or Blender MCP").

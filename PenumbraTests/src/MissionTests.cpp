@@ -107,7 +107,12 @@ TEST_SUITE("Mission")
 		menu.Run(0.1f);
 		CHECK(menu.Lua("return scene.find('Menu'):script():difficulty()") == "\"Normal\"");
 		CHECK(menu.Lua("return scene.find('Menu'):script():choose(3)") == "\"Expert\"");
+		menu.Lua("scene.find('Menu'):script():pick_mission(2)");
+		// What an earlier mission carried between its scenes is forgotten.
+		menu.Lua("game.set('carried_scene', 'Scenes/Street.pscene'); game.set('carried_loot', 500)");
 		CHECK(menu.Lua("return scene.find('Menu'):script():begin()") == "\"Expert\"");
+		CHECK(menu.SceneInstance.GetGameState().count("carried_scene") == 0);
+		CHECK(menu.SceneInstance.GetGameState().count("carried_loot") == 0);
 		REQUIRE(menu.SceneInstance.GetRequestedScene());
 		CHECK(*menu.SceneInstance.GetRequestedScene() == "Scenes/Stealth.pscene");
 		CHECK(std::get<std::string>(menu.SceneInstance.GetGameState()["difficulty"]) == "Expert");
@@ -120,22 +125,24 @@ TEST_SUITE("Mission")
 			Demo menu("Scenes/Menu.pscene");
 			menu.SceneInstance.OnRuntimeStart();
 			menu.Run(0.1f);
-			CHECK(menu.Lua("return scene.find('Menu'):script().definition.name") == "\"The Ashcombe Manor\"");
-			CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(2)") == "\"The Mayor's Leftovers\"");
-			CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(3)") == "\"The Mayor's Leftovers\""); // no third
+			CHECK(menu.Lua("return scene.find('Menu'):script().definition.name") == "\"The Mayor's Leftovers\"");
+			CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(2)") == "\"The Ashcombe Manor\"");
+			CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(3)") == "\"The Ashcombe Manor\""); // no third
 			CHECK(menu.Lua("return scene.find('Menu'):script():begin()") == "\"Normal\"");
 			REQUIRE(menu.SceneInstance.GetRequestedScene());
-			CHECK(*menu.SceneInstance.GetRequestedScene() == "Scenes/Mission1.pscene");
-			CHECK(std::get<std::string>(menu.SceneInstance.GetGameState()["mission"]) == "Scripts/Missions/Mission1");
+			CHECK(*menu.SceneInstance.GetRequestedScene() == "Scenes/Stealth.pscene");
+			CHECK(std::get<std::string>(menu.SceneInstance.GetGameState()["mission"]) == "Scripts/Missions/Manor");
 			CHECK(menu.SceneInstance.GetScriptEngine()->GetErrors().empty());
 		}
 		// Back at the menu (a new scene with the game's values): the last mission is chosen again.
 		Demo menu("Scenes/Menu.pscene");
-		menu.SceneInstance.GetGameState()["mission"] = std::string("Scripts/Missions/Mission1");
+		menu.SceneInstance.GetGameState()["mission"] = std::string("Scripts/Missions/Manor");
 		menu.SceneInstance.OnRuntimeStart();
 		menu.Run(0.1f);
-		CHECK(menu.Lua("return scene.find('Menu'):script().definition.name") == "\"The Mayor's Leftovers\"");
-		CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(1)") == "\"The Ashcombe Manor\"");
+		CHECK(menu.Lua("return scene.find('Menu'):script().definition.name") == "\"The Ashcombe Manor\"");
+		CHECK(menu.Lua("return scene.find('Menu'):script():pick_mission(1)") == "\"The Mayor's Leftovers\"");
+		menu.Lua("scene.find('Menu'):script():begin()");
+		CHECK(menu.SceneInstance.GetRequestedScene().value_or("") == "Scenes/Tavern.pscene");
 	}
 
 	TEST_CASE("Loot is counted; the gate lets the thief out only once the objectives are done; the summary follows")
@@ -278,6 +285,63 @@ TEST_SUITE("Mission")
 			const glm::vec3 thief = tavern.Entity("Player").Transform().Translation;
 			CHECK(glm::length(glm::vec2(thief.x, thief.z)) < 0.3f);
 			CHECK(std::get<std::string>(tavern.SceneInstance.GetGameState()["arrival"]) == "Elsewhere");
+		}
+	}
+
+	TEST_CASE("The slice's mission goes with the thief from the tavern to the manor; caught there, he starts again there")
+	{
+		const std::string mission = "Scripts/Missions/Leftovers";
+		// Free play: no mission in the tavern or the street, the sexton's door stays shut.
+		{
+			Demo street("Scenes/Street.pscene");
+			street.SceneInstance.OnRuntimeStart();
+			street.Run(0.1f);
+			CHECK(street.Holds("M.current == nil"));
+			CHECK(street.Lua("return scene.find('Street_DoorE0'):script().use_prompt") == "\"shut\"");
+			street.Lua("scene.find('Street_DoorE0'):script():on_use(scene.find('Player'))");
+			CHECK_FALSE(street.SceneInstance.GetRequestedScene());
+			CHECK(street.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+		// Chosen in the menu, it starts in the tavern; its door takes the mission along.
+		GameState carried;
+		{
+			Demo tavern("Scenes/Tavern.pscene", "Hard");
+			tavern.SceneInstance.GetGameState()["mission"] = mission;
+			tavern.SceneInstance.OnRuntimeStart();
+			tavern.Run(1.0f);
+			REQUIRE(tavern.Holds("M.current ~= nil and M.current.difficulty == 'Hard' and #M.current.objectives == 4"));
+			tavern.Lua("local M = require('Scripts/Mission/Mission'); M.take(120, 'Token'); M.count('alerts')");
+			tavern.Lua("scene.find('Tavern_Door'):script():on_use(scene.find('Player'))");
+			CHECK(tavern.SceneInstance.GetRequestedScene().value_or("") == "Scenes/Street.pscene");
+			CHECK(tavern.SceneInstance.GetScriptEngine()->GetErrors().empty());
+			carried = tavern.SceneInstance.GetGameState();
+		}
+		{
+			Demo street("Scenes/Street.pscene");
+			street.SceneInstance.GetGameState() = carried;
+			street.SceneInstance.OnRuntimeStart();
+			street.Run(1.0f);
+			CHECK(street.Holds("M.current.loot == 120 and M.current.loot_items == 1 and M.has('Token') and M.current.stats.alerts == 1"));
+			CHECK(street.Holds("time.elapsed() - M.current.started > 1.9")); // the clock runs on
+			CHECK(street.Lua("return scene.find('Street_DoorE0'):script().use_prompt") == "\"go down into the old crypt\"");
+			street.Lua("scene.find('Street_DoorE0'):script():on_use(scene.find('Player'))");
+			CHECK(street.SceneInstance.GetRequestedScene().value_or("") == "Scenes/MayorsManor.pscene");
+			CHECK(street.SceneInstance.GetScriptEngine()->GetErrors().empty());
+			carried = street.SceneInstance.GetGameState();
+		}
+		// In the manor he takes more and fails: again from the crypt, with what he had when he came down.
+		{
+			Demo manor("Scenes/MayorsManor.pscene");
+			manor.SceneInstance.GetGameState() = carried;
+			manor.SceneInstance.OnRuntimeStart();
+			manor.Run(0.1f);
+			CHECK(manor.Holds("M.current.difficulty == 'Hard' and M.current.loot == 120"));
+			manor.Lua("scene.find('FeastGoblet'):script():on_use(scene.find('Player')); require('Scripts/Mission/Mission').fail('Seen.')");
+			CHECK(manor.Holds("M.current.loot == 270"));
+			CHECK(manor.Lua("return scene.find('Mission'):script():continue()") == "\"retry\"");
+			CHECK(manor.SceneInstance.GetRequestedScene().value_or("") == "Scenes/MayorsManor.pscene");
+			CHECK(std::get<double>(manor.SceneInstance.GetGameState()["carried_loot"]) == 120.0);
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 		}
 	}
 

@@ -453,7 +453,7 @@
         "Script": {
           "Script": "Scripts/Menu.lua",
           "Properties": {
-            "missions": "Scripts/Missions/Manor,Scripts/Missions/Mission1"
+            "missions": "Scripts/Missions/Leftovers,Scripts/Missions/Manor"
           }
         }
       }
