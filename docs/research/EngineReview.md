@@ -1,8 +1,9 @@
 # Engine review: the state of Penumbra
 
-Status: **for the owner to discuss** (2026-12-23). An audit of the code and of measurements at commit `9b18581` (#129).
-Checkpoints (#130) were merged while this was written: they are in no measurement or count below. It compares nothing with other engines and recommends neither staying nor leaving. Ideas in it are "to discuss": none
-of them is on the roadmap.
+Status: **for the owner to discuss** (2026-12-23). An audit of the code and of measurements at commit `9b18581`
+(#129). Checkpoints (#130) were merged while this was written: they are in no measurement or count below. It compares
+nothing with other engines and recommends neither staying nor leaving. Ideas in it are "to discuss";
+`docs/Roadmap.md`, "Discussed: what the engine review found", lists them with a proposed place for each.
 
 Every claim is marked:
 
