@@ -30,6 +30,7 @@ and their committed files checked.
 | What | Where | In git |
 |---|---|---|
 | The kit: `propgen/mesh.py` (parts, UVs, LODs), `propgen/glb.py` (writer, reader), `propgen/check.py` | `Tools/PropGen/` | yes |
+| Curved shapes without Blender: `propgen/shape.py` (free faces, solids carved from a distance function: skulls, rock). A family that uses it names it in `KIT`, so its sources' hash covers it | `Tools/PropGen/` | yes |
 | The Blender half: `propgen/blender.py` (finds and runs Blender), `propgen/blender_kit.py` (runs inside it) | `Tools/PropGen/` | yes |
 | Families: `families/<family>.py` (`FAMILY`, `BUDGET`, `VARIANTS`, `build`) | `Tools/PropGen/families/` | yes |
 | The facade dressing kit: `propgen/facade.py` (what dresses a row of fronts, and where; "Dressing house fronts") | `Tools/PropGen/` | yes |
@@ -132,6 +133,10 @@ and their committed files checked.
 | cart | leftovers (a two-wheeled handcart heaped with a feast's scraps; shafts at the back, at the hands' height) | 2126 / 854 / 144 |
 | shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge) | 240 / 72 / 24 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
+| bones | skull, skull_side, long, heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
+| tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
+| tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
+| catacomb | entry, crypt, east, north, ossuary, link, far, tunnel: the slice's catacombs as one continuous masonry (vaults, arches, niches) over the level's plan (`PLAN`, the same metres as `CATACOMB_PASSAGES`); LOD1, not drawn, is also the vaults' collision | 364-3604 / 236-1192 / 14-158 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in

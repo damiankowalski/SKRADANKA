@@ -8,6 +8,7 @@
 #include "Penumbra/Scripting/ScriptEngine.h"
 
 #include <chrono>
+#include <format>
 #include <map>
 #include <set>
 
@@ -335,6 +336,42 @@ TEST_SUITE("MissionOne")
 		{
 			INFO(name);
 			CHECK(travelled[name] > 20.0f);
+		}
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's catacombs: what is drawn is what stops the camera, bolts and eyes; every light burns on something, dark between them")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		// Up from the floor: the drawn vault's crown, not the plan's flat ceiling at 3 m (PropGen's catacomb.py: ENTRY,
+		// SPRING + RISE, OSSUARY). The camera sweeps against the same bodies.
+		const auto ceiling = [&](float x, float z) {
+			return std::stof(manor.Lua(std::format("local h = physics.raycast(vec3({}, -2.6, {}), vec3(0, 1, 0), 5); return h and h.point.y + 4 or 99", x, z)));
+		};
+		CHECK(ceiling(1.0f, -4.75f) == doctest::Approx(2.3f).epsilon(0.04));   // the way in
+		CHECK(ceiling(8.0f, -12.5f) == doctest::Approx(2.85f).epsilon(0.03));  // the north passage
+		CHECK(ceiling(8.7f, -12.5f) < 2.6f);                                   // lower towards its wall
+		CHECK(ceiling(20.0f, -4.0f) == doctest::Approx(2.85f).epsilon(0.03));  // the east passage
+		CHECK(ceiling(9.0f, -28.0f) == doctest::Approx(2.95f).epsilon(0.03));  // the ossuary
+
+		// A lit thing hangs or stands where each light is, and a watchful thief finds the dark between two of them.
+		for (const std::string light : { "CryptCandle", "OssuaryCandle", "JunctionCandle", "NorthCandle", "LinkCandle", "VotiveLight1", "VotiveLight2", "TunnelLanternLight" })
+		{
+			INFO(light);
+			Penumbra::Entity entity = manor.Entity(light);
+			CHECK(entity.GetComponent<PointLightComponent>().Enabled);
+			REQUIRE(entity.GetParent());
+			CHECK((entity.GetParent().HasComponent<FlameComponent>() || entity.GetParent().HasComponent<MeshComponent>())); // a flame, or the lantern itself
+		}
+		// The key and the ring can be taken without a needle's aim, and lie on something.
+		for (const std::string small : { "GardenKey", "GraveRing" })
+		{
+			INFO(small);
+			const Penumbra::Entity entity = manor.Entity(small);
+			const glm::vec3 half = entity.GetComponent<BoxColliderComponent>().HalfExtents * entity.GetComponent<TransformComponent>().Scale;
+			CHECK(half.x >= 0.095f);
+			CHECK(half.z >= 0.095f);
 		}
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}

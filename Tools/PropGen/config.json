@@ -74,6 +74,88 @@
 			"base_color": [1.0, 1.0, 1.0],
 			"note": "dark stone: plinths, the church, the catacombs"
 		},
+		"crypt_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "the catacombs' light stone, smaller stones than a house wall's: the crypt, the ossuary's vault"
+		},
+		"crypt_stone_dark": {
+			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1002_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "the catacombs' dark stone: the passages"
+		},
+		"stone_mossy": {
+			"albedo": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+			"normal": "Textures/MossyStone/mossy_stone_1002_normal.png",
+			"metallic_roughness": "Textures/MossyStone/mossy_stone_1002_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [0.9, 0.9, 0.9],
+			"note": "damp stone with moss in its joints: the catacombs' far passages"
+		},
+		"earth": {
+			"albedo": "Textures/Ground/ground_1000_albedo.png",
+			"normal": "Textures/Ground/ground_1000_normal.png",
+			"metallic_roughness": "Textures/Ground/ground_1000_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [0.7, 0.7, 0.7],
+			"note": "trodden earth: the collapsed tunnel's floor"
+		},
+		"rock": {
+			"albedo": "Textures/Rock/rock_1002_albedo.png",
+			"normal": "Textures/Rock/rock_1002_normal.png",
+			"metallic_roughness": "Textures/Rock/rock_1002_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "rough living rock and what has fallen off it: the collapsed tunnel"
+		},
+		"ossuary": {
+			"albedo": "Textures/Ossuary/ossuary_1001_albedo.png",
+			"normal": "Textures/Ossuary/ossuary_1001_normal.png",
+			"metallic_roughness": "Textures/Ossuary/ossuary_1001_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.8, 0.8, 0.8],
+			"note": "a wall laid up of skulls and long bones (one repeat holds nine skulls across)"
+		},
+		"dressed_grey": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 2.5,
+			"base_color": [0.26, 0.29, 0.36],
+			"note": "the dressed sandstone gone grey below ground: the crypt's ribs, columns, sarcophagus"
+		},
+		"stone_carved": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 11.0,
+			"base_color": [0.24, 0.27, 0.34],
+			"note": "the same grey stone cut in one piece (scaled up, so its joints rarely show): a sarcophagus, a corbel"
+		},
+		"bone": {
+			"base_color": [0.42, 0.35, 0.23],
+			"roughness": 0.8,
+			"metallic": 0.0,
+			"note": "old bone, yellowed (no texture)"
+		},
+		"bone_dark": {
+			"base_color": [0.035, 0.027, 0.018],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "a skull's hollows: dust and shadow"
+		},
+		"root": {
+			"base_color": [0.12, 0.085, 0.055],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "roots hanging through a tunnel's roof (no texture)"
+		},
 		"plaster": {
 			"albedo": "Textures/Plaster/plaster_1000_albedo.png",
 			"normal": "Textures/Plaster/plaster_1000_normal.png",
@@ -305,6 +387,12 @@
 			"roughness": 0.4,
 			"metallic": 1.0,
 			"note": "tarnished copper: the tavern's still and its pipes (no texture yet)"
+		},
+		"silver": {
+			"base_color": [0.62, 0.6, 0.55],
+			"roughness": 0.45,
+			"metallic": 0.85,
+			"note": "tarnished silver: a reliquary"
 		},
 		"cast_iron": {
 			"base_color": [0.09, 0.085, 0.08],

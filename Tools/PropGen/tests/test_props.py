@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE))
 
 import generate  # noqa: E402
 from families import FAMILIES  # noqa: E402
-from propgen import blender, blender_kit, check, glb  # noqa: E402
+from propgen import blender, blender_kit, check, glb, shape  # noqa: E402
 from propgen.mesh import Prop  # noqa: E402
 
 SETTINGS = generate.config()
@@ -310,6 +310,31 @@ class FamilyTests(unittest.TestCase):
             caps = [f for part in prop.parts if 0 in part.lods and part.name not in ("handle", "bail") for f in part.faces
                     if f.normal == (0.0, 1.0, 0.0) and abs(f.points[0][1] - high[1]) < 1e-9 and len(f.points) > 4]
             self.assertEqual(caps, [], variant)
+
+
+    def test_a_carved_or_free_face_winds_with_its_normal_and_slivers_are_left_out(self):
+        prop = Prop(SETTINGS["materials"], 1)
+        part = shape.part(prop, "bone", (0,), "test")
+        square = [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]
+        for normal in ((0, 1, 0), (0, -1, 0)):
+            shape.face(part, square, normal, [(0, 0)] * 4)
+            self.assertEqual(tuple(part.faces[-1].normal), tuple(map(float, normal)))
+        shape.face(part, [(0, 0, 0), (1, 0, 0), (2, 0, 0)], (0, 1, 0), [(0, 0)] * 3)
+        self.assertEqual(len(part.faces), 2)
+
+    def test_the_catacombs_leave_room_for_a_man(self):
+        # The plan is the level's, so a vault that comes down too low would stop the guard on his beat.
+        catacomb = FAMILIES["catacomb"]
+        for spring, rise in (catacomb.ENTRY, (catacomb.SPRING, catacomb.RISE), catacomb.CRYPT, catacomb.OSSUARY):
+            self.assertGreaterEqual(catacomb.arc(0.6, spring, rise), 2.0)
+        for place in catacomb.VARIANTS:
+            prop = self.build("catacomb", place)
+            floor = [p for part in prop.parts if part.name == "floor" and 0 in part.lods for f in part.faces for p in f.points]
+            self.assertTrue(floor, place)
+            low, high = prop.bounds(0)
+            self.assertGreaterEqual(high[1], 2.3, place)
+            if place != "tunnel":  # its floor climbs the steps
+                self.assertLess(max(p[1] for p in floor), 1e-6, place)
 
 
 @unittest.skipUnless(BLENDER, "Blender is not installed: the Blender families' committed files are checked instead")

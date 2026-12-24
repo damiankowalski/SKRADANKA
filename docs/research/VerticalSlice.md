@@ -14,8 +14,8 @@ other rooms) follows it.
 | 1 | The finished tavern and street in the mission, the shorter route | M | done |
 | 2 | The leftovers cart: hiding in it, the bell, a guard who hauls it out, the ending; keys | M | done |
 | 3 | Checkpoints | S-M | done |
-| 4 | The catacombs' final look | M | next |
-| 5 | The manor's kitchen, dining hall, hall and yard | M | |
+| 4 | The catacombs' final look | M | done |
+| 5 | The manor's kitchen, dining hall, hall and yard | M | next |
 | 6 | The library and the story's end | S-M | |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
@@ -84,3 +84,23 @@ first floor). How they work and what they keep: `docs/Missions.md`, "Checkpoints
 * In memory only; saving to disk and anywhere stays for later.
 * **Checked by** `Drives/Checkpoints.jsonl` (caught by the hall guard, back in the dining room, then over again) and tests
   that take the snapshot again after the return and compare the two. The playtester's routes are unchanged: 20/20 and 20/20.
+
+## Package 4: the catacombs' final look
+
+The blockout's plan, ways, watchman, loot and checkpoints stay; what is seen is new, all of it made by PropGen's scripts
+(families `catacomb`, `bones`, `tomb`, `tunnel`; nothing downloaded).
+
+* **The crypt**: vaults on four columns, a carved sarcophagus with the gardener's key. **The passages**: low barrel
+  vaults, dressed arches, niches of skulls and bones, moss further from the stairs. **The ossuary**: walls of bones,
+  shelves of skulls, the silver reliquary between two votive lights. **The collapsed tunnel**: raw rock, pit props, one
+  broken, rubble, roots, a lantern somebody left, the moon on the steps up to the garden.
+* **Drawn and solid agree.** The floor and walls still collide as the plan's boxes, with the masonry's mean colour for the
+  guards' eyes; the vaults, arches and niches collide as their own middle level of detail (`CatacombVault_*`, not drawn).
+  Without it the camera rose through the vaults.
+* **Light**: every light burns on something (candles, votives, the lantern), dark stretches between them; the moon at the
+  tunnel's mouth is the only one that does not.
+* **The key and the ring** have a hand's width to aim at, not their two centimetres.
+* **Checked by** `Drives/Catacombs.jsonl` (with the frame budget), `MissionOneTests` and the playtester: both routes 20/20,
+  in the same times as before.
+* **Cost** on the owner's M1 Pro, windowed at 1600 x 900: about 1 ms of GPU more on Medium (8.3-8.7 to
+  9.5-9.8 ms) and 1.4 ms on High (10.9-12.6 to 13.0-13.8 of the 23 ms the target card has).
