@@ -752,19 +752,19 @@ the engine gets only what is listed here.
 
 | Finding | What to do | Size | Proposed place |
 |---|---|---|---|
-| **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The review's drives on the owner's Windows PC, `--perf-out` files kept | S; what it shows may cost M-L | Now, before package 5 adds detail |
-| **CI takes over two hours** (5), and the owner wants the repository private (2026-12-24), where hosted minutes are paid and the Windows machines have half the cores | Fewer drives per pull request, the full set less often, or the owner's machines as runners | S-M | Now, before the repository goes private |
+| **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The owner has no such machine (2026-12-24): High stays an estimate and Medium on the M1 Pro is the budget that counts. Measure once a PC of that class can be borrowed or a tester has one, `--perf-out` files kept | S; what it shows may cost M-L | When a machine turns up, at the latest before a release |
+| **CI takes over two hours** (5); the drives drawn in software are 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Fewer drives per pull request, the full set less often | S-M | Next to package 5: every package waits for it |
 | **Bounce light is on only in the tavern** | Switch it on in the manor's rooms, with a playtest before and after | S per room | Packages 5 and 6 |
 | **The fog of war paints black patches over lit fog** (9) | Darken the surface, keep the haze in front of it | S | Package 5 (the yard is outdoors) |
 | **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 5 or 6 |
-| **Guards' cost is missing from `--perf-out`** (10) | Write each system's time | S | With the Windows measurement |
+| **Guards' cost is missing from `--perf-out`** (10) | Write each system's time | S | Package 5, whose furniture changes what guards see |
 | **Guards and the screen see different sky light** (2): 14 times on a floor, 37-104 on walls | One source for both, a test that compares them, new playtests of every level | S-M, then M | Before package 8's playtester series |
 | **Loading freezes the picture for about a second** (4) | A loading screen at the three doors first; loading ahead on a thread later | S-M, then M | Package 8 |
 | **Nothing is unloaded between scenes** (3) | Free what the next scene does not use | S-M | Package 8, at the latest before the full first mission |
 | **Nine crossbow sounds are not for commercial use** | Replace or license them | S | Package 7 |
 | **Nobody would notice an uglier picture** (8) | A few reference images compared in the tests | S-M | After the slice |
 | **The renderer has no passes** (7) | Split `SceneRenderer.cpp` into passes, the picture unchanged; no render graph | M | After the slice, before the next full-screen effect |
-| **One thread for everything** (6) | Decide after the Windows measurement | L | After the slice |
+| **One thread for everything** (6) | Decide once a Windows PC has been measured | L | After the slice |
 | **Reflections, sparks and rain, eye adaptation are missing** | Reflections are item 17e above; the others need briefs | M-L each | After the slice |
 | **The road to Steam is mostly unbuilt**: gamepad, settings, full screen, pause, saving, translation, notices, signing | A package list of its own (the review's section 8) | L in all | After the slice |
 
