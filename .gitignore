@@ -12,6 +12,7 @@ CMakeUserPresets.json
 *.log
 imgui.ini
 /DemoProject/.cache/
+/DemoProject/Screenshots/
 /PenumbraTests/output/
 
 # Python
