@@ -104,7 +104,10 @@ macOS (setup in `docs/macOS.md`): `Tools/Build.sh debug`, `Tools/Test.sh debug`,
 2. Build debug **and** release, run `Tools\Test.bat` (or `Tools/Build.sh` + `Tools/Test.sh` on a Mac; CI builds
    both platforms).
 3. Review your own diff before committing: style, error handling, tests, docs. Fix findings first.
-4. Open a PR; CI (`.github/workflows/ci.yml`) must be green before merging (squash merge).
+4. Open a PR; CI (`.github/workflows/ci.yml`) must be green before merging (squash merge). One exception (the owner,
+   2026-12-24): when GitHub gives the macOS job no machine ("The job was not acquired by Runner"), the whole test suite
+   run on the owner's Mac on the PR's last commit (`Tools/Build.sh debug`, `Tools/Test.sh debug`) stands in for it, its
+   result written in the PR. A macOS job that ran and failed is a failure like any other.
 
 ## Working with the owner
 
@@ -115,8 +118,10 @@ machine-specific notes (paths, toolchain quirks) and nothing else.
 
 * Talk to the owner in **Polish**. Code, comments, commits, PRs and docs stay in English.
 * Always say where the work happens (branch, worktree, PR) and what is waiting on the owner.
-* One PR at a time. No parallel agent sessions unless the owner asks for them.
-* Ask before merging: the owner often plays the build first. Merge only with green CI, squash merge.
+* One PR at a time, in one Claude Code chat (the owner, 2026-12-24: with several at once the overview was lost). No parallel
+  agent sessions unless the owner asks for them. Priorities live in `docs/Roadmap.md` only.
+* Ask before merging: the owner often plays the build first. Merge only with
+  green CI ("Workflow", 4), squash merge.
 * Before deleting a branch, check in the same command that its PR is `MERGED`
   (`st=$(gh pr view N --json state --jq .state); [ "$st" = MERGED ] && git push origin --delete <branch>`):
   deleting the head branch of an open PR closes it.

@@ -753,7 +753,7 @@ the engine gets only what is listed here.
 | Finding | What to do | Size | Proposed place |
 |---|---|---|---|
 | **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The owner has no such machine (2026-12-24): High stays an estimate and Medium on the M1 Pro is the budget that counts. Measure once a PC of that class can be borrowed or a tester has one, `--perf-out` files kept | S; what it shows may cost M-L | When a machine turns up, at the latest before a release |
-| **CI takes over two hours** (5); the drives drawn in software are 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Fewer drives per pull request, the full set less often | S-M | Next to package 5: every package waits for it |
+| **CI took over two hours** (5); the drives drawn in software were 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Done: the drives run once on Windows, in three jobs side by side; the owner's Mac stands in when GitHub has none (`AGENTS.md`) | S | Done, before package 5 |
 | **Bounce light is on only in the tavern** | Switch it on in the manor's rooms, with a playtest before and after | S per room | Packages 5 and 6 |
 | **The fog of war paints black patches over lit fog** (9) | Darken the surface, keep the haze in front of it | S | Package 5 (the yard is outdoors) |
 | **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 5 or 6 |
