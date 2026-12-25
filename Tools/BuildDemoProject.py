@@ -2547,13 +2547,13 @@ def crypt_light(doc):
     the north passage's vault; and the mist that carries both, lying low in the crypt and standing in the passage."""
     y = CATACOMB_Y
     lid = y + 0.99
-    cluster = add_prop(doc, "burning", "cluster", (-8.3, lid, -2.72), name="TombCandles", shadows=False)
+    cluster = add_prop(doc, "burning", "cluster", (-8.43, lid, -2.72), name="TombCandles", shadows=False)
     # The cluster's tallest candle carries the light, the other two (Tools/PropGen/families/candle.py) a flame of their own.
     catacomb_flame(doc, "TombCandle", cluster, 0.206, 1.2, 3.0, size=0.06, color=CRYPT_FLAME, at=(-0.035, 0.02), source=CRYPT_SOURCE)
     for index, (x, z, height) in enumerate(((0.04, 0.025, 0.136), (0.0, -0.04, 0.086))):
         doc.add(f"TombFlame{index + 1}", cluster, Transform=transform((x, height + 0.005, z)),
                 Flame={"Height": 0.05, "Radius": 0.015, "Intensity": 4.0})
-    for name, kind, x, z, yaw in (("TombSkull", "skull_old", -7.95, -2.8, 165), ("TombBone", "long_old", -7.75, -2.35, 70)):
+    for name, kind, x, z, yaw in (("TombSkull", "skull_old", -8.12, -2.8, 165), ("TombBone", "long_old", -7.75, -2.35, 70)):
         relic = stone_prop(doc, "bones", kind, (x, lid, z), yaw=yaw, name=name)
         doc.entities[:] = [e for e in doc.entities if e.get("Parent") != relic]
     # Burnt low on the floor by a column, in the lit corner's half: light from below and from the side, over its stones.
@@ -2573,6 +2573,10 @@ def crypt_light(doc):
     grating = stone_prop(doc, "grating", "vault", (-8, y + 2.7, -16.5), name="CryptGrating", shadows=False)
     doc.add("CryptMoon", grating, Transform=transform((0, -0.12, 0)),
             PointLight={"Color": list(CRYPT_MOON), "Intensity": 7.0, "Range": 6.5, "Flicker": 0.0, "CastShadows": True})
+    # A second, small one over the crypt's eastern way in, lit by its candles anyway: a cold edge on the columns there.
+    east = stone_prop(doc, "grating", "vault", (-5.35, y + catacomb.CRYPT[0] + catacomb.CRYPT[1] - 0.15, -4.0), name="CryptEastGrating", shadows=False)
+    doc.add("CryptEastMoon", east, Transform=transform((0, -0.12, 0)),
+            PointLight={"Color": list(CRYPT_MOON), "Intensity": 3.8, "Range": 3.3, "Flicker": 0.0, "CastShadows": False, "HighShadows": True})
     for name, center, half, density, fade in (("CryptMist", (-8, y + 0.35, -4), (4.0, 0.55, 4.0), 0.013, 0.5),
                                               ("PassageMist", (-8, y + 1.2, -13.5), (1.0, 1.6, 6.5), 0.009, 0.8)):
         doc.add(name, Transform=transform(center), FogVolume={"HalfExtents": list(half), "Density": density, "EdgeFade": fade})
@@ -2581,9 +2585,10 @@ def crypt_light(doc):
               "Puddles": 0.82}
     for name, z, hx, hz in (("CryptJoints", -4.0, 4.0, 4.0), ("PassageJoints", -12.5, 1.0, 4.5)):
         doc.add(name, Transform=transform((-8, y, z)), Decal={**joints, "HalfExtents": [hx, 0.15, hz]})
-    # The picture's look down here, not the garden's: deeper creases, more contrast, a glow round the flames.
-    doc.add("CryptLook", Transform=transform((-8, y + 1.5, -12.0)),
-            LookVolume={"HalfExtents": [4.3, 2.2, 12.5], "EdgeFade": 0.8, "Contrast": 1.14, "Vignette": 0.3, "BloomIntensity": 0.08,
+    # The picture's look down here, not the garden's: deeper creases, more contrast, a glow round the flames. Whole inside
+    # the crypt and the passage, coming in over the three metres before them (over 0.8 m the owner saw it switch on).
+    doc.add("CryptLook", Transform=transform((-8, y - 0.4, -12.0)),
+            LookVolume={"HalfExtents": [7.0, 5.0, 15.0], "EdgeFade": 3.0, "Contrast": 1.14, "Vignette": 0.2, "BloomIntensity": 0.08,
                         "SSAOIntensity": 1.5, "SSAODirect": 0.85})
 
 

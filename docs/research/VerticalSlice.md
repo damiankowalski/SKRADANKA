@@ -145,6 +145,11 @@ The owner's word on stage 1 (2026-12-25): the candles are not given back by anyt
 * **Cost** (M1 Pro, windowed at 1600 x 900, GPU in the crypt, `Drives/Catacombs.jsonl`): Medium 11.6 of its 12 ms, High 16.3
   of 23 ms. Medium is full: the next thing there has to replace something.
   The floor's candle casts its shadow from High up only.
+* **After the owner's walk** (2026-12-25): the look no longer switches on at the crypt's door, it comes in over the three
+  metres before it. The candles on the sarcophagus stand by the column; a small second grating (`CryptEastGrating`) puts a
+  cold edge on the eastern columns. The light gem there, by the way in, rose by up to 0.15 (0.44 to 0.59; the south-east
+  corner 0.21 to 0.29); the west side stays the dark one (0.17 at most by its wall). Medium 11.1 ms in the crypt.
+  The passages stay as dark as they were: the owner lost his way in one, found it realistic and wants it kept for now.
 
 ## Package 5: the manor's ground floor and yard
 

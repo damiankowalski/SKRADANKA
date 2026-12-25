@@ -357,7 +357,7 @@ TEST_SUITE("MissionOne")
 		CHECK(ceiling(9.0f, -28.0f) == doctest::Approx(2.95f).epsilon(0.03));  // the ossuary
 
 		// A lit thing hangs or stands where each light is, and a watchful thief finds the dark between two of them.
-		for (const std::string light : { "CryptCandle", "TombCandle", "FloorCandle", "CryptMoon", "OssuaryCandle", "JunctionCandle", "NorthCandle", "LinkCandle", "VotiveLight1", "VotiveLight2", "TunnelLanternLight" })
+		for (const std::string light : { "CryptCandle", "TombCandle", "FloorCandle", "CryptMoon", "CryptEastMoon", "OssuaryCandle", "JunctionCandle", "NorthCandle", "LinkCandle", "VotiveLight1", "VotiveLight2", "TunnelLanternLight" })
 		{
 			INFO(light);
 			Penumbra::Entity entity = manor.Entity(light);
