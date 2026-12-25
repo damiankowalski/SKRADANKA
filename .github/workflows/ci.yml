@@ -14,9 +14,8 @@ jobs:
   build-and-test:
     name: ${{ matrix.preset }}
     runs-on: windows-2025
-    # The drives render on WARP (no GPU) and the runners keep getting slower: debug took 148 minutes on main on
-    # 2026-12-21, so the limit leaves an hour of headroom.
-    timeout-minutes: 210
+    # Everything but the drives that draw (the job below): about 25 minutes of tests in debug, 10 in release.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +40,7 @@ jobs:
 
       - name: Test
         shell: cmd
-        run: Tools\Test.bat ${{ matrix.preset }}
+        run: Tools\Test.bat ${{ matrix.preset }} -LE drive
 
       - name: Upload test logs on failure
         if: failure()
@@ -51,6 +50,44 @@ jobs:
           path: |
             build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
             build/${{ matrix.preset }}/**/*.log
+          if-no-files-found: ignore
+
+  # The drives that draw, on WARP (no GPU): 40-46 minutes of tests in each part (the labels in
+  # PenumbraTests/CMakeLists.txt). Release only; the macOS job runs them in debug.
+  drives:
+    name: drives-${{ matrix.part }}
+    runs-on: windows-2025
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache third-party sources
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: deps-${{ runner.os }}-${{ hashFiles('cmake/Dependencies.cmake') }}
+
+      - name: Build
+        shell: cmd
+        run: Tools\Build.bat release
+
+      - name: Test
+        shell: cmd
+        run: Tools\Test.bat release -L drive-${{ matrix.part }}
+
+      - name: Upload test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs-drives-${{ matrix.part }}
+          path: |
+            build/release/Testing/Temporary/LastTest.log
+            build/release/**/*.log
           if-no-files-found: ignore
 
   dist:
