@@ -867,6 +867,25 @@ Added at the owner's request; each package still gets its brief and estimate app
     the light's colour times the cookie lights the floor, and the volumetric fog must sample the same cookie for the
     shafts. Perception reads the brightness of the tinted light (blue patches are darker places to hide).
 
+### Later: the thief's own light, a flint and steel (the owner, 2026-12-25)
+
+From his walk through the catacombs: he lost his way in a dark passage and had to turn back to a lamp to see where he was
+going. He finds that realistic, so the passages stay dark for now; the thief gets a short light of his own instead, which
+gives him away while it lasts. The idea is approved (2026-12-25); its brief comes first. After the crypt's picture, a PR for each part.
+
+1. **Flint and steel** (S-M): a key strikes a spark that lights a few metres for a second or two, with a quiet click guards can
+   hear (Noises). The guards see it by the light they already share with the picture. It needs a light in his hand (as the
+   watchman's lantern hangs from its bone), a hand clip, a sound and a pause between strikes. Tests: the light gem rises and
+   falls with it, a guard in view notices, one behind a wall does not.
+2. **Guards notice a glow round the corner** (M; decided with part 1, which is too safe without it): today a lit thief is seen,
+   but probably not a wall lighting up while he himself is out of sight (to be checked first). A calm guard
+   comes to look; he must not chase the lamps and the watchmen's lanterns that belong there.
+
+* **Risks**: more light means more ways to be seen, so the playtester's series before and after on every level; the guards' new
+  sense must not raise false alarms; one more shadowed light where Medium is nearly full (the crypt, 11.1 of 12 ms).
+* **Discussed, not chosen**: a candle end that burns until put out, one hand taken (no crossbow, no blackjack) (M). A player
+  might simply walk with it all the time, and the dark would stop mattering.
+
 ### Later, discussed: fog for interiors, cellars and horror
 
 Each package needs the owner's approval before its brief. All three change `FogMedium::DensityAt` and the shaders
