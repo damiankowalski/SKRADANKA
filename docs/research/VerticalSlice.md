@@ -128,6 +128,24 @@ same. The plan, the ways, the collision and the watchman's route are as they wer
   14.2 to 15.1 of 23 ms, the light and the relief about half each. Medium has little left there.
 * **Compared by** `Drives/CryptViews.jsonl`: the same fixed views before and after a change (run by hand, not in CTest).
 
+### The crypt, stage 1b: wet joints, near light, deeper stone
+
+The owner's word on stage 1 (2026-12-25): the candles are not given back by anything, and the stones stand out too little.
+
+* **Glints**: water stands in the floor's joints (`CryptJoints`, `PassageJoints`: a decal's `Puddles`). There are no true
+  reflections: what glints are the lamps' highlights and a little of the sky map.
+* **Near light**: the crypt's flames have a `SourceRadius` of 0.35 m, so what stands by them is far brighter than the wall
+  behind. The wax glows (PropGen's `burning`, the picture's only), and a third group burns on the floor by a column.
+  The watchman's lantern is an eighth brighter there.
+* **Look**: `CryptLook` (a `LookVolume`) has more contrast, a vignette and deeper creases; the crypt's mist is half as dense.
+* **Relief**: 3 to 5 cm instead of 2 to 3; the shading follows it more (`SHADE` 0.6). A skull and a bone to be seen
+  closely, fallen stones and bones along the walls that stop nobody.
+* **Hiding**: the light gem on a grid of the crypt: the dark west side is as dark (0.00 to 0.24), the lit north-east corner is lighter
+  (0.66 to 0.81 at most). The passage did not change.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU in the crypt, `Drives/Catacombs.jsonl`): Medium 11.6 of its 12 ms, High 16.3
+  of 23 ms. Medium is full: the next thing there has to replace something.
+  The floor's candle casts its shadow from High up only.
+
 ## Package 5: the manor's ground floor and yard
 
 The blockout's rooms, doors, patrols, loot and checkpoints stay; the house is drawn over them by PropGen's scripts

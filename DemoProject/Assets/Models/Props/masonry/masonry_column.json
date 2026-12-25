@@ -6,14 +6,14 @@
   "parameters": {
     "place": "column"
   },
-  "source_hash": "0fdd5223d6845b54",
+  "source_hash": "05287ae057b8e88c",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    2746,
-    1108,
-    255
+    3347,
+    1207,
+    256
   ],
   "bounds": {
     "min": [

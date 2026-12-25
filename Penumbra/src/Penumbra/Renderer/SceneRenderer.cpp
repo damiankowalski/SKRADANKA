@@ -18,6 +18,7 @@
 #include "Penumbra/Scene/FogUtils.h"
 #include "Penumbra/Scene/LightUtils.h"
 #include "Penumbra/Scene/DecalUtils.h"
+#include "Penumbra/Scene/LookUtils.h"
 #include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/Scene/VariationUtils.h"
 #include "Penumbra/UI/HudFont.h"
@@ -1847,7 +1848,7 @@ namespace Penumbra {
 			gpu.Row2 = glm::vec4(decal.ToLocal[0][2], decal.ToLocal[1][2], decal.ToLocal[2][2], offset.z);
 			gpu.HalfExtents = glm::vec4(decal.HalfExtents, decal.Softness);
 			gpu.Color = glm::vec4(decal.Color, decal.Strength);
-			gpu.Params = glm::vec4(decal.Breakup, decal.NoiseScale, decal.Wetness, 0.0f);
+			gpu.Params = glm::vec4(decal.Breakup, decal.NoiseScale, decal.Wetness, decal.Puddles);
 			// The decal's world bounds, for the draws' masks.
 			const glm::mat3 toWorld = glm::transpose(decal.ToLocal);
 			const glm::vec3 reach = glm::abs(toWorld[0]) * decal.HalfExtents.x + glm::abs(toWorld[1]) * decal.HalfExtents.y +
@@ -1925,6 +1926,7 @@ namespace Penumbra {
 			gpu.Position = scene.GetWorldPosition(entity);
 			gpu.Range = light.Range;
 			gpu.Color = light.Color * light.Intensity * LightUtils::Flicker(time, entity.GetUUID(), light.Flicker);
+			gpu.CosOuter = LightUtils::ClampSourceRadius(light.SourceRadius);
 			gpu.ShadowIndex = -1;
 			setRoom(gpu);
 			if (light.CastShadows)
@@ -2193,7 +2195,9 @@ namespace Penumbra {
 
 		Entity environmentEntity = scene.GetEnvironmentEntity();
 		const EnvironmentComponent defaults;
-		const EnvironmentComponent& environment = environmentEntity ? environmentEntity.GetComponent<EnvironmentComponent>() : defaults;
+		// With the look of the place the camera is in (LookUtils.h).
+		const EnvironmentComponent environment =
+			LookFrom(scene, camera.Position, environmentEntity ? environmentEntity.GetComponent<EnvironmentComponent>() : defaults);
 		impl.UpdateEnvironment(environmentEntity ? &environment : nullptr);
 
 		impl.FrameIndex++;

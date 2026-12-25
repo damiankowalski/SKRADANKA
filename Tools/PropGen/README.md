@@ -100,6 +100,7 @@ and their committed files checked.
 | bookcase | tall (filled with books of mixed sizes and dyes), tall_empty, low | 120-1200 / 108-180 / 48-60 |
 | tableware | plate, platter (pewter), goblet, trencher (wood) | 12-444 / 12-276 / 12-64 |
 | bottle | wine, squat, tall (dark glass, corked) | 260 / 164 / 56 |
+| burning | cluster: `candle`'s cluster burning, its wax lit from inside (`emissive_map`, `wax_glow.py`) and run down | 902 / 270 / 92 |
 | candle | stub, cluster (three on a dish), chamberstick | 138-302 / 82-174 / 42-56 |
 | cutlery | knife, spoon, ladle | 48-120 / 36-72 / 24-40 |
 | basket (Blender) | round (a handle over it), laundry (side grips), bread | 444-1052 / 176-400 / 16 |
@@ -134,11 +135,11 @@ and their committed files checked.
 | cart | leftovers (a two-wheeled handcart heaped with a feast's scraps; shafts at the back, at the hands' height) | 2126 / 854 / 144 |
 | shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge), manor_open, manor_closed (the manor's taller windows) | 240 / 72 / 24 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
-| bones | skull, skull_side, long, heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
+| bones | skull, skull_side, long, skull_old and long_old (stained, for close by), heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
 | catacomb | entry, crypt, east, north, ossuary, link, far, tunnel: the slice's catacombs as one continuous masonry (vaults, arches, niches) over the level's plan (`PLAN`, the same metres as `CATACOMB_PASSAGES`); LOD1, not drawn, is also the vaults' collision | 364-3604 / 236-1192 / 14-158 |
-| masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-20306 / 144-7382 / 48-4151 |
+| masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-23306 / 144-8580 / 48-4066 |
 | grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |

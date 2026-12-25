@@ -95,7 +95,7 @@ struct GPULight
 	float3 Color;            // colour * intensity
 	uint Type;
 	float3 Direction;
-	float CosOuter;
+	float CosOuter;          // point lights: SourceRadius (Scene/LightUtils.h)
 	float CosInner;          // point lights: 1 when the shadow map comes from HighShadows (the fog leaves it alone)
 	int ShadowIndex;         // slice (spot) or cube index (point), -1 = no shadow
 	float ShadowNear;
@@ -133,7 +133,7 @@ struct GPUDecal
 	float4 Row2;
 	float4 HalfExtents; // xyz half extents, w Softness
 	float4 Color;       // rgb colour, w Strength
-	float4 Params;      // x Breakup, y NoiseScale, z Wetness
+	float4 Params;      // x Breakup, y NoiseScale, z Wetness, w Puddles
 };
 
 // Per-instance data (ViewBindings' g_Instances): affine world matrix + material. Copies of one mesh with one set of

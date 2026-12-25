@@ -6,25 +6,25 @@
   "parameters": {
     "place": "north"
   },
-  "source_hash": "0fdd5223d6845b54",
+  "source_hash": "05287ae057b8e88c",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    11479,
-    4058,
-    2016
+    13080,
+    4698,
+    2207
   ],
   "bounds": {
     "min": [
-      -1.3819,
-      -0.0312,
+      -1.3996,
+      -0.0357,
       -8.18
     ],
     "max": [
-      1.3801,
-      2.8711,
-      8.18
+      1.3991,
+      2.8957,
+      8.1802
     ]
   },
   "collision": [

@@ -5,14 +5,20 @@
 #include "Fog.hlsli"
 
 // Mirrors Penumbra/src/Penumbra/Scene/LightUtils.h (perception uses the same falloff).
-float DistanceAttenuation(float distance, float range)
+float DistanceAttenuation(float distance, float range, float sourceRadius)
 {
 	if (range <= 0.0 || distance >= range)
 		return 0.0;
 	float ratio = distance / range;
 	float ratio4 = ratio * ratio * ratio * ratio;
 	float window = saturate(1.0 - ratio4);
-	return (window * window) / (distance * distance + 1.0);
+	return (window * window) / (distance * distance + sourceRadius * sourceRadius);
+}
+
+// A lamp's SourceRadius: a point light keeps it where a spot keeps its cone; a spot's is 1.
+float SourceRadius(GPULight light)
+{
+	return light.Type == LightPoint ? light.CosOuter : 1.0;
 }
 
 float SpotAttenuation(float3 lightToPoint, float3 spotDirection, float cosOuter, float cosInner)
@@ -251,7 +257,7 @@ float3 EvaluateLights(float3 P, float3 N, float3 V, float3 albedo, float metalli
 		if (!InsideRoom(i, P))
 			continue;
 		float3 L = toLight / max(distance, 1e-4);
-		float attenuation = DistanceAttenuation(distance, light.Range);
+		float attenuation = DistanceAttenuation(distance, light.Range, SourceRadius(light));
 		if (light.Type == LightSpot)
 			attenuation *= SpotAttenuation(-L, light.Direction, light.CosOuter, light.CosInner);
 		// A surface turned away from the lamp gets none of its light: no need to look at the shadow map.

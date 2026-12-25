@@ -19,7 +19,7 @@ VARIANTS = {"crypt": {"place": "crypt"}, "north": {"place": "north"}, "column": 
 
 STEP = 0.022    # metres between samples
 BEHIND = 0.03   # how far a surface runs on behind the one it meets
-WALL, FLOOR, VAULT, SHAFT = 0.028, 0.018, 0.024, 0.03  # the relief's depth in metres
+WALL, FLOOR, VAULT, SHAFT = 0.048, 0.03, 0.04, 0.05  # the relief's depth in metres
 
 
 def build(kit, place):
@@ -220,7 +220,7 @@ def crypt(kit):
         for at in lines:
             for a, b in zip(bays, bays[1:]):
                 works.rib(axis, at, a, b, spring, rise, width=0.26, depth=0.1, posts=False)
-    works.finish(walls=7000, floors=3200, vaults=4300)
+    works.finish(walls=8500, floors=4000, vaults=5000)
     kit.collide((0, 0, 0), (4, 0.01, 4))
 
 
@@ -239,7 +239,7 @@ def north(kit):
     works.floor((low, a, high, b), [("z", a)])
     for at in (-23.95, -18.5, -14.5, -10.6, -8.05):
         works.rib("z", at, low, high, plan.SPRING, plan.RISE)
-    works.finish(walls=3400, floors=1700, vaults=2200)
+    works.finish(walls=4200, floors=2100, vaults=2600)
     kit.collide((0, 0, 0), ((x1 - x0) / 2, 0.01, (z1 - z0) / 2))
 
 
@@ -266,7 +266,7 @@ def column(kit):
     # One repeat of the sheet round the shaft, so its stones close behind it.
     uv = np.stack([np.broadcast_to(turn / (2 * math.pi) * shaft.metres, y.shape), y], -1)
     shaft.sheet(points, normal, uv)
-    shaft.cut([1700, 700, 200], "shaft")
+    shaft.cut([2300, 800, 200], "shaft")
     kit.collide((0, plinth[1] / 2, 0), (plinth[0] / 2, plinth[1] / 2, plinth[0] / 2))
     kit.collide((0, height / 2, 0), (r, height / 2, r))
     kit.collide((0, height - abacus[1] / 2, 0), (abacus[0] / 2, abacus[1] / 2, abacus[0] / 2))

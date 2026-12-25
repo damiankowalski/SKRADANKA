@@ -10,7 +10,7 @@ target_compile_definitions(PenumbraTests PRIVATE
 
 # Each doctest test suite is registered separately so CTest reports them individually.
 set(PENUMBRA_TEST_SUITES Core Scene Serialization Assets Animation Physics Audio Scripting Perception Navigation World Mission
-    MissionOne Stim Automation InputScript Mcp Renderer Debug FogOfWar Fog Playtest)
+    MissionOne Stim Automation InputScript Mcp Renderer Debug FogOfWar Fog Look Playtest)
 foreach(suite ${PENUMBRA_TEST_SUITES})
     add_test(NAME Unit.${suite} COMMAND PenumbraTests --test-suite=${suite} --no-colors)
 endforeach()

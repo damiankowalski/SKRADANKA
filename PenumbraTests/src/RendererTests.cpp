@@ -2419,7 +2419,27 @@ TEST_SUITE("Renderer")
 		CHECK(puddle != noPuddle);
 		CHECK(peak(puddle) >= peak(noPuddle));
 		environment.Wetness = 0.0f; // dry: no puddle whatever the level
-		CHECK(peak(fixture.RenderFrame(camera)) < peak(noPuddle));
+		const std::vector<uint8_t> dried = fixture.RenderFrame(camera);
+		CHECK(peak(dried) < peak(noPuddle));
+
+		// A decal's own puddles, in a scene that is dry: water in the hollows inside its box, the rest untouched.
+		Entity pool = scene.CreateEntity("Pool");
+		pool.Transform().Translation = glint;
+		auto& decal = pool.AddComponent<DecalComponent>();
+		decal.HalfExtents = { 1.5f, 0.2f, 1.5f };
+		decal.Strength = 0.01f;
+		decal.Breakup = 0.0f;
+		decal.Puddles = 0.0f;
+		const float without = peak(fixture.RenderFrame(camera));
+		decal.Puddles = 0.6f;
+		const std::vector<uint8_t> pooled = fixture.RenderFrame(camera);
+		CHECK(peak(pooled) > 1.2f * without);
+		CHECK(luminance(pooled, aside) == doctest::Approx(luminance(dried, aside)).epsilon(0.02));
+		CHECK(provider.MarkedAlbedo(ground.GetUUID(), glint, 0.6f) == doctest::Approx(0.6f * WetAlbedo(1.0f))); // the guards: as gathered
+		ground.GetComponent<MaterialComponent>().MetallicRoughnessTexture.clear(); // no relief, no hollow: no water
+		const float flat = peak(fixture.RenderFrame(camera));
+		decal.Puddles = 0.0f;
+		CHECK(peak(fixture.RenderFrame(camera)) == doctest::Approx(flat));
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
@@ -2537,6 +2557,21 @@ TEST_SUITE("Renderer")
 		const float nan = std::numeric_limits<float>::quiet_NaN();
 		environment.ShadowTint = environment.HighlightTint = glm::vec3(nan);
 		environment.Saturation = environment.Contrast = environment.Vignette = environment.Grain = nan;
+		CHECK(fixture.RenderFrame(camera) == plain);
+		environment.ShadowTint = environment.HighlightTint = glm::vec3(1.0f);
+		environment.Saturation = environment.Contrast = 1.0f;
+		environment.Vignette = environment.Grain = 0.0f;
+
+		// A look volume: the same change, only while the camera stands in it.
+		Entity place = scene.CreateEntity("Look");
+		auto& look = place.AddComponent<LookVolumeComponent>();
+		look.HalfExtents = glm::vec3(3.0f);
+		look.EdgeFade = 0.5f;
+		look.BloomIntensity = 0.0f;
+		look.Vignette = 0.8f;
+		place.Transform().Translation = camera.Position;
+		CHECK(fixture.RenderFrame(camera) == vignetted);
+		place.Transform().Translation = camera.Position + glm::vec3(10.0f, 0.0f, 0.0f);
 		CHECK(fixture.RenderFrame(camera) == plain);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}

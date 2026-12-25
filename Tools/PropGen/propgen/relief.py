@@ -15,7 +15,7 @@ from mathutils.kdtree import KDTree
 
 ASSETS = Path(__file__).resolve().parents[3] / "DemoProject" / "Assets"
 FACE = 88        # the percentile of the heights that counts as a stone's face
-SHADE = 0.45     # how far the shading follows the new shape; the normal map, drawn over it, holds the same relief
+SHADE = 0.6      # how far the shading follows the new shape; the normal map, drawn over it, holds the same relief
 _heights = {}
 
 

@@ -116,6 +116,7 @@ namespace Penumbra {
 			glm::vec3 Direction{ 0.0f, -1.0f, 0.0f };
 			float Intensity = 0.0f; // luminance of colour * intensity
 			float Range = 0.0f;
+			float SourceRadius = 1.0f; // PointLightComponent::SourceRadius
 			float CosOuter = 0.0f;
 			float CosInner = 1.0f;
 			bool CastsShadows = true;

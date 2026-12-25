@@ -6,25 +6,25 @@
   "parameters": {
     "place": "crypt"
   },
-  "source_hash": "0fdd5223d6845b54",
+  "source_hash": "05287ae057b8e88c",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    20306,
-    7382,
-    4151
+    23306,
+    8580,
+    4066
   ],
   "bounds": {
     "min": [
-      -3.888,
-      -0.0309,
-      -3.8834
+      -3.9077,
+      -0.0333,
+      -3.9052
     ],
     "max": [
-      3.8826,
-      2.9822,
-      3.8837
+      3.9088,
+      2.9969,
+      3.9058
     ]
   },
   "collision": [

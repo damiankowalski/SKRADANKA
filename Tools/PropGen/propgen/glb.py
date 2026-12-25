@@ -101,6 +101,8 @@ def write(path, name, primitives, materials, assets_dir, generator="Penumbra Pro
         if spec.get("emissive"):
             # Lit from inside: the colour, brighter than 1 through KHR_materials_emissive_strength.
             material["emissiveFactor"] = [_f32(c) for c in spec["emissive"]]
+            if spec.get("emissive_map"):
+                material["emissiveTexture"] = texture(spec["emissive_map"])
             strength = spec.get("emissive_strength", 1.0)
             if strength != 1.0:
                 material["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": _f32(strength)}}

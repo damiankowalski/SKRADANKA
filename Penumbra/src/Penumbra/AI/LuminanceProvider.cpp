@@ -80,6 +80,7 @@ namespace Penumbra {
 			sample.Owner = entity.GetUUID();
 			sample.Position = m_Scene.GetWorldPosition(entity);
 			sample.Range = light.Range;
+			sample.SourceRadius = LightUtils::ClampSourceRadius(light.SourceRadius);
 			sample.Intensity = Math::Luminance(light.Color) * light.Intensity * LightUtils::Flicker(time, sample.Owner, light.Flicker);
 			// Point lights cast shadows for perception regardless of the render flag: NPCs must
 			// never see through walls just because a light is not rendering shadow maps.
@@ -270,7 +271,7 @@ namespace Penumbra {
 				if (distance >= light.Range || distance < Math::Epsilon || (light.Room && !InsideRoom(*light.Room, point, RoomMargin)))
 					continue;
 				toLight /= distance;
-				contribution = light.Intensity * LightUtils::DistanceAttenuation(distance, light.Range);
+				contribution = light.Intensity * LightUtils::DistanceAttenuation(distance, light.Range, light.SourceRadius);
 				if (light.Type == LightSample::Kind::Spot)
 					contribution *= LightUtils::SpotAttenuation(-toLight, light.Direction, light.CosOuter, light.CosInner);
 			}
@@ -303,7 +304,7 @@ namespace Penumbra {
 				if (distance >= light.Range || distance < Math::Epsilon || (light.Room && !InsideRoom(*light.Room, point, RoomMargin)))
 					continue;
 				toLight /= distance;
-				strength *= LightUtils::DistanceAttenuation(distance, light.Range);
+				strength *= LightUtils::DistanceAttenuation(distance, light.Range, light.SourceRadius);
 				if (light.Type == LightSample::Kind::Spot)
 					strength *= LightUtils::SpotAttenuation(-toLight, light.Direction, light.CosOuter, light.CosInner);
 			}
