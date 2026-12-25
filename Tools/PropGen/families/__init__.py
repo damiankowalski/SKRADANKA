@@ -10,7 +10,7 @@ ENGINE = "blender": its build(kit, **parameters) runs inside Blender (propgen/bl
 from . import (arch, bar, barrel, basket, beam, bed, bracket, bench, book, bookcase, bottle, bucket, candle, candlestick, cart, cask, chair, chest,
                cloth, column, crate, curtain, cutlery, door, fence, floor, frame, lantern, pottery, roof, sack, shelf, staff,
                sconce, stairs, still, stool, stove, table, tableware, tankard, timber, tool, vault, wall, weapon, weeds, wine_rack, ivy, planter,
-               shutter, bones, catacomb, tomb, tunnel)
+               shutter, bones, catacomb, tomb, tunnel, manor, furnishing, garden, food, loot)
 
 FAMILIES = {module.FAMILY: module for module in (crate, barrel, chest, table, chair, stool, bench, shelf, wine_rack, door, pottery, bucket,
                                                           candlestick, book, bookcase, tableware, bottle, candle, cutlery, basket, tool, frame,
@@ -18,4 +18,4 @@ FAMILIES = {module.FAMILY: module for module in (crate, barrel, chest, table, ch
                                                           wall, timber, beam, stairs, floor, roof, arch, vault, column, fence, bracket,
                                                           weapon, lantern, staff,
                                                           bar, cask, tankard, sconce, still, stove, weeds, ivy, planter, shutter, cart,
-                                                          bones, tomb, tunnel, catacomb)}
+                                                          bones, tomb, tunnel, catacomb, manor, furnishing, garden, food, loot)}

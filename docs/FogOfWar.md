@@ -42,6 +42,10 @@ posts stay lit whether he sees them or not.
 What the fog does not do (yet): it does not remember what was explored (everything unseen is shown dimmed,
 explored or not), and darkness in view is only as dark as the lighting makes it.
 
+**Lit mist stays lit.** Outdoors the volumetric fog between the thief and an unseen wall is in plain view even when the
+wall is not, so only the surface goes dark; the light the mist adds in front of it stays. Darkening both painted black
+patches over the glow around the yard's lamps.
+
 **Leaning** (Q / E held, `Scripts/Player.lua`): `Lean` moves the eye that many metres sideways, square to where
 the view faces (+ right, - left), so the thief sees past a corner without stepping out. The script keeps the eye
 out of walls (a sphere swept from his head), and moves the camera, the model (tilted from the feet) and the
@@ -63,6 +67,8 @@ silhouette points guards see by the same amount: his head and shoulders are out,
     compares its distance from the eye with the cube (5 taps; where that fails, the point `SeeOverHeight` above it,
     up to the eye, the same as `FogOfWarSystem::CanSee`), then blurs the result with the depth-aware SSAO
     blur so the edge of sight is a soft gradient;
+  - where volumetric fog is on, the pass raises the mask of an unseen pixel by the share of its light that is the mist's
+    (the integrated fog volume against the scene's colour);
   - the tonemap darkens and desaturates by that mask once bloom and exposure are applied, before the tone curve.
 * `FogCoverage` in `shaders/FogOfWar.hlsli` mirrors `FogOfWarView::Coverage`: change both or neither, or the
   guards drawn would not match the pixels lit.
@@ -79,7 +85,7 @@ performance overlay (F3) lists the CPU side as "fog of war".
 * Lua: `fog.active()`, `fog.can_see(pos or entity)`, `fog.coverage(pos)`, `fog.hidden(e)` (`ScriptingAPI.md`);
   a script can also change the component (`entity:set("FogOfWar", { ViewAngle = 90 })`, a potion of night sight).
 * Tests: `PenumbraTests/src/FogOfWarTests.cpp` (suite `FogOfWar`) and the GPU test "Fog of war darkens and
-  greys..." in `RendererTests.cpp`.
+  greys..." and "...not the mist in front of it" in `RendererTests.cpp`.
 
 Pictures (`docs/art/fogofwar/`, Stealth, the same spot with `ConeFromCamera` and `SeeOverHeight` off and on):
 `old_edges.png` / `new_edges.png` (the dark wedges at the screen's sides), `old_crate.png` / `new_crate.png` (the floor

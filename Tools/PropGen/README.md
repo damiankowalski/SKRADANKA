@@ -131,12 +131,17 @@ and their committed files checked.
 | ivy | patch, tall, corner (stems climbing a wall, dark leaves over a mass of darker blobs, thinning upwards; the pivot 3 cm in front of the wall) | 1236-3132 / 828-1980 / 36 |
 | planter | pot (clay, a shrub), tub (a half cask with a bush), window_box (herbs in a dark box under a sill) | 1102-1604 / 600-880 / 60-87 |
 | cart | leftovers (a two-wheeled handcart heaped with a feast's scraps; shafts at the back, at the hands' height) | 2126 / 854 / 144 |
-| shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge) | 240 / 72 / 24 |
+| shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge), manor_open, manor_closed (the manor's taller windows) | 240 / 72 / 24 |
 | bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 | bones | skull, skull_side, long, heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
 | catacomb | entry, crypt, east, north, ossuary, link, far, tunnel: the slice's catacombs as one continuous masonry (vaults, arches, niches) over the level's plan (`PLAN`, the same metres as `CATACOMB_PASSAGES`); LOD1, not drawn, is also the vaults' collision | 364-3604 / 236-1192 / 14-158 |
+| manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
+| furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
+| garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
+| food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
+| loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in

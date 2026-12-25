@@ -1,0 +1,60 @@
+# The manor's ground floor and yard with their final look (docs/research/VerticalSlice.md, package 5) as the owner walks them:
+# the garden door, the dining hall and its silver, the kitchen, the servants' stairs' foot, the hall, its carpet and the
+# great stairs, the drawing room, the yard, the front and the gate. The household is struck down first: this drive is
+# about the place. Run it windowed before handing it over:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Manor.jsonl
+{"wait": 0.5}
+{"press": "F1"}
+{"expect": "for _, n in ipairs({'TerraceWatch', 'HallGuard', 'UpperGuard', 'YardGuard', 'Scullion', 'Maid'}) do ai.knock_out(scene.find(n)) end return true", "message": "the household is struck down"}
+{"expect": "function aim(name, up) local p, s = scene.find('Player'), scene.find('Player'):script(); local t = scene.find(name):get_position() + vec3(0, up or 0, 0); for i = 1, 4 do local y = math.rad(s.yaw); local from = p:get_position() + vec3(math.cos(y) * 0.5, s.visual_height + 0.15, -math.sin(y) * 0.5); local d = (t - from):normalized(); s.yaw = math.deg(math.atan(-d.x, -d.z)); s.pitch = math.deg(math.asin(d.y)) end return true end return true", "message": "(he looks at things by their name)"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(45.5, 0.05, -5)); local s = p:script(); s.yaw = -90; s.pitch = -2; return true", "message": "he comes through the vines to the garden door"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/1_garden_door.png"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(51.4, 0.05, -6.9)); local s = p:script(); s.yaw = -75; s.pitch = -6; return true", "message": "he is in the dining hall"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/2_dining_hall.png"}
+{"budget": {"medium": {"frame_ms": 15, "gpu_ms": 14, "draws": 1700}, "high": {"frame_ms": 25, "gpu_ms": 23, "draws": 1700}}, "seconds": 2, "message": "the dining hall within its budget"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(55.0, 0.05, -6.0)); local s = p:script(); s.yaw = 180; s.pitch = -20; return aim('FeastGoblet')", "message": "he stands at the table"}
+{"wait": 0.4}
+{"screenshot": "build/drive/Manor/3_feast.png"}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return scene.find('FeastGoblet') == nil", "message": "F: the gold goblet is his"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(56.0, 0.05, -6.0)); local s = p:script(); s.yaw = 180; s.pitch = -20; return aim('SilverPlate2')", "message": "he stands before a plate"}
+{"wait": 0.4}
+{"press": "F"}
+{"wait": 0.3}
+{"expect": "return scene.find('SilverPlate2') == nil", "message": "F: the silver plate is his, no jug or candle in the way"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(56.9, 0.05, 9.0)); local s = p:script(); s.yaw = 30; s.pitch = -6; return true", "message": "he is in the kitchen"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/4_kitchen.png"}
+{"budget": {"medium": {"frame_ms": 15, "gpu_ms": 14, "draws": 1700}, "high": {"frame_ms": 25, "gpu_ms": 23, "draws": 1700}}, "seconds": 2, "message": "the kitchen within its budget"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(56.75, 0.05, 2.2)); local s = p:script(); s.yaw = 0; s.pitch = 0; s.yaw = 180; return true", "message": "he walks past the kitchen's shelves"}
+{"hold": "W", "seconds": 2.6}
+{"expect": "local p = scene.find('Player'):get_position(); return p.z > 6", "message": "the way along the table's dark side is free"}
+{"screenshot": "build/drive/Manor/5_kitchen_door.png"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(63.4, 0.05, 8.7)); local s = p:script(); s.yaw = -35; s.pitch = -3; return true", "message": "he is in the hall"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/6_hall.png"}
+{"budget": {"medium": {"frame_ms": 15, "gpu_ms": 14, "draws": 1700}, "high": {"frame_ms": 25, "gpu_ms": 23, "draws": 1700}}, "seconds": 2, "message": "the hall within its budget"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(66, 0.05, 5)); local s = p:script(); s.yaw = 0; s.pitch = -5; return true", "message": "he stands on the carpet"}
+{"wait": 0.2}
+{"expect": "local h = physics.raycast(scene.find('Player'):get_position() + vec3(0, 0.5, 0), vec3(0, -1, 0), 1.5, scene.find('Player')); return h ~= nil and h.entity ~= nil and h.entity:get('Surface').Material == 'Carpet'", "message": "a carpet to the feet as well"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(72, 0.05, 9.2)); local s = p:script(); s.yaw = 0; s.pitch = 5; return true", "message": "he is at the foot of the great stairs"}
+{"hold": "W", "seconds": 5.5}
+{"screenshot": "build/drive/Manor/7_stairs.png"}
+{"expect": "return scene.find('Player'):get_position().y > 3.5", "message": "up the great stairs, nothing in his way"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(66, 0.05, -1.4)); local s = p:script(); s.yaw = -40; s.pitch = -3; return true", "message": "he is in the drawing room"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/8_drawing_room.png"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(52.5, 0.05, 16.5)); local s = p:script(); s.yaw = -35; s.pitch = 2; return true", "message": "he is in the yard"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/9_yard.png"}
+{"budget": {"medium": {"frame_ms": 15, "gpu_ms": 14, "draws": 1700}, "high": {"frame_ms": 25, "gpu_ms": 23, "draws": 1700}}, "seconds": 2, "message": "the yard within its budget"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(66, 0.05, 17.5)); local s = p:script(); s.yaw = 0; s.pitch = 5; return true", "message": "he stands before the front door"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/10_front.png"}
+{"expect": "local p = scene.find('Player'); p:set_position(vec3(70, 0.05, 15.5)); local s = p:script(); s.yaw = -145; s.pitch = -2; return true", "message": "he looks to the gate"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Manor/11_gate.png"}
+{"budget": {"medium": {"frame_ms": 15, "gpu_ms": 14, "draws": 1700}, "high": {"frame_ms": 25, "gpu_ms": 23, "draws": 1700}}, "seconds": 2, "message": "the gate within its budget"}

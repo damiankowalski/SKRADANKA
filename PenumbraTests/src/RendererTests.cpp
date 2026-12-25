@@ -3041,6 +3041,50 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("Fog of war darkens what is not seen, not the mist in front of it")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		Test::CreateBox(scene, "Floor", { 0.0f, -0.5f, 0.0f }, { 20.0f, 0.5f, 20.0f }, glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		Test::CreateBox(scene, "Wall", { 0.0f, 1.5f, -3.1f }, { 3.0f, 1.5f, 0.1f }, glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+		Entity lit = Test::CreateBox(scene, "BehindWall", { -0.8f, 0.5f, -6.0f }, glm::vec3(0.5f), glm::vec4(1.0f), 1.0f);
+		lit.GetComponent<MaterialComponent>().EmissiveColor = glm::vec3(1.0f);
+		Entity sky = scene.CreateEntity("Environment");
+		auto& environment = sky.AddComponent<EnvironmentComponent>();
+		environment.FogColor = { 0.2f, 0.2f, 0.2f };
+		environment.FogDensity = 0.05f;
+
+		Entity thief = scene.CreateEntity("Thief");
+		thief.Transform().Translation = { 0.0f, 0.05f, 0.0f };
+		thief.AddComponent<CharacterControllerComponent>();
+		auto& fog = thief.AddComponent<FogOfWarComponent>();
+		fog.Brightness = 0.2f;
+		const glm::vec3 eye(0.0f, 9.0f, 4.0f), target(0.0f, 0.0f, -4.0f);
+		Entity cameraEntity = scene.CreateEntity("Camera");
+		cameraEntity.Transform().Translation = eye;
+		cameraEntity.Transform().Rotation = Math::LookRotation(target - eye);
+		cameraEntity.AddComponent<CameraComponent>();
+		const RenderCamera camera = RenderCamera::Perspective(eye, Math::LookRotation(target - eye), 60.0f,
+			static_cast<float>(RendererFixture::Width) / static_cast<float>(RendererFixture::Height), 0.1f, 100.0f);
+		const glm::uvec2 floor = RendererFixture::ToPixel(camera, { 1.2f, 0.0f, -5.5f });
+		const glm::uvec2 box = RendererFixture::ToPixel(camera, { -0.8f, 1.0f, -6.0f });
+
+		scene.OnRuntimeStart();
+		scene.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		const std::vector<uint8_t> fogged = fixture.RenderFrame(camera);
+		scene.GetFogOfWarSystem()->SetForcedOff(true);
+		scene.OnUpdateRuntime(Timestep(1.0f / 60.0f));
+		const std::vector<uint8_t> clear = fixture.RenderFrame(camera);
+		// The black floor behind the wall: all its light is the mist's, and it stays.
+		const float mist = RendererFixture::Pixel(clear, floor.x, floor.y).g;
+		CHECK(mist > 0.1f);
+		CHECK(RendererFixture::Pixel(fogged, floor.x, floor.y).g > mist * 0.85f);
+		// The glowing box beside it: its own light is dimmed.
+		CHECK(RendererFixture::Pixel(fogged, box.x, box.y).g < RendererFixture::Pixel(clear, box.x, box.y).g * 0.8f);
+		scene.OnRuntimeStop();
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("Fog of war: what a character carries on a bone never hides what lies behind it, a post there does")
 	{
 		RendererFixture fixture;

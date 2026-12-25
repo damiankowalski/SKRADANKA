@@ -115,6 +115,12 @@ namespace Penumbra {
 			{ "lighter", render.LighterObjects },
 			{ "resident_mb", round2(static_cast<double>(summary.ResidentBytes) / (1024.0 * 1024.0)) },
 		};
+		// The simulation's systems, per frame on average: what the guards' eyes, their walks and the scripts cost.
+		const SceneFrameProfile& systems = summary.Systems;
+		line["systems_ms"] = { { "scripts", round2(systems.Scripts) }, { "navigation", round2(systems.Navigation) }, { "physics", round2(systems.Physics) },
+			{ "contacts", round2(systems.Contacts) }, { "stims", round2(systems.Stims) }, { "perception", round2(systems.Perception) },
+			{ "smoke", round2(systems.Smoke) }, { "audio", round2(systems.Audio) }, { "ragdolls", round2(systems.Ragdolls) },
+			{ "animation", round2(systems.Animation) }, { "fog_of_war", round2(systems.FogOfWar) }, { "destruction", round2(systems.Destruction) } };
 		line["vram_mb"] = render.VideoMemoryBytes ? nlohmann::json(round2(static_cast<double>(*render.VideoMemoryBytes) / (1024.0 * 1024.0)))
 												  : nlohmann::json(nullptr);
 		if (!render.GpuPasses.empty())

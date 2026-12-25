@@ -180,6 +180,134 @@
 			"base_color": [1.0, 1.0, 1.0],
 			"note": "dressed sandstone blocks: voussoirs, quoins, columns"
 		},
+		"ashlar": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.8,
+			"base_color": [0.56, 0.56, 0.64],
+			"note": "the dressed stone weathered grey-brown: the manor's hall, its quoins, sills and cornices"
+		},
+		"render": {
+			"albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+			"normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+			"metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+			"metres_per_repeat": 4.0,
+			"base_color": [0.74, 0.67, 0.58],
+			"note": "old ochre render coming off in sheets: the manor's fronts"
+		},
+		"whitewash": {
+			"albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+			"normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+			"metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+			"metres_per_repeat": 3.0,
+			"base_color": [0.62, 0.56, 0.47],
+			"note": "limewash over plaster, gone yellow with smoke: the manor's kitchen, passages and plain rooms"
+		},
+		"panel_oak": {
+			"albedo": "Textures/WoodPanel/wood_panel_1000_albedo.png",
+			"normal": "Textures/WoodPanel/wood_panel_1000_normal.png",
+			"metallic_roughness": "Textures/WoodPanel/wood_panel_1000_mr.png",
+			"metres_per_repeat": 2.5,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "dark oak panelling, three panels across a repeat, four up: the manor's dining hall"
+		},
+		"wallpaper": {
+			"albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+			"normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+			"metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.8, 0.8, 0.8],
+			"note": "a faded blue-green paper, its pattern printed by hand: the manor's drawing room"
+		},
+		"flags_hall": {
+			"albedo": "Textures/StoneFloor/stone_floor_1000_albedo.png",
+			"normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
+			"metallic_roughness": "Textures/StoneFloor/stone_floor_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [1.0, 0.97, 0.9],
+			"note": "the floor's stone flags, larger and swept: the manor's hall"
+		},
+		"tiles_blue": {
+			"albedo": "Textures/CeramicTiles/ceramic_tiles_1002_albedo.png",
+			"normal": "Textures/CeramicTiles/ceramic_tiles_1002_normal.png",
+			"metallic_roughness": "Textures/CeramicTiles/ceramic_tiles_1002_mr.png",
+			"metres_per_repeat": 0.7,
+			"base_color": [0.55, 0.55, 0.55],
+			"note": "painted tiles, worn: the manor's bathroom"
+		},
+		"carpet_red": {
+			"albedo": "Textures/Rug/rug_2000_albedo.png",
+			"normal": "Textures/Rug/rug_2000_normal.png",
+			"metallic_roughness": "Textures/Rug/rug_2000_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 1.0, 1.0],
+			"note": "a red knotted carpet: the manor's hall and upholstery"
+		},
+		"glass_lit": {
+			"base_color": [0.1, 0.06, 0.03],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.55, 0.22],
+			"emissive_strength": 0.6,
+			"note": "a window with a light behind it, seen from outside at night"
+		},
+		"water": {
+			"base_color": [0.02, 0.028, 0.03],
+			"roughness": 0.06,
+			"metallic": 0.0,
+			"note": "still dark water in a fountain's basin"
+		},
+		"soot_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1002_mr.png",
+			"metres_per_repeat": 1.0,
+			"base_color": [0.35, 0.33, 0.31],
+			"note": "a firebox's stones under years of soot"
+		},
+		"crust": {
+			"base_color": [0.36, 0.19, 0.08],
+			"roughness": 0.85,
+			"metallic": 0.0,
+			"note": "a loaf's crust"
+		},
+		"crumb": {
+			"base_color": [0.62, 0.48, 0.3],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "the crumb where the crust burst"
+		},
+		"cheese": {
+			"base_color": [0.62, 0.44, 0.17],
+			"roughness": 0.65,
+			"metallic": 0.0,
+			"note": "a hard yellow cheese"
+		},
+		"roast": {
+			"base_color": [0.24, 0.09, 0.035],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"note": "roast meat, glazed"
+		},
+		"bone_white": {
+			"base_color": [0.55, 0.5, 0.4],
+			"roughness": 0.7,
+			"metallic": 0.0,
+			"note": "clean bones on a plate"
+		},
+		"apple": {
+			"base_color": [0.34, 0.05, 0.03],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"note": "red apples"
+		},
+		"apple_green": {
+			"base_color": [0.26, 0.28, 0.07],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"note": "green apples"
+		},
 		"flags": {
 			"albedo": "Textures/StoneFloor/stone_floor_1000_albedo.png",
 			"normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
@@ -387,6 +515,28 @@
 			"roughness": 0.4,
 			"metallic": 1.0,
 			"note": "tarnished copper: the tavern's still and its pipes (no texture yet)"
+		},
+		"gold": {
+			"base_color": [1.0, 0.74, 0.32],
+			"roughness": 0.35,
+			"metallic": 1.0,
+			"emissive": [1.0, 0.7, 0.28],
+			"emissive_strength": 0.06,
+			"note": "gold worth stealing, with a glint of its own in the dark"
+		},
+		"silver_bright": {
+			"base_color": [0.78, 0.78, 0.76],
+			"roughness": 0.35,
+			"metallic": 0.9,
+			"emissive": [0.8, 0.82, 0.85],
+			"emissive_strength": 0.05,
+			"note": "polished silver worth stealing, with a glint of its own in the dark"
+		},
+		"bronze_bell": {
+			"base_color": [0.5, 0.36, 0.17],
+			"roughness": 0.45,
+			"metallic": 0.95,
+			"note": "an alarm bell's bronze"
 		},
 		"silver": {
 			"base_color": [0.62, 0.6, 0.55],

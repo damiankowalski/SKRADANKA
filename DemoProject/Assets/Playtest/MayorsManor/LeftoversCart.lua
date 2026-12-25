@@ -19,7 +19,7 @@ return {
         { to = vec3(60, 0, 9.2), label = "through the kitchen to the back stairs" },
         { to = vec3(60, 2.1, 6.0), label = "up the servants' stairs, below the landing" },
         { wait_for = "HallGuard", away = 12, timeout = 120, label = "until the hall guard has gone back down" },
-        { wait_for = "UpperGuard", away = 12, timeout = 120, label = "until the upstairs guard walks off east" },
+        { wait_for = { "UpperGuard", "Maid" }, away = 12, timeout = 180, label = "until the upstairs guard and the maid are off east" },
         { use = "Ledger", label = "the ledger in the library" },
         { use = "Inkwell", label = "the gold inkwell" },
         { to = vec3(59.2, 4, -1.8), label = "beside the library door (away from its hinge), behind the wall" },

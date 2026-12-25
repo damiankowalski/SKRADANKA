@@ -15,8 +15,8 @@ other rooms) follows it.
 | 2 | The leftovers cart: hiding in it, the bell, a guard who hauls it out, the ending; keys | M | done |
 | 3 | Checkpoints | S-M | done |
 | 4 | The catacombs' final look | M | done |
-| 5 | The manor's kitchen, dining hall, hall and yard | M | next |
-| 6 | The library and the story's end | S-M | |
+| 5 | The manor's kitchen, dining hall, hall and yard | M | done |
+| 6 | The library and the story's end | S-M | next |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
 
@@ -104,3 +104,34 @@ The blockout's plan, ways, watchman, loot and checkpoints stay; what is seen is 
   in the same times as before.
 * **Cost** on the owner's M1 Pro, windowed at 1600 x 900: about 1 ms of GPU more on Medium (8.3-8.7 to
   9.5-9.8 ms) and 1.4 ms on High (10.9-12.6 to 13.0-13.8 of the 23 ms the target card has).
+
+## Package 5: the manor's ground floor and yard
+
+The blockout's rooms, doors, patrols, loot and checkpoints stay; the house is drawn over them by PropGen's scripts
+(families `manor`, `furnishing`, `garden`, `food`, `loot`; nothing downloaded). The plan is one table, `manor.py`'s, read
+by the level and by the models.
+
+* **The dining hall** after the feast: the long table with what was left on it, a sideboard, oak panelling, paintings.
+  **The kitchen**: the hearth and its fire, the work table, shelves of crockery, casks and sacks, a tiled floor.
+  **The hall**: flagstones, a red carpet, a ring of candles, the mayor's portrait, the great stairs with their rail.
+  **The yard and garden**: muddy cobbles, hedges, the fountain, stone walls, an oak gate, shutters and ivy on the fronts.
+  The drawing room, bathroom and cloakroom have a few pieces; the first floor has plain walls and floors until package 6.
+* **Drawn and solid agree**: the plan's boxes stay as the collision and as what the guards' eyes meet, each side of a wall
+  with the mean colour of what is drawn on it. What lies on the tables has no collision: it must not take the thief's hand
+  from the silver.
+* **Light**: bounce light in every ground-floor room, warmer and stronger lamps, each burning on something.
+  The candles cannot be put out yet.
+* **What changed for play.** The carpet is quiet underfoot. The great stairs' rail stops the thief. The scullion stands
+  70 cm nearer the hearth, so he walks round the table on the fire's side, both ways.
+  **The ground floor is riskier**: lit walls show a dark figure. From the same spots a guard's stimulus in the hall is
+  1.7-4.5 times the blockout's; at the feast table it reaches 2.6 against the sideboard's candles (0.1), and in the drawing
+  room and the kitchen's far side, black before, 0.4-1.6 (from 1 on he registers the thief). The garden is as it
+  was, the yard by the house up to 1.8 times, the first floor no worse.
+* **The playtester**, 20 seeds a route: 19/20 on both (20/20 before). In the one lost seed the maid sees him on his way to
+  the library, where she had come as close to it in the blockout. The runs take 8:36 and 8:21 (5:23 and 5:12): the hall
+  guard and the maid walk round the furniture, fall a few seconds out of the old step, and the bot waits upstairs for the
+  next gap. It now waits for the maid too, and passes by the hearth.
+* **Checked by** `Drives/Manor.jsonl` (with the frame budget) and `MissionOneTests`.
+* **Cost** on the owner's M1 Pro, windowed at 1600 x 900: Medium's GPU goes from 7.1-10.4 to 7.9-11.6 ms (0.7-2.9 more a
+  view), the frame at most 11.7 of the 16.7 that 60 a second leave; High 11.4-16.7 of the 23 ms the target card has. 370-1440
+  draws, 170-670 before: rooms behind walls are drawn too, also from the crypt and the tunnel below (890-1020).

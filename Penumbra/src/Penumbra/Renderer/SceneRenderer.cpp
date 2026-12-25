@@ -431,9 +431,8 @@ namespace Penumbra {
 		std::map<std::array<nvrhi::ITexture*, 4>, nvrhi::BindingSetHandle> MaterialSets;
 		std::unordered_map<nvrhi::ITexture*, nvrhi::BindingSetHandle> CutoutSets; // by albedo texture
 		nvrhi::IBindingSet* GetCutoutSet(nvrhi::ITexture* albedo);
-		std::map<std::tuple<std::tuple<nvrhi::ITexture*, int, int>, std::tuple<nvrhi::ITexture*, int, int>, std::tuple<nvrhi::ITexture*, int, int>>,
-			nvrhi::BindingSetHandle>
-			PostSets;
+		using SampledTextureKey = std::tuple<nvrhi::ITexture*, int, int>;
+		std::map<std::tuple<SampledTextureKey, SampledTextureKey, SampledTextureKey, SampledTextureKey>, nvrhi::BindingSetHandle> PostSets;
 		uint64_t AssetGeneration = 0;
 
 		std::vector<DrawItem> Draws;
@@ -479,7 +478,7 @@ namespace Penumbra {
 		void CreateFogVolumes(const SceneRendererSettings& settings);
 
 		nvrhi::IBindingSet* GetMaterialSet(nvrhi::ITexture* albedo, nvrhi::ITexture* normal, nvrhi::ITexture* metallicRoughness, nvrhi::ITexture* emissive);
-		nvrhi::IBindingSet* GetPostSet(SampledTexture t0 = {}, SampledTexture t1 = {}, SampledTexture t2 = {});
+		nvrhi::IBindingSet* GetPostSet(SampledTexture t0 = {}, SampledTexture t1 = {}, SampledTexture t2 = {}, SampledTexture t3 = {});
 		enum class ViewSetKind { Lit, Prepass, Contact };
 		void PlaceBounceProbes(std::vector<std::shared_ptr<const BounceGrid>> grids);
 		nvrhi::IBindingSet* GetViewSet(ViewSetKind kind = ViewSetKind::Lit);
@@ -607,7 +606,7 @@ namespace Penumbra {
 			desc.visibility = ST::All;
 			desc.bindings = { nvrhi::BindingLayoutItem::VolatileConstantBuffer(0), nvrhi::BindingLayoutItem::PushConstants(1, sizeof(GPU::PostConstants)),
 				nvrhi::BindingLayoutItem::Texture_SRV(0), nvrhi::BindingLayoutItem::Texture_SRV(1), nvrhi::BindingLayoutItem::Texture_SRV(2),
-				nvrhi::BindingLayoutItem::Sampler(0), nvrhi::BindingLayoutItem::Sampler(1) };
+				nvrhi::BindingLayoutItem::Texture_SRV(3), nvrhi::BindingLayoutItem::Sampler(0), nvrhi::BindingLayoutItem::Sampler(1) };
 			PostLayout = Device->createBindingLayout(desc);
 		}
 		{
@@ -1252,7 +1251,7 @@ namespace Penumbra {
 		return CutoutSets.emplace(albedo, set).first->second;
 	}
 
-	nvrhi::IBindingSet* SceneRenderer::Impl::GetPostSet(SampledTexture t0, SampledTexture t1, SampledTexture t2)
+	nvrhi::IBindingSet* SceneRenderer::Impl::GetPostSet(SampledTexture t0, SampledTexture t1, SampledTexture t2, SampledTexture t3)
 	{
 		auto fill = [&](SampledTexture& t) {
 			if (!t.Texture)
@@ -1261,7 +1260,8 @@ namespace Penumbra {
 		fill(t0);
 		fill(t1);
 		fill(t2);
-		const auto key = std::make_tuple(t0.Key(), t1.Key(), t2.Key());
+		fill(t3);
+		const auto key = std::make_tuple(t0.Key(), t1.Key(), t2.Key(), t3.Key());
 		if (const auto it = PostSets.find(key); it != PostSets.end())
 			return it->second;
 
@@ -1272,7 +1272,7 @@ namespace Penumbra {
 		};
 		nvrhi::BindingSetDesc desc;
 		desc.bindings = { nvrhi::BindingSetItem::ConstantBuffer(0, ViewBuffer), nvrhi::BindingSetItem::PushConstants(1, sizeof(GPU::PostConstants)),
-			item(0, t0), item(1, t1), item(2, t2), nvrhi::BindingSetItem::Sampler(0, LinearClamp), nvrhi::BindingSetItem::Sampler(1, PointClamp) };
+			item(0, t0), item(1, t1), item(2, t2), item(3, t3), nvrhi::BindingSetItem::Sampler(0, LinearClamp), nvrhi::BindingSetItem::Sampler(1, PointClamp) };
 		nvrhi::BindingSetHandle set = Device->createBindingSet(desc, PostLayout);
 		return PostSets.emplace(key, set).first->second;
 	}
@@ -2662,7 +2662,9 @@ namespace Penumbra {
 			constants.Params2 = glm::vec4(fogView->AwarenessRadius, eyeNear, eyeFar, 0.0f);
 			constants.Params3 = glm::vec4(fogView->ConeOrigin.value_or(fogView->Eye), fogView->SeeOverHeight);
 			impl.DrawFullscreen(impl.FogMaskPipeline, impl.FogMaskFramebuffer,
-				impl.GetPostSet({ impl.Depth }, { impl.EyeDepth, -1, nvrhi::TextureDimension::TextureCube }), constants, m_RenderWidth, m_RenderHeight);
+				impl.GetPostSet({ impl.Depth }, { impl.EyeDepth, -1, nvrhi::TextureDimension::TextureCube }, { impl.HDR },
+					{ impl.FogIntegrated, -1, nvrhi::TextureDimension::Texture3D }),
+				constants, m_RenderWidth, m_RenderHeight);
 			// Depth-aware blur (the SSAO one), with wide steps: the edge of sight is a soft gradient.
 			const float step = std::max(1.0f, static_cast<float>(m_RenderHeight) / 540.0f) * 2.0f;
 			GPU::PostConstants blur;

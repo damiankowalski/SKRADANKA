@@ -369,10 +369,51 @@ TEST_SUITE("MissionOne")
 		{
 			INFO(small);
 			const Penumbra::Entity entity = manor.Entity(small);
-			const glm::vec3 half = entity.GetComponent<BoxColliderComponent>().HalfExtents * entity.GetComponent<TransformComponent>().Scale;
+			const TransformComponent& place = entity.GetComponent<TransformComponent>();
+			const glm::vec3 box = entity.GetComponent<BoxColliderComponent>().HalfExtents * place.Scale;
+			const glm::vec3 half = glm::abs(glm::mat3_cast(place.Rotation) * box); // the key lies on its side
 			CHECK(half.x >= 0.095f);
 			CHECK(half.z >= 0.095f);
 		}
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's manor as drawn: the silver is in reach, the furniture leaves the ways free, every lamp burns on something")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		// From where the thief stands at the table nothing on it is in his hand's way.
+		for (const std::string loot : { "SilverPlate1", "SilverPlate2", "SilverPlate3", "FeastGoblet" })
+		{
+			INFO(loot);
+			const std::string hit = manor.Lua(std::format("local t = scene.find('{}'):get_position() + vec3(0, 0.015, 0); local from = vec3(t.x, 1.5, -6.0); "
+														  "local h = physics.raycast(from, (t - from):normalized(), 3); return h and h.entity and h.entity:get_name() == '{}'", loot, loot));
+			CHECK(hit == "true");
+		}
+		// Up the great stairs from the hall, not round by the kitchen; round the kitchen's table by the hearth as well.
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(66, 0, 6), vec3(71, 4, 1.8))")) < 14.0f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54.3, 0, 2), vec3(52.4, 0, 7))")) < 8.0f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54, 0, 1), vec3(57.4, 0, 9))")) < 10.5f);
+		// The hall's carpet is one to the feet too.
+		CHECK(manor.Lua("local h = physics.raycast(vec3(66, 0.5, 2), vec3(0, -1, 0), 1); return h.entity:get('Surface').Material == 'Carpet'") == "true");
+		// A flame or a lantern where each lamp is, and none of the blockout's glowing cubes.
+		auto& registry = manor.SceneInstance.GetRegistry();
+		for (const std::string light : { "DiningCandles", "HallLamp", "KitchenHearthLight", "FireplaceLight", "BackStairsLamp", "BathLamp", "CorridorLamp1",
+				 "CorridorLamp2", "LibraryLamp", "BedsideCandle", "MaidCandle", "KitchenDoorLamp", "FrontDoorLamp1", "FrontDoorLamp2", "GateLamp1", "GateLamp2" })
+		{
+			INFO(light);
+			Penumbra::Entity lamp = manor.SceneInstance.FindEntityByName(light);
+			REQUIRE(lamp);
+			const glm::vec3 at = manor.SceneInstance.GetWorldPosition(lamp);
+			float nearest = 1e9f;
+			for (auto [handle, flame] : registry.view<FlameComponent>().each())
+				nearest = std::min(nearest, glm::distance(at, manor.SceneInstance.GetWorldPosition(Penumbra::Entity(handle, &manor.SceneInstance))));
+			for (auto [handle, mesh] : registry.view<MeshComponent>().each())
+				if (mesh.Mesh.find("lantern") != std::string::npos)
+					nearest = std::min(nearest, glm::distance(at, manor.SceneInstance.GetWorldPosition(Penumbra::Entity(handle, &manor.SceneInstance))));
+			CHECK(nearest < 1.05f);
+		}
+		CHECK(!manor.SceneInstance.FindEntityByName("Glow").HasComponent<MeshComponent>());
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 

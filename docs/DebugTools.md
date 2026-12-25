@@ -25,8 +25,9 @@ upscaling (`scale100`: none; `docs/Rendering.md`, "Upscaling"). F1 (the game's c
 `--perf-out <file>` writes the performance tool's numbers twice a second as JSON lines (the game's clock, frame,
 update, CPU render and GPU times, the GPU's time by pass (`gpu_passes`), draw calls, triangles, shadow views drawn and
 shadow maps brought up to date by a copy (`shadow_copies`), culled objects, lamps left out, the most lamps one pixel
-loops over (`cluster_lights_max`), memory, graphics memory and the
-thief's position); `Tools/Playtest/benchmark.py` reads them along a playtester route (docs/Playtest.md, "Benchmark").
+loops over (`cluster_lights_max`), memory, graphics memory, the
+thief's position and the simulation's time by system (`systems_ms`: scripts, navigation, physics, perception and the rest,
+so what the guards cost)); `Tools/Playtest/benchmark.py` reads them along a playtester route (docs/Playtest.md, "Benchmark").
 
 ## Size, sharpness and the user's settings
 
