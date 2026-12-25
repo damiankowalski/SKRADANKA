@@ -23,9 +23,22 @@ def _pad(data, byte=b"\x00"):
     return data + byte * ((4 - len(data) % 4) % 4)
 
 
-def write(path, name, primitives, materials, assets_dir, generator="Penumbra PropGen"):
+def weld(positions, normals, uvs, indices):
+    """The same triangles with every corner that is equal in all it holds stored once."""
+    seen, order, corners = {}, [], []
+    for i in indices:
+        corner = (positions[i], normals[i], uvs[i])
+        place = seen.setdefault(corner, len(order))
+        if place == len(order):
+            order.append(corner)
+        corners.append(place)
+    return [c[0] for c in order], [c[1] for c in order], [c[2] for c in order], corners
+
+
+def write(path, name, primitives, materials, assets_dir, generator="Penumbra PropGen", shared=False):
     """`primitives`: {material name: (positions, normals, uvs, indices)} (Prop.primitives); `materials`: config.json's
-    "materials"; texture paths there are relative to `assets_dir`."""
+    "materials"; texture paths there are relative to `assets_dir`. `shared`: equal corners
+    are stored once (weld): worth it for a dense mesh, a third of its vertices."""
     path = os.fspath(path)
     gltf = {"asset": {"version": "2.0", "generator": generator}, "scene": 0, "scenes": [{"nodes": [0]}],
             "nodes": [{"name": name, "mesh": 0}], "meshes": [{"name": name, "primitives": []}],
@@ -71,6 +84,8 @@ def write(path, name, primitives, materials, assets_dir, generator="Penumbra Pro
         positions, normals, uvs, indices = primitives[material_name]
         if not indices:
             continue
+        if shared:
+            positions, normals, uvs, indices = weld(positions, normals, uvs, indices)
         spec = materials[material_name]
         pbr = {"baseColorFactor": list(spec.get("base_color", [1, 1, 1])) + [1.0], "metallicFactor": 1.0,
                "roughnessFactor": 1.0}

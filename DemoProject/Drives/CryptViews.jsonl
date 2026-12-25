@@ -1,0 +1,36 @@
+# The crypt from fixed places, without the HUD, the thief and the fog of war, to compare its picture and its cost from one
+# change to the next (docs/Grafika-krypta.md, "Views"; vertical field of view 43 degrees). View 1 in three states: the candles
+# lit, the crypt's own candle put out, the watchman walking through with his lantern. View 4 is the Catacombs drive's 2_crypt
+# as the thief stands there. More is drawn than in play (the fog of war hides nothing here), so the draw limit is wider than the
+# Catacombs drive's, which is the budget. Windowed, on Medium and on High (the budget lines log the frame and GPU times):
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --no-vsync --quality high --drive DemoProject/Drives/CryptViews.jsonl
+{"wait": 0.5}
+{"expect": "local w = scene.find('CryptWatch'); w:set_position(vec3(23, -3.95, -20)); w:script().walk_speed = 0; return true", "message": "the watchman waits far away"}
+{"expect": "for _, n in ipairs({'Player', 'Mission'}) do scene.find(n):script().on_update = function() end end scene.find('Player'):remove('FogOfWar'); scene.find('Player'):set_position(vec3(-1.0, -3.95, -4.75)); scene.find('Camera'):set('Camera', {VerticalFOV = 43}); function view(x, y, z, yaw, pitch) local c = scene.find('Camera'); c:set_position(vec3(x, y, z)); c:set_rotation(vec3(pitch, yaw, 0)); return true end return true", "message": "no HUD, no thief, a camera that stays"}
+{"expect": "return view(7.65, -2.58, -1.15, -7, -2)", "message": "view 1: the crypt towards the north passage"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CryptViews/1a_lit.png"}
+{"budget": {"medium": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}, "high": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}}, "seconds": 3, "message": "view 1, lit"}
+{"expect": "stim.set_lights(scene.find('CryptStand'), false); return true", "message": "the crypt's own candle is put out"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CryptViews/1b_out.png"}
+{"expect": "stim.set_lights(scene.find('CryptStand'), true); return true", "message": "and lit again"}
+{"expect": "return view(8.0, -2.4, -6.0, 0, -9)", "message": "view 2: the passage"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CryptViews/2_passage.png"}
+{"budget": {"medium": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}, "high": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}}, "seconds": 3, "message": "view 2"}
+{"expect": "return view(6.7, -3.0, -3.3, -34, -20)", "message": "view 3: the floor and a column's foot"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CryptViews/3_floor.png"}
+{"budget": {"medium": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}, "high": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}}, "seconds": 3, "message": "view 3"}
+{"expect": "scene.find('Camera'):set('Camera', {VerticalFOV = 65}); return view(5.5, -2.45, -6.9, -120, -5)", "message": "view 4: across the crypt, as the player sees it"}
+{"wait": 1.0}
+{"screenshot": "build/drive/CryptViews/4_across.png"}
+{"budget": {"medium": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}, "high": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}}, "seconds": 3, "message": "view 4"}
+{"expect": "scene.find('Camera'):set('Camera', {VerticalFOV = 43}); local w = scene.find('CryptWatch'); w:set_position(vec3(8.0, -3.95, -13.5)); w:set_rotation(vec3(0, 180, 0)); w:script().index = 3; w:script().walk_speed = 1.4; return view(8.0, -2.4, -6.0, 0, -9)", "message": "view 2 again: the watchman comes down the passage"}
+{"wait": 1.8}
+{"screenshot": "build/drive/CryptViews/2b_watchman.png"}
+{"expect": "return view(7.65, -2.58, -1.15, -7, -2)", "message": "view 1 again: he comes to the crypt"}
+{"wait": 0.6}
+{"screenshot": "build/drive/CryptViews/1c_watchman.png"}
+{"budget": {"medium": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}, "high": {"frame_ms": 33, "gpu_ms": 33, "draws": 1800}}, "seconds": 2, "message": "the watchman's lantern in the crypt"}

@@ -2401,6 +2401,7 @@ def shifted_east(doc, distance, build):
 CATACOMB_ALBEDO = {"stone": (0.105, 0.104, 0.083), "dark": (0.048, 0.058, 0.057), "mossy": (0.078, 0.082, 0.061),
                    "ossuary": (0.119, 0.09, 0.051), "rock": (0.061, 0.062, 0.048), "flags": (0.099, 0.101, 0.088)}
 CATACOMB_Y = -4.0
+DENSE_MASONRY = ("crypt", "north")  # places drawn by PropGen's masonry family
 
 
 def catacomb_stone(x, z):
@@ -2427,12 +2428,13 @@ def stone_prop(doc, family, variant, position, yaw=0.0, name=None, **options):
     return prop
 
 
-def catacomb_flame(doc, name, holder, height, intensity, light_range, size=0.08, shadows=True):
-    """A lit candle's flame and light, `height` over the pivot of what holds it."""
-    flame = doc.add(f"{name}Flame", holder, Transform=transform((0, height + 0.005, 0)),
+def catacomb_flame(doc, name, holder, height, intensity, light_range, size=0.08, shadows=True, color=(1.0, 0.7, 0.4),
+                   at=(0.0, 0.0)):
+    """A lit candle's flame and light, `height` over the pivot of what holds it (`at` metres off it, x and z)."""
+    flame = doc.add(f"{name}Flame", holder, Transform=transform((at[0], height + 0.005, at[1])),
                     Flame={"Height": size, "Radius": size * 0.3, "Intensity": 4.0})
     doc.add(name, flame, Transform=transform((0, 0.075, 0)),
-            PointLight={"Color": [1.0, 0.7, 0.4], "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": shadows})
+            PointLight={"Color": list(color), "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": shadows})
 
 
 def slice_catacombs(doc):
@@ -2451,7 +2453,8 @@ def slice_catacombs(doc):
         drawn_elsewhere(entity, CATACOMB_ALBEDO[catacomb_stone(x, z) if "Wall" in name else "flags"])
     for place in catacomb.VARIANTS:
         x, z = catacomb.origin(place)
-        shell = stone_prop(doc, "catacomb", place, (x, y, z), name=f"Catacomb_{place}")
+        # The crypt and the passage seen from it are drawn from the dense masonry; what is solid is the same.
+        shell = stone_prop(doc, "masonry" if place in DENSE_MASONRY else "catacomb", place, (x, y, z), name=f"Catacomb_{place}")
         doc.entities[:] = [e for e in doc.entities if e.get("Parent") != shell]  # its floor and walls are the boxes above
         # The vaults, arches and niches hang inside those boxes: their middle level of detail, not drawn, stops the camera,
         # bolts and eyes. A centimetre low, so feet and the light's rays meet the boxes' floor and never two at once.
@@ -2463,11 +2466,12 @@ def slice_catacombs(doc):
 
     # The crypt: four columns under the vaults, the sarcophagus, a candle on a tall iron stand in the corner.
     for index, (x, z) in enumerate(catacomb.columns()):
-        stone_prop(doc, "column", "crypt", (round(x, 3), y, round(z, 3)), name=f"CryptColumn{index + 1}")
-    stone_prop(doc, "tomb", "sarcophagus", (-8, y, -2), name="Sarcophagus")
+        stone_prop(doc, "masonry", "column", (round(x, 3), y, round(z, 3)), yaw=90 * index, name=f"CryptColumn{index + 1}")
+    stone_prop(doc, "masonry", "sarcophagus", (-8, y, -2), name="Sarcophagus")
     stand = prop_provenance("candlestick", "pricket")["bounds"]["max"][1]
     crypt = add_prop(doc, "candlestick", "pricket", (-4.6, y, -7.4), name="CryptStand", shadows=False)
-    catacomb_flame(doc, "CryptCandle", crypt, stand, 6.5, 9.0)
+    catacomb_flame(doc, "CryptCandle", crypt, stand, 6.5, 9.0, color=CRYPT_FLAME)
+    crypt_light(doc)
 
     # The niches: two ledges of skulls over stacked bones, against their backs; room for a thief before them.
     for index, (x0, z0, x1, z1) in enumerate(CATACOMB_NICHES):
@@ -2529,9 +2533,42 @@ def slice_catacombs(doc):
     catacomb_decals(doc)
 
 
+# The crypt's light (docs/Grafika-krypta.md, stage 1): candles warmer than the passages', against the moon. The watchman's
+# lantern there is warmer than the watch's (LANTERN_LIGHT), as bright to the guards' eyes: the same luminance.
+CRYPT_FLAME, CRYPT_MOON = (1.0, 0.5, 0.17), (0.39, 0.54, 1.0)
+CRYPT_LANTERN = {"Color": [1.0, 0.61, 0.27], "Intensity": 38.8}
+
+
+def crypt_light(doc):
+    """The crypt's second warm place, candles by a skull on the sarcophagus; its cold one, moonlight through a grating in
+    the north passage's vault; and the mist that carries both, lying low in the crypt and standing in the passage."""
+    y = CATACOMB_Y
+    lid = y + 0.99
+    cluster = add_prop(doc, "candle", "cluster", (-8.3, lid, -2.72), name="TombCandles", shadows=False)
+    # The cluster's tallest candle carries the light, the other two (Tools/PropGen/families/candle.py) a flame of their own.
+    catacomb_flame(doc, "TombCandle", cluster, 0.206, 1.2, 3.0, size=0.06, color=CRYPT_FLAME, at=(-0.035, 0.02))
+    for index, (x, z, height) in enumerate(((0.04, 0.025, 0.136), (0.0, -0.04, 0.086))):
+        doc.add(f"TombFlame{index + 1}", cluster, Transform=transform((x, height + 0.005, z)),
+                Flame={"Height": 0.05, "Radius": 0.015, "Intensity": 4.0})
+    for name, kind, x, z, yaw in (("TombSkull", "skull", -7.95, -2.8, 165), ("TombBone", "long", -7.75, -2.35, 70)):
+        relic = stone_prop(doc, "bones", kind, (x, lid, z), yaw=yaw, name=name)
+        doc.entities[:] = [e for e in doc.entities if e.get("Parent") != relic]
+    # Deep in the passage, by its candle: the first metres from the crypt stay dark, a thief's way past the watchman.
+    grating = stone_prop(doc, "grating", "vault", (-8, y + 2.7, -16.5), name="CryptGrating", shadows=False)
+    doc.add("CryptMoon", grating, Transform=transform((0, -0.12, 0)),
+            PointLight={"Color": list(CRYPT_MOON), "Intensity": 7.0, "Range": 6.5, "Flicker": 0.0, "CastShadows": True})
+    for name, center, half, density, fade in (("CryptMist", (-8, y + 0.35, -4), (4.0, 0.55, 4.0), 0.028, 0.5),
+                                              ("PassageMist", (-8, y + 1.2, -13.5), (1.0, 1.6, 6.5), 0.009, 0.8)):
+        doc.add(name, Transform=transform(center), FogVolume={"HalfExtents": list(half), "Density": density, "EdgeFade": fade})
+    wet = {"Color": [0.03, 0.03, 0.028], "Strength": 0.35, "Softness": 0.5, "Breakup": 0.7, "NoiseScale": 0.5, "Wetness": 0.8}
+    for index, (x, z, hx, hz) in enumerate(((-8.0, -6.2, 1.2, 2.0), (-9.6, -3.6, 1.4, 1.2), (-6.0, -4.4, 1.2, 1.6), (-8.0, -11.5, 0.8, 2.6))):
+        doc.add(f"CryptWet{index + 1}", Transform=transform((x, y, z)), Decal={**wet, "HalfExtents": [hx, 0.15, hz]})
+
+
 # No sky reaches down there, but a passage in full black cannot be played: a share of the night's faint light stands for
-# eyes used to the dark.
-CATACOMB_SKY, CATACOMB_BOUNCE = 1.0, 0.3
+# eyes used to the dark. Halved (1.0 before) so that the crypt's dark is not grey; the catacombs are one Room, so it holds
+# for all of them.
+CATACOMB_SKY, CATACOMB_BOUNCE = 0.5, 0.3
 
 
 def catacomb_decals(doc):
@@ -3144,6 +3181,13 @@ def build_mayors_manor():
     beat = ((7, -4, -28), (-7, -4, -28), (-8, -4, -10), (-8, -4, -4), (7, -4, -4))
     shifted_east(doc, SLICE_CATACOMBS_X, lambda: (m1_crypt_watch(doc, (7, -3.95, -12), beat, scene),
                                                     m1_crypt_loot(doc, ring=(-9.565, -3.484, -16.5))))  # on the niche's ledge
+    watchman = next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == "CryptWatch")
+    descendants = {watchman["ID"]}
+    for entity in doc.entities:  # a child always follows its parent
+        if entity.get("Parent") in descendants:
+            descendants.add(entity["ID"])
+            if "SpotLight" in entity["Components"]:
+                entity["Components"]["SpotLight"].update(CRYPT_LANTERN)
     # The reliquary as it looks (tomb_reliquary, its pivot at its base); its collision stays the blockout's box.
     reliquary = next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == "Reliquary")["Components"]
     reliquary["Transform"] = transform((-9 + SLICE_CATACOMBS_X, -2.0, -31.42), (0, 180, 0))

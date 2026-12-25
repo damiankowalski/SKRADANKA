@@ -208,6 +208,21 @@ class GlbTests(unittest.TestCase):
             b = glb.write(Path(folder) / "b.glb", "c", prop.primitives(0), SETTINGS["materials"], folder)
             self.assertEqual(a, b)
 
+    def test_a_shared_mesh_is_the_same_triangles_with_equal_corners_stored_once(self):
+        with scratch() as folder:
+            prop = one_box()
+            read = {}
+            for shared in (False, True):
+                path = Path(folder) / f"{shared}.glb"
+                glb.write(path, "box", prop.primitives(0), SETTINGS["materials"], folder, shared=shared)
+                gltf, binary = glb.read(path)
+                primitive = gltf["meshes"][0]["primitives"][0]
+                corners = list(zip(*(glb.read_accessor(gltf, binary, primitive["attributes"][name])
+                                     for name in ("POSITION", "NORMAL", "TEXCOORD_0"))))
+                read[shared] = corners, [corners[i] for i in glb.read_accessor(gltf, binary, primitive["indices"])]
+            self.assertEqual(read[True][1], read[False][1])
+            self.assertEqual(len(read[True][0]), len(set(read[True][1])))
+
     def test_broken_files_are_rejected(self):
         with scratch() as folder:
             for name, data in (("short.glb", b"glTF"), ("text.glb", b"not a glb at all, just some words here"),
@@ -239,6 +254,17 @@ class CheckTests(unittest.TestCase):
             prop = Prop(SETTINGS["materials"], 5)
             prop.box((0, 0.5, 0), (1, 1, 1), "wood", lods=(0, 1, 2))
             self.assertEqual(check.check_prop(self.write_prop(folder, prop), SETTINGS, ASSETS), [])
+
+    def test_only_a_floors_relief_may_reach_a_little_below_its_pivot(self):
+        for pivot, depth, passes in (("floor", 0.03, True), ("floor", 0.2, False), (None, 0.03, False)):
+            with scratch() as folder:
+                prop = Prop(SETTINGS["materials"], 0)
+                prop.box((0, 0.5 - depth / 2, 0), (1.0, 1.0 + depth, 1.0), "wood")
+                meta = self.write_prop(folder, prop)
+                provenance = json.loads(meta.read_text(encoding="utf-8"))
+                meta.write_text(json.dumps(provenance | ({"pivot": pivot} if pivot else {})), encoding="utf-8")
+                problems = check.check_prop(meta, SETTINGS, ASSETS)
+                self.assertEqual(not any("not on the pivot" in p for p in problems), passes, f"{pivot} {depth}: {problems}")
 
     def test_a_floating_prop_off_its_pivot_fails(self):
         with scratch() as folder:

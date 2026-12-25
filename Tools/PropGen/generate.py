@@ -83,7 +83,8 @@ def generate(names, settings, assets, out_root, blender_executable=None):
             files = {}
             for lod in range(len(settings["lods"])):
                 path = folder / (f"{stem}.glb" if lod == 0 else f"{stem}_lod{lod}.glb")
-                glb.write(path, stem, prop.primitives(lod), settings["materials"], assets)
+                glb.write(path, stem, prop.primitives(lod), settings["materials"], assets,
+                          shared=getattr(module, "SHARED", False))
                 files[f"lod{lod}"] = path.name
             low, high = prop.bounds(0)
             used = sorted({part.material for part in prop.parts})

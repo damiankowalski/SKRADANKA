@@ -16,6 +16,7 @@ PIVOT_TOLERANCE = 0.002    # metres: the base's height
 CENTRE_TOLERANCE = 0.15    # of the prop's width / depth: how far off the middle the footprint may sit (a chair's
                            # leaning back)
 LOD_SLACK = 1.4            # a LOD may be this much heavier than its ratio in config.json
+FLOOR_RELIEF = 0.06         # metres: how far below its pivot a displaced floor's joints and walls' feet may reach
 GRIP_TOLERANCE = 0.01      # metres: how far outside a held prop its grip may lie
 
 
@@ -107,7 +108,8 @@ def check_prop(meta_path, settings, assets):
         if any(not full["min"][i] - GRIP_TOLERANCE <= 0.0 <= full["max"][i] + GRIP_TOLERANCE for i in range(3)):
             problems.append(f"{meta_path.stem}: the grip (the pivot) lies outside the prop")
     else:
-        if abs(full["min"][1]) > PIVOT_TOLERANCE:
+        sunk = FLOOR_RELIEF if provenance.get("pivot") == "floor" else 0.0
+        if not -sunk - PIVOT_TOLERANCE <= full["min"][1] <= PIVOT_TOLERANCE:
             problems.append(f"{meta_path.stem}: the base is at y = {full['min'][1]:.3f}, not on the pivot")
         for axis, label in ((0, "x"), (2, "z")):
             middle, extent = (full["min"][axis] + full["max"][axis]) / 2, full["max"][axis] - full["min"][axis]

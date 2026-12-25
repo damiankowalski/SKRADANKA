@@ -10,7 +10,8 @@
 		"clutter": [50, 500],
 		"furniture": [300, 2000],
 		"big": [1000, 5000],
-		"hero": [100, 10000]
+		"hero": [100, 10000],
+		"masonry": [300, 30000]
 	},
 	"lods": [1.0, 0.5, 0.15],
 	"lod_floor": [0, 120, 64],
@@ -549,6 +550,14 @@
 			"roughness": 0.75,
 			"metallic": 0.7,
 			"note": "black cast iron: a stove, a flue pipe, the gauges' bodies"
+		},
+		"night_sky": {
+			"base_color": [0.02, 0.025, 0.035],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"emissive": [0.39, 0.54, 1.0],
+			"emissive_strength": 0.5,
+			"note": "the moonlit sky at the top of a grating's shaft (emissive; the light it throws is the scene's own entity)"
 		},
 		"ember": {
 			"base_color": [0.9, 0.35, 0.08],

@@ -22,7 +22,7 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket, bed, cloth, sack, curtain: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -72,9 +72,10 @@ and their committed files checked.
 
 * each `.glb` reads as glTF 2.0; every triangle winds the way its normal points; UVs are numbers;
 * the base lies on the pivot (y = 0 within 2 mm) and the footprint's middle within 15% of the pivot; a held prop
-  (`PIVOT = "grip"`: its pivot is where the hand closes) has the pivot inside its bounds instead;
+  (`PIVOT = "grip"`: its pivot is where the hand closes) has the pivot inside its bounds instead,
+  a floor with relief (`PIVOT = "floor"`) may reach 6 cm below it, its joints;
 * triangles within the family's size class (config.json `budgets`: clutter 500, furniture 2,000, big 5,000,
-  hero 10,000), LOD1 and LOD2 lighter (about 50% and 15%, or under 120 and 64 triangles for light props);
+  hero 10,000, masonry 30,000), LOD1 and LOD2 lighter (about 50% and 15%, or under 120 and 64 triangles for light props);
 * every texture a prop names exists inside the project's assets; collision boxes exist;
 * the provenance's triangle counts match the files, and the committed files are what the scripts make.
 
@@ -137,6 +138,8 @@ and their committed files checked.
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
 | catacomb | entry, crypt, east, north, ossuary, link, far, tunnel: the slice's catacombs as one continuous masonry (vaults, arches, niches) over the level's plan (`PLAN`, the same metres as `CATACOMB_PASSAGES`); LOD1, not drawn, is also the vaults' collision | 364-3604 / 236-1192 / 14-158 |
+| masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-20306 / 144-7382 / 48-4151 |
+| grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
@@ -194,6 +197,10 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
   which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
   do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
   version; the output is the same bytes on every run.
+* **Relief** (`propgen/relief.py`, the family `masonry`): a surface sampled every 2 cm is pushed into the wall by its
+  texture's own height map (the metallic-roughness sheet's red channel), then thinned by Blender's Decimate, which keeps
+  the triangles at the stones' edges. Only for a place the player stands in: about 10 times the plain piece's triangles.
+  `SHARED = True` stores equal corners once, a third of the vertices.
 * **Without Blender** (CI, Windows): Blender families are skipped by `generate.py`, and the tests check that their
   provenance names today's scripts (`source_hash`): changing a Blender family's script without regenerating it on
   a machine with Blender fails the build. With Blender (the owner's Mac) the tests rebuild them and compare.
