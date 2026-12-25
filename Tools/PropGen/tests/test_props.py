@@ -336,6 +336,27 @@ class FamilyTests(unittest.TestCase):
             if place != "tunnel":  # its floor climbs the steps
                 self.assertLess(max(p[1] for p in floor), 1e-6, place)
 
+    def test_the_manor_is_drawn_to_its_plan(self):
+        # The rooms' shells stand on the level's plan: a floor to walk on, a ceiling over a man's head, no window in a
+        # doorway, the doorways themselves open.
+        manor = FAMILIES["manor"]
+        for variant, spec in manor.VARIANTS.items():
+            if spec["part"] != "room":
+                continue
+            prop = self.build("manor", variant)
+            low, high = prop.bounds(0)
+            self.assertAlmostEqual(low[1], 0.0, delta=0.03, msg=variant)
+            self.assertGreaterEqual(high[1], 3.6, variant)
+            rects = (manor.UPPER if spec["storey"] else manor.GROUND)[spec["name"]]
+            self.assertLessEqual(high[0] - low[0], max(r[2] for r in rects) - min(r[0] for r in rects) + 0.31, variant)  # sills in the doorways
+            self.assertLessEqual(high[2] - low[2], max(r[3] for r in rects) - min(r[1] for r in rects) + 0.31, variant)
+        for side, storeys in manor.WINDOWS.items():
+            axis, line, _ = manor.SIDES[side]
+            doors = manor.holes_on(axis, line, manor.GROUND_OPENINGS)
+            for along in storeys[0]:
+                for centre, width, _ in doors:
+                    self.assertGreater(abs(along - centre), (width + manor.WINDOW[0]) / 2, f"{side}: a window in a door")
+
 
 @unittest.skipUnless(BLENDER, "Blender is not installed: the Blender families' committed files are checked instead")
 class BlenderFamilyTests(unittest.TestCase):

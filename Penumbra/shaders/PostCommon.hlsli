@@ -4,7 +4,7 @@
 #include "Common.hlsli"
 
 // Shared binding layout of every full-screen pass (SceneRenderer::m_PostLayout):
-//   b0 view constants, b1 push constants, t0..t2 inputs, s0 linear clamp, s1 point clamp.
+//   b0 view constants, b1 push constants, t0..t3 inputs, s0 linear clamp, s1 point clamp.
 struct PostConstants
 {
 	float4 Params0;

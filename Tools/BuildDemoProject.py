@@ -9,6 +9,7 @@ deterministic so regenerating yields identical files. Run from anywhere:
 import json
 import math
 import random
+import re
 import struct
 import zlib
 import wave
@@ -16,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb  # noqa: E402  (the catacombs' plan, shared with their masonry)
+from families import catacomb, manor  # noqa: E402  (the catacombs' and the manor's plans, shared with their models)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -2156,11 +2157,7 @@ def m1_manor(doc, cart=True):
     hall, the servants' one from the kitchen), the kitchen yard with Manuel's note and, unless `cart` is False (the slice
     has the working one: slice_cart), the leftovers cart and its bell in grey boxes."""
     c = M1_COLOURS
-    ground = {"Dining": [(50, -10, 62, 0)], "Drawing": [(62, -10, 80, 0)], "Kitchen": [(50, 0, 58, 10)],
-              "BackStairs": [(58, 0, 62, 10)], "Hall": [(62, 0, 74, 10)], "Bath": [(74, 0, 80, 5)], "Cloak": [(74, 5, 80, 10)]}
-    ground_openings = [(50, -5, 1.4, 2.4), (54, 10, 1.4, 2.4), (66, 10, 2.4, 3.0), (54, 0, 1.4, 2.4), (58, 9.1, 1.4, 2.4),
-                       (62, -5, 2.4, 3.0), (66, 0, 2.4, 3.0), (74, 2.5, 1.4, 2.4), (74, 9.2, 1.4, 2.4)]
-    floor_plan(doc, "ManorGround", ground, 0.0, 4.0, c["plaster"], openings=ground_openings)
+    floor_plan(doc, "ManorGround", manor.GROUND, 0.0, 4.0, c["plaster"], openings=manor.GROUND_OPENINGS)
     door_in_plan(doc, "GardenDoor", 50, -5, "z", label="garden door", locked=True, pins=6)
     door_in_plan(doc, "KitchenDoor", 54, 10, "x", label="kitchen door")
     double_door_in_plan(doc, "MainDoor", 66, 10, "x", "front door")
@@ -2171,12 +2168,7 @@ def m1_manor(doc, cart=True):
     door_in_plan(doc, "BathDoor", 74, 2.5, "z", label="bathroom door")
     door_in_plan(doc, "CloakDoor", 74, 9.2, "z", label="cloakroom door")
 
-    upper = {"Library": [(50, -10, 64, 0)], "Bedroom": [(64, -10, 80, 0)],
-             "Corridor": [(50, 0, 80, 3), (58, 3, 62, 10), (70, 3, 74, 10)],
-             "MaidRoom": [(50, 3, 58, 10)], "Guest": [(62, 3, 70, 10)], "UpperBath": [(74, 3, 80, 10)]}
-    upper_openings = [(57, 0, 1.4, 2.4), (72, 0, 1.4, 2.4), (64, -2, 1.4, 2.4), (54, 3, 1.4, 2.4), (66, 3, 1.4, 2.4),
-                      (77, 3, 1.4, 2.4)]
-    floor_plan(doc, "ManorUpper", upper, 4.0, 4.0, c["plaster"], openings=upper_openings)
+    floor_plan(doc, "ManorUpper", manor.UPPER, 4.0, 4.0, c["plaster"], openings=manor.UPPER_OPENINGS)
     door_in_plan(doc, "LibraryDoor", 57, 0, "x", y=4.0, label="library door")
     door_in_plan(doc, "BedroomDoor", 72, 0, "x", y=4.0, label="bedroom door", locked=True, pins=7)
     door_in_plan(doc, "StudyDoor", 64, -2, "z", y=4.0, label="door to the bedroom")
@@ -2185,7 +2177,7 @@ def m1_manor(doc, cart=True):
     door_in_plan(doc, "UpperBathDoor", 77, 3, "x", y=4.0, label="bathroom door")
 
     # Floors: the ground floor over the soil, the first floor (the ground floor's ceiling) with the stairwells, the roof.
-    back, grand = (58.15, 3.0, 61.85, 8.4), (70.15, 3.0, 73.85, 8.4)
+    back, grand = manor.BACK_STAIRS, manor.GRAND_STAIRS
     slab(doc, "ManorFirstFloor", (49.85, -10.15, 80.15, 10.15), 4.0, 0.3, c["wood"], holes=(back, grand), surface="Wood")
     slab(doc, "ManorRoof", (49.85, -10.15, 80.15, 10.15), 8.4, 0.4, c["rock"])
     for name, (x0, z0, x1, z1), surface in (("Dining", (50, -10, 62, 0), "Wood"), ("Drawing", (62, -10, 80, 0), "Carpet")):
@@ -2557,6 +2549,505 @@ def catacomb_decals(doc):
         doc.add(f"CatacombDamp{index + 1}", Transform=transform((x, y + hy * 0.7, z)), Decal={**damp, "HalfExtents": [hx, hy, hz]})
 
 
+# --------------------------------------------------------------------------------------------
+# The manor's final look on the ground floor and in the yard (package 5). As in the catacombs the blockout's boxes stay
+# as the collision and as what the guards' eyes meet; PropGen's `manor` shells draw the house over them, `furnishing`,
+# `garden` and `food` what stands in it. The first floor has its plain walls and floors until package 6.
+# --------------------------------------------------------------------------------------------
+
+# The mean linear albedo of the manor's surfaces as they are drawn (config.json's sheets by their tint).
+MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.196), "panel_oak": (0.08, 0.053, 0.033),
+                "ashlar": (0.349, 0.297, 0.23), "wallpaper": (0.085, 0.105, 0.102), "wood_dark": (0.098, 0.096, 0.084),
+                "wood_ebony": (0.016, 0.015, 0.013), "tiles": (0.172, 0.086, 0.047), "flags_hall": (0.096, 0.095, 0.076),
+                "tiles_blue": (0.181, 0.179, 0.149), "carpet_red": (0.037, 0.014, 0.02), "linen": (0.58, 0.54, 0.46),
+                "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14)}
+# Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
+MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
+               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5)}
+# The lamps under their real sources: candles and lanterns burn warmer than the blockout's cubes, and over dark oak and
+# red wool they need more light to show the rooms; no more than the thief can live with. (intensity, range)
+MANOR_CANDLELIGHT = (1.0, 0.7, 0.42)
+MANOR_LAMPS = {"DiningCandles": (8.5, 8.5), "HallLamp": (13.0, 10.0), "FireplaceLight": (16.0, 11.0), "KitchenHearthLight": (10.0, 8.0),
+               "BackStairsLamp": (4.5, 6.0), "BathLamp": (3.5, 5.0)}
+MANOR_YAW = {"south": 180.0, "north": 0.0, "west": 90.0, "east": -90.0}  # a front's pieces, their -Z away from the house
+MANOR_FACE = 0.15  # a wall's face off the plan's line
+
+
+def tagged(doc, name):
+    return next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == name)
+
+
+def mesh_only(doc, name, model, position, yaw=0.0, parent=None, shadows=True, variation=0.0):
+    """A generated model without its collision boxes: something else stops bodies and eyes there."""
+    family, variant = model
+    mesh = {"Mesh": f"{PROPS}/{family}/{prop_provenance(family, variant)['files']['lod0']}", "CastShadows": shadows}
+    if variation:
+        mesh["Variation"] = variation
+    return doc.add(name, parent, Transform=transform(position, (0, yaw, 0)), Mesh=mesh)
+
+
+def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variation=0.0):
+    """One of the blockout's boxes drawn by a model of its size: the box stays as the collision. `at`: moves both."""
+    entity = tagged(doc, name)
+    place = entity["Components"]["Transform"]
+    if at:
+        place["Translation"][0], place["Translation"][2] = at
+    x, y, z = place["Translation"]
+    drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
+    return mesh_only(doc, f"{name}Look", model, (x, round(y - place["Scale"][1] / 2, 4), z), yaw, shadows=shadows, variation=variation)
+
+
+def manor_wall_halves(entity, storey):
+    """A wall box as two leaves, one for the room on each side, cut where the rooms change: each with the colour of what
+    is drawn on it. [(position, size, albedo)]"""
+    rooms = manor.UPPER if storey else manor.GROUND
+    (x, y, z), (sx, sy, sz) = entity["Components"]["Transform"]["Translation"], entity["Components"]["Transform"]["Scale"]
+    along_x = sx > sz if abs(sx - sz) > 1e-6 else abs(z / PLAN_GRID - round(z / PLAN_GRID)) < 1e-6
+    line, middle, length = (z, x, sx) if along_x else (x, z, sz)
+    low, high = middle - length / 2, middle + length / 2
+    out = []
+    for side in (-1, 1):
+        def material_at(s):
+            px, pz = (s, line + side * 0.5) if along_x else (line + side * 0.5, s)
+            for name, rects in rooms.items():
+                if any(x0 < px < x1 and z0 < pz < z1 for x0, z0, x1, z1 in rects):
+                    return manor.STYLES.get(name, manor.PLAIN)["wall"] if not storey else manor.PLAIN["wall"]
+            return "render"
+
+        cuts = [low] + [float(s) for s in range(math.floor(low) + 1, math.ceil(high)) if low < s < high] + [high]
+        pieces = []
+        for a, b in zip(cuts, cuts[1:]):
+            kind = material_at((a + b) / 2)
+            if b - a < 0.2 and pieces:  # an end reaching into the crossing wall
+                kind = pieces[-1][2]
+            if pieces and pieces[-1][2] == kind:
+                pieces[-1][1] = b
+            else:
+                pieces.append([a, b, kind])
+        for a, b, kind in pieces:
+            across, centre = line + side * PLAN_WALL / 4, (a + b) / 2
+            position = (centre, y, across) if along_x else (across, y, centre)
+            size = (b - a, sy, PLAN_WALL / 2) if along_x else (PLAN_WALL / 2, sy, b - a)
+            out.append((position, size, MANOR_ALBEDO[kind]))
+    return out
+
+
+def slice_manor(doc):
+    first = len(doc.entities)
+    m1_manor(doc, cart=False)
+    new = doc.entities[first:]
+    names = {e["ID"]: e["Components"]["Tag"]["Tag"] for e in new}
+    # The blockout's glowing cubes and panes, and what whole models with their own collision replace.
+    gone = {e["ID"] for e in new if names[e["ID"]] == "Glow" or names[e["ID"]].startswith("ManorWindow")
+            or names[e["ID"]] in ("Fountain", "HallChest", "Bed", "MaidBed", "GuestBed")}
+    walls = [e for e in new if re.match(r"Manor(Ground|Upper)(Wall|Lintel)\d+$", names[e["ID"]])]
+    doc.entities[:] = [e for e in doc.entities if e["ID"] not in gone and e not in walls]
+    for wall in walls:
+        name, place = names[wall["ID"]], wall["Components"]["Transform"]
+        if "Lintel" in name:  # down to the door's leaf: no light, no eye over a shut door
+            base = 4.0 if "Upper" in name else 0.0
+            top = place["Translation"][1] + place["Scale"][1] / 2
+            place["Translation"][1], place["Scale"][1] = round((top + base + manor.LEAF) / 2, 4), round(top - base - manor.LEAF, 4)
+        for index, (position, size, albedo) in enumerate(manor_wall_halves(wall, "Upper" in name)):
+            doc.add(f"{name}_{index}", Transform=transform(tuple(round(c, 4) for c in position), scale=tuple(round(c, 4) for c in size)),
+                    Material=material(albedo, roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+    for entity in doc.entities[first:]:
+        name = entity["Components"]["Tag"]["Tag"]
+        for pattern, albedo in ((r"ManorFirstFloor", "wood_dark"), (r"ManorRoof", "wood_dark"), (r"DiningFloor$", "wood"),
+                                (r"DrawingFloor$", "carpet_red"), (r"BackStairsStep", "wood_dark"), (r"GrandStairsStep", "wood"),
+                                (r"BackStairsRailing", "wood_dark"), (r"GrandStairsRailing", "panel_oak")):
+            if re.match(pattern, name):
+                drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
+        found = re.match(r"ManorGround([A-Za-z]+)Room\d+$", name)
+        if found:
+            sky, bounce, grime = MANOR_ROOMS[found.group(1)]
+            entity["Components"]["Room"].update({"SkyLight": sky, "Bounce": bounce, "Grime": grime, "GrimeReach": 0.7})
+    for variant, spec in manor.VARIANTS.items():
+        x, z = manor.origin(variant)
+        y = 8.0 if variant == "roof" else 4.0 * spec.get("storey", 0)
+        # The floors with their own surface lie 2 cm up (floor_patch).
+        y += 0.016 if spec["name"] in ("Dining", "Drawing") else 0.0
+        mesh_only(doc, f"Manor_{variant}", ("manor", variant), (x, y, z))
+    for name, (intensity, light_range) in MANOR_LAMPS.items():
+        light = tagged(doc, name)["Components"]["PointLight"]
+        light.update({"Intensity": intensity, "Range": light_range})
+        if "Fire" not in name and "Hearth" not in name:
+            light["Color"] = list(MANOR_CANDLELIGHT)
+    # The grand stairs' open side has a rail now: it holds the thief as it looks.
+    x0, z0, _, z1 = manor.GRAND_STAIRS
+    slope = math.degrees(math.atan2(4.0, z1 - z0))
+    doc.add("GrandStairsRail", Transform=transform((x0 + 0.05, 2.0 + 0.55, (z0 + z1) / 2), (slope, 0, 0), scale=(0.06, 0.62, math.hypot(4.0, z1 - z0))),
+            Material=material(MANOR_ALBEDO["wood_ebony"]), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+    manor_dining(doc)
+    manor_kitchen(doc)
+    manor_hall(doc)
+    manor_other_rooms(doc)
+    manor_fronts(doc)
+
+
+def lit_candle(doc, name, family, variant, position, intensity=1.5, light_range=3.2, size=0.07):
+    """A candle set down somewhere: its flame and a small light of its own without a shadow map."""
+    holder = mesh_only(doc, name, (family, variant), position, shadows=False)  # no collision: nothing in the hand's way
+    height = prop_provenance(family, variant)["bounds"]["max"][1]
+    flame = doc.add("Flame", holder, Transform=transform((0, height + 0.005, 0)), Flame={"Height": size, "Radius": size * 0.2, "Intensity": 4.0})
+    if intensity:
+        doc.add("Light", flame, Transform=transform((0, 0.075, 0)),
+                PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": False})
+    return holder
+
+
+def hanging_lantern(doc, light, ceiling):
+    """A horn lantern on a chain round one of the blockout's lamps, whose light stays where it was."""
+    x, y, z = tagged(doc, light)["Components"]["Transform"]["Translation"]
+    grip = y + 0.16
+    mesh_only(doc, f"{light}Lantern", ("lantern", "hand"), (x, grip, z), 20.0, shadows=False)
+    doc.add(f"{light}Chain", Transform=transform((x, (grip + ceiling) / 2, z), scale=(0.014, ceiling - grip, 0.014)),
+            Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=material((0.05, 0.05, 0.055), roughness=0.6, metallic=0.7))
+
+
+def set_out(doc, prefix, top, things):
+    """Things set down on a top `top` metres high: (family, variant, x, z, yaw). Without collision: a jug in front of the
+    silver must not take the thief's hand."""
+    for index, (family, variant, x, z, yaw) in enumerate(things):
+        mesh_only(doc, f"{prefix}{index + 1}_{variant}", (family, variant), (x, top, z), yaw, shadows=False)
+
+
+def manor_dining(doc):
+    """The dining hall after the feast: the long table under its cloth with what was left on it, chairs pushed back,
+    the sideboard, two paintings, velvet at the windows."""
+    dressed_box(doc, "FeastTable", ("furnishing", "feast_table"), "linen")
+    dressed_box(doc, "Sideboard", ("furnishing", "sideboard"), "wood_ebony", yaw=180.0, at=(56, -9.55))
+    top = 0.803
+    for index, x in enumerate((53.35, 56.0, 58.75)):
+        lit_candle(doc, f"FeastCandle{index + 1}", "candlestick", "table", (x, top, -4.98 if index != 1 else -4.7),
+                   intensity=0.0 if index == 1 else 1.5, light_range=2.4, size=0.075)  # the middle one's light is DiningCandles
+    platter = top + prop_provenance("tableware", "platter")["bounds"]["max"][1] - 0.012
+    set_out(doc, "Feast", top, (
+        ("tableware", "platter", 57.0, -5.0, 0), ("tableware", "platter", 53.35, -5.2, 0), ("tableware", "trencher", 58.35, -4.72, 12),
+        ("food", "loaf", 53.75, -4.75, 25), ("food", "apples", 57.5, -5.3, 0), ("bottle", "wine", 55.45, -5.05, 0), ("bottle", "wine", 57.42, -4.74, 0),
+        ("bottle", "tall", 52.95, -5.25, 0), ("bottle", "squat", 58.95, -5.32, 0), ("tableware", "goblet", 53.62, -5.42, 0),
+        ("tableware", "goblet", 54.45, -4.6, 0), ("tableware", "goblet", 56.65, -4.62, 0), ("tableware", "goblet", 58.0, -4.58, 0),
+        ("tankard", "pewter", 57.25, -5.42, 200), ("tankard", "pewter", 59.2, -4.62, 40), ("tableware", "plate", 53.15, -4.56, 0),
+        ("tableware", "plate", 54.72, -5.42, 0), ("tableware", "plate", 57.0, -4.56, 0),
+        ("tableware", "plate", 58.62, -5.44, 0), ("pottery", "jug", 56.55, -5.08, 130), ("cutlery", "knife", 53.36, -4.56, 80),
+        ("cutlery", "knife", 57.2, -4.54, 100), ("cutlery", "spoon", 54.93, -5.42, 95), ("tableware", "plate", 55.6, -4.55, 0)))
+    set_out(doc, "FeastDish", platter, (("food", "roast", 57.0, -5.0, 35), ("food", "cheese", 53.35, -5.2, 160)))
+    # Chairs as their guests left them; the way along the silver is free, as it was in the blockout.
+    for index, (x, z, yaw) in enumerate(((53.15, -3.98, 8), (57.1, -3.9, -14), (58.7, -4.02, 5), (53.6, -7.4, 172), (55.0, -7.9, 188),
+                                         (57.2, -7.7, 196), (59.0, -7.2, 160), (60.0, -5.05, 96))):
+        add_prop(doc, "chair", "slatted", (x, 0.02, z), yaw=yaw, name=f"FeastChair{index + 1}")
+    # On the sideboard: the second course that never came, between two candlesticks.
+    for index, x in enumerate((54.35, 57.65)):
+        lit_candle(doc, f"SideboardCandle{index + 1}", "candlestick", "table", (x, 1.0, -9.58), intensity=2.4, light_range=2.2)
+    set_out(doc, "Sideboard", 1.0, (
+        ("tableware", "platter", 56.0, -9.5, 0), ("pottery", "jug", 55.1, -9.6, 200), ("bottle", "wine", 56.75, -9.7, 0), ("bottle", "wine", 56.9, -9.62, 0),
+        ("bottle", "squat", 57.08, -9.7, 0), ("tableware", "goblet", 55.42, -9.5, 0), ("tableware", "goblet", 55.55, -9.62, 0), ("tableware", "goblet", 54.85, -9.45, 0),
+        ("tableware", "plate", 57.35, -9.45, 0)))
+    set_out(doc, "SideboardDish", 1.0 + platter - top, (("food", "ham", 56.0, -9.5, 165),))
+    add_picture(doc, "feast_still_life", (56.0, 1.55, -10 + MANOR_FACE), yaw=180.0, name="FeastPainting")
+    add_picture(doc, "manor_vineyard", (62 - MANOR_FACE, 1.55, -8.2), yaw=90.0, name="VineyardPainting")
+    for index, x in enumerate((53.0, 59.0)):
+        mesh_only(doc, f"DiningCurtainNorth{index + 1}", ("curtain", "tied"), (x, 0.42, -9.71), 180.0, shadows=False)
+    for index, z in enumerate((-7.6, -2.4)):
+        mesh_only(doc, f"DiningCurtainWest{index + 1}", ("curtain", "tied"), (50.29, 0.42, z), -90.0, shadows=False)
+    doc.add("FeastSpill1", Transform=transform((57.6, 0.8, -4.95)), Decal={"HalfExtents": [0.22, 0.03, 0.16], "Color": [0.09, 0.008, 0.014],
+            "Strength": 0.85, "Softness": 0.4, "Breakup": 0.6, "NoiseScale": 0.06})
+    doc.add("FeastSpill2", Transform=transform((54.2, 0.8, -4.62)), Decal={"HalfExtents": [0.14, 0.03, 0.12], "Color": [0.09, 0.008, 0.014],
+            "Strength": 0.8, "Softness": 0.4, "Breakup": 0.6, "NoiseScale": 0.05})
+
+
+def manor_kitchen(doc):
+    """The kitchen: the great hearth and its fire, the work table with tomorrow's bread, shelves of crockery, casks,
+    sacks and baskets along the walls."""
+    dressed_box(doc, "KitchenHearth", ("furnishing", "hearth"), "wood_dark", yaw=-90.0)
+    dressed_box(doc, "KitchenTable", ("furnishing", "work_table"), "wood")
+    fire = doc.add("KitchenFire", Transform=transform((50.68, 0.3, 5.0)), Flame={"Height": 0.55, "Radius": 0.3, "Intensity": 6.0})
+    doc.add("Glow", fire, Transform=transform((0.52, 0.3, 0)),
+            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.6, "Flicker": 0.3, "CastShadows": False})
+    tagged(doc, "KitchenHearthLight")["Components"]["PointLight"]["Flicker"] = 0.18
+    lit_candle(doc, "KitchenCandle", "candle", "cluster", (53.9, 0.9, 4.5), intensity=0.9, light_range=1.2, size=0.08)
+    set_out(doc, "KitchenTable", 0.9, (
+        ("food", "loaf", 53.6, 4.3, 20), ("food", "loaf", 53.72, 4.62, 70), ("food", "ham", 54.55, 4.4, 150), ("cutlery", "knife", 54.9, 4.25, 60),
+        ("pottery", "bowl", 55.1, 4.75, 0), ("pottery", "jug", 55.75, 4.35, 120), ("food", "apples", 54.2, 4.9, 40), ("food", "cheese", 53.35, 4.95, 200),
+        ("tableware", "trencher", 55.2, 4.2, 10), ("cutlery", "ladle", 54.75, 4.95, 15)))
+    shelf = prop_provenance("shelf", "kitchen")["bounds"]["max"][2]
+    crockery = (("pottery", "jug", 0.5, -0.32), ("pottery", "bowl", 0.5, 0.0), ("pottery", "jug", 0.5, 0.32), ("pottery", "bowl", 0.92, -0.3),
+                ("pottery", "mug", 0.92, 0.02), ("pottery", "mug", 0.92, 0.17), ("tankard", "pewter", 0.92, 0.36), ("bottle", "wine", 1.34, -0.35),
+                ("bottle", "squat", 1.34, -0.18), ("pottery", "bowl", 1.34, 0.08), ("pottery", "jug", 1.34, 0.36))
+    for unit, (x, z, yaw) in enumerate(((50 + MANOR_FACE + shelf, 1.15, -90.0), (50 + MANOR_FACE + shelf, 2.45, -90.0),
+                                         (58 - MANOR_FACE - shelf, 3.6, 90.0), (58 - MANOR_FACE - shelf, 4.9, 90.0))):
+        x = round(x, 3)
+        add_prop(doc, "shelf", "kitchen", (x, 0, z), yaw=yaw, name=f"KitchenShelf{unit + 1}")
+        for index, (family, variant, level, along) in enumerate(crockery):
+            if (index * 5 + unit * 3) % 7 == 0:
+                continue  # no two shelves hold the same
+            add_prop(doc, family, variant, (x, level + 0.0125, round(z + along * (1 if unit % 2 else -1), 3)), yaw=yaw + 25 * (index % 3),
+                     name=f"KitchenShelf{unit + 1}_{index}", shadows=False)
+    for index, (family, variant, x, z, yaw) in enumerate((
+            ("barrel", "wine", 57.42, 0.56, 0), ("barrel", "wine", 56.62, 0.56, 50), ("barrel", "keg", 56.0, 0.42, 20),
+            ("basket", "round", 57.55, 1.35, 0), ("sack", "flour", 52.75, 0.42, 5), ("sack", "grain", 52.25, 0.44, -12), ("sack", "open", 51.7, 0.48, 8),
+            ("crate", "small", 53.0, 9.5, 6), ("barrel", "water", 50.52, 9.42, 0), ("basket", "laundry", 51.3, 9.5, 20),
+            ("bucket", "well", 50.4, 7.9, 0), ("sack", "grain", 50.4, 7.35, 80), ("bucket", "washtub", 57.42, 6.4, 0), ("tool", "broom", 57.65, 7.15, 0),
+            ("stool", "milking", 50.75, 6.75, 30))):
+        add_prop(doc, family, variant, (x, 0, z), yaw=yaw, name=f"Kitchen{index + 1}_{variant}")
+    doc.add("KitchenSoot", Transform=transform((50.35, 2.6, 5.0)), Decal={**TAVERN_SOOT, "HalfExtents": [0.75, 1.0, 1.5], "Strength": 0.75})
+    doc.add("KitchenAsh", Transform=transform((51.4, 0, 5.0)), Decal={"HalfExtents": [0.5, 0.05, 1.1], "Color": [0.03, 0.028, 0.026],
+            "Strength": 0.7, "Softness": 0.7, "Breakup": 0.6, "NoiseScale": 0.12})
+    doc.add("KitchenWear", Transform=transform((55.2, 0, 7.4), (0, -10, 0)), Decal={"HalfExtents": [0.6, 0.05, 2.2], "Color": [0.04, 0.032, 0.025],
+            "Strength": 0.4, "Softness": 0.8, "Breakup": 0.6, "NoiseScale": 0.25})
+    doc.add("KitchenHaze", Transform=transform((54, 2.9, 5)), FogVolume={"HalfExtents": [3.8, 0.8, 4.8], "Density": 0.012, "EdgeFade": 0.4,
+            "Color": [1.0, 0.9, 0.8]})
+    hanging_lantern(doc, "BackStairsLamp", 3.7)
+    for index, (family, variant, x, z, yaw) in enumerate((("crate", "banded", 61.42, 0.6, 5), ("crate", "small", 61.55, 1.3, -10), ("bucket", "well", 58.4, 0.4, 0))):
+        add_prop(doc, family, variant, (x, 0, z), yaw=yaw, name=f"BackStairs{index + 1}_{variant}")
+
+
+def manor_hall(doc):
+    """The hall: a carpet from the front door to the drawing room's, a ring of candles over it, the mayor on the wall, a
+    chest under him, the coats by the door. The carpet is one to the feet too: steps on it are quieter."""
+    floor_patch(doc, "HallCarpet", "Carpet", (66, 5.0), (2.2, 8.6))
+    tagged(doc, "HallCarpet")["Components"]["Material"] = tiled_material("Textures/Rug/rug_2000", 1.0, (8.6 / 2.2, 1.0))
+    light = tagged(doc, "HallLamp")["Components"]["Transform"]["Translation"]
+    top = prop_provenance("furnishing", "chandelier")["bounds"]["max"][1]
+    parameters = prop_provenance("furnishing", "chandelier")["parameters"]
+    ring = mesh_only(doc, "HallChandelier", ("furnishing", "chandelier"), (light[0], round(3.7 - 0.24 - top, 3), light[2]), shadows=False)
+    for index in range(parameters["candles"]):
+        a = 2 * math.pi * (index + 0.5) / parameters["candles"]
+        doc.add(f"ChandelierFlame{index + 1}", ring, Transform=transform((round(parameters["radius"] * math.cos(a), 3), 0.195, round(parameters["radius"] * math.sin(a), 3))),
+                Flame={"Height": 0.075, "Radius": 0.015, "Intensity": 4.0})
+    chest = prop_provenance("chest", "dowry")["bounds"]["max"][2]
+    x = round(62 + MANOR_FACE + 0.026 + chest, 3)
+    add_prop(doc, "chest", "dowry", (x, 0, 3.4), yaw=-90.0, name="HallChest")
+    lit_candle(doc, "HallChestCandle", "candle", "chamberstick", (x, prop_provenance("chest", "dowry")["collision"][0]["center"][1]
+                                                                 + prop_provenance("chest", "dowry")["collision"][0]["half_extents"][1], 3.75), intensity=1.3)
+    add_picture(doc, "mayor_portrait", (62 + MANOR_FACE, 1.6, 3.4), yaw=-90.0, name="MayorPortrait")
+    add_prop(doc, "furnishing", "coat_stand", (62.6, 0, 8.05), name="HallCoatStand")  # clear of the stairs' foot
+    for index, x in enumerate((64.1, 67.9)):
+        add_prop(doc, "planter", "tub", (x, 0, 0.62), yaw=40.0 * index, name=f"HallPlant{index + 1}")
+    add_prop(doc, "bench", "long", (62 + MANOR_FACE + 0.22, 0, 6.4), yaw=90.0, name="HallBench")
+    doc.add("HallMud", Transform=transform((66, 0.02, 8.9)), Decal={"HalfExtents": [1.3, 0.05, 1.0], "Color": [0.045, 0.032, 0.02], "Strength": 0.55,
+            "Softness": 0.75, "Breakup": 0.65, "NoiseScale": 0.2})
+
+
+def manor_other_rooms(doc):
+    """The rooms beyond open doors: the drawing room, the bathroom, the cloakroom, and the first floor's furniture in
+    plain dark wood until its own package."""
+    dressed_box(doc, "Fireplace", ("furnishing", "fireplace"), "ashlar", yaw=180.0)
+    dressed_box(doc, "Settee", ("furnishing", "settee"), "carpet_red")
+    dressed_box(doc, "DrawingCabinet", ("furnishing", "cabinet"), "wood_ebony", yaw=90.0, at=(79.55, -4))
+    fire = doc.add("DrawingFire", Transform=transform((71.0, 0.24, -9.52)), Flame={"Height": 0.5, "Radius": 0.26, "Intensity": 6.0})
+    doc.add("Glow", fire, Transform=transform((0, 0.3, 0.45)),
+            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.6, "Flicker": 0.3, "CastShadows": False})
+    tagged(doc, "FireplaceLight")["Components"]["PointLight"]["Flicker"] = 0.18
+    for index, x in enumerate((65.0, 68.0, 75.0, 78.0)):
+        mesh_only(doc, f"DrawingCurtain{index + 1}", ("curtain", "tied"), (x, 0.42, -9.71), 180.0, shadows=False)
+    for index, (x, z, yaw) in enumerate(((68.7, -7.6, -60), (73.4, -7.6, 60))):
+        add_prop(doc, "chair", "slatted", (x, 0.02, z), yaw=yaw, name=f"DrawingChair{index + 1}")
+    add_prop(doc, "table", "small", (64.0, 0.02, -8.6), name="DrawingTable")
+    lit_candle(doc, "DrawingCandles", "candle", "cluster", (64.0, 0.02 + prop_provenance("table", "small")["bounds"]["max"][1], -8.6), intensity=3.0, light_range=5.5)
+    add_prop(doc, "bookcase", "tall", (79.85 - 0.17, 0.02, -8.8), yaw=90.0, name="DrawingBookcase")
+
+    dressed_box(doc, "Bathtub", ("furnishing", "bath"), "copper")
+    hanging_lantern(doc, "BathLamp", 3.7)
+    add_prop(doc, "stool", "milking", (75.6, 0, 1.3), name="BathStool")
+    add_prop(doc, "bucket", "well", (79.4, 0, 3.4), name="BathBucket")
+    add_prop(doc, "chest", "travel", (79.5, 0, 6.4), yaw=90.0, name="CloakChest")
+    add_prop(doc, "furnishing", "coat_stand", (75.0, 0, 5.75), yaw=30.0, name="CloakStand")
+    add_prop(doc, "bench", "long", (77.0, 0, 5.4), name="CloakBench")
+
+    for name, model, yaw in (("LibraryDesk", "desk", 0.0), ("Nightstand", "nightstand", 180.0), ("Wardrobe", "wardrobe", 90.0)):
+        dressed_box(doc, name, ("furnishing", model), "wood_dark" if model == "nightstand" else "wood_ebony", yaw=yaw)
+    dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
+    for entity in doc.entities:
+        if entity["Components"]["Tag"]["Tag"].startswith("Bookcase"):
+            sx, sy, sz = entity["Components"]["Transform"]["Scale"]
+            entity["Components"]["Material"] = tiled_material("Textures/WoodPanel/wood_panel_1000", 0.8, (max(sx, sz) / 2.0, sy / 2.0))
+    add_prop(doc, "bed", "grand", (74.7, 4.0, -8.78), yaw=180.0, name="Bed")
+    add_prop(doc, "bed", "plain", (50.72, 4.0, 8.8), name="MaidBed")
+    add_prop(doc, "bed", "grand", (66, 4.0, 8.75), name="GuestBed")
+    for lamp_name in ("CorridorLamp1", "CorridorLamp2"):
+        hanging_lantern(doc, lamp_name, 8.0)
+    lit_candle(doc, "LibraryCandle", "candlestick", "table", (58.0, 4.8, -4.2), intensity=0.0)
+    lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, 4.6, -8.72), intensity=0.0)
+    add_prop(doc, "table", "small", (52.5, 4.0, 9.45), name="MaidTable")
+    lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, 4.74, 9.4), intensity=0.0)
+
+
+# How the kit dresses the manor's fronts: shutters at most windows, few closed; ivy where the wall is bare.
+MANOR_DRESSING_RULES = facade_kit.Rules(seed=21, shutters=0.75, closed=0.3, hanging=0, window_boxes=0.35, door_plants=1.0, ivy=0.75, pipes=1.0, weeds=0.35)
+MANOR_PIPES = {"south": (61.5, 73.5), "north": (56.0, 71.5), "west": (5.0,), "east": (-4.5, 5.0)}
+MANOR_KEEP_CLEAR = {"south": (("ground", 55.6, 0.3), ("ground", 64.3, 0.3), ("ground", 67.7, 0.3), ("foot", 52.4, 0.5), ("foot", 51.1, 0.9), ("foot", 58.6, 1.1),
+                              ("ground", 52.4, 0.4))}
+
+
+def manor_facades():
+    """The manor's four fronts for the facade kit: along x (south, north) or z, its corners at the house's."""
+    sizes = {}
+    for family, variants in (("ivy", ("patch", "tall", "corner")), ("planter", ("pot", "tub", "window_box")), ("weeds", ("tuft", "tuft_dry"))):
+        for variant in variants:
+            bounds = prop_provenance(family, variant)["bounds"]
+            sizes[(family, variant)] = max(-bounds["min"][0], bounds["max"][0])
+    for state in ("open", "closed"):  # one pair of leaves for both storeys: their windows are one size
+        bounds = prop_provenance("shutter", f"manor_{state}")["bounds"]
+        sizes[("shutter", f"ground_{state}")] = sizes[("shutter", f"upper_{state}")] = max(-bounds["min"][0], bounds["max"][0])
+    facades = []
+    for side, (axis, line, _) in manor.SIDES.items():
+        start, end = (manor.HOUSE[0], manor.HOUSE[2]) if axis == "z" else (manor.HOUSE[1], manor.HOUSE[3])
+        openings = [facade_kit.Opening("door", facade_kit.GROUND, s, width) for s, width, _ in manor.holes_on(axis, line, manor.GROUND_OPENINGS)]
+        for storey, name in enumerate((facade_kit.GROUND, facade_kit.UPPER)):
+            openings += [facade_kit.Opening("window", name, s, manor.WINDOW[0], lit=(side, storey, s) in manor.LIT) for s in manor.WINDOWS[side][storey]]
+        fixtures = [facade_kit.Fixture(storey, centre, half) for storey, centre, half in MANOR_KEEP_CLEAR.get(side, ())]
+        facades.append(facade_kit.Facade(side, start - MANOR_FACE, end + MANOR_FACE, openings, fixtures, list(MANOR_PIPES[side])))
+    return facades, sizes
+
+
+def manor_fronts(doc):
+    """The lamps by the doors and what the facade kit hangs on the fronts and stands at their feet."""
+    iron = material((0.05, 0.05, 0.055), roughness=0.5, metallic=0.7)
+    p = prop_provenance("bracket", "lantern")["parameters"]
+    for name in ("KitchenDoorLamp", "FrontDoorLamp1", "FrontDoorLamp2"):
+        place = tagged(doc, name)["Components"]["Transform"]["Translation"]
+        z = 10 + MANOR_FACE + (0.08 if name.startswith("Front") else 0.0) + p["wall"]
+        add_prop(doc, "bracket", "lantern", (place[0], round(place[1] - p["light"][1], 3), round(z, 3)), yaw=180.0, name=f"{name}Bracket", shadows=False)
+        place[2] = round(z - p["light"][2], 3)
+        doc.add(f"{name}Soot", Transform=transform((place[0], place[1] + 0.7, 10 + MANOR_FACE)), Decal={**TAVERN_SOOT, "HalfExtents": [0.35, 0.6, 0.15], "Strength": 0.7})
+    facades, sizes = manor_facades()
+    counts = {}
+    for piece in facade_kit.dress(facades, MANOR_DRESSING_RULES, sizes):
+        axis, line, out = manor.SIDES[piece.facade]
+        yaw = MANOR_YAW[piece.facade]
+        index = counts[piece.kind] = counts.get(piece.kind, 0) + 1
+
+        def at(off, y):
+            across = round(line + out * (MANOR_FACE + off), 3)
+            return (piece.along, y, across) if axis == "z" else (across, y, piece.along)
+
+        name = f"Manor{piece.kind.title().replace('_', '')}{index}"
+        if piece.kind == "shutter":
+            sill = manor.WINDOW[2] + (4.0 if piece.storey == facade_kit.UPPER else 0.0)
+            mesh_only(doc, name, ("shutter", f"manor_{piece.variant.split('_')[1]}"), at(0.085, sill), yaw, shadows=False, variation=0.7)
+        elif piece.kind == "window_box":
+            mesh_only(doc, name, ("planter", "window_box"), at(0.2, 0.62), yaw, shadows=False)
+        elif piece.kind == "planter":
+            add_prop(doc, "planter", piece.variant, at(piece.offset + 0.08, 0.0), yaw=31.0 * index, name=name, shadows=False)
+        elif piece.kind == "ivy":
+            mesh_only(doc, name, ("ivy", piece.variant), at(0.09, 0.0), yaw, shadows=False, variation=1.0)
+        elif piece.kind == "pipe":
+            doc.add(name, Transform=transform(at(0.13, 3.9), scale=(0.09, 7.6, 0.09)), Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=iron)
+        elif piece.kind == "weeds":
+            mesh_only(doc, name, ("weeds", piece.variant), at(piece.offset + 0.05, 0.0), (97.0 * index) % 360, shadows=False)
+
+
+def grounds_wall(doc, name, centre, size):
+    """A garden wall: rubble at its real size under a coping of dressed stone."""
+    along_x = size[0] > size[2]
+    length = max(size[0], size[2])
+    entity = tagged(doc, name)["Components"]
+    entity["Material"] = tiled_material("Textures/StoneWall/stone_wall_1000", 1.4, (length / 1.8, size[1] / 1.8), TAVERN_PARALLAX_STONE)
+    coping = (length, 0.14, 0.62) if along_x else (0.62, 0.14, length)
+    box(doc, f"{name}Coping", (centre[0], centre[1] + size[1] / 2 + 0.07, centre[2]), coping, (0.3, 0.3, 0.3), collider=False,
+        mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.5, (length / 1.6, 0.4)))
+
+
+MANOR_LOOT = {"SilverPlate": ("plate", 0), "FeastGoblet": ("goblet", 0), "Snuffbox": ("snuffbox", 180), "Candelabrum": ("candelabrum", 90),
+              "JewelBox": ("jewel_box", 90), "SignetRing": ("ring", 30), "GraveRing": ("ring", 0), "Ledger": ("ledger", 200), "Inkwell": ("inkwell", 0),
+              "Purse": ("purse", 0), "BedroomKey": ("key", 0), "GardenKey": ("key", 0)}
+
+
+def dress_loot(doc):
+    """The blockout's loot and bells as PropGen's models (family `loot`), each where its shape was and as big: the hands
+    find the same thing in the same place."""
+    for entity in list(doc.entities):
+        components = entity["Components"]
+        found = MANOR_LOOT.get(re.sub(r"\d+$", "", components["Tag"]["Tag"]))
+        if found and components.get("Script", {}).get("Script") == "Scripts/Loot.lua":
+            variant, yaw = found
+            place = components["Transform"]
+            size, place["Scale"] = place["Scale"], [1, 1, 1]
+            shape = components.get("BoxCollider", {"HalfExtents": [0.5] * 3})
+            half = [h * c for h, c in zip(shape["HalfExtents"], size)]
+            centre = [o * c for o, c in zip(shape.get("Offset", [0, 0, 0]), size)]
+            if variant == "key" and size[1] < size[2]:  # lying down: its shank along Z
+                place["Translation"][2] = round(place["Translation"][2] - size[2] / 2, 4)
+                place["Rotation"] = [90, 0, 0]
+                half, centre = [half[0], half[2], half[1]], [centre[0], centre[2] + size[2] / 2, -centre[1]]
+            else:
+                place["Translation"][1] = round(place["Translation"][1] - size[1] / 2, 4)
+                place["Rotation"] = [0, yaw, 0]
+                half = half[::-1] if yaw == 90 else half
+                centre[1] += size[1] / 2
+            components["Mesh"] = {"Mesh": f"{PROPS}/loot/loot_{variant}.glb", "CastShadows": False}
+            del components["Material"]
+            if "BoxCollider" in components:
+                components["BoxCollider"] = {"HalfExtents": [round(h, 4) for h in half], "Offset": [round(c, 4) for c in centre]}
+    for name, variant in (("Bell", "bell"), ("CartBell", "hand_bell")):
+        bell = tagged(doc, name)
+        doc.entities[:] = [e for e in doc.entities if not (e.get("Parent") == bell["ID"] and "Mesh" in e["Components"])]
+        bell["Components"]["Mesh"] = {"Mesh": f"{PROPS}/loot/loot_{variant}.glb"}
+
+
+def slice_grounds(doc):
+    """The garden and the yard with their final look: cobbles gone muddy, a paved way to the front door, the vines on their
+    wires, clipped hedges round the fountain, stone walls and an oak gate."""
+    for entity in doc.entities:
+        name = entity["Components"]["Tag"]["Tag"]
+        size = entity["Components"].get("Transform", {}).get("Scale")
+        if re.match(r"Ground\d+$", name):
+            entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.6, (size[2] / 2.4, size[0] / 2.4), 0.02)
+        elif re.match(r"GardenSoil\d+$", name):
+            entity["Components"]["Material"] = tiled_material("Textures/Grass/grass_1001", 0.9, (size[2] / 2.5, size[0] / 2.5))
+        elif re.match(r"WellHouse(North|South|West)$", name):
+            entity["Components"]["Material"] = tiled_material("Textures/MossyStone/mossy_stone_1002", 1.3, (max(size[0], size[2]) / 1.4, size[1] / 1.4))
+        elif name == "LaneOutside":
+            entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.1, (size[2] / 2.4, size[0] / 2.4))
+    for wall in ("GroundsWallWest", "GroundsWallNorth", "GroundsWallEast", "GroundsWallSouthA", "GroundsWallSouthB"):
+        place = tagged(doc, wall)["Components"]["Transform"]
+        grounds_wall(doc, wall, place["Translation"], place["Scale"])
+    vines = [e["Components"]["Tag"]["Tag"] for e in doc.entities if re.match(r"Vines\d+_\d$", e["Components"]["Tag"]["Tag"])]
+    for index, name in enumerate(vines):
+        dressed_box(doc, name, ("garden", "vines"), "leaves", yaw=180.0 * (index % 2), variation=0.6)
+    for index in range(4):
+        dressed_box(doc, f"Hedge{index + 1}", ("garden", "hedge"), "leaves", yaw=180.0 * (index % 2), variation=0.4)
+    fountain = add_prop(doc, "garden", "fountain", (78, 0, 20), name="Fountain")
+    doc.set_component(fountain, "Surface", dict(SURFACES["Stone"]))
+    # The way from the front door to the gate, flags laid in the cobbles; the kitchen door's step.
+    for name, (x, z), (sx, sz) in (("FrontPath", (66, 12.6), (4.4, 4.7)), ("KitchenStep", (54, 10.75), (2.0, 1.1)), ("GardenStep", (49.3, -5), (1.1, 2.0))):
+        doc.add(name, Transform=transform((x, 0.006, z), scale=(sx, 0.012, sz)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=tiled_material("Textures/StoneFloor/stone_floor_1000", 1.4, (sz / 2.0, sx / 2.0), 0.015))
+    # The gate: oak leaves between stone piers, a lantern on each.
+    for name, side in (("GateLeft", 1), ("GateRight", -1)):
+        hinge = tagged(doc, name)["ID"]
+        leaf = next(e for e in doc.entities if e.get("Parent") == hinge)["Components"]
+        leaf["Transform"] = transform((side * 0.99, 0, 0))
+        leaf["Mesh"] = {"Mesh": f"{PROPS}/garden/garden_gate_leaf.glb"}
+        leaf["BoxCollider"] = {"HalfExtents": [0.99, 1.75, 0.06], "Offset": [0, 1.75, 0]}
+        del leaf["Material"]
+    p = prop_provenance("bracket", "lantern")["parameters"]
+    stone = tiled_material("Textures/DressedStone/dressed_stone_1000", 0.36, (0.45, 2.6))
+    for index, x in enumerate((73.6, 78.4)):
+        box(doc, f"GatePier{index + 1}", (x, 2.25, 30.2), (0.7, 4.5, 0.7), (0.3, 0.3, 0.3), surface="Stone", mat=stone)
+        box(doc, f"GatePierCap{index + 1}", (x, 4.57, 30.2), (0.9, 0.16, 0.9), (0.3, 0.3, 0.3), collider=False, mat=stone)
+        light = f"GateLamp{index + 1}"
+        doc.entities[:] = [e for e in doc.entities if not (e.get("Parent") == tagged(doc, light)["ID"] and e["Components"]["Tag"]["Tag"] == "Glow")]
+        place = tagged(doc, light)["Components"]["Transform"]["Translation"]
+        pivot = 30.2 - 0.35 - p["wall"]
+        add_prop(doc, "bracket", "lantern", (x, round(place[1] - p["light"][1], 3), round(pivot, 3)), name=f"{light}Bracket", shadows=False)
+        place[0], place[2] = x, round(pivot + p["light"][2], 3)
+    # By the kitchen door: what the cellar sent up and the cart has not taken.
+    for index, (family, variant, x, y, z, yaw) in enumerate((
+            ("barrel", "wine", 50.75, 0, 10.62, 0), ("barrel", "wine", 51.5, 0, 10.6, 70), ("crate", "large", 58.3, 0, 10.62, 4), ("crate", "small", 59.05, 0, 10.5, -8),
+            ("crate", "small", 58.2, 0.722, 10.6, 14), ("barrel", "water", 48.9, 0, 9.6, 0))):
+        add_prop(doc, family, variant, (x, y, z), yaw=yaw, name=f"Yard{index + 1}_{variant}")
+    # Ivy over the garden's walls.
+    for index, (x, z, yaw, variant) in enumerate(((22.23, -14, -90, "patch"), (22.23, 9, -90, "tall"), (22.23, 13.5, -90, "patch"), (62, 29.97, 0, "patch"),
+                                                   (66.5, 29.97, 0, "tall"), (86.5, 29.97, 0, "patch"), (89.97, 17, 90, "patch"), (89.97, 23, 90, "tall"), (89.97, 4, 90, "patch"))):
+        mesh_only(doc, f"WallIvy{index + 1}", ("ivy", variant), (x, 0, z), yaw, shadows=False, variation=1.0)
+    mud = {"Color": [0.05, 0.036, 0.022], "Strength": 0.75, "Softness": 0.7, "Breakup": 0.6, "NoiseScale": 0.5, "Wetness": 0.75}
+    for index, (x, z, hx, hz, yaw) in enumerate(((58.2, 13.2, 3.4, 1.5, 0), (66.5, 17.5, 4.0, 1.1, -32), (73.0, 22.5, 3.2, 1.1, -52), (76.0, 27.5, 1.3, 2.4, 0),
+                                                 (54, 12.4, 1.2, 1.2, 0), (48.0, -5, 1.0, 2.6, 0), (47.5, 6, 0.9, 4.0, 0), (47.5, -11.5, 0.9, 3.0, 0))):
+        doc.add(f"YardMud{index + 1}", Transform=transform((x, 0, z), (0, yaw, 0)), Decal={**mud, "HalfExtents": [hx, 0.08, hz]})
+
+
 def slice_garden(doc):
     """Between the tunnel's mouth and the manor: a strip of the vineyard (cover for a crouching thief) and the grounds'
     walls with the gate."""
@@ -2645,8 +3136,9 @@ def build_mayors_manor():
     # The sexton's door he came in by: shut behind him.
     add_prop(doc, "door", "house", (-17.8 + SLICE_CATACOMBS_X, -4.0, -4.75), yaw=-90.0, name="CryptDoor")
     slice_garden(doc)
-    m1_manor(doc, cart=False)
+    slice_manor(doc)
     slice_cart(doc)
+    slice_grounds(doc)
     scene = {"catch_scene": SLICE_MANOR}
     # He starts at the loop's far side: the thief has time to look about him.
     beat = ((7, -4, -28), (-7, -4, -28), (-8, -4, -10), (-8, -4, -4), (7, -4, -4))
@@ -2659,6 +3151,9 @@ def build_mayors_manor():
     reliquary["BoxCollider"] = {"HalfExtents": [0.175, 0.15, 0.125], "Offset": [0, 0.15, 0]}
     del reliquary["Material"]
     guards = m1_manor_people(doc, scene)
+    # The scullion's place is a step nearer the hearth: round the table by the fire is the shorter way, out and back,
+    # and its dark side is left to the thief (in the blockout that was the navigation mesh's luck).
+    tagged(doc, "WP_Scullion1")["Components"]["Transform"]["Translation"] = [54.3, 0, 2]
     m1_manor_loot(doc)
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
@@ -2678,6 +3173,7 @@ def build_mayors_manor():
     doc.add("Mission", Transform=transform(), Script={"Script": "Scripts/MissionControl.lua",
                                                        "Properties": {"mission": SLICE_MISSION, "scene": SLICE_MANOR}})
     slice_checkpoints(doc)
+    dress_loot(doc)
     doc.add("Ambience", Transform=transform((40, 3, 0)),
             AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
     doc.save(SLICE_MANOR)

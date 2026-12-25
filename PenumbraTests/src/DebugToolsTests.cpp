@@ -135,6 +135,8 @@ TEST_SUITE("Debug")
 		sample.UpdateMs = 1.0f;
 		sample.RenderMs = 3.0f;
 		sample.GpuMs = 11.0f;
+		sample.Systems.Perception = 0.4f;
+		sample.Systems.Scripts = 0.25f;
 		CHECK(monitor.GetSummary().Refresh == 0);
 		for (int frame = 0; frame <= 40; ++frame) // 41 frames at 80 FPS: one refresh after half a second
 			monitor.AddFrame(sample, frame / 80.0, usage);
@@ -149,6 +151,9 @@ TEST_SUITE("Debug")
 		CHECK(line["frame_ms"].get<double>() == doctest::Approx(12.5));
 		CHECK(line["gpu_ms"].get<double>() == doctest::Approx(11.0));
 		CHECK(line["update_ms"].get<double>() == doctest::Approx(1.0));
+		CHECK(line["systems_ms"]["perception"].get<double>() == doctest::Approx(0.4));
+		CHECK(line["systems_ms"]["scripts"].get<double>() == doctest::Approx(0.25));
+		CHECK(line["systems_ms"]["navigation"].get<double>() == doctest::Approx(0.0));
 		CHECK(line["draws"].get<int>() == 2303);
 		CHECK(line["left_out_lamps"].get<int>() == 27);
 		CHECK(line["cluster_lights_max"].get<int>() == 12);

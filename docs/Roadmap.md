@@ -582,8 +582,8 @@ Each package still needs its own brief and the owner's approval before it starts
    and state: [`research/VerticalSlice.md`](research/VerticalSlice.md). Package 1, done: the finished tavern and street
    are in the mission, three scenes joined by doors, the mission going with the thief. Package 2, done: the way out in the leftovers cart
    (the bell, the hiding place, the guard who pushes it out) and two keys. Package 3, done: checkpoints
-   (the garden, the house, the ledger). Package 4, done: the catacombs' final look. Next: package 5, the manor's
-   kitchen, dining hall, hall and yard.
+   (the garden, the house, the ledger). Package 4, done: the catacombs' final look. Package 5, done: the manor's
+   kitchen, dining hall, hall and yard. Next: package 6, the library and the story's end.
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
@@ -754,10 +754,10 @@ the engine gets only what is listed here.
 |---|---|---|---|
 | **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The owner has no such machine (2026-12-24): High stays an estimate and Medium on the M1 Pro is the budget that counts. Measure once a PC of that class can be borrowed or a tester has one, `--perf-out` files kept | S; what it shows may cost M-L | When a machine turns up, at the latest before a release |
 | **CI took over two hours** (5); the drives drawn in software were 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Done: the drives run once on Windows, in three jobs side by side; the owner's Mac stands in when GitHub has none (`AGENTS.md`) | S | Done, before package 5 |
-| **Bounce light is on only in the tavern** | Switch it on in the manor's rooms, with a playtest before and after | S per room | Packages 5 and 6 |
-| **The fog of war paints black patches over lit fog** (9) | Darken the surface, keep the haze in front of it | S | Package 5 (the yard is outdoors) |
-| **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 5 or 6 |
-| **Guards' cost is missing from `--perf-out`** (10) | Write each system's time | S | Package 5, whose furniture changes what guards see |
+| **Bounce light is on only in the tavern** | On in the manor's ground floor; the first floor is left, with a playtest before and after | S per room | Ground floor done, package 5; package 6 |
+| **The fog of war paints black patches over lit fog** (9) | Done: the surface darkens, the haze in front of it stays lit (`docs/FogOfWar.md`) | S | Done, package 5 |
+| **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 6 |
+| **Guards' cost is missing from `--perf-out`** (10) | Done: `systems_ms` (`docs/DebugTools.md`) | S | Done, package 5 |
 | **Guards and the screen see different sky light** (2): 14 times on a floor, 37-104 on walls | One source for both, a test that compares them, new playtests of every level | S-M, then M | Before package 8's playtester series |
 | **Loading freezes the picture for about a second** (4) | A loading screen at the three doors first; loading ahead on a thread later | S-M, then M | Package 8 |
 | **Nothing is unloaded between scenes** (3) | Free what the next scene does not use | S-M | Package 8, at the latest before the full first mission |

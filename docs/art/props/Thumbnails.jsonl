@@ -570,6 +570,36 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/floor_tiles.png", "width": 256, "height": 256, "camera": {"position": [201.307, 1.705, 196.826], "target": [200.0, 0.025, 200.0], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.633, 0.633, 199.55]}, "PointLight": {"Intensity": 3.661, "Range": 2.445}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.582, 0.253, 199.676]}, "PointLight": {"Intensity": 0.876, "Range": 2.035}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/food/food_apples.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/food_apples.png", "width": 256, "height": 256, "camera": {"position": [200.234, 0.348, 199.455], "target": [200.013, 0.064, 199.993], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.552, 0.712, 199.477]}, "PointLight": {"Intensity": 4.235, "Range": 2.885}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.672, 0.264, 199.627]}, "PointLight": {"Intensity": 0.984, "Range": 2.401}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/food/food_cheese.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/food_cheese.png", "width": 256, "height": 256, "camera": {"position": [200.261, 0.376, 199.366], "target": [200.0, 0.04, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.381, 1.029, 199.262]}, "PointLight": {"Intensity": 6.261, "Range": 4.076}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.963, 0.396, 199.473]}, "PointLight": {"Intensity": 1.367, "Range": 3.393}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/food/food_ham.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/food_ham.png", "width": 256, "height": 256, "camera": {"position": [200.383, 0.555, 199.104], "target": [200.014, 0.08, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.519, 0.78, 199.439]}, "PointLight": {"Intensity": 4.55, "Range": 3.1}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.722, 0.298, 199.599]}, "PointLight": {"Intensity": 1.044, "Range": 2.58}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/food/food_loaf.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/food_loaf.png", "width": 256, "height": 256, "camera": {"position": [200.281, 0.419, 199.318], "target": [200.0, 0.058, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.43, 0.879, 199.369]}, "PointLight": {"Intensity": 5.169, "Range": 3.485}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.783, 0.338, 199.549]}, "PointLight": {"Intensity": 1.161, "Range": 2.901}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/food/food_roast.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/food_roast.png", "width": 256, "height": 256, "camera": {"position": [200.287, 0.473, 199.234], "target": [199.971, 0.068, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.522, 2.673, 198.27]}, "PointLight": {"Intensity": 24.366, "Range": 9.523}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [202.217, 1.195, 198.763]}, "PointLight": {"Intensity": 4.788, "Range": 7.926}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/frame/frame_landscape_dark.glb", "CastShadows": true}}}
@@ -587,6 +617,108 @@
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/frame/frame_portrait_gilt.glb", "CastShadows": true}}}
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/frame_portrait_gilt.png", "width": 256, "height": 256, "camera": {"position": [200.724, 1.446, 198.236], "target": [200.0, 0.515, 199.995], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.965, 3.402, 197.626]}, "PointLight": {"Intensity": 44.192, "Range": 13.107}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.052, 1.367, 198.305]}, "PointLight": {"Intensity": 8.534, "Range": 10.909}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_bath.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_bath.png", "width": 256, "height": 256, "camera": {"position": [201.187, 1.876, 197.118], "target": [200.0, 0.35, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.759, 4.261, 197.379]}, "PointLight": {"Intensity": 53.128, "Range": 14.434}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.361, 2.02, 198.126]}, "PointLight": {"Intensity": 10.222, "Range": 12.014}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_cabinet.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_cabinet.png", "width": 256, "height": 256, "camera": {"position": [201.307, 2.58, 196.819], "target": [200.0, 0.9, 199.994], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.662, 2.432, 198.439]}, "PointLight": {"Intensity": 20.363, "Range": 8.62}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [202.007, 1.094, 198.885]}, "PointLight": {"Intensity": 4.032, "Range": 7.175}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_chandelier.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_chandelier.png", "width": 256, "height": 256, "camera": {"position": [200.781, 1.429, 198.104], "target": [200.0, 0.425, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.919, 4.054, 197.566]}, "PointLight": {"Intensity": 46.345, "Range": 13.439}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.134, 1.968, 198.262]}, "PointLight": {"Intensity": 8.941, "Range": 11.185}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_coat_stand.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_coat_stand.png", "width": 256, "height": 256, "camera": {"position": [201.222, 2.49, 197.045], "target": [200.005, 0.925, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.759, 3.761, 197.379]}, "PointLight": {"Intensity": 53.128, "Range": 14.434}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.361, 1.52, 198.126]}, "PointLight": {"Intensity": 10.222, "Range": 12.014}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_desk.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_desk.png", "width": 256, "height": 256, "camera": {"position": [201.307, 2.08, 196.819], "target": [200.0, 0.4, 199.994], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [192.562, 11.559, 191.322]}, "PointLight": {"Intensity": 563.504, "Range": 47.919}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [211.158, 4.121, 193.801]}, "PointLight": {"Intensity": 106.651, "Range": 39.884}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_feast_table.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_feast_table.png", "width": 256, "height": 256, "camera": {"position": [204.339, 5.98, 189.462], "target": [200.0, 0.402, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.008, 7.838, 195.343]}, "PointLight": {"Intensity": 163.873, "Range": 25.717}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [205.988, 3.846, 196.673]}, "PointLight": {"Intensity": 31.146, "Range": 21.405}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_fireplace.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_fireplace.png", "width": 256, "height": 256, "camera": {"position": [202.329, 4.844, 194.344], "target": [200.0, 1.85, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.008, 7.838, 195.333]}, "PointLight": {"Intensity": 163.873, "Range": 25.717}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [205.988, 3.846, 196.663]}, "PointLight": {"Intensity": 31.146, "Range": 21.405}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_hearth.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_hearth.png", "width": 256, "height": 256, "camera": {"position": [202.329, 4.844, 194.334], "target": [200.0, 1.85, 199.99], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.188, 1.517, 199.047]}, "PointLight": {"Intensity": 8.882, "Range": 5.228}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.217, 0.706, 199.317]}, "PointLight": {"Intensity": 1.862, "Range": 4.352}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_nightstand.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_nightstand.png", "width": 256, "height": 256, "camera": {"position": [200.473, 0.909, 198.844], "target": [200.0, 0.3, 199.994], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.729, 5.381, 196.174]}, "PointLight": {"Intensity": 110.734, "Range": 21.071}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.906, 2.11, 197.264]}, "PointLight": {"Intensity": 21.106, "Range": 17.538}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_settee.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_settee.png", "width": 256, "height": 256, "camera": {"position": [201.908, 2.928, 195.356], "target": [200.0, 0.475, 199.99], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.699, 6.952, 194.975]}, "PointLight": {"Intensity": 189.877, "Range": 27.709}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.452, 2.651, 196.409]}, "PointLight": {"Intensity": 36.059, "Range": 23.063}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_sideboard.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_sideboard.png", "width": 256, "height": 256, "camera": {"position": [202.509, 3.726, 193.9], "target": [200.0, 0.5, 199.994], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.553, 4.77, 197.139]}, "PointLight": {"Intensity": 62.927, "Range": 15.762}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.67, 2.323, 197.955]}, "PointLight": {"Intensity": 12.074, "Range": 13.119}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_wardrobe.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_wardrobe.png", "width": 256, "height": 256, "camera": {"position": [201.427, 2.935, 196.527], "target": [200.0, 1.1, 199.994], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.729, 5.356, 196.184]}, "PointLight": {"Intensity": 110.734, "Range": 21.071}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.906, 2.085, 197.274]}, "PointLight": {"Intensity": 21.106, "Range": 17.538}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/furnishing/furnishing_work_table.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/furnishing_work_table.png", "width": 256, "height": 256, "camera": {"position": [201.908, 2.903, 195.366], "target": [200.0, 0.45, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.729, 6.106, 196.184]}, "PointLight": {"Intensity": 110.734, "Range": 21.071}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.906, 2.835, 197.274]}, "PointLight": {"Intensity": 21.106, "Range": 17.538}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/garden/garden_fountain.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/garden_fountain.png", "width": 256, "height": 256, "camera": {"position": [201.908, 3.653, 195.366], "target": [200.0, 1.2, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.214, 7.429, 195.583]}, "PointLight": {"Intensity": 147.613, "Range": 24.39}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [205.679, 3.643, 196.845]}, "PointLight": {"Intensity": 28.074, "Range": 20.301}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/garden/garden_gate_leaf.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/garden_gate_leaf.png", "width": 256, "height": 256, "camera": {"position": [202.209, 4.59, 194.636], "target": [200.0, 1.75, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.531, 7.328, 194.811]}, "PointLight": {"Intensity": 203.988, "Range": 28.731}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.681, 2.868, 196.297]}, "PointLight": {"Intensity": 38.725, "Range": 23.914}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/garden/garden_hedge.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/garden_hedge.png", "width": 256, "height": 256, "camera": {"position": [202.592, 3.983, 193.696], "target": [199.991, 0.638, 200.014], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [194.484, 9.003, 193.579]}, "PointLight": {"Intensity": 309.377, "Range": 35.449}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [208.241, 3.501, 195.413]}, "PointLight": {"Intensity": 58.637, "Range": 29.505}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/garden/garden_vines.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/garden_vines.png", "width": 256, "height": 256, "camera": {"position": [203.197, 4.876, 192.203], "target": [199.987, 0.749, 199.999], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.245, 5.376, 196.789]}, "PointLight": {"Intensity": 79.026, "Range": 17.728}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.125, 2.624, 197.707]}, "PointLight": {"Intensity": 15.115, "Range": 14.756}}}
@@ -611,6 +743,198 @@
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.261, 200.0]}, "Mesh": {"Mesh": "Models/Props/lantern/lantern_hand.glb", "CastShadows": true}}}
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/lantern_hand.png", "width": 256, "height": 256, "camera": {"position": [200.262, 0.467, 199.364], "target": [200.0, 0.131, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.306, 5.261, 196.946]}, "PointLight": {"Intensity": 75.822, "Range": 17.355}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.041, 2.567, 197.844]}, "PointLight": {"Intensity": 14.51, "Range": 14.445}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_bell.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_bell.png", "width": 256, "height": 256, "camera": {"position": [201.571, 3.24, 196.272], "target": [200.0, 1.22, 200.089], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.408, 1.088, 199.309]}, "PointLight": {"Intensity": 5.757, "Range": 3.814}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.888, 0.496, 199.507]}, "PointLight": {"Intensity": 1.272, "Range": 3.175}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_candelabrum.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_candelabrum.png", "width": 256, "height": 256, "camera": {"position": [200.345, 0.644, 199.161], "target": [200.0, 0.2, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.573, 0.761, 199.502]}, "PointLight": {"Intensity": 4.052, "Range": 2.753}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.641, 0.334, 199.644]}, "PointLight": {"Intensity": 0.95, "Range": 2.291}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_goblet.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_goblet.png", "width": 256, "height": 256, "camera": {"position": [200.249, 0.44, 199.395], "target": [200.0, 0.12, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.718, 4.443, 197.407]}, "PointLight": {"Intensity": 55.019, "Range": 14.7}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.423, 2.161, 198.168]}, "PointLight": {"Intensity": 10.58, "Range": 12.235}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_hand_bell.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_hand_bell.png", "width": 256, "height": 256, "camera": {"position": [201.331, 2.731, 196.837], "target": [200.0, 1.02, 200.069], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.588, 0.763, 199.501]}, "PointLight": {"Intensity": 4.059, "Range": 2.758}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.658, 0.334, 199.643]}, "PointLight": {"Intensity": 0.951, "Range": 2.295}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_inkwell.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_inkwell.png", "width": 256, "height": 256, "camera": {"position": [200.266, 0.441, 199.394], "target": [200.016, 0.12, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.418, 0.973, 199.321]}, "PointLight": {"Intensity": 5.634, "Range": 3.748}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.873, 0.391, 199.515]}, "PointLight": {"Intensity": 1.249, "Range": 3.12}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_jewel_box.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_jewel_box.png", "width": 256, "height": 256, "camera": {"position": [200.339, 0.536, 199.175], "target": [200.0, 0.1, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.679, 0.549, 199.626]}, "PointLight": {"Intensity": 3.242, "Range": 2.065}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.481, 0.228, 199.733]}, "PointLight": {"Intensity": 0.797, "Range": 1.719}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_key.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_key.png", "width": 256, "height": 256, "camera": {"position": [200.187, 0.309, 199.546], "target": [200.0, 0.068, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.409, 0.93, 199.309]}, "PointLight": {"Intensity": 5.757, "Range": 3.814}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.889, 0.338, 199.507]}, "PointLight": {"Intensity": 1.272, "Range": 3.175}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_ledger.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_ledger.png", "width": 256, "height": 256, "camera": {"position": [200.347, 0.486, 199.161], "target": [200.001, 0.042, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.408, 0.902, 199.309]}, "PointLight": {"Intensity": 5.757, "Range": 3.814}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.888, 0.31, 199.507]}, "PointLight": {"Intensity": 1.272, "Range": 3.175}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_plate.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_plate.png", "width": 256, "height": 256, "camera": {"position": [200.345, 0.458, 199.161], "target": [200.0, 0.013, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.66, 0.587, 199.604]}, "PointLight": {"Intensity": 3.371, "Range": 2.188}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.51, 0.247, 199.717]}, "PointLight": {"Intensity": 0.821, "Range": 1.821}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_purse.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_purse.png", "width": 256, "height": 256, "camera": {"position": [200.198, 0.332, 199.519], "target": [200.0, 0.077, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.761, 0.371, 199.718]}, "PointLight": {"Intensity": 2.791, "Range": 1.555}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.364, 0.13, 199.799]}, "PointLight": {"Intensity": 0.712, "Range": 1.294}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_ring.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_ring.png", "width": 256, "height": 256, "camera": {"position": [200.143, 0.19, 199.658], "target": [200.002, 0.009, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.665, 0.532, 199.608]}, "PointLight": {"Intensity": 3.335, "Range": 2.155}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.502, 0.197, 199.719]}, "PointLight": {"Intensity": 0.815, "Range": 1.794}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/loot/loot_snuffbox.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/loot_snuffbox.png", "width": 256, "height": 256, "camera": {"position": [200.195, 0.281, 199.524], "target": [200.0, 0.03, 199.998], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [178.772, 35.847, 175.269]}, "PointLight": {"Intensity": 4560.746, "Range": 136.56}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [231.767, 14.649, 182.335]}, "PointLight": {"Intensity": 861.881, "Range": 113.663}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_front_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_front_east.png", "width": 256, "height": 256, "camera": {"position": [212.336, 19.949, 169.969], "target": [199.97, 4.05, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [168.499, 51.302, 163.279]}, "PointLight": {"Intensity": 10068.819, "Range": 202.933}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [247.252, 19.801, 173.779]}, "PointLight": {"Intensity": 1902.563, "Range": 168.907}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_front_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_front_north.png", "width": 256, "height": 256, "camera": {"position": [218.376, 27.676, 155.403], "target": [200.0, 4.05, 200.03], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [168.499, 51.302, 163.234]}, "PointLight": {"Intensity": 10068.819, "Range": 202.933}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [247.252, 19.801, 173.734]}, "PointLight": {"Intensity": 1902.563, "Range": 168.907}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_front_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_front_south.png", "width": 256, "height": 256, "camera": {"position": [218.376, 27.676, 155.358], "target": [200.0, 4.05, 199.985], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [178.857, 35.847, 175.269]}, "PointLight": {"Intensity": 4560.746, "Range": 136.56}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [231.852, 14.649, 182.335]}, "PointLight": {"Intensity": 861.881, "Range": 113.663}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_front_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_front_west.png", "width": 256, "height": 256, "camera": {"position": [212.421, 19.949, 169.969], "target": [200.055, 4.05, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [167.778, 51.609, 162.407]}, "PointLight": {"Intensity": 10535.041, "Range": 207.579}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [248.334, 19.386, 173.148]}, "PointLight": {"Intensity": 1990.649, "Range": 172.774}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_roof.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_roof.png", "width": 256, "height": 256, "camera": {"position": [218.796, 27.442, 154.352], "target": [200.0, 3.275, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.648, 17.265, 188.06]}, "PointLight": {"Intensity": 1073.619, "Range": 66.205}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.34, 6.988, 191.486]}, "PointLight": {"Intensity": 203.031, "Range": 55.104}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_backstairs.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_backstairs.png", "width": 256, "height": 256, "camera": {"position": [205.92, 9.558, 185.491], "target": [199.925, 1.85, 200.05], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.665, 11.315, 192.638]}, "PointLight": {"Intensity": 406.152, "Range": 40.651}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.44, 5.005, 194.741]}, "PointLight": {"Intensity": 76.922, "Range": 33.835}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_bath.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_bath.png", "width": 256, "height": 256, "camera": {"position": [203.656, 6.583, 191.06], "target": [199.975, 1.85, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [183.415, 26.765, 180.813]}, "PointLight": {"Intensity": 2767.481, "Range": 106.36}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [224.69, 10.255, 186.316]}, "PointLight": {"Intensity": 523.065, "Range": 88.527}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_bedroom.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_bedroom.png", "width": 256, "height": 256, "camera": {"position": [209.556, 14.383, 176.685], "target": [199.925, 2.0, 200.075], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.665, 11.315, 192.723]}, "PointLight": {"Intensity": 406.152, "Range": 40.651}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.44, 5.005, 194.826]}, "PointLight": {"Intensity": 76.922, "Range": 33.835}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_cloak.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_cloak.png", "width": 256, "height": 256, "camera": {"position": [203.656, 6.583, 191.145], "target": [199.975, 1.85, 200.085], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [169.22, 48.17, 164.015]}, "PointLight": {"Intensity": 9613.15, "Range": 198.286}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [246.17, 17.39, 174.275]}, "PointLight": {"Intensity": 1816.47, "Range": 165.04}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_corridor.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_corridor.png", "width": 256, "height": 256, "camera": {"position": [217.955, 25.085, 156.32], "target": [200.0, 2.0, 199.925], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.456, 20.665, 185.391]}, "PointLight": {"Intensity": 1598.358, "Range": 80.807}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.815, 8.122, 189.572]}, "PointLight": {"Intensity": 302.174, "Range": 67.258}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_dining.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_dining.png", "width": 256, "height": 256, "camera": {"position": [207.317, 11.258, 182.255], "target": [200.0, 1.85, 200.025], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [181.301, 29.861, 178.239]}, "PointLight": {"Intensity": 3539.737, "Range": 120.299}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [227.986, 11.187, 184.463]}, "PointLight": {"Intensity": 668.974, "Range": 100.128}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_drawing.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_drawing.png", "width": 256, "height": 256, "camera": {"position": [210.868, 15.855, 173.57], "target": [199.975, 1.85, 200.025], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.887, 14.17, 190.459]}, "PointLight": {"Intensity": 669.971, "Range": 52.267}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.17, 6.057, 193.164]}, "PointLight": {"Intensity": 126.767, "Range": 43.503}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_guest.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_guest.png", "width": 256, "height": 256, "camera": {"position": [204.733, 8.085, 188.431], "target": [200.0, 2.0, 199.925], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.686, 20.434, 185.556]}, "PointLight": {"Intensity": 1559.269, "Range": 79.811}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.659, 8.045, 189.686]}, "PointLight": {"Intensity": 294.789, "Range": 66.429}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_hall.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_hall.png", "width": 256, "height": 256, "camera": {"position": [207.302, 11.142, 182.459], "target": [200.075, 1.85, 200.01], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.542, 17.575, 187.77]}, "PointLight": {"Intensity": 1117.015, "Range": 67.532}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.75, 7.092, 191.264]}, "PointLight": {"Intensity": 211.23, "Range": 56.209}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_kitchen.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_kitchen.png", "width": 256, "height": 256, "camera": {"position": [206.14, 9.712, 185.149], "target": [200.025, 1.85, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [185.625, 23.675, 183.217]}, "PointLight": {"Intensity": 2120.301, "Range": 93.086}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [221.75, 9.225, 188.034]}, "PointLight": {"Intensity": 400.789, "Range": 77.478}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_library.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_library.png", "width": 256, "height": 256, "camera": {"position": [208.504, 12.837, 179.605], "target": [200.075, 2.0, 200.075], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.887, 14.17, 190.459]}, "PointLight": {"Intensity": 669.971, "Range": 52.267}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.17, 6.057, 193.164]}, "PointLight": {"Intensity": 126.767, "Range": 43.503}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_maidroom.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_maidroom.png", "width": 256, "height": 256, "camera": {"position": [204.733, 8.085, 188.431], "target": [200.0, 2.0, 199.925], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [192.762, 12.856, 191.481]}, "PointLight": {"Intensity": 533.592, "Range": 46.625}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [210.856, 5.619, 193.894]}, "PointLight": {"Intensity": 101.0, "Range": 38.807}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_room_upperbath.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_room_upperbath.png", "width": 256, "height": 256, "camera": {"position": [204.222, 7.428, 189.672], "target": [200.0, 2.0, 199.925], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [194.035, 11.458, 193.133]}, "PointLight": {"Intensity": 363.158, "Range": 38.427}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [208.948, 5.493, 195.122]}, "PointLight": {"Intensity": 68.799, "Range": 31.984}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_stairs_back.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_stairs_back.png", "width": 256, "height": 256, "camera": {"position": [203.48, 6.984, 191.642], "target": [200.0, 2.51, 200.093], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.922, 11.744, 192.988]}, "PointLight": {"Intensity": 373.848, "Range": 38.992}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.054, 5.691, 195.006]}, "PointLight": {"Intensity": 70.818, "Range": 32.454}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/manor/manor_stairs_grand.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/manor_stairs_grand.png", "width": 256, "height": 256, "camera": {"position": [203.506, 7.205, 191.475], "target": [199.975, 2.665, 200.05], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.142, 1.647, 198.988]}, "PointLight": {"Intensity": 9.938, "Range": 5.626}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.326, 0.773, 199.28]}, "PointLight": {"Intensity": 2.062, "Range": 4.683}}}
@@ -749,6 +1073,18 @@
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/shutter/shutter_ground_open.glb", "CastShadows": true}}}
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shutter_ground_open.png", "width": 256, "height": 256, "camera": {"position": [201.159, 1.99, 197.187], "target": [200.0, 0.5, 200.002], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.172, 3.543, 197.865]}, "PointLight": {"Intensity": 36.117, "Range": 11.779}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [202.743, 1.714, 198.474]}, "PointLight": {"Intensity": 7.008, "Range": 9.804}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/shutter/shutter_manor_closed.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shutter_manor_closed.png", "width": 256, "height": 256, "camera": {"position": [201.067, 2.171, 197.408], "target": [200.0, 0.8, 199.998], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.395, 4.708, 196.962]}, "PointLight": {"Intensity": 71.058, "Range": 16.784}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [203.908, 2.103, 197.831]}, "PointLight": {"Intensity": 13.61, "Range": 13.97}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/shutter/shutter_manor_open.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/shutter_manor_open.png", "width": 256, "height": 256, "camera": {"position": [201.52, 2.754, 196.311], "target": [200.0, 0.8, 200.002], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.79, 2.315, 198.586]}, "PointLight": {"Intensity": 17.06, "Range": 7.797}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.815, 1.105, 198.989]}, "PointLight": {"Intensity": 3.408, "Range": 6.49}}}
