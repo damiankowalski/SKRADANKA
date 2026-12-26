@@ -583,7 +583,9 @@ Each package still needs its own brief and the owner's approval before it starts
    are in the mission, three scenes joined by doors, the mission going with the thief. Package 2, done: the way out in the leftovers cart
    (the bell, the hiding place, the guard who pushes it out) and two keys. Package 3, done: checkpoints
    (the garden, the house, the ledger). Package 4, done: the catacombs' final look. Package 5, done: the manor's
-   kitchen, dining hall, hall and yard. Next: package 6, the library and the story's end.
+   kitchen, dining hall, hall and yard. Beside them, done: the crypt as a trial of a richer picture (wet joints, near
+   candlelight, a place's own look, stones with real relief; `VerticalSlice.md`, "The crypt again"), from which the owner
+   decides what the other places get. Next: package 6, the library and the story's end.
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
