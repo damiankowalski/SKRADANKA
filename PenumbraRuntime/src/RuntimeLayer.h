@@ -3,6 +3,7 @@
 #include "Penumbra/Automation/InputScript.h"
 #include "Penumbra/Core/Layer.h"
 #include "Penumbra/Core/UserSettings.h"
+#include "Penumbra/Net/NetSession.h"
 #include "Penumbra/Renderer/SceneRenderer.h"
 #include "Penumbra/Scene/Scene.h"
 
@@ -43,6 +44,12 @@ namespace Penumbra {
 		std::optional<std::filesystem::path> DrivePath;
 		// Frame statistics as JSON lines, twice a second (--perf-out; Tools/Playtest/benchmark.py). Needs the testing tools.
 		std::optional<std::filesystem::path> PerfOut;
+		// Two players over the network (docs/Multiplayer.md): a server (--server) or a player on one (--connect), or neither.
+		std::optional<uint16_t> ServerPort;
+		std::string BindAddress = NetSession::LocalAddress;
+		std::string ConnectHost;
+		uint16_t ConnectPort = 0; // 0: not a client
+		NetConditions Conditions;
 	};
 
 	// Plays a project's scene: runtime simulation, rendering to the window (or offscreen when
@@ -66,6 +73,8 @@ namespace Penumbra {
 
 	private:
 		bool LoadScene(const std::string& path);
+		// Opens the --server / --connect connection; true without one asked for.
+		bool OpenNetSession();
 		void Finish(int exitCode);
 		void ApplyCursorLock();
 		// The quality the picture should have: --quality, else the user's setting (an unknown name: Medium).
@@ -77,6 +86,7 @@ namespace Penumbra {
 	private:
 		RuntimeOptions m_Options;
 		Ref<Scene> m_Scene;
+		Ref<NetSession> m_NetSession;
 		Scope<SceneRenderer> m_Renderer;
 		Scope<RuntimeDebugPanel> m_DebugPanel;
 		UserSettings m_Settings; // windowed runs only; headless runs never read or write the user's settings

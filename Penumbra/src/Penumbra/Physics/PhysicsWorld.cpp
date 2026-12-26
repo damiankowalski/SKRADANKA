@@ -438,62 +438,68 @@ namespace Penumbra {
 			}
 		}
 
+		// Swaps the capsule for one of the controller's Height. Standing up under a low ceiling fails, and the component
+		// keeps the height the character actually has.
+		void ApplyHeight(UUID uuid, JPH::CharacterVirtual& character, CharacterControllerComponent& controller, const JPH::BodyFilter& bodies)
+		{
+			float& currentHeight = CharacterHeights[uuid];
+			if (std::abs(controller.Height - currentHeight) <= 1e-3f)
+				return;
+			const float radius = std::max(controller.Radius, 0.05f);
+			controller.Height = std::max(controller.Height, radius * 2.0f + 0.1f);
+			JPH::Ref<JPH::Shape> shape = MakeCharacterShape(radius, controller.Height);
+			if (character.SetShape(shape, 0.05f, System->GetDefaultBroadPhaseLayerFilter(Layers::Moving),
+					System->GetDefaultLayerFilter(Layers::Moving), bodies, {}, *TempAllocator))
+			{
+				character.SetInnerBodyShape(shape);
+				currentHeight = controller.Height;
+			}
+			else
+			{
+				controller.Height = currentHeight;
+			}
+		}
+
+		// One step of walking, falling and climbing steps, from the velocity and ground the character has.
+		void MoveCharacter(JPH::CharacterVirtual& character, const CharacterControllerComponent& controller, const glm::vec3& desiredVelocity,
+			float jumpSpeed, float dt, const JPH::BodyFilter& bodies)
+		{
+			const JPH::Vec3 gravity = System->GetGravity() * controller.GravityFactor;
+			character.UpdateGroundVelocity();
+			const JPH::Vec3 groundVelocity = character.GetGroundVelocity();
+			const JPH::Vec3 linearVelocity = character.GetLinearVelocity();
+			const bool onGround = character.GetGroundState() == JPH::CharacterVirtual::EGroundState::OnGround;
+
+			JPH::Vec3 velocity;
+			if (onGround && (linearVelocity.GetY() - groundVelocity.GetY()) < 0.1f)
+				velocity = groundVelocity + JPH::Vec3(0.0f, jumpSpeed, 0.0f);
+			else
+				velocity = JPH::Vec3(0.0f, linearVelocity.GetY(), 0.0f);
+			velocity += gravity * dt;
+			velocity += JPH::Vec3(desiredVelocity.x, 0.0f, desiredVelocity.z);
+			character.SetLinearVelocity(velocity);
+
+			JPH::CharacterVirtual::ExtendedUpdateSettings update;
+			update.mWalkStairsStepUp = JPH::Vec3(0.0f, controller.StepHeight, 0.0f);
+			character.ExtendedUpdate(dt, gravity, update, System->GetDefaultBroadPhaseLayerFilter(Layers::Moving),
+				System->GetDefaultLayerFilter(Layers::Moving), bodies, {}, *TempAllocator);
+		}
+
 		void UpdateCharacters(float dt)
 		{
-			const JPH::Vec3 gravity = System->GetGravity();
 			for (auto& [uuid, character] : Characters)
 			{
 				std::optional<Entity> entity = SceneRef.TryGetEntityByUUID(uuid);
 				if (!entity)
 					continue;
 				auto& controller = entity->GetComponent<CharacterControllerComponent>();
+				if (controller.RuntimeSimulated)
+					continue;
 
-				// Crouching/standing: a changed Height swaps the capsule. Standing up under a low
-				// ceiling fails, and the component keeps the height the character actually has.
-				float& currentHeight = CharacterHeights[uuid];
-				if (std::abs(controller.Height - currentHeight) > 1e-3f)
-				{
-					const float radius = std::max(controller.Radius, 0.05f);
-					controller.Height = std::max(controller.Height, radius * 2.0f + 0.1f);
-					JPH::Ref<JPH::Shape> shape = MakeCharacterShape(radius, controller.Height);
-					if (character->SetShape(shape, 0.05f, System->GetDefaultBroadPhaseLayerFilter(Layers::Moving),
-							System->GetDefaultLayerFilter(Layers::Moving), {}, {}, *TempAllocator))
-					{
-						character->SetInnerBodyShape(shape);
-						currentHeight = controller.Height;
-					}
-					else
-					{
-						controller.Height = currentHeight;
-					}
-				}
-
-				character->UpdateGroundVelocity();
-				const JPH::Vec3 groundVelocity = character->GetGroundVelocity();
-				const JPH::Vec3 linearVelocity = character->GetLinearVelocity();
-				const bool onGround = character->GetGroundState() == JPH::CharacterVirtual::EGroundState::OnGround;
-
-				JPH::Vec3 velocity;
-				if (onGround && (linearVelocity.GetY() - groundVelocity.GetY()) < 0.1f)
-				{
-					velocity = groundVelocity;
-					if (controller.RuntimeJumpRequested)
-						velocity += JPH::Vec3(0.0f, controller.RuntimeJumpSpeed, 0.0f);
-				}
-				else
-				{
-					velocity = JPH::Vec3(0.0f, linearVelocity.GetY(), 0.0f);
-				}
+				ApplyHeight(uuid, *character, controller, {});
+				MoveCharacter(*character, controller, controller.RuntimeDesiredVelocity,
+					controller.RuntimeJumpRequested ? controller.RuntimeJumpSpeed : 0.0f, dt, {});
 				controller.RuntimeJumpRequested = false;
-				velocity += gravity * controller.GravityFactor * dt;
-				velocity += JPH::Vec3(controller.RuntimeDesiredVelocity.x, 0.0f, controller.RuntimeDesiredVelocity.z);
-				character->SetLinearVelocity(velocity);
-
-				JPH::CharacterVirtual::ExtendedUpdateSettings update;
-				update.mWalkStairsStepUp = JPH::Vec3(0.0f, controller.StepHeight, 0.0f);
-				character->ExtendedUpdate(dt, gravity * controller.GravityFactor, update,
-					System->GetDefaultBroadPhaseLayerFilter(Layers::Moving), System->GetDefaultLayerFilter(Layers::Moving), {}, {},
-					*TempAllocator);
 
 				controller.RuntimeVelocity = FromJolt(character->GetLinearVelocity());
 				controller.RuntimeGrounded = character->GetGroundState() == JPH::CharacterVirtual::EGroundState::OnGround;
@@ -505,6 +511,60 @@ namespace Penumbra {
 				SceneRef.SetWorldTransform(*entity,
 					Math::ComposeTransform(glm::vec3(position.GetX(), position.GetY(), position.GetZ()), rotation, scale));
 			}
+		}
+
+		CharacterState SimulateCharacter(Entity entity, const CharacterState& from, const glm::vec3& horizontalVelocity, float height)
+		{
+			CreateCharacter(entity);
+			const UUID uuid = entity.GetUUID();
+			JPH::CharacterVirtual& character = *Characters.at(uuid);
+			auto& controller = entity.GetComponent<CharacterControllerComponent>();
+			if (!controller.RuntimeSimulated)
+			{
+				controller.RuntimeSimulated = true;
+				character.SetCharacterVsCharacterCollision(nullptr);
+				CharacterCollisions.Remove(&character);
+			}
+
+			// Simulated characters do not stand in each other's way: each client knows where the other one was a moment
+			// ago, not where he is, and would predict bumps that never happened.
+			JPH::IgnoreMultipleBodiesFilter bodies;
+			for (const auto& [otherUuid, other] : Characters)
+			{
+				std::optional<Entity> otherEntity = SceneRef.TryGetEntityByUUID(otherUuid);
+				const auto* otherController = otherEntity ? otherEntity->TryGetComponent<CharacterControllerComponent>() : nullptr;
+				if (otherController && otherController->RuntimeSimulated)
+					bodies.IgnoreBody(other->GetInnerBodyID());
+			}
+
+			// The whole state comes from the caller: contacts are found again from the position, none are remembered.
+			character.SetPosition(JPH::RVec3(ToJolt(from.Position)));
+			character.SetLinearVelocity(JPH::Vec3(0.0f, from.VerticalVelocity, 0.0f));
+			const float radius = std::max(controller.Radius, 0.05f);
+			if (std::abs(CharacterHeights.at(uuid) - from.Height) > 1e-3f)
+			{
+				// Back to the height the state had (it fitted there): no test for room.
+				JPH::Ref<JPH::Shape> shape = MakeCharacterShape(radius, from.Height);
+				character.SetShape(shape, FLT_MAX, {}, {}, {}, {}, *TempAllocator);
+				character.SetInnerBodyShape(shape);
+				CharacterHeights.at(uuid) = from.Height;
+			}
+			character.RefreshContacts(System->GetDefaultBroadPhaseLayerFilter(Layers::Moving), System->GetDefaultLayerFilter(Layers::Moving),
+				bodies, {}, *TempAllocator);
+
+			controller.Height = height;
+			ApplyHeight(uuid, character, controller, bodies);
+			MoveCharacter(character, controller, horizontalVelocity, 0.0f, FixedTimestep, bodies);
+
+			controller.RuntimeVelocity = FromJolt(character.GetLinearVelocity());
+			controller.RuntimeGrounded = character.GetGroundState() == JPH::CharacterVirtual::EGroundState::OnGround;
+			const JPH::RVec3 position = character.GetPosition();
+			CharacterState to;
+			to.Position = glm::vec3(position.GetX(), position.GetY(), position.GetZ());
+			to.VerticalVelocity = controller.RuntimeVelocity.y;
+			to.Height = controller.Height;
+			to.Grounded = controller.RuntimeGrounded;
+			return to;
 		}
 
 		void PushKinematicTargets(float dt)
@@ -631,6 +691,14 @@ namespace Penumbra {
 			m_Impl->Characters.erase(it);
 			m_Impl->CharacterHeights.erase(uuid);
 		}
+	}
+
+	std::optional<CharacterState> PhysicsWorld::SimulateCharacter(Entity entity, const CharacterState& from,
+		const glm::vec3& horizontalVelocity, float height)
+	{
+		if (!entity.IsValid() || !entity.HasComponent<CharacterControllerComponent>())
+			return std::nullopt;
+		return m_Impl->SimulateCharacter(entity, from, horizontalVelocity, height);
 	}
 
 	bool PhysicsWorld::HasCharacter(UUID entity) const { return m_Impl->Characters.contains(entity); }

@@ -5,7 +5,10 @@
 #include "Penumbra/Core/Layer.h"
 #include "Penumbra/Core/Window.h"
 
+#include <glm/vec2.hpp>
+
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 namespace Penumbra {
@@ -28,6 +31,12 @@ namespace Penumbra {
 		uint64_t MaxFrames = 0;
 		// When set, every frame advances by exactly this many seconds (deterministic automation).
 		float FixedTimestep = 0.0f;
+		// With FixedTimestep: frames also start that far apart on the clock (a game server, a bot playing over the network)
+		// instead of as fast as they can. A frame that comes late is made up for by the next ones.
+		bool RealTime = false;
+		// Where the window opens, in screen units from the main monitor's top left (two games side by side); default: the
+		// system's choice.
+		std::optional<glm::ivec2> WindowPosition;
 		// The command line. --window-screenshot <file.png> (with MaxFrames, windowed runs) saves the last frame
 		// as the window shows it, UI included; --screenshot in the runtime saves only the scene.
 		CommandLine Arguments;

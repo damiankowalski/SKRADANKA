@@ -10,6 +10,7 @@
 #include "Penumbra/Audio/AudioScene.h"
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
+#include "Penumbra/Net/NetSession.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Renderer/RenderCamera.h"
 #include "Penumbra/Scene/ComponentRegistry.h"
@@ -536,6 +537,76 @@ namespace Penumbra {
 		});
 		character.set_function("is_grounded", [requireController](const ScriptEntity& e) { return requireController(e).RuntimeGrounded; });
 		character.set_function("get_velocity", [requireController](const ScriptEntity& e) { return requireController(e).RuntimeVelocity; });
+
+		// One 60 Hz step from an explicit state, for networked players (PhysicsWorld::SimulateCharacter).
+		character.set_function("simulate", [requireController, requirePhysics](const ScriptEntity& e, const glm::vec3& position,
+											   float verticalVelocity, float height, const glm::vec3& velocity, float wantedHeight) {
+			requireController(e);
+			CharacterState from;
+			from.Position = position;
+			from.VerticalVelocity = verticalVelocity;
+			from.Height = height;
+			const std::optional<CharacterState> to = requirePhysics().SimulateCharacter(e.Resolve(), from, velocity, wantedHeight);
+			if (!to)
+				throw std::runtime_error("character.simulate: no character");
+			return std::make_tuple(to->Position, to->VerticalVelocity, to->Height, to->Grounded);
+		});
+
+		// --- net --------------------------------------------------------------------------
+		// The connection the host opened (PenumbraRuntime --server / --connect; docs/Multiplayer.md). Without one, mode()
+		// is nil, poll() is empty and send() does nothing.
+		sol::table net = lua.create_named_table("net");
+		net.set_function("mode", [scene]() -> sol::optional<std::string> {
+			const NetSession* session = scene->GetNetSession();
+			if (!session)
+				return sol::nullopt;
+			return std::string(session->IsServer() ? "server" : "client");
+		});
+		net.set_function("poll", [scene](sol::this_state state) {
+			sol::state_view view(state);
+			sol::table result = view.create_table();
+			NetSession* session = scene->GetNetSession();
+			if (!session)
+				return result;
+			int index = 1;
+			for (NetEvent& event : session->Poll())
+			{
+				sol::table item = view.create_table();
+				item["type"] = event.Type == NetEventType::Connected ? "connected" : event.Type == NetEventType::Disconnected ? "disconnected" : "message";
+				item["peer"] = event.Peer;
+				if (event.Type == NetEventType::Message)
+					item["data"] = std::move(event.Data);
+				result[index++] = item;
+			}
+			return result;
+		});
+		net.set_function("send", [scene](uint32_t peer, const std::string& data, sol::optional<bool> reliable) {
+			NetSession* session = scene->GetNetSession();
+			return session && session->Send(peer, data, reliable.value_or(false));
+		});
+		net.set_function("flush", [scene]() {
+			if (NetSession* session = scene->GetNetSession())
+				session->Flush();
+		});
+		net.set_function("disconnect", [scene](uint32_t peer) {
+			if (NetSession* session = scene->GetNetSession())
+				session->Disconnect(peer);
+		});
+		net.set_function("stats", [scene](sol::this_state state) -> sol::object {
+			const NetSession* session = scene->GetNetSession();
+			if (!session)
+				return sol::lua_nil;
+			const NetStatistics statistics = session->GetStatistics();
+			sol::table result = sol::state_view(state).create_table();
+			result["rtt"] = statistics.RoundTripMs;
+			result["bytes_sent"] = static_cast<double>(statistics.BytesSent);
+			result["bytes_received"] = static_cast<double>(statistics.BytesReceived);
+			result["datagrams_sent"] = static_cast<double>(statistics.DatagramsSent);
+			result["datagrams_received"] = static_cast<double>(statistics.DatagramsReceived);
+			return result;
+		});
+		// Seconds of a clock that every process on this machine shares: only for comparing their records.
+		net.set_function("clock", []() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); });
 
 		// --- audio ------------------------------------------------------------------------
 		auto requireAudio = [scene]() -> AudioScene& {

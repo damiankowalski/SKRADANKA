@@ -63,6 +63,15 @@ namespace Penumbra {
 		glm::quat Rotation{ 1.0f, 0.0f, 0.0f, 0.0f };
 	};
 
+	// Everything SimulateCharacter carries from one step to the next.
+	struct CharacterState
+	{
+		glm::vec3 Position{ 0.0f }; // the feet
+		float VerticalVelocity = 0.0f;
+		float Height = 1.8f;
+		bool Grounded = false; // out only: found again from the position at every step
+	};
+
 	// Jolt-backed rigid body simulation for a running scene. Bodies are created for every
 	// entity that has a collider (static if it has no RigidBody), characters for every
 	// CharacterController. Entities spawned at runtime get their bodies on the next step.
@@ -86,6 +95,13 @@ namespace Penumbra {
 		// the CharacterController component so it is not created again on the next step.
 		void RemoveCharacter(Entity entity);
 		bool HasCharacter(UUID entity) const;
+		// One FixedTimestep of an entity's CharacterController from an explicit state, outside the physics step: the same
+		// state and input give the same result however often they are played, so a client can predict its own character and
+		// replay its inputs over the server's answer (docs/Multiplayer.md). From the first call on, the physics step no
+		// longer moves this character and other simulated ones walk through it. The entity's transform is not touched.
+		// height: the capsule asked for; it only grows when there is room. nullopt without a CharacterController.
+		std::optional<CharacterState> SimulateCharacter(Entity entity, const CharacterState& from, const glm::vec3& horizontalVelocity,
+			float height);
 
 		// The first body along the ray that the filter accepts. Sensors (triggers) are skipped unless includeSensors:
 		// perception's sight and light rays meet a walk-through bush (RigidBodyComponent::SightDensity) that way.

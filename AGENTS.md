@@ -18,6 +18,7 @@ contract for every human or AI agent changing this repository. Read it fully bef
 | `Penumbra/src/Penumbra/Scripting` | Lua 5.4 + sol2: `ScriptEngine`, the whole Lua API in `ScriptBindings.cpp` |
 | `Penumbra/src/Penumbra/AI` | Silhouette-contrast perception, hearing (0-10 loudness) and reactions (`PerceptionModel`, `PerceptionSystem`); the player's fog of war (`FogOfWarSystem`) |
 | `Penumbra/src/Penumbra/Navigation` | Recast/Detour navmesh (`NavMesh`) and agent steering (`NavigationSystem`) |
+| `Penumbra/src/Penumbra/Net` | UDP connection over ENet (`NetSession`) and the bad line for tests (`NetRelay`); the two-player prototype on top of it is Lua (`docs/Multiplayer.md`) |
 | `Penumbra/src/Penumbra/Stim` | Act/React elemental interactions (`StimSystem`) |
 | `Penumbra/src/Penumbra/Debug` | Testing tools: performance monitor, freelook camera, debug overlays (view fans, noise rings), noise probe, object inspector |
 | `Penumbra/src/Penumbra/ImGui` | Dear ImGui host and NVRHI renderer (editor UI, the runtime's debug panel), component field widgets |
@@ -27,7 +28,7 @@ contract for every human or AI agent changing this repository. Read it fully bef
 | `PenumbraTests` | doctest unit + integration tests |
 | `DemoProject` | Demo stealth level and the `FeatureTest` scene covering every feature |
 | `docs/` | Design documents (`GAME ENGINE SKRADANKA.md` is the original brief), API references, examples |
-| `Tools/` | Build/test scripts, `BuildDemoProject.py` (regenerates demo scenes, prefabs, sounds), `Playtest/` (the agent playtester's runner, `docs/Playtest.md`), asset tools (`AssetGen`, `AudioGen`, `PropGen`, `ArtStudio`: the owner's and agents' picture studio) and `AssetLibrary/` (every asset and the owner's decision on it) |
+| `Tools/` | Build/test scripts, `BuildDemoProject.py` (regenerates demo scenes, prefabs, sounds), `Playtest/` (the agent playtester's runner, `docs/Playtest.md`, and `duel.py`: two players on one computer, `docs/Multiplayer.md`), asset tools (`AssetGen`, `AudioGen`, `PropGen`, `ArtStudio`: the owner's and agents' picture studio) and `AssetLibrary/` (every asset and the owner's decision on it) |
 | `cmake/patches/` | Patches applied to pinned dependencies (each explains why) |
 
 ## Build and test

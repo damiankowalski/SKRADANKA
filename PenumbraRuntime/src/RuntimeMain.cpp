@@ -5,7 +5,10 @@
 #include "Penumbra/Core/Application.h"
 #include "Penumbra/Core/CrashHandler.h"
 #include "Penumbra/Core/FileSystem.h"
+#include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Project/Project.h"
+
+#include <cstdio>
 
 #ifdef _WIN32
 	#include <Windows.h>
@@ -35,6 +38,19 @@ namespace {
 			"  --screenshot <file.png>  save the last frame before exiting\n"
 			"  --playtest-out <file>    write scripts' playtest.record lines there (JSONL; docs/Playtest.md)\n"
 			"  --width <px> --height <px>  resolution\n"
+			"  --window-position <x,y>  where the window opens, from the main monitor's top left\n"
+			"\n"
+			"Two players over the network (docs/Multiplayer.md):\n"
+			"  --server <port>          run the match and take players on that UDP port (0: a free one, in the log)\n"
+			"  --bind <address>         the address --server listens on (default 127.0.0.1: this machine only)\n"
+			"  --connect <host:port>    play on that server\n"
+			"  --role <guard|thief>     with --connect: the role asked for (default: whichever is free)\n"
+			"  --bot <module>           with --connect: this script plays instead of the keyboard, e.g.\n"
+			"                           Scripts/Pvp/Bots/Chaser\n"
+			"  --net-ping <ms> --net-jitter <ms> --net-loss <percent> --net-seed <n>\n"
+			"                           with --connect: a bad line on purpose (ping: added to the round trip; jitter:\n"
+			"                           up to that much more each way; loss: each way)\n"
+			"\n"
 			"  --render-scale <0.25-1>  the 3D picture's resolution as a part of the window's pixels (default:\n"
 			"                           the user's setting; automatic = one 3D pixel per window unit)\n"
 			"  --quality <level>        the picture's quality: low, medium, high (the target card, an RTX 3060\n"
@@ -70,6 +86,63 @@ namespace {
 			PN_CORE_WARN("Ignoring invalid --{} value '{}'", name, *value);
 			return fallback;
 		}
+	}
+
+	// The --server / --connect options. False with a message when they make no sense.
+	bool ParseNetOptions(const CommandLine& args, RuntimeOptions& options, std::string& error)
+	{
+		const std::optional<std::string> server = args.GetValue("server");
+		const std::optional<std::string> connect = args.GetValue("connect");
+		if (server && connect)
+		{
+			error = "--server and --connect are two programs: start one of each";
+			return false;
+		}
+		if (!connect)
+		{
+			for (const char* name : { "role", "bot", "net-ping", "net-jitter", "net-loss", "net-seed" })
+			{
+				if (args.GetValue(name))
+				{
+					error = std::format("--{} goes with --connect", name);
+					return false;
+				}
+			}
+		}
+		if (server)
+		{
+			const std::optional<int> port = args.GetInt("server");
+			if (!port || *port < 0 || *port > 65535)
+			{
+				error = std::format("--server: '{}' is not a port", *server);
+				return false;
+			}
+			options.ServerPort = static_cast<uint16_t>(*port);
+			options.BindAddress = args.GetValue("bind").value_or(NetSession::LocalAddress);
+		}
+		if (connect)
+		{
+			if (!ParseNetAddress(*connect, options.ConnectHost, options.ConnectPort, error))
+			{
+				error = "--connect: " + error;
+				return false;
+			}
+			const std::string role = args.GetValue("role").value_or("");
+			if (!role.empty() && role != "guard" && role != "thief")
+			{
+				error = std::format("--role: '{}' is not guard or thief", role);
+				return false;
+			}
+			if (!role.empty())
+				options.GameValues["net_role"] = role;
+			if (const std::optional<std::string> bot = args.GetValue("bot"))
+				options.GameValues["net_bot"] = *bot;
+			options.Conditions.PingMs = std::clamp(ParseFloat(args, "net-ping", 0.0f), 0.0f, 2000.0f);
+			options.Conditions.JitterMs = std::clamp(ParseFloat(args, "net-jitter", 0.0f), 0.0f, 1000.0f);
+			options.Conditions.LossPercent = std::clamp(ParseFloat(args, "net-loss", 0.0f), 0.0f, 100.0f);
+			options.Conditions.Seed = static_cast<uint64_t>(static_cast<uint32_t>(args.GetInt("net-seed").value_or(1)));
+		}
+		return true;
 	}
 
 	int Run(int argc, char** argv)
@@ -150,6 +223,28 @@ namespace {
 				Log::Shutdown();
 				return 1;
 			}
+		}
+
+		if (!ParseNetOptions(args, options, error))
+		{
+			PN_CORE_CRITICAL("{}", error);
+			Log::Shutdown();
+			return 1;
+		}
+		// Whoever plays over the network lives by the clock: without a window nothing else would hold the frames back.
+		if (spec.Headless && (options.ServerPort || options.ConnectPort != 0))
+		{
+			spec.RealTime = true;
+			if (spec.FixedTimestep <= 0.0f)
+				spec.FixedTimestep = PhysicsWorld::FixedTimestep;
+		}
+		if (const std::optional<std::string> position = args.GetValue("window-position"))
+		{
+			glm::ivec2 point(0);
+			if (std::sscanf(position->c_str(), "%d,%d", &point.x, &point.y) == 2)
+				spec.WindowPosition = point;
+			else
+				PN_CORE_WARN("Ignoring invalid --window-position value '{}' (x,y)", *position);
 		}
 
 		int exitCode = 0;

@@ -77,6 +77,11 @@ namespace Penumbra {
 			}
 			PN_CORE_INFO("Driving the run from {} ({} steps)", m_Options.DrivePath->string(), m_Drive->GetSteps().size());
 		}
+		if (!OpenNetSession())
+		{
+			Finish(1);
+			return;
+		}
 		const std::string scene = m_Options.ScenePath.empty() ? Project::GetConfig().StartScene : m_Options.ScenePath;
 		if (!LoadScene(scene))
 			Finish(1);
@@ -94,8 +99,33 @@ namespace Penumbra {
 		if (m_Scene)
 			m_Scene->OnRuntimeStop();
 		m_Scene.reset();
+		m_NetSession.reset();
 		m_DebugPanel.reset();
 		m_Renderer.reset();
+	}
+
+	bool RuntimeLayer::OpenNetSession()
+	{
+		constexpr size_t MaxPeers = 8; // two play; the rest is told so and let go
+		std::string error;
+		if (m_Options.ServerPort)
+		{
+			m_NetSession = NetSession::Listen(m_Options.BindAddress, *m_Options.ServerPort, MaxPeers, error);
+			if (m_NetSession)
+				PN_CORE_INFO("Server listening on {}:{}", m_Options.BindAddress, m_NetSession->GetPort());
+		}
+		else if (m_Options.ConnectPort != 0)
+		{
+			m_NetSession = NetSession::Connect(m_Options.ConnectHost, m_Options.ConnectPort, m_Options.Conditions, error);
+			if (m_NetSession)
+				PN_CORE_INFO("Connecting to {}:{} (added ping {} ms, jitter {} ms, loss {}%)", m_Options.ConnectHost, m_Options.ConnectPort,
+					m_Options.Conditions.PingMs, m_Options.Conditions.JitterMs, m_Options.Conditions.LossPercent);
+		}
+		else
+			return true;
+		if (!m_NetSession)
+			PN_CORE_CRITICAL("{}", error);
+		return m_NetSession != nullptr;
 	}
 
 	bool RuntimeLayer::LoadScene(const std::string& path)
@@ -129,6 +159,7 @@ namespace Penumbra {
 			m_Scene->SetRandomSeed(*m_Options.Seed);
 		else if (m_Options.RandomizeSeed)
 			m_Scene->SetRandomSeed(static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()));
+		m_Scene->SetNetSession(m_NetSession);
 		m_Scene->OnRuntimeStart();
 		if (m_DebugPanel)
 			m_DebugPanel->OnSceneLoaded(*m_Scene);

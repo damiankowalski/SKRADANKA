@@ -111,6 +111,9 @@ penumbra_fetch_sources(recastnavigation https://github.com/recastnavigation/reca
 # BC7 / BC5 texture encoders and the BC7 decoder (MIT or public domain); only the portable C++ files are built.
 penumbra_fetch_sources(bc7enc     https://github.com/richgel999/bc7enc_rdo.git     b9438627eef73a1157e84201b6fa6eb2ffd6d9f0)
 
+# ENet: reliable and unreliable messages over UDP (Penumbra/Net). Its own CMake file predates CMake 3.5: built here.
+penumbra_fetch_sources(enet       https://github.com/lsalzman/enet.git             v1.3.18)
+
 # Lua 5.4 (C library, compiled as C)
 file(GLOB PN_LUA_SOURCES "${lua_SOURCE_DIR}/*.c")
 list(FILTER PN_LUA_SOURCES EXCLUDE REGEX ".*/(lua|luac|onelua|ltests)\\.c$")
@@ -118,6 +121,19 @@ add_library(pn_lua STATIC ${PN_LUA_SOURCES})
 target_include_directories(pn_lua SYSTEM PUBLIC "${lua_SOURCE_DIR}")
 target_compile_definitions(pn_lua PRIVATE _CRT_SECURE_NO_WARNINGS)
 penumbra_third_party_target(pn_lua)
+
+# ENet (C library). The HAS_* switches are what its configure script finds on every POSIX system we build on.
+file(GLOB PN_ENET_SOURCES "${enet_SOURCE_DIR}/*.c")
+add_library(pn_enet STATIC ${PN_ENET_SOURCES})
+target_include_directories(pn_enet SYSTEM PUBLIC "${enet_SOURCE_DIR}/include")
+if(WIN32)
+    target_compile_definitions(pn_enet PRIVATE _WINSOCK_DEPRECATED_NO_WARNINGS _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(pn_enet PUBLIC winmm ws2_32)
+else()
+    target_compile_definitions(pn_enet PRIVATE HAS_FCNTL=1 HAS_POLL=1 HAS_GETADDRINFO=1 HAS_GETNAMEINFO=1
+        HAS_INET_PTON=1 HAS_INET_NTOP=1 HAS_MSGHDR_FLAGS=1 HAS_SOCKLEN_T=1)
+endif()
+penumbra_third_party_target(pn_enet)
 
 # sol2 (Lua C++ binding)
 add_library(pn_sol2 INTERFACE)

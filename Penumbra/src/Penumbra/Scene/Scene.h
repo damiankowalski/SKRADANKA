@@ -29,6 +29,7 @@ namespace Penumbra {
 	class NavigationSystem;
 	class OverlayList;
 	class PoseCache;
+	class NetSession;
 
 	// Milliseconds each system took in the last runtime frame (Scene::RunRuntimeFrame), for the
 	// runtime's performance monitor. Contacts covers collision callbacks, contact stims and impact noise.
@@ -180,6 +181,11 @@ namespace Penumbra {
 				m_RecordSink(line);
 		}
 
+		// The network connection the scene's scripts talk through (Lua net.*, docs/Multiplayer.md). The host opens it
+		// (PenumbraRuntime --server / --connect) and hands it to every scene it plays; none: a game for one.
+		void SetNetSession(Ref<NetSession> session) { m_NetSession = std::move(session); }
+		NetSession* GetNetSession() const { return m_NetSession.get(); }
+
 		PhysicsWorld* GetPhysicsWorld() const { return m_PhysicsWorld.get(); }
 		// Where the rooms' lamps' bounce light falls (Scene/BounceLight.h), traced when the scene starts; null in edit mode.
 		BounceLight* GetBounceLight() const { return m_BounceLight.get(); }
@@ -249,6 +255,7 @@ namespace Penumbra {
 		Ref<GameState> m_GameState = CreateRef<GameState>();
 		TestReport m_TestReport;
 		RecordSink m_RecordSink;
+		Ref<NetSession> m_NetSession;
 		SceneFrameProfile m_FrameProfile;
 		std::filesystem::path m_FilePath;
 

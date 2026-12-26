@@ -41,6 +41,8 @@ namespace Penumbra {
 		m_Window = glfwCreateWindow(static_cast<int>(m_Width), static_cast<int>(m_Height), specification.Title.c_str(), nullptr, nullptr);
 		PN_CORE_VERIFY(m_Window != nullptr, "Failed to create window");
 		s_WindowCount++;
+		if (specification.Position)
+			glfwSetWindowPos(m_Window, specification.Position->x, specification.Position->y);
 
 		int width = 0, height = 0;
 		glfwGetFramebufferSize(m_Window, &width, &height);

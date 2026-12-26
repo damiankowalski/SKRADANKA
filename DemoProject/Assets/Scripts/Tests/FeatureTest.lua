@@ -465,6 +465,25 @@ local function run(self)
     test.equal(playtest.enabled(), false, "playtest.enabled without a sink")
     test.equal(playtest.record({ type = "check", t = 0.5 }), false, "playtest.record without a sink")
 
+    -- ---------------------------------------------------------------- net: no connection here, so nothing to say
+    test.check(net.mode() == nil, "net.mode without a connection")
+    test.equal(#net.poll(), 0, "net.poll without a connection")
+    test.equal(net.send(1, "hello", true), false, "net.send without a connection")
+    test.check(net.stats() == nil, "net.stats without a connection")
+    net.flush()
+    net.disconnect(1)
+    local clock = net.clock()
+    test.check(net.clock() >= clock, "net.clock")
+    -- A character moved from an explicit state (networked players): walks a tick, and the same again exactly.
+    local walker = scene.create("Walker")
+    walker:add("CharacterController", {})
+    local walker_at = vec3(15, 0.02, 15)
+    local p1, fall, height, grounded = character.simulate(walker, walker_at, 0, 1.8, vec3(3, 0, 0), 1.8)
+    local p2 = character.simulate(walker, walker_at, 0, 1.8, vec3(3, 0, 0), 1.8)
+    test.near(p1.x, 15.05, 0.005, "character.simulate walks")
+    test.check(p1 == p2 and type(fall) == "number" and height > 1.7 and type(grounded) == "boolean", "character.simulate again")
+    walker:destroy()
+
     -- ---------------------------------------------------------------- lifecycle, collisions
     test.check(self.created, "on_create ran")
     test.check(self.updates > 10, "on_update runs every frame")

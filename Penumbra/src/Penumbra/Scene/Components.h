@@ -348,6 +348,8 @@ namespace Penumbra {
 		bool RuntimeGrounded = false;
 		bool RuntimeJumpRequested = false;
 		float RuntimeJumpSpeed = 0.0f;
+		// Moved only by PhysicsWorld::SimulateCharacter (a networked player): the physics step leaves it alone.
+		bool RuntimeSimulated = false;
 	};
 
 	// ------------------------------------------------------------------------

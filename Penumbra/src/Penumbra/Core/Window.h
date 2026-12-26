@@ -3,7 +3,10 @@
 #include "Penumbra/Core/Base.h"
 #include "Penumbra/Core/Event.h"
 
+#include <glm/vec2.hpp>
+
 #include <functional>
+#include <optional>
 #include <string>
 
 struct GLFWwindow;
@@ -18,6 +21,7 @@ namespace Penumbra {
 		bool Resizable = true;
 		bool Maximized = false;
 		bool Visible = true;
+		std::optional<glm::ivec2> Position; // in screen units from the main monitor's top left; default: the system's choice
 	};
 
 	class Window

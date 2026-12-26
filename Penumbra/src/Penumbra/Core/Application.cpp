@@ -32,6 +32,7 @@ namespace Penumbra {
 			windowSpec.Width = specification.Width;
 			windowSpec.Height = specification.Height;
 			windowSpec.Maximized = specification.Maximized;
+			windowSpec.Position = specification.WindowPosition;
 			m_Window = CreateScope<Window>(windowSpec);
 			m_Window->SetEventCallback([this](Event& event) { OnEvent(event); });
 
@@ -130,9 +131,26 @@ namespace Penumbra {
 
 	void Application::Run()
 	{
+		using Clock = std::chrono::steady_clock;
+		const bool paced = m_Specification.RealTime && m_Specification.FixedTimestep > 0.0f;
+		const auto pace = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(m_Specification.FixedTimestep));
+		constexpr auto MaxCatchUp = std::chrono::milliseconds(250); // after a longer stall the clock starts again from now
+		Clock::time_point nextFrame = Clock::now();
+
 		Timer frameTimer;
 		while (m_Running)
 		{
+			if (paced)
+			{
+				const Clock::time_point now = Clock::now();
+				if (now - nextFrame > MaxCatchUp)
+				{
+					PN_CORE_WARN("The simulation stalled for {} ms", std::chrono::duration_cast<std::chrono::milliseconds>(now - nextFrame).count());
+					nextFrame = now;
+				}
+				std::this_thread::sleep_until(nextFrame);
+				nextFrame += pace;
+			}
 			if (m_Window)
 				m_Window->PollEvents();
 
