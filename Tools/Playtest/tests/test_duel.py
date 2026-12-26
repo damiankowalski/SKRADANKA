@@ -14,7 +14,7 @@ def records(own_error=0.0, seen="caught"):
     """A second of a guard walking along x at 3 m/s and a thief standing; the clients' records with the error given."""
     server = [{"type": "tick", "tick": n, "clock": 100 + n / 60, "guard": [n + 5, n * 0.05, 0, 0, n * 10, 0],
                "thief": [n + 9, 4, 0, 0, 0, 1 if n == 3 else 0]} for n in range(1, 62)]
-    server += [{"type": "catch", "ok": True, "distance": 1.0}, {"type": "result", "result": "caught", "t": 1.0}]
+    server += [{"type": "catch", "ok": True, "distance": 1.0, "ok_now": False, "distance_now": 1.6, "rewind": 0.15, "said": 0.15}, {"type": "result", "result": "caught", "t": 1.0}]
     guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0]} for n in range(1, 61)]
     thief = [{"type": "joined"}] + [{"type": "own", "seq": n + 9, "at": [4, 0, 0]} for n in range(1, 61)]
     # The thief sees the guard as he was 6 ticks (100 ms) ago.
@@ -59,10 +59,22 @@ class Duel(unittest.TestCase):
             for name, lines in {"server": server, **clients}.items():
                 (out / "runs" / "seed001" / f"{name}.jsonl").write_text("\n".join(map(json.dumps, lines)) + "\n{\"cut", encoding="utf-8")
             (out / "series.json").write_text(json.dumps({"date": "", "commit": "", "platform": "", "config": "", "ping": 0, "jitter": 0,
-                                                         "loss": 0, "round_time": 90, "jobs": 1, "wall": 3, "runs": runs}), encoding="utf-8")
+                                                         "loss": 0, "rewind": 0.2, "round_time": 90, "jobs": 1, "wall": 3, "runs": runs}), encoding="utf-8")
             report, ok = duel.write_report(out)  # the second match left no records
             self.assertFalse(ok)
             self.assertIn("**1 of 2**", report.read_text(encoding="utf-8"))
+            self.assertIn("1 of 1 would have missed", report.read_text(encoding="utf-8"))
+
+    def test_grabs(self):
+        near = {"ok": True, "distance": 1.0, "ok_now": True, "distance_now": 1.1, "said": 0.1}
+        far = {"ok": False, "why": "far", "distance": 1.4, "ok_now": False, "distance_now": 1.9, "said": 0.25}
+        rewound = "\n".join(duel.grab_lines([near, {**near, "ok_now": False, "distance_now": 1.7}, far, far], 0.2))
+        self.assertIn("Grabs: 4, of them missed 2 = 50% (far 2)", rewound)
+        self.assertIn("older than the 200 ms allowed in 2 of 4", rewound)
+        self.assertIn("140 / 170 cm from the guard", rewound)
+        self.assertIn("1 of 2 would have missed", rewound)
+        self.assertIn("the server's present", duel.grab_lines([near], 0)[0])
+        self.assertEqual(len(duel.grab_lines([], 0.2)), 1)
 
 
 if __name__ == "__main__":

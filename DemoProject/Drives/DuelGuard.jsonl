@@ -1,0 +1,23 @@
+# The duel played as the guard in his own window (python3 Tools/Playtest/duel.py drive --role guard). The other player is a
+# bot that comes to a spot three metres in front of him and waits there (Bots/Decoy.lua).
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'playing' and client.rival ~= nil", "seconds": 40, "message": "both are in and the round begins"}
+{"expect": "return client.role == 'guard'", "message": "we are the guard"}
+{"screenshot": "out/duel/drive/guard-1-start.png"}
+{"expect": "function gap() local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end return gap() > 20", "message": "the thief starts far away"}
+{"until": "return gap() < 3.3", "seconds": 40, "message": "the thief comes"}
+{"wait": 0.6}
+{"expect": "swings = client.snapshot.swings return gap() > 2.6", "message": "he stands three metres off"}
+{"press": "MouseLeft"}
+{"until": "return client.snapshot.swings == swings + 1", "seconds": 3, "message": "the grab reaches the server"}
+{"screenshot": "out/duel/drive/guard-2-missed.png"}
+{"expect": "return client.snapshot.phase == 'playing'", "message": "from three metres it misses"}
+{"hold": "W", "seconds": 1.15}
+{"wait": 0.8}
+{"expect": "return gap() < 1.15 and gap() > 0.4", "message": "walked up to him"}
+{"expect": "return client.snapshot.phase == 'playing'", "message": "being near does not catch him"}
+{"screenshot": "out/duel/drive/guard-3-near.png"}
+{"press": "MouseLeft"}
+{"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "the grab ends the round"}
+{"expect": "return client.snapshot.result == 'caught'", "message": "the server says caught"}
+{"wait": 0.3}
+{"screenshot": "out/duel/drive/guard-4-caught.png"}

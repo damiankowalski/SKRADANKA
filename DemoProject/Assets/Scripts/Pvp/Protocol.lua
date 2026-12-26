@@ -1,9 +1,12 @@
 -- What the duel's two ends say to each other (docs/Multiplayer.md). Everything that arrives is a stranger's until it has
 -- been through decode_*: those return nil for whatever is not exactly a message we know, and never raise an error.
 --
--- Client to server: hello (the role it wants) and inputs (keys and view angles; never a position).
+-- Client to server: hello (the role it wants) and inputs (keys, view angles and
+-- which moment of the rival was on the screen; never a position).
 -- Server to client: welcome or refused, and snapshots.
-local Protocol = { VERSION = 1, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 2, MAX_INPUTS = 16 }
+
+Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
 Protocol.PHASES = { "waiting", "playing", "over" }
@@ -16,7 +19,7 @@ Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.CATCH = 16, 32, 64, 128
 
 local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT = 1, 2, 3, 4, 5
 local HELLO_FORMAT = "<BI2B"
-local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<BI2i2"
+local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<BI2i2I2"
 local ANSWER_FORMAT = "<BI2B" -- welcome (the role) and refused (why)
 -- tick, phase, result, round, time left, frozen until tick, guard's swings | ack, margin, x y z, fall speed, height, yaw, pitch,
 -- cooldown | is there a rival, x y z, height, yaw
@@ -54,11 +57,11 @@ function Protocol.decode_hello(data)
     return { version = version, role = Protocol.ROLES[role] }
 end
 
--- inputs: the newest last, `first` the sequence number of the first; each { buttons, yaw, pitch }.
+-- inputs: the newest last, `first` the sequence number of the first; each { buttons, yaw, pitch, seen }.
 function Protocol.inputs(first, inputs)
     local parts = { string.pack(INPUTS_HEAD, INPUTS, first, #inputs) }
     for _, input in ipairs(inputs) do
-        parts[#parts + 1] = string.pack(INPUT_FORMAT, input.buttons, input.yaw, input.pitch)
+        parts[#parts + 1] = string.pack(INPUT_FORMAT, input.buttons, input.yaw, input.pitch, input.seen or 0)
     end
     return table.concat(parts)
 end
@@ -70,10 +73,18 @@ function Protocol.decode_inputs(data)
     if kind ~= INPUTS or count < 1 or count > Protocol.MAX_INPUTS or #data ~= head + count * each then return nil end
     local inputs = {}
     for i = 1, count do
-        local buttons, yaw, pitch = string.unpack(INPUT_FORMAT, data, head + (i - 1) * each + 1)
-        inputs[i] = { buttons = buttons, yaw = yaw, pitch = pitch }
+        local buttons, yaw, pitch, seen = string.unpack(INPUT_FORMAT, data, head + (i - 1) * each + 1)
+        inputs[i] = { buttons = buttons, yaw = yaw, pitch = pitch, seen = seen }
     end
     return first, inputs
+end
+
+-- An input's `seen` for a server time in ticks, and back: how many ticks before `tick` that was. A made-up one is only a
+-- number: who asks limits it.
+function Protocol.seen(ticks) return math.floor(ticks * Protocol.SEEN + 0.5) % 65536 end
+function Protocol.seen_age(tick, seen)
+    local age = (tick * Protocol.SEEN - seen) % 65536
+    return (age >= 32768 and age - 65536 or age) / Protocol.SEEN
 end
 
 function Protocol.welcome(role) return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role)) end

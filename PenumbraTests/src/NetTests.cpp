@@ -315,8 +315,12 @@ TEST_SUITE("Net")
 			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1)
 			s.rival = nil
 			assert(P.decode_snapshot(P.snapshot(s)).rival == nil)
-			local first, inputs = P.decode_inputs(P.inputs(7, { { buttons = 255, yaw = 9, pitch = -9 }, { buttons = 0, yaw = 1, pitch = 2 } }))
+			local first, inputs = P.decode_inputs(P.inputs(7, { { buttons = 255, yaw = 9, pitch = -9, seen = 65535 }, { buttons = 0, yaw = 1, pitch = 2 } }))
 			assert(first == 7 and #inputs == 2 and inputs[1].buttons == 255 and inputs[1].pitch == -9 and inputs[2].yaw == 1)
+			assert(inputs[1].seen == 65535 and inputs[2].seen == 0)
+			-- The moment seen, in parts of a tick, also over the end of its numbers.
+			assert(P.seen_age(100000, P.seen(100000 - 7.5)) == 7.5 and P.seen_age(100000, P.seen(100000 + 3)) == -3)
+			assert(P.seen_age(4100, P.seen(4090)) == 10 and P.seen_age(4096, P.seen(4095.5)) == 0.5)
 			assert(P.decode_hello(P.hello('thief')).role == 'thief' and P.decode_hello(P.hello()).role == nil)
 			assert(P.decode_answer(P.welcome('guard')).role == 'guard' and P.decode_answer(P.refused('taken')).refused == 'taken')
 			-- NaN in a snapshot, half a message, too much of one, noise.
@@ -421,8 +425,74 @@ TEST_SUITE("Net")
 
 			put(vec3(0, 0, 0.62), 0, vec3(0, 0, -0.55)) -- the middle wall between them
 			s.players.guard.state.position, s.players.thief.state.position = vec3(0, 0, 0.61), vec3(0, 0, -0.55)
-			assert(s:catch_fails(s.players.guard, s.players.thief) ~= nil, 'caught through a wall')
+			assert(s:catch_fails(s.players.guard, s.players.thief.state) == 'wall', 'caught through a wall')
 			s.players = {}
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("A grab is judged by what the guard saw, never further back than the rule, and by the present when that is switched off")
+	{
+		DemoProjectLoaded project;
+		std::string error;
+		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
+		REQUIRE_MESSAGE(session, error);
+		GameState values;
+		bool rewinds = true;
+		SUBCASE("rewound, as it is by default") {}
+		SUBCASE("asking for more than the rule allows gets the rule") { values["catch_rewind"] = 5.0; }
+		SUBCASE("switched off")
+		{
+			values["catch_rewind"] = 0.0;
+			rewinds = false;
+		}
+		DuelScene duel(session, values);
+		duel.Step();
+		CHECK(duel.Lua(std::string(DuelLua) + "rewinds = " + (rewinds ? "true" : "false") + R"(
+			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
+			local s = d.server
+			assert(s.rewind == (rewinds and 0.2 or 0))
+			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0 } end
+			-- The thief runs from the guard's nose at 5 m/s for `ran` ticks; then the guard, who has not moved, grabs at the
+			-- thief as he was `seen` ticks ago (nil: an input that does not say). True: caught.
+			local function grab(ran, seen, start)
+				s.players = { guard = player('guard'), thief = player('thief') }
+				s:start_round()
+				s.frozen_until = 0
+				local g, t = s.players.guard, s.players.thief
+				g.state, t.state = Move.spawn(vec3(-14, 0, 14), -90), Move.spawn(vec3(-14 + (start or 0.8), 0, 14), -90)
+				g.last = { buttons = 0, yaw = g.state.yaw, pitch = 0 }
+				t.last = { buttons = P.FORWARD | P.RUN | P.SPRINT, yaw = t.state.yaw, pitch = 0 }
+				for i = 1, ran do
+					t.silent = 0
+					if i == ran then
+						g.next, g.newest = 1, 1
+						g.inputs = { { buttons = P.CATCH, yaw = g.state.yaw, pitch = 0, seen = seen and P.seen(s.tick + 1 - seen) } }
+					end
+					s:step()
+				end
+				return s.phase == 'over' and s.result == 'caught'
+			end
+			assert(grab(4, 0), 'in reach now and then')                 -- 0.8 + 0.33 m
+			assert(not grab(12, 0), 'out of reach, and the guard sees it') -- 1.8 m
+			assert(grab(12, 9) == rewinds, 'was in reach on his screen')  -- 1.05 m then
+			assert(not grab(12, nil), 'nothing said: the present')
+			assert(not grab(12, -20), 'the future is the present')
+			-- 24 ticks ago he was in reach, 12 (the most allowed) ago he was not: saying more gains nothing.
+			assert(not grab(24, 23), 'older than the rule allows')
+			assert(not grab(24, 2000), 'a made-up moment')
+			-- Before the round began there is nothing to go back to.
+			assert(not grab(3, 12, 1.3), 'before the start')
+			-- Around the corner of the middle wall: he was seen in front of it, and is behind it now.
+			local g, t = { state = Move.spawn(vec3(0, 0, 0.75), 0) }, { position = vec3(0, 0, -0.4), height = 1.8 }
+			assert(s:catch_fails(g, t) == 'wall', 'through a wall')
+			s.world.entities.thief:set_position(vec3(-14, 0, 13.2)) -- he stands between the guard and where he was seen
+			s.players, s.phase = {}, 'waiting'
+			return 'fine')") == "\"fine\"");
+		duel.Step();
+		CHECK(duel.Lua(std::string(DuelLua) + R"(
+			local s = d.server
+			assert(s:blocked(vec3(-14, 1, 14), vec3(-14, 1, 12.4)) == false, 'his own body is no wall')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
@@ -500,7 +570,7 @@ TEST_SUITE("Net")
 
 		SUBCASE("ten times the inputs move him no faster")
 		{
-			cheat->Send(NetSession::ServerPeer, std::string("\x01\x01\x00\x02", 4), true); // hello, version 1, the thief
+			cheat->Send(NetSession::ServerPeer, std::string("\x01\x02\x00\x02", 4), true); // hello, version 2, the thief
 			for (int i = 0; i < 50; i++)
 				step();
 			REQUIRE(server.Lua(std::string(DuelLua) + "return d.server.players.thief ~= nil") == "true");
@@ -514,7 +584,7 @@ TEST_SUITE("Net")
 					data.append(reinterpret_cast<const char*>(&sequence), 4); // little endian, as every machine we build for
 					data += '\x01';
 					data += static_cast<char>(1 | 16 | 32); // forward at a sprint
-					data.append(4, '\0');
+					data.append(6, '\0'); // yaw, pitch, the moment seen
 					cheat->Send(NetSession::ServerPeer, data, false);
 					sequence++;
 				}

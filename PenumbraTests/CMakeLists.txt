@@ -212,6 +212,14 @@ if(Python3_Interpreter_FOUND)
                 --ping 60 --jitter 10 --loss 1 --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelMatch"
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
     set_tests_properties(Scene.DuelMatch PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    # The duel driven as a person plays it, in each role, against a bot over the network.
+    foreach(role thief guard)
+        add_test(NAME Scene.DuelDrive.${role}
+            COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" drive --role ${role} --headless
+                    --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelDrive"
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+        set_tests_properties(Scene.DuelDrive.${role} PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    endforeach()
     # The character import's work outside Blender (Tools/ImportCharacters.py): the material variants it adds.
     add_test(NAME Tools.ImportCharacters
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/tests"

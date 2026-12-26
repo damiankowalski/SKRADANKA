@@ -15,9 +15,12 @@ local Rules = {
     stand_height = 1.8,
     crouch_height = 1.1,
 
-    catch_range = 1.2,        -- metres between the two, measured on the server when the guard's action reaches it
+    catch_range = 1.2,        -- metres between the two, measured by the server (catch_rewind: when)
     catch_angle = 60,         -- degrees either side of where the guard looks
     catch_cooldown = 0.8,     -- seconds after an attempt before the next
+    -- Provisional, for the owner to decide: a grab is judged against the thief as the guard's screen showed him, at most
+    -- this many seconds ago. 0: against where he is when the grab reaches the server (game value catch_rewind, at most this).
+    catch_rewind = 0.2,
 
     round_time = 90,          -- seconds the thief has to stay free (game value round_time)
     countdown = 2,            -- seconds both stand still before a round
@@ -26,6 +29,11 @@ local Rules = {
 
 function Rules.units(degrees) return math.floor(degrees * Rules.UNITS / 360 + 0.5) end
 function Rules.degrees(units) return units * 360 / Rules.UNITS end
+-- How many seconds back a match judges a grab: the game value, never more than the rule.
+function Rules.rewind()
+    local asked = tonumber(game.get("catch_rewind", Rules.catch_rewind))
+    return asked and asked == asked and math.max(0, math.min(asked, Rules.catch_rewind)) or Rules.catch_rewind
+end
 -- The shorter way round from one yaw to another, in units.
 function Rules.turn(from, to)
     local d = (to - from) % Rules.UNITS

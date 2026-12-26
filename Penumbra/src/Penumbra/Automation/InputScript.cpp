@@ -137,6 +137,18 @@ namespace Penumbra {
 				step.Text = object["expect"].get<std::string>();
 				step.Message = object.value("message", step.Text);
 			}
+			else if (object.contains("until") && object["until"].is_string())
+			{
+				step.Type = InputScriptStep::Kind::Until;
+				step.Text = object["until"].get<std::string>();
+				step.Message = object.value("message", step.Text);
+				step.Seconds = object.value("seconds", 10.0f);
+				if (!(step.Seconds > 0.0f))
+				{
+					error = "an until's seconds must be positive";
+					return std::nullopt;
+				}
+			}
 			else if (object.contains("screenshot") && object["screenshot"].is_string())
 			{
 				step.Type = InputScriptStep::Kind::Screenshot;
@@ -208,7 +220,7 @@ namespace Penumbra {
 			}
 			else
 			{
-				error = "expected one of wait, frames, press, hold, move, click, click_ui, expect, screenshot, budget";
+				error = "expected one of wait, frames, press, hold, move, click, click_ui, expect, until, screenshot, budget";
 				return std::nullopt;
 			}
 			return step;
@@ -438,6 +450,23 @@ namespace Penumbra {
 					Record(step, ran && output == "true",
 						   ran ? std::format("{}{}", step.Message, output == "true" ? "" : " (got " + output + ")")
 							   : std::format("{} (Lua error: {})", step.Message, output));
+					Next();
+					break;
+				}
+				case InputScriptStep::Kind::Until:
+				{
+					m_Elapsed += phase == 0 ? 0.0f : dt;
+					std::string output;
+					ScriptEngine* engine = scene.GetScriptEngine();
+					const bool ran = engine && engine->Execute(step.Text, output);
+					if (ran && output == "true")
+						Record(step, true, std::format("{} (after {:.1f} s)", step.Message, m_Elapsed));
+					else if (!ran)
+						Record(step, false, std::format("{} (Lua error: {})", step.Message, output));
+					else if (m_Elapsed < step.Seconds)
+						return;
+					else
+						Record(step, false, std::format("{} (still {} after {:.1f} s)", step.Message, output, m_Elapsed));
 					Next();
 					break;
 				}

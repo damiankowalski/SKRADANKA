@@ -5,6 +5,8 @@
     python3 Tools/Playtest/duel.py both                           # two windows side by side, nobody but you
     python3 Tools/Playtest/duel.py match --seeds 10               # bots against bots, no windows, and a report
     python3 Tools/Playtest/duel.py match --seeds 10 --ping 120 --jitter 15 --loss 2
+    python3 Tools/Playtest/duel.py match --seeds 10 --ping 120 --no-rewind   # grabs judged by the server's present
+    python3 Tools/Playtest/duel.py drive --role guard             # the window played from a script, with screenshots
     python3 Tools/Playtest/duel.py report out/duel/20261227-0100  # the report again, from the runs
 
 Every match is three processes: a server and two clients, talking UDP over 127.0.0.1. --ping, --jitter and --loss make both
@@ -30,7 +32,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = "Scenes/DuelLab.pscene"
 ROLES = ("guard", "thief")
+REWIND = 0.2        # Scripts/Pvp/Rules.lua, catch_rewind: provisional
 BOTS = {"guard": "Scripts/Pvp/Bots/Chaser", "thief": "Scripts/Pvp/Bots/Runner"}
+# What a drive (DemoProject/Drives/Duel<Role>.jsonl) plays against.
+DRIVE_BOTS = {"guard": "Scripts/Pvp/Bots/Chaser", "thief": "Scripts/Pvp/Bots/Decoy"}
 UNITS = 65536       # Scripts/Pvp/Rules.lua: view angles in a full turn
 SECOND = 60         # ticks
 TICK = 1 / SECOND
@@ -61,13 +66,14 @@ def line_options(args, seed):
 
 
 def server_command(args, port, rounds, seed=1):
+    rewind = "" if args.rewind else ",catch_rewind=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
-                                 "--set", f"rounds={rounds},round_time={args.round_time}"]
+                                 "--set", f"rounds={rounds},round_time={args.round_time}{rewind}"]
 
 
-def bot_command(args, port, role, seed, quits):
+def bot_command(args, port, role, seed, quits, bots=BOTS):
     values = f"bot_seed={seed * 2 + ROLES.index(role)},net_quit={'true' if quits else 'false'}"
-    return base_command(args) + ["--headless", "--no-render", "--connect", f"127.0.0.1:{port}", "--role", role, "--bot", BOTS[role],
+    return base_command(args) + ["--headless", "--no-render", "--connect", f"127.0.0.1:{port}", "--role", role, "--bot", bots[role],
                                  "--seed", str(seed), "--set", values] + line_options(args, seed * 2 + ROLES.index(role))
 
 
@@ -152,6 +158,7 @@ def run_series(args):
             print(f"  {done}/{len(seeds)}", flush=True)
     meta = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "commit": git_commit(), "config": args.config,
             "platform": f"{platform.system()} {platform.machine()}", "ping": args.ping, "jitter": args.jitter, "loss": args.loss,
+            "rewind": REWIND if args.rewind else 0,
             "round_time": args.round_time, "jobs": args.jobs, "wall": round(time.monotonic() - started, 1),
             "runs": sorted(runs, key=lambda run: run["seed"])}
     (out / "series.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -181,6 +188,31 @@ def load_lines(path):
                 pass  # the last line of a process that was stopped
     except OSError:
         pass
+    return lines
+
+
+def middle_and_worst(values, scale, digits=0):
+    return f"{statistics.median(values) * scale:.{digits}f} / {max(values) * scale:.{digits}f}"
+
+
+def grab_lines(attempts, rewind):
+    """What the report says about the guard's grabs; attempts: the server's `catch` lines."""
+    missed = [c for c in attempts if not c["ok"]]
+    why = ", ".join(f"{why} {n}" for why, n in Counter(c["why"] for c in missed).most_common())
+    share = f" = {100 * len(missed) / len(attempts):.0f}%" if attempts else ""
+    lines = [f"* Grabs: {len(attempts)}, of them missed {len(missed)}{share}{f' ({why})' if why else ''}; judged by "
+             + (f"what the guard saw, at most {rewind * 1000:g} ms back" if rewind else "the server's present")]
+    told = [c for c in attempts if "said" in c]
+    if not told:
+        return lines
+    lines.append(f"* When a grab reached the server, the thief on the guard's screen was this old: "
+                 f"{middle_and_worst([c['said'] for c in told], 1000)} ms (median / most)"
+                 + (f"; older than the {rewind * 1000:g} ms allowed in {sum(c['said'] > rewind for c in told)} of {len(told)}" if rewind else ""))
+    caught = [c for c in told if c["ok"]]
+    if caught:
+        lines.append(f"* At the catch the thief really was {middle_and_worst([c['distance_now'] for c in caught], 100)} cm from the guard "
+                     f"(median / most), {middle_and_worst([c['distance'] for c in caught], 100)} cm where he was judged; "
+                     f"{sum(not c['ok_now'] for c in caught)} of {len(caught)} would have missed by the server's present")
     return lines
 
 
@@ -300,9 +332,7 @@ def write_report(out):
     if lengths:
         lines.append(f"* Length: {min(lengths):.1f} / {statistics.mean(lengths):.1f} / {max(lengths):.1f} s (min / mean / max)")
     attempts = [c for match in good for c in match["catches"]]
-    missed = [c for c in attempts if not c["ok"]]
-    lines.append(f"* Grabs: {len(attempts)}, of them missed {len(missed)}"
-                 + (f" ({', '.join(f'{why} {n}' for why, n in Counter(c['why'] for c in missed).most_common())})" if missed else ""))
+    lines += grab_lines(attempts, meta.get("rewind", 0))
     lines += ["", "The bots measure the network, not the game: they always know where the other one is. No conclusion about balance.", "",
               "| | Guard | Thief |", "|---|---|---|"]
 
@@ -382,6 +412,42 @@ def play(args, roles):
         stop(processes)
 
 
+def drive(args):
+    """A server, a bot, and the other player's client played from DemoProject/Drives/Duel<Role>.jsonl; its exit code."""
+    folder = Path(args.out) if args.out else ROOT / "out" / "duel" / "drive"
+    folder.mkdir(parents=True, exist_ok=True)
+    port, other = free_port(), ROLES[1 - ROLES.index(args.role)]
+    script = ROOT / "DemoProject" / "Drives" / f"Duel{args.role.capitalize()}.jsonl"
+    processes = []
+
+    def start(name, command):
+        log = folder / f"{args.role}-{name}.log"
+        with open(log, "wb") as output:
+            processes.append(subprocess.Popen(command, stdout=output, stderr=output, cwd=ROOT))
+        return processes[-1], log
+
+    try:
+        server, log = start("server", server_command(args, port, 0))
+        if not wait_for_server(server, log):
+            print(f"the server did not start: see {log}")
+            return 1
+        command = window_command(args, port, args.role) + ["--drive", str(script)]
+        if args.headless:
+            command += ["--headless", "--no-render"]
+        player, log = start("player", command)
+        start("bot", bot_command(args, port, other, 1, quits=False, bots=DRIVE_BOTS))
+        try:
+            code = player.wait(timeout=args.round_time + STARTUP_TIME)
+        except subprocess.TimeoutExpired:
+            print("stopped: it took too long")
+            code = 1
+    finally:
+        stop(processes)
+    text = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    print("\n".join(line for line in text if "drive: " in line or "[error]" in line.lower() or "[critical]" in line.lower()))
+    return code
+
+
 # ---------------------------------------------------------------------------------------------- main
 
 def main():
@@ -391,6 +457,8 @@ def main():
     line.add_argument("--ping", type=float, default=0, help="milliseconds added to each player's round trip")
     line.add_argument("--jitter", type=float, default=0, help="milliseconds: up to this much more, each way")
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
+    line.add_argument("--no-rewind", dest="rewind", action="store_false",
+                      help="judge the guard's grab by where the thief is when it reaches the server, not by what the guard saw")
     line.add_argument("--round-time", type=float, default=90, help="seconds the thief has to stay free")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")
@@ -405,6 +473,10 @@ def main():
     match.add_argument("--first-seed", type=int, default=1)
     match.add_argument("--jobs", type=int, default=2, help="matches at a time (three processes each, in real time)")
     match.add_argument("--out", help="output folder (default out/duel/<date-time>)")
+    driven = commands.add_parser("drive", parents=[line], help="a player's window played from a script (DemoProject/Drives)")
+    driven.add_argument("--role", choices=ROLES, default="thief")
+    driven.add_argument("--headless", action="store_true", help="without a window or pictures (CTest)")
+    driven.add_argument("--out", help="folder for the logs (default out/duel/drive)")
     again = commands.add_parser("report", help="write a series' report again")
     again.add_argument("folder")
     args = parser.parse_args()
@@ -415,6 +487,8 @@ def main():
         sys.exit(f"{base_command(args)[0]} not found: build it first (Tools/Build.sh {args.config})")
     if args.command == "match":
         return run_series(args)
+    if args.command == "drive":
+        return drive(args)
     play(args, ROLES if args.command == "both" else (args.role,))
     return 0
 

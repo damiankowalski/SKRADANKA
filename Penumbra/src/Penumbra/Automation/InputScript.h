@@ -26,6 +26,8 @@ namespace Penumbra {
 	//   {"move": [960, 540]}               the mouse, in the HUD's logical pixels (converted to window units)
 	//   {"click": [960, 540]}              move, left button down, up  {"click_ui": "Effects"}  (a marked widget)
 	//   {"expect": "return lab.open", "message": "the panel opens"}   Lua that must return true
+	//   {"until": "return lab.ready", "seconds": 20, "message": "..."}  waits until the Lua is true, that long at most
+	//                                      (what another process does, the network, takes a time nobody can write down)
 	//   {"screenshot": "out/panel.png"}    the window, HUD included (the 3D picture when headless)
 	//   {"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "the street's budget"}
 	//                                      the medians over the next seconds within the scene's budget: draws always,
@@ -44,7 +46,7 @@ namespace Penumbra {
 
 	struct InputScriptStep
 	{
-		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Screenshot, Budget };
+		enum class Kind { Wait, Frames, Press, Hold, Move, Click, ClickUI, Expect, Until, Screenshot, Budget };
 		Kind Type = Kind::Wait;
 		std::string Text;        // key, widget name, Lua, path
 		std::string Message;     // what an expectation means

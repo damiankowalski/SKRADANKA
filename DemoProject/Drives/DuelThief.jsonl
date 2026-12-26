@@ -1,0 +1,36 @@
+# The duel played as the thief in his own window, against the guard bot (python3 Tools/Playtest/duel.py drive --role thief).
+# He sees himself from behind, tries his speeds, looks round, crouches; then stands still, and the guard comes and catches him.
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'playing' and client.rival ~= nil", "seconds": 40, "message": "both are in and the round begins"}
+{"expect": "return client.role == 'thief'", "message": "we are the thief"}
+{"screenshot": "out/duel/drive/thief-1-start.png"}
+{"expect": "at = client.state.position return client:is_frozen(client.seq)", "message": "both stand still at first"}
+{"until": "return not client:is_frozen(client.seq)", "seconds": 5, "message": "the countdown ends"}
+{"expect": "return client.state.position:distance(at) < 0.01", "message": "he has not moved yet"}
+{"hold": "D", "seconds": 0.5}
+{"expect": "local moved = client.state.position - at at = client.state.position return moved.x > 0.6 and moved.x < 1.0 and math.abs(moved.z) < 0.05", "message": "D walks to the right at 1.6 m/s"}
+{"hold": "LeftShift+W", "seconds": 0.5}
+{"expect": "local moved = client.state.position - at at = client.state.position return moved.z < -1.2 and moved.z > -1.8", "message": "Shift runs at 3 m/s"}
+{"hold": "LeftAlt+LeftShift+W", "seconds": 0.4}
+{"screenshot": "out/duel/drive/thief-2-sprint.png"}
+{"expect": "return at.z - client.state.position.z > 1.6", "message": "Alt + Shift sprints at 5 m/s"}
+{"expect": "local c, p = scene.find('Camera'):get_position(), client:shown().position return c.z > p.z + 1.5 and c.y > p.y + 1.4 and c.x > p.x + 0.2 and c:distance(p) < 5", "message": "the camera is behind him, over the right shoulder"}
+{"press": "C"}
+{"wait": 0.4}
+{"expect": "return client.state.height < 1.3", "message": "C crouches"}
+{"screenshot": "out/duel/drive/thief-3-crouch.png"}
+{"press": "C"}
+{"move": [400, 400]}
+{"wait": 0.1}
+{"expect": "R = require('Scripts/Pvp/Rules') yaw, pitch = client.state.yaw, client.state.pitch return true", "message": "the mouse at rest"}
+{"move": [420, 390]}
+{"wait": 0.1}
+{"expect": "local right, up = -R.degrees(R.turn(yaw, client.state.yaw)), R.degrees(client.state.pitch - pitch) yaw = client.state.yaw return right > 1 and right < 3.5 and up > 0.5 and up < 2", "message": "the mouse to the right and up turns the view that way"}
+{"move": [1400, 390]}
+{"wait": 0.1}
+{"expect": "local right = -R.degrees(R.turn(yaw, client.state.yaw)) return right > 3 and right < 4.1", "message": "a flick in one frame turns no more than the limit lets it (4 degrees a tick)"}
+{"until": "return client.snapshot.phase == 'over'", "seconds": 40, "message": "the guard comes and catches him"}
+{"expect": "return client.snapshot.result == 'caught'", "message": "the server says caught"}
+{"wait": 0.4}
+{"screenshot": "out/duel/drive/thief-4-caught.png"}
+{"until": "return client.snapshot.phase == 'playing' and client.snapshot.round == 2", "seconds": 10, "message": "the next round begins by itself"}
+{"expect": "return client.stats.snaps <= 1 and client.stats.max_error < 0.5", "message": "his own character was never pulled about"}

@@ -61,6 +61,7 @@ line per check. One JSON object per line:
 | `{"move": [x, y]}` / `{"click": [x, y]}` | the mouse at a point of the HUD (logical pixels), with a left click that goes down and up in one frame (a trackpad's tap: `input.mouse_pressed` must still see it) |
 | `{"click_ui": "Effects"}` | a click in the middle of the widget marked `Effects` this frame; a missing one fails |
 | `{"expect": "return ...", "message": "..."}` | Lua that must return true (globals carry values between steps) |
+| `{"until": "return ...", "seconds": 20, "message": "..."}` | waits until the Lua returns true, at most so many seconds (10 when not given), and fails after that: for what takes a time nobody can write down, such as another player's move over the network |
 | `{"screenshot": "build/drive/x.png"}` | the window with the HUD (the 3D picture when headless) |
 | `{"budget": {"frame_ms": 14, "gpu_ms": 13, "draws": 900}, "seconds": 3, "message": "..."}` | the scene's frame budget: the medians over the next seconds (the first frame left out, so a screenshot's read-back does not count) must stay within each limit given. Draw calls are judged in every run; the frame and GPU times only in a window on a real GPU (a headless or software run's times say nothing about the game's: there the line says "not timed here", and the step ends after 10 frames, which settle the draws). Nothing rendered fails. By quality level: `{"budget": {"medium": {...}, "high": {...}}}`, the running level's limits (`--quality`; a level without any is not judged) |
 

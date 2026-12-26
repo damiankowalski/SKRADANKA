@@ -222,6 +222,30 @@ TEST_SUITE("InputScript")
 		CHECK_FALSE(InputScript::Load("no/such/drive.jsonl", error));
 		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+Nope\"}\n", error));
 		CHECK_FALSE(InputScript::Parse("{\"hold\": \"LeftShift+\"}\n", error));
+		CHECK_FALSE(InputScript::Parse("{\"until\": \"return true\", \"seconds\": 0}\n", error));
+	}
+
+	TEST_CASE("A drive waits until something is so, and fails when it does not come in time")
+	{
+		Scene scene;
+		scene.OnRuntimeStart();
+		std::string error;
+		std::optional<InputScript> script = InputScript::Parse(
+			"{\"until\": \"calls = (calls or 0) + 1 return calls == 5\", \"seconds\": 2, \"message\": \"the fifth time\"}\n"
+			"{\"until\": \"return false\", \"seconds\": 0.5, \"message\": \"never\"}\n"
+			"{\"until\": \"error('no')\", \"message\": \"broken\"}\n",
+			error);
+		REQUIRE_MESSAGE(script, error);
+		int frames = 0;
+		for (; frames < 100 && !script->IsDone(); frames++)
+			script->Update(0.1f, scene, {});
+		CHECK(frames < 15); // the first took five frames, the second half a second, the third none
+		REQUIRE(script->GetReport().size() == 3);
+		CHECK(script->GetFailures() == 2);
+		CHECK(script->GetReport()[0].starts_with("PASS line 1: the fifth time (after 0.4 s)"));
+		CHECK(script->GetReport()[1].starts_with("FAIL line 2: never (still false"));
+		CHECK(script->GetReport()[2].starts_with("FAIL line 3: broken (Lua error"));
+		scene.OnRuntimeStop();
 	}
 
 	TEST_CASE("A drive's budget checks the median frame time, GPU time and draws; times only count on a real GPU in a window")

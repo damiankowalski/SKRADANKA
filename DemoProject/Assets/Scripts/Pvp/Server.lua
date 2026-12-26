@@ -5,7 +5,10 @@
 -- last one again and is too late from then on, so nobody gains by sending more, or later. Clients run a little ahead so
 -- their inputs are here when their turn comes; `margin` in the snapshots tells them how far.
 --
--- Game values: rounds (0: for ever, else the server quits after so many), round_time.
+-- A grab is judged against the thief as the guard saw him when he pressed: his client says which moment that was, the server
+-- looks up where the thief was then in its own records, and never further back than Rules.catch_rewind.
+--
+-- Game values: rounds (0: for ever, else the server quits after so many), round_time, catch_rewind (0: judge by the present).
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -28,6 +31,7 @@ function Server.new(world) -- world: entities = { guard, thief }, spawns = { gua
         world = world, players = {}, peers = {}, tick = 0, pending = 0, phase = "waiting", result = "none", round = 0,
         time_left = 0, frozen_until = 0, swings = 0, waited = 0, finished = false,
         rounds = math.floor(game.get("rounds", 0)), round_time = game.get("round_time", Rules.round_time),
+        rewind = Rules.rewind(), thief_was = {},
     }, Server)
 end
 
@@ -42,8 +46,9 @@ function Server:start_round()
     self.round = self.round + 1
     self.time_left = self.round_time
     self.frozen_until = self.tick + math.floor(Rules.countdown / Rules.TICK)
+    self.thief_was = {}
     for _, player in pairs(self.players) do self:reset(player) end
-    playtest.record({ type = "round", round = self.round, tick = self.tick, round_time = self.round_time })
+    playtest.record({ type = "round", round = self.round, tick = self.tick, round_time = self.round_time, rewind = self.rewind })
     log.info("round", self.round, "starts")
 end
 
@@ -153,7 +158,8 @@ function Server:next_input(player)
         player.starved = player.starved + 1
         input = player.last
         -- A press is not repeated, and after a while he lets go of the keys.
-        input = { buttons = player.silent > REPEAT_TICKS and 0 or input.buttons, yaw = input.yaw, pitch = input.pitch }
+        input = { buttons = player.silent > REPEAT_TICKS and 0 or input.buttons, yaw = input.yaw, pitch = input.pitch,
+            seen = input.seen }
     end
     player.ack = player.next
     player.next = player.next + 1
@@ -161,9 +167,41 @@ function Server:next_input(player)
     return input
 end
 
--- Why the guard's hand does not reach the thief now; nil when it does.
-function Server:catch_fails(guard, thief)
-    local offset = thief.state.position - guard.state.position
+-- Where the thief was on the guard's screen for an input, from the server's own records; and how many ticks ago that was, as
+-- used and as the client said. What the client says only picks a record no older than the rule allows.
+function Server:thief_seen(thief, input)
+    local said = input.seen and Protocol.seen_age(self.tick, input.seen) or 0
+    local age = math.max(0, math.min(said, self.rewind / Rules.TICK))
+    local now = { position = thief.state.position, height = thief.state.height }
+    local later = math.floor(self.tick - age)
+    local a, b = self.thief_was[later], self.thief_was[later + 1] or now
+    if age == 0 or not a then return now, 0, said end
+    local t = self.tick - age - later
+    return { position = a.position:lerp(b.position, t), height = a.height + (b.height - a.height) * t }, age, said
+end
+
+function Server:remember(thief)
+    self.thief_was[self.tick] = { position = thief.state.position, height = thief.state.height }
+    self.thief_was[self.tick - math.ceil(Rules.catch_rewind / Rules.TICK) - 2] = nil
+end
+
+-- Is there anything solid from one point to another, the two players apart?
+function Server:blocked(from, to)
+    local players = self.world.entities
+    local offset = to - from
+    local hit = physics.raycast(from, offset:normalized(), offset:length(), players.guard)
+    if hit and hit.entity == players.thief then -- he may stand in front of where he was seen
+        from = hit.point
+        offset = to - from
+        hit = offset:length() > 0.01 and physics.raycast(from, offset:normalized(), offset:length(), players.thief) or nil
+        if hit and hit.entity == players.guard then hit = nil end
+    end
+    return hit ~= nil
+end
+
+-- Why the guard's hand does not reach the thief at `target` (position, height); nil when it does.
+function Server:catch_fails(guard, target)
+    local offset = target.position - guard.state.position
     local flat = vec3(offset.x, 0, offset.z)
     local distance = flat:length()
     if distance > Rules.catch_range or math.abs(offset.y) > 1.5 then return "far", distance end
@@ -173,25 +211,27 @@ function Server:catch_fails(guard, thief)
     end
     if distance > 0.1 then
         local from = guard.state.position + vec3(0, 1, 0)
-        local to = thief.state.position + vec3(0, math.min(1, thief.state.height * 0.6), 0)
-        local hit = physics.raycast(from, (to - from):normalized(), (to - from):length(), self.world.entities.guard)
-        if hit and hit.entity ~= self.world.entities.thief then return "wall", distance end
+        local to = target.position + vec3(0, math.min(1, target.height * 0.6), 0)
+        if self:blocked(from, to) then return "wall", distance end
     end
     return nil, distance
 end
 
-function Server:try_catch(guard, thief)
+function Server:try_catch(guard, thief, input)
     guard.cooldown = Rules.catch_cooldown
     self.swings = (self.swings + 1) % 256
-    local why, distance = self:catch_fails(guard, thief)
-    playtest.record({ type = "catch", round = self.round, tick = self.tick, ok = why == nil, why = why, distance = distance })
+    local seen, age, said = self:thief_seen(thief, input)
+    local why, distance = self:catch_fails(guard, seen)
+    local why_now, distance_now = self:catch_fails(guard, thief.state)
+    playtest.record({ type = "catch", round = self.round, tick = self.tick, ok = why == nil, why = why, distance = distance,
+        ok_now = why_now == nil, distance_now = distance_now, rewind = age * Rules.TICK, said = said * Rules.TICK })
     if not why then self:end_round("caught") end
 end
 
 function Server:step()
     self.tick = self.tick + 1
     local frozen = self.tick < self.frozen_until
-    local wants_catch = false
+    local grab = nil -- the guard's input with a grab in it
     for _, role in ipairs(Protocol.ROLES) do
         local player = self.players[role]
         if player then
@@ -199,7 +239,7 @@ function Server:step()
             player.state = Move.step(self.world.entities[role], role, player.state, input, frozen)
             player.cooldown = math.max(0, player.cooldown - Rules.TICK)
             local pressed = input.buttons & Protocol.CATCH ~= 0
-            if role == "guard" and pressed and not player.pressed and player.cooldown <= 0 then wants_catch = true end
+            if role == "guard" and pressed and not player.pressed and player.cooldown <= 0 then grab = input end
             player.pressed = pressed
             self.world.entities[role]:set_position(player.state.position)
         end
@@ -211,7 +251,8 @@ function Server:step()
         if self.rounds > 0 and self.waited > WAIT_TIME then self:finish(3, "the players did not come") end
     elseif self.phase == "playing" and not frozen then
         self:record_tick(guard, thief)
-        if wants_catch then self:try_catch(guard, thief) end
+        self:remember(thief)
+        if grab then self:try_catch(guard, thief, grab) end
         if self.phase == "playing" then
             self.time_left = math.max(0, self.time_left - Rules.TICK)
             if self.time_left <= 0 then self:end_round("escaped") end

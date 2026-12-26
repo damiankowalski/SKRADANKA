@@ -35,13 +35,16 @@ function Client:is_frozen(seq)
     return s.tick + (seq - s.ack) < s.frozen_until -- the server's tick when this input's turn comes
 end
 
+-- The moment of the server's time at which he is being shown the rival, for the guard's grab (Server:try_catch).
+function Client:seen() return Protocol.seen(self.rival and self.rival.tick or self.snapshot.tick) end
+
 function Client:step()
     self.seq = self.seq + 1
     local state = self.state
     local buttons, yaw, pitch = self.controls:take(self:view())
     -- Turning faster than the limit is lost, not saved up: the view stops when the mouse does.
     local wanted_yaw, wanted_pitch = Move.look(state.yaw, state.pitch, state.yaw + Rules.units(yaw), state.pitch + Rules.units(pitch))
-    local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch }
+    local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch, seen = self:seen() }
     self.previous = state
     self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:is_frozen(self.seq))
     self.history[self.seq] = { input = input, state = self.state }
@@ -204,6 +207,7 @@ function Client:interpolate_rival()
         position = a.state.position:lerp(b.state.position, t),
         height = a.state.height + (b.state.height - a.state.height) * t,
         yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
+        tick = (a.time + (b.time - a.time) * t) / Rules.TICK,
     }
     if playtest.enabled() and self.snapshot.phase == "playing" then
         local p = self.rival.position
