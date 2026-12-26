@@ -1,0 +1,69 @@
+"""The duel runner's measuring and report (Tools/Playtest/duel.py), on made-up records."""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import duel  # noqa: E402
+
+
+def records(own_error=0.0, seen="caught"):
+    """A second of a guard walking along x at 3 m/s and a thief standing; the clients' records with the error given."""
+    server = [{"type": "tick", "tick": n, "clock": 100 + n / 60, "guard": [n + 5, n * 0.05, 0, 0, n * 10, 0],
+               "thief": [n + 9, 4, 0, 0, 0, 1 if n == 3 else 0]} for n in range(1, 62)]
+    server += [{"type": "catch", "ok": True, "distance": 1.0}, {"type": "result", "result": "caught", "t": 1.0}]
+    guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0]} for n in range(1, 61)]
+    thief = [{"type": "joined"}] + [{"type": "own", "seq": n + 9, "at": [4, 0, 0]} for n in range(1, 61)]
+    # The thief sees the guard as he was 6 ticks (100 ms) ago.
+    thief += [{"type": "rival", "time": n / 60, "at": [n * 0.05, 0, 0], "clock": 100 + (n + 6) / 60} for n in range(1, 50)]
+    for lines in (guard, thief):
+        lines += [{"type": "correction", "size": 0.02, "phase": "playing"}, {"type": "correction", "size": 0.3, "phase": "over"},
+                  {"type": "correction", "size": 25.0, "phase": "playing"}, {"type": "seen_result", "result": seen},
+                  {"type": "end", "stats": {"bytes_sent": 5000, "bytes_received": 3000}, "rtt": 20}]
+    return server, {"guard": guard, "thief": thief}
+
+
+class Duel(unittest.TestCase):
+    def test_measures(self):
+        match = duel.measure(*records(own_error=0.03))
+        guard, thief = match["roles"]["guard"], match["roles"]["thief"]
+        self.assertEqual(match["result"], "caught")
+        self.assertEqual(len(guard["errors"]), 60)
+        self.assertAlmostEqual(max(guard["errors"]), 0.03)
+        self.assertEqual(max(thief["errors"]), 0)
+        self.assertAlmostEqual(guard["speed"], 3.0)
+        self.assertAlmostEqual(guard["turn"], 10 * 360 / 65536 * 60)
+        self.assertEqual(thief["starved"], 1)
+        self.assertAlmostEqual(max(thief["drawn"]), 0)
+        self.assertAlmostEqual(max(thief["behind"]), 0.3)   # 100 ms at 3 m/s
+        self.assertAlmostEqual(max(thief["age"]), 100, places=3)
+        self.assertEqual(guard["jumps"], [0.02])            # a new round's jump to the start is not a correction
+
+    def test_problems(self):
+        run = {"seed": 1, "exits": {"server": 0, "guard": 0, "thief": 0}, "errors": [], "timed_out": False, "wall": 3}
+        self.assertEqual(duel.problems_of(run, duel.measure(*records())), [])
+        self.assertTrue(duel.problems_of(run, duel.measure(*records(seen="escaped"))))
+        self.assertTrue(duel.problems_of({**run, "timed_out": True}, duel.measure(*records())))
+        self.assertTrue(duel.problems_of({**run, "exits": {"server": 1}}, duel.measure([], {})))
+
+    def test_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            runs = [{"seed": seed, "exits": {"server": 0, "guard": 0, "thief": 0}, "errors": [], "timed_out": False, "wall": 3}
+                    for seed in (1, 2)]
+            server, clients = records()
+            (out / "runs" / "seed001").mkdir(parents=True)
+            for name, lines in {"server": server, **clients}.items():
+                (out / "runs" / "seed001" / f"{name}.jsonl").write_text("\n".join(map(json.dumps, lines)) + "\n{\"cut", encoding="utf-8")
+            (out / "series.json").write_text(json.dumps({"date": "", "commit": "", "platform": "", "config": "", "ping": 0, "jitter": 0,
+                                                         "loss": 0, "round_time": 90, "jobs": 1, "wall": 3, "runs": runs}), encoding="utf-8")
+            report, ok = duel.write_report(out)  # the second match left no records
+            self.assertFalse(ok)
+            self.assertIn("**1 of 2**", report.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,7 +10,7 @@ target_compile_definitions(PenumbraTests PRIVATE
 
 # Each doctest test suite is registered separately so CTest reports them individually.
 set(PENUMBRA_TEST_SUITES Core Scene Serialization Assets Animation Physics Audio Scripting Perception Navigation World Mission
-    MissionOne Stim Automation InputScript Mcp Renderer Debug FogOfWar Fog Look Playtest)
+    MissionOne Stim Automation InputScript Mcp Renderer Debug FogOfWar Fog Look Playtest Net)
 foreach(suite ${PENUMBRA_TEST_SUITES})
     add_test(NAME Unit.${suite} COMMAND PenumbraTests --test-suite=${suite} --no-colors)
 endforeach()
@@ -205,6 +205,13 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/Playtest/tests"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     set_tests_properties(Tools.Benchmark PROPERTIES TIMEOUT 300)
+    # A guard and a thief, two bots, play a short round over the network: a server and two clients as three processes, on a
+    # line made worse on purpose (Tools/Playtest/duel.py, docs/Multiplayer.md). In real time, about 20 s.
+    add_test(NAME Scene.DuelMatch
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" match --seeds 1 --round-time 12
+                --ping 60 --jitter 10 --loss 1 --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelMatch"
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set_tests_properties(Scene.DuelMatch PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
     # The character import's work outside Blender (Tools/ImportCharacters.py): the material variants it adds.
     add_test(NAME Tools.ImportCharacters
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/tests"

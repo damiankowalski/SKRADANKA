@@ -1,0 +1,261 @@
+-- One player's end of the duel (docs/Multiplayer.md). His own character is predicted: it moves the moment he presses a key,
+-- by the same Move.step the server uses, and when a snapshot shows the server got somewhere else, the client takes the
+-- server's state and plays the inputs it has sent since over it again. The rival is shown where he was INTERPOLATION
+-- seconds ago, between two snapshots that have both arrived.
+local Controls = require("Scripts/Pvp/Controls")
+local Move = require("Scripts/Pvp/Move")
+local Protocol = require("Scripts/Pvp/Protocol")
+local Rules = require("Scripts/Pvp/Rules")
+
+local Client = {}
+Client.__index = Client
+
+local SERVER = 1              -- net.send's peer
+local INTERPOLATION = 0.1     -- seconds: three snapshots, so one may be lost or late
+local RESEND = 10             -- every packet carries this many of the newest inputs again
+local TARGET_MARGIN = 2       -- inputs waiting on the server at the worst moment of the last MARGIN_WINDOW snapshots
+local MARGIN_WINDOW = 15
+local JUMP_BELOW = -3         -- further behind than this: skip ahead instead of running faster
+local MAX_RATE = 0.05         -- the client's clock runs up to this much faster or slower to keep the margin
+local SNAP = 1.5              -- metres: a correction bigger than this is a new place, not smoothed
+local SMOOTHING = 12          -- per second: how fast the picture catches up with a correction
+local SAME = 1e-4             -- metres: below this the prediction was right
+
+function Client.new(world, source, wanted_role)
+    return setmetatable({
+        world = world, controls = Controls.new(source), wanted_role = wanted_role, status = "connecting", role = nil,
+        seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0,
+        snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
+        stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
+    }, Client)
+end
+
+function Client:is_frozen(seq)
+    local s = self.snapshot
+    return s.tick + (seq - s.ack) < s.frozen_until -- the server's tick when this input's turn comes
+end
+
+function Client:step()
+    self.seq = self.seq + 1
+    local state = self.state
+    local buttons, yaw, pitch = self.controls:take(self:view())
+    -- Turning faster than the limit is lost, not saved up: the view stops when the mouse does.
+    local wanted_yaw, wanted_pitch = Move.look(state.yaw, state.pitch, state.yaw + Rules.units(yaw), state.pitch + Rules.units(pitch))
+    local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch }
+    self.previous = state
+    self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:is_frozen(self.seq))
+    self.history[self.seq] = { input = input, state = self.state }
+    if playtest.enabled() then
+        local p = self.state.position
+        playtest.record({ type = "own", seq = self.seq, at = { p.x, p.y, p.z }, yaw = self.state.yaw, clock = net.clock() })
+    end
+end
+
+function Client:send_inputs()
+    local first, inputs = nil, {}
+    for seq = math.max(1, self.seq - RESEND + 1), self.seq do
+        local entry = self.history[seq]
+        if entry then
+            first = first or seq
+            inputs[#inputs + 1] = entry.input
+        elseif first then
+            first, inputs = nil, {} -- a gap (skipped ahead): only what follows it is one run of numbers
+        end
+    end
+    if first then net.send(SERVER, Protocol.inputs(first, inputs), false) end
+end
+
+local function differs(a, b)
+    return a.position:distance(b.position) > SAME or math.abs(a.fall - b.fall) > SAME or math.abs(a.height - b.height) > SAME
+        or a.yaw ~= b.yaw or a.pitch ~= b.pitch
+end
+
+function Client:reconcile(s)
+    local entry = self.history[s.ack]
+    for seq in pairs(self.history) do
+        if seq <= s.ack and seq <= self.seq - RESEND then self.history[seq] = nil end
+    end
+    if not self.state then
+        self.state, self.previous = s.own, s.own
+        return
+    end
+    if entry and not differs(entry.state, s.own) then return end
+    if s.ack == 0 then -- the server has not had an input yet
+        self.state, self.previous = s.own, s.own
+        return
+    end
+
+    local before = self.state.position
+    local state, previous = s.own, s.own
+    for seq = s.ack + 1, self.seq do
+        local later = self.history[seq]
+        if later then
+            previous = state
+            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:is_frozen(seq))
+            later.state = state
+        end
+    end
+    self.state, self.previous = state, previous
+    if entry then entry.state = s.own end
+
+    local moved = before - state.position
+    local size = moved:length()
+    if size > SNAP then
+        self.stats.snaps = self.stats.snaps + 1
+        self.smooth = vec3(0, 0, 0)
+    else
+        self.smooth = self.smooth + moved
+    end
+    if entry then
+        self.stats.corrections = self.stats.corrections + 1
+        if size <= SNAP then self.stats.max_error = math.max(self.stats.max_error, size) end
+        playtest.record({ type = "correction", ack = s.ack, size = size, phase = s.phase, clock = net.clock() })
+    end
+end
+
+-- Keeps the inputs arriving just before their turn: the clock runs a little faster or slower, or skips when far behind.
+function Client:keep_ahead(s)
+    if s.ack == 0 or s.ack < self.jumped_to then return end
+    local margins = self.margins
+    margins[#margins + 1] = s.margin
+    if #margins > MARGIN_WINDOW then table.remove(margins, 1) end
+    local worst = math.huge
+    for _, margin in ipairs(margins) do worst = math.min(worst, margin) end
+    if worst < JUMP_BELOW and #margins >= 3 then
+        local skip = TARGET_MARGIN - worst
+        self.seq = self.seq + skip
+        self.jumped_to = self.seq
+        self.margins = {}
+        self.stats.skipped = self.stats.skipped + skip
+        return
+    end
+    self.rate = 1 + math.max(-MAX_RATE, math.min(MAX_RATE, (TARGET_MARGIN - worst) * 0.01))
+end
+
+function Client:on_snapshot(s)
+    if self.snapshot and s.tick <= self.snapshot.tick then return end
+    local last = self.snapshot
+    self.snapshot = s
+    self.stats.snapshots = self.stats.snapshots + 1
+    self:reconcile(s)
+    self:keep_ahead(s)
+    if last and s.swings ~= last.swings then self.swung = true end
+    if last and s.result ~= last.result and s.result ~= "none" then
+        self.last_result = s.result
+        playtest.record({ type = "seen_result", result = s.result, round = s.round })
+        log.info("round", s.round, "over:", s.result)
+    end
+
+    local arrived = s.tick * Rules.TICK - self.clock
+    if not self.offset or math.abs(arrived - self.offset) > 0.25 then self.offset = arrived end
+    self.offset = self.offset + (arrived - self.offset) * 0.1
+    if last and last.round ~= s.round then self.buffer = {} end -- back at the start: nobody walked there
+    if s.rival then
+        self.buffer[#self.buffer + 1] = { time = s.tick * Rules.TICK, state = s.rival }
+        while #self.buffer > 60 do table.remove(self.buffer, 1) end
+    else
+        self.buffer = {}
+    end
+end
+
+function Client:on_message(data)
+    local kind = Protocol.kind(data)
+    if kind == "snapshot" and self.role then
+        local s = Protocol.decode_snapshot(data)
+        if s then self:on_snapshot(s) end
+    elseif kind == "welcome" or kind == "refused" then
+        local answer = Protocol.decode_answer(data)
+        if answer and answer.role and not self.role then
+            self.role, self.status = answer.role, "playing"
+            playtest.record({ type = "joined", role = self.role, clock = net.clock() })
+            log.info("playing the", self.role)
+        elseif answer and answer.refused then
+            self.status, self.why = "refused", answer.refused
+            log.error("the server refused us:", answer.refused)
+        end
+    end
+end
+
+function Client:poll()
+    for _, event in ipairs(net.poll()) do
+        if event.type == "connected" then
+            net.send(SERVER, Protocol.hello(self.wanted_role), true)
+        elseif event.type == "disconnected" then
+            if self.status ~= "refused" then self.status = self.role and "disconnected" or "unreachable" end
+            log.warn("connection closed:", self.status)
+        else
+            self:on_message(event.data)
+        end
+    end
+end
+
+-- The rival between the two snapshots around the moment shown.
+function Client:interpolate_rival()
+    local buffer = self.buffer
+    if #buffer == 0 or not self.offset then
+        self.rival = nil
+        return
+    end
+    local time = self.clock + self.offset - INTERPOLATION
+    while #buffer > 2 and buffer[2].time <= time do table.remove(buffer, 1) end
+    local a, b = buffer[1], buffer[2] or buffer[1]
+    local t = b.time > a.time and math.max(0, math.min(1, (time - a.time) / (b.time - a.time))) or 0
+    self.rival = {
+        position = a.state.position:lerp(b.state.position, t),
+        height = a.state.height + (b.state.height - a.state.height) * t,
+        yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
+    }
+    if playtest.enabled() and self.snapshot.phase == "playing" then
+        local p = self.rival.position
+        playtest.record({ type = "rival", time = math.max(a.time, math.min(b.time, time)), at = { p.x, p.y, p.z }, clock = net.clock() })
+    end
+end
+
+-- What the player sees, for a bot.
+function Client:view()
+    local s = self.snapshot
+    return { role = self.role, own = self.state, rival = self.rival, phase = s and s.phase, frozen = s and self:is_frozen(self.seq),
+        cooldown = s and s.cooldown or 0, tick = self.seq }
+end
+
+function Client:update(dt)
+    self.clock = self.clock + dt
+    self.swung = false
+    self:poll()
+    if self.status ~= "playing" or not self.snapshot then return end
+    self.controls:frame()
+    self:interpolate_rival()
+    self.pending = self.pending + dt * self.rate
+    local ticks = 0
+    while self.pending >= Rules.TICK do
+        self.pending = self.pending - Rules.TICK
+        self:step()
+        ticks = ticks + 1
+    end
+    if ticks > 0 then
+        self:send_inputs()
+        net.flush()
+    end
+    self.smooth = self.smooth * math.exp(-dt * SMOOTHING)
+end
+
+-- His own character as drawn: between the last two ticks, a correction easing in.
+function Client:shown()
+    if not self.state then return nil end
+    local a, b, t = self.previous, self.state, math.min(self.pending / Rules.TICK, 1)
+    if a.position:distance(b.position) > SNAP then a = b end
+    return {
+        position = a.position:lerp(b.position, t) + self.smooth,
+        height = a.height + (b.height - a.height) * t,
+        yaw = (a.yaw + Rules.turn(a.yaw, b.yaw) * t) % Rules.UNITS,
+        pitch = a.pitch + (b.pitch - a.pitch) * t,
+    }
+end
+
+function Client:record_end()
+    local s = self.stats
+    playtest.record({ type = "end", role = self.role, status = self.status, result = self.last_result, corrections = s.corrections,
+        max_error = s.max_error, snaps = s.snaps, skipped = s.skipped, snapshots = s.snapshots, rtt = self.rtt, stats = net.stats() })
+end
+
+return Client

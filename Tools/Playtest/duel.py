@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Two players over the network, on one computer (docs/Multiplayer.md).
+
+    python3 Tools/Playtest/duel.py play --role thief              # you in a window against a bot
+    python3 Tools/Playtest/duel.py both                           # two windows side by side, nobody but you
+    python3 Tools/Playtest/duel.py match --seeds 10               # bots against bots, no windows, and a report
+    python3 Tools/Playtest/duel.py match --seeds 10 --ping 120 --jitter 15 --loss 2
+    python3 Tools/Playtest/duel.py report out/duel/20261227-0100  # the report again, from the runs
+
+Every match is three processes: a server and two clients, talking UDP over 127.0.0.1. --ping, --jitter and --loss make both
+clients' lines worse on purpose. A match runs in real time, so a series takes as long as it plays. Standard library only.
+"""
+
+import argparse
+import bisect
+import concurrent.futures
+import datetime
+import json
+import math
+import os
+import platform
+import socket
+import statistics
+import subprocess
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCENE = "Scenes/DuelLab.pscene"
+ROLES = ("guard", "thief")
+BOTS = {"guard": "Scripts/Pvp/Bots/Chaser", "thief": "Scripts/Pvp/Bots/Runner"}
+UNITS = 65536       # Scripts/Pvp/Rules.lua: view angles in a full turn
+SECOND = 60         # ticks
+TICK = 1 / SECOND
+SAME = 0.001        # metres: closer than this, client and server agree
+STARTUP_TIME = 60   # seconds a match may take on top of its round before it is given up
+
+
+# ---------------------------------------------------------------------------------------------- running
+
+def runtime_path(config):
+    return ROOT / "build" / config / "bin" / ("PenumbraRuntime.exe" if os.name == "nt" else "PenumbraRuntime")
+
+
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def base_command(args):
+    return [str(args.runtime or runtime_path(args.config)), "--project", str(ROOT / "DemoProject"), "--scene", SCENE]
+
+
+def line_options(args, seed):
+    if not (args.ping or args.jitter or args.loss):
+        return []
+    return ["--net-ping", str(args.ping), "--net-jitter", str(args.jitter), "--net-loss", str(args.loss), "--net-seed", str(seed)]
+
+
+def server_command(args, port, rounds, seed=1):
+    return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
+                                 "--set", f"rounds={rounds},round_time={args.round_time}"]
+
+
+def bot_command(args, port, role, seed, quits):
+    values = f"bot_seed={seed * 2 + ROLES.index(role)},net_quit={'true' if quits else 'false'}"
+    return base_command(args) + ["--headless", "--no-render", "--connect", f"127.0.0.1:{port}", "--role", role, "--bot", BOTS[role],
+                                 "--seed", str(seed), "--set", values] + line_options(args, seed * 2 + ROLES.index(role))
+
+
+def window_command(args, port, role, position=None, size=None):
+    command = base_command(args) + ["--connect", f"127.0.0.1:{port}", "--role", role] + line_options(args, 1 + ROLES.index(role))
+    if position:
+        command += ["--window-position", f"{position[0]},{position[1]}"]
+    if size:
+        command += ["--width", str(size[0]), "--height", str(size[1])]
+    return command
+
+
+def stop(processes):
+    for process in processes:
+        if process.poll() is None:
+            process.terminate()
+    for process in processes:
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def wait_for_server(process, log, timeout=30):
+    """Waits until the server's log says it listens; False when it ended or took too long."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if "Server listening" in log.read_text(encoding="utf-8", errors="replace"):
+            return True
+        if process.poll() is not None:
+            return False
+        time.sleep(0.05)
+    return False
+
+
+def run_match(args, folder, seed):
+    """One match of three processes. Returns { seed, exits, errors, wall, timed_out }."""
+    folder.mkdir(parents=True, exist_ok=True)
+    port = free_port()
+    started = time.monotonic()
+    processes, logs, timed_out = {}, {}, False
+
+    def start(name, command):
+        logs[name] = folder / f"{name}.log"
+        with open(logs[name], "wb") as output:
+            processes[name] = subprocess.Popen(command + ["--playtest-out", str(folder / f"{name}.jsonl")], stdout=output, stderr=output)
+
+    try:
+        start("server", server_command(args, port, 1, seed))
+        if wait_for_server(processes["server"], logs["server"]):
+            for role in ROLES:
+                start(role, bot_command(args, port, role, seed, quits=True))
+        deadline = started + args.round_time + STARTUP_TIME
+        while any(p.poll() is None for p in processes.values()):
+            if time.monotonic() > deadline:
+                timed_out = True
+                break
+            time.sleep(0.1)
+    finally:
+        stop(processes.values())
+    errors = []
+    for name, log in logs.items():
+        errors += [f"{name}: {line.strip()}" for line in log.read_text(encoding="utf-8", errors="replace").splitlines()
+                   if "[error]" in line.lower() or "[critical]" in line.lower()]
+    return {"seed": seed, "exits": {name: p.returncode for name, p in processes.items()}, "errors": errors[:10],
+            "timed_out": timed_out, "wall": round(time.monotonic() - started, 1)}
+
+
+def run_series(args):
+    out = Path(args.out) if args.out else ROOT / "out" / "duel" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out.mkdir(parents=True, exist_ok=True)
+    seeds = range(args.first_seed, args.first_seed + args.seeds)
+    print(f"{len(seeds)} matches of up to {args.round_time:g} s, {args.jobs} at a time; "
+          f"ping {args.ping:g} ms, jitter {args.jitter:g} ms, loss {args.loss:g}%")
+    started = time.monotonic()
+    runs = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futures = [pool.submit(run_match, args, out / "runs" / f"seed{seed:03d}", seed) for seed in seeds]
+        for done, future in enumerate(concurrent.futures.as_completed(futures), 1):
+            runs.append(future.result())
+            print(f"  {done}/{len(seeds)}", flush=True)
+    meta = {"date": datetime.datetime.now().isoformat(timespec="seconds"), "commit": git_commit(), "config": args.config,
+            "platform": f"{platform.system()} {platform.machine()}", "ping": args.ping, "jitter": args.jitter, "loss": args.loss,
+            "round_time": args.round_time, "jobs": args.jobs, "wall": round(time.monotonic() - started, 1),
+            "runs": sorted(runs, key=lambda run: run["seed"])}
+    (out / "series.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    report, ok = write_report(out)
+    print(report.read_text(encoding="utf-8"))
+    print(f"Report: {report}")
+    return 0 if ok else 1
+
+
+def git_commit():
+    try:
+        done = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True)
+        return done.stdout.strip() or "?"
+    except OSError:
+        return "?"
+
+
+# ---------------------------------------------------------------------------------------------- measuring
+
+def load_lines(path):
+    lines = []
+    try:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            try:
+                lines.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass  # the last line of a process that was stopped
+    except OSError:
+        pass
+    return lines
+
+
+def percentile(values, share):
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, int(share * len(ordered)))]
+
+
+def between(times, points, when):
+    """The position at a time, between the two samples around it; None outside them."""
+    i = bisect.bisect_left(times, when)
+    if i < len(times) and times[i] == when:
+        return points[i]
+    if i == 0 or i == len(times):
+        return None
+    t = (when - times[i - 1]) / (times[i] - times[i - 1])
+    return [a + (b - a) * t for a, b in zip(points[i - 1], points[i])]
+
+
+def turned(a, b):
+    d = (b - a) % UNITS
+    return min(d, UNITS - d) * 360 / UNITS
+
+
+def measure(server, clients):
+    """What one match's records say. server: the server's lines; clients: { role: lines }."""
+    ticks = [line for line in server if line["type"] == "tick"]
+    results = [line for line in server if line["type"] == "result"]
+    end = next((line for line in server if line["type"] == "end"), {})
+    match = {"result": results[-1]["result"] if results else None, "t": results[-1]["t"] if results else None,
+             "joined": all(any(line["type"] == "joined" for line in clients.get(role, [])) for role in ROLES),
+             "catches": [line for line in server if line["type"] == "catch"], "roles": {}}
+    for role in ROLES:
+        lines = clients.get(role, [])
+        other = ROLES[1 - ROLES.index(role)]
+        # His own character: where his screen had it for an input against where the server put it for the same input.
+        truth = {tick[role][0]: tick[role][1:4] for tick in ticks}
+        errors = [math.dist(line["at"], truth[line["seq"]]) for line in lines if line["type"] == "own" and line["seq"] in truth]
+        # The rival: against where he was at the moment shown (interpolation) and where he is now on the server (age).
+        times = [tick["tick"] * TICK for tick in ticks]
+        clocks = [tick["clock"] for tick in ticks]
+        points = [tick[other][1:4] for tick in ticks]
+        drawn, behind, age = [], [], []
+        for line in lines:
+            if line["type"] != "rival":
+                continue
+            then, now = between(times, points, line["time"]), between(clocks, points, line["clock"])
+            if then and now:
+                drawn.append(math.dist(line["at"], then))
+                behind.append(math.dist(line["at"], now))
+                age.append((between(clocks, [[t] for t in times], line["clock"])[0] - line["time"]) * 1000)
+        # Over a second: in a single tick the physics may also push him a centimetre or two off a wall's corner.
+        speeds = [math.hypot(b[role][1] - a[role][1], b[role][3] - a[role][3]) for a, b in zip(ticks, ticks[SECOND:])
+                  if b["tick"] == a["tick"] + SECOND]
+        turns = [turned(a[role][4], b[role][4]) / TICK for a, b in zip(ticks, ticks[1:]) if b["tick"] == a["tick"] + 1]
+        # Standing still at the end of a round, and the walk back to the start, are no corrections of a mistake.
+        corrections = [line["size"] for line in lines if line["type"] == "correction" and line["phase"] == "playing"
+                       and SAME < line["size"] <= 1.5]
+        last = next((line for line in reversed(lines) if line["type"] == "end"), {})
+        stats, seconds = last.get("stats") or {}, max(len(ticks) * TICK, 1e-9)
+        match["roles"][role] = {
+            "errors": errors, "drawn": drawn, "behind": behind, "age": age,
+            "speed": max(speeds, default=0), "turn": max(turns, default=0),
+            "starved": sum(tick[role][5] for tick in ticks), "ticks": len(ticks),
+            "jumps": corrections,
+            "seen": next((line["result"] for line in lines if line["type"] == "seen_result"), None),
+            "rtt": last.get("rtt"), "up": stats.get("bytes_sent"), "down": stats.get("bytes_received"), "seconds": seconds}
+    match["server_end"] = end
+    return match
+
+
+def problems_of(run, match):
+    """Why a match does not count as played; empty when it does."""
+    problems = list(run["errors"])
+    if run["timed_out"]:
+        problems.append("stopped: it took too long")
+    problems += [f"{name} ended with exit code {code}" for name, code in run["exits"].items() if code != 0]
+    if len(run["exits"]) < 3:
+        problems.append("the server did not start")
+    elif not match["joined"]:
+        problems.append("a player did not get in")
+    if match["result"] not in ("caught", "escaped"):
+        problems.append(f"no result (server says {match['result']})")
+    for role, values in match["roles"].items():
+        if match["result"] and values["seen"] != match["result"]:
+            problems.append(f"the {role} saw '{values['seen']}', the server decided '{match['result']}'")
+        if match["result"] and not values["errors"]:
+            problems.append(f"nothing to compare for the {role}")
+    return problems
+
+
+# ---------------------------------------------------------------------------------------------- report
+
+def centimetres(value):
+    return "-" if value is None else f"{value * 100:.1f}"
+
+
+def write_report(out):
+    out = Path(out)
+    meta = json.loads((out / "series.json").read_text(encoding="utf-8"))
+    matches = []
+    for run in meta["runs"]:
+        folder = out / "runs" / f"seed{run['seed']:03d}"
+        match = measure(load_lines(folder / "server.jsonl"), {role: load_lines(folder / f"{role}.jsonl") for role in ROLES})
+        matches.append((run, match, problems_of(run, match)))
+    good = [match for _, match, problems in matches if not problems]
+    outcomes = Counter(match["result"] for match in good)
+    lengths = [match["t"] for match in good]
+
+    lines = ["# Duel: bots over the network", "",
+             f"{meta['date']} · commit `{meta['commit']}` · {meta['platform']} · build {meta['config']} · added to each player's line: "
+             f"ping {meta['ping']:g} ms, jitter up to {meta['jitter']:g} ms each way, loss {meta['loss']:g}% each way", "",
+             f"* Played to the end without a problem: **{len(good)} of {len(matches)}** ({meta['wall']:g} s, {meta['jobs']} at a time)",
+             f"* Thief caught {outcomes['caught']}, escaped {outcomes['escaped']} (the round lasts {meta['round_time']:g} s)"]
+    if lengths:
+        lines.append(f"* Length: {min(lengths):.1f} / {statistics.mean(lengths):.1f} / {max(lengths):.1f} s (min / mean / max)")
+    attempts = [c for match in good for c in match["catches"]]
+    missed = [c for c in attempts if not c["ok"]]
+    lines.append(f"* Grabs: {len(attempts)}, of them missed {len(missed)}"
+                 + (f" ({', '.join(f'{why} {n}' for why, n in Counter(c['why'] for c in missed).most_common())})" if missed else ""))
+    lines += ["", "The bots measure the network, not the game: they always know where the other one is. No conclusion about balance.", "",
+              "| | Guard | Thief |", "|---|---|---|"]
+
+    def pooled(role, key):
+        return [value for match in good for value in match["roles"][role][key]]
+
+    def total(role, key):
+        return sum(match["roles"][role][key] or 0 for match in good)
+
+    def row(label, value):
+        lines.append(f"| {label} | " + " | ".join(value(role) for role in ROLES) + " |")
+
+    def spread(role, key, scale=100, digits=1):
+        values = pooled(role, key)
+        if not values:
+            return "-"
+        return " / ".join(f"{v * scale:.{digits}f}" for v in (statistics.median(values), percentile(values, 0.95), max(values)))
+
+    if good:
+        def disagree(role):
+            errors = pooled(role, "errors")
+            return f"{sum(e > SAME for e in errors)} of {len(errors)} ({100 * sum(e > SAME for e in errors) / len(errors):.2f}%)"
+        row("Own position, client against server: median / 95% / worst, cm", lambda role: spread(role, "errors"))
+        row("Ticks on which they disagreed (over 1 mm)", disagree)
+        row("Corrections felt: how many, the largest, cm",
+            lambda role: f"{len(pooled(role, 'jumps'))}, {centimetres(max(pooled(role, 'jumps'), default=0))}")
+        row("Inputs that came too late", lambda role: f"{total(role, 'starved')} of {total(role, 'ticks')}")
+        row("Rival as drawn against where he was then: median / 95% / worst, cm", lambda role: spread(role, "drawn"))
+        row("Rival as drawn is this old: median / 95% / worst, ms", lambda role: spread(role, "age", 1, 0))
+        row("Rival as drawn against where he is now: median / 95% / worst, cm", lambda role: spread(role, "behind", 100, 0))
+        row("Fastest second on the server, m/s", lambda role: f"{max(match['roles'][role]['speed'] for match in good):.2f}")
+        row("Fastest turn on the server, degrees a second", lambda role: f"{max(match['roles'][role]['turn'] for match in good):.0f}")
+        row("Round trip measured, ms (median)",
+            lambda role: f"{statistics.median([match['roles'][role]['rtt'] or 0 for match in good]):.0f}")
+        row("Sent / received, kB a second", lambda role: " / ".join(
+            f"{total(role, key) / 1000 / sum(match['roles'][role]['seconds'] for match in good):.1f}" for key in ("up", "down")))
+    lines += ["", "| Seed | Result | After | Own position off at worst, cm (guard, thief) | Problems |", "|---|---|---|---|---|"]
+    for run, match, problems in matches:
+        worst = ", ".join(centimetres(max(match["roles"][role]["errors"], default=None)) for role in ROLES)
+        after = "-" if match["t"] is None else f"{match['t']:.1f} s"
+        lines.append(f"| {run['seed']} | {match['result'] or '-'} | {after} | {worst} | {'; '.join(problems) or '-'} |")
+    report = out / "report.md"
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return report, len(good) == len(matches)
+
+
+# ---------------------------------------------------------------------------------------------- playing
+
+def play(args, roles):
+    """A server, a window for each role in `roles`, a bot for the rest; over when a window is closed."""
+    port = args.port or free_port()
+    folder = ROOT / "out" / "duel" / "play"
+    folder.mkdir(parents=True, exist_ok=True)
+    processes, windows = [], []
+
+    def start(name, command):
+        with open(folder / f"{name}.log", "wb") as output:
+            processes.append(subprocess.Popen(command, stdout=output, stderr=output))
+        return processes[-1]
+
+    try:
+        server = start("server", server_command(args, port, 0))
+        if not wait_for_server(server, folder / "server.log"):
+            sys.exit(f"the server did not start: see {folder / 'server.log'}")
+        for i, role in enumerate(roles):
+            layout = ((10 + i * (args.width + 10), 60), (args.width, args.width * 10 // 9)) if len(roles) > 1 else (None, None)
+            windows.append(start(role, window_command(args, port, role, *layout)))
+        for role in ROLES:
+            if role not in roles:
+                start(role, bot_command(args, port, role, int(time.time()) % 100000, quits=False))
+        print(f"Playing on 127.0.0.1:{port}. Close {'a' if len(roles) > 1 else 'the'} window to end. Logs: {folder}")
+        while all(window.poll() is None for window in windows) and server.poll() is None:
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop(processes)
+
+
+# ---------------------------------------------------------------------------------------------- main
+
+def main():
+    parser = argparse.ArgumentParser(description="Two players over the network on one computer (docs/Multiplayer.md).")
+    commands = parser.add_subparsers(dest="command", required=True)
+    line = argparse.ArgumentParser(add_help=False)
+    line.add_argument("--ping", type=float, default=0, help="milliseconds added to each player's round trip")
+    line.add_argument("--jitter", type=float, default=0, help="milliseconds: up to this much more, each way")
+    line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
+    line.add_argument("--round-time", type=float, default=90, help="seconds the thief has to stay free")
+    line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
+    line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")
+    one = commands.add_parser("play", parents=[line], help="you in a window against a bot")
+    one.add_argument("--role", choices=ROLES, default="thief")
+    one.add_argument("--port", type=int, default=0)
+    two = commands.add_parser("both", parents=[line], help="two windows side by side")
+    two.add_argument("--width", type=int, default=720, help="of each window")
+    two.add_argument("--port", type=int, default=0)
+    match = commands.add_parser("match", parents=[line], help="bots against bots, and a report")
+    match.add_argument("--seeds", type=int, default=10)
+    match.add_argument("--first-seed", type=int, default=1)
+    match.add_argument("--jobs", type=int, default=2, help="matches at a time (three processes each, in real time)")
+    match.add_argument("--out", help="output folder (default out/duel/<date-time>)")
+    again = commands.add_parser("report", help="write a series' report again")
+    again.add_argument("folder")
+    args = parser.parse_args()
+    if args.command == "report":
+        print(write_report(args.folder)[0])
+        return 0
+    if not Path(base_command(args)[0]).exists():
+        sys.exit(f"{base_command(args)[0]} not found: build it first (Tools/Build.sh {args.config})")
+    if args.command == "match":
+        return run_series(args)
+    play(args, ROLES if args.command == "both" else (args.role,))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1214,6 +1214,41 @@ def build_ai_lab():
     doc.save("Scenes/AILab.pscene")
 
 
+def build_duel_lab():
+    """Two players, a guard and a thief, over the network (docs/Multiplayer.md): a flat walled yard with pillars and a few
+    walls to run around, lit evenly. Not a map: the place to test moving, chasing and the network."""
+    doc = Document("PenumbraScene")
+    add_environment(doc, ambient=0.05, map_intensity=0.6, fog=0.0, moon=1.2)
+    doc.add("Camera", Transform=transform((0, 14, 22), (-35, 0, 0)), Camera={"VerticalFOV": 65.0})
+    doc.add("NavMesh", Transform=transform(), NavMesh={})
+
+    stone, plaster, ground = (0.42, 0.4, 0.37), (0.5, 0.45, 0.38), (0.24, 0.23, 0.21)
+    size, height = 36.0, 3.0
+    box(doc, "Ground", (0, -0.5, 0), (size, 1, size), ground)
+    edge = size / 2
+    for name, position, extent in (("WallNorth", (0, height / 2, -edge), (size, height, 0.6)),
+                                   ("WallSouth", (0, height / 2, edge), (size, height, 0.6)),
+                                   ("WallEast", (edge, height / 2, 0), (0.6, height, size)),
+                                   ("WallWest", (-edge, height / 2, 0), (0.6, height, size))):
+        box(doc, name, position, extent, stone)
+    # Walls to break the line of sight, each with a way round both ends.
+    for i, (x, z, w, d) in enumerate(((0, 0, 7, 0.6), (-9, -5, 0.6, 7), (9, 5, 0.6, 7), (-8, 9, 6, 0.6), (8, -9, 6, 0.6))):
+        box(doc, f"Wall{i}", (x, 1.25, z), (w, 2.5, d), plaster)
+    for i, (x, z) in enumerate(((-4, -10), (4, 10), (-13, 3), (13, -3), (-3, 5), (3, -5), (-13, -13), (13, 13))):
+        box(doc, f"Pillar{i}", (x, height / 2, z), (1.2, height, 1.2), stone)
+    for i, (x, z, colour) in enumerate(((-12, -12, (1.0, 0.75, 0.45)), (12, -12, (0.6, 0.75, 1.0)), (-12, 12, (0.6, 0.75, 1.0)),
+                                        (12, 12, (1.0, 0.75, 0.45)), (0, 0, (1.0, 0.9, 0.75)))):
+        doc.add(f"Lamp{i}", Transform=transform((x, 5.5, z)),
+                PointLight={"Color": list(colour), "Intensity": 40.0, "Range": 20.0, "CastShadows": False})
+
+    for name, z, yaw, character in (("Guard", -15, 180, WATCHMAN), ("Thief", 15, 0, THIEF)):
+        doc.add(f"Spawn{name}", Transform=transform((0, 0, z), (0, yaw, 0)))
+        entity = doc.add(name, Transform=transform((0, 0.02, z), (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8})
+        character_model(doc, entity, character)
+    doc.add("Duel", Transform=transform(), Script={"Script": "Scripts/Pvp/Duel.lua"})
+    doc.save("Scenes/DuelLab.pscene")
+
+
 def build_feature_test():
     doc = Document("PenumbraScene")
     add_environment(doc, ambient=0.02, map_intensity=0.2, fog=0.0)
@@ -4941,6 +4976,7 @@ if __name__ == "__main__":
     build_stealth_level()
     build_menu()
     build_feature_test()
+    build_duel_lab()
     build_perception_lab()
     build_ai_lab()
     build_physics_lab()
