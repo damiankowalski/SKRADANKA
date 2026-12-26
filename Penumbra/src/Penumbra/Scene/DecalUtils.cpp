@@ -63,6 +63,7 @@ namespace Penumbra {
 			box.Breakup = std::clamp(Math::Finite(decal.Breakup, 0.5f), 0.0f, 1.0f);
 			box.NoiseScale = std::max(Math::Finite(decal.NoiseScale, 0.2f), 0.01f);
 			box.Wetness = std::clamp(Math::Finite(decal.Wetness, 0.0f), 0.0f, 1.0f);
+			box.Puddles = std::clamp(Math::Finite(decal.Puddles, 0.0f), 0.0f, 1.0f);
 			decals.push_back(box);
 		}
 		if (decals.size() > limit)

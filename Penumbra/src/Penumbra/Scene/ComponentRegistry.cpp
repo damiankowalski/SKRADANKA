@@ -143,6 +143,7 @@ namespace Penumbra {
 			v("CastShadows", c.CastShadows);
 			v("HighShadows", c.HighShadows);
 			v("Flicker", c.Flicker);
+			v("SourceRadius", c.SourceRadius, "m");
 		}
 
 		template<typename V>
@@ -461,6 +462,21 @@ namespace Penumbra {
 			v("Breakup", c.Breakup);
 			v("NoiseScale", c.NoiseScale, "m");
 			v("Wetness", c.Wetness);
+			v("Puddles", c.Puddles);
+			v("Enabled", c.Enabled);
+		}
+
+		template<typename V>
+		void VisitFields(LookVolumeComponent& c, V&& v)
+		{
+			v("HalfExtents", c.HalfExtents, "m");
+			v("EdgeFade", c.EdgeFade, "m");
+			v("Contrast", c.Contrast);
+			v("Saturation", c.Saturation);
+			v("Vignette", c.Vignette);
+			v("BloomIntensity", c.BloomIntensity);
+			v("SSAOIntensity", c.SSAOIntensity);
+			v("SSAODirect", c.SSAODirect);
 			v("Enabled", c.Enabled);
 		}
 
@@ -684,6 +700,7 @@ namespace Penumbra {
 			registry.push_back(MakeInfo<FogVolumeComponent>("FogVolume"));
 			registry.push_back(MakeInfo<RoomComponent>("Room"));
 			registry.push_back(MakeInfo<DecalComponent>("Decal"));
+			registry.push_back(MakeInfo<LookVolumeComponent>("LookVolume"));
 			registry.push_back(MakeInfo<FlameComponent>("Flame"));
 			registry.push_back(MakeInfo<StimSourceComponent>("StimSource"));
 			registry.push_back(MakeInfo<StimResponseComponent>("StimResponse"));

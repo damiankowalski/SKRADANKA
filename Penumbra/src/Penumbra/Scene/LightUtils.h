@@ -12,15 +12,22 @@
 namespace Penumbra::LightUtils {
 
 	// Windowed inverse-square falloff: physically based near the light, reaching exactly
-	// zero at range so lights can be culled.
-	inline float DistanceAttenuation(float distance, float range)
+	// zero at range so lights can be culled. `sourceRadius` (PointLightComponent::SourceRadius) says how close to the
+	// lamp it goes on growing: 1 levels off within a metre, a candle's 0.35 keeps climbing to the flame.
+	inline float DistanceAttenuation(float distance, float range, float sourceRadius = 1.0f)
 	{
 		if (range <= 0.0f || distance >= range)
 			return 0.0f;
 		const float ratio = distance / range;
 		const float ratio4 = ratio * ratio * ratio * ratio;
 		const float window = glm::clamp(1.0f - ratio4, 0.0f, 1.0f);
-		return (window * window) / (distance * distance + 1.0f);
+		return (window * window) / (distance * distance + sourceRadius * sourceRadius);
+	}
+
+	// SourceRadius as the falloff takes it: never so small that the light runs off to infinity at the lamp.
+	inline float ClampSourceRadius(float radius)
+	{
+		return std::isfinite(radius) ? glm::clamp(radius, 0.1f, 2.0f) : 1.0f;
 	}
 
 	// cosOuter/cosInner are cosines of the half-angles.

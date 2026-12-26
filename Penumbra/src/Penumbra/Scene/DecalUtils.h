@@ -27,6 +27,7 @@ namespace Penumbra {
 		float Breakup = 0.5f;      // 0..1: how much the noise eats into it
 		float NoiseScale = 0.2f;   // metres: the size of the noise's blotches
 		float Wetness = 0.0f;      // 0..1: how much smoother (wetter) the surface gets (the picture only)
+		float Puddles = 0.0f;      // 0..1: how high water stands in the relief's hollows (the picture only)
 	};
 
 	// The scene's enabled decals; past `limit`, the ones nearest the camera (the renderer keeps MaxDecals, perception

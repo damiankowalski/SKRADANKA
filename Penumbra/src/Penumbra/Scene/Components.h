@@ -190,6 +190,9 @@ namespace Penumbra {
 		bool HighShadows = false;
 		// Animated flicker amplitude (0 = steady), handy for torches.
 		float Flicker = 0.0f;
+		// Metres (0.1..2): nearer than this the light stops growing (LightUtils.h, DistanceAttenuation). 1 is a broad,
+		// even glow; a candle's 0.35 lights what stands beside it far brighter than the wall. The guards see the same.
+		float SourceRadius = 1.0f;
 	};
 
 	struct SpotLightComponent
@@ -685,6 +688,9 @@ namespace Penumbra {
 		float Breakup = 0.5f;
 		float NoiseScale = 0.15f;
 		float Wetness = 0.0f;
+		// 0..1: water standing in the relief's hollows (the joints between flagstones) of upward faces, as
+		// EnvironmentComponent::PuddleLevel but only here, whatever Strength (the picture only).
+		float Puddles = 0.0f;
 		bool Enabled = true;
 	};
 
@@ -791,6 +797,21 @@ namespace Penumbra {
 		Stuck     // blocked for a while; the script decides what to do
 	};
 
+	// The picture's own look in one place (Scene/LookUtils.h): while the camera is inside the box, these stand in for the
+	// Environment's, coming in over EdgeFade metres from its sides. The picture only: guards and lamps know nothing of it.
+	struct LookVolumeComponent
+	{
+		glm::vec3 HalfExtents{ 4.0f, 1.5f, 4.0f };
+		float EdgeFade = 1.0f;
+		float Contrast = 1.0f;
+		float Saturation = 1.0f;
+		float Vignette = 0.0f;
+		float BloomIntensity = 0.04f;
+		float SSAOIntensity = 1.0f;
+		float SSAODirect = 0.5f;
+		bool Enabled = true;
+	};
+
 	// Lets the navigation system walk a character (CharacterController) along navmesh paths:
 	// nav.move_to(entity, position) from Lua. Added automatically by nav.move_to when missing.
 	struct NavAgentComponent
@@ -827,6 +848,6 @@ namespace Penumbra {
 		SphereColliderComponent, CapsuleColliderComponent, MeshColliderComponent, CharacterControllerComponent, ScriptComponent,
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
-		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent>;
+		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent, LookVolumeComponent>;
 
 }

@@ -15,6 +15,8 @@ VARIANTS = {
     "skull": {"kind": "skull"},
     "skull_side": {"kind": "skull_side"},
     "long": {"kind": "long"},
+    "skull_old": {"kind": "skull_old"},
+    "long_old": {"kind": "long_old"},
     "heap": {"kind": "heap"},
     "niche": {"kind": "niche"},
     "shelf": {"kind": "shelf"},
@@ -51,7 +53,20 @@ def outline(middle, width, height, count, square=0.0, lean=0.0):
     return points
 
 
-def skull(prop, detail, lods, at=(0, 0, 0), yaw=0.0, tilt=0.0, roll=0.0, size=1.0):
+def skull_worn(p):
+    """The same skull to look at closely: deep sockets, a nose, a cracked and uneven crown."""
+    x = (abs(p[0]), p[1], p[2])
+    s = skull_solid(p)
+    s = shape.cut(s, shape.ellipsoid(x, (0.030, 0.081, -0.086), (0.0185, 0.0165, 0.038)), 0.005)
+    s = shape.cut(s, shape.ellipsoid(x, (0.0, 0.055, -0.088), (0.0095, 0.014, 0.026)), 0.003)
+    s = shape.cut(s, shape.ellipsoid(x, (0.036, 0.040, -0.078), (0.014, 0.010, 0.014)), 0.008)  # hollow cheeks
+    seam = abs(p[0] - 0.007 * math.sin(p[2] * 130) - 0.004 * math.sin(p[2] * 290))  # the seam over the crown
+    if p[1] > 0.14:
+        s += 0.0022 * max(0.0, 1 - seam / 0.003)
+    return s + 0.0011 * math.sin(p[0] * 95 + 1) * math.sin(p[1] * 110) * math.sin(p[2] * 88)
+
+
+def skull(prop, detail, lods, at=(0, 0, 0), yaw=0.0, tilt=0.0, roll=0.0, size=1.0, solid=skull_solid, material="bone"):
     m = rotation((tilt, yaw, roll))
 
     def place(p):
@@ -61,17 +76,18 @@ def skull(prop, detail, lods, at=(0, 0, 0), yaw=0.0, tilt=0.0, roll=0.0, size=1.
         return apply(m, n)
 
     rings, sides = detail
-    shape.carve(prop, skull_solid, CENTRE, 0.16, rings, sides, "bone", lods, "skull", place, turn, bunch=0.45)
+    shape.carve(prop, solid, CENTRE, 0.16, rings, sides, material, lods, "skull", place, turn, bunch=0.45)
     if rings < 6:  # far away: the sockets as two dark flecks
         count, proud = 4, 0.006
     else:
         count, proud = (14, 0.0009) if rings > 12 else (8, 0.0035 if rings > 8 else 0.005)
 
     def dark(edge):
-        shape.patch(prop, skull_solid, CENTRE, 0.16, edge, "bone_dark", lods, "hollow", place, turn, proud, fine=rings > 12)
+        shape.patch(prop, solid, CENTRE, 0.16, edge, "bone_dark", lods, "hollow", place, turn, proud, fine=rings > 12)
 
+    deep = solid is skull_worn and rings > 20  # its sockets are real, and dark but for their rims
     for x in (-0.029, 0.029):
-        dark(outline((x, 0.082, -0.085), 0.0195, 0.0175, count, 0.10, 0.0025))
+        dark(outline((x, 0.082, -0.085), *((0.0175, 0.0155) if deep else (0.0195, 0.0175)), count, 0.10, 0.0025))
     if rings >= 6:
         dark([(0, 0.071, -0.085), (-0.006, 0.060, -0.085), (-0.0105, 0.048, -0.085), (-0.004, 0.0455, -0.085), (0, 0.049, -0.085),
               (0.004, 0.0455, -0.085), (0.0105, 0.048, -0.085), (0.006, 0.060, -0.085)])
@@ -81,13 +97,13 @@ def skull(prop, detail, lods, at=(0, 0, 0), yaw=0.0, tilt=0.0, roll=0.0, size=1.
             dark([(x - 0.0007, 0.0065, -0.08), (x + 0.0007, 0.0065, -0.08), (x + 0.0004, 0.019, -0.08), (x - 0.0004, 0.019, -0.08)])
 
 
-def long_bone(prop, start, end, lods, sides, thick=0.013):
+def long_bone(prop, start, end, lods, sides, thick=0.013, material="bone"):
     """A thigh bone: a slim shaft that flares into two knuckles at each end."""
     steps = ((0.0, 1.2), (0.03, 1.9), (0.08, 1.75), (0.18, 1.05), (0.5, 0.9), (0.82, 1.05), (0.92, 1.75), (0.97, 1.9), (1.0, 1.2))
     if sides < 6:
         steps = ((0.0, 1.7), (0.18, 1.0), (0.82, 1.0), (1.0, 1.7))
     shape.rod(prop, [tuple(start[i] + (end[i] - start[i]) * t for i in range(3)) for t, _ in steps], [thick * r for _, r in steps],
-              sides, "bone", lods, "bone")
+              sides, material, lods, "bone")
 
 
 def bone_ends(prop, width, y0, rows, z0, z1, lod):
@@ -123,6 +139,10 @@ def build(prop, kind):
         seed = prop.random.getstate()
         if kind == "skull":
             skull(prop, FULL[lod], (lod,))
+        elif kind == "skull_old":
+            skull(prop, ((44, 64), (16, 22), (6, 8))[lod], (lod,), solid=skull_worn, material="bone_old")
+        elif kind == "long_old":
+            long_bone(prop, (-0.21, 0.025, 0), (0.21, 0.025, 0), (lod,), (16, 8, 4)[lod], material="bone_old")
         elif kind == "skull_side":  # fallen on its cheek, the nose up a little
             skull(prop, FULL[lod], (lod,), (0.07, 0.0601, -0.03), yaw=20, roll=82)
         elif kind == "long":

@@ -177,8 +177,9 @@ float DecalNoise(float3 p)
 	return 0.65 * DecalValueNoise(p) + 0.35 * DecalValueNoise(p * 2.03 + 17.0);
 }
 
-// Lays one decal over the albedo where it holds the point, and makes the surface smoother where it is wet.
-void ApplyDecal(uint index, float4 p, inout float3 albedo, inout float roughness)
+// Lays one decal over the albedo where it holds the point, and makes the surface smoother where it is wet; `water` is
+// the highest level any decal's puddles stand at (0 none).
+void ApplyDecal(uint index, float4 p, inout float3 albedo, inout float roughness, inout float water)
 {
 	{
 		GPUDecal decal = g_Decals[index];
@@ -195,17 +196,18 @@ void ApplyDecal(uint index, float4 p, inout float3 albedo, inout float roughness
 		float cover = decal.Color.w * edge * broken;
 		albedo = lerp(albedo, decal.Color.rgb, cover);
 		roughness = lerp(roughness, roughness * 0.35, cover * decal.Params.z);
+		water = max(water, decal.Params.w * edge * broken);
 	}
 }
 
 // Every decal the draw's mask lists (DrawConstants::DecalMask; all of them past 64), in order.
-void ApplyDecals(DrawConstants draw, float3 position, inout float3 albedo, inout float roughness)
+void ApplyDecals(DrawConstants draw, float3 position, inout float3 albedo, inout float roughness, inout float water)
 {
 	float4 p = float4(position, 1.0);
 	if (draw.TextureFlags & 16)
 	{
 		for (uint index = 0; index < g_View.DecalCount; index++)
-			ApplyDecal(index, p, albedo, roughness);
+			ApplyDecal(index, p, albedo, roughness, water);
 		return;
 	}
 	[unroll] for (uint word = 0; word < 2; word++)
@@ -215,7 +217,7 @@ void ApplyDecals(DrawConstants draw, float3 position, inout float3 albedo, inout
 		{
 			uint bit = firstbitlow(mask);
 			mask &= mask - 1;
-			ApplyDecal(word * 32 + bit, p, albedo, roughness);
+			ApplyDecal(word * 32 + bit, p, albedo, roughness, water);
 		}
 	}
 }

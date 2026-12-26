@@ -105,6 +105,52 @@ The blockout's plan, ways, watchman, loot and checkpoints stay; what is seen is 
 * **Cost** on the owner's M1 Pro, windowed at 1600 x 900: about 1 ms of GPU more on Medium (8.3-8.7 to
   9.5-9.8 ms) and 1.4 ms on High (10.9-12.6 to 13.0-13.8 of the 23 ms the target card has).
 
+### The crypt again: a trial of a richer picture (stage 1 of `../Grafika-krypta.md`)
+
+A trial on one room, the crypt and the north passage seen from it; the owner decides from it whether more places get the
+same. The plan, the ways, the collision and the watchman's route are as they were.
+
+* **Light**: the candles burn warmer (`CRYPT_FLAME`), a second group stands by a skull on the sarcophagus, and the passage
+  gets a cold light with a visible source, the moon through a grating in its vault (PropGen's `grating`). The watchman's
+  lantern there is warmer, as bright to a guard's eyes. Low mist in the crypt, thinner in the passage; damp on the floor.
+  The sky's share down there is halved (`CATACOMB_SKY`), in **all** the catacombs: they are one room to the light.
+* **Hiding**: guards see by the same light. The first, brighter candles on the sarcophagus took the crypt's dark away
+  (the light gem 0.5 where it had been 0), so they were dimmed: the west wall and the corner behind the sarcophagus are
+  dark again, the middle is lighter than it was (about 0.4, before 0.2). `MissionOneTests` holds the dark places.
+  The grating hung over the passage's dark first metres at first; the owner had it moved 4 m in, to the candle there, and
+  dimmed (2026-12-25): the first 3 m are dark (under 0.1), past them it is lighter than it was (0.35 to 0.75).
+* **Relief**: PropGen's `masonry` draws the crypt, the passage, the columns and the sarcophagus with stones standing out of
+  their joints: 2 to 3 cm of real geometry from the textures' own height maps, always into the wall. The walls collide as
+  the same plain boxes and the vaults as `catacomb_crypt`'s LOD1.
+* **Tried and left out**: parallax mapping (next to no change to be seen: the outlines and corners stay flat, and it needs a change in the
+  engine); 94,000 triangles for the crypt instead of 20,000 (3.5 ms on Medium, over the budget, the same picture).
+* **Cost** (M1 Pro, windowed at 1600 x 900, `Drives/Catacombs.jsonl` in the crypt, GPU): Medium 10.1 to 10.5-11.1 of its 12 ms, High
+  14.2 to 15.1 of 23 ms, the light and the relief about half each. Medium has little left there.
+* **Compared by** `Drives/CryptViews.jsonl`: the same fixed views before and after a change (run by hand, not in CTest).
+
+### The crypt, stage 1b: wet joints, near light, deeper stone
+
+The owner's word on stage 1 (2026-12-25): the candles are not given back by anything, and the stones stand out too little.
+
+* **Glints**: water stands in the floor's joints (`CryptJoints`, `PassageJoints`: a decal's `Puddles`). There are no true
+  reflections: what glints are the lamps' highlights and a little of the sky map.
+* **Near light**: the crypt's flames have a `SourceRadius` of 0.35 m, so what stands by them is far brighter than the wall
+  behind. The wax glows (PropGen's `burning`, the picture's only), and a third group burns on the floor by a column.
+  The watchman's lantern is an eighth brighter there.
+* **Look**: `CryptLook` (a `LookVolume`) has more contrast, a vignette and deeper creases; the crypt's mist is half as dense.
+* **Relief**: 3 to 5 cm instead of 2 to 3; the shading follows it more (`SHADE` 0.6). A skull and a bone to be seen
+  closely, fallen stones and bones along the walls that stop nobody.
+* **Hiding**: the light gem on a grid of the crypt: the dark west side is as dark (0.00 to 0.24), the lit north-east corner is lighter
+  (0.66 to 0.81 at most). The passage did not change.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU in the crypt, `Drives/Catacombs.jsonl`): Medium 11.6 of its 12 ms, High 16.3
+  of 23 ms. Medium is full: the next thing there has to replace something.
+  The floor's candle casts its shadow from High up only.
+* **After the owner's walk** (2026-12-25): the look no longer switches on at the crypt's door, it comes in over the three
+  metres before it. The candles on the sarcophagus stand by the column; a small second grating (`CryptEastGrating`) puts a
+  cold edge on the eastern columns. The light gem there, by the way in, rose by up to 0.15 (0.44 to 0.59; the south-east
+  corner 0.21 to 0.29); the west side stays the dark one (0.17 at most by its wall). Medium 11.1 ms in the crypt.
+  The passages stay as dark as they were: the owner lost his way in one, found it realistic and wants it kept for now.
+
 ## Package 5: the manor's ground floor and yard
 
 The blockout's rooms, doors, patrols, loot and checkpoints stay; the house is drawn over them by PropGen's scripts

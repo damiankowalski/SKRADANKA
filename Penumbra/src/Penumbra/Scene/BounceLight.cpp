@@ -42,6 +42,7 @@ namespace Penumbra {
 			glm::vec3 Position{ 0.0f };
 			glm::vec3 Direction{ 0.0f };
 			float Range = 0.0f;
+			float SourceRadius = 1.0f;
 			float CosOuter = -1.0f;
 			float CosInner = -1.0f;
 			bool Spot = false;
@@ -208,7 +209,10 @@ namespace Penumbra {
 		};
 		// Lamps that are out now too: one lit later is traced already.
 		for (auto [handle, light] : scene.GetRegistry().view<PointLightComponent>().each())
-			addLamp(Entity(handle, &scene), light.Range);
+		{
+			if (Lamp* lamp = addLamp(Entity(handle, &scene), light.Range))
+				lamp->SourceRadius = LightUtils::ClampSourceRadius(light.SourceRadius);
+		}
 		for (auto [handle, light] : scene.GetRegistry().view<SpotLightComponent>().each())
 		{
 			Entity entity(handle, &scene);
@@ -307,7 +311,7 @@ namespace Penumbra {
 						if (facing <= 0.0f || distance >= lamp.Range || distance < Math::Epsilon)
 							continue;
 						const glm::vec3 direction = toLamp / distance;
-						float light = LightUtils::DistanceAttenuation(distance, lamp.Range) * facing / distance;
+						float light = LightUtils::DistanceAttenuation(distance, lamp.Range, lamp.SourceRadius) * facing / distance;
 						if (lamp.Spot)
 							light *= LightUtils::SpotAttenuation(-direction, lamp.Direction, lamp.CosOuter, lamp.CosInner);
 						if (light > 1e-6f && !physics->Raycast(hit.Point, direction, distance - SurfaceOffset, shades))

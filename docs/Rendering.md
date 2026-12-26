@@ -194,6 +194,21 @@ stone is judged against the stone as drawn. The gloss is the picture's only, as 
 matte. A few instructions per pixel: no measurable cost. The street (`Scenes/Street.pscene`) is wet at 0.85, puddles
 at 0.35.
 
+One floor can be wet in a dry scene: a decal's `Puddles` (`DecalComponent`) stands water at that level in the hollows
+inside its box, the same way (`StandWater`), and nothing else about the surface changes (the picture's only). The crypt's
+joints give its candles back by it.
+
+## A small flame, a place's own look
+
+A point light's `SourceRadius` (metres, default 1) is the `r` of the falloff `window² / (d² + r²)`
+(`Scene/LightUtils.h`, `shaders/Lighting.hlsli`). At 1 the light levels off within a metre of the lamp; a candle's 0.35
+keeps climbing to the flame, eight times as bright beside it, and is within 6% of the same light four metres off. The
+guards, the fog, the contact shadows and the bounced light use the same `r`.
+
+`LookVolumeComponent` (`Scene/LookUtils.h`) gives one place its own contrast, saturation, vignette, bloom and ambient
+occlusion while the camera is in its box, fading in from its sides: a scene has one `Environment`, and the crypt under the
+manor should not look like its garden. Chosen once a frame on the CPU: it costs nothing by itself.
+
 ## Per-copy variation
 
 `MeshComponent::Variation` (0..1): copies of one prop differ a little by where they stand. The renderer seeds each

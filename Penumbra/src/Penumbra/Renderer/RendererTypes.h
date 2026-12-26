@@ -108,7 +108,7 @@ namespace Penumbra::GPU {
 		glm::vec3 Color;
 		uint32_t Type;
 		glm::vec3 Direction;
-		float CosOuter;
+		float CosOuter; // point lights: SourceRadius (LightUtils.h)
 		float CosInner; // point lights: 1 when the shadow map comes from HighShadows (the fog leaves it alone)
 		int32_t ShadowIndex;
 		float ShadowNear;
@@ -154,7 +154,7 @@ namespace Penumbra::GPU {
 		glm::vec4 Row2{ 0.0f };
 		glm::vec4 HalfExtents{ 0.0f }; // xyz half extents, w Softness
 		glm::vec4 Color{ 0.0f };       // rgb colour, w Strength
-		glm::vec4 Params{ 0.0f };      // x Breakup, y NoiseScale, z Wetness
+		glm::vec4 Params{ 0.0f };      // x Breakup, y NoiseScale, z Wetness, w Puddles
 	};
 	static_assert(sizeof(Decal) == 96, "Decal must match Common.hlsli");
 

@@ -10,7 +10,8 @@
 		"clutter": [50, 500],
 		"furniture": [300, 2000],
 		"big": [1000, 5000],
-		"hero": [100, 10000]
+		"hero": [100, 10000],
+		"masonry": [300, 30000]
 	},
 	"lods": [1.0, 0.5, 0.15],
 	"lod_floor": [0, 120, 64],
@@ -358,6 +359,23 @@
 			"metallic": 0.0,
 			"note": "tallow and beeswax candles"
 		},
+		"wax_lit": {
+			"base_color": [0.86, 0.76, 0.56],
+			"roughness": 0.42,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.62, 0.36],
+			"emissive_strength": 1.5,
+			"emissive_map": "Textures/Wax/wax_glow.png",
+			"note": "a burning candle's wax, lit from inside below its flame (wax_glow.py); V runs down the candle"
+		},
+		"bone_old": {
+			"albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+			"normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+			"metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+			"metres_per_repeat": 0.45,
+			"base_color": [0.78, 0.66, 0.46],
+			"note": "bone seen from a step away: stained and pitted (the render's sheet, very small)"
+		},
 		"leather": {
 			"base_color": [0.11, 0.065, 0.035],
 			"roughness": 0.75,
@@ -549,6 +567,14 @@
 			"roughness": 0.75,
 			"metallic": 0.7,
 			"note": "black cast iron: a stove, a flue pipe, the gauges' bodies"
+		},
+		"night_sky": {
+			"base_color": [0.02, 0.025, 0.035],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"emissive": [0.39, 0.54, 1.0],
+			"emissive_strength": 0.5,
+			"note": "the moonlit sky at the top of a grating's shaft (emissive; the light it throws is the scene's own entity)"
 		},
 		"ember": {
 			"base_color": [0.9, 0.35, 0.08],

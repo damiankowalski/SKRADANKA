@@ -351,12 +351,13 @@ TEST_SUITE("MissionOne")
 		};
 		CHECK(ceiling(1.0f, -4.75f) == doctest::Approx(2.3f).epsilon(0.04));   // the way in
 		CHECK(ceiling(8.0f, -12.5f) == doctest::Approx(2.85f).epsilon(0.03));  // the north passage
+		CHECK(ceiling(8.0f, -16.5f) == doctest::Approx(2.7f).epsilon(0.03));   // the grating in its vault
 		CHECK(ceiling(8.7f, -12.5f) < 2.6f);                                   // lower towards its wall
 		CHECK(ceiling(20.0f, -4.0f) == doctest::Approx(2.85f).epsilon(0.03));  // the east passage
 		CHECK(ceiling(9.0f, -28.0f) == doctest::Approx(2.95f).epsilon(0.03));  // the ossuary
 
 		// A lit thing hangs or stands where each light is, and a watchful thief finds the dark between two of them.
-		for (const std::string light : { "CryptCandle", "OssuaryCandle", "JunctionCandle", "NorthCandle", "LinkCandle", "VotiveLight1", "VotiveLight2", "TunnelLanternLight" })
+		for (const std::string light : { "CryptCandle", "TombCandle", "FloorCandle", "CryptMoon", "CryptEastMoon", "OssuaryCandle", "JunctionCandle", "NorthCandle", "LinkCandle", "VotiveLight1", "VotiveLight2", "TunnelLanternLight" })
 		{
 			INFO(light);
 			Penumbra::Entity entity = manor.Entity(light);
@@ -364,6 +365,18 @@ TEST_SUITE("MissionOne")
 			REQUIRE(entity.GetParent());
 			CHECK((entity.GetParent().HasComponent<FlameComponent>() || entity.GetParent().HasComponent<MeshComponent>())); // a flame, or the lantern itself
 		}
+		// The crypt keeps its dark: along the west wall, behind the sarcophagus and in the passage's first metres.
+		manor.Entity("Player").GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent{}.SilhouettePoints;
+		const auto lightGem = [&](float x, float z) {
+			manor.Lua(std::format("scene.find('Player'):set_position(vec3({}, -3.95, {})); return true", x, z));
+			manor.Run(0.3f);
+			return manor.Entity("Player").GetComponent<PerceptionTargetComponent>().RuntimeLightGem;
+		};
+		CHECK(lightGem(4.8f, -2.0f) < 0.1f);
+		CHECK(lightGem(4.8f, -0.8f) < 0.1f);
+		CHECK(lightGem(8.0f, -10.0f) < 0.15f); // the passage before the grating's moonlight
+		CHECK(lightGem(8.0f, -16.5f) > 0.4f);
+		CHECK(lightGem(10.0f, -6.0f) > 0.4f);
 		// The key and the ring can be taken without a needle's aim, and lie on something.
 		for (const std::string small : { "GardenKey", "GraveRing" })
 		{

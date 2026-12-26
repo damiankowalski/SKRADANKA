@@ -56,6 +56,8 @@ struct SurfaceData
 	float Metallic;
 	float Roughness;
 	float3 Emissive;
+	float3 GeometricNormal;
+	float Height; // the relief: 0 a hollow, 1 its top (1 without relief)
 };
 
 // Parallax occlusion mapping (MaterialComponent::Parallax): walks the view ray down into the height field (the
@@ -94,6 +96,14 @@ float2 ParallaxUV(float2 uv, float3 viewTangent, float depth, float2 dx, float2 
 // face up; puddles stand in the hollows of upward faces (their relief below PuddleLevel), mirror-smooth and flat.
 static const float WetAlbedoFloor = 0.6;
 
+// Water up to `level` in the relief of an upward face.
+void StandWater(float level, float3 geometricNormal, float height, inout SurfaceData surface)
+{
+	const float puddle = saturate((level - height) / 0.08) * smoothstep(0.85, 0.97, saturate(geometricNormal.y));
+	surface.Roughness = lerp(surface.Roughness, 0.1, puddle); // not a perfect mirror: a lamp (a point) keeps a glint
+	surface.Normal = normalize(lerp(surface.Normal, geometricNormal, puddle));
+}
+
 void ApplyWetness(uint flags, float3 geometricNormal, float height, inout SurfaceData surface)
 {
 	if (!(flags & 32) || g_View.Wetness <= 0.0)
@@ -103,9 +113,7 @@ void ApplyWetness(uint flags, float3 geometricNormal, float height, inout Surfac
 	const float up = saturate(geometricNormal.y);
 	const float sheen = wetness * lerp(0.45, 1.0, up);
 	surface.Roughness = lerp(surface.Roughness, min(surface.Roughness, 0.22), sheen);
-	const float puddle = saturate((g_View.PuddleLevel * wetness - height) / 0.08) * smoothstep(0.85, 0.97, up);
-	surface.Roughness = lerp(surface.Roughness, 0.1, puddle); // not a perfect mirror: a lamp (a point) keeps a glint
-	surface.Normal = normalize(lerp(surface.Normal, geometricNormal, puddle));
+	StandWater(g_View.PuddleLevel * wetness, geometricNormal, height, surface);
 }
 
 SurfaceData GetSurface(VertexOutput input, bool frontFace)
@@ -162,6 +170,8 @@ SurfaceData GetSurface(VertexOutput input, bool frontFace)
 	surface.Roughness -= draw.Variation.x * 0.5;
 	surface.Roughness = clamp(surface.Roughness, 0.04, 1.0);
 	ApplyWetness(draw.TextureFlags, geometricNormal, height, surface);
+	surface.GeometricNormal = geometricNormal;
+	surface.Height = height;
 
 	surface.Emissive = draw.Emissive;
 	if (draw.TextureFlags & 8)
@@ -227,7 +237,10 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 		ao = g_AmbientOcclusion.SampleLevel(g_PointClamp, input.Position.xy * g_View.InvViewportSize, 0);
 	surface.Roughness = SpecularAntiAliasedRoughness(surface.Normal, surface.Roughness);
 	surface.Albedo *= GrimeAt(input.WorldPosition);
-	ApplyDecals(g_Instances[input.Instance], input.WorldPosition, surface.Albedo, surface.Roughness);
+	float water = 0.0;
+	ApplyDecals(g_Instances[input.Instance], input.WorldPosition, surface.Albedo, surface.Roughness, water);
+	if (water > 0.0)
+		StandWater(water, surface.GeometricNormal, surface.Height, surface);
 
 	// Lamps light creases less too (EnvironmentComponent::SSAODirect): a corner a torch reaches would otherwise be as
 	// bright as the open wall beside it.

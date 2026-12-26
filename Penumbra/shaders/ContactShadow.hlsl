@@ -76,7 +76,7 @@ float2 PSContactShadow(float4 position : SV_Position, float2 texCoord : TEXCOORD
 		if (distance >= light.Range || !InsideRoom(i, P))
 			continue;
 		float3 L = toLight / max(distance, 1e-4);
-		float attenuation = DistanceAttenuation(distance, light.Range);
+		float attenuation = DistanceAttenuation(distance, light.Range, SourceRadius(light));
 		if (light.Type == LightSpot)
 			attenuation *= SpotAttenuation(-L, light.Direction, light.CosOuter, light.CosInner);
 		float weight = attenuation * saturate(dot(N, L)) * dot(light.Color, float3(0.2126, 0.7152, 0.0722));
