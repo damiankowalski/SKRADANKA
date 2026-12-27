@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "heron_river",
+  "source_id": "20261227-204942-cab3",
+  "kind": "painting",
+  "width": 832,
+  "height": 1024,
+  "date": "2026-12-27T21:13:00",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A grey heron standing in a dark river at dusk with a small silver fish in its beak, reeds, a stone bridge with one arch far behind, heavy clouds. An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 335087780,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1024
+    }
+  ]
+}

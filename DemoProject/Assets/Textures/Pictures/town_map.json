@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "town_map",
+  "source_id": "20261227-203058-747b",
+  "kind": "landscape",
+  "width": 1216,
+  "height": 832,
+  "date": "2026-12-27T21:13:00",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "An old hand-drawn bird's-eye map of a small walled medieval town by a river: rows of steep roofs, a church in the middle, a gate and a bridge, vineyards and a manor on a hill outside the walls, brown ink and faded watercolour washes on yellowed parchment, a compass rose, no lettering. An oil painting on canvas in an old master's technique, visible brushstrokes, muted earthy colours, darkened varnish, a medieval world. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 505631881,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1216,
+      "height": 832
+    }
+  ]
+}

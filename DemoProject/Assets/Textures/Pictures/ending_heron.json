@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "ending_heron",
+  "source_id": "20261227-202333-4f1e",
+  "kind": "loading",
+  "width": 1536,
+  "height": 864,
+  "date": "2026-12-27T21:12:59",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Dawn after a long night: a hooded thief seen from behind stands on a muddy country road, holding an open old account book in his gloved hands, reading its last page; far behind on a hill a dark manor with one lit window, mist over vineyards, a leftovers cart abandoned by the road, cold blue light with a first thin line of gold at the horizon. A wide cinematic painting for a dark medieval stealth game, night, torchlight, fog, deep shadows, muted earthy colours, calm empty space on one side.",
+      "prompt_pl": "",
+      "seed": 1699159808,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1536,
+      "height": 864
+    }
+  ]
+}

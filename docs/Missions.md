@@ -22,6 +22,9 @@ loads (`game.get` / `game.set`).
    way in, like the first mission's tunnel, which he walks through before he has done anything).
    The manor has a second one, the leftovers cart (`Scripts/World/Cart.lua`): the thief hides in it, a guard called by a
    bell pushes it out, and `Mission.try_escape` ends the mission at the gate.
+   A mission with an `ending` (`picture`, `text`; with `known`, an item, also `known_text` for a thief who has it) shows
+   it first: the picture over the whole window and how the story ends; Enter turns to the summary. The slice's: the last
+   entry in the mayor's ledger is the thief's own client, told otherwise to one who read it at the desk (`LedgerRead`).
 4. **Summary**: time, loot (and how many of the level's pieces), pickpockets, knockouts, kills, alarms,
    bodies found and the objectives. Enter goes back to the menu after a success, or tries again after a
    failure. A caught thief starts over with the same difficulty (it lives in the game values).
@@ -39,6 +42,14 @@ is there again if the thief comes back to it, so put loot only behind a passage 
   mission=Scripts/Missions/Leftovers`.
 * A failed or caught thief starts again at the start of the scene he is in, with what he had when he came there, or from
   his last checkpoint in it (below). The menu forgets what was carried (`Mission.forget`).
+
+## Things to read
+
+`Scripts/World/Readable.lua` on an entity: F holds it up, the thief stands, the world goes on. `text` has `|` between
+paragraphs and `||` between pages, turned with A and D (or the arrows); `spread` shows an open book, two pages at a time.
+With `item` it is also a thing to steal: F takes it from his hands, Esc leaves it. `known` names an item the mission gets
+once the last page was before his eyes. The mayor's ledger and his client's letter in the library use all of it; the
+playtester glances at an open book and takes it.
 
 ## Checkpoints
 

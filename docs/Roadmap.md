@@ -586,7 +586,7 @@ Each package still needs its own brief and the owner's approval before it starts
    kitchen, dining hall, hall and yard. Beside them, done: the crypt as a trial of a richer picture (wet joints, near
    candlelight, a place's own look, stones with real relief; `VerticalSlice.md`, "The crypt again"), from which the owner
    decides what the other places get. Next, in the order the owner approved on 2026-12-27: the crypt's look carried over
-   to the whole slice ("The crypt's look everywhere" below), package 6 in it.
+   to the whole slice ("The crypt's look everywhere" below), package 6 in it (6a, the library and the story's end: done).
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
@@ -750,8 +750,10 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
 
 1. **Two repairs** (S): the gaps beside the street's ground-floor windows; cover by the garden door and a careful way out
    for the bot (`research/VerticalSlice.md`, "Cover by the garden door"). Done.
-2. **Package 6a** (M): the library, the first floor's corridor, the ledger and the story's end.
-3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms.
+2. **Package 6a** (M): the library, the first floor's corridor, the ledger and the story's end
+   (`research/VerticalSlice.md`, "Package 6a"). Done.
+3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms. It starts with draws to win back: the
+   corridor on High is at 1693 of 1700.
 4. **The tavern** (S-M), then **the street** (M): the most room in the frame budget, and nobody hunts the thief there.
 5. **The manor's ground floor** (M; the riskiest for hiding), **the garden and the yard** (S-M), then **the rest of the
    catacombs** (M; Medium is nearly full there). The dark passages stay dark for now.

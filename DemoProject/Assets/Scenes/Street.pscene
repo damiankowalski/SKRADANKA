@@ -11780,7 +11780,7 @@
         "Script": {
           "Script": "Scripts/World/Readable.lua",
           "Properties": {
-            "title": "notice",
+            "title": "the notice",
             "text": "The old crypt is shut to all after dark. The far passage has fallen in under the mayor's garden and is not safe. Whoever has my spare key, bring it back.",
             "signature": "The sexton",
             "paper": "Textures/Pictures/note_paper.png"

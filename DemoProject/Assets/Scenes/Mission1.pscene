@@ -33118,7 +33118,7 @@
         "Script": {
           "Script": "Scripts/World/Readable.lua",
           "Properties": {
-            "title": "note",
+            "title": "the note",
             "text": "To whoever leaves the kitchen last: the cart with the feast's leftovers already stinks up the whole house. Ring the bell by the back door and the guards will take it out past the gate.",
             "signature": "Manuel",
             "paper": "Textures/Pictures/note_paper.png"

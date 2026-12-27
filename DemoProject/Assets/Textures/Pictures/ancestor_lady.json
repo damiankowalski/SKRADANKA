@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "ancestor_lady",
+  "source_id": "20261227-203721-78ae",
+  "kind": "portrait",
+  "width": 832,
+  "height": 1088,
+  "date": "2026-12-27T21:13:00",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Portrait of a stern old noblewoman of a rich merchant family, thin lips, a white linen veil and a black dress with a small silver brooch, her hands folded over a ring of keys. An oil portrait painted by an old master, a dark plain background, soft light from one side, visible brushstrokes, muted earthy colours, medieval clothing. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 1975861178,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1088
+    }
+  ]
+}

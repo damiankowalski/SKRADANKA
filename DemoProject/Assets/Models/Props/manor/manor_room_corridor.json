@@ -8,12 +8,12 @@
     "name": "Corridor",
     "storey": 1
   },
-  "source_hash": "91758e3599120f29",
+  "source_hash": "55f81ce9aac66b64",
   "budget": "hero",
   "triangles": [
-    1184,
-    692,
-    164
+    1626,
+    930,
+    198
   ],
   "bounds": {
     "min": [
@@ -42,15 +42,30 @@
     }
   ],
   "materials": {
-    "whitewash": {
-      "albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
-      "normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
-      "metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png"
+    "boards_waxed": {
+      "albedo": "Textures/Planks/planks_1000_albedo.png",
+      "normal": "Textures/Planks/planks_1000_normal.png",
+      "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
+    },
+    "panel_library": {
+      "albedo": "Textures/WoodPanel/wood_panel_1001_albedo.png",
+      "normal": "Textures/WoodPanel/wood_panel_1001_normal.png",
+      "metallic_roughness": "Textures/WoodPanel/wood_panel_1001_mr.png"
+    },
+    "wallpaper_ochre": {
+      "albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+      "normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+      "metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png"
     },
     "wood_dark": {
       "albedo": "Textures/Planks/planks_1002_albedo.png",
       "normal": "Textures/Planks/planks_1002_normal.png",
       "metallic_roughness": "Textures/Planks/planks_1002_mr.png"
+    },
+    "wood_ebony": {
+      "albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",
+      "normal": "Textures/PolishedWood/polished_wood_1002_normal.png",
+      "metallic_roughness": "Textures/PolishedWood/polished_wood_1002_mr.png"
     }
   },
   "files": {

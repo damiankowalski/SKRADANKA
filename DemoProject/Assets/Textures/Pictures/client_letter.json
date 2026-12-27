@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "client_letter",
+  "source_id": "20261227-200751-1cfe",
+  "kind": "paper",
+  "width": 832,
+  "height": 1088,
+  "date": "2026-12-27T21:13:00",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A blank sheet of fine cream letter paper seen from directly above, once folded in three with soft creases, a broken dark red wax seal at the bottom centre stamped with a standing heron, nothing written on it, flat even light, no shadows, the sheet filling the whole image edge to edge.",
+      "prompt_pl": "",
+      "seed": 41813698,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1088
+    }
+  ]
+}

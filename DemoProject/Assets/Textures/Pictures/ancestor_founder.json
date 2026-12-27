@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "ancestor_founder",
+  "source_id": "20261227-204351-70bc",
+  "kind": "portrait",
+  "width": 832,
+  "height": 1088,
+  "date": "2026-12-27T21:13:00",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "Portrait of a grim founder of a rich family, an old man with a scarred cheek and a short white beard, a dark steel breastplate under a brown fur cloak, one hand on a rolled deed with a red seal. An oil portrait painted by an old master, a dark plain background, soft light from one side, visible brushstrokes, muted earthy colours, medieval clothing. The painting fills the whole image: no frame, no wall around it.",
+      "prompt_pl": "",
+      "seed": 627464425,
+      "steps": 9,
+      "quantize": 8,
+      "width": 832,
+      "height": 1088
+    }
+  ]
+}
