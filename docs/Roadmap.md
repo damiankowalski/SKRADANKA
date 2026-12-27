@@ -345,6 +345,11 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 
 ## In progress
 
+**Two players over the network, a prototype** (branch `feature/pvp-network`, not merged; `docs/Multiplayer.md`). Step 1, a guard
+against a thief on an empty yard: the server that decides, moving, chasing and catching, bots that play each other, a window for
+either role. Waiting for the owner: whether a grab is judged by what the guard saw (provisionally yes, 0.2 s at most). People
+playing each other through a server on the internet comes later.
+
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
 skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done

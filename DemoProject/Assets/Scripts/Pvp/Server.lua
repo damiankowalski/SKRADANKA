@@ -173,10 +173,10 @@ function Server:thief_seen(thief, input)
     local said = input.seen and Protocol.seen_age(self.tick, input.seen) or 0
     local age = math.max(0, math.min(said, self.rewind / Rules.TICK))
     local now = { position = thief.state.position, height = thief.state.height }
-    local later = math.floor(self.tick - age)
-    local a, b = self.thief_was[later], self.thief_was[later + 1] or now
+    local before = math.floor(self.tick - age)
+    local a, b = self.thief_was[before], self.thief_was[before + 1] or now
     if age == 0 or not a then return now, 0, said end
-    local t = self.tick - age - later
+    local t = self.tick - age - before
     return { position = a.position:lerp(b.position, t), height = a.height + (b.height - a.height) * t }, age, said
 end
 

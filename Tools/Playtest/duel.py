@@ -21,6 +21,7 @@ import json
 import math
 import os
 import platform
+import signal
 import socket
 import statistics
 import subprocess
@@ -480,6 +481,10 @@ def main():
     again = commands.add_parser("report", help="write a series' report again")
     again.add_argument("folder")
     args = parser.parse_args()
+    # Stopped from outside (a terminal closed, a task ended): leave through the `finally`s, which stop what was started.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    if hasattr(signal, "SIGHUP"):
+        signal.signal(signal.SIGHUP, lambda *_: sys.exit(1))
     if args.command == "report":
         print(write_report(args.folder)[0])
         return 0

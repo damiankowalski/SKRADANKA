@@ -14,8 +14,11 @@ python3 Tools/Playtest/duel.py both                  # two windows side by side,
 python3 Tools/Playtest/duel.py match --seeds 10      # bots against bots without windows, and a report
 ```
 
+`duel.py drive --role thief|guard` plays that player's window from a script (`DemoProject/Drives/Duel<Role>.jsonl`), checks
+what happens and saves pictures to `out/duel/drive/`; CTest runs both without a window (`Scene.DuelDrive.*`).
+
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
-trip, up to so many more each way, percent of datagrams lost each way. `--round-time 90` sets the round. Close a window to end.
+trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way. `--round-time 90` sets the round. Close a window to end.
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's grab, Esc lets the
 mouse go and a click takes it back.
@@ -46,6 +49,9 @@ All numbers are in `Scripts/Pvp/Rules.lua`.
 
 * The guard catches with a grab (left mouse): the thief within 1.2 m, within 60 degrees of where the guard looks, nothing solid
   between them. Being near is not enough. A grab that misses costs 0.8 s before the next. One catch ends the round.
+* **Provisional, waiting for the owner's decision:** the grab is judged by where the thief was on the guard's screen when he
+  pressed, at most 0.2 s back (`catch_rewind`). `--no-rewind` in every mode of `duel.py` (`--set catch_rewind=0` for the
+  server) judges by where the thief is when the grab reaches the server. See "The grab and the delay".
 * The thief wins by staying free for the round (90 s). Both stand still for 2 s before it.
 * The players walk through each other, and nobody jumps.
 
@@ -64,12 +70,34 @@ this prototype, not decisions.
 * **Prediction** (`Scripts/Pvp/Client.lua`). A client moves its own character at once. When a snapshot shows the server got
   somewhere else, the client takes the server's state, plays the inputs sent since over it, and eases the picture there.
 * **Interpolation.** The rival is drawn 0.1 s in the past, between two snapshots that have arrived.
+* **The grab** (`Server:try_catch`). Every input says which moment of the rival was on the screen when it was made. The server
+  keeps the thief's last places itself and looks that moment up, never further back than the rule; a client can pick the
+  moment within those 0.2 s, nothing else. A moment before the round or in the future counts as the present.
 * **The client's clock** runs up to 5% faster or slower so that its inputs reach the server just before their turn.
   Every packet repeats the last ten inputs, so a lost one rarely matters.
 * **The connection** (`Penumbra/Net`): ENet over UDP. `NetRelay` is the bad line: a relay on this machine that delays and drops
   whole datagrams, below ENet, so everything suffers as on a real line.
 * **Messages** (`Scripts/Pvp/Protocol.lua`) are checked for size and content before use; a connection that keeps sending
   nonsense is closed.
+
+## The grab and the delay
+
+Bots, 12 matches in each case, 90 s rounds, an M1 Pro (2026-12-27). Ping is the round trip added on purpose; about 20 ms of the
+programs' own frames come on top. All 60 matches were played to the end.
+
+| Ping, jitter, loss | Judged by | Caught / escaped | Grabs that missed | Thief on the screen was old, median | Thief at the catch, median / most |
+|---|---|---|---|---|---|
+| 0 | what the guard saw | 12 / 0 | 0 of 12 | 154 ms | 161 / 173 cm |
+| 60 ms, 10 ms | what the guard saw | 12 / 0 | 0 of 12 | 232 ms | 197 / 207 cm |
+| 60 ms, 10 ms | the present | 12 / 0 | 18 of 30 (60%) | 232 ms | 113 / 118 cm |
+| 120 ms, 15 ms, 2% | what the guard saw | 12 / 0 | 10 of 22 (45%) | 299 ms | 146 / 209 cm |
+| 120 ms, 15 ms, 2% | the present | 8 / 4 | 418 of 426 (98%) | 299 ms | 117 / 119 cm |
+
+* The delay is the picture's (0.1 s of interpolation and the way from the server) and the grab's own way back. From a ping of
+  about 60 ms it is more than the 0.2 s allowed, so part of it stays: at 120 ms the guard still misses grabs that looked good.
+* The price is the thief's: he is caught while he is up to about 2 m away, over a reach of 1.2 m. At a sprint 0.2 s is 1 m.
+* The bots grab the moment the thief is in reach on their screen and never lead him; a person learns to. The numbers show the
+  delay, not the game's balance.
 
 ## The bots
 
@@ -82,12 +110,13 @@ surprised. They measure the network; **nothing about the game's balance follows 
 * *Own position, client against server*: where a player's screen had him for an input, against where the server put him for
   the same input. Zero is the aim; it grows when inputs come too late.
 * *Rival as drawn against where he was then*: the interpolation's error.
-* *Rival as drawn is this old* and *against where he is now*: what the delay costs. This is why a guard can see the thief in
-  reach and still miss: the server measures the grab where the two are now.
+* *Rival as drawn is this old* and *against where he is now*: what the delay costs.
+* *When a grab reached the server, the thief on the guard's screen was this old*: the same plus the grab's own way there.
+* *At the catch the thief really was ... from the guard*: what the thief sees of a rewound catch. *Would have missed* counts the
+  catches that only the rewind made.
 
 ## Known limits
 
 * The server tells each client where the other player is at all times. A stealth game has to keep back what a player could not
   see or hear, or a modified client shows it.
-* No compensation for delay in the guard's grab: the server judges by its own present, which favours the thief.
 * The server still opens a graphics device at the start (it draws nothing), and builds for Windows and macOS only.
