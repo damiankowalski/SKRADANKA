@@ -1,5 +1,5 @@
 # The duel played as the thief in his own window, against the guard bot (python3 Tools/Playtest/duel.py drive --role thief).
-# He sees himself from behind, tries his speeds, looks round, crouches; then stands still, and the guard comes and catches him.
+# He sees himself from behind, tries his speeds, crouches, turns by the mouse and its keys; then stands still, and the guard comes and catches him.
 {"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'playing' and client.rival ~= nil", "seconds": 40, "message": "both are in and the round begins"}
 {"expect": "return client.role == 'thief'", "message": "we are the thief"}
 {"screenshot": "out/duel/drive/thief-1-start.png"}
@@ -19,26 +19,44 @@
 {"expect": "return client.state.height < 1.3", "message": "C crouches"}
 {"screenshot": "out/duel/drive/thief-3-crouch.png"}
 {"press": "C"}
-{"move": [400, 400]}
+{"move": [100, 400]}
+{"wait": 0.5}
+{"expect": "R, look = require('Scripts/Pvp/Rules'), client.look client.controls:set_turn(20) function mark() yaw, pitch = client.state.yaw, client.state.pitch return true end function turned() return -R.degrees(R.way(yaw, client.state.yaw)) end function waits() return -R.degrees((look:waiting(client.state))) end return client:turn_speed() == 180 and mark()", "message": "the mouse at rest; 180 degrees a second"}
+{"move": [150, 380]}
 {"wait": 0.1}
-{"expect": "R = require('Scripts/Pvp/Rules') yaw, pitch = client.state.yaw, client.state.pitch return true", "message": "the mouse at rest"}
-{"expect": "function turned() local d = -R.degrees(R.turn(yaw, client.state.yaw)) yaw = client.state.yaw return d end client.controls:set_turn(20) return true", "message": "a full turn is 20 cm"}
-{"move": [450, 380]}
-{"wait": 0.1}
-{"expect": "slow = turned() local up = R.degrees(client.state.pitch - pitch) return slow > 1 and up > 0.4 and math.abs(slow / up - 2.5) < 0.1", "message": "the mouse to the right and up turns the view that way, both by the same measure"}
-{"move": [900, 380]}
-{"wait": 0.2}
-{"expect": "local fast = turned() return math.abs(fast / slow - 9) < 0.1", "message": "nine times the way in the same moment is nine times the angle"}
-{"move": [400, 380]}
-{"wait": 0.2}
-{"expect": "local back = turned() return math.abs(back / slow + 10) < 0.1", "message": "and the way back leads back to where he looked"}
-{"expect": "return client.stats.held == 0", "message": "the ceiling of turning was never met"}
+{"expect": "slow = turned() local up = R.degrees(client.state.pitch - pitch) return waits() == 0 and slow > 1 and up > 0.4 and math.abs(slow / up - 2.5) < 0.1", "message": "a small move is followed at once, to the right and up by the same measure"}
+{"expect": "return mark()"}
+{"move": [1200, 380]}
+{"frames": 6}
+{"expect": "return waits() > 20", "message": "a swipe: the view is still on its way"}
+{"screenshot": "out/duel/drive/thief-5-turning.png"}
+{"until": "return waits() == 0", "seconds": 2, "message": "it gets there"}
+{"expect": "return math.abs(turned() / slow - 21) < 0.2", "message": "21 times the way is 21 times the angle"}
+{"expect": "return mark()"}
+{"move": [100, 380]}
+{"frames": 3}
+{"expect": "return waits() < -20", "message": "a swipe back"}
+{"move": [160, 380]}
+{"wait": 0.15}
+{"expect": "return waits() == 0 and turned() > -45", "message": "a small move the other way stops it"}
 {"press": "Equal"}
 {"press": "Equal"}
 {"press": "Minus"}
+{"until": "return client.snapshot.turn == R.turn_units(195) and client:turn_speed() == 195", "seconds": 2, "message": "= turns faster and - slower, 15 degrees a second at a time, and the server follows"}
+{"press": "Minus"}
+{"press": "LeftBracket"}
+{"press": "LeftBracket"}
+{"press": "RightBracket"}
+{"press": "T"}
 {"frames": 2}
-{"expect": "return client.controls.cm == 19", "message": "= turns faster and - slower, a centimetre at a time"}
-{"screenshot": "out/duel/drive/thief-5-turning.png"}
+{"expect": "return client.controls.cm == 21 and look.most == 45", "message": "[ and ] change the hand's way, T how much may wait"}
+{"move": [1250, 380]}
+{"frames": 3}
+{"expect": "return waits() > 5 and waits() <= 45", "message": "now at most 45 degrees wait"}
+{"screenshot": "out/duel/drive/thief-6-waiting.png"}
+{"press": "T"}
+{"frames": 2}
+{"expect": "return look.most == 180", "message": "and T again: half a turn"}
 {"until": "return client.snapshot.phase == 'over'", "seconds": 40, "message": "the guard comes and catches him"}
 {"expect": "return client.snapshot.result == 'caught'", "message": "the server says caught"}
 {"wait": 0.4}

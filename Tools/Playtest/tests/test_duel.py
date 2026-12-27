@@ -15,8 +15,8 @@ def records(own_error=0.0, seen="caught"):
     server = [{"type": "tick", "tick": n, "clock": 100 + n / 60, "guard": [n + 5, n * 0.05, 0, 0, n * 10, 0],
                "thief": [n + 9, 4, 0, 0, 0, 1 if n == 3 else 0]} for n in range(1, 62)]
     server += [{"type": "catch", "ok": True, "distance": 1.0, "ok_now": False, "distance_now": 1.6, "rewind": 0.15, "said": 0.15}, {"type": "result", "result": "caught", "t": 1.0},
-               {"type": "end", "held": {"thief": 2}}]
-    guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0]} for n in range(1, 61)]
+               {"type": "end"}]
+    guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0], "yaw": n * 10 + (91 if n == 7 else 0)} for n in range(1, 61)]
     thief = [{"type": "joined"}] + [{"type": "own", "seq": n + 9, "at": [4, 0, 0]} for n in range(1, 61)]
     # The thief sees the guard as he was 6 ticks (100 ms) ago.
     thief += [{"type": "rival", "time": n / 60, "at": [n * 0.05, 0, 0], "clock": 100 + (n + 6) / 60} for n in range(1, 50)]
@@ -37,7 +37,7 @@ class Duel(unittest.TestCase):
         self.assertEqual(max(thief["errors"]), 0)
         self.assertAlmostEqual(guard["speed"], 3.0)
         self.assertAlmostEqual(guard["turn"], 10 * 360 / 65536 * 60)
-        self.assertEqual((guard["held"], thief["held"]), (0, 2))
+        self.assertEqual([round(view, 2) for view in guard["views"] if view], [0.5])
         self.assertEqual(thief["starved"], 1)
         self.assertAlmostEqual(max(thief["drawn"]), 0)
         self.assertAlmostEqual(max(thief["behind"]), 0.3)   # 100 ms at 3 m/s
@@ -49,17 +49,17 @@ class Duel(unittest.TestCase):
             duel.TURNING, kept = Path(folder) / "duel" / "turning.txt", duel.TURNING
             try:
                 logs = [Path(folder) / "guard.log", Path(folder) / "thief.log"]
-                logs[0].write_text("[10:00:02.000] [info] turning: 24 cm\n[10:00:05.000] [info] other\n", encoding="utf-8")
+                logs[0].write_text("[10:00:02.000] [info] turning: speed 195 hand 24 wait 45\n[10:00:05.000] [info] other\n", encoding="utf-8")
                 duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), 24)
-                logs[1].write_text("[10:00:03.000] [info] turning: 18 cm\n", encoding="utf-8")
+                self.assertEqual(duel.turning(), (195, 24, 45))
+                logs[1].write_text("[10:00:03.000] [info] turning: speed 90 hand 18 wait 180\n", encoding="utf-8")
                 duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), 18)
+                self.assertEqual(duel.turning(), (90, 18, 180))
                 logs[0].write_text("", encoding="utf-8")
                 logs[1].write_text("", encoding="utf-8")
                 duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), 18)
-                duel.TURNING.write_text("much", encoding="utf-8")
+                self.assertEqual(duel.turning(), (90, 18, 180))
+                duel.TURNING.write_text("18", encoding="utf-8")
                 self.assertIsNone(duel.turning())
             finally:
                 duel.TURNING = kept

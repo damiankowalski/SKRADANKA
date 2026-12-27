@@ -6,7 +6,6 @@ local Rules = require("Scripts/Pvp/Rules")
 local Avatar = {}
 Avatar.__index = Avatar
 
-local BODY_TURN = 720    -- degrees a second the body turns after its feet
 local MAX_RATE = 1.9     -- the fastest a clip plays (the guard's sprint is faster than the thief's)
 local CATCH_TIME = 0.6   -- seconds the grab is shown
 
@@ -35,7 +34,8 @@ function Avatar:grab()
     self.busy = CATCH_TIME
 end
 
-function Avatar:update(dt, shown)
+-- turn: degrees a second the body turns at most, the same as the view.
+function Avatar:update(dt, shown, turn)
     local last = self.last or shown.position
     self.last = shown.position
     local step = vec3(shown.position.x - last.x, 0, shown.position.z - last.z)
@@ -48,7 +48,7 @@ function Avatar:update(dt, shown)
     local wanted = shown.yaw
     if speed > 0.3 then wanted = Rules.units(math.deg(math.atan(-step.x, -step.z))) end
     self.yaw = self.yaw or wanted
-    local turn, most = Rules.degrees(Rules.turn(math.floor(self.yaw), math.floor(wanted))), BODY_TURN * dt
+    local turn, most = Rules.degrees(Rules.turn(math.floor(self.yaw), math.floor(wanted))), turn * dt
     self.yaw = (self.yaw + Rules.units(math.max(-most, math.min(most, turn)))) % Rules.UNITS
     self.entity:set_rotation(vec3(0, Rules.degrees(self.yaw), 0))
 

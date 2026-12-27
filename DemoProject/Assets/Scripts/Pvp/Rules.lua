@@ -9,12 +9,10 @@ local Rules = {
     sprint_speed = 5.0,
     crouch_speed = 1.2,
     guard_factor = 1.15,      -- the guard is this much faster at everything
-    -- The view follows the mouse in a straight line: the same way of the mouse is the same angle, however fast. This is only
-    -- the ceiling over it (a mouse with more counts to the centimetre would beat any sensitivity), kept by the server:
-    -- degrees a second, yaw and pitch together, for both roles (the server's game value turn_limit), and how many ticks of
-    -- it a quick hand may use at once after a slower moment.
-    turn_limit = 540, turn_limit_min = 90, turn_limit_max = 2000,
-    turn_burst = 8,
+    -- The mouse moves the direction a player wants to look in; the view and the body turn there at one speed, as a turret
+    -- does, whatever the mouse and the hand (Look.lua). Degrees a second, up and round together, for both roles; the server's
+    -- game value turn_speed, within these bounds.
+    turn_speed = 180, turn_speed_min = 90, turn_speed_max = 360,
     pitch_min = -70, pitch_max = 45,
 
     stand_height = 1.8,
@@ -39,12 +37,16 @@ function Rules.rewind()
     local asked = tonumber(game.get("catch_rewind", Rules.catch_rewind))
     return asked and asked == asked and math.max(0, math.min(asked, Rules.catch_rewind)) or Rules.catch_rewind
 end
--- The ceiling of turning in whole units a tick; from the server's game value there, from its welcome on a client.
+-- A speed of turning in whole units a tick.
 function Rules.turn_units(degrees)
-    degrees = tonumber(degrees) or Rules.turn_limit
-    if degrees ~= degrees then degrees = Rules.turn_limit end
-    return Rules.units(math.max(Rules.turn_limit_min, math.min(degrees, Rules.turn_limit_max)) * Rules.TICK)
+    degrees = tonumber(degrees) or Rules.turn_speed
+    if degrees ~= degrees then degrees = Rules.turn_speed end
+    return Rules.units(math.max(Rules.turn_speed_min, math.min(degrees, Rules.turn_speed_max)) * Rules.TICK)
 end
+-- Yaws are kept over four whole turns, so that the way from the view to a wanted direction nearly half a turn off is never
+-- taken for the shorter one, even when one end is a few ticks behind the other. Everything else about a yaw repeats each turn.
+Rules.SPAN = 4 * Rules.UNITS
+function Rules.way(from, to) return (to - from + Rules.SPAN // 2) % Rules.SPAN - Rules.SPAN // 2 end
 -- The shorter way round from one yaw to another, in units.
 function Rules.turn(from, to)
     local d = (to - from) % Rules.UNITS

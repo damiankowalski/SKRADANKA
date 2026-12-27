@@ -7,11 +7,12 @@ local Rules = require("Scripts/Pvp/Rules")
 local Controls = {}
 Controls.__index = Controls
 
--- Turning: so many centimetres of mouse for a full turn, always, however fast the hand (a mouse of 800 counts to the inch is
--- assumed: one of 1600 needs half the way). Low on purpose: enough to play by, too little to keep spinning round for a look.
+-- How far the hand goes, not how fast he turns (that is Rules.turn_speed): so many centimetres of mouse point out a full turn
+-- (a mouse of 800 counts to the inch is assumed: one of 1600 needs half the way).
 Controls.DPI = 800
-Controls.TURN_CM, Controls.TURN_CM_MIN, Controls.TURN_CM_MAX = 20, 12, 40
-Controls.TURN_KEYS = { Minus = 1, Equal = -1 } -- slower, faster: centimetres a press
+Controls.TURN_CM, Controls.TURN_CM_MIN, Controls.TURN_CM_MAX = 20, 5, 100
+Controls.HAND_KEYS = { LeftBracket = 1, RightBracket = -1 } -- a longer way, a shorter way: centimetres a press
+Controls.SPEED_KEYS = { Minus = -15, Equal = 15 }           -- slower, faster: degrees a second a press
 
 -- View units a count of the mouse turns.
 function Controls.per_count(cm) return Rules.UNITS / (cm / 2.54 * Controls.DPI) end
@@ -43,7 +44,7 @@ function Controls:read()
     if self.source.mouse_pressed("Left") then self.catch = true end
 end
 
--- Every tick: the buttons held or pressed since the last one, and how far to turn (view units, yaw and pitch).
+-- Every tick: the buttons held or pressed since the last one, and how far the hand turned (view units, yaw and pitch).
 function Controls:take(view)
     if self.source.think then
         self.source.think(view)

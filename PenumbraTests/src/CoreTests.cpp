@@ -45,7 +45,7 @@ TEST_SUITE("Core")
 
 	TEST_CASE("Key names round-trip")
 	{
-		for (const char* name : { "A", "Z", "0", "9", "F1", "F12", "Space", "LeftShift", "Escape", "Enter" })
+		for (const char* name : { "A", "Z", "0", "9", "F1", "F12", "Space", "LeftShift", "Escape", "Enter", "LeftBracket", "RightBracket" })
 		{
 			const std::optional<KeyCode> key = KeyCodeFromName(name);
 			REQUIRE_MESSAGE(key.has_value(), name);

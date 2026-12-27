@@ -3,11 +3,12 @@
 -- the shoulder from behind, his HUD, and either the keyboard or a bot (--bot) at the controls.
 --
 -- Controls: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, mouse look, left mouse: the guard's grab,
--- Esc release the mouse (a click takes it back), - and = turn slower and faster for the same way of the mouse.
+-- Esc release the mouse (a click takes it back). Turning: - and = the speed, [ and ] the hand's way, T how much may wait.
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
 local Controls = require("Scripts/Pvp/Controls")
 local Protocol = require("Scripts/Pvp/Protocol")
+local Look = require("Scripts/Pvp/Look")
 local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
 local Server = require("Scripts/Pvp/Server")
@@ -17,6 +18,7 @@ local Duel = { Properties = { camera_distance = 3.2 } }
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 local WHITE, GREY, GOLD, RED = { 1, 1, 1, 0.95 }, { 0.75, 0.75, 0.75, 0.9 }, { 1.0, 0.85, 0.4, 1 }, { 1.0, 0.45, 0.35, 1 }
+local MARK_FROM = 4        -- degrees the view has to be behind before the mark shows
 local NAMES = { guard = "Guard", thief = "Thief" }
 local OUTCOME = {
     caught = { guard = "You caught the thief", thief = "You were caught" },
@@ -39,7 +41,7 @@ function Duel:on_create()
         self.world.spawns[role] = spawn_state("Spawn" .. NAMES[role])
     end
     self.camera = scene.find("Camera")
-    self.boom = self.camera_distance
+    self.boom, self.told = self.camera_distance, 0
     local mode = net.mode()
     if mode == "server" then
         self.server = Server.new(self.world)
@@ -50,6 +52,7 @@ function Duel:on_create()
         self.bot = bot ~= nil
         self.client = Client.new(self.world, source, game.get("net_role", nil))
         self.client.controls:set_turn(game.get("turn_cm", Controls.TURN_CM))
+        if game.get("turn_wait", Look.MOST[1]) == Look.MOST[2] then self.client.look.most = Look.MOST[2] end
         self.avatars = {}
         for role, entity in pairs(self.world.entities) do self.avatars[role] = Avatar.new(entity) end
     end
@@ -67,13 +70,11 @@ end
 
 function Duel:update_client(dt)
     local client = self.client
+    self.told = math.max(0, self.told - dt)
     if not self.bot then
         if input.key_pressed("Escape") then input.set_cursor_locked(false) end
         if input.mouse_pressed("Left") then input.set_cursor_locked(true) end
-        for key, cm in pairs(Controls.TURN_KEYS) do
-            -- The log line is how Tools/Playtest/duel.py remembers it for the next time.
-            if input.key_pressed(key) and client.controls:set_turn(client.controls.cm + cm) then log.info("turning:", client.controls.cm, "cm") end
-        end
+        self:turning_keys()
     end
     local was = client.role
     client:update(dt)
@@ -94,12 +95,46 @@ function Duel:update_client(dt)
     if shown then
         local own, rival = self.avatars[client.role], self.avatars[self.rival_role]
         if client.swung then self.avatars.guard:grab() end
-        own:update(dt, shown)
+        own:update(dt, shown, client:turn_speed())
         rival:show(client.rival ~= nil)
-        if client.rival then rival:update(dt, client.rival) end
+        if client.rival then rival:update(dt, client.rival, client:turn_speed()) end
         self:update_camera(dt, shown)
     end
     self:draw_hud(shown)
+end
+
+function Duel:turning_keys()
+    local client, changed = self.client, false
+    for key, degrees in pairs(Controls.SPEED_KEYS) do
+        if input.key_pressed(key) then
+            if client.turn_free then changed = client:ask_turn_speed(client:turn_speed() + degrees) or changed else self.told = 3 end
+        end
+    end
+    for key, cm in pairs(Controls.HAND_KEYS) do
+        if input.key_pressed(key) then changed = client.controls:set_turn(client.controls.cm + cm) or changed end
+    end
+    if input.key_pressed("T") then
+        client.look.most = client.look.most == Look.MOST[1] and Look.MOST[2] or Look.MOST[1]
+        changed = true
+    end
+    -- The log line is how Tools/Playtest/duel.py remembers it for the next time.
+    if changed then log.info(string.format("turning: speed %d hand %d wait %d", client:turn_speed(), client.controls.cm, client.look.most)) end
+end
+
+-- Where the view is still turning to: a mark on the screen, at its edge when that is out of the picture.
+function Duel:draw_wanted(shown)
+    local yaw, pitch = self.client.look:waiting(self.client.state)
+    if math.sqrt(yaw * yaw + pitch * pitch) < Rules.units(MARK_FROM) then return end
+    local w, h, edge = ui.width(), ui.height(), 24
+    local look = self.client.look
+    local a, b = math.rad(Rules.degrees(look.yaw)), math.rad(Rules.degrees(look.pitch))
+    local way = vec3(-math.sin(a) * math.cos(b), math.sin(b), -math.cos(a) * math.cos(b))
+    local x, y = nil, nil
+    if math.abs(yaw) < Rules.units(80) then x, y = ui.world_to_screen(self.camera:get_position() + way * 50) end
+    if not x then x, y = yaw < 0 and w or 0, h / 2 end
+    x, y = math.max(edge, math.min(w - edge, x)), math.max(edge, math.min(h - edge, y))
+    ui.rect(x - 7, y - 7, 14, 14, { 0, 0, 0, 0.5 })
+    ui.rect(x - 5, y - 5, 10, 10, GOLD)
 end
 
 -- Behind him and over his right shoulder; pulled in by a wall at once, back out slowly (as Scripts/Player.lua).
@@ -157,10 +192,14 @@ function Duel:draw_hud(shown)
     if Move.is_crouched(shown) then ui.text(w / 2 + 70, h - 58, "crouching", 2, GREY) end
     if not self.bot then
         local _, _, raw = input.mouse_motion()
-        local turning = string.format("Full turn: %d cm of mouse   - slower   = faster", client.controls.cm)
-        if not raw then turning = turning .. "   (at the system's pointer speed)" end
-        ui.text(20, h - 62, turning, 1.8, GREY)
-        if client.held > 0 then ui.text(20, h - 88, "turning limit", 1.8, GOLD) end
+        local speed = string.format("Turning: %d degrees a second   - slower   = faster", client:turn_speed())
+        if not client.turn_free then speed = string.format("Turning: %d degrees a second (the server's)", client:turn_speed()) end
+        local hand = string.format("Hand: %d cm for a full turn   [ longer   ] shorter      Waiting: up to %d degrees   T changes", client.controls.cm,
+            client.look.most)
+        if not raw then hand = hand .. "      (mouse at the system's pointer speed)" end
+        ui.text(20, h - 88, speed, 1.8, self.told > 0 and GOLD or GREY)
+        ui.text(20, h - 62, hand, 1.8, GREY)
+        self:draw_wanted(shown)
         ui.text(20, h - 36, "WASD move   Shift run   Alt+Shift sprint   C crouch"
             .. (client.role == "guard" and "   Left mouse grab" or "") .. "   Esc mouse", 1.8, GREY)
     end
