@@ -15,13 +15,14 @@ VARIANTS = {
     "cabinet": {"kind": "case", "size": (2.0, 1.8, 0.6), "doors": 3, "drawers": 1, "material": "wood_ebony"},
     "wardrobe": {"kind": "case", "size": (2.0, 2.2, 0.8), "doors": 2, "drawers": 1, "material": "wood_ebony"},
     "desk": {"kind": "case", "size": (2.0, 0.8, 1.0), "doors": 4, "drawers": 1, "material": "wood_ebony"},
-    "nightstand": {"kind": "case", "size": (0.6, 0.6, 0.6), "doors": 1, "drawers": 1, "material": "wood_dark"},
+    "nightstand": {"kind": "case", "size": (0.6, 0.6, 0.6), "doors": 1, "drawers": 1, "material": "wood_ebony"},
     "work_table": {"kind": "case", "size": (3.0, 0.9, 1.2), "doors": 5, "drawers": 1, "material": "wood", "both": True},
     "feast_table": {"kind": "feast", "size": (7.0, 0.8, 1.2)},
     "settee": {"kind": "settee", "size": (3.0, 0.95, 0.9)},
     "bath": {"kind": "bath", "size": (1.8, 0.7, 0.9)},
     "hearth": {"kind": "hearth", "size": (2.6, 1.6, 0.9), "height": 3.7},
     "fireplace": {"kind": "fireplace", "size": (2.6, 1.8, 0.6), "height": 3.7},
+    "chamber_fireplace": {"kind": "fireplace", "size": (2.0, 1.35, 0.5), "height": 4.0, "breast": "wallpaper_green", "embers": True},
     "chandelier": {"kind": "chandelier", "radius": 0.55, "candles": 8, "chain": 0.75},
     "coat_stand": {"kind": "coat_stand", "height": 1.85},
 }
@@ -211,8 +212,9 @@ def hearth(prop, size, height):
     prop.collide((0, (h + height) / 2, 0.2), (0.75, (height - h) / 2, d / 2 - 0.2))
 
 
-def fireplace(prop, size, height):
-    """A dressed stone chimneypiece: pilasters, a frieze, a deep mantel, and the panelled breast over it."""
+def fireplace(prop, size, height, breast="wallpaper", embers=False):
+    """A dressed stone chimneypiece: pilasters, a frieze, a deep mantel, and the papered breast over it. `embers`: the fire has
+    burnt down to them."""
     w, h, d = size
     front, back = -d / 2, d / 2
     jamb, frieze, shelf = 0.4, 0.34, 0.09
@@ -232,10 +234,17 @@ def fireplace(prop, size, height):
     prop.box((0, opening + frieze / 2, front + 0.03), (0.5, frieze * 0.62, 0.05), "ashlar", lods=(0,), name="tablet")
     prop.box((0, h - shelf / 2, 0), (w, shelf, d), "ashlar", grain="x", lods=lods, name="mantel")
     prop.box((0, h - shelf - 0.025, 0.02), (w - 0.1, 0.05, d - 0.04), "ashlar", grain="x", lods=(0,), name="mantel")
-    prop.box((0, (h + height) / 2, back - 0.1), (w - 0.4, height - h, 0.2), "wallpaper", grain="y", aligned=True, lods=(0, 1, 2), name="breast")
+    prop.box((0, (h + height) / 2, back - 0.1), (w - 0.4, height - h, 0.2), breast, grain="y", aligned=True, lods=(0, 1, 2), name="breast")
     prop.box((0, h / 2, 0), (w, h, d), "ashlar", lods=(2,), name="mass")
     for x, y, yaw in ((-0.15, 0.13, 86), (0.18, 0.13, 95), (0.0, 0.24, 80)):
         prop.lathe([(0.05, -0.3), (0.055, 0.0), (0.045, 0.3)], 7, "pitch", centre=(x, y, 0.02), rotate=(0, yaw - 90, 90), lods=(0,), name="log", caps=(True, True))
+    if embers:
+        for n in range(16):
+            r = prop.random
+            at = (r.uniform(-0.26, 0.26), 0.075 + r.uniform(0.0, 0.03), r.uniform(-0.1, 0.12))
+            prop.box(at, (r.uniform(0.04, 0.08), r.uniform(0.03, 0.05), r.uniform(0.04, 0.07)), "ember" if n % 3 else "pitch",
+                     rotate=(r.uniform(-25, 25), r.uniform(0, 90), 0), lods=(0, 1) if n % 2 else (0,), name="embers")
+        prop.box((0, 0.064, 0.01), (0.62, 0.012, 0.3), "pitch", lods=lods, name="ash")
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 

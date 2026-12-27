@@ -2664,10 +2664,12 @@ MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.19
                 "wood_ebony": (0.016, 0.015, 0.013), "tiles": (0.172, 0.086, 0.047), "flags_hall": (0.096, 0.095, 0.076),
                 "tiles_blue": (0.181, 0.179, 0.149), "carpet_red": (0.037, 0.014, 0.02), "linen": (0.58, 0.54, 0.46),
                 "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14),
-                "panel_library": (0.155, 0.094, 0.059), "wallpaper_ochre": (0.103, 0.095, 0.054), "books": (0.11, 0.055, 0.03)}
+                "panel_library": (0.155, 0.094, 0.059), "wallpaper_ochre": (0.103, 0.095, 0.054), "wallpaper_green": (0.053, 0.089, 0.054),
+                "books": (0.11, 0.055, 0.03)}
 # Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
 MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
-               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5)}
+               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5),
+               "Bedroom": (0.12, 0.2, 0.45), "MaidRoom": (0.12, 0.33, 0.55), "Guest": (0.15, 0.3, 0.5), "UpperBath": (0.12, 0.33, 0.5)}
 # The lamps under their real sources: candles and lanterns burn warmer than the blockout's cubes, and over dark oak and
 # red wool they need more light to show the rooms; no more than the thief can live with. (intensity, range)
 MANOR_CANDLELIGHT = (1.0, 0.7, 0.42)
@@ -2788,7 +2790,24 @@ def slice_manor(doc):
     manor_other_rooms(doc)
     manor_library(doc)
     manor_corridor(doc)
+    manor_bedroom(doc)
+    manor_upper_rooms(doc)
+    unseen_from_below(doc, doc.entities[first:])
     manor_fronts(doc)
+
+
+def unseen_from_below(doc, entities):
+    """The first floor's furniture under one entity that hides it while the thief is in the catacombs (UnseenBelow.lua):
+    the tunnel looks towards the manor, and what stands behind ground and walls is drawn too. The rooms themselves, the
+    curtains in the windows, the lamps and what has a script of its own stay out of it."""
+    storey = doc.add("UpperFurniture", Transform=transform((0, 0, 0)), Script={"Script": "Scripts/UnseenBelow.lua", "Properties": {"depth": -3.5}})
+    for entity in entities:
+        components = entity["Components"]
+        mesh = components.get("Mesh", {}).get("Mesh", "")
+        if "Parent" in entity or "Script" in components or "/Props/" not in mesh or re.search(r"/(manor|curtain|shutter|door)_", mesh):
+            continue
+        if components["Transform"]["Translation"][1] >= 3.95:
+            entity["Parent"] = storey
 
 
 def lit_candle(doc, name, family, variant, position, intensity=1.5, light_range=3.2, size=0.07):
@@ -2936,8 +2955,7 @@ def manor_hall(doc):
 
 
 def manor_other_rooms(doc):
-    """The rooms beyond open doors: the drawing room, the bathroom, the cloakroom, and the first floor's bedrooms in
-    plain dark wood until package 6b."""
+    """The ground floor's rooms beyond open doors: the drawing room, the bathroom, the cloakroom."""
     dressed_box(doc, "Fireplace", ("furnishing", "fireplace"), "ashlar", yaw=180.0)
     dressed_box(doc, "Settee", ("furnishing", "settee"), "carpet_red")
     dressed_box(doc, "DrawingCabinet", ("furnishing", "cabinet"), "wood_ebony", yaw=90.0, at=(79.55, -4))
@@ -2961,16 +2979,6 @@ def manor_other_rooms(doc):
     add_prop(doc, "furnishing", "coat_stand", (75.0, 0, 5.75), yaw=30.0, name="CloakStand")
     add_prop(doc, "bench", "long", (77.0, 0, 5.4), name="CloakBench")
 
-    for name, model, yaw in (("Nightstand", "nightstand", 180.0), ("Wardrobe", "wardrobe", 90.0)):
-        dressed_box(doc, name, ("furnishing", model), "wood_dark" if model == "nightstand" else "wood_ebony", yaw=yaw)
-    dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
-    add_prop(doc, "bed", "grand", (74.7, 4.0, -8.78), yaw=180.0, name="Bed")
-    add_prop(doc, "bed", "plain", (50.72, 4.0, 8.8), name="MaidBed")
-    add_prop(doc, "bed", "grand", (66, 4.0, 8.75), name="GuestBed")
-    lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, 4.6, -8.72), intensity=0.0)
-    add_prop(doc, "table", "small", (52.5, 4.0, 9.45), name="MaidTable")
-    lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, 4.74, 9.4), intensity=0.0)
-
 
 # The library's cases of books: (box of the blockout, model, (x, z), yaw). Four along the north wall, one between the west
 # windows, two by the door; each against the wall's skirting.
@@ -2978,8 +2986,8 @@ LIBRARY_CASES = (("Bookcase1", "case_a", (55.25, -9.615), 180.0), ("Bookcase2", 
                  ("Bookcase3", "case_c", (59.25, -9.615), 180.0), ("Bookcase4", "case_a", (61.25, -9.615), 180.0),
                  ("BookcaseWest1", "case_b", (50.385, -5.0), -90.0),
                  ("Bookcase5", "case_c", (52.1, -0.385), 0.0), ("BookcaseWest2", "case_a", (54.1, -0.385), 0.0))
-# The moon by the library's west windows, the cold side of its light.
-LIBRARY_MOON = {"Color": [0.39, 0.54, 1.0], "Flicker": 0.0, "SourceRadius": 0.5}
+# The moon by the first floor's windows, the cold side of its light.
+UPPER_MOON = {"Color": [0.39, 0.54, 1.0], "Flicker": 0.0, "SourceRadius": 0.5}
 
 
 def candle_sconce(doc, name, position, yaw, intensity=0.9, light_range=2.4):
@@ -3046,7 +3054,7 @@ def manor_library(doc):
     for index, z in enumerate((-7.5, -2.5)):
         mesh_only(doc, f"LibraryCurtainWest{index + 1}", ("curtain", "tied"), (50.29, y + 0.42, z), -90.0, shadows=False)
         doc.add(f"LibraryMoon{index + 1}", Transform=transform((50.55, y + 1.85, z)),
-                PointLight={**LIBRARY_MOON, "Intensity": 0.45, "Range": 2.6, "CastShadows": False})
+                PointLight={**UPPER_MOON, "Intensity": 0.45, "Range": 2.6, "CastShadows": False})
     mesh_only(doc, "LibraryCurtainNorth", ("curtain", "tied"), (53.0, y + 0.42, -9.71), 180.0, shadows=False)
     for name, z in (("LibrarySconce1", -4.85), ("LibrarySconce2", -6.95)):
         candle_sconce(doc, name, (64 - MANOR_FACE, y + 1.5, z), 90.0, intensity=0.6, light_range=2.4)
@@ -3080,6 +3088,131 @@ def manor_corridor(doc):
         add_prop(doc, "planter", "tub", (x, y, 0.62), yaw=70.0 * index, name=f"CorridorPlant{index + 1}")
     doc.add("CorridorWear", Transform=transform((60, y, 3.4)), Decal={"HalfExtents": [1.6, 0.05, 0.7], "Color": [0.04, 0.032, 0.025],
             "Strength": 0.4, "Softness": 0.8, "Breakup": 0.6, "NoiseScale": 0.25})
+
+
+def by_wall(family, variant, wall, along, gap=0.03):
+    """Where a piece stands with its back (+Z) to a wall of the first floor, clear of the skirting: ((x, z), yaw). `wall`:
+    (which way the wall lies, the plan's line)."""
+    way, line = wall
+    depth = prop_provenance(family, variant)["bounds"]["max"][2] + gap + MANOR_FACE
+    return {"north": ((along, round(line + depth, 3)), 180.0), "south": ((along, round(line - depth, 3)), 0.0),
+            "west": ((round(line + depth, 3), along), -90.0), "east": ((round(line - depth, 3), along), 90.0)}[way]
+
+
+def stand_by(doc, name, family, variant, wall, along, **options):
+    """A prop against a wall (`by_wall`)."""
+    (x, z), yaw = by_wall(family, variant, wall, along)
+    return add_prop(doc, family, variant, (x, 4.0, z), yaw=yaw, name=name, **options)
+
+
+def moonlit(doc, name, position, intensity, light_range):
+    doc.add(name, Transform=transform(position), PointLight={**UPPER_MOON, "Intensity": intensity, "Range": light_range, "CastShadows": False})
+
+
+def manor_bedroom(doc):
+    """The mayor's bedroom (package 6b): sage paper over panelling, his four-poster with the quilt thrown back, a fire burnt
+    down to embers, a table by the window where he sat up late. Light by the bed, by the fire and at the table; the door
+    from the corridor and the middle of the room stay dark."""
+    y = 4.0
+    north, south, west, east = ("north", -10), ("south", 0), ("west", 64), ("east", 80)
+    dressed_box(doc, "Nightstand", ("furnishing", "nightstand"), "wood_ebony", yaw=180.0)
+    dressed_box(doc, "Wardrobe", ("furnishing", "wardrobe"), "wood_ebony", yaw=90.0)
+    carpet(doc, "BedroomCarpet", (75.0, -7.3), (4.4, 3.3), "Textures/Rug/rug_2000", (3.3 / 2.2, 4.4 / 2.2))
+    stand_by(doc, "Bed", "chamber", "four_poster", north, 75.0)
+    lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, y + 0.6, -8.72), intensity=0.0)
+    tagged(doc, "BedsideCandle")["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.6, "Range": 5.0, "Flicker": 0.1, "SourceRadius": 0.3})
+    foot = prop_provenance("chest", "dowry")["bounds"]["max"][1]
+    add_prop(doc, "chest", "dowry", (75.0, y + 0.02, -7.12), yaw=180.0, name="BedroomChest")
+    set_out(doc, "BedroomChestTop", y + 0.02 + foot, (("cloth", "blanket_folded", 74.7, -7.12, 8), ("book", "lying", 75.35, -7.1, 40)))
+    # The fire has burnt down: a red glow over the hearth and the wardrobe's side.
+    stand_by(doc, "BedroomFireplace", "furnishing", "chamber_fireplace", east, -5.7)
+    doc.add("BedroomEmbers", Transform=transform((78.95, y + 0.5, -5.7)),
+            PointLight={"Color": [1.0, 0.36, 0.12], "Intensity": 4.2, "Range": 5.0, "Flicker": 0.16, "CastShadows": False, "HighShadows": True, "SourceRadius": 0.3})
+    mantel = y + 1.35
+    set_out(doc, "BedroomMantel", mantel, (("candlestick", "table", 79.66, -6.4, 0), ("tableware", "goblet", 79.62, -5.35, 0)))
+    lit_candle(doc, "BedroomMantelCandle", "candlestick", "table", (79.66, mantel, -5.0), intensity=0.9, light_range=2.8)
+    stand_by(doc, "BedroomDressingTable", "chamber", "dressing_table", north, 77.95)
+    add_prop(doc, "chair", "library", (77.8, y, -8.85), yaw=12.0, name="BedroomDressingChair")
+    # By the window the lamp still burns: a bottle, two chairs, the lit window seen from the garden.
+    carpet(doc, "BedroomRug", (67.9, -8.0), (3.2, 2.3), "Textures/Rug/rug_1001", (2.3 / 1.7, 3.2 / 1.7))
+    add_prop(doc, "table", "small", (67.95, y + 0.02, -8.55), name="BedroomTable")
+    table = y + 0.02 + prop_provenance("table", "small")["bounds"]["max"][1]
+    lit_candle(doc, "BedroomCandles", "candle", "cluster", (67.75, table, -8.62), intensity=2.8, light_range=4.4)
+    set_out(doc, "BedroomTableTop", table, (("bottle", "wine", 68.2, -8.7, 0), ("tableware", "goblet", 68.05, -8.36, 0), ("tableware", "goblet", 67.62, -8.36, 0), ("book", "open", 68.25, -8.42, 200)))
+    add_prop(doc, "library", "wing_chair", (66.75, y + 0.02, -8.1), yaw=-120.0, name="BedroomWingChair", variation=0.0)
+    add_prop(doc, "chair", "library", (69.0, y + 0.02, -8.2), yaw=70.0, name="BedroomChair")
+    stand_by(doc, "BedroomBookcase", "bookcase", "tall", west, -6.1)
+    for index, z in enumerate((-4.9, -7.3)):
+        candle_sconce(doc, f"BedroomSconce{index + 1}", (64 + MANOR_FACE, y + 1.5, z), -90.0, intensity=0.55, light_range=2.3)
+    # Between the table and the bed a draught screen: cover on the way across.
+    add_prop(doc, "library", "screen", (71.2, y, -5.6), yaw=78.0, name="BedroomScreen", variation=0.0)
+    stand_by(doc, "BedroomCabinet", "furnishing", "cabinet", south, 67.4)
+    add_prop(doc, "furnishing", "coat_stand", (64.75, y, -3.5), yaw=30.0, name="BedroomCoatStand")
+    for index, x in enumerate((65.0, 68.0, 71.5, 78.0)):
+        mesh_only(doc, f"BedroomCurtain{index + 1}", ("curtain", "tied"), (x, y + 0.42, -9.71), 180.0, shadows=False)
+    mesh_only(doc, "BedroomCurtainEast", ("curtain", "tied"), (79.71, y + 0.42, -7.5), 90.0, shadows=False)
+    moonlit(doc, "BedroomMoon1", (71.5, y + 1.9, -9.2), 0.8, 3.6)
+    moonlit(doc, "BedroomMoon2", (79.2, y + 1.9, -7.5), 0.6, 3.0)
+    doc.add("BedroomLook", Transform=transform((72.0, y + 2.0, -5.0)),
+            LookVolume={"HalfExtents": [7.8, 2.0, 4.8], "EdgeFade": 1.2, "Contrast": 1.0, "BloomIntensity": 0.07, "SSAOIntensity": 1.6, "SSAODirect": 0.85})
+
+
+def manor_upper_rooms(doc):
+    """The first floor's other rooms (package 6b): the maids', with the washing hung to dry; the guest's, where a councillor
+    slept off the feast and left in the dark; the bathroom, its tub filled. The maid's way in and out of hers and of the
+    bathroom stays clear."""
+    y = 4.0
+    # The maids' room: two beds under the window, a candle between them.
+    south, west, east = ("south", 10), ("west", 50), ("east", 58)
+    for name, x in (("MaidBed", 50.72), ("MaidBed2", 53.55)):
+        depth = -prop_provenance("bed", "plain")["bounds"]["min"][2]  # a bed's head is at -Z
+        add_prop(doc, "bed", "plain", (x, y, round(10 - MANOR_FACE - 0.03 - depth, 3)), yaw=180.0, name=name)
+    stand_by(doc, "MaidTable", "table", "small", south, 52.15)
+    top = y + prop_provenance("table", "small")["bounds"]["max"][1]
+    lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, top, 9.4), intensity=0.0)
+    tagged(doc, "MaidCandle")["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.0, "Range": 6.5, "Flicker": 0.1, "SourceRadius": 0.3})
+    set_out(doc, "MaidTableTop", top, (("pottery", "jug", 52.0, 9.55, 20), ("pottery", "mug", 52.2, 9.3, 60), ("basket", "bread", 51.95, 9.32, 0)))
+    stand_by(doc, "MaidChest", "chest", "travel", west, 4.7)
+    stand_by(doc, "MaidShelf", "shelf", "low", ("north", 3), 56.5)
+    shelf = y + prop_provenance("shelf", "low")["bounds"]["max"][1]
+    set_out(doc, "MaidLinen", shelf, (("cloth", "blanket_folded", 56.25, 3.36, 184), ("cloth", "pillow", 56.78, 3.36, 175)))
+    add_prop(doc, "chamber", "clothes_horse", (55.9, y, 6.5), yaw=28.0, name="MaidClothesHorse")
+    add_prop(doc, "basket", "laundry", (54.9, y, 7.3), yaw=15.0, name="MaidBasket")
+    stand_by(doc, "MaidWorkTable", "table", "kitchen", east, 8.2)
+    top = y + prop_provenance("table", "kitchen")["bounds"]["max"][1]
+    set_out(doc, "MaidIroning", top, (("cloth", "blanket_folded", 57.4, 7.85, 90), ("cloth", "blanket_folded", 57.42, 8.6, 96), ("candle", "stub", 57.2, 8.25, 0)))
+    add_prop(doc, "bucket", "washtub", (56.6, y, 9.3), name="MaidWashtub")
+    add_prop(doc, "stool", "milking", (52.3, y, 8.4), yaw=20.0, name="MaidStool")
+
+    # The guest's room: moonlight only.
+    west, east = ("west", 62), ("east", 70)
+    carpet(doc, "GuestCarpet", (66.0, 6.7), (3.0, 2.2), "Textures/Rug/rug_1001", (2.2 / 1.7, 3.0 / 1.7))
+    depth = -prop_provenance("bed", "grand")["bounds"]["min"][2]
+    add_prop(doc, "bed", "grand", (66.0, y, round(10 - MANOR_FACE - 0.03 - depth, 3)), yaw=180.0, name="GuestBed")
+    stand_by(doc, "GuestNightstand", "furnishing", "nightstand", south, 64.75)
+    set_out(doc, "GuestNightstandTop", y + 0.6, (("candle", "stub", 64.65, 9.6, 0), ("bottle", "wine", 64.9, 9.5, 0), ("tableware", "goblet", 64.7, 9.4, 0)))
+    add_prop(doc, "chest", "travel", (66.35, y + 0.02, 7.3), yaw=170.0, name="GuestChest")
+    set_out(doc, "GuestChestTop", y + 0.02 + prop_provenance("chest", "travel")["bounds"]["max"][1], (("book", "lying", 66.5, 7.3, 30),))
+    stand_by(doc, "GuestWashstand", "chamber", "washstand", east, 6.3)
+    stand_by(doc, "GuestCabinet", "furnishing", "cabinet", west, 6.2)
+    add_prop(doc, "library", "wing_chair", (68.75, y, 8.75), yaw=40.0, name="GuestWingChair", variation=0.0)
+    add_prop(doc, "furnishing", "coat_stand", (69.2, y, 3.9), yaw=60.0, name="GuestCoatStand")
+    for index, x in enumerate((63.0, 69.0)):
+        mesh_only(doc, f"GuestCurtain{index + 1}", ("curtain", "tied"), (x, y + 0.42, 9.71), 0.0, shadows=False)
+        moonlit(doc, f"GuestMoon{index + 1}", (x, y + 1.9, 9.0), 2.0, 5.5)
+
+    # The bathroom: a candle by the tub, its light in the window.
+    west, east = ("west", 74), ("east", 80)
+    dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
+    add_prop(doc, "stool", "tavern", (77.65, y, 9.4), name="UpperBathStool")
+    lit_candle(doc, "UpperBathCandle", "candle", "chamberstick", (77.65, y + prop_provenance("stool", "tavern")["bounds"]["max"][1], 9.4), intensity=2.6, light_range=5.0)
+    stand_by(doc, "UpperBathWashstand", "chamber", "washstand", east, 5.3)
+    stand_by(doc, "UpperBathBench", "bench", "short", west, 6.6)
+    set_out(doc, "UpperBathTowels", y + prop_provenance("bench", "short")["bounds"]["max"][1], (("cloth", "blanket_folded", by_wall("bench", "short", west, 6.6)[0][0], 6.45, 90),))
+    add_prop(doc, "chamber", "clothes_horse", (75.55, y, 8.6), yaw=62.0, name="UpperBathTowelHorse")
+    for index, (x, z) in enumerate(((77.75, 8.0), (77.5, 8.45))):
+        add_prop(doc, "bucket", "well", (x, y, z), yaw=50.0 * index, name=f"UpperBathBucket{index + 1}")
+    moonlit(doc, "UpperBathMoon", (79.2, y + 1.9, 7.5), 0.8, 3.6)
 
 
 # How the kit dresses the manor's fronts: shutters at most windows, few closed; ivy where the wall is bare.
@@ -3159,7 +3292,7 @@ def grounds_wall(doc, name, centre, size):
 
 
 MANOR_LOOT = {"SilverPlate": ("plate", 0), "FeastGoblet": ("goblet", 0), "Snuffbox": ("snuffbox", 180), "Candelabrum": ("candelabrum", 90),
-              "JewelBox": ("jewel_box", 90), "SignetRing": ("ring", 30), "GraveRing": ("ring", 0), "Ledger": ("ledger", 200), "Inkwell": ("inkwell", 0),
+              "JewelBox": ("jewel_box", 180), "SignetRing": ("ring", 30), "GraveRing": ("ring", 0), "Ledger": ("ledger", 200), "Inkwell": ("inkwell", 0),
               "Purse": ("purse", 0), "BedroomKey": ("key", 0), "GardenKey": ("key", 0)}
 
 
@@ -3388,6 +3521,8 @@ def build_mayors_manor():
     # and its dark side is left to the thief (in the blockout that was the navigation mesh's luck).
     tagged(doc, "WP_Scullion1")["Components"]["Transform"]["Translation"] = [54.3, 0, 2]
     m1_manor_loot(doc)
+    # Under the dressing table's mirror: on the wardrobe, over its edge, no hand reached it from the floor.
+    tagged(doc, "JewelBox")["Components"]["Transform"]["Translation"] = [77.95, 4.0 + 0.76 + 0.1, -9.46]
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
     slice_keys(doc, guards)
@@ -3725,7 +3860,9 @@ PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "in
                  ("pottery", ["jug", "mug", "bowl", "storage_jar"]), ("bucket", ["well", "washtub"]),
                  ("candlestick", ["table", "pricket"]),
                  ("library", ["case_a", "case_b", "case_c", "ladder"]),
-                 ("library", ["wing_chair", "globe", "reading_desk", "screen", "desk_lamp"])]
+                 ("library", ["wing_chair", "globe", "reading_desk", "screen", "desk_lamp"]),
+                 ("chamber", ["four_poster", "dressing_table", "washstand", "clothes_horse"]),
+                 ("furnishing", ["chamber_fireplace"])]
 PROP_LAB_ROW = 2.2  # metres between rows, back (-Z) to front
 
 

@@ -16,7 +16,7 @@ other rooms) follows it.
 | 3 | Checkpoints | S-M | done |
 | 4 | The catacombs' final look | M | done |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | done |
-| 6 | The library, the first floor's corridor and the story's end (6a, M); the first floor's other rooms (6b, S-M) | M+S-M | 6a done, 6b next |
+| 6 | The library, the first floor's corridor and the story's end (6a, M); the first floor's other rooms (6b, S-M) | M+S-M | done |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
 
@@ -226,5 +226,31 @@ a sconce with two candles, the open ledger. The other first-floor rooms are pack
   open ledger and takes it.
 * **Checked by** `Drives/Library.jsonl` (with the frame budget) and `MissionOneTests` (the pages, the letter, both endings).
 * **Cost** (M1 Pro, windowed at 1600 x 900, GPU): Medium 8.8-10.8 ms before, 9.5-11.6 after; High 12.7-15.2 before, 13.4-16.0
-  after. Up to 1693 draws of the budget's 1700, looking west along the corridor on High: package 6b has to win some back
-  (rooms behind walls are still drawn).
+  after. Up to 1693 draws of the budget's 1700, looking west along the corridor on High (rooms behind walls are still
+  drawn); the owner raised the manor's limit to 2100 for package 6b.
+
+## Package 6b: the mayor's bedroom and the first floor's other rooms
+
+The rooms, doors and patrols stay. New models: PropGen's family `chamber` (a four-poster, a dressing table with a mirror, a
+washstand, a clothes horse with washing) and a small fireplace burnt down to embers; no Blender needed.
+
+* **The mayor's bedroom**: sage paper over oak panelling, the four-poster with its quilt thrown back, a candle on the
+  nightstand, embers, a dressing table, and two chairs with a bottle by the window that is lit from the garden. A draught
+  screen stands between the table and the bed: cover on the way across.
+  **The maids' room**: two beds, a candle between them, washing on a clothes horse to hide behind. **The guest's**: moonlight
+  only; whoever slept there has left his chest and coat. **The bathroom**: tiled to the shoulder, a copper bath, a candle.
+* **What changed for play.** The jewel box stood on the wardrobe, where its edge kept every hand off it from the floor; it is
+  under the dressing table's mirror now. The bedroom's carpets are quiet underfoot.
+* **Light**: the rooms were nearly black (two had no light at all). The floor under a light gem of 0.25: the bedroom 88 %
+  before, 49 % after; the maids' room 71 % and 54 %; the guest's 100 % and 54 %; the bathroom 100 % and 55 %; the library and
+  the corridor unchanged. The bedroom is dark from its doors to three metres in. The gem on a grid needs ten frames a
+  point (with three it shows the point before), and `--no-render` does the whole floor in five seconds.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected. The maid by the library's door as before (a stimulus
+  of up to 1.2).
+* **Not drawn from below**: the engine draws what stands behind ground and walls, and with the new furniture the tunnel
+  went from 1215 draws to 1318 of its 1300. The first floor's furniture now stands under one entity (`UpperFurniture`,
+  `Scripts/UnseenBelow.lua`) that hides it while the thief is below -3.5 m; its collision stays. The tunnel is at 1073, the
+  crypt at 992 (1063 before the package). The same can win draws for the ground floor in package 5.
+* **Checked by** `Drives/Bedroom.jsonl` (with the frame budget) and `MissionOneTests` (the ways through the rooms, the ring
+  and the jewel box in reach).
+* **Cost**: @COST@
