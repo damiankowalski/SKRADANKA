@@ -221,6 +221,38 @@
 			"base_color": [0.8, 0.8, 0.8],
 			"note": "a faded blue-green paper, its pattern printed by hand: the manor's drawing room"
 		},
+		"panel_library": {
+			"albedo": "Textures/WoodPanel/wood_panel_1001_albedo.png",
+			"normal": "Textures/WoodPanel/wood_panel_1001_normal.png",
+			"metallic_roughness": "Textures/WoodPanel/wood_panel_1001_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 0.96, 0.92],
+			"note": "oak panelling in large raised fields, two across and two up a repeat: the manor's library, the first floor's wainscot"
+		},
+		"wallpaper_ochre": {
+			"albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+			"normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+			"metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.95, 0.72, 0.42],
+			"note": "the same printed paper gone the colour of tobacco: the first floor's corridor"
+		},
+		"boards_waxed": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.6, 0.57, 0.55],
+			"note": "oak boards darkened by years of wax: the first floor's rooms"
+		},
+		"globe": {
+			"albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+			"normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+			"metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+			"metres_per_repeat": 1.1,
+			"base_color": [0.5, 0.36, 0.17],
+			"note": "a globe's paper under old varnish: its stains read as coasts"
+		},
 		"flags_hall": {
 			"albedo": "Textures/StoneFloor/stone_floor_1000_albedo.png",
 			"normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
@@ -595,6 +627,12 @@
 			"roughness": 0.9,
 			"metallic": 0.0,
 			"note": "a torch's head: rags soaked in pitch, charred"
+		},
+		"ink": {
+			"base_color": [0.12, 0.07, 0.04],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "lines of brown ink on an open page"
 		}
 	}
 }

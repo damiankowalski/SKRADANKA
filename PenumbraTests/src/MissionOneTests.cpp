@@ -303,6 +303,73 @@ TEST_SUITE("MissionOne")
 		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The mayor's ledger: pages turn, Esc leaves it, F takes it along; its last page tells who the client is")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		const auto press = [&](KeyCode key) {
+			Input::SetKeyState(key, true);
+			manor.Run(1.0f / 60.0f); // one frame: the press ends with it
+			Input::EndFrame();
+			Input::SetKeyState(key, false);
+			manor.Run(0.1f);
+		};
+		const std::string book = "local b = scene.find('Ledger'):script(); ";
+		const std::string open = "local p = scene.find('Player'); p:set_position(vec3(58.3, 4.05, -3.3)); scene.find('Ledger'):script():on_use(p)";
+		manor.Lua(open);
+		manor.Run(0.1f);
+		CHECK(manor.Lua(book + "return b.open and b.page == 1 and #b.pages == 6 and b.fits") == "true");
+		press(Key::A); // nothing before the first page
+		CHECK(manor.Lua(book + "return b.page == 1") == "true");
+		press(Key::D);
+		CHECK(manor.Lua(book + "return b.page == 3 and b.fits") == "true");
+		CHECK_FALSE(manor.Holds("M.has('LedgerRead')"));
+		press(Key::Escape);
+		CHECK(manor.Lua(book + "return not b.open and not b.taken and not game.get('ui_open', false)") == "true");
+		CHECK_FALSE(manor.Holds("M.has('Ledger')"));
+
+		manor.Lua(open);
+		manor.Run(0.1f);
+		press(Key::D);
+		press(Key::D);
+		press(Key::D); // nothing after the last
+		CHECK(manor.Lua(book + "return b.page == 5 and b.fits and b.pages[6]:find('heron') ~= nil") == "true");
+		CHECK(manor.Holds("M.has('LedgerRead') and not M.has('Ledger')"));
+		press(Key::F);
+		CHECK_FALSE(manor.SceneInstance.FindEntityByName("Ledger"));
+		CHECK(manor.Holds("M.has('Ledger')"));
+		CHECK(manor.Lua("return game.get('ui_open', false) or game.get('reading', false)") == "false");
+
+		// The client's letter beside it: one page, put down with F, still there.
+		manor.Lua("scene.find('ClientsLetter'):script():on_use(scene.find('Player'))");
+		manor.Run(0.1f);
+		CHECK(manor.Lua("local n = scene.find('ClientsLetter'):script(); return n.open and n.fits and not n:turn(1)") == "true");
+		press(Key::F);
+		CHECK(manor.Lua("return not scene.find('ClientsLetter'):script().open") == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The Mayor's Leftovers ends with its story: Enter turns the ending to the summary, another to the menu")
+	{
+		for (const bool read : { false, true })
+		{
+			CAPTURE(read);
+			MissionOne manor("", "Scenes/MayorsManor.pscene");
+			manor.Run(0.2f);
+			manor.Lua(std::string("local M = require('Scripts/Mission/Mission'); M.current.state = 'complete'; ") +
+				(read ? "M.take(0, 'LedgerRead'); M.current.items.LedgerRead = true" : ""));
+			manor.Run(0.1f);
+			const std::string control = "local c = scene.find('Mission'):script(); ";
+			CHECK(manor.Lua(control + "return c:ending_up() and c.ending_fits") == "true");
+			CHECK(manor.Lua(control + "return c:ending_text():find('Councillor Hern') ~= nil") == "true");
+			CHECK(manor.Lua(control + "return c:ending_text():find('last page once more') ~= nil") == (read ? "true" : "false"));
+			CHECK(manor.Lua(control + "return c:continue()") == "\"summary\"");
+			CHECK(manor.Lua(control + "return not c:ending_up()") == "true");
+			CHECK(manor.Lua(control + "return c:continue()") == "\"menu\"");
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+	}
+
 	TEST_CASE("The slice's manor: from the crypt's door the tunnel leads up into the garden and on to the library; everyone walks his round")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
@@ -675,7 +742,7 @@ TEST_SUITE("MissionOne")
 		manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6))");
 		manor.Run(0.5f);
 		CHECK(manor.Lua("return game.get('checkpoint', '')") == taken);
-		manor.Lua(Player + "p:set_position(vec3(58, 4.05, -2)); scene.find('Ledger'):script():on_use(p)");
+		manor.Lua(Player + "p:set_position(vec3(58, 4.05, -2)); scene.find('Ledger'):script():take()");
 		manor.Run(0.5f);
 		CHECK(label() == "\"the ledger\"");
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());

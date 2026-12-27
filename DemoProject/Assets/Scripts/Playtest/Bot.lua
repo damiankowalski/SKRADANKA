@@ -406,6 +406,12 @@ function Bot:use_step(dt)
         self.timer = 0
         return false
     end
+    -- A book held up to the eyes (Scripts/World/Readable.lua): a glance at it, then F takes it along.
+    if game.get("reading", false) then
+        self.glance = (self.glance or 1.0) - dt
+        if self.glance <= 0 then self.pressed.F, self.glance = true, nil end
+        return false
+    end
     if not self.phase then
         local spot = nav.closest_point(position, 2.0) or position
         local instance = entity and entity:valid() and entity:has("Script") and entity:script() or nil

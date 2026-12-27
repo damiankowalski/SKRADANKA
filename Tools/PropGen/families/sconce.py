@@ -1,24 +1,48 @@
-"""A wall torch in its iron sconce: a back plate nailed to the wall (on -Z), an arm out to a cup of iron straps, and a
+"""What burns on walls. A wall torch in its iron sconce: a back plate nailed to the wall (on -Z), an arm out to a cup of iron straps, and a
 torch standing in it, leaning out a little, its head wrapped in pitch-soaked rags. The flame and its light are the
 scene's (FlameComponent and a flickering lamp, Tools/BuildDemoProject.py); the prop is iron, wood and pitch. Placed
-with its back plate against a wall: the pivot is the middle of its footprint, 0.13 m out from the wall's face."""
+with its back plate against a wall: the pivot is the middle of its footprint, 0.13 m out from the wall's face. `candles`:
+the manor's, two candles on brass arms before a polished plate, 0.1 m out."""
 
 import math
 
+from propgen import shape
+
 FAMILY = "sconce"
 BUDGET = "clutter"
+KIT = ("shape.py",)
 VARIANTS = {
     "torch": {"torch": True},
     "empty": {"torch": False},
+    "candles": {"torch": False, "arms": (-0.09, 0.09)},
 }
 
 WALL = -0.13      # the back plate's back, from the pivot
 HEIGHT = 0.78     # the torch's top above the plate's foot
 CUP_Y = 0.22
 CUP_Z = 0.1
+CANDLE_TOP, CANDLE_Z = 0.27, -0.03  # `candles`: a wick's height and its place before the pivot
 
 
-def build(prop, torch):
+def candles(prop, arms):
+    """The candles' tops, where the scene lights them, are at (arm, CANDLE_TOP, CANDLE_Z)."""
+    back = 0.1
+    prop.prism([(-0.05, 0.0), (0.05, 0.0), (0.085, 0.09), (0.085, 0.25), (0.0, 0.36), (-0.085, 0.25), (-0.085, 0.09)], 0.012, "brass", z=back - 0.006, lods=(0, 1), name="plate")
+    prop.lathe([(0.03, -0.01), (0.022, 0.01)], 10, "brass", centre=(0, 0.1, back - 0.02), rotate=(90, 0, 0), lods=(0,), name="boss", caps=(True, True))
+    for x in arms:
+        for lod, sides in ((0, 10), (1, 5)):
+            shape.rod(prop, [(0, 0.1, back - 0.012), (x * 0.5, 0.055, 0.04), (x, 0.06, CANDLE_Z), (x, 0.1, CANDLE_Z)], [0.008, 0.007, 0.007, 0.008], sides // 2 + lod, "brass", (lod,), "arm")
+            prop.lathe([(0.012, 0.1), (0.036, 0.112), (0.038, 0.12)], sides, "brass", centre=(x, 0, CANDLE_Z), lods=(lod,), name="pan", caps=(lod == 0, True))
+            prop.lathe([(0.012, 0.12), (0.011, CANDLE_TOP)], sides - 2, "wax", centre=(x, 0, CANDLE_Z), lods=(lod,), name="candle", caps=(False, True))
+    prop.box((0, 0.18, back - 0.006), (0.15, 0.34, 0.012), "brass", lods=(2,), name="plate")
+    prop.box((0, 0.15, 0.0), (0.2, 0.18, 0.04), "wax", lods=(2,), name="candles")
+    prop.collide((0, 0.18, 0.03), (0.12, 0.18, 0.07))
+
+
+def build(prop, torch, arms=()):
+    if arms:
+        candles(prop, arms)
+        return
     # The back plate and its two nails.
     prop.box((0, 0.14, WALL + 0.006), (0.07, 0.28, 0.012), "iron", lods=(0, 1, 2), name="plate")
     for y in (0.04, 0.24):

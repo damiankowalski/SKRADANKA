@@ -56,4 +56,33 @@ function Paper.draw(paper, text, signature, x, y, w, h, scale)
     return fits, lines
 end
 
+-- Pages of a longer text: "||" ends one.
+function Paper.pages(text)
+    local pages = {}
+    for page in string.gmatch((text or "") .. "||", "(.-)||") do pages[#pages + 1] = page end
+    return pages
+end
+
+Paper.SPREAD = 1.4 -- width / height of an open book, two pages side by side
+
+-- An open book (x, y, w, h): the picture of two blank pages, a text on each (right may be nil). Returns whether both fit.
+function Paper.draw_spread(paper, left, right, x, y, w, h, scale)
+    if not (paper and paper ~= "" and ui.image(paper, x, y, w, h, Paper.TINT)) then
+        ui.rect(x, y, w, h, { 0.78, 0.72, 0.58, 1 })
+        ui.rect(x + w / 2 - 2, y, 4, h, { 0.3, 0.24, 0.16, 1 })
+    end
+    local room, step, top = w * 0.345, 18 * scale, y + h * 0.15
+    local fits = true
+    for index, text in ipairs({ left, right }) do
+        local from = x + (index == 1 and w * 0.105 or w * 0.55)
+        local lines = Paper.wrap(text, room, scale)
+        if top + #lines * step > y + h * 0.88 then fits = false end
+        for n, line in ipairs(lines) do
+            if ui.text_width(line, scale) > room then fits = false end
+            ui.text(from, top + (n - 1) * step, line, scale, Paper.INK)
+        end
+    end
+    return fits
+end
+
 return Paper

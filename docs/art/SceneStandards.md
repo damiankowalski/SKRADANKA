@@ -61,7 +61,7 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **Colour grading**: the presets' is the start (cool shadows, warm lights, contrast 1.08, vignette 0.3, grain 0.12);
   compare a stronger and a weaker one in renders; never so strong that the darks lose detail.
 * **Bounce light in lamp-lit interiors**: the `Room` sets `Bounce` from what its sides are made of (0.3 for dark
-  stone, wood and soot, as in the tavern; up to 0.4 for whitewash). Compare 0.15, 0.3 and 0.45 while the scene runs
+  stone, wood and soot, as in the tavern; up to 0.4 for whitewash; 0.14 for the library, dark oak and books on every wall). Compare 0.15, 0.3 and 0.45 while the scene runs
   (edit mode spreads the light evenly, which looks flatter): too much leaves no dark corner for the thief.
 * **Projections are lit like their wall.** A surface that stands out of a wall (a chimney breast, a pillar) stays
   shallow next to wall lamps, or gets its own light; a deep box beside a torch hides its face from it and reads as a

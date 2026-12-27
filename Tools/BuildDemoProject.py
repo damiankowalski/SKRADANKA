@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, manor  # noqa: E402  (the catacombs' and the manor's plans, shared with their models)
+from families import catacomb, manor, sconce  # noqa: E402  (the catacombs' and the manor's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -2139,17 +2139,55 @@ MANUELS_NOTE = ("To whoever leaves the kitchen last: the cart with the feast's l
                 "house. Ring the bell by the back door and the guards will take it out past the gate.")
 
 
+# The mayor's ledger (Scripts/World/Readable.lua: "||" turns the page, "|" starts a paragraph), two pages to an opening: what
+# he is paid to keep quiet about. The last entry is the thief's own client (docs/research/VerticalSlice.md, "The story").
+MAYORS_LEDGER = (
+    "What I am paid to forget, and by whom. | Kept in my own hand. No clerk has seen this book."
+    "|| The miller Odo, 12 crowns a year. His scales are light. I have not noticed. | The sexton, 3 crowns a month. I do not ask "
+    "who goes down to his crypt at night, nor how far the old tunnel runs."
+    "|| The captain of the watch, 20 crowns. His brother came home from the gallows, and nobody counted. | Widow Tamsin, 8 crowns, "
+    "for a garden wall that moved a yard in the dark."
+    "|| The dyers' guild, 40 crowns. The river was always that colour. | The bishop's clerk, a cask of the good red each autumn. "
+    "We understand each other."
+    "|| Councillor Hern, 600 crowns. There is sand in the new bridge where the stone should be. He signs with his bird, so I have "
+    "kept the wax."
+    "|| He has paid twice now, and asks for this page back. He shall not have it while I live. | If this book is ever stolen, look "
+    "for the man who seals his letters with a heron.")
+# On the desk beside it: the client's own words, under the seal the thief knows from his own letter (the briefing).
+CLIENTS_LETTER = ("Master Mayor, | The bridge stands, and what it cost the town is between you, me and one page of your book. I have "
+                  "paid for that page twice. Tear it out and burn it. | If I must send a man to fetch it, he will not stop to look "
+                  "for one page. He will bring me the whole book.")
+
+
+def slice_story(doc):
+    """The story's end on the library's desk (package 6a): the ledger lies open at its last entry, to be read and taken, the
+    client's letter beside it."""
+    ledger = tagged(doc, "Ledger")
+    components = ledger["Components"]
+    components["Transform"] = transform((58.3, 4.8, -4.52))
+    components["Mesh"] = {"Mesh": f"{PROPS}/loot/loot_ledger_open.glb", "CastShadows": False}
+    components["BoxCollider"] = {"HalfExtents": [0.285, 0.04, 0.21], "Offset": [0, 0.04, 0]}
+    components["Script"] = {"Script": "Scripts/World/Readable.lua", "Properties": {
+        "title": "the mayor's ledger", "text": MAYORS_LEDGER, "paper": "Textures/Pictures/ledger_spread.png", "spread": True, "scale": 2.5,
+        "item": "Ledger", "known": "LedgerRead"}}
+    add_readable(doc, "ClientsLetter", (57.78, 4.806, -4.24), 168, "letter", CLIENTS_LETTER, paper="Textures/Pictures/client_letter.png",
+                 size=(0.21, 0.275), flat=True)
+    # A hand's height to aim at, not the paper's.
+    tagged(doc, "ClientsLetter")["Components"]["BoxCollider"] = {"HalfExtents": [0.5, 0.5, 5.0]}
+
+
 def add_readable(doc, name, position, yaw, title, text, signature="", paper="Textures/Pictures/note_paper.png",
-                 size=(0.25, 0.33)):
+                 size=(0.25, 0.33), flat=False):
     """A sheet of paper on a wall (`position` its middle, `yaw` turns its face, -Z, to the room) that the thief reads
-    with F (Scripts/World/Readable.lua): the paper picture on a thin card, a collider for the use ray."""
+    with F (Scripts/World/Readable.lua): the paper picture on a thin card, a collider for the use ray. `flat`: lying on
+    a top instead, face up."""
     mat = material((1, 1, 1), roughness=0.95)
     mat["AlbedoTexture"] = paper
-    return doc.add(name, Transform=transform(position, (0, yaw, 0), (size[0], size[1], 0.004)),
+    return doc.add(name, Transform=transform(position, (90 if flat else 0, yaw, 0), (size[0], size[1], 0.004)),
                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=mat,
                    BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]},
                    Script={"Script": "Scripts/World/Readable.lua",
-                           "Properties": {"title": title, "text": text, "signature": signature, "paper": paper}})
+                           "Properties": {"title": f"the {title}", "text": text, "signature": signature, "paper": paper}})
 
 
 def m1_manor(doc, cart=True):
@@ -2616,7 +2654,8 @@ def catacomb_decals(doc):
 # --------------------------------------------------------------------------------------------
 # The manor's final look on the ground floor and in the yard (package 5). As in the catacombs the blockout's boxes stay
 # as the collision and as what the guards' eyes meet; PropGen's `manor` shells draw the house over them, `furnishing`,
-# `garden` and `food` what stands in it. The first floor has its plain walls and floors until package 6.
+# `garden`, `library` and `food` what stands in it. The first floor's library and corridor are finished (package 6a), its
+# other rooms have plain walls until package 6b.
 # --------------------------------------------------------------------------------------------
 
 # The mean linear albedo of the manor's surfaces as they are drawn (config.json's sheets by their tint).
@@ -2624,10 +2663,11 @@ MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.19
                 "ashlar": (0.349, 0.297, 0.23), "wallpaper": (0.085, 0.105, 0.102), "wood_dark": (0.098, 0.096, 0.084),
                 "wood_ebony": (0.016, 0.015, 0.013), "tiles": (0.172, 0.086, 0.047), "flags_hall": (0.096, 0.095, 0.076),
                 "tiles_blue": (0.181, 0.179, 0.149), "carpet_red": (0.037, 0.014, 0.02), "linen": (0.58, 0.54, 0.46),
-                "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14)}
+                "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14),
+                "panel_library": (0.155, 0.094, 0.059), "wallpaper_ochre": (0.103, 0.095, 0.054), "books": (0.11, 0.055, 0.03)}
 # Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
 MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
-               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5)}
+               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5)}
 # The lamps under their real sources: candles and lanterns burn warmer than the blockout's cubes, and over dark oak and
 # red wool they need more light to show the rooms; no more than the thief can live with. (intensity, range)
 MANOR_CANDLELIGHT = (1.0, 0.7, 0.42)
@@ -2675,7 +2715,7 @@ def manor_wall_halves(entity, storey):
             px, pz = (s, line + side * 0.5) if along_x else (line + side * 0.5, s)
             for name, rects in rooms.items():
                 if any(x0 < px < x1 and z0 < pz < z1 for x0, z0, x1, z1 in rects):
-                    return manor.STYLES.get(name, manor.PLAIN)["wall"] if not storey else manor.PLAIN["wall"]
+                    return manor.STYLES.get(name, manor.PLAIN)["wall"]
             return "render"
 
         cuts = [low] + [float(s) for s in range(math.floor(low) + 1, math.ceil(high)) if low < s < high] + [high]
@@ -2722,8 +2762,8 @@ def slice_manor(doc):
                                 (r"BackStairsRailing", "wood_dark"), (r"GrandStairsRailing", "panel_oak")):
             if re.match(pattern, name):
                 drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
-        found = re.match(r"ManorGround([A-Za-z]+)Room\d+$", name)
-        if found:
+        found = re.match(r"Manor(?:Ground|Upper)([A-Za-z]+)Room\d+$", name)
+        if found and found.group(1) in MANOR_ROOMS:
             sky, bounce, grime = MANOR_ROOMS[found.group(1)]
             entity["Components"]["Room"].update({"SkyLight": sky, "Bounce": bounce, "Grime": grime, "GrimeReach": 0.7})
     for variant, spec in manor.VARIANTS.items():
@@ -2746,6 +2786,8 @@ def slice_manor(doc):
     manor_kitchen(doc)
     manor_hall(doc)
     manor_other_rooms(doc)
+    manor_library(doc)
+    manor_corridor(doc)
     manor_fronts(doc)
 
 
@@ -2894,8 +2936,8 @@ def manor_hall(doc):
 
 
 def manor_other_rooms(doc):
-    """The rooms beyond open doors: the drawing room, the bathroom, the cloakroom, and the first floor's furniture in
-    plain dark wood until its own package."""
+    """The rooms beyond open doors: the drawing room, the bathroom, the cloakroom, and the first floor's bedrooms in
+    plain dark wood until package 6b."""
     dressed_box(doc, "Fireplace", ("furnishing", "fireplace"), "ashlar", yaw=180.0)
     dressed_box(doc, "Settee", ("furnishing", "settee"), "carpet_red")
     dressed_box(doc, "DrawingCabinet", ("furnishing", "cabinet"), "wood_ebony", yaw=90.0, at=(79.55, -4))
@@ -2919,22 +2961,125 @@ def manor_other_rooms(doc):
     add_prop(doc, "furnishing", "coat_stand", (75.0, 0, 5.75), yaw=30.0, name="CloakStand")
     add_prop(doc, "bench", "long", (77.0, 0, 5.4), name="CloakBench")
 
-    for name, model, yaw in (("LibraryDesk", "desk", 0.0), ("Nightstand", "nightstand", 180.0), ("Wardrobe", "wardrobe", 90.0)):
+    for name, model, yaw in (("Nightstand", "nightstand", 180.0), ("Wardrobe", "wardrobe", 90.0)):
         dressed_box(doc, name, ("furnishing", model), "wood_dark" if model == "nightstand" else "wood_ebony", yaw=yaw)
     dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
-    for entity in doc.entities:
-        if entity["Components"]["Tag"]["Tag"].startswith("Bookcase"):
-            sx, sy, sz = entity["Components"]["Transform"]["Scale"]
-            entity["Components"]["Material"] = tiled_material("Textures/WoodPanel/wood_panel_1000", 0.8, (max(sx, sz) / 2.0, sy / 2.0))
     add_prop(doc, "bed", "grand", (74.7, 4.0, -8.78), yaw=180.0, name="Bed")
     add_prop(doc, "bed", "plain", (50.72, 4.0, 8.8), name="MaidBed")
     add_prop(doc, "bed", "grand", (66, 4.0, 8.75), name="GuestBed")
-    for lamp_name in ("CorridorLamp1", "CorridorLamp2"):
-        hanging_lantern(doc, lamp_name, 8.0)
-    lit_candle(doc, "LibraryCandle", "candlestick", "table", (58.0, 4.8, -4.2), intensity=0.0)
     lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, 4.6, -8.72), intensity=0.0)
     add_prop(doc, "table", "small", (52.5, 4.0, 9.45), name="MaidTable")
     lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, 4.74, 9.4), intensity=0.0)
+
+
+# The library's cases of books: (box of the blockout, model, (x, z), yaw). Four along the north wall, one between the west
+# windows, two by the door; each against the wall's skirting.
+LIBRARY_CASES = (("Bookcase1", "case_a", (55.25, -9.615), 180.0), ("Bookcase2", "case_b", (57.25, -9.615), 180.0),
+                 ("Bookcase3", "case_c", (59.25, -9.615), 180.0), ("Bookcase4", "case_a", (61.25, -9.615), 180.0),
+                 ("BookcaseWest1", "case_b", (50.385, -5.0), -90.0),
+                 ("Bookcase5", "case_c", (52.1, -0.385), 0.0), ("BookcaseWest2", "case_a", (54.1, -0.385), 0.0))
+# The moon by the library's west windows, the cold side of its light.
+LIBRARY_MOON = {"Color": [0.39, 0.54, 1.0], "Flicker": 0.0, "SourceRadius": 0.5}
+
+
+def candle_sconce(doc, name, position, yaw, intensity=0.9, light_range=2.4):
+    """Two candles on brass arms on a wall (`position`: on the wall's face, the plate's foot), a flame on each and one small
+    light between them without a shadow map."""
+    x, y, z = position
+    turn = math.radians(yaw)
+    x, z = round(x - math.sin(turn) * 0.1, 3), round(z - math.cos(turn) * 0.1, 3)
+    holder = mesh_only(doc, name, ("sconce", "candles"), (x, y, z), yaw, shadows=False)
+    for index, along in enumerate(prop_provenance("sconce", "candles")["parameters"]["arms"]):
+        doc.add(f"Flame{index + 1}", holder, Transform=transform((along, sconce.CANDLE_TOP + 0.005, sconce.CANDLE_Z)),
+                Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
+    doc.add("Light", holder, Transform=transform((0, sconce.CANDLE_TOP + 0.08, sconce.CANDLE_Z - 0.08)),
+            PointLight={"Color": [1.0, 0.64, 0.32], "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": False,
+                        "SourceRadius": 0.35})
+    return holder
+
+
+def carpet(doc, name, centre, size, texture, repeats, y=4.0):
+    """A carpet on the first floor: quieter to the feet too."""
+    box(doc, name, (centre[0], y + 0.01, centre[1]), (size[0], 0.02, size[1]), SURFACE_COLORS["Carpet"], surface="Carpet",
+        mat=tiled_material(texture, 1.0, repeats))
+    tagged(doc, name)["Components"]["Mesh"]["CastShadows"] = False
+
+
+def manor_library(doc):
+    """The mayor's library (package 6a): books from wall to wall, his desk and its lamp on a blue carpet, a draught screen
+    inside the door that also hides the desk from the corridor, a chair to read in by the window, the town on the wall."""
+    y = 4.0
+    for name, model, (x, z), yaw in LIBRARY_CASES:
+        entity = tagged(doc, name)
+        w, h, d = prop_provenance("library", model)["parameters"]["size"]
+        entity["Components"]["Transform"] = transform((x, y + h / 2, z), scale=(d, h, w) if abs(yaw) == 90.0 else (w, h, d))
+        drawn_elsewhere(entity, MANOR_ALBEDO["books"])
+        mesh_only(doc, f"{name}Look", ("library", model), (x, y, z), yaw, shadows=False, variation=0.3)  # flat on the wall
+    carpet(doc, "LibraryCarpet", (57.9, -4.9), (4.6, 3.4), "Textures/Rug/rug_1001", (3.4 / 1.7, 4.6 / 1.7))
+    dressed_box(doc, "LibraryDesk", ("furnishing", "desk"), "wood_ebony", yaw=180.0)
+    add_prop(doc, "chair", "library", (58.1, y + 0.02, -5.62), yaw=172.0, name="LibraryChair")
+    # The lamp under its shade: the light hangs just below it, over the desk.
+    top = y + 0.8
+    lamp_at = (57.3, -4.72)
+    holder = mesh_only(doc, "LibraryDeskLamp", ("library", "desk_lamp"), (lamp_at[0], top, lamp_at[1]), 160.0, shadows=False)
+    doc.add("Flame", holder, Transform=transform((0, 0.205, 0)), Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
+    light = tagged(doc, "LibraryLamp")["Components"]
+    light["Transform"]["Translation"] = [lamp_at[0], round(top + 0.5, 3), lamp_at[1]]
+    light["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.0, "Range": 5.7, "Flicker": 0.08, "SourceRadius": 0.35})
+    set_out(doc, "LibraryDeskTop", top, (("book", "stack", 58.78, -4.82, 20), ("book", "lying", 57.05, -4.2, 35), ("candle", "stub", 58.86, -4.3, 0)))
+    add_prop(doc, "library", "screen", (57.35, y, -2.3), name="LibraryScreen", variation=0.0)
+    # The ladder leans on the cases; the globe in the corner; the reading desk by the east wall, under the town.
+    add_prop(doc, "library", "ladder", (61.4, y, -9.04), yaw=180.0, name="LibraryLadder", variation=0.0)
+    add_prop(doc, "library", "globe", (63.05, y, -9.0), yaw=25.0, name="LibraryGlobe", variation=0.0)
+    add_prop(doc, "library", "reading_desk", (63.3, y, -5.9), yaw=90.0, name="LibraryReadingDesk", variation=0.0)
+    # The chair by the window, a small table with candles beside it.
+    add_prop(doc, "library", "wing_chair", (51.5, y, -8.45), yaw=-140.0, name="LibraryWingChair", variation=0.0)
+    add_prop(doc, "table", "small", (52.95, y, -9.0), yaw=0.0, name="LibraryTable")
+    table = y + prop_provenance("table", "small")["bounds"]["max"][1]
+    cluster = mesh_only(doc, "LibraryCandles", ("burning", "cluster"), (53.15, table, -9.02), 30.0, shadows=False)
+    catacomb_flame(doc, "LibraryCandle", cluster, 0.206, 0.8, 2.6, size=0.06, shadows="high", color=(1.0, 0.62, 0.3), at=(-0.035, 0.02), source=0.35)
+    for index, (x, z, height) in enumerate(((0.04, 0.025, 0.136), (0.0, -0.04, 0.086))):
+        doc.add(f"LibraryCandleFlame{index + 1}", cluster, Transform=transform((x, height + 0.005, z)),
+                Flame={"Height": 0.05, "Radius": 0.015, "Intensity": 4.0})
+    set_out(doc, "LibraryTableTop", table, (("book", "open", 52.75, -8.95, 15),))
+    # Velvet at the windows; moonlight through the ones to the west.
+    for index, z in enumerate((-7.5, -2.5)):
+        mesh_only(doc, f"LibraryCurtainWest{index + 1}", ("curtain", "tied"), (50.29, y + 0.42, z), -90.0, shadows=False)
+        doc.add(f"LibraryMoon{index + 1}", Transform=transform((50.55, y + 1.85, z)),
+                PointLight={**LIBRARY_MOON, "Intensity": 0.45, "Range": 2.6, "CastShadows": False})
+    mesh_only(doc, "LibraryCurtainNorth", ("curtain", "tied"), (53.0, y + 0.42, -9.71), 180.0, shadows=False)
+    for name, z in (("LibrarySconce1", -4.85), ("LibrarySconce2", -6.95)):
+        candle_sconce(doc, name, (64 - MANOR_FACE, y + 1.5, z), 90.0, intensity=0.6, light_range=2.4)
+    # On the bookcases' uprights, above the thief's head: they show the books and leave the floor its shadows.
+    for index, x in enumerate((56.25, 60.25)):
+        candle_sconce(doc, f"BookcaseSconce{index + 1}", (x, y + 1.95, -9.47), 180.0, intensity=0.8, light_range=2.1)
+    candle_sconce(doc, "BookcaseSconce3", (53.1, y + 1.95, -0.53), 0.0, intensity=0.7, light_range=2.2)
+    add_picture(doc, "town_map", (64 - MANOR_FACE, y + 1.45, -5.9), yaw=90.0, name="TownMap")
+    add_picture(doc, "ancestor_founder", (64 - MANOR_FACE, y + 1.4, -4.15), yaw=90.0, name="FounderPortrait")
+    doc.add("LibraryLook", Transform=transform((57.0, y + 2.0, -5.0)),
+            LookVolume={"HalfExtents": [6.8, 2.0, 4.8], "EdgeFade": 1.2, "Contrast": 1.0, "BloomIntensity": 0.07, "SSAOIntensity": 1.6, "SSAODirect": 0.85})
+
+
+def manor_corridor(doc):
+    """The first floor's corridor: a red runner from end to end, the lanterns by the library and the bedroom, candles by the
+    bedroom's door, the family on the walls. Between the lanterns it stays dark: a thief's way past the guard."""
+    y = 4.0
+    for lamp_name in ("CorridorLamp1", "CorridorLamp2"):
+        hanging_lantern(doc, lamp_name, 8.0)
+        tagged(doc, lamp_name)["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 4.2})
+    carpet(doc, "CorridorRunner", (65.0, 1.5), (28.4, 1.3), "Textures/Rug/rug_2000", (1.0, 28.4 / 1.3))
+    # None by the library's door: whoever looks along from the east would see the thief there against a lit wall.
+    for name, x in (("CorridorSconce1", 73.4), ("CorridorSconce2", 78.2)):
+        candle_sconce(doc, name, (x, y + 1.5, MANOR_FACE), 180.0, intensity=0.45, light_range=1.9)
+    add_picture(doc, "heron_river", (54.4, y + 1.4, MANOR_FACE), yaw=180.0, name="HeronPainting")
+    add_picture(doc, "ancestor_lady", (74.45, y + 1.4, MANOR_FACE), yaw=180.0, name="LadyPortrait")
+    chest = prop_provenance("chest", "dowry")["bounds"]["max"][2]
+    add_prop(doc, "chest", "dowry", (68.6, y, round(MANOR_FACE + 0.026 + chest, 3)), yaw=180.0, name="CorridorChest")
+    add_prop(doc, "bench", "long", (64.0, y, 3 - MANOR_FACE - 0.026 - 0.18), name="CorridorBench")
+    for index, x in enumerate((50.62, 79.38)):
+        add_prop(doc, "planter", "tub", (x, y, 0.62), yaw=70.0 * index, name=f"CorridorPlant{index + 1}")
+    doc.add("CorridorWear", Transform=transform((60, y, 3.4)), Decal={"HalfExtents": [1.6, 0.05, 0.7], "Color": [0.04, 0.032, 0.025],
+            "Strength": 0.4, "Softness": 0.8, "Breakup": 0.6, "NoiseScale": 0.25})
 
 
 # How the kit dresses the manor's fronts: shutters at most windows, few closed; ivy where the wall is bare.
@@ -3262,6 +3407,7 @@ def build_mayors_manor():
                                                        "Properties": {"mission": SLICE_MISSION, "scene": SLICE_MANOR}})
     slice_checkpoints(doc)
     dress_loot(doc)
+    slice_story(doc)
     doc.add("Ambience", Transform=transform((40, 3, 0)),
             AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
     doc.save(SLICE_MANOR)
@@ -3545,7 +3691,8 @@ def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, sh
 
 
 # The game's final pictures (ArtStudio, Textures/Pictures) and the frame each hangs in (Tools/PropGen frame).
-PICTURE_FRAMES = {"mayor_portrait": "portrait_gilt", "manor_vineyard": "landscape_dark", "feast_still_life": "painting_oak"}
+PICTURE_FRAMES = {"mayor_portrait": "portrait_gilt", "manor_vineyard": "landscape_dark", "feast_still_life": "painting_oak",
+                  "town_map": "landscape_dark", "ancestor_founder": "portrait_gilt", "ancestor_lady": "portrait_gilt", "heron_river": "painting_oak"}
 
 
 def add_picture(doc, picture, position, yaw=0.0, name=None, parent=None):
@@ -3573,10 +3720,12 @@ def add_picture(doc, picture, position, yaw=0.0, name=None, parent=None):
 PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "inner_dark"]), ("shelf", ["kitchen", "cellar", "low"]),
                  ("wine_rack", ["wall", "barrel"]), ("crate", ["small", "large", "long", "banded"]),
                  ("barrel", ["wine", "water", "keg"]), ("chest", ["travel", "strongbox", "dowry"]),
-                 ("table", ["kitchen", "small", "feast"]), ("chair", ["plain", "slatted"]),
+                 ("table", ["kitchen", "small", "feast"]), ("chair", ["plain", "slatted", "library"]),
                  ("stool", ["milking", "tavern"]), ("bench", ["short", "long"]),
                  ("pottery", ["jug", "mug", "bowl", "storage_jar"]), ("bucket", ["well", "washtub"]),
-                 ("candlestick", ["table", "pricket"])]
+                 ("candlestick", ["table", "pricket"]),
+                 ("library", ["case_a", "case_b", "case_c", "ladder"]),
+                 ("library", ["wing_chair", "globe", "reading_desk", "screen", "desk_lamp"])]
 PROP_LAB_ROW = 2.2  # metres between rows, back (-Z) to front
 
 

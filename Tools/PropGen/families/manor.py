@@ -43,7 +43,11 @@ LIT = {("north", 1, 53), ("north", 0, 59), ("north", 1, 68), ("north", 0, 75), (
        ("south", 0, 57), ("south", 0, 63), ("south", 0, 69), ("south", 1, 54), ("south", 1, 78)}
 SIDES = {"south": ("z", 10, 1), "north": ("z", -10, -1), "west": ("x", 50, -1), "east": ("x", 80, 1)}  # axis, line, outwards
 
+# The first floor's windows that its rooms show from inside (side, along): the others stand behind the library's cases.
+UPPER_GLAZED = {("west", -7.5), ("west", -2.5), ("north", 53)}
+
 # wall, floor, ceiling, trim: materials; dado: a rail at that height; beams: every so many metres, along an axis.
+# wainscot: another material from the floor up to the dado, whose rail covers the join.
 STYLES = {
     "Dining": {"wall": "panel_oak", "floor": "wood", "trim": "wood_ebony", "dado": 1.03, "beams": ("z", 2.0)},
     "Drawing": {"wall": "wallpaper", "floor": "carpet_red", "trim": "wood_ebony", "beams": ("z", 3.0)},
@@ -52,8 +56,10 @@ STYLES = {
     "Hall": {"wall": "ashlar", "floor": "flags_hall", "trim": "wood_ebony", "beams": ("z", 2.0)},
     "Bath": {"wall": "whitewash", "floor": "tiles_blue", "trim": "wood_dark"},
     "Cloak": {"wall": "whitewash", "floor": "flags_hall", "trim": "wood_dark"},
+    "Library": {"wall": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "beams": ("z", 2.0)},
+    "Corridor": {"wall": "wallpaper_ochre", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02},
 }
-PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}  # the first floor, until its own package
+PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}  # the first floor's other rooms, until package 6b
 
 VARIANTS = {**{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 0} for name in GROUND},
             **{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 1} for name in UPPER},
@@ -237,9 +243,12 @@ def room(shell, name, storey, lod):
         at = line + facing * INNER
         holes = [(s - w / 2, s + w / 2, 0.0, top) for s, w, top in holes_on(axis, line, openings) if a < s < b]
         front = side_of(axis, line)
-        glazed = [s for s in WINDOWS[front][0] if a < s < b] if front and not storey else []
+        glazed = [s for s in WINDOWS[front][storey] if a < s < b and (not storey or (front, s) in UPPER_GLAZED)] if front else []
         panes = [(s - WINDOW[0] / 2, s + WINDOW[0] / 2, WINDOW[2], WINDOW[2] + WINDOW[1]) for s in glazed]
-        shell.pierced(style["wall"], lods, axis, at, facing, a, b, 0.0, height, holes + panes)
+        foot = style["dado"] if style.get("wainscot") else 0.0
+        if foot:
+            shell.pierced(style["wainscot"], lods, axis, at, facing, a, b, 0.0, foot, holes + panes)
+        shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, height, holes + panes)
         for s in glazed:
             shell.window(axis, at, facing, s, 0.0, trim, False, lod)
         for s0, s1, _, top in holes:

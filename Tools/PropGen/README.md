@@ -125,7 +125,7 @@ and their committed files checked.
 | bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
 | cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |
 | tankard | wood (staved, two hoops), pewter (its lid standing open) | 212-300 / 132 / 32 |
-| sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty | 140-216 / 40-116 / 12-24 |
+| sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty, candles (two on brass arms) | 140-288 / 40-124 / 12-24 |
 | still | copper: a firebox with glowing embers, a copper pot, column and helmet, the swan neck to a condenser, brass gauges, a valve wheel, a whistle, a keg | 1378 / 756 / 192 |
 | stove | box: cast iron on bowed legs, embers behind its grate, a brass hob rail, the flue to the ceiling | 604 / 188 / 36 |
 | timber | upper_4m, upper_window (a half-timbered upper storey, 4 x 3 m: plaster between posts, rails and braces; leaded glass), jetty_4m (the bressumer and joist ends the storey stands out on, 0.4 m over the ground floor); upper_boards_4m, upper_boards_window (boarded between the timbers) | 108-216 / 24-108 / 24-60 |
@@ -143,9 +143,10 @@ and their committed files checked.
 | grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
+| library | case_a, case_b, case_c (bookcases full of books), ladder, wing_chair, globe, reading_desk, desk_lamp, screen (a draught screen, chest high) | 120-1770 / 84-464 / 12-60 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
 | food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
-| loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
+| loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, ledger_open, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in

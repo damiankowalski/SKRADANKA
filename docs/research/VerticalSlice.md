@@ -16,11 +16,11 @@ other rooms) follows it.
 | 3 | Checkpoints | S-M | done |
 | 4 | The catacombs' final look | M | done |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | done |
-| 6 | The library and the story's end | S-M | next |
+| 6 | The library, the first floor's corridor and the story's end (6a, M); the first floor's other rooms (6b, S-M) | M+S-M | 6a done, 6b next |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
 
-* **Story**: the last entry in the mayor's ledger is the thief's own client (package 6).
+* **Story**: the last entry in the mayor's ledger is the thief's own client (package 6a, below).
 * **Weapons**: no new ones; the crossbow's five bolts, the blackjack and the lockpicks are enough for the slice.
 * **Models**: Kimodo is the fallback, not a step (the owner, 2026-12-23): package 2 was made without it, and it is tried
   only if the guard's pushing does not satisfy, or to liven up the manor's people. Voices after package 6 (`AITools.md`). Each download is
@@ -161,7 +161,7 @@ by the level and by the models.
   **The kitchen**: the hearth and its fire, the work table, shelves of crockery, casks and sacks, a tiled floor.
   **The hall**: flagstones, a red carpet, a ring of candles, the mayor's portrait, the great stairs with their rail.
   **The yard and garden**: muddy cobbles, hedges, the fountain, stone walls, an oak gate, shutters and ivy on the fronts.
-  The drawing room, bathroom and cloakroom have a few pieces; the first floor has plain walls and floors until package 6.
+  The drawing room, bathroom and cloakroom have a few pieces; the first floor had plain walls and floors until package 6.
 * **Drawn and solid agree**: the plan's boxes stay as the collision and as what the guards' eyes meet, each side of a wall
   with the mean colour of what is drawn on it. What lies on the tables has no collision: it must not take the thief's hand
   from the silver.
@@ -200,3 +200,31 @@ by the level and by the models.
   body of the house behind. `wall_rubble_window` is a whole bay now; `MissionTests` checks that the fronts have no gap.
 * **Cost** (M1 Pro, windowed at 1600 x 900, GPU): the garden 9.4-9.8 ms on Medium, within 0.1 ms of before, and
   12.3-13.7 on High, no dearer than before; the street 7.0-8.1 and 10.4-12.1.
+
+## Package 6a: the library, the first floor's corridor and the story's end
+
+The blockout's rooms, doors, patrols and loot stay, as in package 5. New models: PropGen's family `library`, a library chair,
+a sconce with two candles, the open ledger. The other first-floor rooms are package 6b.
+
+* **The library**: oak panelling, seven cases of books with a ladder, the mayor's desk and its shaded lamp on a blue carpet, a
+  wing chair and candles by the window, a globe, a reading desk, moonlight behind velvet curtains.
+  **The corridor**: ochre paper over panelling, a red runner, the family's portraits, candles by the bedroom's door.
+  Between its two lanterns it stays dark.
+* **The story's end.** The ledger lies open on the desk: F holds it up, A and D turn its three openings, F takes it, Esc leaves
+  it. Its last entry is Councillor Hern, who seals his letters with a heron; so did the thief's client (the briefing, and the
+  letter beside the ledger). After the escape a picture and a few lines end the story before the summary, told one way to a thief
+  who read the last page and another to one who did not (`docs/Missions.md`, "Things to read" and `ending`).
+* **What changed for play.** The runner and the library's carpet are quiet underfoot. A chest-high draught screen inside the
+  library's door hides a crouching thief at the desk from the corridor. There is no candle by that door: whoever looks along the
+  corridor would see the thief against a lit wall.
+  Tried and dropped: a shorter round for the maid. It put the whole house out of step, and the bot failed at the cart.
+* **Light**: the candles on the bookcases hang above the thief's head, so they show the books and leave the floor its shadows.
+  Bounce light is 0.14 there (dark oak and books); 0.3 left no dark corner. The light gem on a grid, the
+  floor under 0.25: the library 55 % before, 53 % after; the corridor 56 % and 50 %.
+* **The playtester**, 20 seeds a route: 20/20 on both (19/20 before; the lost seed was the maid at the library). She still comes
+  close to seeing him at that door (a stimulus of up to 1.2, 1.35-1.48 before), without an alarm in any run. The bot glances at the
+  open ledger and takes it.
+* **Checked by** `Drives/Library.jsonl` (with the frame budget) and `MissionOneTests` (the pages, the letter, both endings).
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU): Medium 8.8-10.8 ms before, 9.5-11.6 after; High 12.7-15.2 before, 13.4-16.0
+  after. Up to 1693 draws of the budget's 1700, looking west along the corridor on High: package 6b has to win some back
+  (rooms behind walls are still drawn).
