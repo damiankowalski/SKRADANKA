@@ -1,30 +1,47 @@
 -- What the duel's two ends say to each other (docs/Multiplayer.md). Everything that arrives is a stranger's until it has
 -- been through decode_*: those return nil for whatever is not exactly a message we know, and never raise an error.
 --
--- Client to server: hello (the role it wants), a speed of turning where the server lets players choose it, and inputs (keys, view angles and
--- which moment of the rival was on the screen; never a position).
--- Server to client: welcome or refused, and snapshots.
-local Protocol = { VERSION = 5, MAX_INPUTS = 16 }
+-- Client to server: hello (the role it wants first), choose (the thief's order), a speed of turning where the server lets
+-- players choose it, and inputs (keys, view angles and which
+-- moment of the rival was on the screen; never a position).
+-- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (sounds and marks), and the
+-- match's result, which is sent once the last round is over and not before.
+--
+-- What only the thief may know (his order, the open stashes, what he carries) is in a part of the snapshot that is written
+-- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
+local Protocol = { VERSION = 6, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
+Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
-Protocol.PHASES = { "waiting", "playing", "over" }
-Protocol.RESULTS = { "none", "caught", "escaped", "left" }
+Protocol.PHASES = { "waiting", "choosing", "playing", "over", "final" }
+Protocol.POSES = { "normal", "stunned", "dead", "stashing" }
+Protocol.ENDS = { "killed", "escaped", "time" }
+Protocol.EVENTS = { "miss", "hit", "stun", "blocked", "blood" } -- what is heard, or seen on the ground, and where
 Protocol.REFUSALS = { "version", "taken" }
 
 -- The input's buttons.
 Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
-Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.CATCH = 16, 32, 64, 128
+Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.STRIKE, Protocol.USE = 16, 32, 64, 128, 256
 
-local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, TURNING = 1, 2, 3, 4, 5, 10
+local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, TURNING = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "turning" }
 local HELLO_FORMAT = "<BI2B"
-local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<BI4i2I2"
-local ANSWER_FORMAT = "<BI2BB" -- welcome (the role, may he choose the speed of turning) and refused (why)
-local TURNING_FORMAT = "<BI2"    -- degrees a second
--- tick, phase, result, round, time left, frozen until tick, guard's swings, speed of turning (units a tick) | ack, margin, x y z, fall speed, height, yaw, pitch,
--- cooldown | is there a rival, x y z, height, yaw
-local SNAPSHOT_FORMAT = "<BI4BBI2fI4BI2" .. "I4i1fffffI4i2f" .. "BffffI2"
+local CHOOSE_FORMAT = "<BB"               -- the ordered targets, a bit each
+local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I4i2I2"
+local ANSWER_FORMAT = "<BI2BBB"           -- welcome (role, may he choose the speed of turning, seat) and refused (why)
+local TURNING_FORMAT = "<BI2"             -- degrees a second
+-- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot), speed of
+-- turning (units a tick) |
+-- ack, margin, x y z, fall speed, height, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
+-- to %, pace %, without senses until | is there a rival, x y z, height, yaw, pose, his blows
+local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2" .. "I4i1fffffI4i2fBI4I4BBI4" .. "BffffI2BB"
+-- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
+-- how far he is with the stash (0-255).
+local PRIVATE_FORMAT = "<BBBBBBI2B"
+local EVENT_FORMAT = "<BBfff"
+local RESULT_HEAD, RESULT_ROUND = "<BBB", "<BI2BfB" -- winner's seat (0: a draw), rounds | the thief's seat, score, targets, time, end
 
 local function index_of(list, value)
     for i, v in ipairs(list) do
@@ -41,11 +58,17 @@ local function finite(...)
     return true
 end
 
--- The message's kind, for the end that has to tell them apart; nil: not one of ours.
-function Protocol.kind(data)
-    local names = { [HELLO] = "hello", [INPUTS] = "inputs", [WELCOME] = "welcome", [REFUSED] = "refused", [SNAPSHOT] = "snapshot", [TURNING] = "turning" }
-    return names[data:byte(1)]
+local function flag(value) return value and 1 or 0 end
+
+-- The bits set in a mask of n.
+function Protocol.count(mask, n)
+    local count = 0
+    for i = 0, n - 1 do count = count + ((mask >> i) & 1) end
+    return count
 end
+
+-- The message's kind, for the end that has to tell them apart; nil: not one of ours.
+function Protocol.kind(data) return NAMES[data:byte(1)] end
 
 function Protocol.hello(role)
     return string.pack(HELLO_FORMAT, HELLO, Protocol.VERSION, role and index_of(Protocol.ROLES, role) or 0)
@@ -56,6 +79,16 @@ function Protocol.decode_hello(data)
     local kind, version, role = string.unpack(HELLO_FORMAT, data)
     if kind ~= HELLO or role > #Protocol.ROLES then return nil end
     return { version = version, role = Protocol.ROLES[role] }
+end
+
+function Protocol.choose(order) return string.pack(CHOOSE_FORMAT, CHOOSE, order) end
+
+-- The order as a mask; nil unless it is exactly as many targets as the rule says.
+function Protocol.decode_choose(data, size)
+    if #data ~= string.packsize(CHOOSE_FORMAT) then return nil end
+    local kind, order = string.unpack(CHOOSE_FORMAT, data)
+    if kind ~= CHOOSE or order >= 1 << Protocol.TARGETS or Protocol.count(order, Protocol.TARGETS) ~= size then return nil end
+    return order
 end
 
 -- inputs: the newest last, `first` the sequence number of the first; each { buttons, yaw, pitch, seen }.
@@ -95,39 +128,100 @@ function Protocol.decode_turning(data)
     return kind == TURNING and degrees or nil
 end
 
-function Protocol.welcome(role, free) return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), free and 1 or 0) end
-function Protocol.refused(why) return string.pack(ANSWER_FORMAT, REFUSED, Protocol.VERSION, index_of(Protocol.REFUSALS, why), 0) end
+function Protocol.welcome(role, free, seat)
+    return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), flag(free), seat)
+end
+function Protocol.refused(why) return string.pack(ANSWER_FORMAT, REFUSED, Protocol.VERSION, index_of(Protocol.REFUSALS, why), 0, 0) end
 
 function Protocol.decode_answer(data)
     if #data ~= string.packsize(ANSWER_FORMAT) then return nil end
-    local kind, version, value, free = string.unpack(ANSWER_FORMAT, data)
-    if kind == WELCOME and Protocol.ROLES[value] then return { version = version, role = Protocol.ROLES[value], free = free ~= 0 } end
+    local kind, version, value, free, seat = string.unpack(ANSWER_FORMAT, data)
+    if kind == WELCOME and Protocol.ROLES[value] then return { version = version, role = Protocol.ROLES[value], free = free ~= 0, seat = seat } end
     if kind == REFUSED and Protocol.REFUSALS[value] then return { version = version, refused = Protocol.REFUSALS[value] } end
     return nil
 end
 
+-- s.private only for the thief: { wounds, order, open, used, carried, stashed, loot, stashing }.
 function Protocol.snapshot(s)
-    local own, rival = s.own, s.rival
-    return string.pack(SNAPSHOT_FORMAT, SNAPSHOT, s.tick, index_of(Protocol.PHASES, s.phase), index_of(Protocol.RESULTS, s.result), s.round,
-        s.time_left, s.frozen_until, s.swings, s.turn,
+    local own, rival, effects, private = s.own, s.rival, s.effects, s.private
+    local data = string.pack(SNAPSHOT_FORMAT, SNAPSHOT, s.tick, index_of(Protocol.ROLES, s.role), index_of(Protocol.PHASES, s.phase), s.round,
+        s.time_left, s.frozen_until, s.gone, s.turn,
         s.ack, math.max(-127, math.min(127, s.margin)), own.position.x, own.position.y, own.position.z, own.fall, own.height, own.yaw,
-        own.pitch, s.cooldown,
-        rival and 1 or 0, rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
-        rival and rival.height or 0, rival and rival.yaw % 65536 or 0)
+        own.pitch, s.pause, s.blows, effects.stop_until, effects.slow_until, effects.slow, effects.pace, effects.stun_until,
+        flag(rival), rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
+        rival and rival.height or 0, rival and rival.yaw % 65536 or 0, rival and index_of(Protocol.POSES, rival.pose) or 1, rival and rival.blows or 0)
+    if s.role ~= "thief" then return data end
+    return data .. string.pack(PRIVATE_FORMAT, private.wounds, private.order, private.open, private.used, private.carried, private.stashed,
+        private.loot, private.stashing)
 end
 
 function Protocol.decode_snapshot(data)
-    if #data ~= string.packsize(SNAPSHOT_FORMAT) then return nil end
-    local kind, tick, phase, result, round, time_left, frozen_until, swings, turn, ack, margin, x, y, z, fall, height, yaw, pitch, cooldown,
-        has_rival, rx, ry, rz, rheight, ryaw = string.unpack(SNAPSHOT_FORMAT, data)
-    if kind ~= SNAPSHOT or not Protocol.PHASES[phase] or not Protocol.RESULTS[result] then return nil end
-    if not finite(time_left, x, y, z, fall, height, cooldown, rx, ry, rz, rheight) then return nil end
+    local size = string.packsize(SNAPSHOT_FORMAT)
+    if #data ~= size and #data ~= size + string.packsize(PRIVATE_FORMAT) then return nil end
+    local kind, tick, role, phase, round, time_left, frozen_until, gone, turn, ack, margin, x, y, z, fall, height, yaw, pitch, pause, blows,
+        stop_until, slow_until, slow, pace, stun_until, has_rival, rx, ry, rz, rheight, ryaw, pose, rblows = string.unpack(SNAPSHOT_FORMAT, data)
+    if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] then return nil end
+    if not finite(time_left, x, y, z, fall, height, pause, rx, ry, rz, rheight) then return nil end
+    if (Protocol.ROLES[role] == "thief") ~= (#data ~= size) then return nil end
+    local private = nil
+    if #data ~= size then
+        local wounds, order, open, used, carried, stashed, loot, stashing = string.unpack(PRIVATE_FORMAT, data, size + 1)
+        if carried > Protocol.TARGETS then return nil end
+        private = { wounds = wounds, order = order, open = open, used = used, carried = carried, stashed = stashed, loot = loot, stashing = stashing }
+    end
     return {
-        tick = tick, phase = Protocol.PHASES[phase], result = Protocol.RESULTS[result], round = round, time_left = time_left,
-        frozen_until = frozen_until, swings = swings, turn = turn, ack = ack, margin = margin, cooldown = cooldown,
+        tick = tick, role = Protocol.ROLES[role], phase = Protocol.PHASES[phase], round = round, time_left = time_left,
+        frozen_until = frozen_until, gone = gone, turn = turn, ack = ack, margin = margin, pause = pause, blows = blows, private = private,
+        effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until },
         own = { position = vec3(x, y, z), fall = fall, height = height, yaw = yaw, pitch = pitch },
-        rival = has_rival == 1 and { position = vec3(rx, ry, rz), height = rheight, yaw = ryaw } or nil,
+        rival = has_rival == 1 and { position = vec3(rx, ry, rz), height = rheight, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows } or nil,
     }
+end
+
+-- Where a round's small loot lies: { { spot (a number of the map's places), value }, ... }, LOOT of them.
+function Protocol.layout(round, loot)
+    local bytes = { string.char(LAYOUT, round) }
+    for _, thing in ipairs(loot) do bytes[#bytes + 1] = string.char(thing.spot, thing.value) end
+    return table.concat(bytes)
+end
+
+function Protocol.decode_layout(data)
+    if #data ~= 2 + 2 * Protocol.LOOT or data:byte(1) ~= LAYOUT then return nil end
+    local loot = {}
+    for i = 1, Protocol.LOOT do loot[i] = { spot = data:byte(1 + 2 * i), value = data:byte(2 + 2 * i) } end
+    return data:byte(2), loot
+end
+
+function Protocol.event(name, position) return string.pack(EVENT_FORMAT, EVENT, index_of(Protocol.EVENTS, name), position.x, position.y, position.z) end
+
+function Protocol.decode_event(data)
+    if #data ~= string.packsize(EVENT_FORMAT) then return nil end
+    local kind, name, x, y, z = string.unpack(EVENT_FORMAT, data)
+    if kind ~= EVENT or not Protocol.EVENTS[name] or not finite(x, y, z) then return nil end
+    return { name = Protocol.EVENTS[name], position = vec3(x, y, z) }
+end
+
+-- rounds: { { seat (the thief's), score, targets, time, ending }, ... }.
+function Protocol.result(winner, rounds)
+    local parts = { string.pack(RESULT_HEAD, RESULT, winner, #rounds) }
+    for _, r in ipairs(rounds) do
+        parts[#parts + 1] = string.pack(RESULT_ROUND, r.seat, r.score, r.targets, r.time, index_of(Protocol.ENDS, r.ending))
+    end
+    return table.concat(parts)
+end
+
+function Protocol.decode_result(data)
+    local head, each = string.packsize(RESULT_HEAD), string.packsize(RESULT_ROUND)
+    if #data < head then return nil end
+    local kind, winner, count = string.unpack(RESULT_HEAD, data)
+    if kind ~= RESULT or winner > 2 or #data ~= head + count * each then return nil end
+    local rounds = {}
+    for i = 1, count do
+        local seat, score, targets, time, ending = string.unpack(RESULT_ROUND, data, head + (i - 1) * each + 1)
+        if seat < 1 or seat > 2 or not Protocol.ENDS[ending] or not finite(time) then return nil end
+        rounds[i] = { seat = seat, score = score, targets = targets, time = time, ending = Protocol.ENDS[ending] }
+    end
+    return { winner = winner, rounds = rounds }
 end
 
 return Protocol

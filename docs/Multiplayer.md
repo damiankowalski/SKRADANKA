@@ -1,7 +1,8 @@
 # Two players over the network
 
-A prototype: one guard against one thief on a flat test yard (`Scenes/DuelLab.pscene`), each player on his own client, a
-server between them. Step 1 is only moving, chasing and catching; there is no light, sound, loot, stashes or fighting in it.
+A prototype: one guard against one thief on a test map of nine rooms (`Scenes/DuelLab.pscene`), each player on his own client,
+a server between them. The thief steals what was ordered and gets out; the guard has a sword. It has the round's rules and plain
+sounds; light and shadow, hearing through doors, hiding the rival, a lobby and the manor itself are not in it yet.
 The game for one is untouched by it.
 
 ## Playing and testing on one computer
@@ -18,10 +19,12 @@ python3 Tools/Playtest/duel.py match --seeds 10      # bots against bots without
 what happens and saves pictures to `out/duel/drive/`; CTest runs both without a window (`Scene.DuelDrive.*`).
 
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
-trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way. `--round-time 90` sets the round. Close a window to end.
+trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way.
+`--round-time 120` makes the rounds shorter than eight minutes. `--role` is the role of the first round. Close a window to end.
 
-Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's grab, Esc lets the
-mouse go and a click takes it back, - = [ ] and T set how he turns ("Turning").
+Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
+thief's blackjack; the thief: 1 2 3 and Enter for his order, E takes a thing or leaves by an exit, E held uses a stash. Esc lets
+the mouse go and a click takes it back, - = [ ] and T set how he turns ("Turning"). The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
 `--jobs` runs several at once, three processes each. Records and the report go to `out/duel/<date-time>/`.
@@ -32,31 +35,44 @@ By hand it is three programs:
 R="build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/DuelLab.pscene"
 $R --headless --no-render --server 7788
 $R --connect 127.0.0.1:7788 --role thief
-$R --connect 127.0.0.1:7788 --role guard --headless --no-render --bot Scripts/Pvp/Bots/Chaser
+$R --connect 127.0.0.1:7788 --role guard --headless --no-render --bot Scripts/Pvp/Bots/Player
 ```
 
 The server listens on 127.0.0.1 only, so nobody outside this machine reaches it; `--bind <address>` changes that. Nothing is
 encrypted and anyone who can reach the port can take a free role: not ready for the open internet.
 
-## The rules so far
+## The rules
 
-All numbers are in `Scripts/Pvp/Rules.lua`.
+All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)** marks what this prototype chose for itself.
 
 | | Thief | Guard (15% faster) |
 |---|---|---|
 | Crouch / walk / run / sprint, m/s | 1.2 / 1.6 / 3.0 / 5.0 | 1.38 / 1.84 / 3.45 / 5.75 |
 | View | turns to where the mouse points at 180 degrees a second | the same |
 
-* The guard catches with a grab (left mouse): the thief within 1.2 m, within 60 degrees of where the guard looks, nothing solid
-  between them. Being near is not enough. A grab that misses costs 0.8 s before the next. One catch ends the round.
-* **Provisional, waiting for the owner's decision:** the grab is judged by where the thief was on the guard's screen when he
-  pressed, at most 0.2 s back (`catch_rewind`). `--no-rewind` in every mode of `duel.py` (`--set catch_rewind=0` for the
-  server) judges by where the thief is when the grab reaches the server. See "The grab and the delay".
-* The thief wins by staying free for the round (90 s). Both stand still for 2 s before it.
-* The players walk through each other, and nobody jumps.
-
-The angle, the pause after a miss, the length of the round, the countdown and walking through each other are placeholders of
-this prototype, not decisions.
+* **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
+  chooses **(t)**); both stand for 3 s **(t)**; then he has 8 minutes. A round ends when he dies, leaves by an exit, or the time is up.
+* **The sword** (guard, left mouse): 1.2 m, within 60 degrees of where he looks **(t)**, nothing solid between. A touch does
+  nothing. The first wound: a cry, the blade, 20 s of bleeding. The second: the same, and the thief is 15% slower to the end of the
+  round. The third kills him. After a hit the guard stands for 1 s and the thief cannot be wounded. A miss is heard and halves
+  **(t)** the guard's speed for 1 s. A second between blows **(t)**. Wounds do not heal, the marks (one a metre **(t)**) stay.
+* **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
+  front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
+  nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
+* **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
+  **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
+* **Stashes.** Two of the four are open, each for one use. E held for 3 s, standing, hands in everything he carries; let go or
+  wounded **(t)**, he starts again. The guard sees the four places and is told nothing.
+* **Leaving** (E at one of the two exits) banks what he carries, and 200 more when at least one ordered target is out or stashed. Dead
+  or late he loses what he carries; what is stashed counts, without the 200.
+* **The scores** of both rounds are shown when the match is over, not before. A tie goes to more ordered targets, then to the shorter
+  time as the thief, else it is a draw. The next match begins after 20 s **(t)** in the roles then held **(t)**.
+* **The screen** tells a player about himself only. A sign with the distance shows the thief the open stashes and the exits, the guard
+  the four stashes, also through walls **(t)**.
+* **Provisional, waiting for the owner's decision:** a blow is judged by where the other one was on the striker's screen when he
+  pressed, at most 0.2 s back (`blow_rewind`). `--no-rewind` in every mode of `duel.py` (`--set blow_rewind=0` for the server)
+  judges by where he is when the blow reaches the server. See "Blows and the delay".
+* The players walk through each other **(t)**, and nobody jumps **(t)**. Sounds are the game's old ones (**(t)**: `Stage.lua`).
 
 ## Turning
 
@@ -91,9 +107,16 @@ this prototype, not decisions.
 * **Prediction** (`Scripts/Pvp/Client.lua`). A client moves its own character at once. When a snapshot shows the server got
   somewhere else, the client takes the server's state, plays the inputs sent since over it, and eases the picture there.
 * **Interpolation.** The rival is drawn 0.1 s in the past, between two snapshots that have arrived.
-* **The grab** (`Server:try_catch`). Every input says which moment of the rival was on the screen when it was made. The server
-  keeps the thief's last places itself and looks that moment up, never further back than the rule; a client can pick the
-  moment within those 0.2 s, nothing else. A moment before the round or in the future counts as the present.
+* **Blows** (`Server:judge`). Every input says which moment of the rival was on the screen when it was made. The server keeps
+  both players' last places itself and looks that moment up, never further back than the rule; a client can pick the moment
+  within those 0.2 s, nothing else. A moment before the round or in the future counts as the present.
+* **Who is told what** (`Server:send_snapshots`). The thief's order, open stashes, what he carries and his wounds are a part of the
+  snapshot written for him alone; the guard's has no place for it and is the same to the byte whatever the thief does with it (a test
+  compares them). That a thing is gone the guard's client learns when he has its place in view (25 m, 50 degrees either side, no wall
+  between). The scores are sent once, after the last round; until then both ends of a round look alike in the messages.
+* **What holds a player** (standing after a hit, slowed, stunned) comes as "until which tick", so the client predicts it from the
+  moment it knows (`Move.how`). It learns of it a round trip late and is set back by
+  what he walked meanwhile ("Blows and the delay").
 * **The client's clock** runs up to 5% faster or slower so that its inputs reach the server just before their turn.
   Every packet repeats the last ten inputs, so a lost one rarely matters.
 * **The connection** (`Penumbra/Net`): ENet over UDP. `NetRelay` is the bad line: a relay on this machine that delays and drops
@@ -101,43 +124,53 @@ this prototype, not decisions.
 * **Messages** (`Scripts/Pvp/Protocol.lua`) are checked for size and content before use; a connection that keeps sending
   nonsense is closed.
 
-## The grab and the delay
+## Blows and the delay
 
-Bots, 12 matches in each case, 90 s rounds, an M1 Pro (2026-12-27). Ping is the round trip added on purpose; about 20 ms of the
-programs' own frames come on top. All 60 matches were played to the end.
+Eight bot matches in each case (2026-12-27, release, an M1 Pro busy with other work), rounds of up to 8 minutes, blows judged by what
+the striker saw. All 24 were played to the end.
 
-| Ping, jitter, loss | Judged by | Caught / escaped | Grabs that missed | Thief on the screen was old, median | Thief at the catch, median / most |
-|---|---|---|---|---|---|
-| 0 | what the guard saw | 12 / 0 | 0 of 12 | 154 ms | 161 / 173 cm |
-| 60 ms, 10 ms | what the guard saw | 12 / 0 | 0 of 12 | 232 ms | 197 / 207 cm |
-| 60 ms, 10 ms | the present | 12 / 0 | 18 of 30 (60%) | 232 ms | 113 / 118 cm |
-| 120 ms, 15 ms, 2% | what the guard saw | 12 / 0 | 10 of 22 (45%) | 299 ms | 146 / 209 cm |
-| 120 ms, 15 ms, 2% | the present | 8 / 4 | 418 of 426 (98%) | 299 ms | 117 / 119 cm |
+| Added ping, jitter, loss | Round trip measured | Killed / got away | Sword blows without effect | Victim on the screen was old, median | Thief at a hit really was, median / most | Hits only the rewind made | Largest correction |
+|---|---|---|---|---|---|---|---|
+| 0 | 20 ms | 8 / 8 | 0 of 29 | 153 ms | 143 / 169 cm | 25 of 29 | 38 cm |
+| 60, 10, 1% | 91 ms | 11 / 5 | 1 of 37 | 235 ms | 177 / 204 cm | 36 of 36 | 86 cm |
+| 120, 15, 2% | 157 ms | 8 / 8 | 15 of 42 | 301 ms | 187 / 218 cm | 24 of 27 | 111 cm |
 
-* The delay is the picture's (0.1 s of interpolation and the way from the server) and the grab's own way back. From a ping of
-  about 60 ms it is more than the 0.2 s allowed, so part of it stays: at 120 ms the guard still misses grabs that looked good.
-* The price is the thief's: he is caught while he is up to about 2 m away, over a reach of 1.2 m. At a sprint 0.2 s is 1 m.
-* The bots grab the moment the thief is in reach on their screen and never lead him; a person learns to. The numbers show the
-  delay, not the game's balance.
+* The delay is the picture's (0.1 s of interpolation and the way from the server) and the blow's own way back. With 60 ms added it is
+  already more than the 0.2 s allowed; with 120 ms the guard misses blows that looked good.
+* The price is the thief's: he is hit from up to about 2.2 m, over a reach of 1.2 m.
+* The bots strike the moment the other is in reach on their screen and never lead him; a person learns to.
+* The corrections come after a blow: the striker walks on until he learns that he must stand, then is set back by that much.
 
 ## The bots
 
-`Scripts/Pvp/Bots/Chaser.lua` (the guard) and `Runner.lua` (the thief) press keys on a virtual keyboard, so speeds, turning and
-the network bind them as they bind a person (`--bot <module>`). They always know where the other one is and never get tired or
-surprised. They measure the network; **nothing about the game's balance follows from their results.**
+`Scripts/Pvp/Bots/Player.lua` plays whole matches: `Patrol.lua` as the guard, `Burglar.lua` as the thief. They press keys on a
+virtual keyboard, so speeds, turning and the network bind them as they bind a person (`--bot <module>`), and they get the same
+snapshots.
+
+* The guard walks between the targets, stashes and exits, chases what he sees (50 degrees either side, walls in the way, all round
+  within 2.5 m), strikes, and looks where he saw the thief last. *More than a person:* he judges distances exactly, overlooks
+  nothing in view and knows the shortest way. *Less:* he does not follow blood, sounds, or empty places.
+* The thief fetches the ordered targets, stashes one, leaves with the other, takes small loot near his way, runs from the guard
+  and strikes when he comes upon his back. *More than a person:* he sees all round (not through walls), knows exactly which way the
+  guard faces and who reaches a place first, and knows from the start where all the loot lies. *Less:* he does not sneak or hide.
+* They were made to try the rules. **Nothing about the game's balance follows from their results.**
+
+`Bots/Dummy.lua` is the other player in the drives: he stands and lets things happen.
 
 ## What the report says
 
 * *Own position, client against server*: where a player's screen had him for an input, against where the server put him for
-  the same input. Zero is the aim; it grows when inputs come too late.
+  the same input. It is off for a moment after a hit, a miss or a stun, which a client learns of late; else zero is the aim.
 * *Rival as drawn against where he was then*: the interpolation's error.
 * *Rival as drawn is this old* and *against where he is now*: what the delay costs.
-* *When a grab reached the server, the thief on the guard's screen was this old*: the same plus the grab's own way there.
-* *At the catch the thief really was ... from the guard*: what the thief sees of a rewound catch. *Would have missed* counts the
-  catches that only the rewind made.
+* *When such a blow reached the server ... this old*: the same plus the blow's own way there.
+* *At the hits ... really was*: what the one who was hit sees of a rewound blow. *Would have missed* counts the hits that only the
+  rewind made.
 
 ## Known limits
 
-* The server tells each client where the other player is at all times. A stealth game has to keep back what a player could not
-  see or hear, or a modified client shows it.
+* The server tells each client where the other player is and what he does (standing at a stash too) at all times, but for a stunned
+  guard, and both where the small loot lies. A
+  stealth game has to keep back what a player could not see or hear, or a modified client shows it: step 3.
+* Nothing yet tries a round that runs its full eight minutes between bots: theirs end sooner. The end by time is tested with the clock nearly run out.
 * The server still opens a graphics device at the start (it draws nothing), and builds for Windows and macOS only.

@@ -18,7 +18,7 @@ Controls.SPEED_KEYS = { Minus = -15, Equal = 15 }           -- slower, faster: d
 function Controls.per_count(cm) return Rules.UNITS / (cm / 2.54 * Controls.DPI) end
 
 function Controls.new(source)
-    return setmetatable({ source = source, dx = 0, dy = 0, crouch = false, catch = false, cm = Controls.TURN_CM }, Controls)
+    return setmetatable({ source = source, dx = 0, dy = 0, crouch = false, strike = false, use = false, cm = Controls.TURN_CM }, Controls)
 end
 
 -- Sets the sensitivity, within its range; true when that changed it.
@@ -41,7 +41,8 @@ function Controls:read()
     local dx, dy = self.source.mouse_motion()
     self.dx, self.dy = self.dx + dx, self.dy + dy
     if self.source.key_pressed("C") then self.crouch = not self.crouch end -- down, and again up
-    if self.source.mouse_pressed("Left") then self.catch = true end
+    if self.source.mouse_pressed("Left") then self.strike = true end
+    if self.source.key_pressed("E") then self.use = true end
 end
 
 -- Every tick: the buttons held or pressed since the last one, and how far the hand turned (view units, yaw and pitch).
@@ -62,11 +63,12 @@ function Controls:take(view)
     add(running, Protocol.RUN)
     add(running and key("LeftAlt"), Protocol.SPRINT)
     add(self.crouch, Protocol.CROUCH)
-    add(self.catch, Protocol.CATCH)
+    add(self.strike, Protocol.STRIKE)
+    add(self.use or key("E"), Protocol.USE)
     -- Whole units now, the rest of a unit with the next tick: rounded away, slow turning would come out shorter than fast.
     local each = Controls.per_count(self.cm)
     local yaw, pitch = math.floor(-self.dx * each + 0.5), math.floor(-self.dy * each + 0.5)
-    self.dx, self.dy, self.catch = self.dx + yaw / each, self.dy + pitch / each, false
+    self.dx, self.dy, self.strike, self.use = self.dx + yaw / each, self.dy + pitch / each, false, false
     return buttons, yaw, pitch
 end
 

@@ -27,6 +27,7 @@ function Client.new(world, source, wanted_role)
         world = world, controls = Controls.new(source), look = Look.new(), wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
+        order = 0, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
         turn_free = false, turn_asked = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
@@ -37,20 +38,54 @@ function Client:is_frozen(seq)
     return s.tick + (seq - s.ack) < s.frozen_until -- the server's tick when this input's turn comes
 end
 
--- The moment of the server's time at which he is being shown the rival, for the guard's grab (Server:try_catch).
+-- The moment of the server's time at which he is being shown the rival, for a blow (Server:seen).
 function Client:seen() return Protocol.seen(self.rival and self.rival.tick or self.snapshot.tick) end
 
--- What his own movement depends on at an input's turn (Move.step).
-function Client:how(seq) return { turn = self.snapshot.turn, frozen = self:is_frozen(seq) } end
+-- What his own movement depends on at an input's turn (Move.how), as far as the last snapshot tells. The server reckons alike.
+function Client:how(seq, state, input)
+    local s = self.snapshot
+    local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
+    local busy = self.role == "thief" and s.phase == "playing" and not frozen and input.buttons & Protocol.USE ~= 0
+        and self.world:stash_for(state.position, s.private) ~= nil
+    return Move.how(s.turn, tick, s.effects, frozen, busy)
+end
+
+-- Without his senses, at the newest input's turn.
+function Client:is_asleep()
+    local s = self.snapshot
+    return s.phase == "playing" and s.tick + (self.seq - s.ack) < s.effects.stun_until
+end
+
+function Client:own_pose()
+    local private = self.snapshot.private
+    if private and private.wounds >= Rules.deadly_wounds then return "dead" end
+    if self:is_asleep() then return "stunned" end
+    return private and private.stashing > 0 and "stashing" or "normal"
+end
+
+-- The thief's order: 1, 2 and 3 mark a target or take the mark off, Enter sends it.
+function Client:choose_keys()
+    if self.role ~= "thief" or self.snapshot.phase ~= "choosing" then return end
+    for i = 1, Protocol.TARGETS do
+        local bit = 1 << (i - 1)
+        if self.controls.source.key_pressed(tostring(i)) and (self.order & bit ~= 0 or Protocol.count(self.order, Protocol.TARGETS) < Rules.order_size) then
+            self.order = self.order ~ bit
+        end
+    end
+    if self.controls.source.key_pressed("Enter") and Protocol.count(self.order, Protocol.TARGETS) == Rules.order_size then
+        net.send(SERVER, Protocol.choose(self.order), true)
+    end
+end
 
 function Client:step()
     self.seq = self.seq + 1
     local state = self.state
     local buttons, yaw, pitch = self.controls:take(self:view())
+    if self:is_asleep() then self.look:rest(state) end
     local wanted_yaw, wanted_pitch = self.look:move(state, yaw, pitch)
     local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch, seen = self:seen() }
     self.previous = state
-    self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:how(self.seq))
+    self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:how(self.seq, state, input))
     self.history[self.seq] = { input = input, state = self.state }
     if playtest.enabled() then
         local p = self.state.position
@@ -78,7 +113,8 @@ local function differs(a, b)
 end
 
 function Client:reconcile(s)
-    if self.state and self.snapshot_round ~= s.round then
+    local place = s.round .. s.role .. tostring(s.phase == "waiting")
+    if self.state and self.place ~= place then
         -- Put back at the start. What was asked for before he knew wants the old direction: the server passes over it
         -- (Server:view_of), and so does what is played again here.
         for seq = s.ack + 1, self.seq do
@@ -87,7 +123,7 @@ function Client:reconcile(s)
         end
         self.look:rest(s.own)
     end
-    self.snapshot_round = s.round
+    self.place = place
     local entry = self.history[s.ack]
     for seq in pairs(self.history) do
         if seq <= s.ack and seq <= self.seq - RESEND then self.history[seq] = nil end
@@ -108,7 +144,7 @@ function Client:reconcile(s)
         local later = self.history[seq]
         if later then
             previous = state
-            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:how(seq))
+            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:how(seq, previous, later.input))
             later.state = state
         end
     end
@@ -153,15 +189,14 @@ function Client:on_snapshot(s)
     if self.snapshot and s.tick <= self.snapshot.tick then return end
     local last = self.snapshot
     self.snapshot = s
+    if self.role ~= s.role or not last then -- the roles swap after a round
+        self.role = s.role
+        if self.on_role then self.on_role(s.role) end
+    end
     self.stats.snapshots = self.stats.snapshots + 1
     self:reconcile(s)
     self:keep_ahead(s)
-    if last and s.swings ~= last.swings then self.swung = true end
-    if last and s.result ~= last.result and s.result ~= "none" then
-        self.last_result = s.result
-        playtest.record({ type = "seen_result", result = s.result, round = s.round })
-        log.info("round", s.round, "over:", s.result)
-    end
+    if s.phase == "choosing" and (not last or last.phase ~= "choosing") then self.order = 0 end
 
     local arrived = s.tick * Rules.TICK - self.clock
     if not self.offset or math.abs(arrived - self.offset) > 0.25 then self.offset = arrived end
@@ -183,12 +218,27 @@ function Client:on_message(data)
     elseif kind == "welcome" or kind == "refused" then
         local answer = Protocol.decode_answer(data)
         if answer and answer.role and not self.role then
-            self.role, self.turn_free, self.status = answer.role, answer.free, "playing"
+            self.role, self.turn_free, self.seat, self.status = answer.role, answer.free, answer.seat, "playing"
             playtest.record({ type = "joined", role = self.role, clock = net.clock() })
             log.info("playing the", self.role)
         elseif answer and answer.refused then
             self.status, self.why = "refused", answer.refused
             log.error("the server refused us:", answer.refused)
+        end
+    elseif kind == "event" then
+        self.events[#self.events + 1] = Protocol.decode_event(data)
+    elseif kind == "layout" then
+        local round, loot = Protocol.decode_layout(data)
+        if round then
+            self.loot_round, self.loot, self.result = round, loot, nil
+            self.events[#self.events + 1] = { name = "layout" }
+        end
+    elseif kind == "result" then
+        self.result = Protocol.decode_result(data)
+        if self.result then
+            self.last_result = self.result.winner
+            playtest.record({ type = "seen_result", winner = self.result.winner, rounds = self.result.rounds })
+            log.info("the match is over: winner", self.result.winner)
         end
     end
 end
@@ -221,6 +271,7 @@ function Client:interpolate_rival()
         position = a.state.position:lerp(b.state.position, t),
         height = a.state.height + (b.state.height - a.state.height) * t,
         yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
+        pose = b.state.pose, blows = b.state.blows,
         tick = (a.time + (b.time - a.time) * t) / Rules.TICK,
     }
     if playtest.enabled() and self.snapshot.phase == "playing" then
@@ -248,16 +299,18 @@ end
 -- What the player sees, for a bot.
 function Client:view()
     local s = self.snapshot
-    return { role = self.role, own = self.state, aim = self.look.yaw or self.state.yaw, rival = self.rival, phase = s and s.phase, frozen = s and self:is_frozen(self.seq),
-        cooldown = s and s.cooldown or 0, tick = self.seq }
+    return { role = self.role, own = self.state, aim = self.look.yaw or self.state.yaw, rival = self.rival, phase = s.phase,
+        frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
+        private = s.private, gone = s.gone, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
 function Client:update(dt)
     self.clock = self.clock + dt
-    self.swung = false
+    self.events = {}
     self:poll()
     if self.status ~= "playing" or not self.snapshot then return end
     self.controls:frame()
+    self:choose_keys()
     self:interpolate_rival()
     self.pending = self.pending + dt * self.rate
     local ticks = 0
@@ -288,7 +341,7 @@ end
 
 function Client:record_end()
     local s = self.stats
-    playtest.record({ type = "end", role = self.role, status = self.status, result = self.last_result, corrections = s.corrections,
+    playtest.record({ type = "end", role = self.role, status = self.status, winner = self.last_result, corrections = s.corrections,
         max_error = s.max_error, snaps = s.snaps, skipped = s.skipped, snapshots = s.snapshots, rtt = self.rtt, stats = net.stats() })
 end
 

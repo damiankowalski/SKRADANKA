@@ -1,5 +1,5 @@
 -- A bot's virtual keyboard and mouse: the functions of the input table that Scripts/Pvp/Controls.lua reads, and the two
--- things every bot does with them, turning the view and walking a path. A bot sets keys, never positions, so it is bound
+-- things every bot does with them, turning the view and walking a path, and what it can see. A bot sets keys, never positions, so it is bound
 -- by the same speeds, the same turning limit and the same network as a person.
 local Controls = require("Scripts/Pvp/Controls")
 local Rules = require("Scripts/Pvp/Rules")
@@ -11,6 +11,24 @@ local CORNER = 0.35   -- metres: a path's corner counts as reached this close
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
 
 function Keys.yaw_to(from, to) return math.deg(math.atan(from.x - to.x, from.z - to.z)) end
+
+-- Where to stand for a thing that stands on something: the nearest floor.
+function Keys.floor(point) return nav.closest_point(vec3(point.x, 0, point.z), 2) or point end
+
+-- Does he see the other one: within `half` degrees of where he looks and nothing solid between? 180 is all round, which the
+-- camera behind his back nearly gives a person.
+function Keys.sees(view, half)
+    local rival = view.rival
+    if not rival or rival.pose == "dead" then return false end
+    local own = view.own
+    if Keys.off(own, rival.position) > half then return false end
+    return view.world:clear(own.position + vec3(0, 1.6, 0), rival.position + vec3(0, rival.height * 0.7, 0))
+end
+
+-- Degrees between where somebody looks and a point.
+function Keys.off(state, point)
+    return math.abs(Rules.degrees(Rules.turn(state.yaw, Rules.units(Keys.yaw_to(state.position, point)) % Rules.UNITS)))
+end
 
 -- The bot's own random numbers (xorshift32), apart from math.random.
 function Keys.random(seed)
@@ -58,6 +76,18 @@ function Keys.new(seed)
         if math.abs(off) > 112.5 then keys.held.S = true end
         if off > 22.5 and off < 157.5 then keys.held.A = true end
         if off < -22.5 and off > -157.5 then keys.held.D = true end
+    end
+    function keys.press(name) keys.pressed[name] = true end
+    -- Walks to a point by the shortest way, looking along it; true once there.
+    function keys.walk(view, point, sprint)
+        if Keys.flat(point - view.own.position):length() < CORNER then
+            keys.stand()
+            return true
+        end
+        local corner = keys.corner(view, point, 60)
+        keys.look(view, Keys.yaw_to(view.own.position, corner))
+        keys.go(view, corner, sprint)
+        return false
     end
     function keys.stand() keys.held = {} end
 

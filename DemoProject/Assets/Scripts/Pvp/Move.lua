@@ -38,11 +38,21 @@ function Move.speed(role, buttons, crouched)
     return role == "guard" and speed * Rules.guard_factor or speed
 end
 
--- The state a tick later. how: { turn (units a tick), frozen (he stands, before a
--- round and after it, but looks about) }.
+-- What holds a player at a server tick, from the marks the server leaves on him (Server.lua, `effects`: until which tick he
+-- stands or is slowed or has no senses, and the percent his wounds leave him). frozen: before a round and after it; busy: he
+-- is at a stash.
+function Move.how(turn, tick, effects, frozen, busy)
+    local percent = effects.pace
+    if tick < effects.slow_until then percent = percent * effects.slow / 100 end
+    return { turn = turn, frozen = frozen or busy or tick < effects.stop_until, asleep = tick < effects.stun_until, speed = percent / 100 }
+end
+
+-- The state a tick later. how: { turn (units a tick), frozen (he stands but looks about), asleep (he does not even that),
+-- speed (a part of his own) }.
 function Move.step(entity, role, state, input, how)
-    local yaw, pitch = Move.look(state.yaw, state.pitch, input.yaw, input.pitch, how.turn)
-    local buttons = how.frozen and 0 or input.buttons
+    local yaw, pitch = state.yaw, state.pitch
+    if not how.asleep then yaw, pitch = Move.look(yaw, pitch, input.yaw, input.pitch, how.turn) end
+    local buttons = (how.frozen or how.asleep) and input.buttons & Protocol.CROUCH or input.buttons
     local angle = math.rad(Rules.degrees(yaw))
     local forward, right = vec3(-math.sin(angle), 0, -math.cos(angle)), vec3(math.cos(angle), 0, -math.sin(angle))
     local move = vec3(0, 0, 0)
@@ -50,7 +60,7 @@ function Move.step(entity, role, state, input, how)
     if buttons & Protocol.BACK ~= 0 then move = move - forward end
     if buttons & Protocol.RIGHT ~= 0 then move = move + right end
     if buttons & Protocol.LEFT ~= 0 then move = move - right end
-    if move:length() > 0.01 then move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) end
+    if move:length() > 0.01 then move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) * how.speed end
     local wanted = buttons & Protocol.CROUCH ~= 0 and Rules.crouch_height or Rules.stand_height
     local position, fall, height = character.simulate(entity, state.position, state.fall, state.height, move, wanted)
     return { position = position, fall = fall, height = height, yaw = yaw, pitch = pitch }

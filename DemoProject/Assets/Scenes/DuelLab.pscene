@@ -90,11 +90,11 @@
         "Transform": {
           "Translation": [
             0,
-            14,
-            22
+            30,
+            24
           ],
           "Rotation": [
-            -35,
+            -55,
             0,
             0
           ],
@@ -153,9 +153,9 @@
             0
           ],
           "Scale": [
-            36.0,
+            46,
             1,
-            36.0
+            34
           ]
         },
         "Mesh": {
@@ -163,9 +163,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.24,
-            0.23,
-            0.21,
+            0.2,
+            0.19,
+            0.18,
             1.0
           ],
           "Roughness": 0.85,
@@ -191,13 +191,13 @@
       "ID": "1005",
       "Components": {
         "Tag": {
-          "Tag": "WallNorth"
+          "Tag": "Wall1"
         },
         "Transform": {
           "Translation": [
-            0,
+            0.0,
             1.5,
-            -18.0
+            -16.0
           ],
           "Rotation": [
             0,
@@ -205,9 +205,9 @@
             0
           ],
           "Scale": [
-            36.0,
+            44.0,
             3.0,
-            0.6
+            0.4
           ]
         },
         "Mesh": {
@@ -243,13 +243,13 @@
       "ID": "1006",
       "Components": {
         "Tag": {
-          "Tag": "WallSouth"
+          "Tag": "Wall2"
         },
         "Transform": {
           "Translation": [
-            0,
+            0.0,
             1.5,
-            18.0
+            16.0
           ],
           "Rotation": [
             0,
@@ -257,9 +257,9 @@
             0
           ],
           "Scale": [
-            36.0,
+            44.0,
             3.0,
-            0.6
+            0.4
           ]
         },
         "Mesh": {
@@ -295,13 +295,13 @@
       "ID": "1007",
       "Components": {
         "Tag": {
-          "Tag": "WallEast"
+          "Tag": "Wall3"
         },
         "Transform": {
           "Translation": [
-            18.0,
+            -22.0,
             1.5,
-            0
+            0.0
           ],
           "Rotation": [
             0,
@@ -309,9 +309,9 @@
             0
           ],
           "Scale": [
-            0.6,
+            0.4,
             3.0,
-            36.0
+            32.0
           ]
         },
         "Mesh": {
@@ -347,13 +347,13 @@
       "ID": "1008",
       "Components": {
         "Tag": {
-          "Tag": "WallWest"
+          "Tag": "Wall4"
         },
         "Transform": {
           "Translation": [
-            -18.0,
+            22.0,
             1.5,
-            0
+            0.0
           ],
           "Rotation": [
             0,
@@ -361,9 +361,9 @@
             0
           ],
           "Scale": [
-            0.6,
+            0.4,
             3.0,
-            36.0
+            32.0
           ]
         },
         "Mesh": {
@@ -399,13 +399,13 @@
       "ID": "1009",
       "Components": {
         "Tag": {
-          "Tag": "Wall0"
+          "Tag": "Wall5"
         },
         "Transform": {
           "Translation": [
-            0,
-            1.25,
-            0
+            -7.5,
+            1.5,
+            -15.05
           ],
           "Rotation": [
             0,
@@ -413,9 +413,9 @@
             0
           ],
           "Scale": [
-            7,
-            2.5,
-            0.6
+            0.4,
+            3.0,
+            1.9000000000000004
           ]
         },
         "Mesh": {
@@ -423,9 +423,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.5,
-            0.45,
-            0.38,
+            0.42,
+            0.33,
+            0.27,
             1.0
           ],
           "Roughness": 0.85,
@@ -451,13 +451,13 @@
       "ID": "1010",
       "Components": {
         "Tag": {
-          "Tag": "Wall1"
+          "Tag": "Lintel5"
         },
         "Transform": {
           "Translation": [
-            -9,
-            1.25,
-            -5
+            -7.5,
+            2.75,
+            -13.0
           ],
           "Rotation": [
             0,
@@ -465,9 +465,9 @@
             0
           ],
           "Scale": [
-            0.6,
-            2.5,
-            7
+            0.4,
+            0.5,
+            2.2
           ]
         },
         "Mesh": {
@@ -475,9 +475,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.5,
-            0.45,
-            0.38,
+            0.42,
+            0.33,
+            0.27,
             1.0
           ],
           "Roughness": 0.85,
@@ -503,13 +503,13 @@
       "ID": "1011",
       "Components": {
         "Tag": {
-          "Tag": "Wall2"
+          "Tag": "Wall6"
         },
         "Transform": {
           "Translation": [
-            9,
-            1.25,
-            5
+            -7.5,
+            1.5,
+            -8.7
           ],
           "Rotation": [
             0,
@@ -517,9 +517,9 @@
             0
           ],
           "Scale": [
-            0.6,
-            2.5,
-            7
+            0.4,
+            3.0,
+            6.4
           ]
         },
         "Mesh": {
@@ -527,9 +527,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.5,
-            0.45,
-            0.38,
+            0.42,
+            0.33,
+            0.27,
             1.0
           ],
           "Roughness": 0.85,
@@ -555,13 +555,13 @@
       "ID": "1012",
       "Components": {
         "Tag": {
-          "Tag": "Wall3"
+          "Tag": "Wall7"
         },
         "Transform": {
           "Translation": [
-            -8,
-            1.25,
-            9
+            -7.5,
+            1.5,
+            -4.6
           ],
           "Rotation": [
             0,
@@ -569,9 +569,9 @@
             0
           ],
           "Scale": [
-            6,
-            2.5,
-            0.6
+            0.4,
+            3.0,
+            1.7999999999999998
           ]
         },
         "Mesh": {
@@ -580,8 +580,8 @@
         "Material": {
           "BaseColor": [
             0.5,
-            0.45,
-            0.38,
+            0.42,
+            0.28,
             1.0
           ],
           "Roughness": 0.85,
@@ -607,13 +607,13 @@
       "ID": "1013",
       "Components": {
         "Tag": {
-          "Tag": "Wall4"
+          "Tag": "Lintel7"
         },
         "Transform": {
           "Translation": [
-            8,
-            1.25,
-            -9
+            -7.5,
+            2.75,
+            -2.6
           ],
           "Rotation": [
             0,
@@ -621,9 +621,9 @@
             0
           ],
           "Scale": [
-            6,
-            2.5,
-            0.6
+            0.4,
+            0.5,
+            2.2
           ]
         },
         "Mesh": {
@@ -632,8 +632,8 @@
         "Material": {
           "BaseColor": [
             0.5,
-            0.45,
-            0.38,
+            0.42,
+            0.28,
             1.0
           ],
           "Roughness": 0.85,
@@ -659,13 +659,13 @@
       "ID": "1014",
       "Components": {
         "Tag": {
-          "Tag": "Pillar0"
+          "Tag": "Wall8"
         },
         "Transform": {
           "Translation": [
-            -4,
+            -7.5,
             1.5,
-            -10
+            0.19999999999999996
           ],
           "Rotation": [
             0,
@@ -673,9 +673,9 @@
             0
           ],
           "Scale": [
-            1.2,
+            0.4,
             3.0,
-            1.2
+            3.4
           ]
         },
         "Mesh": {
@@ -683,9 +683,9 @@
         },
         "Material": {
           "BaseColor": [
+            0.5,
             0.42,
-            0.4,
-            0.37,
+            0.28,
             1.0
           ],
           "Roughness": 0.85,
@@ -711,13 +711,13 @@
       "ID": "1015",
       "Components": {
         "Tag": {
-          "Tag": "Pillar1"
+          "Tag": "Lintel8"
         },
         "Transform": {
           "Translation": [
-            4,
-            1.5,
-            10
+            -7.5,
+            2.75,
+            3.0
           ],
           "Rotation": [
             0,
@@ -725,9 +725,9 @@
             0
           ],
           "Scale": [
-            1.2,
-            3.0,
-            1.2
+            0.4,
+            0.5,
+            2.2
           ]
         },
         "Mesh": {
@@ -735,9 +735,9 @@
         },
         "Material": {
           "BaseColor": [
+            0.5,
             0.42,
-            0.4,
-            0.37,
+            0.28,
             1.0
           ],
           "Roughness": 0.85,
@@ -763,13 +763,13 @@
       "ID": "1016",
       "Components": {
         "Tag": {
-          "Tag": "Pillar2"
+          "Tag": "Wall9"
         },
         "Transform": {
           "Translation": [
-            -13,
+            -7.5,
             1.5,
-            3
+            4.8
           ],
           "Rotation": [
             0,
@@ -777,9 +777,9 @@
             0
           ],
           "Scale": [
-            1.2,
+            0.4,
             3.0,
-            1.2
+            1.4000000000000004
           ]
         },
         "Mesh": {
@@ -787,9 +787,9 @@
         },
         "Material": {
           "BaseColor": [
+            0.5,
             0.42,
-            0.4,
-            0.37,
+            0.28,
             1.0
           ],
           "Roughness": 0.85,
@@ -815,13 +815,13 @@
       "ID": "1017",
       "Components": {
         "Tag": {
-          "Tag": "Pillar3"
+          "Tag": "Wall10"
         },
         "Transform": {
           "Translation": [
-            13,
+            -7.5,
             1.5,
-            -3
+            8.5
           ],
           "Rotation": [
             0,
@@ -829,9 +829,9 @@
             0
           ],
           "Scale": [
-            1.2,
+            0.4,
             3.0,
-            1.2
+            6.0
           ]
         },
         "Mesh": {
@@ -839,9 +839,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.42,
-            0.4,
-            0.37,
+            0.33,
+            0.32,
+            0.31,
             1.0
           ],
           "Roughness": 0.85,
@@ -867,13 +867,13 @@
       "ID": "1018",
       "Components": {
         "Tag": {
-          "Tag": "Pillar4"
+          "Tag": "Lintel10"
         },
         "Transform": {
           "Translation": [
-            -3,
-            1.5,
-            5
+            -7.5,
+            2.75,
+            12.6
           ],
           "Rotation": [
             0,
@@ -881,9 +881,9 @@
             0
           ],
           "Scale": [
-            1.2,
-            3.0,
-            1.2
+            0.4,
+            0.5,
+            2.2
           ]
         },
         "Mesh": {
@@ -891,9 +891,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.42,
-            0.4,
-            0.37,
+            0.33,
+            0.32,
+            0.31,
             1.0
           ],
           "Roughness": 0.85,
@@ -919,13 +919,13 @@
       "ID": "1019",
       "Components": {
         "Tag": {
-          "Tag": "Pillar5"
+          "Tag": "Wall11"
         },
         "Transform": {
           "Translation": [
-            3,
+            -7.5,
             1.5,
-            -5
+            14.85
           ],
           "Rotation": [
             0,
@@ -933,9 +933,9 @@
             0
           ],
           "Scale": [
-            1.2,
+            0.4,
             3.0,
-            1.2
+            2.3000000000000007
           ]
         },
         "Mesh": {
@@ -943,9 +943,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.42,
-            0.4,
-            0.37,
+            0.33,
+            0.32,
+            0.31,
             1.0
           ],
           "Roughness": 0.85,
@@ -971,13 +971,13 @@
       "ID": "1020",
       "Components": {
         "Tag": {
-          "Tag": "Pillar6"
+          "Tag": "Wall12"
         },
         "Transform": {
           "Translation": [
-            -13,
+            7.5,
             1.5,
-            -13
+            -12.85
           ],
           "Rotation": [
             0,
@@ -985,9 +985,9 @@
             0
           ],
           "Scale": [
-            1.2,
+            0.4,
             3.0,
-            1.2
+            6.300000000000001
           ]
         },
         "Mesh": {
@@ -995,9 +995,9 @@
         },
         "Material": {
           "BaseColor": [
-            0.42,
+            0.46,
+            0.44,
             0.4,
-            0.37,
             1.0
           ],
           "Roughness": 0.85,
@@ -1023,13 +1023,2217 @@
       "ID": "1021",
       "Components": {
         "Tag": {
-          "Tag": "Pillar7"
+          "Tag": "Lintel12"
         },
         "Transform": {
           "Translation": [
-            13,
+            7.5,
+            2.75,
+            -8.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            0.5,
+            2.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.46,
+            0.44,
+            0.4,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1022",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall13"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
             1.5,
-            13
+            -6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            3.0,
+            2.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.46,
+            0.44,
+            0.4,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1023",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall14"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            1.5,
+            -2.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            3.0,
+            6.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1024",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel14"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            2.75,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            0.5,
+            2.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1025",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall15"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            1.5,
+            4.3
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            3.0,
+            2.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1026",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall16"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            1.5,
+            6.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            3.0,
+            2.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1027",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel16"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            2.75,
+            8.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            0.5,
+            2.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1028",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall17"
+        },
+        "Transform": {
+          "Translation": [
+            7.5,
+            1.5,
+            12.85
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.4,
+            3.0,
+            6.300000000000001
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1029",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall18"
+        },
+        "Transform": {
+          "Translation": [
+            -20.05,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.8999999999999986,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.5,
+            0.42,
+            0.28,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1030",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel18"
+        },
+        "Transform": {
+          "Translation": [
+            -17.0,
+            2.75,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.5,
+            0.42,
+            0.28,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1031",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall19"
+        },
+        "Transform": {
+          "Translation": [
+            -11.7,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            8.4,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.5,
+            0.42,
+            0.28,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1032",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall20"
+        },
+        "Transform": {
+          "Translation": [
+            -5.9,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.1999999999999993,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1033",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel20"
+        },
+        "Transform": {
+          "Translation": [
+            -3.2,
+            2.75,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1034",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall21"
+        },
+        "Transform": {
+          "Translation": [
+            0.6000000000000001,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            5.4,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1035",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel21"
+        },
+        "Transform": {
+          "Translation": [
+            4.4,
+            2.75,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1036",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall22"
+        },
+        "Transform": {
+          "Translation": [
+            6.5,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.0,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.41,
+            0.33,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1037",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall23"
+        },
+        "Transform": {
+          "Translation": [
+            11.7,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            8.4,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.45,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1038",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel23"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            2.75,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.45,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1039",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall24"
+        },
+        "Transform": {
+          "Translation": [
+            20.05,
+            1.5,
+            -5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.8999999999999986,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.45,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1040",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall25"
+        },
+        "Transform": {
+          "Translation": [
+            -17.55,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            8.9,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.33,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1041",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel25"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            2.75,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.33,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1042",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall26"
+        },
+        "Transform": {
+          "Translation": [
+            -9.2,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.4000000000000004,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.33,
+            0.32,
+            0.31,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1043",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall27"
+        },
+        "Transform": {
+          "Translation": [
+            -2.8,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            9.4,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1044",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel27"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            2.75,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1045",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall28"
+        },
+        "Transform": {
+          "Translation": [
+            5.8,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.4000000000000004,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.48,
+            0.45,
+            0.38,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1046",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall29"
+        },
+        "Transform": {
+          "Translation": [
+            9.45,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            3.9000000000000004,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.4,
+            0.36,
+            0.46,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1047",
+      "Components": {
+        "Tag": {
+          "Tag": "Lintel29"
+        },
+        "Transform": {
+          "Translation": [
+            12.5,
+            2.75,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.2,
+            0.5,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.4,
+            0.36,
+            0.46,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1048",
+      "Components": {
+        "Tag": {
+          "Tag": "Wall30"
+        },
+        "Transform": {
+          "Translation": [
+            17.8,
+            1.5,
+            5.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            8.4,
+            3.0,
+            0.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.4,
+            0.36,
+            0.46,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1049",
+      "Components": {
+        "Tag": {
+          "Tag": "Room1"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1050",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp1"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            5.0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1051",
+      "Components": {
+        "Tag": {
+          "Tag": "Room2"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1052",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp2"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            5.0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1053",
+      "Components": {
+        "Tag": {
+          "Tag": "Room3"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1054",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp3"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            5.0,
+            -10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1055",
+      "Components": {
+        "Tag": {
+          "Tag": "Room4"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1056",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp4"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            5.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1057",
+      "Components": {
+        "Tag": {
+          "Tag": "Room5"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1058",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp5"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1059",
+      "Components": {
+        "Tag": {
+          "Tag": "Room6"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1060",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp6"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            5.0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1061",
+      "Components": {
+        "Tag": {
+          "Tag": "Room7"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1062",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp7"
+        },
+        "Transform": {
+          "Translation": [
+            -14.75,
+            5.0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1063",
+      "Components": {
+        "Tag": {
+          "Tag": "Room8"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1064",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp8"
+        },
+        "Transform": {
+          "Translation": [
+            0.0,
+            5.0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1065",
+      "Components": {
+        "Tag": {
+          "Tag": "Room9"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1066",
+      "Components": {
+        "Tag": {
+          "Tag": "Lamp9"
+        },
+        "Transform": {
+          "Translation": [
+            14.75,
+            5.0,
+            10.75
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "PointLight": {
+          "Color": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "Intensity": 30.0,
+          "Range": 14.0,
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1067",
+      "Components": {
+        "Tag": {
+          "Tag": "Table1"
+        },
+        "Transform": {
+          "Translation": [
+            -15.0,
+            0.4,
+            -8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.8,
+            1.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1068",
+      "Components": {
+        "Tag": {
+          "Tag": "Table2"
+        },
+        "Transform": {
+          "Translation": [
+            -4.0,
+            0.4,
+            -9.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.0,
+            0.8,
+            2.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1069",
+      "Components": {
+        "Tag": {
+          "Tag": "Table3"
+        },
+        "Transform": {
+          "Translation": [
+            13.0,
+            0.4,
+            -11.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.8,
+            1.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1070",
+      "Components": {
+        "Tag": {
+          "Tag": "Table4"
+        },
+        "Transform": {
+          "Translation": [
+            -14.0,
+            0.4,
+            -1.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.6,
+            0.8,
+            1.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1071",
+      "Components": {
+        "Tag": {
+          "Tag": "Table5"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0.4,
+            0.5
           ],
           "Rotation": [
             0,
@@ -1038,7 +3242,267 @@
           ],
           "Scale": [
             1.2,
+            0.8,
+            2.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1072",
+      "Components": {
+        "Tag": {
+          "Tag": "Table6"
+        },
+        "Transform": {
+          "Translation": [
+            -17.5,
+            0.4,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.0,
+            0.8,
+            2.4
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1073",
+      "Components": {
+        "Tag": {
+          "Tag": "Table7"
+        },
+        "Transform": {
+          "Translation": [
+            -3.5,
+            0.4,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.8,
+            1.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1074",
+      "Components": {
+        "Tag": {
+          "Tag": "Table8"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0.4,
+            11.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.0,
+            0.8,
+            2.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.36,
+            0.25,
+            0.15,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1075",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover1"
+        },
+        "Transform": {
+          "Translation": [
+            -11.0,
+            1.1,
+            -11.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.8,
+            2.2,
+            3.0
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1076",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover2"
+        },
+        "Transform": {
+          "Translation": [
             3.0,
+            1.3,
+            -11.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.2,
+            2.6,
             1.2
           ]
         },
@@ -1072,16 +3536,16 @@
       }
     },
     {
-      "ID": "1022",
+      "ID": "1077",
       "Components": {
         "Tag": {
-          "Tag": "Lamp0"
+          "Tag": "Cover3"
         },
         "Transform": {
           "Translation": [
-            -12,
-            5.5,
-            -12
+            17.5,
+            1.1,
+            -9.0
           ],
           "Rotation": [
             0,
@@ -1089,165 +3553,1903 @@
             0
           ],
           "Scale": [
-            1,
-            1,
-            1
+            0.8,
+            2.2,
+            3.0
           ]
         },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.75,
-            0.45
-          ],
-          "Intensity": 40.0,
-          "Range": 20.0,
-          "CastShadows": false
-        }
-      }
-    },
-    {
-      "ID": "1023",
-      "Components": {
-        "Tag": {
-          "Tag": "Lamp1"
+        "Mesh": {
+          "Mesh": "builtin:cube"
         },
-        "Transform": {
-          "Translation": [
-            12,
-            5.5,
-            -12
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            0.6,
-            0.75,
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
             1.0
           ],
-          "Intensity": 40.0,
-          "Range": 20.0,
-          "CastShadows": false
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
         }
       }
     },
     {
-      "ID": "1024",
+      "ID": "1078",
       "Components": {
         "Tag": {
-          "Tag": "Lamp2"
+          "Tag": "Cover4"
         },
         "Transform": {
           "Translation": [
-            -12,
-            5.5,
-            12
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            0.6,
-            0.75,
-            1.0
-          ],
-          "Intensity": 40.0,
-          "Range": 20.0,
-          "CastShadows": false
-        }
-      }
-    },
-    {
-      "ID": "1025",
-      "Components": {
-        "Tag": {
-          "Tag": "Lamp3"
-        },
-        "Transform": {
-          "Translation": [
-            12,
-            5.5,
-            12
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
-            0.75,
-            0.45
-          ],
-          "Intensity": 40.0,
-          "Range": 20.0,
-          "CastShadows": false
-        }
-      }
-    },
-    {
-      "ID": "1026",
-      "Components": {
-        "Tag": {
-          "Tag": "Lamp4"
-        },
-        "Transform": {
-          "Translation": [
-            0,
-            5.5,
-            0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "PointLight": {
-          "Color": [
-            1.0,
+            -18.0,
             0.9,
-            0.75
+            3.0
           ],
-          "Intensity": 40.0,
-          "Range": 20.0,
-          "CastShadows": false
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.6,
+            1.8,
+            0.8
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
         }
       }
     },
     {
-      "ID": "1027",
+      "ID": "1079",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover5"
+        },
+        "Transform": {
+          "Translation": [
+            -3.0,
+            1.3,
+            -1.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.2,
+            2.6,
+            1.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1080",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover6"
+        },
+        "Transform": {
+          "Translation": [
+            3.0,
+            1.3,
+            1.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.2,
+            2.6,
+            1.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1081",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover7"
+        },
+        "Transform": {
+          "Translation": [
+            11.5,
+            0.9,
+            -2.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.6,
+            1.8,
+            0.8
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1082",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover8"
+        },
+        "Transform": {
+          "Translation": [
+            -12.5,
+            0.9,
+            13.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.6,
+            1.8,
+            0.8
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1083",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover9"
+        },
+        "Transform": {
+          "Translation": [
+            1.5,
+            1.3,
+            9.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.2,
+            2.6,
+            1.2
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1084",
+      "Components": {
+        "Tag": {
+          "Tag": "Cover10"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0.9,
+            8.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.6,
+            1.8,
+            0.8
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.42,
+            0.4,
+            0.37,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1085",
+      "Components": {
+        "Tag": {
+          "Tag": "Pedestal1"
+        },
+        "Transform": {
+          "Translation": [
+            -20.0,
+            0.45,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.6,
+            0.9,
+            0.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.56,
+            0.45,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1086",
+      "Components": {
+        "Tag": {
+          "Tag": "Target1"
+        },
+        "Transform": {
+          "Translation": [
+            -20.0,
+            0.9,
+            -14.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/loot/loot_candelabrum.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1087",
+      "Components": {
+        "Tag": {
+          "Tag": "Pedestal2"
+        },
+        "Transform": {
+          "Translation": [
+            19.5,
+            0.45,
+            -13.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.6,
+            0.9,
+            0.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.56,
+            0.45,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1088",
+      "Components": {
+        "Tag": {
+          "Tag": "Target2"
+        },
+        "Transform": {
+          "Translation": [
+            19.5,
+            0.9,
+            -13.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/loot/loot_jewel_box.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1089",
+      "Components": {
+        "Tag": {
+          "Tag": "Pedestal3"
+        },
+        "Transform": {
+          "Translation": [
+            19.5,
+            0.45,
+            13.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.6,
+            0.9,
+            0.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.6,
+            0.56,
+            0.45,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1090",
+      "Components": {
+        "Tag": {
+          "Tag": "Target3"
+        },
+        "Transform": {
+          "Translation": [
+            19.5,
+            0.9,
+            13.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/loot/loot_ledger.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1091",
+      "Components": {
+        "Tag": {
+          "Tag": "Stash1"
+        },
+        "Transform": {
+          "Translation": [
+            -21.3,
+            0,
+            0.0
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chest/chest_strongbox.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1092",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.35,
+            0.225,
+            0.225
+          ]
+        }
+      },
+      "Parent": "1091"
+    },
+    {
+      "ID": "1093",
+      "Components": {
+        "Tag": {
+          "Tag": "Stash2"
+        },
+        "Transform": {
+          "Translation": [
+            21.3,
+            0,
+            4.0
+          ],
+          "Rotation": [
+            0,
+            -90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chest/chest_strongbox.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1094",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.35,
+            0.225,
+            0.225
+          ]
+        }
+      },
+      "Parent": "1093"
+    },
+    {
+      "ID": "1095",
+      "Components": {
+        "Tag": {
+          "Tag": "Stash3"
+        },
+        "Transform": {
+          "Translation": [
+            -21.3,
+            0,
+            14.4
+          ],
+          "Rotation": [
+            0,
+            90,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chest/chest_strongbox.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1096",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.35,
+            0.225,
+            0.225
+          ]
+        }
+      },
+      "Parent": "1095"
+    },
+    {
+      "ID": "1097",
+      "Components": {
+        "Tag": {
+          "Tag": "Stash4"
+        },
+        "Transform": {
+          "Translation": [
+            6.0,
+            0,
+            -15.4
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/chest/chest_strongbox.glb",
+          "CastShadows": true
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "1098",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.225,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.35,
+            0.225,
+            0.225
+          ]
+        }
+      },
+      "Parent": "1097"
+    },
+    {
+      "ID": "1099",
+      "Components": {
+        "Tag": {
+          "Tag": "ExitDoor1"
+        },
+        "Transform": {
+          "Translation": [
+            -5.0,
+            1.1,
+            15.7
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.6,
+            2.2,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.1,
+            0.16,
+            0.3,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1100",
+      "Components": {
+        "Tag": {
+          "Tag": "Exit1"
+        },
+        "Transform": {
+          "Translation": [
+            -5.0,
+            0,
+            15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1101",
+      "Components": {
+        "Tag": {
+          "Tag": "ExitDoor2"
+        },
+        "Transform": {
+          "Translation": [
+            21.7,
+            1.1,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.3,
+            2.2,
+            1.6
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.1,
+            0.16,
+            0.3,
+            1.0
+          ],
+          "Roughness": 0.85,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        }
+      }
+    },
+    {
+      "ID": "1102",
+      "Components": {
+        "Tag": {
+          "Tag": "Exit2"
+        },
+        "Transform": {
+          "Translation": [
+            21.0,
+            0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1103",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot1"
+        },
+        "Transform": {
+          "Translation": [
+            -15.85,
+            0.8,
+            -8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1104",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot2"
+        },
+        "Transform": {
+          "Translation": [
+            -14.15,
+            0.8,
+            -8.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1105",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot3"
+        },
+        "Transform": {
+          "Translation": [
+            -4.0,
+            0.8,
+            -10.35
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1106",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot4"
+        },
+        "Transform": {
+          "Translation": [
+            -4.0,
+            0.8,
+            -8.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1107",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot5"
+        },
+        "Transform": {
+          "Translation": [
+            12.15,
+            0.8,
+            -11.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1108",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot6"
+        },
+        "Transform": {
+          "Translation": [
+            13.85,
+            0.8,
+            -11.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1109",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot7"
+        },
+        "Transform": {
+          "Translation": [
+            -14.95,
+            0.8,
+            -1.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1110",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot8"
+        },
+        "Transform": {
+          "Translation": [
+            -13.05,
+            0.8,
+            -1.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1111",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot9"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0.8,
+            -0.35
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1112",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot10"
+        },
+        "Transform": {
+          "Translation": [
+            17.0,
+            0.8,
+            1.35
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1113",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot11"
+        },
+        "Transform": {
+          "Translation": [
+            -17.5,
+            0.8,
+            9.15
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1114",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot12"
+        },
+        "Transform": {
+          "Translation": [
+            -17.5,
+            0.8,
+            10.85
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1115",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot13"
+        },
+        "Transform": {
+          "Translation": [
+            -4.35,
+            0.8,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1116",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot14"
+        },
+        "Transform": {
+          "Translation": [
+            -2.65,
+            0.8,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1117",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot15"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0.8,
+            10.35
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1118",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot16"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0.8,
+            11.65
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1119",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot17"
+        },
+        "Transform": {
+          "Translation": [
+            -21.0,
+            0.0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1120",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot18"
+        },
+        "Transform": {
+          "Translation": [
+            -9.0,
+            0.0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1121",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot19"
+        },
+        "Transform": {
+          "Translation": [
+            -6.5,
+            0.0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1122",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot20"
+        },
+        "Transform": {
+          "Translation": [
+            6.6,
+            0.0,
+            -6.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1123",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot21"
+        },
+        "Transform": {
+          "Translation": [
+            9.0,
+            0.0,
+            -15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1124",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot22"
+        },
+        "Transform": {
+          "Translation": [
+            21.0,
+            0.0,
+            -7.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1125",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot23"
+        },
+        "Transform": {
+          "Translation": [
+            -21.0,
+            0.0,
+            -4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1126",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot24"
+        },
+        "Transform": {
+          "Translation": [
+            -9.0,
+            0.0,
+            4.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1127",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot25"
+        },
+        "Transform": {
+          "Translation": [
+            -6.5,
+            0.0,
+            4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1128",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot26"
+        },
+        "Transform": {
+          "Translation": [
+            6.5,
+            0.0,
+            -4.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1129",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot27"
+        },
+        "Transform": {
+          "Translation": [
+            9.0,
+            0.0,
+            -4.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1130",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot28"
+        },
+        "Transform": {
+          "Translation": [
+            20.9,
+            0.0,
+            -0.5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1131",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot29"
+        },
+        "Transform": {
+          "Translation": [
+            -9.0,
+            0.0,
+            7.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1132",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot30"
+        },
+        "Transform": {
+          "Translation": [
+            -9.0,
+            0.0,
+            15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1133",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot31"
+        },
+        "Transform": {
+          "Translation": [
+            6.5,
+            0.0,
+            15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1134",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot32"
+        },
+        "Transform": {
+          "Translation": [
+            -6.5,
+            0.0,
+            7.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1135",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot33"
+        },
+        "Transform": {
+          "Translation": [
+            9.0,
+            0.0,
+            15.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1136",
+      "Components": {
+        "Tag": {
+          "Tag": "LootSpot34"
+        },
+        "Transform": {
+          "Translation": [
+            21.0,
+            0.0,
+            7.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1137",
       "Components": {
         "Tag": {
           "Tag": "SpawnGuard"
@@ -1256,7 +5458,7 @@
           "Translation": [
             0,
             0,
-            -15
+            -13.5
           ],
           "Rotation": [
             0,
@@ -1272,7 +5474,7 @@
       }
     },
     {
-      "ID": "1028",
+      "ID": "1138",
       "Components": {
         "Tag": {
           "Tag": "Guard"
@@ -1281,7 +5483,7 @@
           "Translation": [
             0,
             0.02,
-            -15
+            -13.5
           ],
           "Rotation": [
             0,
@@ -1301,7 +5503,7 @@
       }
     },
     {
-      "ID": "1029",
+      "ID": "1139",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -1365,10 +5567,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1028"
+      "Parent": "1138"
     },
     {
-      "ID": "1030",
+      "ID": "1140",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -1399,19 +5601,19 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1029"
+      "Parent": "1139"
     },
     {
-      "ID": "1031",
+      "ID": "1141",
       "Components": {
         "Tag": {
           "Tag": "SpawnThief"
         },
         "Transform": {
           "Translation": [
+            4.5,
             0,
-            0,
-            15
+            13.5
           ],
           "Rotation": [
             0,
@@ -1427,16 +5629,16 @@
       }
     },
     {
-      "ID": "1032",
+      "ID": "1142",
       "Components": {
         "Tag": {
           "Tag": "Thief"
         },
         "Transform": {
           "Translation": [
-            0,
+            4.5,
             0.02,
-            15
+            13.5
           ],
           "Rotation": [
             0,
@@ -1456,7 +5658,7 @@
       }
     },
     {
-      "ID": "1033",
+      "ID": "1143",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -1487,10 +5689,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1032"
+      "Parent": "1142"
     },
     {
-      "ID": "1034",
+      "ID": "1144",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -1521,10 +5723,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1033"
+      "Parent": "1143"
     },
     {
-      "ID": "1035",
+      "ID": "1145",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -1555,10 +5757,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1033"
+      "Parent": "1143"
     },
     {
-      "ID": "1036",
+      "ID": "1146",
       "Components": {
         "Tag": {
           "Tag": "Duel"

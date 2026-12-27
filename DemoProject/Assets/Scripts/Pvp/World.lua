@@ -1,0 +1,125 @@
+-- The duel's map as both ends know it: who stands in for the players, where they start, the main targets, the stashes, the
+-- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab).
+local Move = require("Scripts/Pvp/Move")
+local Protocol = require("Scripts/Pvp/Protocol")
+local Rules = require("Scripts/Pvp/Rules")
+
+local World = {}
+World.__index = World
+
+World.NAMES = { guard = "Guard", thief = "Thief" }
+World.TARGETS = { "the candelabrum", "the jewel box", "the ledger" } -- Target1 to Target3
+World.ROOMS = { "Library", "Hall", "Treasury", "Kitchen", "Courtyard", "Guardroom", "Cellar", "Entry", "Chapel" } -- Room1 to Room9
+
+local function named(name)
+    return scene.find(name) or error("the scene needs an entity called " .. name)
+end
+
+local function places(name, count)
+    local list = {}
+    for i = 1, count or math.huge do
+        local entity = scene.find(name .. i)
+        if not entity then
+            if count then named(name .. i) end
+            break
+        end
+        list[i] = { position = entity:get_position(), entity = entity }
+    end
+    return list
+end
+
+-- A start given by hand for tests: "x z yaw" (game values spawn_guard, spawn_thief).
+local function given(role)
+    local text = game.get("spawn_" .. role, nil)
+    if type(text) ~= "string" then return nil end
+    local x, z, yaw = text:match("^(%S+) (%S+) (%S+)$")
+    x, z, yaw = tonumber(x), tonumber(z), tonumber(yaw)
+    return x and z and yaw and Move.spawn(vec3(x, 0, z), yaw) or nil
+end
+
+function World.new()
+    local world = setmetatable({ entities = {}, spawns = {} }, World)
+    for _, role in ipairs(Protocol.ROLES) do
+        world.entities[role] = named(World.NAMES[role])
+        local spawn = named("Spawn" .. World.NAMES[role])
+        local f = spawn:forward()
+        world.spawns[role] = given(role) or Move.spawn(spawn:get_position(), math.deg(math.atan(-f.x, -f.z)))
+    end
+    world.targets = places("Target", Protocol.TARGETS)
+    world.stashes = places("Stash", Protocol.STASHES)
+    world.exits = places("Exit")
+    world.spots = places("LootSpot")
+    world.rooms = places("Room", #World.ROOMS)
+    for i, room in ipairs(world.rooms) do room.name = World.ROOMS[i] end
+    if #world.exits == 0 or #world.spots < Protocol.LOOT or #world.spots > 255 then
+        error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
+    end
+    return world
+end
+
+-- Is there nothing solid from one point to another? The players themselves never count, nor the thing asked about.
+function World:clear(from, to, thing)
+    local passing = nil
+    for _ = 1, 4 do
+        local offset = to - from
+        if offset:length() < 0.01 then return true end
+        local hit = physics.raycast(from, offset:normalized(), offset:length(), passing)
+        if not hit then return true end
+        if thing and (hit.entity == thing or hit.entity:parent() == thing) then return true end -- a prop's collider is its child
+        if hit.entity ~= self.entities.guard and hit.entity ~= self.entities.thief then return false end
+        passing = hit.entity -- go on from there, through him
+        from = hit.point
+    end
+    return true
+end
+
+-- Can somebody standing at a position use a thing at a place (of World.new): near enough, and nothing solid in between?
+function World:reaches(position, place)
+    local offset = place.position - position
+    if vec3(offset.x, 0, offset.z):length() > Rules.use_reach or math.abs(offset.y) > 2 then return false end
+    return self:clear(position + vec3(0, 1.2, 0), place.position + vec3(0, 0.35, 0), place.entity)
+end
+
+-- The stash the thief may use where he stands; nil: none, or nothing to put there. Both ends ask, and must agree: he stands
+-- still while he uses it (Move.how).
+function World:stash_for(position, private)
+    if not private or (private.carried == 0 and private.loot == 0) then return nil end
+    for i, stash in ipairs(self.stashes) do
+        local bit = 1 << (i - 1)
+        if private.open & bit ~= 0 and private.used & bit == 0 and self:reaches(position, stash) then return i end
+    end
+    return nil
+end
+
+-- The nearest thing he can take, of what is still there: a number of the `gone` mask, the main targets first. With a main
+-- target in his arms he takes no second.
+function World:thing_for(position, gone, loot, carried)
+    local best, nearest = nil, math.huge
+    for i = 1, Protocol.TARGETS + #loot do
+        local place = i <= Protocol.TARGETS and self.targets[i] or self.spots[loot[i - Protocol.TARGETS].spot]
+        if place and gone & 1 << (i - 1) == 0 and (i > Protocol.TARGETS or carried == 0) then
+            local distance = place.position:distance(position)
+            if distance < nearest and self:reaches(position, place) then best, nearest = i, distance end
+        end
+    end
+    return best
+end
+
+-- The name of the room a point is in: the nearest one's.
+function World:room_at(position)
+    local best, nearest = nil, math.huge
+    for _, room in ipairs(self.rooms) do
+        local distance = room.position:distance(position)
+        if distance < nearest then best, nearest = room.name, distance end
+    end
+    return best
+end
+
+function World:exit_for(position)
+    for i, exit in ipairs(self.exits) do
+        if self:reaches(position, exit) then return i end
+    end
+    return nil
+end
+
+return World

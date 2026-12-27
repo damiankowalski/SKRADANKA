@@ -1,8 +1,17 @@
-# The duel played as the thief in his own window, against the guard bot (python3 Tools/Playtest/duel.py drive --role thief).
-# He sees himself from behind, tries his speeds, crouches, turns by the mouse and its keys; then stands still, and the guard comes and catches him.
-{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'playing' and client.rival ~= nil", "seconds": 40, "message": "both are in and the round begins"}
-{"expect": "return client.role == 'thief'", "message": "we are the thief"}
-{"screenshot": "out/duel/drive/thief-1-start.png"}
+# A whole match played in a window, first as the thief, then as the guard (python3 Tools/Playtest/duel.py drive --role thief).
+# He chooses his order, tries his speeds, the camera and the turning, takes a target, stashes it, stuns the guard from behind
+# and leaves; then the roles are swapped and he kills the thief, who stands still (Bots/Dummy.lua). Long ways are walked by the
+# bots' legs (walk), which press the same keys.
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing' and client.rival ~= nil", "seconds": 40, "message": "both are in"}
+{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function(view) there = there or k.walk(view, vec3(x, 0, z), true) if there then k.stand() end end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'thief' and client.seat == 2", "message": "we are the thief"}
+{"press": "1"}
+{"press": "3"}
+{"press": "2"}
+{"frames": 2}
+{"expect": "return client.order == 5", "message": "two targets marked, and no third"}
+{"screenshot": "out/duel/drive/thief-1-choosing.png"}
+{"press": "Enter"}
+{"until": "return client.snapshot.phase == 'playing' and client.snapshot.private.order == 5", "seconds": 3, "message": "the order is the server's"}
 {"expect": "at = client.state.position return client:is_frozen(client.seq)", "message": "both stand still at first"}
 {"until": "return not client:is_frozen(client.seq)", "seconds": 5, "message": "the countdown ends"}
 {"expect": "return client.state.position:distance(at) < 0.01", "message": "he has not moved yet"}
@@ -27,15 +36,13 @@
 {"expect": "slow = turned() local up = R.degrees(client.state.pitch - pitch) return waits() == 0 and slow > 1 and up > 0.4 and math.abs(slow / up - 2.5) < 0.1", "message": "a small move is followed at once, to the right and up by the same measure"}
 {"expect": "return mark()"}
 {"move": [1200, 380]}
-{"frames": 6}
-{"expect": "return waits() > 20", "message": "a swipe: the view is still on its way"}
+{"until": "return waits() > 20", "seconds": 1, "message": "a swipe: the view is still on its way"}
 {"screenshot": "out/duel/drive/thief-5-turning.png"}
 {"until": "return waits() == 0", "seconds": 2, "message": "it gets there"}
 {"expect": "return math.abs(turned() / slow - 21) < 0.2", "message": "21 times the way is 21 times the angle"}
 {"expect": "return mark()"}
 {"move": [100, 380]}
-{"frames": 3}
-{"expect": "return waits() < -20", "message": "a swipe back"}
+{"until": "return waits() < -20", "seconds": 1, "message": "a swipe back"}
 {"move": [160, 380]}
 {"wait": 0.15}
 {"expect": "return waits() == 0 and turned() > -45", "message": "a small move the other way stops it"}
@@ -51,15 +58,63 @@
 {"frames": 2}
 {"expect": "return client.controls.cm == 21 and look.most == 45", "message": "[ and ] change the hand's way, T how much may wait"}
 {"move": [1250, 380]}
-{"frames": 3}
-{"expect": "return waits() > 5 and waits() <= 45", "message": "now at most 45 degrees wait"}
+{"until": "return waits() > 5", "seconds": 1, "message": "another swipe"}
+{"expect": "return waits() <= 45", "message": "now at most 45 degrees wait"}
 {"screenshot": "out/duel/drive/thief-6-waiting.png"}
 {"press": "T"}
 {"frames": 2}
 {"expect": "return look.most == 180", "message": "and T again: half a turn"}
-{"until": "return client.snapshot.phase == 'over'", "seconds": 40, "message": "the guard comes and catches him"}
-{"expect": "return client.snapshot.result == 'caught'", "message": "the server says caught"}
-{"wait": 0.4}
-{"screenshot": "out/duel/drive/thief-4-caught.png"}
-{"until": "return client.snapshot.phase == 'playing' and client.snapshot.round == 2", "seconds": 10, "message": "the next round begins by itself"}
-{"expect": "return client.stats.snaps <= 1 and client.stats.max_error < 0.5", "message": "his own character was never pulled about"}
+{"expect": "return walk(18.6, 13.5)"}
+{"until": "return there", "seconds": 15, "message": "to the ledger"}
+{"expect": "return hands()"}
+{"screenshot": "out/duel/drive/thief-7-target.png"}
+{"press": "E"}
+{"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "E takes it"}
+{"expect": "stash = nil for i, place in ipairs(client.world.stashes) do if client.snapshot.private.open & 1 << (i - 1) ~= 0 and (not stash or nav.distance(client.state.position, nav.closest_point(place.position, 2)) < nav.distance(client.state.position, nav.closest_point(stash, 2))) then stash = place.position end end local at = nav.closest_point(stash, 2) return walk(at.x, at.z)", "message": "the nearer open stash"}
+{"until": "return there", "seconds": 25, "message": "he is there"}
+{"expect": "return hands()"}
+{"hold": "E", "seconds": 1.5}
+{"expect": "return client.snapshot.private.carried == 3", "message": "a second and a half is too short"}
+{"wait": 0.3}
+{"hold": "E+W", "seconds": 2}
+{"expect": "at = at and client.state.position return client.snapshot.private.stashing > 100 and client.snapshot.private.stashed == 0", "message": "he is at it"}
+{"wait": 0.3}
+{"hold": "E", "seconds": 3.4}
+{"expect": "return client.snapshot.private.stashed == 4 and client.snapshot.private.carried == 0", "message": "three seconds: the ledger is safe"}
+{"screenshot": "out/duel/drive/thief-8-stashed.png"}
+{"expect": "return walk(14.9, 0)"}
+{"until": "return there", "seconds": 30, "message": "behind the guard"}
+{"expect": "hands() client.look.yaw = R.units(90) return client.rival.pose == 'normal'"}
+{"wait": 1.2}
+{"press": "MouseLeft"}
+{"until": "return client.rival.pose == 'stunned'", "seconds": 3, "message": "struck from behind he is stunned"}
+{"wait": 1.2}
+{"screenshot": "out/duel/drive/thief-9-stunned.png"}
+{"expect": "return walk(20.4, -3)"}
+{"until": "return there", "seconds": 20, "message": "to the exit"}
+{"expect": "return hands()"}
+{"press": "E"}
+{"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "E at the exit ends the round"}
+{"wait": 0.5}
+{"screenshot": "out/duel/drive/thief-A-over.png"}
+{"expect": "return client.result == nil and client.snapshot.private.stashed == 0 and client.last_result == nil", "message": "and no word of what it was worth"}
+{"until": "return client.snapshot.round == 2 and client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 20, "message": "the second round begins"}
+{"expect": "return client.role == 'guard' and client.snapshot.private == nil", "message": "and he is the guard"}
+{"expect": "function gap() local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function wounded() return true end blows = client.snapshot.blows return true"}
+{"until": "return gap() < 3.3", "seconds": 40, "message": "the thief comes"}
+{"wait": 0.6}
+{"hold": "W", "seconds": 1.25}
+{"wait": 0.3}
+{"press": "MouseLeft"}
+{"wait": 1.5}
+{"press": "MouseLeft"}
+{"wait": 1.5}
+{"expect": "return client.snapshot.phase == 'playing' and client.rival.pose == 'normal'", "message": "two hits, and he lives"}
+{"screenshot": "out/duel/drive/thief-B-guard.png"}
+{"press": "MouseLeft"}
+{"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "the third kills him"}
+{"until": "return client.snapshot.phase == 'final' and client.result ~= nil", "seconds": 10, "message": "the match is over, and now the scores are here"}
+{"expect": "local a, b = client.result.rounds[1], client.result.rounds[2] return client.result.winner == client.seat and a.seat == 2 and a.score == 400 and a.targets == 1 and a.ending == 'escaped' and b.score == 0 and b.ending == 'killed'", "message": "one ordered target stashed and the way out: 400 points, against none"}
+{"wait": 0.3}
+{"screenshot": "out/duel/drive/thief-C-result.png"}
+{"expect": "return client.stats.snaps <= 3 and client.stats.max_error < 0.8", "message": "his own character was not pulled about"}

@@ -1,18 +1,32 @@
 -- How a duellist looks on a client's screen: his model turned and animated after a shown state (Client.lua). Nothing here
 -- is a part of the rules, and the server has no use for it.
 local Clips = require("Scripts/AI/Clips")
+local Props = require("Scripts/AI/Props")
 local Rules = require("Scripts/Pvp/Rules")
 
 local Avatar = {}
 Avatar.__index = Avatar
 
 local MAX_RATE = 1.9     -- the fastest a clip plays (the guard's sprint is faster than the thief's)
-local CATCH_TIME = 0.6   -- seconds the grab is shown
+local STRIKES = { guard = { clip = "Sword_Attack", rate = 1.8, time = 0.8 }, thief = { clip = "Takedown", rate = 1.2, time = 0.7 } }
+local POSES = { -- what he does instead of standing and walking; dead and stunned are played once and held
+    dead = { clip = "Death", rate = 1.3, loop = false },
+    stunned = { clip = "Fixing_Kneeling", rate = 0.4, loop = true },
+    stashing = { clip = "Interact", rate = 1, loop = true },
+}
 
-function Avatar.new(entity)
-    local self = setmetatable({ entity = entity, speed = 0, busy = 0 }, Avatar)
+function Avatar.new(entity, role)
+    local self = setmetatable({ entity = entity, role = role, speed = 0, busy = 0, pose = "normal" }, Avatar)
     for _, child in ipairs(entity:children()) do
         if child:get_name() == "Model" then self.model = child end
+    end
+    if self.model and role == "guard" then
+        local sheathed = Props.find(self.model, "Sword")
+        if sheathed then Props.show(sheathed, false) end
+        Props.hang(self.model, "sword", "hand_r", "DrawnSword"):set_parent(self.model)
+    elseif self.model then
+        local blackjack = Props.find(self.model, "Blackjack")
+        if blackjack then Props.move(blackjack, self.model, "hand_r") end
     end
     return self
 end
@@ -21,21 +35,25 @@ function Avatar:show(visible)
     if self.visible == visible then return end
     self.visible = visible
     local function set(entity)
-        if entity:has("Mesh") then entity:set("Mesh", { Visible = visible }) end
+        -- The scabbard stays hidden while the sword is drawn.
+        if entity:has("Mesh") then entity:set("Mesh", { Visible = visible and not (self.role == "guard" and entity:get_name() == "Sword") }) end
         for _, child in ipairs(entity:children()) do set(child) end
     end
     set(self.entity)
 end
 
-function Avatar:grab()
+function Avatar:strike()
     if not self.model then return end
-    anim.play(self.model, "Catch", 0.08, false)
-    anim.set_speed(self.model, 1.4)
-    self.busy = CATCH_TIME
+    local strike = STRIKES[self.role]
+    anim.play(self.model, strike.clip, 0.08, false)
+    anim.set_speed(self.model, strike.rate)
+    self.busy = strike.time
 end
 
 -- turn: degrees a second the body turns at most, the same as the view.
-function Avatar:update(dt, shown, turn)
+function Avatar:update(dt, shown, turn, pose)
+    if self.blows and shown.blows ~= self.blows and shown.blows ~= 0 then self:strike() end
+    self.blows = shown.blows
     local last = self.last or shown.position
     self.last = shown.position
     local step = vec3(shown.position.x - last.x, 0, shown.position.z - last.z)
@@ -45,14 +63,26 @@ function Avatar:update(dt, shown, turn)
     self.entity:set_position(shown.position)
 
     -- The feet point where he goes, or where he looks when he stands.
-    local wanted = shown.yaw
-    if speed > 0.3 then wanted = Rules.units(math.deg(math.atan(-step.x, -step.z))) end
-    self.yaw = self.yaw or wanted
-    local turn, most = Rules.degrees(Rules.turn(math.floor(self.yaw), math.floor(wanted))), turn * dt
-    self.yaw = (self.yaw + Rules.units(math.max(-most, math.min(most, turn)))) % Rules.UNITS
-    self.entity:set_rotation(vec3(0, Rules.degrees(self.yaw), 0))
+    if pose ~= "dead" then
+        local wanted = shown.yaw
+        if speed > 0.3 and self.busy <= 0 then wanted = Rules.units(math.deg(math.atan(-step.x, -step.z))) end
+        self.yaw = self.yaw or wanted
+        local off, most = Rules.degrees(Rules.turn(math.floor(self.yaw), math.floor(wanted))), turn * dt
+        self.yaw = (self.yaw + Rules.units(math.max(-most, math.min(most, off)))) % Rules.UNITS
+        self.entity:set_rotation(vec3(0, Rules.degrees(self.yaw), 0))
+    end
 
     if not self.model then return end
+    local held = POSES[pose]
+    if held then
+        if self.pose ~= pose then
+            anim.play(self.model, held.clip, 0.15, held.loop)
+            anim.set_speed(self.model, held.rate)
+        end
+        self.pose, self.busy = pose, 0
+        return
+    end
+    self.pose = "normal"
     self.busy = math.max(self.busy - dt, 0)
     if self.busy > 0 then return end
     local clip = "Idle"

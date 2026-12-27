@@ -60,7 +60,7 @@ namespace {
 		return static_cast<size_t>(std::count_if(events.begin(), events.end(), [type](const NetEvent& event) { return event.Type == type; }));
 	}
 
-	// The duel's yard in a running scene: the server's, a client's, or nobody's (no session).
+	// The duel's map in a running scene: the server's, a client's, or nobody's (no session).
 	struct DuelScene
 	{
 		Scene SceneInstance;
@@ -114,6 +114,58 @@ namespace {
 	}
 
 	constexpr const char* DuelLua = "local d = scene.find('Duel'):script() ";
+
+	// A server without a network: who is told what is in `sent`, and the tests press both players' buttons.
+	constexpr const char* BoutLua = R"(
+		local d = scene.find('Duel'):script()
+		local Move, P, R, Server = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules'), require('Scripts/Pvp/Server')
+		local sent, seq, s = {}, 0, nil
+		local function kinds(name, peer)
+			local found = {}
+			for _, m in ipairs(sent) do if P.kind(m.data) == name and (not peer or m.peer == peer) then found[#found + 1] = m.data end end
+			return found
+		end
+		local function heard(name, peer)
+			local count = 0
+			for _, data in ipairs(kinds('event', peer)) do if P.decode_event(data).name == name then count = count + 1 end end
+			return count
+		end
+		-- n ticks with these buttons held; `seen` as an input says it. Views stay where they are.
+		local function ticks(n, guard, thief, seen)
+			for i = 1, n do
+				seq = seq + 1
+				for role, buttons in pairs({ guard = guard or 0, thief = thief or 0 }) do
+					local p = s.players[role]
+					if p then
+						p.next, p.newest = seq, seq
+						p.inputs = { [seq] = { buttons = buttons, yaw = p.state.yaw, pitch = p.state.pitch, seen = seen and P.seen(s.tick + 1 - seen) } }
+					end
+				end
+				s:step()
+			end
+		end
+		-- The guard is peer 1, the thief peer 2; the first round has begun with targets 1 and 2 ordered.
+		local function match(order)
+			sent, seq = {}, 0
+			s = Server.new(d.world, function(peer, data) sent[#sent + 1] = { peer = peer, data = data } end)
+			for id, role in ipairs({ 'guard', 'thief' }) do
+				s.peers[id] = { id = id, bad = 0, age = 0 }
+				s:join(s.peers[id], { version = P.VERSION, role = role })
+			end
+			ticks(1)
+			assert(s.phase == 'choosing', s.phase)
+			s:on_message(s.peers[2], P.choose(order or 3))
+			assert(s.phase == 'playing' and s.thief.order == (order or 3))
+			s.frozen_until = 0
+			return s
+		end
+		local function put(role, x, z, yaw) s.players[role].state = Move.spawn(vec3(x, 0, z), yaw or 0) end
+		-- In the open of the courtyard, the guard looking north; the thief so far in front of him (or behind).
+		local function face(gap, thief_yaw)
+			put('guard', 0, 4, 0)
+			put('thief', 0, 4 - gap, thief_yaw or 0)
+		end
+	)";
 
 }
 
@@ -305,35 +357,56 @@ TEST_SUITE("Net")
 		DuelScene duel;
 		CHECK(duel.Lua(R"(
 			local P = require('Scripts/Pvp/Protocol')
-			local s = { tick = 100000, phase = 'playing', result = 'none', round = 3, time_left = 12.5, frozen_until = 0xFFFFFFFF, swings = 7, turn = 546,
-				ack = 99, margin = -4, cooldown = 0.5, own = { position = vec3(1.25, 0, -3), fall = -0.5, height = 1.5, yaw = 262143, pitch = -12743 },
-				rival = { position = vec3(4, 5, 6), height = 1, yaw = 1 } }
+			local s = { tick = 100000, role = 'thief', phase = 'playing', round = 2, time_left = 12.5, frozen_until = 0xFFFFFFFF, gone = 0x7FFFFF, turn = 546,
+				ack = 99, margin = -4, pause = 0.5, blows = 7, effects = { stop_until = 1, slow_until = 2, slow = 50, pace = 85, stun_until = 3 },
+				own = { position = vec3(1.25, 0, -3), fall = -0.5, height = 1.5, yaw = 262143, pitch = -12743 },
+				rival = { position = vec3(4, 5, 6), height = 1, yaw = 65537, pose = 'stunned', blows = 9 },
+				private = { wounds = 2, order = 5, open = 9, used = 1, carried = 3, stashed = 1, loot = 390, stashing = 200 } }
 			local d = P.decode_snapshot(P.snapshot(s))
-			assert(d.tick == 100000 and d.phase == 'playing' and d.result == 'none' and d.round == 3 and d.time_left == 12.5)
-			assert(d.frozen_until == 0xFFFFFFFF and d.swings == 7 and d.ack == 99 and d.margin == -4 and d.cooldown == 0.5)
-			assert(d.own.position == vec3(1.25, 0, -3) and d.own.fall == -0.5 and d.own.height == 1.5 and d.own.yaw == 262143 and d.own.pitch == -12743 and d.turn == 546)
-			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1)
-			s.rival = nil
-			assert(P.decode_snapshot(P.snapshot(s)).rival == nil)
-			local first, inputs = P.decode_inputs(P.inputs(7, { { buttons = 255, yaw = 200000, pitch = -9, seen = 65535 }, { buttons = 0, yaw = 1, pitch = 2 } }))
-			assert(first == 7 and #inputs == 2 and inputs[1].buttons == 255 and inputs[1].yaw == 200000 and inputs[1].pitch == -9 and inputs[2].yaw == 1)
+			assert(d.tick == 100000 and d.role == 'thief' and d.phase == 'playing' and d.round == 2 and d.time_left == 12.5)
+			assert(d.frozen_until == 0xFFFFFFFF and d.gone == 0x7FFFFF and d.turn == 546 and d.ack == 99 and d.margin == -4 and d.pause == 0.5 and d.blows == 7)
+			for key, value in pairs(s.effects) do assert(d.effects[key] == value, key) end
+			for key, value in pairs(s.private) do assert(d.private[key] == value, key) end
+			assert(d.own.position == vec3(1.25, 0, -3) and d.own.fall == -0.5 and d.own.height == 1.5 and d.own.yaw == 262143 and d.own.pitch == -12743)
+			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1 and d.rival.pose == 'stunned' and d.rival.blows == 9)
+			-- The guard's has no room for the thief's own part, and one that comes with it is not a message of ours.
+			local private = #P.snapshot(s)
+			s.role, s.rival = 'guard', nil
+			local guards = P.snapshot(s)
+			assert(#guards < private and P.decode_snapshot(guards).private == nil and P.decode_snapshot(guards).rival == nil)
+			assert(P.decode_snapshot(guards .. string.rep('\0', private - #guards)) == nil)
+			local first, inputs = P.decode_inputs(P.inputs(7, { { buttons = 511, yaw = 200000, pitch = -9, seen = 65535 }, { buttons = 0, yaw = 1, pitch = 2 } }))
+			assert(first == 7 and #inputs == 2 and inputs[1].buttons == 511 and inputs[1].yaw == 200000 and inputs[1].pitch == -9 and inputs[2].yaw == 1)
 			assert(inputs[1].seen == 65535 and inputs[2].seen == 0)
 			-- The moment seen, in parts of a tick, also over the end of its numbers.
 			assert(P.seen_age(100000, P.seen(100000 - 7.5)) == 7.5 and P.seen_age(100000, P.seen(100000 + 3)) == -3)
 			assert(P.seen_age(4100, P.seen(4090)) == 10 and P.seen_age(4096, P.seen(4095.5)) == 0.5)
 			assert(P.decode_hello(P.hello('thief')).role == 'thief' and P.decode_hello(P.hello()).role == nil)
-			local welcome = P.decode_answer(P.welcome('guard', true))
-			assert(welcome.role == 'guard' and welcome.free == true and P.decode_turning(P.turning(195)) == 195 and P.decode_turning('x') == nil and P.decode_answer(P.refused('taken')).refused == 'taken')
+			local welcome = P.decode_answer(P.welcome('guard', true, 2))
+			assert(welcome.role == 'guard' and welcome.free == true and welcome.seat == 2 and P.decode_answer(P.refused('taken')).refused == 'taken')
+			assert(P.decode_turning(P.turning(195)) == 195 and P.decode_turning('x') == nil)
+			for order, good in pairs({ [3] = true, [5] = true, [6] = true, [0] = false, [1] = false, [7] = false, [9] = false }) do
+				assert((P.decode_choose(P.choose(order), 2) == order) == good, 'order ' .. order)
+			end
+			local event = P.decode_event(P.event('blood', vec3(1, 2, 3)))
+			assert(event.name == 'blood' and event.position == vec3(1, 2, 3) and P.decode_event(P.event('hit', vec3(0 / 0, 0, 0))) == nil)
+			local loot = {}
+			for i = 1, P.LOOT do loot[i] = { spot = i + 3, value = 20 } end
+			local round, back = P.decode_layout(P.layout(2, loot))
+			assert(round == 2 and #back == P.LOOT and back[20].spot == 23 and back[1].value == 20)
+			local result = P.decode_result(P.result(2, { { seat = 2, score = 640, targets = 2, time = 12.5, ending = 'escaped' }, { seat = 1, score = 0, targets = 0, time = 3, ending = 'killed' } }))
+			assert(result.winner == 2 and #result.rounds == 2 and result.rounds[1].score == 640 and result.rounds[2].ending == 'killed')
 			-- NaN in a snapshot, half a message, too much of one, noise.
 			s.time_left = 0 / 0
 			assert(P.decode_snapshot(P.snapshot(s)) == nil)
 			assert(P.decode_inputs(P.inputs(7, { { buttons = 1, yaw = 1, pitch = 1 } }):sub(1, -2)) == nil)
 			assert(P.decode_hello(P.hello() .. 'x') == nil)
-			for i = 1, 20000 do
+			for i = 1, 30000 do
 				local bytes = {}
-				for j = 1, math.random(1, 90) do bytes[j] = string.char(math.random(0, j == 1 and 10 or 255)) end
+				for j = 1, math.random(1, 130) do bytes[j] = string.char(math.random(0, j == 1 and 12 or 255)) end
 				local data = table.concat(bytes)
 				P.kind(data) P.decode_hello(data) P.decode_inputs(data) P.decode_answer(data) P.decode_snapshot(data) P.decode_turning(data)
+				P.decode_choose(data, 2) P.decode_event(data) P.decode_layout(data) P.decode_result(data)
 			end
 			return 'fine')") == "\"fine\"");
 	}
@@ -344,9 +417,9 @@ TEST_SUITE("Net")
 		DuelScene duel;
 		CHECK(duel.Lua(R"(
 			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
-			local entity, how = scene.find('Thief'), { turn = R.turn_units(180) }
+			local entity, how = scene.find('Thief'), { turn = R.turn_units(180), speed = 1 }
 			local function speed(role, buttons)
-				local state = Move.spawn(vec3(0, 0, 14), 90) -- facing -x, along the south wall
+				local state = Move.spawn(vec3(6.5, 0, 12), 90) -- facing -x, across the entry
 				for i = 1, 30 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }, how) end
 				local from = state.position
 				for i = 1, 60 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }, how) end
@@ -513,8 +586,8 @@ TEST_SUITE("Net")
 		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
 		REQUIRE_MESSAGE(session, error);
 		DuelScene server(session, { { "round_time", 60.0 }, { "turn_free", free } });
-		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Decoy", 1.0));
-		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Decoy", 2.0));
+		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Dummy", 1.0));
+		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Dummy", 2.0));
 		const std::string client = std::string(DuelLua) + "local c = d.client ";
 		Clock::time_point next = Clock::now();
 		auto run = [&](int frames) {
@@ -554,131 +627,447 @@ TEST_SUITE("Net")
 		CHECK(thief.Errors() == "");
 	}
 
-	TEST_CASE("Being near is not being caught: the guard has to grab, facing him, with nothing in between")
+	TEST_CASE("The sword wounds only when it strikes; the third wound kills and ends the round")
 	{
 		DemoProjectLoaded project;
-		std::string error;
-		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
-		REQUIRE_MESSAGE(session, error);
-		DuelScene duel(session);
-		duel.Step();
-		CHECK(duel.Lua(std::string(DuelLua) + R"(
-			local Move, P = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol')
-			local s = d.server
-			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, placed = 0, margin = 0, ack = 0 } end
-			local function put(guard_at, yaw, thief_at)
-				s.players = { guard = player('guard'), thief = player('thief') }
-				s:start_round()
-				s.frozen_until = 0
-				s.players.guard.state, s.players.thief.state = Move.spawn(guard_at, yaw), Move.spawn(thief_at, 0)
-				for role, p in pairs(s.players) do p.last = { buttons = 0, yaw = p.state.yaw, pitch = 0 } end
-			end
-			-- Plays ticks with the guard's button as given.
-			local seq = 0
-			local function ticks(n, buttons)
-				for i = 1, n do
-					local g = s.players.guard
-					seq = seq + 1
-					g.next, g.newest, g.inputs = seq, seq, { [seq] = { buttons = buttons, yaw = g.state.yaw, pitch = 0 } }
-					s:step()
-				end
-			end
-			local open = vec3(-14, 0, 14)
-			put(open, 0, open + vec3(0, 0, -1)) -- a metre in front of him
-			ticks(120, 0)
-			assert(s.phase == 'playing', 'caught without a grab')
-			ticks(1, P.CATCH)
-			assert(s.phase == 'over' and s.result == 'caught', 'a good grab')
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			face(1.0)
+			ticks(120)
+			assert(s.thief.wounds == 0, 'wounded by a touch')
 
-			put(open, 180, open + vec3(0, 0, -1)) -- behind his back
-			ticks(1, P.CATCH)
-			assert(s.phase == 'playing', 'caught behind his back')
-			-- The button held is one attempt, and the next has to wait.
-			local swings = s.swings
-			ticks(100, P.CATCH)
-			assert(s.swings == swings, 'a held button grabs again')
-			ticks(1, 0) ticks(1, P.CATCH) ticks(1, 0) ticks(1, P.CATCH)
-			assert(s.swings == swings + 1, 'no pause between grabs')
+			-- The first: a sound for both, blood, and a second in which the guard stands and nothing can wound.
+			ticks(1, P.STRIKE)
+			assert(s.thief.wounds == 1 and heard('hit', 1) == 1 and heard('hit', 2) == 1)
+			ticks(2)
+			assert(heard('blood', 1) == 1 and heard('blood', 2) == 1)
+			local at = s.players.guard.state.position
+			assert(s:sword(s.players.guard, s.players.thief.state) == 'safe', 'wounded again at once')
+			ticks(56, P.FORWARD | P.RUN)
+			assert(s.players.guard.state.position:distance(at) < 0.01, 'he walks on after a hit')
+			ticks(10, P.BACK)
+			assert(s.players.guard.state.position:distance(at) > 0.05, 'and stands too long')
+			assert(s.players.thief.effects.pace == 100, 'slowed by the first')
 
-			put(open, 0, open + vec3(0, 0, -1.3)) -- out of reach
-			ticks(1, P.CATCH)
-			assert(s.phase == 'playing', 'caught from too far')
+			-- The button held is one blow; wounds do not heal.
+			face(1.0)
+			ticks(60)
+			ticks(200, P.STRIKE)
+			assert(s.thief.wounds == 2, s.thief.wounds)
+			ticks(1300)
+			assert(s.thief.wounds == 2, 'healed')
+			put('thief', 6.5, 14, 90)
+			ticks(30, 0, P.FORWARD | P.RUN | P.SPRINT)
+			local from = s.players.thief.state.position
+			ticks(60, 0, P.FORWARD | P.RUN | P.SPRINT)
+			local pace = (s.players.thief.state.position - from):length()
+			assert(math.abs(pace - 5 * 0.85) < 0.03, 'the second slows him by 15%: ' .. pace)
 
-			put(vec3(0, 0, 0.62), 0, vec3(0, 0, -0.55)) -- the middle wall between them
-			s.players.guard.state.position, s.players.thief.state.position = vec3(0, 0, 0.61), vec3(0, 0, -0.55)
-			assert(s:catch_fails(s.players.guard, s.players.thief.state) == 'wall', 'caught through a wall')
-			s.players = {}
+			face(1.0)
+			ticks(1, P.STRIKE)
+			assert(s.phase == 'over' and s.scores[1].ending == 'killed' and s.scores[1].score == 0)
+			ticks(2)
+			local told = kinds('snapshot', 1)
+			assert(P.decode_snapshot(told[#told]).rival.pose == 'dead')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
 
-	TEST_CASE("A grab is judged by what the guard saw, never further back than the rule, and by the present when that is switched off")
+	TEST_CASE("A miss is heard and slows the guard; blood marks where the wounded thief goes for twenty seconds")
 	{
 		DemoProjectLoaded project;
-		std::string error;
-		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
-		REQUIRE_MESSAGE(session, error);
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local guard = s.players.guard
+			for _, case in ipairs({ { 'far', 0, 2.7 }, { 'aside', 0, 5 } }) do
+				put('guard', 0, 4, 0)
+				put('thief', case[2], case[3])
+				assert(s:sword(guard, s.players.thief.state) == case[1], case[1])
+			end
+			put('guard', 5, 6.0, 0) put('thief', 5, 5.0) -- the wall between the entry and the courtyard
+			assert(s:sword(guard, s.players.thief.state) == 'wall', 'through a wall')
+
+			put('guard', 6.5, 14, 90) put('thief', 0, 0)
+			ticks(1, P.STRIKE)
+			assert(s.thief.wounds == 0 and heard('miss', 1) == 1 and heard('miss', 2) == 1)
+			local from = guard.state.position
+			ticks(60, P.FORWARD | P.RUN)
+			local slow = (guard.state.position - from):length()
+			assert(math.abs(slow - 3 * 1.15 / 2) < 0.1, 'slowed to half: ' .. slow)
+			from = guard.state.position
+			ticks(60, P.FORWARD | P.RUN)
+			assert(math.abs((guard.state.position - from):length() - 3 * 1.15) < 0.05, 'for a second only')
+
+			face(1.0)
+			ticks(1, P.STRIKE)
+			put('guard', -20, 10)
+			ticks(2)
+			-- To and fro along the south wall: a mark every metre.
+			local function pace(seconds)
+				local before = heard('blood', 2)
+				for i = 1, seconds do
+					if i % 2 == 1 then put('thief', 6.5, 14, 90) end
+					ticks(60, 0, P.FORWARD | P.RUN)
+				end
+				return heard('blood', 2) - before
+			end
+			local marks = pace(8)
+			assert(marks >= 20 and marks <= 30, marks)
+			assert(heard('blood', 1) == heard('blood', 2), 'both see them')
+			pace(12)
+			assert(pace(4) == 0, 'bleeds for longer than twenty seconds')
+			-- A second wound starts the twenty seconds again.
+			face(1.0)
+			ticks(1, P.STRIKE)
+			put('guard', -20, 10)
+			assert(pace(4) > 8)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The blackjack stuns from outside the guard's front, and from the front throws the thief off balance")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local guard, thief = s.players.guard, s.players.thief
+			-- The arc in front of him is 120 degrees; the thief faces him from everywhere.
+			for _, case in ipairs({ { 0, 'front' }, { 55, 'front' }, { -55, 'front' }, { 65, nil }, { -65, nil }, { 180, nil } }) do
+				put('guard', 0, 4, 0)
+				local a = math.rad(case[1])
+				put('thief', -math.sin(a), 4 - math.cos(a), case[1] + 180)
+				assert(s:blackjack(thief, guard.state) == case[2], case[1])
+			end
+			put('guard', 0, 3) put('thief', 0, 4.4, 0)
+			assert(s:blackjack(thief, guard.state) == 'far')
+
+			-- From the front: nothing for the guard, a second at 40% for the thief.
+			face(1.0, 180)
+			ticks(1, 0, P.STRIKE)
+			assert(guard.effects.stun_until == 0 and heard('blocked', 1) == 1)
+			put('thief', 6.5, 14, 90)
+			local from = thief.state.position
+			ticks(60, 0, P.FORWARD | P.RUN)
+			assert(math.abs((thief.state.position - from):length() - 3 * 0.4) < 0.1, 'off balance')
+			ticks(10)
+
+			-- From behind: eight seconds without sight, hearing, or a hand to move.
+			put('guard', 0, 3) put('thief', 0, 4, 0)
+			sent = {}
+			ticks(1, 0, P.STRIKE)
+			assert(s.players.guard.effects.stun_until > s.tick)
+			assert(heard('stun', 2) == 1)
+			local at, yaw = guard.state.position, guard.state.yaw
+			sent = {}
+			for i = 1, 470 do
+				guard.last = { buttons = 0, yaw = 0, pitch = 0 }
+				seq = seq + 1
+				guard.next, guard.newest, guard.inputs = seq, seq, { [seq] = { buttons = P.FORWARD | P.STRIKE, yaw = yaw + 9000, pitch = 500 } }
+				s:step()
+			end
+			assert(guard.state.position:distance(at) < 0.01 and guard.state.yaw == yaw and s.thief.wounds == 0, 'he acts in his sleep')
+			s:sound('hit', at)
+			s:mark(at)
+			ticks(2)
+			for _, data in ipairs(kinds('snapshot', 1)) do assert(P.decode_snapshot(data).rival == nil, 'he sees the thief') end
+			assert(#kinds('event', 1) == 0 and #kinds('event', 2) == 2, 'he hears')
+			assert(s:blackjack(thief, guard.state) == 'immune', 'again while he lies')
+			ticks(12)
+			local told = kinds('snapshot', 1)
+			assert(P.decode_snapshot(told[#told]).rival ~= nil, 'awake after eight seconds')
+			assert(heard('blood', 1) == 1, 'the blood is there when he wakes')
+			assert(guard.effects.stun_until <= s.tick)
+
+			-- Proof against it for ten seconds, then not; no limit on uses.
+			ticks(560)
+			put('guard', 0, 3) put('thief', 0, 4, 0)
+			ticks(1, 0, P.STRIKE)
+			assert(guard.effects.stun_until <= s.tick, 'stunned too soon')
+			ticks(70)
+			put('guard', 0, 3) put('thief', 0, 4, 0)
+			ticks(1, 0, P.STRIKE)
+			assert(guard.effects.stun_until > s.tick, 'once more')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Blows are judged by what the striker saw, never further back than the rule, and by the present when that is switched off")
+	{
+		DemoProjectLoaded project;
 		GameState values;
 		bool rewinds = true;
 		SUBCASE("rewound, as it is by default") {}
-		SUBCASE("asking for more than the rule allows gets the rule") { values["catch_rewind"] = 5.0; }
+		SUBCASE("asking for more than the rule allows gets the rule") { values["blow_rewind"] = 5.0; }
 		SUBCASE("switched off")
 		{
-			values["catch_rewind"] = 0.0;
+			values["blow_rewind"] = 0.0;
 			rewinds = false;
 		}
-		DuelScene duel(session, values);
-		duel.Step();
-		CHECK(duel.Lua(std::string(DuelLua) + "rewinds = " + (rewinds ? "true" : "false") + R"(
-			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
-			local s = d.server
-			assert(s.rewind == (rewinds and 0.2 or 0))
-			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, placed = 0, margin = 0, ack = 0 } end
-			-- The thief runs from the guard's nose at 5 m/s for `ran` ticks; then the guard, who has not moved, grabs at the
-			-- thief as he was `seen` ticks ago (nil: an input that does not say). True: caught.
-			local function grab(ran, seen, start)
-				s.players = { guard = player('guard'), thief = player('thief') }
-				s:start_round()
-				s.frozen_until = 0
-				local g, t = s.players.guard, s.players.thief
-				g.state, t.state = Move.spawn(vec3(-14, 0, 14), -90), Move.spawn(vec3(-14 + (start or 0.8), 0, 14), -90)
-				g.last = { buttons = 0, yaw = g.state.yaw, pitch = 0 }
-				t.last = { buttons = P.FORWARD | P.RUN | P.SPRINT, yaw = t.state.yaw, pitch = 0 }
-				for i = 1, ran do
-					t.silent = 0
-					if i == ran then
-						g.next, g.newest = 1, 1
-						g.inputs = { { buttons = P.CATCH, yaw = g.state.yaw, pitch = 0, seen = seen and P.seen(s.tick + 1 - seen) } }
-					end
-					s:step()
-				end
-				return s.phase == 'over' and s.result == 'caught'
+		DuelScene duel(nullptr, values);
+		CHECK(duel.Lua(std::string(BoutLua) + "local rewinds = " + (rewinds ? "true" : "false") + R"(
+			-- The other one runs from the striker's nose at a sprint for `ran` ticks; then the striker, who has not moved, strikes at
+			-- him as he was `seen` ticks ago (nil: an input that does not say).
+			local function strike(by, ran, seen, start)
+				match()
+				assert(s.rewind == (rewinds and 0.2 or 0))
+				local other = by == 'guard' and 'thief' or 'guard'
+				put(by, 6.5, 14, 90)
+				put(other, 6.5 - (start or 0.8), 14, 90)
+				local run, blow = { [other] = P.FORWARD | P.RUN | P.SPRINT }, { [other] = P.FORWARD | P.RUN | P.SPRINT, [by] = P.STRIKE }
+				ticks(ran - 1, run.guard, run.thief)
+				ticks(1, blow.guard, blow.thief, seen)
+				if by == 'guard' then return s.thief.wounds == 1 end
+				return s.players.guard.effects.stun_until > 0
 			end
-			assert(grab(4, 0), 'in reach now and then')                 -- 0.8 + 0.33 m
-			assert(not grab(12, 0), 'out of reach, and the guard sees it') -- 1.8 m
-			assert(grab(12, 9) == rewinds, 'was in reach on his screen')  -- 1.05 m then
-			assert(not grab(12, nil), 'nothing said: the present')
-			assert(not grab(12, -20), 'the future is the present')
-			-- 24 ticks ago he was in reach, 12 (the most allowed) ago he was not: saying more gains nothing.
-			assert(not grab(24, 23), 'older than the rule allows')
-			assert(not grab(24, 2000), 'a made-up moment')
-			-- Before the round began there is nothing to go back to.
-			assert(not grab(3, 12, 1.3), 'before the start')
-			-- Around the corner of the middle wall: he was seen in front of it, and is behind it now.
-			local g, t = { state = Move.spawn(vec3(0, 0, 0.75), 0) }, { position = vec3(0, 0, -0.4), height = 1.8 }
-			assert(s:catch_fails(g, t) == 'wall', 'through a wall')
-			s.world.entities.thief:set_position(vec3(-14, 0, 13.2)) -- he stands between the guard and where he was seen
-			s.players, s.phase = {}, 'waiting'
-			return 'fine')") == "\"fine\"");
-		duel.Step();
-		CHECK(duel.Lua(std::string(DuelLua) + R"(
-			local s = d.server
-			assert(s:blocked(vec3(-14, 1, 14), vec3(-14, 1, 12.4)) == false, 'his own body is no wall')
+			for _, by in ipairs({ 'guard', 'thief' }) do
+				assert(strike(by, 4, 0), by .. ': in reach now and then')
+				assert(not strike(by, 12, 0), by .. ': out of reach, and he sees it')
+				assert(strike(by, 12, 9) == rewinds, by .. ': was in reach on his screen')
+				assert(not strike(by, 12, nil), by .. ': nothing said is the present')
+				assert(not strike(by, 12, -20), by .. ': the future is the present')
+				-- 24 ticks ago he was in reach, 12 (the most allowed) ago he was not: saying more gains nothing.
+				assert(not strike(by, 24, 23), by .. ': older than the rule allows')
+				assert(not strike(by, 24, 2000), by .. ': a made-up moment')
+			end
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
 
-	TEST_CASE("Two bots play a round over the network, and both see what the server decides")
+	TEST_CASE("Loot, stashes and exits: what is taken, handed in, and counted")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			-- Small loot is always worth 400, on twenty different places of a larger set; two of the four stashes are open.
+			local layouts = {}
+			for i = 1, 20 do
+				match()
+				local total, count, places = 0, {}, {}
+				for _, thing in ipairs(s.loot) do
+					total = total + thing.value
+					count[thing.value] = (count[thing.value] or 0) + 1
+					assert(not places[thing.spot] and s.world.spots[thing.spot])
+					places[thing.spot] = true
+				end
+				assert(total == 400 and count[10] == 8 and count[20] == 6 and count[30] == 4 and count[40] == 2)
+				assert(P.count(s.thief.open, 4) == 2)
+				layouts[kinds('layout', 2)[1]] = true
+			end
+			local different = 0
+			for _ in pairs(layouts) do different = different + 1 end
+			assert(different > 15 and #d.world.spots > 20)
+
+			local function stand_by(place) -- south of a thing, or on whichever side there is room
+				for _, way in ipairs({ vec3(0, 0, 0.9), vec3(0, 0, -0.9), vec3(0.9, 0, 0), vec3(-0.9, 0, 0) }) do
+					local at = nav.closest_point(vec3(place.position.x, 0, place.position.z) + way, 0.5)
+					if at and s.world:reaches(at, place) then s.players.thief.state = Move.spawn(at, 0) return end
+				end
+				error('nowhere to stand for ' .. place.entity:get_name())
+			end
+			local function use(n) ticks(1) ticks(n or 1, 0, P.USE) end
+			local function open_stash(n)
+				for i, stash in ipairs(s.world.stashes) do
+					if s.thief.open & 1 << (i - 1) ~= 0 then n = n - 1 if n == 0 then return stash, i end end
+				end
+			end
+			local function closed_stash()
+				for i, stash in ipairs(s.world.stashes) do if s.thief.open & 1 << (i - 1) == 0 then return stash end end
+			end
+
+			match(3) -- targets 1 and 2 ordered
+			s.loot = { { spot = 1, value = 40 }, { spot = 2, value = 30 } }
+			ticks(1, 0, P.USE)
+			assert(s.gone == 0, 'took something from nowhere')
+			stand_by(s.world.targets[1]) use()
+			assert(s.thief.carried == 1 and s.gone == 1)
+			stand_by(s.world.targets[2]) use()
+			assert(s.thief.carried == 1 and s.gone == 1, 'two main targets at once')
+			stand_by(s.world.spots[1]) use()
+			assert(s.thief.loot == 40 and s.gone == 1 | 1 << 3, 'small loot goes with it')
+
+			-- A closed stash does nothing; an open one takes three seconds, standing, and is told to nobody.
+			stand_by(closed_stash()) use(200)
+			assert(s.thief.carried == 1 and s.thief.used == 0)
+			stand_by(open_stash(1)) use(100)
+			ticks(1)
+			use(100)
+			assert(s.thief.carried == 1, 'let go: he starts again')
+			ticks(1)
+			local at = s.players.thief.state.position
+			sent = {}
+			ticks(179, 0, P.USE | P.FORWARD | P.RUN)
+			assert(s.thief.carried == 1 and s.players.thief.state.position:distance(at) < 0.01, 'he walks while he hides it')
+			ticks(2, 0, P.USE)
+			assert(s.thief.carried == 0 and s.thief.loot == 0 and s.thief.stashed == 1 and s.thief.bank == 40)
+			assert(#kinds('event', 1) == 0, 'the guard is told')
+			stand_by(s.world.targets[2]) use()
+			stand_by(open_stash(1)) use(200)
+			assert(s.thief.carried == 2, 'a stash used twice')
+			-- Nothing carried: nothing to hand in, so E does not hold him.
+			stand_by(open_stash(2)) use(200)
+			assert(s.thief.stashed == 3 and s.thief.bank_targets == 2)
+			stand_by(s.world.targets[3]) use()
+			assert(s.thief.carried == 3)
+
+			-- Leaving: two ordered targets stashed, one nobody ordered in his arms, 40 stashed.
+			stand_by(s.world.exits[1]) use()
+			assert(s.phase == 'over')
+			local score = s.scores[1]
+			assert(score.ending == 'escaped' and score.targets == 2 and score.score == 2 * 200 + 40 + 200, score.score)
+
+			-- What it is worth in every other way it can end.
+			local function round(order, target, loot, stash, ending)
+				match(order)
+				s.loot = { { spot = 1, value = loot } }
+				if target then stand_by(s.world.targets[target]) use() end
+				if loot > 0 then stand_by(s.world.spots[1]) use() end
+				if stash then stand_by(open_stash(1)) use(182) end
+				if ending == 'escaped' then
+					stand_by(s.world.exits[2]) use()
+				elseif ending == 'time' then
+					s.time_left = 0.05
+					ticks(5)
+				else
+					s.thief.wounds, s.thief.safe_until = 2, 0
+					face(1.0)
+					ticks(1, P.STRIKE)
+				end
+				assert(s.phase == 'over' and s.scores[1].ending == ending, ending)
+				return s.scores[1].score
+			end
+			assert(round(3, 1, 30, false, 'escaped') == 430)
+			assert(round(6, 1, 30, false, 'escaped') == 30, 'the target nobody ordered is worth nothing, and brings no bonus')
+			assert(round(3, nil, 30, false, 'escaped') == 30)
+			assert(round(3, nil, 0, false, 'escaped') == 0)
+			assert(round(3, 1, 30, false, 'killed') == 0, 'the dead lose what they carry')
+			assert(round(3, 1, 30, false, 'time') == 0, 'so do the late')
+			assert(round(3, 1, 30, true, 'killed') == 230, 'what is stashed counts, without the bonus')
+			assert(round(3, 1, 30, true, 'time') == 230)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The guard is not told what the thief knows, and nobody the first round's score")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			-- The same round twice, with everything the thief alone may know different. What the guard is sent, all of it, must be
+			-- the same to the byte.
+			local function play(secret)
+				math.randomseed(7)
+				match(secret and 6 or 3)
+				put('guard', 0, 4, 180) put('thief', 0, -14)
+				s.thief.open = secret and 12 or 3
+				if secret then
+					s:take(2) s:take(9) s:take(20)
+					s.thief.used, s.thief.stashed, s.thief.bank, s.thief.bank_targets = 4, 1, 90, 1
+				end
+				ticks(30)
+				local guard, thief = {}, {}
+				for _, m in ipairs(sent) do table.insert(m.peer == 1 and guard or thief, m.data) end
+				return guard, thief
+			end
+			local plain, plain_thief = play(false)
+			local secret, secret_thief = play(true)
+			assert(#plain == #secret and #plain > 10)
+			for i = 1, #plain do assert(plain[i] == secret[i], 'the guard could tell from message ' .. i .. ', a ' .. P.kind(plain[i])) end
+			assert(table.concat(plain_thief) ~= table.concat(secret_thief), 'the thief is told')
+			local last = P.decode_snapshot(secret_thief[#secret_thief])
+			assert(last.private.carried == 2 and last.private.order == 6 and last.private.open == 12 and last.gone ~= 0)
+			-- A thing that is gone he learns by looking at its place, and only then.
+			s.players.guard.state = Move.spawn(d.world.targets[2].position + vec3(-2, -0.9, 0), -90)
+			ticks(8)
+			local told = kinds('snapshot', 1)
+			assert(P.decode_snapshot(told[#told]).gone == 2, P.decode_snapshot(told[#told]).gone)
+
+			-- Between the rounds: the same end with another score says the same, to both.
+			local function finish(rich)
+				math.randomseed(7)
+				match(3)
+				put('guard', 0, 4, 180) put('thief', 0, -14)
+				if rich then s.thief.bank, s.thief.bank_targets, s.thief.carried, s.thief.loot = 90, 1, 2, 50 end
+				s.time_left = 0.01
+				ticks(1)
+				assert(s.phase == 'over')
+				sent = {}
+				ticks(300)
+				assert(s.phase == 'over')
+				return sent, s.scores[1].score
+			end
+			local poor, none = finish(false)
+			local rich, some = finish(true)
+			assert(none == 0 and some == 290 and #poor == #rich, some)
+			for i = 1, #poor do assert(poor[i].data == rich[i].data, 'the score could be told from message ' .. i) end
+
+			-- And the result itself is sent once, to both, when the second round is over.
+			ticks(100)
+			assert(s.round == 2 and s.phase == 'choosing')
+			s:on_message(s.peers[1], P.choose(3))
+			ticks(200)
+			s.time_left = 0.01
+			ticks(200)
+			assert(s.phase == 'over' and #kinds('result') == 0, 'told too early')
+			ticks(200)
+			assert(s.phase == 'final' and #kinds('result', 1) == 1 and #kinds('result', 2) == 1)
+			local result = P.decode_result(kinds('result', 1)[1])
+			assert(result.winner == 2 and result.rounds[1].score == 290 and result.rounds[1].seat == 2 and result.rounds[2].seat == 1)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("A match is two rounds with the roles swapped; the order is the thief's, and in time; ties are broken")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local first_guard, first_thief = s.players.guard, s.players.thief
+			s:end_round('time')
+			ticks(R.ticks(R.over_time) + 2)
+			assert(s.round == 2 and s.phase == 'choosing' and s.players.guard == first_thief and s.players.thief == first_guard)
+			assert(first_guard.role == 'thief' and first_guard.seat == 1 and s.thief.wounds == 0 and s.gone == 0)
+			-- Nobody moves, the guard cannot choose, an order of one is none.
+			local at = first_guard.state.position
+			ticks(30, P.FORWARD, P.FORWARD)
+			assert(first_guard.state.position:distance(at) < 0.01)
+			s:on_message(s.peers[2], P.choose(3))
+			s:on_message(s.peers[1], P.choose(1))
+			assert(s.phase == 'choosing')
+			-- He takes too long: chance chooses two.
+			ticks(R.ticks(R.choose_time))
+			assert(s.phase == 'playing' and P.count(s.thief.order, 3) == 2)
+			local order = s.thief.order
+			s:on_message(s.peers[1], P.choose(order == 3 and 5 or 3))
+			assert(s.thief.order == order, 'changed his mind')
+			-- Three seconds in which both stand, then eight minutes.
+			at = first_guard.state.position
+			ticks(s.frozen_until - s.tick - 2, 0, P.FORWARD)
+			assert(first_guard.state.position:distance(at) < 0.01 and s.time_left == 480)
+			ticks(30, 0, P.FORWARD)
+			assert(first_guard.state.position:distance(at) > 0.3 and s.time_left < 480)
+			-- One leaves: the other waits, in the role he came for.
+			s:leave(s.peers[1])
+			assert(s.phase == 'waiting' and s.players.guard == nil and s.players.thief == first_thief and first_thief.role == 'thief')
+			ticks(60)
+			assert(s.phase == 'waiting')
+
+			local function winner(a, b)
+				return Server.winner({ { seat = 2, score = a[1], targets = a[2], time = a[3] }, { seat = 1, score = b[1], targets = b[2], time = b[3] } })
+			end
+			assert(winner({ 300, 0, 400 }, { 290, 1, 10 }) == 2, 'points first')
+			assert(winner({ 300, 0, 10 }, { 300, 1, 400 }) == 1, 'then ordered targets')
+			assert(winner({ 300, 1, 100 }, { 300, 1, 99 }) == 1, 'then the shorter time as the thief')
+			assert(winner({ 0, 0, 480 }, { 0, 0, 480 }) == 0, 'then nobody')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Two bots play a whole match over the network, and both see what the server decides")
 	{
 		DemoProjectLoaded project;
 		NetConditions conditions;
@@ -693,37 +1082,38 @@ TEST_SUITE("Net")
 		std::string error;
 		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
 		REQUIRE_MESSAGE(session, error);
-		DuelScene server(session, { { "round_time", 6.0 }, { "rounds", 1.0 } });
-		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Chaser", 1.0));
-		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Runner", 2.0));
+		DuelScene server(session, { { "round_time", 8.0 }, { "choose_time", 3.0 }, { "matches", 1.0 } });
+		DuelScene first(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Player", 1.0));
+		DuelScene second(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Player", 2.0));
 
 		// In real time: on a bad line the delays are real. A clean one needs only a moment for the datagrams.
 		Clock::time_point next = Clock::now();
-		for (int frame = 0; frame < 60 * 40 && !server.SceneInstance.GetRequestedQuit(); frame++)
+		for (int frame = 0; frame < 60 * 60 && !server.SceneInstance.GetRequestedQuit(); frame++)
 		{
 			server.Step();
-			guard.Step();
-			thief.Step();
+			first.Step();
+			second.Step();
 			next += std::chrono::microseconds(clean ? 2000 : 16667);
 			std::this_thread::sleep_until(next);
 		}
 		for (int i = 0; i < 20; i++)
 		{
-			guard.Step();
-			thief.Step();
+			first.Step();
+			second.Step();
 		}
 		CHECK(server.Errors() == "");
-		CHECK(guard.Errors() == "");
-		CHECK(thief.Errors() == "");
+		CHECK(first.Errors() == "");
+		CHECK(second.Errors() == "");
 		REQUIRE(server.SceneInstance.GetRequestedQuit());
 		CHECK(*server.SceneInstance.GetRequestedQuit() == 0);
-		const std::string result = server.Lua(std::string(DuelLua) + "return d.server.result");
-		CHECK((result == "\"caught\"" || result == "\"escaped\""));
-		CHECK(guard.Lua(std::string(DuelLua) + "return d.client.last_result") == result);
-		CHECK(thief.Lua(std::string(DuelLua) + "return d.client.last_result") == result);
-		// They moved, and the server moved them no faster than allowed.
-		CHECK(guard.Lua(std::string(DuelLua) + "return d.client.state.position:distance(d.world.spawns.guard.position) > 3") == "true");
-		CHECK(thief.Lua(std::string(DuelLua) + "return d.client.role") == "\"thief\"");
+		CHECK(server.Lua(std::string(DuelLua) + "return #d.server.scores == 2 and d.server.scores[1].seat == 2 and d.server.scores[2].seat == 1") == "true");
+		const std::string winner = server.Lua(std::string(DuelLua) + "return d.server.winner(d.server.scores)");
+		CHECK(first.Lua(std::string(DuelLua) + "return d.client.last_result") == winner);
+		CHECK(second.Lua(std::string(DuelLua) + "return d.client.last_result") == winner);
+		// The roles were swapped on both screens, and each moves his own body only.
+		CHECK(first.Lua(std::string(DuelLua) + "return d.client.role == 'thief' and d.client.seat == 1 and scene.find('Thief'):has('CharacterController') and not scene.find('Guard'):has('CharacterController')") == "true");
+		CHECK(second.Lua(std::string(DuelLua) + "return d.client.role == 'guard' and d.client.seat == 2 and scene.find('Guard'):has('CharacterController') and not scene.find('Thief'):has('CharacterController')") == "true");
+		CHECK(second.Lua(std::string(DuelLua) + "return d.client.state.position:distance(d.world.spawns.guard.position) > 0.5") == "true");
 	}
 
 	TEST_CASE("A client that sends nonsense, or too much, gains nothing")
@@ -766,7 +1156,7 @@ TEST_SUITE("Net")
 					data.append(reinterpret_cast<const char*>(&sequence), 4); // little endian, as every machine we build for
 					data += '\x01';
 					data += static_cast<char>(1 | 16 | 32); // forward at a sprint
-					data.append(8, '\0'); // yaw, pitch, the moment seen
+					data.append(9, '\0'); // the buttons' other half, yaw, pitch, the moment seen
 					cheat->Send(NetSession::ServerPeer, data, false);
 					sequence++;
 				}

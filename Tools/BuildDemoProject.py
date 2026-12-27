@@ -1215,35 +1215,90 @@ def build_ai_lab():
 
 
 def build_duel_lab():
-    """Two players, a guard and a thief, over the network (docs/Multiplayer.md): a flat walled yard with pillars and a few
-    walls to run around, lit evenly. Not a map: the place to test moving, chasing and the network."""
+    """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
+    neighbours joined by a doorway that does not face the next one, open to the sky and lit evenly. Not the game's map: the
+    place to play the rules. Scripts/Pvp/World.lua finds its places by their names."""
     doc = Document("PenumbraScene")
     add_environment(doc, ambient=0.05, map_intensity=0.6, fog=0.0, moon=1.2)
-    doc.add("Camera", Transform=transform((0, 14, 22), (-35, 0, 0)), Camera={"VerticalFOV": 65.0})
+    doc.add("Camera", Transform=transform((0, 30, 24), (-55, 0, 0)), Camera={"VerticalFOV": 65.0})
     doc.add("NavMesh", Transform=transform(), NavMesh={})
 
-    stone, plaster, ground = (0.42, 0.4, 0.37), (0.5, 0.45, 0.38), (0.24, 0.23, 0.21)
-    size, height = 36.0, 3.0
-    box(doc, "Ground", (0, -0.5, 0), (size, 1, size), ground)
-    edge = size / 2
-    for name, position, extent in (("WallNorth", (0, height / 2, -edge), (size, height, 0.6)),
-                                   ("WallSouth", (0, height / 2, edge), (size, height, 0.6)),
-                                   ("WallEast", (edge, height / 2, 0), (0.6, height, size)),
-                                   ("WallWest", (-edge, height / 2, 0), (0.6, height, size))):
-        box(doc, name, position, extent, stone)
-    # Walls to break the line of sight, each with a way round both ends.
-    for i, (x, z, w, d) in enumerate(((0, 0, 7, 0.6), (-9, -5, 0.6, 7), (9, 5, 0.6, 7), (-8, 9, 6, 0.6), (8, -9, 6, 0.6))):
-        box(doc, f"Wall{i}", (x, 1.25, z), (w, 2.5, d), plaster)
-    for i, (x, z) in enumerate(((-4, -10), (4, 10), (-13, 3), (13, -3), (-3, 5), (3, -5), (-13, -13), (13, 13))):
-        box(doc, f"Pillar{i}", (x, height / 2, z), (1.2, height, 1.2), stone)
-    for i, (x, z, colour) in enumerate(((-12, -12, (1.0, 0.75, 0.45)), (12, -12, (0.6, 0.75, 1.0)), (-12, 12, (0.6, 0.75, 1.0)),
-                                        (12, 12, (1.0, 0.75, 0.45)), (0, 0, (1.0, 0.9, 0.75)))):
-        doc.add(f"Lamp{i}", Transform=transform((x, 5.5, z)),
-                PointLight={"Color": list(colour), "Intensity": 40.0, "Range": 20.0, "CastShadows": False})
+    stone, wood = (0.42, 0.4, 0.37), (0.36, 0.25, 0.15)
+    height, thick, door = 3.0, 0.4, 2.2
+    west, east, north, south = -22.0, 22.0, -16.0, 16.0
+    columns, rows = (west, -7.5, 7.5, east), (north, -5.5, 5.5, south)
+    box(doc, "Ground", (0, -0.5, 0), (46, 1, 34), (0.2, 0.19, 0.18))
+    # A wall of each row and column in its own shade, so that one room does not look like the next.
+    shades = ((0.42, 0.33, 0.27), (0.46, 0.44, 0.4), (0.33, 0.38, 0.44), (0.5, 0.42, 0.28), (0.36, 0.41, 0.33), (0.45, 0.32, 0.31),
+              (0.33, 0.32, 0.31), (0.48, 0.45, 0.38), (0.4, 0.36, 0.46))
+    count = 0
 
-    for name, z, yaw, character in (("Guard", -15, 180, WATCHMAN), ("Thief", 15, 0, THIEF)):
-        doc.add(f"Spawn{name}", Transform=transform((0, 0, z), (0, yaw, 0)))
-        entity = doc.add(name, Transform=transform((0, 0.02, z), (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8})
+    def wall(x0, z0, x1, z1, colour, tall=height):
+        nonlocal count
+        count += 1
+        box(doc, f"Wall{count}", ((x0 + x1) / 2, tall / 2, (z0 + z1) / 2), (max(x1 - x0, thick), tall, max(z1 - z0, thick)), colour)
+
+    def wall_with_doors(fixed, start, end, doors, along_x, colour):
+        at = start
+        for middle in list(doors) + [None]:
+            stop = end if middle is None else middle - door / 2
+            wall(*((at, fixed, stop, fixed) if along_x else (fixed, at, fixed, stop)), colour)
+            if middle is not None:
+                box(doc, f"Lintel{count}", (middle, height - 0.25, fixed) if along_x else (fixed, height - 0.25, middle),
+                    (door, 0.5, thick) if along_x else (thick, 0.5, door), colour)
+                at = middle + door / 2
+
+    for z in (north, south):
+        wall(west, z, east, z, stone)
+    for x in (west, east):
+        wall(x, north, x, south, stone)
+    for i, (x, doors) in enumerate(((-7.5, ((-13.0,), (-2.6, 3.0), (12.6,))), (7.5, ((-8.6,), (2.0,), (8.6,))))):
+        for row in range(3):
+            wall_with_doors(x, rows[row], rows[row + 1], doors[row], False, shades[row * 3 + i])
+    for i, (z, doors) in enumerate(((-5.5, ((-17.0,), (-3.2, 4.4), (17.0,))), (5.5, ((-12.0,), (3.0,), (12.5,))))):
+        for column in range(3):
+            wall_with_doors(z, columns[column], columns[column + 1], doors[column], True, shades[(i + 1) * 3 + column])
+
+    for row in range(3):
+        for column in range(3):
+            x, z = (columns[column] + columns[column + 1]) / 2, (rows[row] + rows[row + 1]) / 2
+            number = row * 3 + column + 1
+            doc.add(f"Room{number}", Transform=transform((x, 0, z)))
+            doc.add(f"Lamp{number}", Transform=transform((x, 5.0, z)),
+                    PointLight={"Color": [1.0, 0.85, 0.65], "Intensity": 30.0, "Range": 14.0, "CastShadows": False})
+
+    # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot.
+    tables = ((-15.0, -8.0, 2.4, 0.8, 1.0), (-4.0, -9.5, 1.0, 0.8, 2.4), (13.0, -11.5, 2.4, 0.8, 1.0), (-14.0, -1.5, 2.6, 0.8, 1.2),
+              (17.0, 0.5, 1.2, 0.8, 2.4), (-17.5, 10.0, 1.0, 0.8, 2.4), (-3.5, 10.0, 2.4, 0.8, 1.0), (13.5, 11.0, 1.0, 0.8, 2.0))
+    for i, (x, z, w, h, d) in enumerate(tables):
+        box(doc, f"Table{i + 1}", (x, h / 2, z), (w, h, d), wood)
+    for i, (x, z, w, h, d) in enumerate(((-11.0, -11.0, 0.8, 2.2, 3.0), (3.0, -11.0, 1.2, 2.6, 1.2), (17.5, -9.0, 0.8, 2.2, 3.0),
+                                         (-18.0, 3.0, 2.6, 1.8, 0.8), (-3.0, -1.0, 1.2, 2.6, 1.2), (3.0, 1.2, 1.2, 2.6, 1.2),
+                                         (11.5, -2.5, 2.6, 1.8, 0.8), (-12.5, 13.0, 2.6, 1.8, 0.8), (1.5, 9.0, 1.2, 2.6, 1.2),
+                                         (17.0, 8.5, 2.6, 1.8, 0.8))):
+        box(doc, f"Cover{i + 1}", (x, h / 2, z), (w, h, d), stone)
+
+    for i, (prop, x, z) in enumerate((("candelabrum", -20.0, -14.0), ("jewel_box", 19.5, -13.5), ("ledger", 19.5, 13.5))):
+        box(doc, f"Pedestal{i + 1}", (x, 0.45, z), (0.6, 0.9, 0.6), (0.6, 0.56, 0.45))
+        mesh_only(doc, f"Target{i + 1}", ("loot", prop), (x, 0.9, z))  # no collider: it is gone once taken
+    for i, (x, z, yaw) in enumerate(((-21.3, 0.0, 90), (21.3, 4.0, -90), (-21.3, 14.4, 90), (6.0, -15.4, 0))):
+        add_prop(doc, "chest", "strongbox", (x, 0, z), yaw, name=f"Stash{i + 1}", variation=0.0)
+    for i, (x, z, w, d) in enumerate(((-5.0, 15.7, 1.6, 0.3), (21.7, -3.0, 0.3, 1.6))):
+        box(doc, f"ExitDoor{i + 1}", (x, 1.1, z), (w, 2.2, d), (0.1, 0.16, 0.3), collider=False)
+        doc.add(f"Exit{i + 1}", Transform=transform((x - (0.7 if w < d else 0), 0, z - (0.7 if d < w else 0))))
+
+    # Where small loot may lie: on every table, twice, and in corners. A round draws twenty of them.
+    spots = [(x + side * (w / 2 - 0.35 if w > d else 0), h, z + side * (d / 2 - 0.35 if d >= w else 0))
+             for x, z, w, h, d in tables for side in (-1, 1)]
+    spots += [(x, 0.0, z) for x, z in ((-21.0, -7.0), (-9.0, -15.0), (-6.5, -15.0), (6.6, -6.6), (9.0, -15.0), (21.0, -7.0), (-21.0, -4.5),
+                                       (-9.0, 4.6), (-6.5, 4.5), (6.5, -4.5), (9.0, -4.6), (20.9, -0.5), (-9.0, 7.0), (-9.0, 15.0),
+                                       (6.5, 15.0), (-6.5, 7.0), (9.0, 15.0), (21.0, 7.0))]
+    for i, position in enumerate(spots):
+        doc.add(f"LootSpot{i + 1}", Transform=transform(position))
+
+    for name, x, z, yaw, character in (("Guard", 0, -13.5, 180, WATCHMAN), ("Thief", 4.5, 13.5, 0, THIEF)):
+        doc.add(f"Spawn{name}", Transform=transform((x, 0, z), (0, yaw, 0)))
+        entity = doc.add(name, Transform=transform((x, 0.02, z), (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8})
         character_model(doc, entity, character)
     doc.add("Duel", Transform=transform(), Script={"Script": "Scripts/Pvp/Duel.lua"})
     doc.save("Scenes/DuelLab.pscene")
