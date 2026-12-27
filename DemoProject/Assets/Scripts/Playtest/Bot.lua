@@ -435,8 +435,9 @@ function Bot:use_step(dt)
 end
 
 -- Wait until a guard is farther than `away` metres from the thief and walking off (as a careful player does),
--- at most `timeout` seconds (then carry on regardless, recorded). A list of names waits until none of them is near or
--- coming closer.
+-- at most `timeout` seconds (then carry on regardless, recorded). `within`: and no farther than that, so that he has
+-- only just gone by, not reached the end of his beat where he turns back. A list of names waits until none of them is
+-- near or coming closer.
 function Bot:wait_for_step(dt)
     local step = self.step
     if self.react then -- the moment has come: a player takes a while to move
@@ -456,7 +457,8 @@ function Bot:wait_for_step(dt)
             now[name] = guard:get_position():distance(self.player.entity:get_position())
             local change = last[name] and now[name] - last[name]
             local leaving = change ~= nil and (change > 1e-4 or (several and change > -1e-4))
-            clear = clear and now[name] > (step.away or 10) and (leaving or step.leaving == false)
+            clear = clear and now[name] > (step.away or 10) and now[name] <= (step.within or math.huge)
+                and (leaving or step.leaving == false)
         end
     end
     self.last_distances = now

@@ -16,7 +16,7 @@ VARIANTS = {
     "rubble_2m": {"length": 2.0, "opening": None, "material": "rubble"},
     "rubble_4m": {"length": 4.0, "opening": None, "material": "rubble"},
     "rubble_door": {"length": 4.0, "opening": "door", "material": "rubble"},
-    "rubble_window": {"length": 2.0, "opening": "window", "material": "rubble"},
+    "rubble_window": {"length": 4.0, "opening": "window", "material": "rubble"},  # a whole 4 m bay of a house front
 }
 
 HEIGHT = 4.0

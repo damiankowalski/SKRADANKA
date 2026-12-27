@@ -45543,6 +45543,325 @@
       "ID": "2271",
       "Components": {
         "Tag": {
+          "Tag": "GardenWallVines"
+        },
+        "Transform": {
+          "Translation": [
+            45.75,
+            0.625,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.5,
+            1.25,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.3,
+            1.3,
+            1.3,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+          "NormalTexture": "Textures/MossyStone/mossy_stone_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/MossyStone/mossy_stone_1002_mr.png",
+          "UVScale": [
+            1.071,
+            0.893
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "2272",
+      "Components": {
+        "Tag": {
+          "Tag": "GardenWallVinesCoping"
+        },
+        "Transform": {
+          "Translation": [
+            45.75,
+            1.3,
+            -2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.58,
+            0.1,
+            0.42
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.5,
+            0.5,
+            0.5,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+          "NormalTexture": "Textures/DressedStone/dressed_stone_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/DressedStone/dressed_stone_1000_mr.png",
+          "UVScale": [
+            0.938,
+            0.3
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "2273",
+      "Components": {
+        "Tag": {
+          "Tag": "GardenWallDoor"
+        },
+        "Transform": {
+          "Translation": [
+            49.05,
+            0.625,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.4,
+            1.25,
+            0.3
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            1.3,
+            1.3,
+            1.3,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+          "NormalTexture": "Textures/MossyStone/mossy_stone_1002_normal.png",
+          "MetallicRoughnessTexture": "Textures/MossyStone/mossy_stone_1002_mr.png",
+          "UVScale": [
+            1.0,
+            0.893
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "2274",
+      "Components": {
+        "Tag": {
+          "Tag": "GardenWallDoorCoping"
+        },
+        "Transform": {
+          "Translation": [
+            49.05,
+            1.3,
+            -3.2
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.48,
+            0.1,
+            0.42
+          ]
+        },
+        "Mesh": {
+          "Mesh": "builtin:cube"
+        },
+        "Material": {
+          "BaseColor": [
+            0.5,
+            0.5,
+            0.5,
+            1.0
+          ],
+          "Roughness": 1.0,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false,
+          "AlbedoTexture": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+          "NormalTexture": "Textures/DressedStone/dressed_stone_1000_normal.png",
+          "MetallicRoughnessTexture": "Textures/DressedStone/dressed_stone_1000_mr.png",
+          "UVScale": [
+            0.875,
+            0.3
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "Surface": {
+          "Material": "Stone",
+          "NoiseModifier": 0.0
+        }
+      }
+    },
+    {
+      "ID": "2275",
+      "Components": {
+        "Tag": {
+          "Tag": "GardenRainBarrel"
+        },
+        "Transform": {
+          "Translation": [
+            45.5,
+            0,
+            -1.5
+          ],
+          "Rotation": [
+            0,
+            40,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_water.glb",
+          "CastShadows": true,
+          "Variation": 0.8
+        },
+        "Surface": {
+          "Material": "Wood",
+          "NoiseModifier": 0.5
+        }
+      }
+    },
+    {
+      "ID": "2276",
+      "Components": {
+        "Tag": {
+          "Tag": "Collider0"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0.375,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.255,
+            0.375,
+            0.255
+          ]
+        }
+      },
+      "Parent": "2275"
+    },
+    {
+      "ID": "2277",
+      "Components": {
+        "Tag": {
           "Tag": "Yard1_wine"
         },
         "Transform": {
@@ -45574,7 +45893,7 @@
       }
     },
     {
-      "ID": "2272",
+      "ID": "2278",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45604,10 +45923,10 @@
           ]
         }
       },
-      "Parent": "2271"
+      "Parent": "2277"
     },
     {
-      "ID": "2273",
+      "ID": "2279",
       "Components": {
         "Tag": {
           "Tag": "Yard2_wine"
@@ -45641,7 +45960,7 @@
       }
     },
     {
-      "ID": "2274",
+      "ID": "2280",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45671,10 +45990,10 @@
           ]
         }
       },
-      "Parent": "2273"
+      "Parent": "2279"
     },
     {
-      "ID": "2275",
+      "ID": "2281",
       "Components": {
         "Tag": {
           "Tag": "Yard3_large"
@@ -45708,7 +46027,7 @@
       }
     },
     {
-      "ID": "2276",
+      "ID": "2282",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45738,10 +46057,10 @@
           ]
         }
       },
-      "Parent": "2275"
+      "Parent": "2281"
     },
     {
-      "ID": "2277",
+      "ID": "2283",
       "Components": {
         "Tag": {
           "Tag": "Yard4_small"
@@ -45775,7 +46094,7 @@
       }
     },
     {
-      "ID": "2278",
+      "ID": "2284",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45805,10 +46124,10 @@
           ]
         }
       },
-      "Parent": "2277"
+      "Parent": "2283"
     },
     {
-      "ID": "2279",
+      "ID": "2285",
       "Components": {
         "Tag": {
           "Tag": "Yard5_small"
@@ -45842,7 +46161,7 @@
       }
     },
     {
-      "ID": "2280",
+      "ID": "2286",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45872,10 +46191,10 @@
           ]
         }
       },
-      "Parent": "2279"
+      "Parent": "2285"
     },
     {
-      "ID": "2281",
+      "ID": "2287",
       "Components": {
         "Tag": {
           "Tag": "Yard6_water"
@@ -45909,7 +46228,7 @@
       }
     },
     {
-      "ID": "2282",
+      "ID": "2288",
       "Components": {
         "Tag": {
           "Tag": "Collider0"
@@ -45939,10 +46258,10 @@
           ]
         }
       },
-      "Parent": "2281"
+      "Parent": "2287"
     },
     {
-      "ID": "2283",
+      "ID": "2289",
       "Components": {
         "Tag": {
           "Tag": "WallIvy1"
@@ -45972,7 +46291,7 @@
       }
     },
     {
-      "ID": "2284",
+      "ID": "2290",
       "Components": {
         "Tag": {
           "Tag": "WallIvy2"
@@ -46002,7 +46321,7 @@
       }
     },
     {
-      "ID": "2285",
+      "ID": "2291",
       "Components": {
         "Tag": {
           "Tag": "WallIvy3"
@@ -46032,7 +46351,7 @@
       }
     },
     {
-      "ID": "2286",
+      "ID": "2292",
       "Components": {
         "Tag": {
           "Tag": "WallIvy4"
@@ -46062,7 +46381,7 @@
       }
     },
     {
-      "ID": "2287",
+      "ID": "2293",
       "Components": {
         "Tag": {
           "Tag": "WallIvy5"
@@ -46092,7 +46411,7 @@
       }
     },
     {
-      "ID": "2288",
+      "ID": "2294",
       "Components": {
         "Tag": {
           "Tag": "WallIvy6"
@@ -46122,7 +46441,7 @@
       }
     },
     {
-      "ID": "2289",
+      "ID": "2295",
       "Components": {
         "Tag": {
           "Tag": "WallIvy7"
@@ -46152,7 +46471,7 @@
       }
     },
     {
-      "ID": "2290",
+      "ID": "2296",
       "Components": {
         "Tag": {
           "Tag": "WallIvy8"
@@ -46182,7 +46501,7 @@
       }
     },
     {
-      "ID": "2291",
+      "ID": "2297",
       "Components": {
         "Tag": {
           "Tag": "WallIvy9"
@@ -46212,7 +46531,7 @@
       }
     },
     {
-      "ID": "2292",
+      "ID": "2298",
       "Components": {
         "Tag": {
           "Tag": "YardMud1"
@@ -46254,7 +46573,7 @@
       }
     },
     {
-      "ID": "2293",
+      "ID": "2299",
       "Components": {
         "Tag": {
           "Tag": "YardMud2"
@@ -46296,7 +46615,7 @@
       }
     },
     {
-      "ID": "2294",
+      "ID": "2300",
       "Components": {
         "Tag": {
           "Tag": "YardMud3"
@@ -46338,7 +46657,7 @@
       }
     },
     {
-      "ID": "2295",
+      "ID": "2301",
       "Components": {
         "Tag": {
           "Tag": "YardMud4"
@@ -46380,7 +46699,7 @@
       }
     },
     {
-      "ID": "2296",
+      "ID": "2302",
       "Components": {
         "Tag": {
           "Tag": "YardMud5"
@@ -46422,7 +46741,7 @@
       }
     },
     {
-      "ID": "2297",
+      "ID": "2303",
       "Components": {
         "Tag": {
           "Tag": "YardMud6"
@@ -46464,7 +46783,7 @@
       }
     },
     {
-      "ID": "2298",
+      "ID": "2304",
       "Components": {
         "Tag": {
           "Tag": "YardMud7"
@@ -46506,7 +46825,7 @@
       }
     },
     {
-      "ID": "2299",
+      "ID": "2305",
       "Components": {
         "Tag": {
           "Tag": "YardMud8"
@@ -46548,7 +46867,7 @@
       }
     },
     {
-      "ID": "2300",
+      "ID": "2306",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt1"
@@ -46573,7 +46892,7 @@
       }
     },
     {
-      "ID": "2301",
+      "ID": "2307",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt2"
@@ -46598,7 +46917,7 @@
       }
     },
     {
-      "ID": "2302",
+      "ID": "2308",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt3"
@@ -46623,7 +46942,7 @@
       }
     },
     {
-      "ID": "2303",
+      "ID": "2309",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt4"
@@ -46648,7 +46967,7 @@
       }
     },
     {
-      "ID": "2304",
+      "ID": "2310",
       "Components": {
         "Tag": {
           "Tag": "WP_Crypt5"
@@ -46673,7 +46992,7 @@
       }
     },
     {
-      "ID": "2305",
+      "ID": "2311",
       "Components": {
         "Tag": {
           "Tag": "CryptWatch"
@@ -46763,7 +47082,7 @@
       }
     },
     {
-      "ID": "2306",
+      "ID": "2312",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -46831,10 +47150,10 @@
           "LayerSpeed": 1.0
         }
       },
-      "Parent": "2305"
+      "Parent": "2311"
     },
     {
-      "ID": "2307",
+      "ID": "2313",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -46865,10 +47184,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2306"
+      "Parent": "2312"
     },
     {
-      "ID": "2308",
+      "ID": "2314",
       "Components": {
         "Tag": {
           "Tag": "Lantern"
@@ -46899,10 +47218,10 @@
           "FollowRotation": false
         }
       },
-      "Parent": "2306"
+      "Parent": "2312"
     },
     {
-      "ID": "2309",
+      "ID": "2315",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -46937,10 +47256,10 @@
           "CastShadows": true
         }
       },
-      "Parent": "2308"
+      "Parent": "2314"
     },
     {
-      "ID": "2310",
+      "ID": "2316",
       "Components": {
         "Tag": {
           "Tag": "GraveRing"
@@ -46990,7 +47309,7 @@
       }
     },
     {
-      "ID": "2311",
+      "ID": "2317",
       "Components": {
         "Tag": {
           "Tag": "Reliquary"
@@ -47040,7 +47359,7 @@
       }
     },
     {
-      "ID": "2312",
+      "ID": "2318",
       "Components": {
         "Tag": {
           "Tag": "WP_Terrace1"
@@ -47065,7 +47384,7 @@
       }
     },
     {
-      "ID": "2313",
+      "ID": "2319",
       "Components": {
         "Tag": {
           "Tag": "WP_Terrace2"
@@ -47090,7 +47409,7 @@
       }
     },
     {
-      "ID": "2314",
+      "ID": "2320",
       "Components": {
         "Tag": {
           "Tag": "TerraceWatch"
@@ -47180,7 +47499,7 @@
       }
     },
     {
-      "ID": "2315",
+      "ID": "2321",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -47246,10 +47565,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2314"
+      "Parent": "2320"
     },
     {
-      "ID": "2316",
+      "ID": "2322",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -47280,10 +47599,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2315"
+      "Parent": "2321"
     },
     {
-      "ID": "2317",
+      "ID": "2323",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall1"
@@ -47308,7 +47627,7 @@
       }
     },
     {
-      "ID": "2318",
+      "ID": "2324",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall2"
@@ -47333,7 +47652,7 @@
       }
     },
     {
-      "ID": "2319",
+      "ID": "2325",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall3"
@@ -47358,7 +47677,7 @@
       }
     },
     {
-      "ID": "2320",
+      "ID": "2326",
       "Components": {
         "Tag": {
           "Tag": "WP_Hall4"
@@ -47383,7 +47702,7 @@
       }
     },
     {
-      "ID": "2321",
+      "ID": "2327",
       "Components": {
         "Tag": {
           "Tag": "HallGuard"
@@ -47473,7 +47792,7 @@
       }
     },
     {
-      "ID": "2322",
+      "ID": "2328",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -47537,10 +47856,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2321"
+      "Parent": "2327"
     },
     {
-      "ID": "2323",
+      "ID": "2329",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -47571,10 +47890,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2322"
+      "Parent": "2328"
     },
     {
-      "ID": "2324",
+      "ID": "2330",
       "Components": {
         "Tag": {
           "Tag": "WP_Upper1"
@@ -47599,7 +47918,7 @@
       }
     },
     {
-      "ID": "2325",
+      "ID": "2331",
       "Components": {
         "Tag": {
           "Tag": "WP_Upper2"
@@ -47624,7 +47943,7 @@
       }
     },
     {
-      "ID": "2326",
+      "ID": "2332",
       "Components": {
         "Tag": {
           "Tag": "UpperGuard"
@@ -47714,7 +48033,7 @@
       }
     },
     {
-      "ID": "2327",
+      "ID": "2333",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -47778,10 +48097,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2326"
+      "Parent": "2332"
     },
     {
-      "ID": "2328",
+      "ID": "2334",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -47812,10 +48131,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2327"
+      "Parent": "2333"
     },
     {
-      "ID": "2329",
+      "ID": "2335",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard1"
@@ -47840,7 +48159,7 @@
       }
     },
     {
-      "ID": "2330",
+      "ID": "2336",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard2"
@@ -47865,7 +48184,7 @@
       }
     },
     {
-      "ID": "2331",
+      "ID": "2337",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard3"
@@ -47890,7 +48209,7 @@
       }
     },
     {
-      "ID": "2332",
+      "ID": "2338",
       "Components": {
         "Tag": {
           "Tag": "WP_Yard4"
@@ -47915,7 +48234,7 @@
       }
     },
     {
-      "ID": "2333",
+      "ID": "2339",
       "Components": {
         "Tag": {
           "Tag": "YardGuard"
@@ -48005,7 +48324,7 @@
       }
     },
     {
-      "ID": "2334",
+      "ID": "2340",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -48055,10 +48374,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2333"
+      "Parent": "2339"
     },
     {
-      "ID": "2335",
+      "ID": "2341",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -48089,10 +48408,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2334"
+      "Parent": "2340"
     },
     {
-      "ID": "2336",
+      "ID": "2342",
       "Components": {
         "Tag": {
           "Tag": "Bell"
@@ -48132,7 +48451,7 @@
       }
     },
     {
-      "ID": "2339",
+      "ID": "2345",
       "Components": {
         "Tag": {
           "Tag": "WP_Scullion1"
@@ -48157,7 +48476,7 @@
       }
     },
     {
-      "ID": "2340",
+      "ID": "2346",
       "Components": {
         "Tag": {
           "Tag": "WP_Scullion2"
@@ -48182,7 +48501,7 @@
       }
     },
     {
-      "ID": "2341",
+      "ID": "2347",
       "Components": {
         "Tag": {
           "Tag": "Scullion"
@@ -48275,7 +48594,7 @@
       }
     },
     {
-      "ID": "2342",
+      "ID": "2348",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -48341,10 +48660,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2341"
+      "Parent": "2347"
     },
     {
-      "ID": "2343",
+      "ID": "2349",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid1"
@@ -48369,7 +48688,7 @@
       }
     },
     {
-      "ID": "2344",
+      "ID": "2350",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid2"
@@ -48394,7 +48713,7 @@
       }
     },
     {
-      "ID": "2345",
+      "ID": "2351",
       "Components": {
         "Tag": {
           "Tag": "WP_Maid3"
@@ -48419,7 +48738,7 @@
       }
     },
     {
-      "ID": "2346",
+      "ID": "2352",
       "Components": {
         "Tag": {
           "Tag": "Maid"
@@ -48512,7 +48831,7 @@
       }
     },
     {
-      "ID": "2347",
+      "ID": "2353",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -48585,10 +48904,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2346"
+      "Parent": "2352"
     },
     {
-      "ID": "2348",
+      "ID": "2354",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate1"
@@ -48638,7 +48957,7 @@
       }
     },
     {
-      "ID": "2349",
+      "ID": "2355",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate2"
@@ -48688,7 +49007,7 @@
       }
     },
     {
-      "ID": "2350",
+      "ID": "2356",
       "Components": {
         "Tag": {
           "Tag": "SilverPlate3"
@@ -48738,7 +49057,7 @@
       }
     },
     {
-      "ID": "2351",
+      "ID": "2357",
       "Components": {
         "Tag": {
           "Tag": "FeastGoblet"
@@ -48788,7 +49107,7 @@
       }
     },
     {
-      "ID": "2352",
+      "ID": "2358",
       "Components": {
         "Tag": {
           "Tag": "Snuffbox"
@@ -48838,7 +49157,7 @@
       }
     },
     {
-      "ID": "2353",
+      "ID": "2359",
       "Components": {
         "Tag": {
           "Tag": "Candelabrum"
@@ -48888,7 +49207,7 @@
       }
     },
     {
-      "ID": "2354",
+      "ID": "2360",
       "Components": {
         "Tag": {
           "Tag": "JewelBox"
@@ -48938,7 +49257,7 @@
       }
     },
     {
-      "ID": "2355",
+      "ID": "2361",
       "Components": {
         "Tag": {
           "Tag": "SignetRing"
@@ -48988,7 +49307,7 @@
       }
     },
     {
-      "ID": "2356",
+      "ID": "2362",
       "Components": {
         "Tag": {
           "Tag": "Ledger"
@@ -49038,7 +49357,7 @@
       }
     },
     {
-      "ID": "2357",
+      "ID": "2363",
       "Components": {
         "Tag": {
           "Tag": "Inkwell"
@@ -49088,7 +49407,7 @@
       }
     },
     {
-      "ID": "2358",
+      "ID": "2364",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -49124,10 +49443,10 @@
           }
         }
       },
-      "Parent": "2321"
+      "Parent": "2327"
     },
     {
-      "ID": "2359",
+      "ID": "2365",
       "Components": {
         "Tag": {
           "Tag": "Purse"
@@ -49163,10 +49482,10 @@
           }
         }
       },
-      "Parent": "2326"
+      "Parent": "2332"
     },
     {
-      "ID": "2360",
+      "ID": "2366",
       "Components": {
         "Tag": {
           "Tag": "GardenKey"
@@ -49216,7 +49535,7 @@
       }
     },
     {
-      "ID": "2361",
+      "ID": "2367",
       "Components": {
         "Tag": {
           "Tag": "BedroomKey"
@@ -49252,10 +49571,10 @@
           }
         }
       },
-      "Parent": "2326"
+      "Parent": "2332"
     },
     {
-      "ID": "2362",
+      "ID": "2368",
       "Components": {
         "Tag": {
           "Tag": "CatacombsFogClear"
@@ -49289,7 +49608,7 @@
       }
     },
     {
-      "ID": "2363",
+      "ID": "2369",
       "Components": {
         "Tag": {
           "Tag": "ManorFogClear"
@@ -49323,7 +49642,7 @@
       }
     },
     {
-      "ID": "2364",
+      "ID": "2370",
       "Components": {
         "Tag": {
           "Tag": "Navigation"
@@ -49349,7 +49668,7 @@
       }
     },
     {
-      "ID": "2365",
+      "ID": "2371",
       "Components": {
         "Tag": {
           "Tag": "Player"
@@ -49387,7 +49706,7 @@
       }
     },
     {
-      "ID": "2366",
+      "ID": "2372",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -49418,10 +49737,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "2365"
+      "Parent": "2371"
     },
     {
-      "ID": "2367",
+      "ID": "2373",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -49452,10 +49771,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2366"
+      "Parent": "2372"
     },
     {
-      "ID": "2368",
+      "ID": "2374",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -49486,10 +49805,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "2366"
+      "Parent": "2372"
     },
     {
-      "ID": "2369",
+      "ID": "2375",
       "Components": {
         "Tag": {
           "Tag": "Goal"
@@ -49531,7 +49850,7 @@
       }
     },
     {
-      "ID": "2370",
+      "ID": "2376",
       "Components": {
         "Tag": {
           "Tag": "Mission"
@@ -49563,7 +49882,7 @@
       }
     },
     {
-      "ID": "2371",
+      "ID": "2377",
       "Components": {
         "Tag": {
           "Tag": "CheckpointGarden"
@@ -49594,7 +49913,7 @@
       }
     },
     {
-      "ID": "2372",
+      "ID": "2378",
       "Components": {
         "Tag": {
           "Tag": "CheckpointHouse"
@@ -49625,7 +49944,7 @@
       }
     },
     {
-      "ID": "2373",
+      "ID": "2379",
       "Components": {
         "Tag": {
           "Tag": "CheckpointLedger"
@@ -49657,7 +49976,7 @@
       }
     },
     {
-      "ID": "2374",
+      "ID": "2380",
       "Components": {
         "Tag": {
           "Tag": "Ambience"

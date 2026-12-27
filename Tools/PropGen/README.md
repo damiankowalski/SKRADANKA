@@ -110,7 +110,7 @@ and their committed files checked.
 | sack (Blender) | grain, flour (tied with a cord), open (rolled mouth, grain inside) | 360-388 / 140-176 / 32-44 |
 | curtain (Blender) | window, tied (drawn back with a cord), doorway (sacking) | 1100-1756 / 380-604 / 52-76 |
 | frame | portrait_gilt, landscape_dark (ebony, a brass lip), painting_oak: picture frames for ArtStudio's pictures, which hang in them as a canvas (`add_picture`) | 156 / 60 / 12 |
-| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window, rubble_2m, rubble_4m, rubble_door, rubble_window (the town's houses: the stone at half the size) | 12-132 / 12-108 / 12-48 |
+| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window, rubble_2m, rubble_4m, rubble_door, rubble_window (the town's houses: the stone at half the size; this window's wall is a whole 4 m bay, the other kinds' 2 m) | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
 | floor | boards, boards_dark (4 x 2 m), flags, cobble (4 x 4 m), tiles (2 x 2 m) | 12-120 / 12 / 12 |

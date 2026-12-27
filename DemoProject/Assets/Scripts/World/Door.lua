@@ -10,7 +10,7 @@
 --   The creak and the thud are heard by the thief either way; the guards take note only when the
 --   thief works a door (the household's own comings and goings are nothing to check).
 --
--- The "Lock" child marks where the lock is: the lockpicking bar hangs there.
+-- The "Lock" child marks where the lock is: the lockpicking bar stands there on the screen.
 
 local Noises = require("Scripts/AI/Noises")
 local Mission = require("Scripts/Mission/Mission")
@@ -238,7 +238,6 @@ function Door:on_update(dt)
         end
         self.entity:set_rotation(vec3(0, self.base_yaw + self.angle, 0))
     end
-    if self.picking then self.picking:draw() end
 end
 
 -- Its part of a checkpoint (Scripts/Mission/Checkpoint.lua): locked or not, and which way it stands open.

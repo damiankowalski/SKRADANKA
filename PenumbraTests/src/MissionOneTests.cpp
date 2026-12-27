@@ -3,6 +3,7 @@
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/AI/PerceptionSystem.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
+#include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Project/Project.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
@@ -338,6 +339,31 @@ TEST_SUITE("MissionOne")
 			CHECK(travelled[name] > 20.0f);
 		}
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's garden: by the garden door a crouching thief hides behind the low walls, only the guard's own path is open")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		// From the eyes of the guard coming up his beat to the top of a crouching thief between the tunnel and the door.
+		auto seen = [&](float thiefX, float guardZ) {
+			const glm::vec3 eyes{ 47.5f, 1.7f, guardZ };
+			const glm::vec3 sight = glm::vec3(thiefX, 1.05f, -4.7f) - eyes;
+			return !manor.SceneInstance.GetPhysicsWorld()->Raycast(eyes + glm::normalize(sight), glm::normalize(sight), glm::length(sight) - 1.4f).has_value();
+		};
+		for (float guardZ = 6.0f; guardZ <= 14.0f; guardZ += 1.0f)
+		{
+			INFO(guardZ);
+			CHECK_FALSE(seen(41.0f, guardZ)); // behind the vines
+			CHECK_FALSE(seen(45.5f, guardZ)); // behind the wall at their end
+			CHECK_FALSE(seen(49.2f, guardZ)); // at the door
+			CHECK(seen(47.5f, guardZ));
+		}
+		// The walls leave the beat as it was: straight past the door.
+		const NavPath beat = manor.Path({ 47.5f, 0.0f, 14.0f }, { 47.5f, 0.0f, -14.0f });
+		CHECK(beat.Complete);
+		CHECK(beat.Length < 28.5f);
+		CHECK(manor.Path({ 39.5f, 0.0f, -4.0f }, { 49.0f, 0.0f, -5.0f }).Length < 10.5f);
 	}
 
 	TEST_CASE("The slice's catacombs: what is drawn is what stops the camera, bolts and eyes; every light burns on something, dark between them")
