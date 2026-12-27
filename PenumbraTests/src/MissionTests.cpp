@@ -1,10 +1,14 @@
 #include "TestHelpers.h"
 
 #include "Penumbra/AI/PerceptionSystem.h"
+#include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Project/Project.h"
 #include "Penumbra/Scene/GameState.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
+
+#include <algorithm>
+#include <map>
 
 using namespace Penumbra;
 
@@ -238,6 +242,36 @@ TEST_SUITE("Mission")
 			CHECK(demo.Holds("M.current.state == 'failed' and M.current.reason == 'You killed GuardA.'"));
 			// Over: the thief stands still and guards no longer catch him.
 			CHECK(demo.Holds("M.over()"));
+		}
+	}
+
+	TEST_CASE("The street's stone fronts run without a gap: nothing plain shows between the houses' ground floors")
+	{
+		Demo street("Scenes/Street.pscene");
+		// What each front's walls cover along the lane (drawn meshes, turned a quarter: their X runs along Z).
+		std::map<char, std::vector<std::pair<float, float>>> fronts;
+		for (auto [handle, tag, mesh] : street.SceneInstance.GetAllEntitiesWith<TagComponent, MeshComponent>().each())
+		{
+			if (!tag.Tag.starts_with("Street_GroundW") && !tag.Tag.starts_with("Street_GroundE"))
+				continue;
+			const std::shared_ptr<const MeshData> data = AssetManager::GetMesh(mesh.Mesh);
+			REQUIRE_MESSAGE(data, mesh.Mesh);
+			const float z = street.Entity(tag.Tag).Transform().Translation.z;
+			const float half = (data->Bounds.Max.x - data->Bounds.Min.x) * 0.5f;
+			fronts[tag.Tag[13]].emplace_back(z - half, z + half);
+		}
+		REQUIRE(fronts.size() == 2);
+		for (auto& [side, walls] : fronts)
+		{
+			INFO(side);
+			std::sort(walls.begin(), walls.end());
+			float covered = -16.0f;
+			for (const auto& [from, to] : walls)
+			{
+				CHECK(from <= covered + 0.01f);
+				covered = std::max(covered, to);
+			}
+			CHECK(covered >= 15.99f);
 		}
 	}
 

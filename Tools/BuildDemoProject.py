@@ -3097,6 +3097,7 @@ def slice_grounds(doc):
         pivot = 30.2 - 0.35 - p["wall"]
         add_prop(doc, "bracket", "lantern", (x, round(place[1] - p["light"][1], 3), round(pivot, 3)), name=f"{light}Bracket", shadows=False)
         place[0], place[2] = x, round(pivot + p["light"][2], 3)
+    garden_cover(doc)
     # By the kitchen door: what the cellar sent up and the cart has not taken.
     for index, (family, variant, x, y, z, yaw) in enumerate((
             ("barrel", "wine", 50.75, 0, 10.62, 0), ("barrel", "wine", 51.5, 0, 10.6, 70), ("crate", "large", 58.3, 0, 10.62, 4), ("crate", "small", 59.05, 0, 10.5, -8),
@@ -3110,6 +3111,22 @@ def slice_grounds(doc):
     for index, (x, z, hx, hz, yaw) in enumerate(((58.2, 13.2, 3.4, 1.5, 0), (66.5, 17.5, 4.0, 1.1, -32), (73.0, 22.5, 3.2, 1.1, -52), (76.0, 27.5, 1.3, 2.4, 0),
                                                  (54, 12.4, 1.2, 1.2, 0), (48.0, -5, 1.0, 2.6, 0), (47.5, 6, 0.9, 4.0, 0), (47.5, -11.5, 0.9, 3.0, 0))):
         doc.add(f"YardMud{index + 1}", Transform=transform((x, 0, z), (0, yaw, 0)), Decal={**mud, "HalfExtents": [hx, 0.08, hz]})
+
+
+# What a crouching thief hides behind on the way from the tunnel to the garden door while the garden's guard comes up his
+# beat from the south (x = 47.5): low walls, (name, (x, z), length along X). The beat itself stays open, 1.8 m wide.
+GARDEN_WALLS = (("GardenWallVines", (45.75, -2.0), 1.5), ("GardenWallDoor", (49.05, -3.2), 1.4))
+GARDEN_WALL_HEIGHT = 1.25
+
+
+def garden_cover(doc):
+    """Low garden walls on both sides of the guard's beat by the garden door, a rain barrel at the vines' end."""
+    for name, (x, z), length in GARDEN_WALLS:
+        box(doc, name, (x, GARDEN_WALL_HEIGHT / 2, z), (length, GARDEN_WALL_HEIGHT, 0.3), (0.3, 0.3, 0.3), surface="Stone",
+            mat=tiled_material("Textures/MossyStone/mossy_stone_1002", 1.3, (length / 1.4, GARDEN_WALL_HEIGHT / 1.4)))
+        box(doc, f"{name}Coping", (x, GARDEN_WALL_HEIGHT + 0.05, z), (length + 0.08, 0.1, 0.42), (0.3, 0.3, 0.3), surface="Stone",
+            mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.5, (length / 1.6, 0.3)))
+    add_prop(doc, "barrel", "water", (45.5, 0, -1.5), yaw=40, name="GardenRainBarrel")
 
 
 def slice_garden(doc):
@@ -4620,7 +4637,8 @@ def street_ends(doc):
     stone = tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (2.5, 3.0), TAVERN_PARALLAX_STONE)
     # North: across the lane from the west houses to a gap on the east.
     north = -16.0
-    # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner.
+    # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner. The
+    # window's bay runs on behind the west row's corner.
     front_z = north - 0.15
     add_prop(doc, "wall", "rubble_window", (-2.4, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround0")
     add_prop(doc, "wall", "rubble_2m", (0.6, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround1")

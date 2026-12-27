@@ -585,7 +585,8 @@ Each package still needs its own brief and the owner's approval before it starts
    (the garden, the house, the ledger). Package 4, done: the catacombs' final look. Package 5, done: the manor's
    kitchen, dining hall, hall and yard. Beside them, done: the crypt as a trial of a richer picture (wet joints, near
    candlelight, a place's own look, stones with real relief; `VerticalSlice.md`, "The crypt again"), from which the owner
-   decides what the other places get. Next: package 6, the library and the story's end.
+   decides what the other places get. Next, in the order the owner approved on 2026-12-27: the crypt's look carried over
+   to the whole slice ("The crypt's look everywhere" below), package 6 in it.
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
@@ -740,6 +741,28 @@ The player character's jitter (Known bugs) waits for the owner to narrow it down
 
 **Later, discussed**: a full-screen map on a key (S as a static picture, M drawn from the level; the picture can
 come from AssetGen, see below).
+
+### The crypt's look everywhere: the order (approved by the owner, 2026-12-27)
+
+From an analysis of every place in the slice against the crypt (no change to the game in it). One PR each, each with its
+own short description and the owner's word before it starts; after each place the pictures before and after, the frame
+rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds a route.
+
+1. **Two repairs** (S): the gaps beside the street's ground-floor windows; cover by the garden door and a careful way out
+   for the bot (`research/VerticalSlice.md`, "Cover by the garden door"). Done.
+2. **Package 6a** (M): the library, the first floor's corridor, the ledger and the story's end.
+3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms.
+4. **The tavern** (S-M), then **the street** (M): the most room in the frame budget, and nobody hunts the thief there.
+5. **The manor's ground floor** (M; the riskiest for hiding), **the garden and the yard** (S-M), then **the rest of the
+   catacombs** (M; Medium is nearly full there). The dark passages stay dark for now.
+6. **Flint and steel, and guards who notice a glow** ("Later: the thief's own light" below): before the sound, because it
+   changes how the thief hides.
+7. **Package 7**, sound and music, then **package 8**, the polish.
+
+Open: the light gem tells how lit the thief is, not whether he stands dark against something lighter (by the garden door
+it shows 0 where a guard may make him out); a gem that warns of that too would be S-M and changes the rules, so it is the
+owner's decision. Blender 5.2 LTS beside 4.5 LTS (supported until July 2027): a trial of its own after package 6, nothing
+installed without the owner's word.
 
 ### Discussed: what the engine review found (2026-12-23)
 

@@ -32,6 +32,7 @@ return {
         { to = vec3(60.5, 0, -8.5), label = "through the kitchen into the dining hall's far corner" },
         { wait_for = "Scullion", away = 9, timeout = 90, label = "out of sight of the kitchen door, until he goes out" },
         { to = vec3(52, 0, -6.8), label = "round the open garden door's leaf" },
+        { wait_for = "TerraceWatch", away = 9, within = 12, timeout = 90, label = "inside the door, until the garden's guard has just gone by" },
         { to = vec3(48.5, 0, -5), label = "out by the garden door" },
         { to = vec3(39.5, 0, -4), label = "across the garden to the tunnel" },
         { goal = true, label = "down into the tunnel" },

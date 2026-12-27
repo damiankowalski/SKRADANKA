@@ -412,7 +412,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -429,7 +429,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -445,7 +445,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -462,7 +462,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -2245,7 +2245,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -2262,7 +2262,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -2278,7 +2278,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -2295,7 +2295,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -3292,7 +3292,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -3309,7 +3309,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -3325,7 +3325,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -3342,7 +3342,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -6738,7 +6738,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -6755,7 +6755,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -6771,7 +6771,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -6788,7 +6788,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -8571,7 +8571,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -8588,7 +8588,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -8604,7 +8604,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -8621,7 +8621,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -10305,7 +10305,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -10322,7 +10322,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -10338,7 +10338,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -10355,7 +10355,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -12091,7 +12091,7 @@
         },
         "Transform": {
           "Translation": [
-            -0.7,
+            -1.2,
             2.0,
             0
           ],
@@ -12108,7 +12108,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]
@@ -12124,7 +12124,7 @@
         },
         "Transform": {
           "Translation": [
-            0.7,
+            1.2,
             2.0,
             0
           ],
@@ -12141,7 +12141,7 @@
         },
         "BoxCollider": {
           "HalfExtents": [
-            0.3,
+            0.8,
             2.0,
             0.15
           ]

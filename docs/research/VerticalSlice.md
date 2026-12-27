@@ -181,3 +181,22 @@ by the level and by the models.
 * **Cost** on the owner's M1 Pro, windowed at 1600 x 900: Medium's GPU goes from 7.1-10.4 to 7.9-11.6 ms (0.7-2.9 more a
   view), the frame at most 11.7 of the 16.7 that 60 a second leave; High 11.4-16.7 of the 23 ms the target card has. 370-1440
   draws, 170-670 before: rooms behind walls are drawn too, also from the crypt and the tunnel below (890-1020).
+
+## Cover by the garden door, and the street's fronts (two repairs before package 6)
+
+* **The garden's guard** (`TerraceWatch`) roused himself in 17 of the playtester's 20 runs on the back stairs route, always
+  as the thief came out by the garden door. Two reasons: nothing to hide behind between the vines and the house, and a
+  bot that came out just as the guard turned back at the south end of his beat, 18 m away.
+* **Cover**: two low walls (`GARDEN_WALLS` in `BuildDemoProject.py`), one at the vines' end, one by the door, 1.25 m under
+  their coping, on both sides of his beat. Measured with the guard 6 to 14 m south of the door, his face to it: a
+  crouching thief at the door or at the vines' end is out of his sight (before: a stimulus of up to 0.94 there, 1 is what
+  he registers); standing he shows his head and shoulders. The guard's own path, 1.8 m wide, stays open: 1.18 on it, as before.
+  The light gem is the same everywhere: no lamp moved.
+* **The bot** waits inside the door until the guard has just gone by (`wait_for` with `within`, `docs/Playtest.md`), as a
+  careful player does. 20 seeds a route: 19/20 on both, as before; the garden's guard rouses himself in none of the runs that
+  got away. The lost seed is the maid at the library, as before (package 6a). The back stairs route takes 9:13 (8:37 before),
+  the wait for the guard.
+* **The street**: the ground floors' window walls were 2 m wide in 4 m bays, so a metre on each side showed the plain dark
+  body of the house behind. `wall_rubble_window` is a whole bay now; `MissionTests` checks that the fronts have no gap.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU): the garden 9.4-9.8 ms on Medium, within 0.1 ms of before, and
+  12.3-13.7 on High, no dearer than before; the street 7.0-8.1 and 10.4-12.1.

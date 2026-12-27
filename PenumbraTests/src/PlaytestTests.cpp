@@ -336,6 +336,33 @@ TEST_SUITE("Playtest")
 		CHECK(Outcome(first) != "error");
 	}
 
+	TEST_CASE("Playtest: wait_for with `within` sets off when the guard has just gone by, not when he is far off and about to turn")
+	{
+		// The sentry walks off 14 m away, comes back to 3 m and walks off again, his back to the thief all the time.
+		const std::string setup = R"(
+package.loaded['Playtest/Test/Wait'] = { name = 'Wait', time_limit = 20, survive = true, steps = {
+	{ wait_for = 'Guard', away = 5, within = 8, timeout = 15 }, { wait = 1 } } }
+local guard, thief = scene.find('Guard'), scene.find('Player'):get_position()
+guard:set_rotation(vec3(0, -90, 0))
+local t = 0
+guard:script().on_update = function(self, dt)
+	t = t + dt
+	local away = t < 2 and 14 + t or (t < 6 and 16 - (t - 2) * 3.25 or 3 + (t - 6) * 1.5)
+	guard:set_position(vec3(thief.x + away, thief.y, thief.z))
+end)";
+		const std::vector<std::string> lines = PlaytestRun("Scenes/PerceptionLab.pscene", "Playtest/Test/Wait", 1, 25.0f, setup);
+		CHECK(Outcome(lines) == "undetected");
+		float left = 0.0f; // when the second step began
+		for (const std::string& line : lines)
+		{
+			CHECK(line.find("\"type\":\"wait\"") == std::string::npos); // it did not time out
+			if (left == 0.0f && line.find("\"type\":\"sample\"") != std::string::npos && line.find("\"step\":2") != std::string::npos)
+				left = std::stof(line.substr(line.find("\"t\":") + 4));
+		}
+		CHECK(left > 7.2f); // 5 m away again at 7.3 s, not at once
+		CHECK(left < 10.7f); // 8 m at 9.3 s, and a second to move
+	}
+
 	TEST_CASE("Playtest: in full light before the sentry he is detected, in the dark behind him never")
 	{
 		CHECK(Outcome(PlaytestRun("Scenes/PerceptionLab.pscene", "Playtest/PerceptionLab/LitFront", 1, 5.0f)) == "detected");
