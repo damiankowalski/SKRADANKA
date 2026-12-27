@@ -55,12 +55,12 @@ over and lights it again. Moss arrows (#8, key 4): a patch of moss on a floor (f
 on a wall. Doors (#20): hinged, kinematic doors that block sight and light while closed and muffle
 sound (`Surface.SoundLoss`, straight through and along the navmesh, which runs through doorways);
 NPCs open them and shut them behind them. Locks and keys (#19), as the owner designed it: the right
-key (a Mission item, the captain's cellar key) opens at once; otherwise a progress bar hangs at the
-lock in the world (world-space HUD, `ui.world_rect` / `ui.world_text`, hidden by whatever stands in
-front, the thief's own body included) over random W/A/S/D letters to press in order; a wrong key
-slips one pin back; the thief stands still while picking, E gives up. The Stealth level's new cellar
-has a locked door on GuardA's round. Out of scope: lockable chests (the lock works on any door-like
-script, chests need their own lid), guards noticing doors left open.
+key (a Mission item, the captain's cellar key) opens at once; otherwise a progress bar stands at the
+lock over random W/A/S/D letters to press in order (at first in the world, hidden by whatever stood in
+front; since 2026-12-27 on the screen, over everything: the owner found the letters behind the thief's
+own body while playing); a wrong key slips one pin back; the thief stands still while picking, F gives
+up. The Stealth level's new cellar has a locked door on GuardA's round. Out of scope: lockable chests
+(the lock works on any door-like script, chests need their own lid), guards noticing doors left open.
 
 **Test levels**: `Cloister` (a square garden ringed by covered corridors, a pair of doors into it from
 each side, east and west wings; two guards walk the ring opposite ways; from the east wing to the west

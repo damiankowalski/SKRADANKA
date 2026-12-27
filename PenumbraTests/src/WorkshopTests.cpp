@@ -168,7 +168,7 @@ TEST_SUITE("World")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
-	TEST_CASE("Picking the cellar lock: right letters set pins, a wrong one slips, E gives up, the last pin opens the door")
+	TEST_CASE("Picking the cellar lock: right letters set pins, a wrong one slips, F gives up, the last pin opens the door")
 	{
 		Manor manor("WP_A1");
 		manor.Lua("scene.find('Player'):set_position(vec3(-10.25, 0.1, -12.9))");
@@ -179,10 +179,31 @@ TEST_SUITE("World")
 		REQUIRE(manor.Door("return D.picking ~= nil and P.busy == D.picking") == "true");
 		CHECK(manor.Door("return #D.picking.sequence") == "6");
 		CHECK(manor.Door("for _, l in ipairs(D.picking.sequence) do if not ('WASD'):find(l, 1, true) then return false end end return true") == "true");
-		// The bar and the letters hang in the scene (world-space HUD), not on the screen.
-		manor.Run(1.0f / 60.0f);
-		CHECK(manor.SceneInstance.GetOverlay().GetWorldRects().size() >= 1);
-		CHECK(manor.SceneInstance.GetOverlay().GetWorldTexts().size() == 6);
+		// The bar and the letters are on the screen, not in the scene, where the thief's own body would hide them:
+		// every letter whole inside the panel near the middle, whether the camera looks at the lock or away from it.
+		const OverlayList& overlay = manor.SceneInstance.GetOverlay();
+		const float width = static_cast<float>(manor.SceneInstance.GetViewportWidth());
+		const float height = static_cast<float>(manor.SceneInstance.GetViewportHeight());
+		for (const int yaw : { 0, 90, 180, 270 })
+		{
+			CAPTURE(yaw);
+			manor.Lua("local p = scene.find('Player'):script(); p.yaw = " + std::to_string(yaw) + "; p.pitch = -10");
+			manor.Run(0.5f);
+			CHECK(overlay.GetWorldRects().empty());
+			CHECK(overlay.GetWorldTexts().empty());
+			const std::optional<OverlayMark> panel = overlay.FindMark("lockpick");
+			REQUIRE(panel);
+			CHECK(panel->Position.x > width * 0.2f);
+			CHECK(panel->Position.x + panel->Size.x < width * 0.8f);
+			CHECK(panel->Position.y > height * 0.2f);
+			CHECK(panel->Position.y + panel->Size.y < height - 130.0f); // above the hint
+			int letters = 0;
+			for (const OverlayText& text : overlay.GetTexts())
+				if (text.Position.x > panel->Position.x && text.Position.x < panel->Position.x + panel->Size.x &&
+					text.Position.y > panel->Position.y && text.Position.y + 7.0f * text.Scale < panel->Position.y + panel->Size.y)
+					++letters;
+			CHECK(letters == 6);
+		}
 		// Standing still meanwhile, whatever the keys.
 		const glm::vec3 before = manor.Entity("Player").Transform().Translation;
 
@@ -202,7 +223,7 @@ TEST_SUITE("World")
 		CHECK(glm::distance(manor.Entity("Player").Transform().Translation, before) < 0.05f);
 		CHECK(manor.Door("return D.use_prompt") == "\"close the cellar door\"");
 
-		// Closing it and starting again on a locked door, then giving up with E.
+		// Closing it and starting again on a locked door, then giving up with F.
 		manor.Door("D:close(P.entity); D.locked = true; D:refresh()");
 		manor.Run(1.0f);
 		manor.Door("D:on_use(P.entity); D.picking:finish(false)");

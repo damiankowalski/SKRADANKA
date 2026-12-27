@@ -834,7 +834,7 @@ def add_door(doc, name, hinge, yaw, width=1.2, height=2.2, label="door", locked=
     entity's +X. The panel is a plank door from PropGen (door_variant), its front facing the entity's -Z
     (`back`: the second leaf of a pair, turned half round, keeps its front on the same side as the first),
     fitted to the leaf; it is kinematic (the navmesh runs through the doorway) and lets sound through muffled
-    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar hangs."""
+    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar stands."""
     door = doc.add(name, Transform=transform(hinge, rotation=(0, yaw, 0)),
                    Script={"Script": "Scripts/World/Door.lua", "Properties": {
                        "label": label, "width": width, "locked": locked, "key": key, "key_label": key_label, "pins": pins}})

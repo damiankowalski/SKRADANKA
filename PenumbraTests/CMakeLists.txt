@@ -128,7 +128,13 @@ add_test(NAME Scene.CheckpointsDrive
             --fixed-timestep 0.0166667 --frames 1500
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Checkpoints.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
-set_tests_properties(Scene.LeftoversCartDrive Scene.CheckpointsDrive PROPERTIES TIMEOUT 600)
+# The garden door's lock picked with real keys: the letters in view from every side, a slip, giving up, the door open.
+add_test(NAME Scene.LockpickDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/MayorsManor.pscene --headless --no-render
+            --fixed-timestep 0.0166667 --frames 900
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Lockpick.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+set_tests_properties(Scene.LeftoversCartDrive Scene.CheckpointsDrive Scene.LockpickDrive PROPERTIES TIMEOUT 600)
 set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive Scene.CatacombsDrive Scene.ManorDrive PROPERTIES TIMEOUT 2400)
 # The drives that draw were 80-94% of the Windows test time on WARP, so CI runs them once on Windows (release), in three
 # jobs side by side (.github/workflows/ci.yml), one per label. A new drive that draws goes to the shortest job; the

@@ -1,0 +1,40 @@
+# A drive through picking the manor's garden door as the owner does it (PenumbraRuntime --drive, docs/Automation.md):
+# F starts, the letters stay on the screen over the thief's body and when the camera turns away, a wrong key slips a
+# pin back, F gives up, and the right letters open the door. The garden's guard is struck down: only the lock is looked at.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Lockpick.jsonl
+{"wait": 0.5}
+{"expect": "ai.knock_out(scene.find('TerraceWatch')); door = scene.find('GardenDoor'):script(); local p, c = scene.find('Player'), door:center(); p:set_position(vec3(c.x - 0.8, 0.05, c.z)); thief = p:script(); thief.yaw = -90; thief.pitch = -13; return door.locked", "message": "the thief stands before the locked garden door"}
+{"wait": 0.6}
+{"press": "F"}
+{"wait": 0.2}
+{"expect": "return thief.busy ~= nil and #door.picking.sequence == 6", "message": "F starts picking the lock"}
+{"expect": "door.picking.sequence = { 'W', 'A', 'S', 'D', 'W', 'A' }; return true", "message": "letters the drive knows"}
+{"wait": 0.1}
+{"screenshot": "build/drive/Lockpick/1_behind.png"}
+{"press": "W"}
+{"press": "A"}
+{"wait": 0.1}
+{"expect": "return door.picking.index == 3", "message": "two right letters set two pins"}
+{"press": "W"}
+{"wait": 0.1}
+{"expect": "return door.picking.index == 2 and door.picking.slip > 0", "message": "a wrong one slips a pin back"}
+{"screenshot": "build/drive/Lockpick/2_slip.png"}
+{"expect": "thief.yaw = 90; return true", "message": "the camera turns away from the door"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Lockpick/3_turned_away.png"}
+{"expect": "thief.yaw = -50; thief.pitch = -35; return true", "message": "and looks at it from the side and above"}
+{"wait": 0.6}
+{"screenshot": "build/drive/Lockpick/4_from_above.png"}
+{"press": "F"}
+{"wait": 0.1}
+{"expect": "return thief.busy == nil and door.picking == nil and door.locked", "message": "F gives up, the door stays locked"}
+{"expect": "thief.yaw = -90; thief.pitch = -13; return true", "message": "back to the door"}
+{"wait": 0.5}
+{"press": "F"}
+{"wait": 0.1}
+{"expect": "door.picking.sequence = { 'D', 'S' }; return door.picking.index == 1", "message": "again, from the first pin"}
+{"press": "D"}
+{"press": "S"}
+{"wait": 0.5}
+{"expect": "return not door.locked and door:is_open() and thief.busy == nil", "message": "the last pin opens the door and frees his hands"}
+{"screenshot": "build/drive/Lockpick/5_open.png"}
