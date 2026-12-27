@@ -75,6 +75,18 @@ TEST_SUITE("Core")
 		Input::EndFrame();
 		Input::SetMousePosition({ 15.0f, 7.0f });
 		CHECK(Input::GetMouseDelta() == glm::vec2(5.0f, -3.0f));
+		// The mouse's own way is a separate account: where the pointer is does not come into it.
+		CHECK(Input::GetMouseMotion() == glm::vec2(0.0f));
+		Input::AddMouseMotion({ 3.0f, 1.0f });
+		Input::AddMouseMotion({ 4.0f, 0.0f });
+		CHECK(Input::GetMouseMotion() == glm::vec2(7.0f, 1.0f));
+		Input::EndFrame();
+		CHECK(Input::GetMouseMotion() == glm::vec2(0.0f));
+		Input::MoveMouse({ 25.0f, 7.0f });
+		CHECK(Input::GetMouseMotion() == glm::vec2(10.0f, 0.0f));
+		CHECK(Input::GetMousePosition() == glm::vec2(25.0f, 7.0f));
+		Input::SetGameInputBlocked(true);
+		CHECK(Input::GetMouseMotion() == glm::vec2(0.0f));
 		Input::Reset();
 	}
 

@@ -15,6 +15,8 @@ namespace Penumbra {
 			std::array<bool, Mouse::MaxButton> ButtonsPressed{};
 			glm::vec2 MousePosition{ 0.0f };
 			glm::vec2 MousePositionPrevious{ 0.0f };
+			glm::vec2 MouseMotion{ 0.0f };
+			bool MouseMotionRaw = false;
 			bool HasMousePosition = false;
 			float Scroll = 0.0f;
 			bool Blocked = false;
@@ -48,6 +50,9 @@ namespace Penumbra {
 	{
 		return s_State.Blocked ? glm::vec2(0.0f) : s_State.MousePosition - s_State.MousePositionPrevious;
 	}
+
+	glm::vec2 Input::GetMouseMotion() { return s_State.Blocked ? glm::vec2(0.0f) : s_State.MouseMotion; }
+	bool Input::IsMouseMotionRaw() { return s_State.MouseMotionRaw; }
 
 	float Input::GetScrollDelta() { return s_State.Blocked ? 0.0f : s_State.Scroll; }
 
@@ -84,6 +89,16 @@ namespace Penumbra {
 		s_State.MousePosition = position;
 	}
 
+	void Input::AddMouseMotion(const glm::vec2& motion) { s_State.MouseMotion += motion; }
+	void Input::SetMouseMotionRaw(bool raw) { s_State.MouseMotionRaw = raw; }
+
+	void Input::MoveMouse(const glm::vec2& position)
+	{
+		if (s_State.HasMousePosition)
+			AddMouseMotion(position - s_State.MousePosition);
+		SetMousePosition(position);
+	}
+
 	void Input::AddScroll(float delta) { s_State.Scroll += delta; }
 
 	void Input::EndFrame()
@@ -92,6 +107,7 @@ namespace Penumbra {
 		s_State.KeysReleased.fill(false);
 		s_State.ButtonsPressed.fill(false);
 		s_State.MousePositionPrevious = s_State.MousePosition;
+		s_State.MouseMotion = glm::vec2(0.0f);
 		s_State.Scroll = 0.0f;
 	}
 

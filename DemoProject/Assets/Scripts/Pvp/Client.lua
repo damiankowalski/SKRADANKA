@@ -19,6 +19,8 @@ local JUMP_BELOW = -3         -- further behind than this: skip ahead instead of
 local MAX_RATE = 0.05         -- the client's clock runs up to this much faster or slower to keep the margin
 local SNAP = 1.5              -- metres: a correction bigger than this is a new place, not smoothed
 local SMOOTHING = 12          -- per second: how fast the picture catches up with a correction
+local HALF = Rules.UNITS // 2 - 1
+local HELD_SHOWN = 0.4        -- seconds the screen says the ceiling was met
 local SAME = 1e-4             -- metres: below this the prediction was right
 
 function Client.new(world, source, wanted_role)
@@ -26,7 +28,8 @@ function Client.new(world, source, wanted_role)
         world = world, controls = Controls.new(source), wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
-        stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
+        turn = nil, held = 0, -- the server's ceiling of turning; seconds left to say it was met
+        stats = { held = 0, corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
 end
 
@@ -38,15 +41,22 @@ end
 -- The moment of the server's time at which he is being shown the rival, for the guard's grab (Server:try_catch).
 function Client:seen() return Protocol.seen(self.rival and self.rival.tick or self.snapshot.tick) end
 
+-- What his own movement depends on at an input's turn (Move.step).
+function Client:how(seq) return { turn = self.turn, frozen = self:is_frozen(seq) } end
+
 function Client:step()
     self.seq = self.seq + 1
     local state = self.state
     local buttons, yaw, pitch = self.controls:take(self:view())
-    -- Turning faster than the limit is lost, not saved up: the view stops when the mouse does.
-    local wanted_yaw, wanted_pitch = Move.look(state.yaw, state.pitch, state.yaw + Rules.units(yaw), state.pitch + Rules.units(pitch))
-    local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch, seen = self:seen() }
+    -- Where the mouse puts the view; Move.look, here and on the server alike, holds it to the ceiling. Never over half a turn,
+    -- which would be the other way round.
+    yaw = math.max(-HALF, math.min(yaw, HALF))
+    local input = { buttons = buttons, yaw = (state.yaw + yaw) % Rules.UNITS, pitch = math.max(-32768, math.min(state.pitch + pitch, 32767)),
+        seen = self:seen() }
     self.previous = state
-    self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:is_frozen(self.seq))
+    local held
+    self.state, held = Move.step(self.world.entities[self.role], self.role, state, input, self:how(self.seq))
+    if held then self.held, self.stats.held = HELD_SHOWN, self.stats.held + 1 end
     self.history[self.seq] = { input = input, state = self.state }
     if playtest.enabled() then
         local p = self.state.position
@@ -70,7 +80,7 @@ end
 
 local function differs(a, b)
     return a.position:distance(b.position) > SAME or math.abs(a.fall - b.fall) > SAME or math.abs(a.height - b.height) > SAME
-        or a.yaw ~= b.yaw or a.pitch ~= b.pitch
+        or a.yaw ~= b.yaw or a.pitch ~= b.pitch or a.spare ~= b.spare
 end
 
 function Client:reconcile(s)
@@ -94,7 +104,7 @@ function Client:reconcile(s)
         local later = self.history[seq]
         if later then
             previous = state
-            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:is_frozen(seq))
+            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:how(seq))
             later.state = state
         end
     end
@@ -169,7 +179,7 @@ function Client:on_message(data)
     elseif kind == "welcome" or kind == "refused" then
         local answer = Protocol.decode_answer(data)
         if answer and answer.role and not self.role then
-            self.role, self.status = answer.role, "playing"
+            self.role, self.turn, self.status = answer.role, answer.turn, "playing"
             playtest.record({ type = "joined", role = self.role, clock = net.clock() })
             log.info("playing the", self.role)
         elseif answer and answer.refused then
@@ -224,6 +234,7 @@ end
 
 function Client:update(dt)
     self.clock = self.clock + dt
+    self.held = math.max(0, self.held - dt)
     self.swung = false
     self:poll()
     if self.status ~= "playing" or not self.snapshot then return end
@@ -258,7 +269,7 @@ end
 
 function Client:record_end()
     local s = self.stats
-    playtest.record({ type = "end", role = self.role, status = self.status, result = self.last_result, corrections = s.corrections,
+    playtest.record({ type = "end", role = self.role, status = self.status, result = self.last_result, corrections = s.corrections, held = s.held,
         max_error = s.max_error, snaps = s.snaps, skipped = s.skipped, snapshots = s.snapshots, rtt = self.rtt, stats = net.stats() })
 end
 

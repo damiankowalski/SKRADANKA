@@ -228,7 +228,7 @@ namespace Penumbra {
 
 		void SetMouse(glm::vec2 logical, const InputScriptView& view)
 		{
-			Input::SetMousePosition(logical * view.WindowUnitsPerLogicalPixel);
+			Input::MoveMouse(logical * view.WindowUnitsPerLogicalPixel);
 		}
 
 	}

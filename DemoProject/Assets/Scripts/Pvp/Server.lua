@@ -8,7 +8,8 @@
 -- A grab is judged against the thief as the guard saw him when he pressed: his client says which moment that was, the server
 -- looks up where the thief was then in its own records, and never further back than Rules.catch_rewind.
 --
--- Game values: rounds (0: for ever, else the server quits after so many), round_time, catch_rewind (0: judge by the present).
+-- Game values: rounds (0: for ever, else the server quits after so many), round_time, catch_rewind (0: judge by the present),
+-- turn_limit (degrees a second).
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -32,12 +33,13 @@ function Server.new(world) -- world: entities = { guard, thief }, spawns = { gua
         time_left = 0, frozen_until = 0, swings = 0, waited = 0, finished = false,
         rounds = math.floor(game.get("rounds", 0)), round_time = game.get("round_time", Rules.round_time),
         rewind = Rules.rewind(), thief_was = {},
+        turn = Rules.turn_units(game.get("turn_limit", Rules.turn_limit)),
     }, Server)
 end
 
 function Server:reset(player)
     local spawn = self.world.spawns[player.role]
-    player.state = { position = spawn.position, fall = 0, height = spawn.height, yaw = spawn.yaw, pitch = spawn.pitch }
+    player.state = { position = spawn.position, fall = 0, height = spawn.height, yaw = spawn.yaw, pitch = spawn.pitch, spare = 0 }
     player.cooldown = 0
 end
 
@@ -72,12 +74,12 @@ function Server:join(peer, hello)
         log.warn("refused a player:", why)
         return
     end
-    local player = { role = role, peer = peer.id, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0 }
+    local player = { role = role, peer = peer.id, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, held = 0, margin = 0, ack = 0 }
     self:reset(player)
     player.last.yaw, player.last.pitch = player.state.yaw, player.state.pitch
     peer.player = player
     self.players[role] = player
-    net.send(peer.id, Protocol.welcome(role), true)
+    net.send(peer.id, Protocol.welcome(role, self.turn), true)
     log.info(role, "joined")
 end
 
@@ -236,7 +238,9 @@ function Server:step()
         local player = self.players[role]
         if player then
             local input = self:next_input(player)
-            player.state = Move.step(self.world.entities[role], role, player.state, input, frozen)
+            local held
+            player.state, held = Move.step(self.world.entities[role], role, player.state, input, { turn = self.turn, frozen = frozen })
+            if held then player.held = player.held + 1 end
             player.cooldown = math.max(0, player.cooldown - Rules.TICK)
             local pressed = input.buttons & Protocol.CATCH ~= 0
             if role == "guard" and pressed and not player.pressed and player.cooldown <= 0 then grab = input end
@@ -280,9 +284,9 @@ function Server:finish(code, why)
     if self.finished then return end
     self.finished = true
     if why then log.error(why) end
-    local starved = {}
-    for role, player in pairs(self.players) do starved[role] = player.starved end
-    playtest.record({ type = "end", ticks = self.tick, starved = starved, stats = net.stats(), why = why })
+    local starved, held = {}, {}
+    for role, player in pairs(self.players) do starved[role], held[role] = player.starved, player.held end
+    playtest.record({ type = "end", ticks = self.tick, starved = starved, held = held, turn = self.turn, stats = net.stats(), why = why })
     for id in pairs(self.peers) do net.disconnect(id) end
     net.flush()
     scene.quit(code)

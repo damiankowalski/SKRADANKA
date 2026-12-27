@@ -3,9 +3,10 @@
 -- the shoulder from behind, his HUD, and either the keyboard or a bot (--bot) at the controls.
 --
 -- Controls: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, mouse look, left mouse: the guard's grab,
--- Esc release the mouse (a click takes it back).
+-- Esc release the mouse (a click takes it back), - and = turn slower and faster for the same way of the mouse.
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
+local Controls = require("Scripts/Pvp/Controls")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
@@ -48,6 +49,7 @@ function Duel:on_create()
         if bot then source = require(bot).new(game.get("bot_seed", 1)) else input.set_cursor_locked(true) end
         self.bot = bot ~= nil
         self.client = Client.new(self.world, source, game.get("net_role", nil))
+        self.client.controls:set_turn(game.get("turn_cm", Controls.TURN_CM))
         self.avatars = {}
         for role, entity in pairs(self.world.entities) do self.avatars[role] = Avatar.new(entity) end
     end
@@ -68,6 +70,10 @@ function Duel:update_client(dt)
     if not self.bot then
         if input.key_pressed("Escape") then input.set_cursor_locked(false) end
         if input.mouse_pressed("Left") then input.set_cursor_locked(true) end
+        for key, cm in pairs(Controls.TURN_KEYS) do
+            -- The log line is how Tools/Playtest/duel.py remembers it for the next time.
+            if input.key_pressed(key) and client.controls:set_turn(client.controls.cm + cm) then log.info("turning:", client.controls.cm, "cm") end
+        end
     end
     local was = client.role
     client:update(dt)
@@ -150,6 +156,11 @@ function Duel:draw_hud(shown)
     end
     if Move.is_crouched(shown) then ui.text(w / 2 + 70, h - 58, "crouching", 2, GREY) end
     if not self.bot then
+        local _, _, raw = input.mouse_motion()
+        local turning = string.format("Full turn: %d cm of mouse   - slower   = faster", client.controls.cm)
+        if not raw then turning = turning .. "   (at the system's pointer speed)" end
+        ui.text(20, h - 62, turning, 1.8, GREY)
+        if client.held > 0 then ui.text(20, h - 88, "turning limit", 1.8, GOLD) end
         ui.text(20, h - 36, "WASD move   Shift run   Alt+Shift sprint   C crouch"
             .. (client.role == "guard" and "   Left mouse grab" or "") .. "   Esc mouse", 1.8, GREY)
     end

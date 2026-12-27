@@ -14,7 +14,8 @@ def records(own_error=0.0, seen="caught"):
     """A second of a guard walking along x at 3 m/s and a thief standing; the clients' records with the error given."""
     server = [{"type": "tick", "tick": n, "clock": 100 + n / 60, "guard": [n + 5, n * 0.05, 0, 0, n * 10, 0],
                "thief": [n + 9, 4, 0, 0, 0, 1 if n == 3 else 0]} for n in range(1, 62)]
-    server += [{"type": "catch", "ok": True, "distance": 1.0, "ok_now": False, "distance_now": 1.6, "rewind": 0.15, "said": 0.15}, {"type": "result", "result": "caught", "t": 1.0}]
+    server += [{"type": "catch", "ok": True, "distance": 1.0, "ok_now": False, "distance_now": 1.6, "rewind": 0.15, "said": 0.15}, {"type": "result", "result": "caught", "t": 1.0},
+               {"type": "end", "held": {"thief": 2}}]
     guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0]} for n in range(1, 61)]
     thief = [{"type": "joined"}] + [{"type": "own", "seq": n + 9, "at": [4, 0, 0]} for n in range(1, 61)]
     # The thief sees the guard as he was 6 ticks (100 ms) ago.
@@ -36,11 +37,32 @@ class Duel(unittest.TestCase):
         self.assertEqual(max(thief["errors"]), 0)
         self.assertAlmostEqual(guard["speed"], 3.0)
         self.assertAlmostEqual(guard["turn"], 10 * 360 / 65536 * 60)
+        self.assertEqual((guard["held"], thief["held"]), (0, 2))
         self.assertEqual(thief["starved"], 1)
         self.assertAlmostEqual(max(thief["drawn"]), 0)
         self.assertAlmostEqual(max(thief["behind"]), 0.3)   # 100 ms at 3 m/s
         self.assertAlmostEqual(max(thief["age"]), 100, places=3)
         self.assertEqual(guard["jumps"], [0.02])            # a new round's jump to the start is not a correction
+
+    def test_turning_is_remembered(self):
+        with tempfile.TemporaryDirectory() as folder:
+            duel.TURNING, kept = Path(folder) / "duel" / "turning.txt", duel.TURNING
+            try:
+                logs = [Path(folder) / "guard.log", Path(folder) / "thief.log"]
+                logs[0].write_text("[10:00:02.000] [info] turning: 24 cm\n[10:00:05.000] [info] other\n", encoding="utf-8")
+                duel.remember_turning(logs)
+                self.assertEqual(duel.turning(), 24)
+                logs[1].write_text("[10:00:03.000] [info] turning: 18 cm\n", encoding="utf-8")
+                duel.remember_turning(logs)
+                self.assertEqual(duel.turning(), 18)
+                logs[0].write_text("", encoding="utf-8")
+                logs[1].write_text("", encoding="utf-8")
+                duel.remember_turning(logs)
+                self.assertEqual(duel.turning(), 18)
+                duel.TURNING.write_text("much", encoding="utf-8")
+                self.assertIsNone(duel.turning())
+            finally:
+                duel.TURNING = kept
 
     def test_problems(self):
         run = {"seed": 1, "exits": {"server": 0, "guard": 0, "thief": 0}, "errors": [], "timed_out": False, "wall": 3}

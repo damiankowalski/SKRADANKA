@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = "Scenes/DuelLab.pscene"
 ROLES = ("guard", "thief")
+TURNING = ROOT / "out" / "duel" / "turning.txt"
 REWIND = 0.2        # Scripts/Pvp/Rules.lua, catch_rewind: provisional
 BOTS = {"guard": "Scripts/Pvp/Bots/Chaser", "thief": "Scripts/Pvp/Bots/Runner"}
 # What a drive (DemoProject/Drives/Duel<Role>.jsonl) plays against.
@@ -67,7 +68,7 @@ def line_options(args, seed):
 
 
 def server_command(args, port, rounds, seed=1):
-    rewind = "" if args.rewind else ",catch_rewind=0"
+    rewind = ("" if args.rewind else ",catch_rewind=0") + (f",turn_limit={args.turn_limit:g}" if args.turn_limit else "")
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
                                  "--set", f"rounds={rounds},round_time={args.round_time}{rewind}"]
 
@@ -80,11 +81,30 @@ def bot_command(args, port, role, seed, quits, bots=BOTS):
 
 def window_command(args, port, role, position=None, size=None):
     command = base_command(args) + ["--connect", f"127.0.0.1:{port}", "--role", role] + line_options(args, 1 + ROLES.index(role))
+    if turning():
+        command += ["--set", f"turn_cm={turning()}"]
     if position:
         command += ["--window-position", f"{position[0]},{position[1]}"]
     if size:
         command += ["--width", str(size[0]), "--height", str(size[1])]
     return command
+
+
+def turning():
+    """The mouse sensitivity somebody last chose in a window (centimetres for a full turn); None: never."""
+    try:
+        return int(TURNING.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def remember_turning(logs):
+    """Keeps the last choice the windows' logs tell of (- and = in the game), for this copy of the prototype only."""
+    chosen = [line for log in logs if log.exists() for line in log.read_text(encoding="utf-8", errors="replace").splitlines()
+              if "turning: " in line and line.endswith(" cm")]
+    if chosen:
+        TURNING.parent.mkdir(parents=True, exist_ok=True)
+        TURNING.write_text(max(chosen).split()[-2], encoding="utf-8")  # a line begins with its time
 
 
 def stop(processes):
@@ -270,7 +290,9 @@ def measure(server, clients):
         # Over a second: in a single tick the physics may also push him a centimetre or two off a wall's corner.
         speeds = [math.hypot(b[role][1] - a[role][1], b[role][3] - a[role][3]) for a, b in zip(ticks, ticks[SECOND:])
                   if b["tick"] == a["tick"] + SECOND]
-        turns = [turned(a[role][4], b[role][4]) / TICK for a, b in zip(ticks, ticks[1:]) if b["tick"] == a["tick"] + 1]
+        # Also over a second: a quick hand may use what it has saved up (Rules.turn_burst) in a tick or two.
+        steps = [turned(a[role][4], b[role][4]) if b["tick"] == a["tick"] + 1 else 0 for a, b in zip(ticks, ticks[1:])]
+        turns = [sum(steps[i:i + SECOND]) for i in range(max(1, len(steps) - SECOND + 1))]
         # Standing still at the end of a round, and the walk back to the start, are no corrections of a mistake.
         corrections = [line["size"] for line in lines if line["type"] == "correction" and line["phase"] == "playing"
                        and SAME < line["size"] <= 1.5]
@@ -282,6 +304,7 @@ def measure(server, clients):
             "starved": sum(tick[role][5] for tick in ticks), "ticks": len(ticks),
             "jumps": corrections,
             "seen": next((line["result"] for line in lines if line["type"] == "seen_result"), None),
+            "held": (end.get("held") or {}).get(role, 0),
             "rtt": last.get("rtt"), "up": stats.get("bytes_sent"), "down": stats.get("bytes_received"), "seconds": seconds}
     match["server_end"] = end
     return match
@@ -365,7 +388,8 @@ def write_report(out):
         row("Rival as drawn is this old: median / 95% / worst, ms", lambda role: spread(role, "age", 1, 0))
         row("Rival as drawn against where he is now: median / 95% / worst, cm", lambda role: spread(role, "behind", 100, 0))
         row("Fastest second on the server, m/s", lambda role: f"{max(match['roles'][role]['speed'] for match in good):.2f}")
-        row("Fastest turn on the server, degrees a second", lambda role: f"{max(match['roles'][role]['turn'] for match in good):.0f}")
+        row("Ticks in which the ceiling held the view", lambda role: f"{total(role, 'held')} of {total(role, 'ticks')}")
+        row("Most turned in a second on the server, degrees", lambda role: f"{max(match['roles'][role]['turn'] for match in good):.0f}")
         row("Round trip measured, ms (median)",
             lambda role: f"{statistics.median([match['roles'][role]['rtt'] or 0 for match in good]):.0f}")
         row("Sent / received, kB a second", lambda role: " / ".join(
@@ -411,6 +435,7 @@ def play(args, roles):
         pass
     finally:
         stop(processes)
+        remember_turning([folder / f"{role}.log" for role in roles])
 
 
 def drive(args):
@@ -460,6 +485,7 @@ def main():
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
     line.add_argument("--no-rewind", dest="rewind", action="store_false",
                       help="judge the guard's grab by where the thief is when it reaches the server, not by what the guard saw")
+    line.add_argument("--turn-limit", type=float, default=0, help="degrees a second the server lets a view turn (default: the rule's 540)")
     line.add_argument("--round-time", type=float, default=90, help="seconds the thief has to stay free")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")

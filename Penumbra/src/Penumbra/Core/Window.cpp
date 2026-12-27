@@ -2,6 +2,7 @@
 #include "Penumbra/Core/Window.h"
 
 #include "Penumbra/Core/Input.h"
+#include "Penumbra/Core/RawMouse.h"
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
@@ -84,8 +85,12 @@ namespace Penumbra {
 
 		glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double x, double y) {
 			Input::SetMousePosition({ static_cast<float>(x), static_cast<float>(y) });
+			Window& self = FromGLFW(window);
+			if (self.m_CursorLocked && !RawMouse::IsRunning())
+				Input::AddMouseMotion(glm::vec2(glm::dvec2(x, y) - self.m_LastCursor));
+			self.m_LastCursor = { x, y };
 			Event event{ .Type = EventType::MouseMoved, .X = static_cast<float>(x), .Y = static_cast<float>(y) };
-			FromGLFW(window).Dispatch(event);
+			self.Dispatch(event);
 		});
 
 		glfwSetScrollCallback(m_Window, [](GLFWwindow* window, double x, double y) {
@@ -104,6 +109,8 @@ namespace Penumbra {
 
 	Window::~Window()
 	{
+		if (m_CursorLocked)
+			RawMouse::Stop();
 		glfwDestroyWindow(m_Window);
 		if (--s_WindowCount == 0)
 			glfwTerminate();
@@ -131,8 +138,19 @@ namespace Penumbra {
 	{
 		m_CursorLocked = locked;
 		glfwSetInputMode(m_Window, GLFW_CURSOR, locked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
-		if (locked && glfwRawMouseMotionSupported())
+		glfwGetCursorPos(m_Window, &m_LastCursor.x, &m_LastCursor.y);
+		if (!locked)
+		{
+			RawMouse::Stop();
+			return;
+		}
+		if (glfwRawMouseMotionSupported())
+		{
 			glfwSetInputMode(m_Window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+			Input::SetMouseMotionRaw(true);
+		}
+		else if (!RawMouse::Start())
+			Input::SetMouseMotionRaw(false);
 	}
 
 	void Window::Dispatch(Event& event)

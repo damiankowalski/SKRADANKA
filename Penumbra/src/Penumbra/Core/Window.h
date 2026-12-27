@@ -62,6 +62,7 @@ namespace Penumbra {
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		bool m_CursorLocked = false;
+		glm::dvec2 m_LastCursor{ 0.0 }; // the locked cursor's last place, for its motion
 		EventCallback m_EventCallback;
 	};
 

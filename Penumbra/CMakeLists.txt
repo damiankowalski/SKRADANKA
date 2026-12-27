@@ -43,6 +43,8 @@ target_compile_definitions(Penumbra PRIVATE VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
 if(WIN32)
     target_link_libraries(Penumbra PUBLIC nvrhi_d3d12 d3d12 dxgi dxguid dbghelp ws2_32)
 elseif(APPLE)
+    # The mouse's own counts (Core/RawMouse.cpp).
+    target_link_libraries(Penumbra PUBLIC "-framework ApplicationServices" "-framework AppKit")
     # miniaudio's Core Audio backend.
     target_link_libraries(Penumbra PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
 endif()

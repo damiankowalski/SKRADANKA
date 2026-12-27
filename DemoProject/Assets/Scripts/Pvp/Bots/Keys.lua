@@ -6,6 +6,7 @@ local Rules = require("Scripts/Pvp/Rules")
 
 local Keys = {}
 
+local TURN = 6         -- degrees a tick a bot turns at most: a person's quick hand, under the server's ceiling
 local CORNER = 0.35   -- metres: a path's corner counts as reached this close
 
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
@@ -37,7 +38,7 @@ function Keys.new(seed)
         keys.clicked = false
         return was
     end
-    function keys.mouse_delta()
+    function keys.mouse_motion()
         local dx, dy = keys.dx, keys.dy
         keys.dx, keys.dy = 0, 0
         return dx, dy
@@ -46,7 +47,7 @@ function Keys.new(seed)
     -- Moves the mouse so the view turns to a yaw; returns how far off it is now (degrees).
     function keys.look(view, yaw)
         local off = Rules.degrees(Rules.turn(view.own.yaw, Rules.units(yaw) % Rules.UNITS))
-        keys.dx = -off / Controls.SENSITIVITY
+        keys.dx = -Rules.units(math.max(-TURN, math.min(TURN, off))) / Controls.per_count(Controls.TURN_CM)
         return math.abs(off)
     end
 

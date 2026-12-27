@@ -306,12 +306,12 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(R"(
 			local P = require('Scripts/Pvp/Protocol')
 			local s = { tick = 100000, phase = 'playing', result = 'none', round = 3, time_left = 12.5, frozen_until = 0xFFFFFFFF, swings = 7,
-				ack = 99, margin = -4, cooldown = 0.5, own = { position = vec3(1.25, 0, -3), fall = -0.5, height = 1.5, yaw = 65535, pitch = -12743 },
+				ack = 99, margin = -4, cooldown = 0.5, own = { position = vec3(1.25, 0, -3), fall = -0.5, height = 1.5, yaw = 65535, pitch = -12743, spare = 13104 },
 				rival = { position = vec3(4, 5, 6), height = 1, yaw = 1 } }
 			local d = P.decode_snapshot(P.snapshot(s))
 			assert(d.tick == 100000 and d.phase == 'playing' and d.result == 'none' and d.round == 3 and d.time_left == 12.5)
 			assert(d.frozen_until == 0xFFFFFFFF and d.swings == 7 and d.ack == 99 and d.margin == -4 and d.cooldown == 0.5)
-			assert(d.own.position == vec3(1.25, 0, -3) and d.own.fall == -0.5 and d.own.height == 1.5 and d.own.yaw == 65535 and d.own.pitch == -12743)
+			assert(d.own.position == vec3(1.25, 0, -3) and d.own.fall == -0.5 and d.own.height == 1.5 and d.own.yaw == 65535 and d.own.pitch == -12743 and d.own.spare == 13104)
 			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1)
 			s.rival = nil
 			assert(P.decode_snapshot(P.snapshot(s)).rival == nil)
@@ -322,7 +322,8 @@ TEST_SUITE("Net")
 			assert(P.seen_age(100000, P.seen(100000 - 7.5)) == 7.5 and P.seen_age(100000, P.seen(100000 + 3)) == -3)
 			assert(P.seen_age(4100, P.seen(4090)) == 10 and P.seen_age(4096, P.seen(4095.5)) == 0.5)
 			assert(P.decode_hello(P.hello('thief')).role == 'thief' and P.decode_hello(P.hello()).role == nil)
-			assert(P.decode_answer(P.welcome('guard')).role == 'guard' and P.decode_answer(P.refused('taken')).refused == 'taken')
+			local welcome = P.decode_answer(P.welcome('guard', 1638))
+			assert(welcome.role == 'guard' and welcome.turn == 1638 and P.decode_answer(P.refused('taken')).refused == 'taken')
 			-- NaN in a snapshot, half a message, too much of one, noise.
 			s.time_left = 0 / 0
 			assert(P.decode_snapshot(P.snapshot(s)) == nil)
@@ -337,18 +338,18 @@ TEST_SUITE("Net")
 			return 'fine')") == "\"fine\"");
 	}
 
-	TEST_CASE("Speeds and the turning limit are those agreed")
+	TEST_CASE("Speeds and the ceiling of turning are those agreed")
 	{
 		DemoProjectLoaded project;
 		DuelScene duel;
 		CHECK(duel.Lua(R"(
 			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
-			local entity = scene.find('Thief')
+			local entity, how = scene.find('Thief'), { turn = R.turn_units(540) }
 			local function speed(role, buttons)
 				local state = Move.spawn(vec3(0, 0, 14), 90) -- facing -x, along the south wall
-				for i = 1, 30 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }) end
+				for i = 1, 30 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }, how) end
 				local from = state.position
-				for i = 1, 60 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }) end
+				for i = 1, 60 do state = Move.step(entity, role, state, { buttons = buttons, yaw = state.yaw, pitch = 0 }, how) end
 				return (state.position - from):length()
 			end
 			local function near(a, b) assert(math.abs(a - b) < 0.02, a .. ' is not ' .. b) end
@@ -358,18 +359,67 @@ TEST_SUITE("Net")
 				near(speed('thief', buttons), metres)
 				near(speed('guard', buttons), metres * 1.15)
 			end
-			-- Half a second of asking for the other side of the world, up and round at once: 120 degrees at most in all.
-			local yaw, pitch, path = 0, 0, 0
+			-- Half a second of whipping round as fast as can be asked for: 540 degrees a second and the eight ticks to spare.
+			local turn = how.turn
+			assert(turn == 1638 and R.turn_units(1e9) == R.turn_units(2000) and R.turn_units('x') == turn and R.turn_units(0 / 0) == turn)
+			local yaw, pitch, spare, path, held = 0, 0, 7 * turn, 0, nil
 			for i = 1, 30 do
-				local y, p = Move.look(yaw, pitch, 32767, 8000)
+				local y, p
+				y, p, spare, held = Move.look(yaw, pitch, spare, (yaw + 32767) % 65536, 8000, turn)
+				assert(held == true)
 				path = path + math.sqrt(R.turn(yaw, y) ^ 2 + (p - pitch) ^ 2)
 				yaw, pitch = y, p
 			end
-			assert(path <= R.units(120) and path > R.units(118), path)
-			local y, p = Move.look(65530, 0, 4, 0) -- the short way over zero
+			assert(path <= 37 * turn and path > 37 * turn - 60, path)
+			-- The hand stops: so does the view, at once.
+			local y, p, s, h = Move.look(yaw, pitch, spare, yaw, pitch, turn)
+			assert(y == yaw and p == pitch and s == turn and h == false)
+			-- A quick hand (90 degrees in a tenth of a second) after a rest goes through whole.
+			yaw, spare = 0, 7 * turn
+			for i = 1, 6 do yaw, _, spare, held = Move.look(yaw, 0, spare, yaw + R.units(15), 0, turn) assert(not held) end
+			assert(yaw == 6 * R.units(15))
+			y, p = Move.look(65530, 0, 0, 4, 0, turn) -- the short way over zero
 			assert(y == 4 and p == 0)
-			local _, up = Move.look(0, R.units(44), 0, 32767)
+			local _, up = Move.look(0, R.units(44), 0, 0, 32767, turn)
 			assert(up == R.units(45))
+			return 'fine')") == "\"fine\"");
+	}
+
+	TEST_CASE("The same way of the mouse is the same angle, however fast or slow, and nothing turns on after it")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local C, R = require('Scripts/Pvp/Controls'), require('Scripts/Pvp/Rules')
+			local dx, dy, none = 0, 0, function() return false end
+			local controls = C.new({ mouse_motion = function() return dx, dy end, key = none, key_pressed = none, mouse_pressed = none })
+			-- A full turn is `cm` centimetres at 800 counts an inch: 6299 counts for 20 cm. In one flick or a count at a time.
+			local function turned(count, times)
+				local yaw, pitch = 0, 0
+				dx, dy = count, -count
+				for i = 1, times do
+					controls:frame()
+					local _, y, p = controls:take({})
+					yaw, pitch = yaw + y, pitch + p
+				end
+				dx, dy = 0, 0
+				controls:frame()
+				local _, y, p = controls:take({})
+				assert(y == 0 and p == 0, 'turned on after the hand stopped')
+				return yaw, pitch
+			end
+			for _, way in ipairs({ { 6300, 1 }, { 630, 10 }, { 63, 100 }, { 7, 900 }, { 1, 6300 }, { 0.25, 25200 } }) do
+				controls.dx, controls.dy = 0, 0
+				local yaw, pitch = turned(way[1], way[2])
+				assert(math.abs(yaw + 65544) <= 1 and math.abs(pitch - 65544) <= 1, way[1] .. ' at a time: ' .. yaw)
+			end
+			-- The range, and what is not a number.
+			assert(controls.cm == 20 and controls:set_turn(21) and controls.cm == 21 and not controls:set_turn(21))
+			controls:set_turn(1) assert(controls.cm == 12)
+			controls:set_turn(1000) assert(controls.cm == 40)
+			assert(not controls:set_turn('x') and not controls:set_turn(0 / 0) and controls.cm == 40)
+			controls.dx, controls.dy = 0, 0
+			assert(math.abs(turned(6300, 1) + 32772) <= 1, 'twice the way, half the angle')
 			return 'fine')") == "\"fine\"");
 	}
 
@@ -384,7 +434,7 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(std::string(DuelLua) + R"(
 			local Move, P = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol')
 			local s = d.server
-			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0 } end
+			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, held = 0, margin = 0, ack = 0 } end
 			local function put(guard_at, yaw, thief_at)
 				s.players = { guard = player('guard'), thief = player('thief') }
 				s:start_round()
@@ -452,7 +502,7 @@ TEST_SUITE("Net")
 			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
 			local s = d.server
 			assert(s.rewind == (rewinds and 0.2 or 0))
-			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0 } end
+			local function player(role) return { role = role, peer = 0, inputs = {}, last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, held = 0, margin = 0, ack = 0 } end
 			-- The thief runs from the guard's nose at 5 m/s for `ran` ticks; then the guard, who has not moved, grabs at the
 			-- thief as he was `seen` ticks ago (nil: an input that does not say). True: caught.
 			local function grab(ran, seen, start)
@@ -570,7 +620,8 @@ TEST_SUITE("Net")
 
 		SUBCASE("ten times the inputs move him no faster")
 		{
-			cheat->Send(NetSession::ServerPeer, std::string("\x01\x02\x00\x02", 4), true); // hello, version 2, the thief
+			const char version = static_cast<char>(std::stoi(server.Lua("return require('Scripts/Pvp/Protocol').VERSION")));
+			cheat->Send(NetSession::ServerPeer, std::string{ '\x01', version, '\0', '\x02' }, true); // hello, the thief
 			for (int i = 0; i < 50; i++)
 				step();
 			REQUIRE(server.Lua(std::string(DuelLua) + "return d.server.players.thief ~= nil") == "true");

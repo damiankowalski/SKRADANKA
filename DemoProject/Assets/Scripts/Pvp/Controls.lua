@@ -7,10 +7,27 @@ local Rules = require("Scripts/Pvp/Rules")
 local Controls = {}
 Controls.__index = Controls
 
-Controls.SENSITIVITY = 0.12 -- degrees a mouse unit turns the view (as Scripts/Player.lua)
+-- Turning: so many centimetres of mouse for a full turn, always, however fast the hand (a mouse of 800 counts to the inch is
+-- assumed: one of 1600 needs half the way). Low on purpose: enough to play by, too little to keep spinning round for a look.
+Controls.DPI = 800
+Controls.TURN_CM, Controls.TURN_CM_MIN, Controls.TURN_CM_MAX = 20, 12, 40
+Controls.TURN_KEYS = { Minus = 1, Equal = -1 } -- slower, faster: centimetres a press
+
+-- View units a count of the mouse turns.
+function Controls.per_count(cm) return Rules.UNITS / (cm / 2.54 * Controls.DPI) end
 
 function Controls.new(source)
-    return setmetatable({ source = source, dx = 0, dy = 0, crouch = false, catch = false }, Controls)
+    return setmetatable({ source = source, dx = 0, dy = 0, crouch = false, catch = false, cm = Controls.TURN_CM }, Controls)
+end
+
+-- Sets the sensitivity, within its range; true when that changed it.
+function Controls:set_turn(cm)
+    cm = tonumber(cm) or self.cm
+    if cm ~= cm then return false end
+    cm = math.max(Controls.TURN_CM_MIN, math.min(math.floor(cm + 0.5), Controls.TURN_CM_MAX))
+    local changed = cm ~= self.cm
+    self.cm = cm
+    return changed
 end
 
 -- Every frame.
@@ -20,13 +37,13 @@ function Controls:frame()
 end
 
 function Controls:read()
-    local dx, dy = self.source.mouse_delta()
+    local dx, dy = self.source.mouse_motion()
     self.dx, self.dy = self.dx + dx, self.dy + dy
     if self.source.key_pressed("C") then self.crouch = not self.crouch end -- down, and again up
     if self.source.mouse_pressed("Left") then self.catch = true end
 end
 
--- Every tick: the buttons held or pressed since the last one, and how far to turn (degrees, yaw and pitch).
+-- Every tick: the buttons held or pressed since the last one, and how far to turn (view units, yaw and pitch).
 function Controls:take(view)
     if self.source.think then
         self.source.think(view)
@@ -45,8 +62,10 @@ function Controls:take(view)
     add(running and key("LeftAlt"), Protocol.SPRINT)
     add(self.crouch, Protocol.CROUCH)
     add(self.catch, Protocol.CATCH)
-    local yaw, pitch = -self.dx * Controls.SENSITIVITY, -self.dy * Controls.SENSITIVITY
-    self.dx, self.dy, self.catch = 0, 0, false
+    -- Whole units now, the rest of a unit with the next tick: rounded away, slow turning would come out shorter than fast.
+    local each = Controls.per_count(self.cm)
+    local yaw, pitch = math.floor(-self.dx * each + 0.5), math.floor(-self.dy * each + 0.5)
+    self.dx, self.dy, self.catch = self.dx + yaw / each, self.dy + pitch / each, false
     return buttons, yaw, pitch
 end
 

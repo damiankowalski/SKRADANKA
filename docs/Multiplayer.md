@@ -21,7 +21,7 @@ what happens and saves pictures to `out/duel/drive/`; CTest runs both without a 
 trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way. `--round-time 90` sets the round. Close a window to end.
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's grab, Esc lets the
-mouse go and a click takes it back.
+mouse go and a click takes it back, - and = turn slower and faster.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
 `--jobs` runs several at once, three processes each. Records and the report go to `out/duel/<date-time>/`.
@@ -45,7 +45,7 @@ All numbers are in `Scripts/Pvp/Rules.lua`.
 | | Thief | Guard (15% faster) |
 |---|---|---|
 | Crouch / walk / run / sprint, m/s | 1.2 / 1.6 / 3.0 / 5.0 | 1.38 / 1.84 / 3.45 / 5.75 |
-| View | turns at most 240 degrees a second, up and round together | the same |
+| View | the same way of the mouse is always the same angle; ceiling 540 degrees a second | the same |
 
 * The guard catches with a grab (left mouse): the thief within 1.2 m, within 60 degrees of where the guard looks, nothing solid
   between them. Being near is not enough. A grab that misses costs 0.8 s before the next. One catch ends the round.
@@ -58,11 +58,26 @@ All numbers are in `Scripts/Pvp/Rules.lua`.
 The angle, the pause after a miss, the length of the round, the countdown and walking through each other are placeholders of
 this prototype, not decisions.
 
+## Turning
+
+* **A straight line.** So many centimetres of mouse are a full turn, however fast the hand: 20 by default, 12 to 40 with the
+  keys - and = (the screen shows it, `out/duel/turning.txt` remembers it for this copy only). The numbers assume a mouse of 800
+  counts to the inch; one of 1600 needs half the way.
+* **The mouse's own counts.** The system's pointer speed and acceleration do not come in: raw input on Windows, the event's
+  unaccelerated counts on macOS (`Core/RawMouse`, Lua `input.mouse_motion`). A device that reports none (some trackpads) is
+  used at the system's speed, and the screen says so. When the mouse is let go, the log says how far it went by both measures.
+* **A ceiling, not a feel.** More counts to the inch would beat any sensitivity, so the server holds the view to 540 degrees a
+  second (`--turn-limit`, game value `turn_limit`). What a slower moment left unused is kept for 8 ticks (72 degrees), so short
+  quick turns pass whole. Over it the rest is lost, and the screen says "turning limit"; nothing turns on after the hand has
+  stopped. Client and server count alike (`Move.look`), so meeting it needs no correction. The report counts the ticks.
+* What a full swipe still does: 180 degrees in about 0.2 s, a full turn in a little over 0.5 s. At 20 cm for a turn a hand
+  moving on and on at more than 30 cm a second meets the ceiling.
+
 ## How it works
 
 * **The server decides** (`Scripts/Pvp/Server.lua`). It is the same runtime without a window, 60 ticks a second by the clock.
   Clients send keys and view angles, never positions. Each tick moves each player by exactly one input, so sending more or
-  faster gains nothing; the turning limit is applied again on the server. An input that is not there in time is replaced by
+  faster gains nothing; the ceiling of turning is applied on the server. An input that is not there in time is replaced by
   the last one for a quarter of a second, then the player stands. Snapshots go out 30 times a second.
 * **One step, two places** (`Scripts/Pvp/Move.lua`, `character.simulate`, `PhysicsWorld::SimulateCharacter`). A tick of
   movement is computed from a state and an input alone, so the same code gives the same result on the server, on the client,
