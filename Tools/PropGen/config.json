@@ -299,6 +299,66 @@
 			"metallic": 0.0,
 			"note": "still dark water in a fountain's basin"
 		},
+		"tavern_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.86, 0.84, 0.82],
+			"note": "the tavern's rubble, stones about 0.35 m high, dulled by smoke"
+		},
+		"beam_oak": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.33, 0.29, 0.25],
+			"boards_per_repeat": 8,
+			"note": "heavy old oak, smoke-dark: one of the sheet's boards is a whole face of a beam (0.3 m)"
+		},
+		"floor_oak": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.9,
+			"base_color": [0.5, 0.45, 0.4],
+			"boards_per_repeat": 8,
+			"note": "wide floorboards (0.24 m), trodden and stained"
+		},
+		"hearth_stone": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.13, 0.135, 0.15],
+			"note": "the hearth's and the windows' dressed blocks, grey from smoke"
+		},
+		"night_pane": {
+			"base_color": [0.02, 0.025, 0.04],
+			"roughness": 0.25,
+			"metallic": 0.0,
+			"emissive": [0.3, 0.42, 0.85],
+			"emissive_strength": 0.12,
+			"note": "old window glass with the night behind it"
+		},
+		"herbs": {
+			"base_color": [0.13, 0.15, 0.07],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "bunches of herbs hung to dry"
+		},
+		"onion": {
+			"base_color": [0.42, 0.2, 0.08],
+			"roughness": 0.45,
+			"metallic": 0.0,
+			"note": "an onion's dry skin"
+		},
+		"charred": {
+			"base_color": [0.03, 0.024, 0.02],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "a log burnt black"
+		},
 		"soot_stone": {
 			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
 			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",

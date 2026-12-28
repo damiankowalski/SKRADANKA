@@ -253,5 +253,5 @@ washstand, a clothes horse with washing) and a small fireplace burnt down to emb
   crypt at 992 (1063 before the package). The same can win draws for the ground floor in package 5.
 * **Checked by** `Drives/Bedroom.jsonl` (with the frame budget) and `MissionOneTests` (the ways through the rooms, the ring
   and the jewel box in reach).
-* **Cost**: up to about 1900 draws of 2100 on High, looking west along the corridor; the other views 650-1800. Only the
+* **Cost**: up to about 1900 draws of 2100 on High, looking west along the corridor; the other views 590-1800. Only the
   embers cast new shadows, from High up. The frame times are in the package's pull request.
