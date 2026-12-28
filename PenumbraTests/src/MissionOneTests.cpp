@@ -484,6 +484,27 @@ TEST_SUITE("MissionOne")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The slice's manor from below: the first floor's furniture is not drawn while the thief is underground, but stays solid")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		const auto drawn = [&manor]
+		{
+			return manor.Lua("local n, all = 0, scene.find('UpperFurniture'):children(); for _, e in ipairs(all) do if e:get('Mesh').Visible then n = n + 1 end end "
+							 "return #all > 90 and (n == #all and 'all' or n == 0 and 'none' or 'some')");
+		};
+		const std::string bedIsSolid = "local h = physics.raycast(vec3(75, 5.6, -8.5), vec3(0, -1, 0), 1.4); return h ~= nil and h.point.y > 4.2";
+		manor.Lua("scene.find('Player'):set_position(vec3(22, -3.95, -4)) return true");
+		manor.Run(0.1f);
+		CHECK(drawn() == "\"none\"");
+		CHECK(manor.Lua(bedIsSolid) == "true");
+		// Up the tunnel's stairs, before the house comes into view.
+		manor.Lua("scene.find('Player'):set_position(vec3(35.5, -2.8, -4)) return true");
+		manor.Run(0.1f);
+		CHECK(drawn() == "\"all\"");
+		CHECK(manor.Lua(bedIsSolid) == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("The slice's manor as drawn: the silver is in reach, the furniture leaves the ways free, every lamp burns on something")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
@@ -500,6 +521,20 @@ TEST_SUITE("MissionOne")
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(66, 0, 6), vec3(71, 4, 1.8))")) < 14.0f);
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54.3, 0, 2), vec3(52.4, 0, 7))")) < 8.0f);
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54, 0, 1), vec3(57.4, 0, 9))")) < 10.5f);
+		// Upstairs the maid's ways into her room and the bathroom, and the thief's across the bedroom, go straight.
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54, 4, 4), vec3(52, 4, 6))")) < 3.2f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(77, 4, 4), vec3(77, 4, 6))")) < 2.3f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(72, 4, -1), vec3(72.6, 4, -7.6))")) < 7.5f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(72, 4, -1), vec3(78.2, 4, -3.5))")) < 7.5f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(65, 4, -2), vec3(72, 4, -1))")) < 8.0f);
+		// The ring and the jewel box: nothing between them and the thief beside them.
+		for (const auto& [loot, from] : { std::pair<std::string, std::string>{ "SignetRing", "vec3(72.7, 5.6, -7.9)" }, { "JewelBox", "vec3(78.7, 5.6, -8.9)" } })
+		{
+			INFO(loot);
+			CHECK(manor.Lua(std::format("local t = scene.find('{}'):get_position() + vec3(0, 0.05, 0); local from = {}; "
+										"local h = physics.raycast(from, (t - from):normalized(), 3); return h and h.entity and h.entity:get_name() == '{}'",
+									 loot, from, loot)) == "true");
+		}
 		// The hall's carpet is one to the feet too.
 		CHECK(manor.Lua("local h = physics.raycast(vec3(66, 0.5, 2), vec3(0, -1, 0), 1); return h.entity:get('Surface').Material == 'Carpet'") == "true");
 		// A flame or a lantern where each lamp is, and none of the blockout's glowing cubes.

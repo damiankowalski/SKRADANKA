@@ -121,6 +121,12 @@ add_test(NAME Scene.LibraryDrive
             --fixed-timestep 0.0166667 --frames 2000 --width 640 --height 360
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Library.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+# The first floor's other rooms: the bedroom opened with its key, the ring and the jewel box taken, the maids', the guest's.
+add_test(NAME Scene.BedroomDrive
+    COMMAND PenumbraRuntime --project "${PROJECT_SOURCE_DIR}/DemoProject" --scene Scenes/MayorsManor.pscene --headless --warp
+            --fixed-timestep 0.0166667 --frames 1500 --width 640 --height 360
+            --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Bedroom.jsonl"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 # The way out in the leftovers cart: refused without the ledger, the bell, the ride, the mission's end. Without drawing:
 # it is 45 seconds of play in a whole level, and what it checks is the scripts (windowed it takes the screenshots).
 add_test(NAME Scene.LeftoversCartDrive
@@ -141,13 +147,13 @@ add_test(NAME Scene.LockpickDrive
             --drive "${PROJECT_SOURCE_DIR}/DemoProject/Drives/Lockpick.jsonl"
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
 set_tests_properties(Scene.LeftoversCartDrive Scene.CheckpointsDrive Scene.LockpickDrive PROPERTIES TIMEOUT 600)
-set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive Scene.CatacombsDrive Scene.ManorDrive Scene.LibraryDrive PROPERTIES TIMEOUT 2400)
+set_tests_properties(Scene.AudioLabDrive Scene.CharacterLabDrive Scene.SightLabDrive Scene.GasMistDrive Scene.PictureLabDrive Scene.ManuelsNoteDrive Scene.TavernDrive Scene.StreetDrive Scene.SliceDrive Scene.CatacombsDrive Scene.ManorDrive Scene.LibraryDrive Scene.BedroomDrive PROPERTIES TIMEOUT 2400)
 # The drives that draw were 80-94% of the Windows test time on WARP, so CI runs them once on Windows (release), in three
 # jobs side by side (.github/workflows/ci.yml), one per label. A new drive that draws goes to the shortest job; the
 # minutes are those of a release run on 2026-12-23.
 set_tests_properties(Scene.CatacombsDrive Scene.SightLabDrive Scene.SliceDrive Scene.LibraryDrive PROPERTIES LABELS "gpu;drive-1") # 40 + the library
 set_tests_properties(Scene.TavernDrive Scene.GasMistDrive Scene.AudioLabDrive Scene.ManuelsNoteDrive
-    Scene.PictureLabDrive PROPERTIES LABELS "gpu;drive-2") # 41
+    Scene.PictureLabDrive Scene.BedroomDrive PROPERTIES LABELS "gpu;drive-2") # 41 + the bedroom
 set_tests_properties(Scene.CharacterLabDrive Scene.StreetDrive Scene.ManorDrive PROPERTIES LABELS "gpu;drive-3") # 46
 if(PENUMBRA_BUILD_EDITOR)
     # An agent builds a level from scratch through the editor's headless command line.

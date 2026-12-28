@@ -752,8 +752,9 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
    for the bot (`research/VerticalSlice.md`, "Cover by the garden door"). Done.
 2. **Package 6a** (M): the library, the first floor's corridor, the ledger and the story's end
    (`research/VerticalSlice.md`, "Package 6a"). Done.
-3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms. It starts with draws to win back: the
-   corridor on High is at 1693 of 1700.
+3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms (`research/VerticalSlice.md`, "Package 6b").
+   Done. The manor's limit is 2100 draws (the owner, 2026-12-27; 1700 before): it is a guard against a scene that grows
+   unnoticed, not the engine's; the time limits stay.
 4. **The tavern** (S-M), then **the street** (M): the most room in the frame budget, and nobody hunts the thief there.
 5. **The manor's ground floor** (M; the riskiest for hiding), **the garden and the yard** (S-M), then **the rest of the
    catacombs** (M; Medium is nearly full there). The dark passages stay dark for now.
@@ -781,7 +782,7 @@ the engine gets only what is listed here.
 |---|---|---|---|
 | **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The owner has no such machine (2026-12-24): High stays an estimate and Medium on the M1 Pro is the budget that counts. Measure once a PC of that class can be borrowed or a tester has one, `--perf-out` files kept | S; what it shows may cost M-L | When a machine turns up, at the latest before a release |
 | **CI took over two hours** (5); the drives drawn in software were 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Done: the drives run once on Windows, in three jobs side by side; the owner's Mac stands in when GitHub has none (`AGENTS.md`) | S | Done, before package 5 |
-| **Bounce light is on only in the tavern** | On in the manor's ground floor; the first floor is left, with a playtest before and after | S per room | Ground floor done, package 5; package 6 |
+| **Bounce light is on only in the tavern** | On in the whole manor, with a playtest before and after | S per room | Done: packages 5, 6a, 6b |
 | **The fog of war paints black patches over lit fog** (9) | Done: the surface darkens, the haze in front of it stays lit (`docs/FogOfWar.md`) | S | Done, package 5 |
 | **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 6 |
 | **Guards' cost is missing from `--perf-out`** (10) | Done: `systems_ms` (`docs/DebugTools.md`) | S | Done, package 5 |

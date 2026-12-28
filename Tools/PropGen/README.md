@@ -142,8 +142,9 @@ and their committed files checked.
 | masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-23306 / 144-8580 / 48-4066 |
 | grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
-| furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
+| furnishing | feast_table, sideboard, work_table, hearth, fireplace, chamber_fireplace (burnt down to embers), chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
 | library | case_a, case_b, case_c (bookcases full of books), ladder, wing_chair, globe, reading_desk, desk_lamp, screen (a draught screen, chest high) | 120-1770 / 84-464 / 12-60 |
+| chamber | four_poster (the mayor's bed), dressing_table, washstand, clothes_horse (washing hung to dry, chest high) | 1092-4896 / 232-1312 / 24-128 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
 | food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
 | loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, ledger_open, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |

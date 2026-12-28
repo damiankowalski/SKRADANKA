@@ -237,6 +237,14 @@
 			"base_color": [0.95, 0.72, 0.42],
 			"note": "the same printed paper gone the colour of tobacco: the first floor's corridor"
 		},
+		"wallpaper_green": {
+			"albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+			"normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+			"metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.5, 0.68, 0.42],
+			"note": "the same printed paper in a deep sage green: the mayor's bedroom"
+		},
 		"boards_waxed": {
 			"albedo": "Textures/Planks/planks_1000_albedo.png",
 			"normal": "Textures/Planks/planks_1000_normal.png",
@@ -533,6 +541,24 @@
 			"roughness": 0.8,
 			"metallic": 0.0,
 			"note": "deep red velvet: the manor's curtains"
+		},
+		"gold_cord": {
+			"base_color": [0.34, 0.23, 0.08],
+			"roughness": 0.7,
+			"metallic": 0.0,
+			"note": "gilt braid and cord gone dull: a bed's hangings"
+		},
+		"mirror": {
+			"base_color": [0.3, 0.32, 0.33],
+			"roughness": 0.25,
+			"metallic": 0.6,
+			"note": "an old mirror, its silver gone dim (the engine reflects no room in it)"
+		},
+		"faience": {
+			"base_color": [0.56, 0.55, 0.5],
+			"roughness": 0.35,
+			"metallic": 0.0,
+			"note": "white tin-glazed ware: a basin and its ewer"
 		},
 		"steel": {
 			"base_color": [0.62, 0.63, 0.65],

@@ -43,8 +43,11 @@ LIT = {("north", 1, 53), ("north", 0, 59), ("north", 1, 68), ("north", 0, 75), (
        ("south", 0, 57), ("south", 0, 63), ("south", 0, 69), ("south", 1, 54), ("south", 1, 78)}
 SIDES = {"south": ("z", 10, 1), "north": ("z", -10, -1), "west": ("x", 50, -1), "east": ("x", 80, 1)}  # axis, line, outwards
 
-# The first floor's windows that its rooms show from inside (side, along): the others stand behind the library's cases.
-UPPER_GLAZED = {("west", -7.5), ("west", -2.5), ("north", 53)}
+# The first floor's windows that its rooms show from inside (side, along): the others stand behind the library's cases, the
+# beds and the wardrobe.
+UPPER_GLAZED = {("west", -7.5), ("west", -2.5), ("north", 53),
+                ("north", 65), ("north", 68), ("north", 71.5), ("north", 78), ("east", -7.5),
+                ("west", 7.5), ("south", 54), ("south", 57), ("south", 63), ("south", 69), ("south", 75), ("south", 78), ("east", 7.5)}
 
 # wall, floor, ceiling, trim: materials; dado: a rail at that height; beams: every so many metres, along an axis.
 # wainscot: another material from the floor up to the dado, whose rail covers the join.
@@ -58,8 +61,12 @@ STYLES = {
     "Cloak": {"wall": "whitewash", "floor": "flags_hall", "trim": "wood_dark"},
     "Library": {"wall": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "beams": ("z", 2.0)},
     "Corridor": {"wall": "wallpaper_ochre", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02},
+    "Bedroom": {"wall": "wallpaper_green", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02, "beams": ("z", 2.0)},
+    "MaidRoom": {"wall": "whitewash", "floor": "wood", "trim": "wood_dark", "beams": ("z", 1.6)},
+    "Guest": {"wall": "wallpaper", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 0.9},
+    "UpperBath": {"wall": "whitewash", "wainscot": "tiles_blue", "floor": "tiles_blue", "trim": "wood_dark", "dado": 1.4},
 }
-PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}  # the first floor's other rooms, until package 6b
+PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}
 
 VARIANTS = {**{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 0} for name in GROUND},
             **{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 1} for name in UPPER},
