@@ -2714,7 +2714,7 @@ namespace Penumbra {
 			constants.Params2 = glm::vec4(glm::max(Math::Finite(environment.HighlightTint, glm::vec3(1.0f)), glm::vec3(0.0f)),
 				std::clamp(Math::Finite(environment.Contrast, 1.0f), 0.25f, 4.0f));
 			constants.Params3 = glm::vec4(std::clamp(Math::Finite(environment.Vignette, 0.0f), 0.0f, 1.0f),
-				std::clamp(Math::Finite(environment.Grain, 0.0f), 0.0f, 1.0f), 0.0f, 0.0f);
+				std::clamp(Math::Finite(environment.Grain, 0.0f), 0.0f, 1.0f), std::max(Math::Finite(environment.BlackFloor, 0.0f), 0.0f), 0.0f);
 			// The temporal anti-aliasing smooths the edges already.
 			const bool smooth = m_Settings.EdgeSmoothing && !temporal;
 			impl.DrawFullscreen(impl.TonemapPipeline, smooth ? impl.GradedFramebuffer : impl.OutputFramebuffer,

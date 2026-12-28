@@ -113,7 +113,10 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   moment it knows (`Move.how`). It learns of it a round trip late and is set back by
   what he walked meanwhile ("Blows and the delay").
 * **The client's clock** runs up to 5% faster or slower so that its inputs reach the server just before their turn.
-  Every packet repeats the last ten inputs, so a lost one rarely matters.
+  Every packet repeats the last ten inputs, so a lost one rarely matters. A frame longer than 0.1 s is played as 0.1 s
+  (`Application::Run`) while the server goes on: the client passes over the rest at once, instead of being late until it is told.
+  Another program that keeps the graphics card busy makes such frames (measured on the owner's Mac on 2026-12-28 while pictures
+  were being generated: 120 a minute, the game waiting for the card).
 * **The connection** (`Penumbra/Net`): ENet over UDP. `NetRelay` is the bad line: a relay on this machine that delays and drops
   whole datagrams, below ENet, so everything suffers as on a real line.
 * **Messages** (`Scripts/Pvp/Protocol.lua`) are checked for size and content before use; a connection that keeps sending

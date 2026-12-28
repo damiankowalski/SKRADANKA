@@ -2576,6 +2576,61 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("True black: below the floor every pixel is 0 whatever is laid over it, well above it nothing changes, and off is off")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.012f);
+		environment.SkyboxIntensity = 0.0f;
+		environment.SSAOEnabled = false;
+		environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 60.0f, 0.5f, 60.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
+		// Somebody in the dark, against a floor much lighter than he is.
+		Test::CreateBox(scene, "Figure", { 0.0f, 0.9f, 0.0f }, { 0.3f, 0.9f, 0.3f }, glm::vec4(0.05f, 0.05f, 0.05f, 1.0f));
+		const RenderCamera camera = fixture.Camera();
+		auto brightest = [](const std::vector<uint8_t>& pixels) {
+			uint8_t most = 0;
+			for (size_t i = 0; i < pixels.size(); i++)
+				if (i % 4 != 3)
+					most = std::max(most, pixels[i]);
+			return static_cast<int>(most);
+		};
+
+		const std::vector<uint8_t> plain = fixture.RenderFrame(camera);
+		CHECK(brightest(plain) >= 3); // hardly seen, but a screen turned brighter would show him
+		environment.BlackFloor = 0.01f;
+		CHECK(brightest(fixture.RenderFrame(camera)) == 0);
+
+		// Everything that is laid over the picture, and a lamp in view whose bloom spreads over the dark.
+		environment.BloomIntensity = 0.3f;
+		environment.Grain = 1.0f;
+		environment.Contrast = 0.6f;
+		environment.ShadowTint = glm::vec3(1.5f);
+		Entity glow = Test::CreateBox(scene, "Glow", { 1.5f, 1.0f, 0.0f }, { 0.2f, 0.2f, 0.2f }, glm::vec4(1.0f), 20.0f);
+		const std::vector<uint8_t> withGlow = fixture.RenderFrame(camera);
+		size_t lit = 0;
+		for (size_t i = 0; i < withGlow.size(); i += 4)
+			lit += withGlow[i] != 0 || withGlow[i + 1] != 0 || withGlow[i + 2] != 0;
+		CHECK(lit > 0);
+		CHECK(lit < withGlow.size() / 4 / 20); // the glowing thing itself, and no halo with a figure in it
+		scene.DestroyEntity(glow);
+		environment.BloomIntensity = environment.Grain = 0.0f;
+		environment.Contrast = 1.0f;
+		environment.ShadowTint = glm::vec3(1.0f);
+
+		environment.BlackFloor = std::numeric_limits<float>::quiet_NaN();
+		CHECK(fixture.RenderFrame(camera) == plain); // not a number: off
+		// In the light the floor changes nothing.
+		environment.AmbientColor = glm::vec3(0.5f);
+		environment.BlackFloor = 0.0f;
+		const std::vector<uint8_t> bright = fixture.RenderFrame(camera);
+		environment.BlackFloor = 0.0001f;
+		CHECK(fixture.RenderFrame(camera) == bright);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("A room's bounce light fills its corners its lamp does not reach, on screen as for the guards")
 	{
 		// A lamp of short range in a room: without Bounce the far end of its floor is black; with Bounce 0.4 the room's

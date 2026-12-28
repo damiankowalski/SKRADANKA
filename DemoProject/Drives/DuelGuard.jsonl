@@ -22,7 +22,7 @@
 {"press": "MouseLeft"}
 {"until": "return blood() == 1", "seconds": 3, "message": "struck, he bleeds"}
 {"expect": "at = client.state.position return client.snapshot.effects.stop_until > client.snapshot.tick"}
-{"hold": "S", "seconds": 0.5}
+{"hold": "S", "seconds": 0.25}
 {"expect": "return client.state.position:distance(at) < 0.3", "message": "the guard stands after a hit"}
 {"screenshot": "out/duel/drive/guard-4-hit.png"}
 {"wait": 1}

@@ -168,7 +168,7 @@ float4 PSBloomUpsample(FullscreenOutput input) : SV_Target0
 // Tonemapping: exposure, bloom composite, fog of war, ACES fitted curve, sRGB encoding.
 // Params0: x fog of war on (1), y brightness and z saturation left where the player does not see.
 // Colour grading (EnvironmentComponent): Params1 rgb the shadows' tint, w saturation; Params2 rgb the highlights' tint,
-// w contrast; Params3 x vignette, y grain. Neutral values (1, 1, 1, 0, 0) leave the picture exactly as it was.
+// w contrast; Params3 x vignette, y grain, z the black floor. Neutral values (1, 1, 1, 0, 0, 0) leave the picture exactly as it was.
 // =============================================================================================
 
 Texture2D<float4> g_HDR : register(t0);
@@ -235,7 +235,12 @@ float4 PSTonemap(FullscreenOutput input) : SV_Target0
 	color = Grade(color, input.TexCoord, input.Position.xy);
 	// Tiny dither breaks up banding in dark gradients (a stealth game lives in them).
 	float dither = (InterleavedGradientNoise(input.Position.xy) - 0.5) / 255.0;
-	return float4(LinearToSRGB(color) + dither, 1.0);
+	float3 encoded = LinearToSRGB(color) + dither;
+	// True black: judged by the scene alone, so that nothing added on top of it (bloom, grain, dither) tells what is there.
+	float blackFloor = g_Post.Params3.z;
+	if (blackFloor > 0.0)
+		encoded *= smoothstep(blackFloor, blackFloor * 2.0, Luminance(hdr) * g_View.Exposure);
+	return float4(encoded, 1.0);
 }
 
 // =============================================================================================

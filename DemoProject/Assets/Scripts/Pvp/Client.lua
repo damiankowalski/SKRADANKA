@@ -27,7 +27,7 @@ local SAME = 1e-4             -- metres: below this the prediction was right
 function Client.new(world, source, wanted_role)
     return setmetatable({
         world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
-        seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0,
+        seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0, lost = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
         order = 0, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
@@ -180,6 +180,14 @@ function Client:reconcile(s)
 end
 
 -- Keeps the inputs arriving just before their turn: the clock runs a little faster or slower, or skips when far behind.
+function Client:skip(ticks)
+    self.seq = self.seq + ticks
+    self.jumped_to = self.seq
+    self.settled = self.clock + (self.rtt or 0) / 1000 + SETTLE -- what the server says until then is of before
+    self.margins = {}
+    self.stats.skipped = self.stats.skipped + ticks
+end
+
 function Client:keep_ahead(s)
     if s.ack == 0 or s.ack < self.jumped_to or self.clock < self.settled then return end
     local margins = self.margins
@@ -189,12 +197,7 @@ function Client:keep_ahead(s)
     for _, margin in ipairs(margins) do worst = math.min(worst, margin) end
     if worst < JUMP_BELOW and #margins >= 3 then
         local skip = TARGET_MARGIN - worst
-        self.seq = self.seq + skip
-        self.jumped_to = self.seq
-        self.settled = self.clock + (self.rtt or 0) / 1000 + SETTLE -- what the server says until then is of before
-        self.margins = {}
-        self.stats.skipped = self.stats.skipped + skip
-        return
+        return self:skip(skip)
     end
     self.rate = 1 + math.max(-MAX_RATE, math.min(MAX_RATE, (TARGET_MARGIN - worst) * 0.01))
 end
@@ -305,8 +308,10 @@ function Client:view()
         private = s.private, gone = s.gone, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
-function Client:update(dt)
-    self.clock = self.clock + dt
+-- lost: seconds that passed beside dt, in a frame too long to be played. The server has gone on without him, so he does not
+-- play them late: his next input is for now.
+function Client:update(dt, lost)
+    self.clock = self.clock + dt + (lost or 0)
     self.events = {}
     self:poll()
     if self.status ~= "playing" or not self.snapshot then return end
@@ -315,6 +320,12 @@ function Client:update(dt)
     self:choose_keys()
     self:interpolate_rival()
     self.pending = self.pending + dt * self.rate
+    self.lost = self.lost + (lost or 0)
+    local skip = math.floor(self.lost / Rules.TICK)
+    if skip > 0 then
+        self.lost = self.lost - skip * Rules.TICK
+        self:skip(skip)
+    end
     local ticks = 0
     while self.pending >= Rules.TICK do
         self.pending = self.pending - Rules.TICK

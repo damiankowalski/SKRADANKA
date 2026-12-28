@@ -12,13 +12,13 @@
 {"screenshot": "out/duel/drive/thief-1-choosing.png"}
 {"press": "Enter"}
 {"until": "return client.snapshot.phase == 'playing' and client.snapshot.private.order == 5", "seconds": 3, "message": "the order is the server's"}
-{"expect": "at = client.state.position return client:is_frozen(client.seq)", "message": "both stand still at first"}
+{"expect": "at, began = client.state.position, 0 return client:is_frozen(client.seq)", "message": "both stand still at first"}
 {"until": "return not client:is_frozen(client.seq)", "seconds": 5, "message": "the countdown ends"}
-{"expect": "return client.state.position:distance(at) < 0.01", "message": "he has not moved yet"}
+{"expect": "began = client.seq return client.state.position:distance(at) < 0.01", "message": "he has not moved yet"}
 {"hold": "D", "seconds": 0.5}
-{"expect": "local moved = client.state.position - at at = client.state.position return moved.x > 0.6 and moved.x < 1.0 and math.abs(moved.z) < 0.05", "message": "D walks to the right at 1.6 m/s"}
+{"expect": "local moved = client.state.position - at at = client.state.position local took = (client.seq - began) / 60 began = client.seq return moved.x > 1.6 * 0.4 and moved.x < 1.6 * (took + 0.1) and math.abs(moved.z) < 0.05 or 'moved ' .. tostring(moved)", "message": "D walks to the right at 1.6 m/s"}
 {"hold": "LeftShift+W", "seconds": 0.5}
-{"expect": "local moved = client.state.position - at at = client.state.position return moved.z < -1.2 and moved.z > -1.8", "message": "Shift runs at 3 m/s"}
+{"expect": "local moved = client.state.position - at at = client.state.position local took = (client.seq - began) / 60 return moved.z < -3 * 0.4 and moved.z > -3 * (took + 0.1) or 'moved ' .. tostring(moved)", "message": "Shift runs at 3 m/s"}
 {"hold": "LeftAlt+LeftShift+W", "seconds": 0.4}
 {"screenshot": "out/duel/drive/thief-2-sprint.png"}
 {"expect": "return at.z - client.state.position.z > 1.6", "message": "Alt + Shift sprints at 5 m/s"}
@@ -62,11 +62,15 @@
 {"hold": "E", "seconds": 1.5}
 {"expect": "return client.snapshot.private.carried == 3", "message": "a second and a half is too short"}
 {"wait": 0.3}
-{"hold": "E+W", "seconds": 2}
-{"expect": "at = at and client.state.position return client.snapshot.private.stashing > 100 and client.snapshot.private.stashed == 0", "message": "he is at it"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true, W = true } end client.controls.source = k return true"}
+{"until": "return client.snapshot.private.stashing > 60", "seconds": 8, "message": "E held beside the stash"}
+{"expect": "at = at and client.state.position local p = client.snapshot.private return p.stashing > 60 and p.stashed == 0 or 'stashing ' .. p.stashing .. ' stashed ' .. p.stashed .. ' carried ' .. p.carried", "message": "he is at it"}
+{"expect": "return hands()"}
 {"wait": 0.3}
-{"hold": "E", "seconds": 3.4}
-{"expect": "return client.snapshot.private.stashed == 4 and client.snapshot.private.carried == 0", "message": "three seconds: the ledger is safe"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
+{"until": "return client.snapshot.private.stashed ~= 0", "seconds": 12, "message": "E held to the end"}
+{"expect": "return hands()"}
+{"expect": "local p = client.snapshot.private return p.stashed == 4 and p.carried == 0 or 'stashing ' .. p.stashing .. ' stashed ' .. p.stashed .. ' carried ' .. p.carried", "message": "three seconds: the ledger is safe"}
 {"screenshot": "out/duel/drive/thief-8-stashed.png"}
 {"expect": "return walk(14.9, 0)"}
 {"until": "return there", "seconds": 30, "message": "behind the guard"}

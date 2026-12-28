@@ -563,6 +563,31 @@ TEST_SUITE("Net")
 			return 'fine')") == "\"fine\"");
 	}
 
+	TEST_CASE("After a frame too long to be played the client's next input is for now, not for the time it lost")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local Client, P, R = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
+			local d = scene.find('Duel'):script()
+			local none = function() return false end
+			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, 'guard')
+			c.role, c.status, c.poll = 'guard', 'playing', function() end
+			local s = { tick = 100, role = 'guard', phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0, ack = 0, margin = 2, pause = 0, blows = 0,
+				effects = { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 },
+				own = { position = vec3(0, 0, 4), fall = 0, height = 1.8, yaw = 0, pitch = 0 } }
+			c:on_snapshot(P.decode_snapshot(P.snapshot(s)))
+			for i = 1, 30 do c:update(1 / 60) end
+			local before, clock = c.seq, c.clock
+			c:update(0.1, 0.3) -- 0.4 s went by: 24 ticks of the server's
+			assert(math.abs(c.seq - before - 24) <= 2, 'inputs ' .. c.seq - before)
+			assert(math.abs(c.clock - clock - 0.4) < 1e-4 and c.stats.skipped == 18)
+			before = c.seq
+			for i = 1, 60 do c:update(1 / 60) end
+			assert(math.abs(c.seq - before - 60) <= 1 and c.stats.skipped == 18, 'and no more after it')
+			return 'fine')") == "\"fine\"");
+	}
+
 	TEST_CASE("A bot turns no faster than its own limit")
 	{
 		DemoProjectLoaded project;

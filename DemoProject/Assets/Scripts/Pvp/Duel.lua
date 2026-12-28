@@ -16,6 +16,7 @@ local World = require("Scripts/Pvp/World")
 local Duel = { Properties = { camera_distance = 3.2 } }
 
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
+local LONGEST_FRAME = 0.0999 -- seconds
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
 function Duel:on_create()
@@ -58,7 +59,11 @@ function Duel:update_client(dt)
         if input.key_pressed("Escape") then input.set_cursor_locked(false) end
         if input.mouse_pressed("Left") then input.set_cursor_locked(true) end
     end
-    client:update(dt)
+    -- A frame longer than the engine lets the game's time go on (Application::Run): the server's went on all the same.
+    local now = net.clock()
+    local lost = self.clock and dt >= LONGEST_FRAME and math.max(now - self.clock - dt, 0) or 0
+    self.clock = now
+    client:update(dt, lost)
     if client.status == "playing" and client.snapshot then client.rtt = (net.stats() or {}).rtt or client.rtt end
 
     local ended = client.status == "disconnected" or client.status == "refused" or client.status == "unreachable"

@@ -251,6 +251,10 @@ namespace Penumbra {
 		float Contrast = 1.0f;
 		float Vignette = 0.0f;
 		float Grain = 0.0f;
+		// True black (0 = off): what the scene's light leaves below this luminance (after Exposure) is drawn as exactly
+		// 0, fading in up to twice as much, whatever bloom, grading, grain and dithering would add. A screen turned
+		// brighter then shows nothing there: for players against each other (docs/Multiplayer.md).
+		float BlackFloor = 0.0f;
 		// The ground after rain (Scene/WetnessUtils.h): Wetness 0 dry .. 1 soaked darkens every static surface and
 		// makes it glisten; puddles stand on upward faces where their relief (the height map, the metallic/roughness
 		// texture's red channel) lies below PuddleLevel (0 none .. 1 everywhere), mirror-smooth and flat.
