@@ -157,14 +157,20 @@ namespace {
 			s:on_message(s.peers[2], P.choose(order or 3))
 			assert(s.phase == 'playing' and s.thief.order == (order or 3))
 			s.frozen_until = 0
+			d.world.light.floor = 0 -- nothing is too dark to be seen, but where a test is about that (night)
 			return s
 		end
+		local floor = d.world.light.floor
+		local function night() d.world.light.floor = floor end
+		local function last(peer) local told = kinds('snapshot', peer) return P.decode_snapshot(told[#told]) end
 		local function put(role, x, z, yaw) s.players[role].state = Move.spawn(vec3(x, 0, z), yaw or 0) end
 		-- In the open of the courtyard, the guard looking north; the thief so far in front of him (or behind).
 		local function face(gap, thief_yaw)
 			put('guard', 0, 4, 0)
 			put('thief', 0, 4 - gap, thief_yaw or 0)
 		end
+		-- For a test in several parts with frames between them, in which the engine takes in what the lights do now.
+		local function keep() T = { s = s, d = d, P = P, R = R, ticks = ticks, put = put, last = last, heard = heard, kinds = kinds, clear = function() sent = {} end } end
 	)";
 
 }
@@ -707,7 +713,7 @@ TEST_SUITE("Net")
 			put('guard', 5, 6.0, 0) put('thief', 5, 5.0) -- the wall between the entry and the courtyard
 			assert(s:sword(guard, s.players.thief.state) == 'wall', 'through a wall')
 
-			put('guard', 6.5, 14, 90) put('thief', 0, 0)
+			put('guard', 6.5, 14, 90) put('thief', 3.5, 10.5)
 			ticks(1, P.STRIKE)
 			assert(s.thief.wounds == 0 and heard('miss', 1) == 1 and heard('miss', 2) == 1)
 			local from = guard.state.position
@@ -720,7 +726,7 @@ TEST_SUITE("Net")
 
 			face(1.0)
 			ticks(1, P.STRIKE)
-			put('guard', -20, 10)
+			put('guard', -20, -10)
 			ticks(2)
 			-- To and fro along the south wall: a mark every metre.
 			local function pace(seconds)
@@ -733,13 +739,16 @@ TEST_SUITE("Net")
 			end
 			local marks = pace(8)
 			assert(marks >= 20 and marks <= 30, marks)
-			assert(heard('blood', 1) == heard('blood', 2), 'both see them')
+			assert(heard('blood', 1) <= 1, 'the guard sees none of it from three rooms away')
+			put('guard', 2, 14) ticks(120)
+			assert(heard('blood', 1) >= marks - 1, 'he finds it when he comes')
+			put('guard', -20, -10)
 			pace(12)
 			assert(pace(4) == 0, 'bleeds for longer than twenty seconds')
 			-- A second wound starts the twenty seconds again.
 			face(1.0)
 			ticks(1, P.STRIKE)
-			put('guard', -20, 10)
+			put('guard', -20, -10)
 			assert(pace(4) > 8)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
@@ -1036,6 +1045,200 @@ TEST_SUITE("Net")
 			assert(result.winner == 2 and result.rounds[1].score == 290 and result.rounds[1].seat == 2 and result.rounds[2].seat == 1)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Torches are put out and lit by holding E, lamps switched and smashed, and both are told the one truth")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local light = d.world.light
+			assert(#light.list == 12 and light.on == light.all and s.players.guard.lights == light.all)
+			local torch, lamp = 3, 7 + 4 -- by the hall's west wall; the entry's lamp, its switch across the wall's end
+			assert(light.list[torch].kind == 'torch' and light.list[lamp].kind == 'lamp')
+			local at, plate = light.list[torch].position, light.list[lamp].switch_position
+			local function lit(i, mask) return light:lit(i, mask) end
+
+			-- Two seconds beside it, standing still; let go too soon and nothing has happened.
+			put('guard', -18, -14) put('thief', at.x + 0.9, at.z, 0)
+			ticks(100, 0, P.USE) ticks(1) ticks(100, 0, P.USE)
+			assert(lit(torch) and last(2).working > 0 and last(1).working == 0 and s:pose('thief') == 'stashing')
+			local from = s.players.thief.state.position
+			ticks(20, 0, P.USE | P.FORWARD)
+			assert(not lit(torch) and s.players.thief.state.position:distance(from) < 0.02, 'out, and he stood')
+			ticks(2)
+			assert(not lit(torch, last(2).lights) and heard('douse', 2) == 1 and heard('douse', 1) == 0)
+			ticks(200, 0, P.USE) assert(not lit(torch), 'the thief lights nothing')
+			-- The guard, who is not told till he comes, lights it again, as often as he likes; he puts nothing out.
+			put('thief', 5, 14)
+			assert(lit(torch, last(1).lights), 'he knows of it from three rooms away')
+			put('guard', at.x + 0.9, at.z) ticks(14)
+			assert(not lit(torch, last(1).lights), 'and not when he stands beside it')
+			ticks(119, P.USE) assert(not lit(torch))
+			ticks(3, P.USE) assert(lit(torch) and lit(torch, last(1).lights))
+			ticks(200, P.USE) assert(lit(torch), 'the guard puts nothing out')
+
+			-- The switch: a press each way, for both.
+			put('guard', -18, -14) put('thief', plate.x, plate.z + 0.8)
+			ticks(1, 0, P.USE) assert(not lit(lamp) and heard('switch', 2) == 1 and heard('switch', 1) == 0)
+			ticks(60, 0, P.USE) assert(not lit(lamp), 'held is one press')
+			put('thief', 20, -10) put('guard', plate.x, plate.z + 0.8) ticks(14)
+			ticks(1, P.USE) assert(lit(lamp), 'the guard turns it on again')
+
+			-- Smashed: heard far off, and dark for good.
+			local bulb = light.list[lamp].position
+			put('guard', -5, -10) put('thief', bulb.x, bulb.z + 1.1, 0)
+			ticks(1, 0, P.STRIKE)
+			assert(not lit(lamp) and s.broken == 1 << (lamp - 1) and heard('smash', 1) == 1)
+			ticks(2) assert(last(2).broken == s.broken)
+			put('guard', plate.x, plate.z + 0.8) ticks(14)
+			assert(last(1).broken == s.broken)
+			ticks(1, P.USE) ticks(1) assert(not lit(lamp), 'a smashed lamp comes on')
+			-- A new round: all as it was.
+			s:start_round()
+			assert(light.on == light.all and s.broken == 0 and s.players.guard.lights == light.all and s.players.guard.broken == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The rival is in the messages only when the character could see him; near, always")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		const auto frames = [&](int count) {
+			for (int i = 0; i < count; i++)
+				duel.Step();
+		};
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match() night()
+			-- A wall between: neither is told of the other.
+			put('guard', -14, -11) put('thief', 14, 10)
+			ticks(40) assert(last(1).rival == nil and last(2).rival == nil, 'through walls')
+			-- Near, always: behind his back, in the dark, round the corner.
+			face(1.5) s.players.guard.state.yaw = 32768
+			ticks(2) assert(last(1).rival and last(2).rival, 'near')
+			-- Out of sight he goes from the messages, a moment later, and the bytes where he would be are nothing.
+			put('thief', 14, 10) ticks(40)
+			local told = last(1) assert(told.rival == nil)
+			local a = P.snapshot(told)
+			s.players.thief.state = Move.spawn(vec3(15, 0, 11), 40) ticks(2)
+			local b = last(1) b.tick, b.ack, b.margin, b.time_left = told.tick, told.ack, told.margin, told.time_left
+			assert(P.snapshot(b) == a, 'where he is could be told from a message without him')
+			keep() return 'fine')") == "\"fine\"");
+
+		// In the light, and in the dark: the courtyard's floor.
+		frames(5);
+		CHECK(duel.Lua("T.dark, T.lit = nil, nil local W = T.d.world local L = W.light for x = -6.5, 6.5, 0.5 do for z = -4.5, 4.5, 0.5 do local p = vec3(x, 0, z) "
+					   "if nav.closest_point(p, 0.3) then local v = L:brightness(p, 1.8, W.entities.thief) if v < 0.5 then T.dark = T.dark or {} table.insert(T.dark, p) elseif v > 10 then T.lit = T.lit or {} table.insert(T.lit, p) end end end end "
+					   "return T.dark ~= nil and T.lit ~= nil and #T.dark > 5 and #T.lit > 5") == "true");
+		// Every lit place in the hall is seen from every other place with a free line; a dark one with the dark behind it is not.
+		CHECK(duel.Lua(R"(local W, s = T.d.world, T.s
+			for i, p in ipairs(T.lit) do
+				T.put('thief', p.x, p.z) W.entities.thief:set_position(p)
+				local from = T.dark[1 + i % #T.dark]
+				T.put('guard', from.x, from.z) W.entities.guard:set_position(from)
+				if W:clear(from + vec3(0, 1.65, 0), p + vec3(0, 1.1, 0)) then
+					s.sight:forget()
+					assert(s.sight:sees('guard', s.players.guard, s.players.thief, 1000), 'a thief in the light is missing at ' .. tostring(p))
+				end
+			end return 'fine')") == "\"fine\"");
+		CHECK(duel.Lua("local L = T.d.world.light L:set(0) return 'dark'") == "\"dark\"");
+		frames(20);
+		CHECK(duel.Lua(R"(local s = T.s
+			s.sight:forget()
+			T.put('guard', 0, 4.5) T.put('thief', 0, -2.5) T.ticks(40)
+			return 'fine')") == "\"fine\"");
+		frames(20);
+		CHECK(duel.Lua(R"(local s, W = T.s, T.d.world
+			assert(W:clear(vec3(0, 1.65, 4.5), vec3(0, 1.1, -2.5)), 'nothing between them')
+			T.ticks(40)
+			assert(T.last(1).rival == nil, 'black before black, and yet sent')
+			assert(T.last(2).rival ~= nil, 'the guard is told of by a free line alone')
+			T.put('thief', 0, 1.5) T.ticks(4)
+			assert(T.last(1).rival ~= nil, 'three metres away he is always told of')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Neither blood in the dark, nor a light out of sight, nor a sound too far says where the thief has been")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			-- The same half minute twice: in one the thief bleeds, puts out a torch and switches a lamp off in rooms the guard cannot
+			-- see. All the guard is sent must be the same to the byte.
+			local function play(busy)
+				math.randomseed(7)
+				match() night()
+				put('guard', -14, -11, 0)
+				local light = d.world.light
+				local torch, plate = light.list[7].position, light.list[10].switch_position
+				put('thief', torch.x + 0.9, torch.z)
+				ticks(130, 0, busy and P.USE or 0)
+				if busy then for i = 1, 8 do s:mark(vec3(10 + i, 0, 9)) end end
+				put('thief', plate.x + 0.9, plate.z)
+				ticks(1)
+				ticks(60, 0, busy and P.USE or 0)
+				if busy then assert(light.on ~= light.all and not light:lit(7) and not light:lit(10), 'nothing done') end
+				ticks(60)
+				local told = {}
+				for _, m in ipairs(sent) do if m.peer == 1 then told[#told + 1] = m.data end end
+				return told
+			end
+			local idle, busy = play(false), play(true)
+			assert(#idle == #busy, #idle .. ' ' .. #busy)
+			for i = 1, #idle do assert(idle[i] == busy[i], 'the guard could tell from message ' .. i .. ', a ' .. P.kind(idle[i])) end
+			keep() return 'fine')") == "\"fine\"");
+		CHECK(duel.Lua("local s, L = T.s, T.d.world.light L:set(0) s.marks, s.thief.marked_at = {}, vec3(0, 0, 0) return 'dark'") == "\"dark\"");
+		for (int i = 0; i < 10; i++)
+			duel.Step();
+		CHECK(duel.Lua(R"(local s, L = T.s, T.d.world.light
+			T.clear() T.put('guard', 0, 4) T.put('thief', 14, 10)
+			s:mark(vec3(0, 0, 2)) T.ticks(20)
+			assert(T.heard('blood', 1) == 0, 'blood in the dark')
+			L:set(L.all) return 'light')") == "\"light\"");
+		for (int i = 0; i < 10; i++)
+			duel.Step();
+		CHECK(duel.Lua(R"(local s = T.s
+			s:mark(vec3(-5, 0, 1)) T.ticks(20)
+			assert(T.heard('blood', 1) == 1, 'and blood by a torch is found')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("On the screen the rival goes when the server says so, and comes back where he is")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local Client, P = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol')
+			local d = scene.find('Duel'):script()
+			local none = function() return false end
+			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, 'guard')
+			c.role, c.status, c.poll = 'guard', 'playing', function() end
+			local tick = 100
+			local function frames(n, x)
+				for i = 1, n do
+					tick = tick + 1
+					if tick % 2 == 0 then
+						c:on_snapshot(P.decode_snapshot(P.snapshot({ tick = tick, role = 'guard', phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0,
+							lights = 5, broken = 2, working = 9, ack = math.max(0, c.seq - 2), margin = 2, pause = 0, blows = 0,
+							effects = { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 },
+							own = c.state or { position = vec3(0, 0, 4), fall = 0, height = 1.8, yaw = 0, pitch = 0 },
+							rival = x and { position = vec3(x, 0, 0), height = 1.8, yaw = 0, pose = 'normal', blows = 0 } or nil })))
+					end
+					c:update(1 / 60)
+					if c.rival then assert(c.rival.position.x == 1 or c.rival.position.x == 5, 'he slides: ' .. c.rival.position.x) end
+				end
+			end
+			frames(40, 1) assert(c.rival and c.rival.position.x == 1)
+			assert(c.snapshot.lights == 5 and c.snapshot.broken == 2 and c.snapshot.working == 9)
+			frames(20) assert(c.rival == nil, 'still there')
+			frames(20, 5) assert(c.rival and c.rival.position.x == 5, 'back')
+			frames(3) assert(c.rival, 'gone before his last moments were shown')
+			frames(3, 5) frames(20) assert(c.rival == nil)
+			return 'fine')") == "\"fine\"");
 	}
 
 	TEST_CASE("A match is two rounds with the roles swapped; the order is the thief's, and in time; ties are broken")

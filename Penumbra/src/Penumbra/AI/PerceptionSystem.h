@@ -119,8 +119,8 @@ namespace Penumbra {
 		// Whether the observer's body and the target's are in contact: their capsules (the
 		// character controllers, or the target's Radius) closer than the observer's TouchRange.
 		bool IsTouching(Entity observer, Entity target);
-		// Brightness at a point as perceived by NPC eyes (omnidirectional).
-		float SampleLuminance(const glm::vec3& point);
+		// Brightness at a point as perceived by NPC eyes (omnidirectional). ignore: who casts no shadow on it.
+		float SampleLuminance(const glm::vec3& point, const std::vector<UUID>& ignore = {});
 		// Integrated extinction (fog + smoke) along a segment.
 		float OpticalDepth(const glm::vec3& from, const glm::vec3& to);
 		// Smoke's part of it (SmokeVolume).

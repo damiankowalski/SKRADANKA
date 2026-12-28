@@ -2631,6 +2631,37 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("RimGlow draws a shape's edges in the dark, not its middle nor anything beside it")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.0f);
+		environment.EnvironmentIntensity = environment.SkyboxIntensity = environment.BloomIntensity = 0.0f;
+		environment.VolumetricFog = false;
+		environment.BlackFloor = 0.01f;
+		Entity ball = scene.CreateEntity("Ball");
+		ball.AddComponent<MeshComponent>().Mesh = "builtin:sphere";
+		ball.GetComponent<TransformComponent>().Translation = glm::vec3(0.0f, 1.0f, 0.0f);
+		const RenderCamera camera = fixture.Camera();
+		auto drawn = [](const std::vector<uint8_t>& pixels) {
+			size_t count = 0;
+			for (size_t i = 0; i < pixels.size(); i += 4)
+				count += pixels[i] != 0 || pixels[i + 1] != 0 || pixels[i + 2] != 0;
+			return count;
+		};
+		CHECK(drawn(fixture.RenderFrame(camera)) == 0);
+		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(1000.0f);
+		const size_t whole = drawn(fixture.RenderFrame(camera)); // so strong that hardly a pixel of it stays black
+		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(0.05f);
+		const size_t edge = drawn(fixture.RenderFrame(camera));
+		CHECK(edge > 0);
+		CHECK(edge < whole * 3 / 4);
+		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(std::numeric_limits<float>::quiet_NaN());
+		CHECK(drawn(fixture.RenderFrame(camera)) == 0);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("A room's bounce light fills its corners its lamp does not reach, on screen as for the guards")
 	{
 		// A lamp of short range in a room: without Bounce the far end of its floor is black; with Bounce 0.4 the room's

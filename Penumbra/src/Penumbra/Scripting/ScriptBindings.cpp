@@ -717,7 +717,12 @@ namespace Penumbra {
 				table["position"] = perception.RuntimeLastStimulusPosition;
 			return table;
 		});
-		ai.set_function("luminance", [requirePerception](const glm::vec3& position) { return requirePerception().SampleLuminance(position); });
+		ai.set_function("luminance", [requirePerception](const glm::vec3& position, sol::optional<ScriptEntity> ignore) {
+			std::vector<UUID> ignored;
+			if (ignore)
+				ignored.push_back(ignore->Resolve().GetUUID());
+			return requirePerception().SampleLuminance(position, ignored);
+		});
 		ai.set_function("state", [requirePerceptionComponent](const ScriptEntity& e) {
 			return std::string(EnumToString(requirePerceptionComponent(e).RuntimeState));
 		});

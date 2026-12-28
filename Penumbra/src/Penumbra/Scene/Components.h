@@ -86,6 +86,9 @@ namespace Penumbra {
 		// warmer or cooler, by where it stands (Scene/VariationUtils.h), so a row of crates does not look stamped out.
 		// Seen by the guards as drawn. For props that stay put: a copy that moves changes its shade.
 		float Variation = 0.0f;
+		// A glow along the edges of its shape as the camera sees it (0,0,0 none): a character's outline in the dark. The
+		// picture only: it lights nothing and the guards do not see it.
+		glm::vec3 RimGlow{ 0.0f };
 	};
 
 	// Plays the skeletal animation clips of the entity's mesh (a glTF with skins/animations).

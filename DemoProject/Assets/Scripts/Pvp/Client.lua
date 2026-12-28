@@ -46,8 +46,8 @@ function Client:seen() return Protocol.seen(self.rival and self.rival.tick or se
 function Client:how(seq, state, input)
     local s = self.snapshot
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
-    local busy = self.role == "thief" and s.phase == "playing" and not frozen and input.buttons & Protocol.USE ~= 0
-        and self.world:stash_for(state.position, s.private) ~= nil
+    local busy = s.phase == "playing" and not frozen and input.buttons & Protocol.USE ~= 0
+        and self.world:held_for(state.position, self.role, s.lights, s.broken, s.private) ~= nil
     return Move.how(tick, s.effects, frozen, busy)
 end
 
@@ -61,7 +61,7 @@ function Client:own_pose()
     local private = self.snapshot.private
     if private and private.wounds >= Rules.deadly_wounds then return "dead" end
     if self:is_asleep() then return "stunned" end
-    return private and private.stashing > 0 and "stashing" or "normal"
+    return (self.snapshot.working > 0 or private and private.stashing > 0) and "stashing" or "normal"
 end
 
 -- The thief's order: 1, 2 and 3 mark a target or take the mark off, Enter sends it.
@@ -219,12 +219,9 @@ function Client:on_snapshot(s)
     if not self.offset or math.abs(arrived - self.offset) > 0.25 then self.offset = arrived end
     self.offset = self.offset + (arrived - self.offset) * 0.1
     if last and last.round ~= s.round then self.buffer = {} end -- back at the start: nobody walked there
-    if s.rival then
-        self.buffer[#self.buffer + 1] = { time = s.tick * Rules.TICK, state = s.rival }
-        while #self.buffer > 60 do table.remove(self.buffer, 1) end
-    else
-        self.buffer = {}
-    end
+    -- Also when he is not to be seen: the moment he went is shown when its turn comes, and where he comes back he has not slid to.
+    self.buffer[#self.buffer + 1] = { time = s.tick * Rules.TICK, state = s.rival }
+    while #self.buffer > 60 do table.remove(self.buffer, 1) end
 end
 
 function Client:on_message(data)
@@ -286,6 +283,12 @@ function Client:interpolate_rival()
     local time = self.clock + self.offset - INTERPOLATION
     while #buffer > 2 and buffer[2].time <= time do table.remove(buffer, 1) end
     local a, b = buffer[1], buffer[2] or buffer[1]
+    if time >= b.time then a = b end
+    if not a.state then
+        self.rival = nil
+        return
+    end
+    if not b.state then b = a end
     local t = b.time > a.time and math.max(0, math.min(1, (time - a.time) / (b.time - a.time))) or 0
     self.rival = {
         position = a.state.position:lerp(b.state.position, t),
@@ -305,7 +308,7 @@ function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, rival = self.rival, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
-        private = s.private, gone = s.gone, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
+        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
 -- lost: seconds that passed beside dt, in a frame too long to be played. The server has gone on without him, so he does not

@@ -180,8 +180,9 @@ namespace Penumbra::GPU {
 		glm::vec4 PrevWorldRow0;
 		glm::vec4 PrevWorldRow1;
 		glm::vec4 PrevWorldRow2;
+		glm::vec4 RimGlow{ 0.0f }; // rgb MeshComponent::RimGlow
 	};
-	static_assert(sizeof(DrawConstants) == 176, "DrawConstants must match Common.hlsli");
+	static_assert(sizeof(DrawConstants) == 192, "DrawConstants must match Common.hlsli");
 
 	// A mesh draw's push constants: where its instances (DrawConstants) start in the frame's instance buffer.
 	struct InstanceConstants

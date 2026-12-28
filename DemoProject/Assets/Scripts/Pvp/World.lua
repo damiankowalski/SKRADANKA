@@ -1,5 +1,6 @@
 -- The duel's map as both ends know it: who stands in for the players, where they start, the main targets, the stashes, the
 -- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab).
+local Light = require("Scripts/Pvp/Light")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -54,6 +55,7 @@ function World.new()
     if #world.exits == 0 or #world.spots < Protocol.LOOT or #world.spots > 255 then
         error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
     end
+    world.light = Light.new()
     return world
 end
 
@@ -88,6 +90,34 @@ function World:stash_for(position, private)
         local bit = 1 << (i - 1)
         if private.open & bit ~= 0 and private.used & bit == 0 and self:reaches(position, stash) then return i end
     end
+    return nil
+end
+
+-- What E does to a light where he stands, by the lights as he knows them: "torch" and which (held: the thief puts a burning one
+-- out, the guard lights one that is out) or "switch" and which (pressed: a lamp off or on). Nil: nothing.
+function World:light_for(position, role, lights, broken)
+    local best, kind, nearest = nil, nil, math.huge
+    for i, light in ipairs(self.light.list) do
+        local bit = 1 << (i - 1)
+        local usable = light.switch and broken & bit == 0 or not light.switch and (lights & bit ~= 0) == (role == "thief")
+        if usable then
+            local place = { position = light.switch and light.switch_position - vec3(0, 0.35, 0) or light.position + vec3(0, 0.6, 0),
+                entity = light.switch or light.entity }
+            local distance = Light.flat(place.position - position):length()
+            if distance < nearest and distance <= Rules.use_reach and self:reaches(position, place) then
+                best, kind, nearest = i, light.switch and "switch" or "torch", distance
+            end
+        end
+    end
+    return kind, best
+end
+
+-- What he does with E held, standing still: "stash" or "torch", and which. Both ends ask, and must agree (Move.how).
+function World:held_for(position, role, lights, broken, private)
+    local stash = role == "thief" and self:stash_for(position, private)
+    if stash then return "stash", stash end
+    local kind, i = self:light_for(position, role, lights, broken)
+    if kind == "torch" then return kind, i end
     return nil
 end
 

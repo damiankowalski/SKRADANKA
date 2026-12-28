@@ -382,9 +382,9 @@ namespace Penumbra {
 		return HorizontalDistance(observer, target) <= observerCapsule.x + targetCapsule.x + std::max(perception->TouchRange, 0.0f);
 	}
 
-	float PerceptionSystem::SampleLuminance(const glm::vec3& point)
+	float PerceptionSystem::SampleLuminance(const glm::vec3& point, const std::vector<UUID>& ignore)
 	{
-		return PerceptionModel::SurfaceLuminance(NeutralAlbedo, m_Provider->Illuminance(point, glm::vec3(0.0f), {}), 0.0f);
+		return PerceptionModel::SurfaceLuminance(NeutralAlbedo, m_Provider->Illuminance(point, glm::vec3(0.0f), ignore), 0.0f);
 	}
 
 	VisibilityResult PerceptionSystem::ComputeVisibility(Entity observer, Entity target)

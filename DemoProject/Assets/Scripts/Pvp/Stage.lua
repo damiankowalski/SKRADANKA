@@ -13,6 +13,10 @@ local SOUNDS = {
     miss = { { "Audio/Bow.wav", 0.7 } },
     stun = { { "Audio/Thud.wav", 1.0 }, { "Audio/Mumble.wav", 0.6 } },
     blocked = { { "Audio/Clang.wav", 0.7 } },
+    douse = { { "Audio/Hiss.wav", 0.35 } },
+    light = { { "Audio/Click.wav", 0.6 } },
+    switch = { { "Audio/Click.wav", 0.8 } },
+    smash = { { "Audio/Clang.wav", 1.0 } }, -- no breaking glass yet
 }
 
 function Stage.new(world) return setmetatable({ world = world, loot = {}, blood = {}, shown = {} }, Stage) end
@@ -50,6 +54,10 @@ end
 
 function Stage:update(client)
     for _, event in ipairs(client.events) do self:event(event, client) end
+    if client.snapshot then
+        self.world.light:set(client.snapshot.lights)
+        self.world.light:smash(client.snapshot.broken)
+    end
     local gone = client.snapshot and client.snapshot.gone or 0
     for i = 1, Protocol.TARGETS + #self.loot do
         local there = gone & 1 << (i - 1) == 0

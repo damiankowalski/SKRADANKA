@@ -2,7 +2,7 @@
 # He chooses his order, tries his speeds, the camera and the mouse, takes a target, stashes it, stuns the guard from behind
 # and leaves; then the roles are swapped and he kills the thief, who stands still (Bots/Dummy.lua). Long ways are walked by the
 # bots' legs (walk), which press the same keys.
-{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing' and client.rival ~= nil", "seconds": 40, "message": "both are in"}
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing'", "seconds": 40, "message": "both are in"}
 {"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false local still = 0 k.think = function(view) still = k.walk(view, vec3(x, 0, z), true) and still + 1 or 0 there = still > 20 end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'thief' and client.seat == 2", "message": "we are the thief"}
 {"press": "1"}
 {"press": "3"}
@@ -50,9 +50,20 @@
 {"press": "T"}
 {"frames": 2}
 {"expect": "return mark()"}
+{"expect": "torch = client.world.light.list[7] return walk(torch.position.x + 1, torch.position.z)"}
+{"until": "return there", "seconds": 15, "message": "to the torch"}
+{"expect": "hands() client.yaw = 90 return true"}
+{"wait": 0.6}
+{"expect": "glow = client.glow return glow > 0.4 and client.world.light:lit(7) or 'glow ' .. tostring(glow)", "message": "beside a torch the gauge glows"}
+{"screenshot": "out/duel/drive/thief-6-torch.png"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
+{"until": "return not client.world.light:lit(7)", "seconds": 6, "message": "E held puts it out"}
+{"expect": "return hands()"}
 {"expect": "return walk(18.6, 13.5)"}
 {"until": "return there", "seconds": 15, "message": "to the ledger"}
 {"expect": "return hands()"}
+{"wait": 0.8}
+{"expect": "return client.glow == 0 or 'glow ' .. client.glow", "message": "in the dark the gauge is out"}
 {"screenshot": "out/duel/drive/thief-7-target.png"}
 {"press": "E"}
 {"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "E takes it"}
@@ -91,7 +102,7 @@
 {"until": "return client.snapshot.round == 2 and client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 20, "message": "the second round begins"}
 {"expect": "return client.role == 'guard' and client.snapshot.private == nil", "message": "and he is the guard"}
 {"expect": "return off(client.yaw, R.degrees(client.world.spawns.guard.yaw)) < 0.01 and off(camera_yaw(), client.yaw) < 0.1", "message": "looking as he was put, no jump"}
-{"expect": "function gap() local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function wounded() return true end blows = client.snapshot.blows return true"}
+{"expect": "function gap() if not client.rival then return math.huge end local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function wounded() return true end blows = client.snapshot.blows return true"}
 {"until": "return gap() < 3.3", "seconds": 40, "message": "the thief comes"}
 {"wait": 0.6}
 {"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function() k.held = { W = gap() > 0.95 } there = gap() <= 0.95 end client.controls.source = k return true"}

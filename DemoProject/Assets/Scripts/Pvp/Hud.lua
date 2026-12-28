@@ -12,8 +12,8 @@ local BLUE, SHADE = { 0.6, 0.8, 1.0, 1 }, { 0, 0, 0, 0.6 }
 local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local KEYS = {
-    guard = "WASD move   Shift run   Alt+Shift sprint   C crouch   Left mouse: sword   Esc: free the mouse",
-    thief = "WASD move   Shift run   Alt+Shift sprint   C crouch   E take, leave   hold E: stash   Left mouse: blackjack, from behind   Esc: free the mouse",
+    guard = "WASD move   Shift run   Alt+Shift sprint   C crouch   E switch   hold E: light a torch   Left mouse: sword   Esc: free the mouse",
+    thief = "WASD move   Shift run   Alt+Shift sprint   C crouch   E take, leave, switch   hold E: stash, put out   Left mouse: blackjack, from behind   Esc: free the mouse",
 }
 
 function Hud.say(text, color, y, size)
@@ -38,6 +38,50 @@ local function sign(place, text, color, position)
     if not x or x < 0 or x > ui.width() or y < 0 or y > ui.height() then return end
     text = string.format("%s  %d m", text, math.floor(place.position:distance(position) + 0.5))
     ui.text(x - ui.text_width(text, 1.6) / 2, y, text, 1.6, color)
+end
+
+local function progress(part)
+    local w = 220
+    ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w, 10, SHADE)
+    ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w * part, 10, GOLD)
+end
+
+-- What E does to a light here.
+local function light_prompt(client, position)
+    local s = client.snapshot
+    if s.working > 0 then
+        progress(s.working / 255)
+        return client.role == "thief" and "Putting it out" or "Lighting it"
+    end
+    local kind, i = client.world:light_for(position, client.role, s.lights, s.broken)
+    if kind == "torch" then return client.role == "thief" and "[hold E] put the torch out" or "[hold E] light the torch" end
+    if kind == "switch" then return s.lights & 1 << (i - 1) ~= 0 and "[E] lamp off" or "[E] lamp on" end
+    return nil
+end
+
+-- The thief's light gauge: a glass box in a brass frame, its coil glowing more the more light falls on him. Out: he is as
+-- black as the dark on any screen.
+local BRASS, BRASS_DARK, GLASS = { 0.62, 0.46, 0.2, 1 }, { 0.3, 0.21, 0.09, 1 }, { 0.03, 0.035, 0.04, 0.95 }
+local function draw_gauge(glow)
+    local w, h = 108, 58
+    local x, y = ui.width() / 2 - w / 2, ui.height() - h - 24
+    ui.mark("light gauge", x, y, w, h)
+    ui.rect(x, y, w, h, BRASS_DARK)
+    ui.rect(x + 2, y + 2, w - 4, h - 4, BRASS)
+    ui.rect(x + 7, y + 7, w - 14, h - 14, GLASS)
+    for _, corner in ipairs({ { 2, 2 }, { w - 6, 2 }, { 2, h - 6 }, { w - 6, h - 6 } }) do ui.rect(x + corner[1], y + corner[2], 4, 4, BRASS_DARK) end
+    local cy = y + h / 2
+    ui.rect(x + 7, cy + 9, 14, 3, BRASS)
+    ui.rect(x + w - 21, cy + 9, 14, 3, BRASS)
+    local wire = { 0.13 + 0.87 * glow, 0.11 + 0.62 * glow, 0.1 + 0.2 * glow * glow, 1 }
+    for turn = 0, 7 do -- the coil
+        local tx = x + 23 + turn * 8
+        if glow > 0 then
+            for halo = 3, 1, -1 do ui.rect(tx - halo * 2, cy - 11 - halo * 2, 3 + halo * 4, 22 + halo * 4, { 1, 0.55, 0.15, 0.05 * glow }) end
+        end
+        ui.rect(tx, cy - 11, 3, 22, wire)
+        if turn < 7 then ui.rect(tx + 3, turn % 2 == 0 and cy - 11 or cy + 9, 5, 2, wire) end
+    end
 end
 
 local function draw_thief(client, shown)
@@ -66,16 +110,17 @@ local function draw_thief(client, shown)
     for _, exit in ipairs(world.exits) do sign(exit, "Exit", BLUE, position) end
     if s.phase ~= "playing" or client:is_frozen(client.seq) then return end
     local prompt
+    local light = light_prompt(client, position)
     local thing = world:thing_for(position, s.gone, client.loot or {}, private.carried)
     if private.stashing > 0 then
-        local w = 220
-        ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w, 10, SHADE)
-        ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w * private.stashing / 255, 10, GOLD)
+        progress(private.stashing / 255)
         prompt = "Hiding it all"
     elseif thing then
         prompt = "[E] take " .. (thing <= Protocol.TARGETS and world.TARGETS[thing] or "loot worth " .. client.loot[thing - Protocol.TARGETS].value)
     elseif world:stash_for(position, private) then
         prompt = "[hold E] stash all you carry"
+    elseif light then
+        prompt = light
     elseif world:exit_for(position) then
         prompt = "[E] leave: the round ends"
     end
@@ -83,10 +128,13 @@ local function draw_thief(client, shown)
 end
 
 local function draw_guard(client, shown)
+    local s = client.snapshot
+    local light = s.phase == "playing" and not client:is_frozen(client.seq) and light_prompt(client, shown.position)
+    if light then say(light, GOLD, ui.height() / 2 + 40) end
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
     if client.rival and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
         local offset = client.rival.position - shown.position
-        if vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 40) end
+        if vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 100) end
     end
 end
 
@@ -170,6 +218,7 @@ function Hud.draw(client, shown)
             say("He saw it coming: you are off balance", RED, h / 2 + 100, 2)
         end
     end
+    if client.glow and s.phase == "playing" then draw_gauge(client.glow) end
     if Move.is_crouched(shown) then ui.text(w / 2 + 70, h - 58, "crouching", 2, GREY) end
     if person then
         draw_turning(client, camera, told)

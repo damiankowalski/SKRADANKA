@@ -44,6 +44,11 @@ local Rules = {
     stashes_open = 2,         -- of the four, each good for one use
     stash_time = 3,           -- seconds of standing with E held
 
+    -- Light. How long E is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
+    torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
+    smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
+    noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7 },
+
     round_time = 480,         -- seconds (game value round_time)
     choose_time = 20,         -- seconds to choose the order; after it the server chooses
     countdown = 3,            -- seconds both stand still before a round

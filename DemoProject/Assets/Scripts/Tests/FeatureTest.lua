@@ -245,6 +245,7 @@ local function run(self)
     ai.calm(guard)
     test.equal(ai.state(guard), "Unaware", "guard starts unaware")
     test.check(ai.luminance(vec3(0, 1, 0)) >= 0, "ai.luminance")
+    test.check(ai.luminance(vec3(0, 1, 0), guard) >= ai.luminance(vec3(0, 1, 0)), "ai.luminance: whoever is left out casts no shadow")
     -- A room (Room) bounds the lamp standing in it, for the guards as for the picture: light inside, none beyond.
     local room_lamp = scene.create("RoomLamp")
     room_lamp:set_position(vec3(40, 1.5, 40))

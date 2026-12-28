@@ -43,6 +43,17 @@ function Avatar:show(visible)
     set(self.entity)
 end
 
+-- A thin glow along his edges, which only this screen draws (Mesh.RimGlow): so that one sees oneself in the dark.
+function Avatar:outline(color)
+    if self.outlined == color then return end
+    self.outlined = color
+    local function set(entity)
+        if entity:has("Mesh") then entity:set("Mesh", { RimGlow = color or vec3(0, 0, 0) }) end
+        for _, child in ipairs(entity:children()) do set(child) end
+    end
+    set(self.entity)
+end
+
 function Avatar:strike()
     if not self.model then return end
     local strike = STRIKES[self.role]

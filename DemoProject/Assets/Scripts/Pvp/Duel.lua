@@ -3,7 +3,7 @@
 -- the shoulder from behind, his HUD, and either the keyboard or a bot (--bot) at the controls.
 --
 -- Controls: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, mouse look, left mouse the guard's sword or the thief's
--- blackjack, E take, leave by an exit, held: stash; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it
+-- blackjack, E take, leave by an exit, a lamp's switch, held: stash, put a torch out or light it; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it
 -- back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
@@ -17,6 +17,8 @@ local Duel = { Properties = { camera_distance = 3.2 } }
 
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
 local LONGEST_FRAME = 0.0999 -- seconds
+local OUTLINE = vec3(0.05, 0.07, 0.1) -- the thief's, on his own screen
+local GAUGE_EVERY = 0.1    -- seconds between readings of the light that falls on him
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
 function Duel:on_create()
@@ -78,12 +80,34 @@ function Duel:update_client(dt)
         shown.blows = client.snapshot.blows
         own:show(true)
         own:update(dt, shown, shown.yaw, client:own_pose())
+        own:outline(client.role == "thief" and OUTLINE or nil)
+        rival:outline(nil)
         rival:show(client.rival ~= nil)
+        if not client.rival then rival.last = nil end -- he comes back where he is, not from where he went
         if client.rival then rival:update(dt, client.rival, Rules.degrees(client.rival.yaw), client.rival.pose) end
         self.stage:update(client)
+        self:read_light(dt, shown)
         self:update_camera(dt, shown)
     end
     Hud.draw(client, shown)
+end
+
+-- The thief's gauge: how much light falls on him, by the lights as he sees them. Never whether anybody looks.
+function Duel:read_light(dt, shown)
+    local client = self.client
+    if client.role ~= "thief" then
+        client.glow = nil
+        return
+    end
+    self.gauge_in = (self.gauge_in or 0) - dt
+    if self.gauge_in <= 0 then
+        self.gauge_in = GAUGE_EVERY
+        self.falls = self.world.light:falls_on(shown.position, shown.height, self.world.entities.thief)
+    end
+    local glow = client.glow or self.falls
+    glow = glow + (self.falls - glow) * math.min(1, dt * 12)
+    if self.falls == 0 and glow < 0.02 then glow = 0 end
+    client.glow = glow
 end
 
 -- He plays this one from now on. The rival is only a picture here: nothing on this side moves him but the snapshots.

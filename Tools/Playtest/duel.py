@@ -45,7 +45,7 @@ TICK = 1 / SECOND
 GAP = 0.25          # seconds without a record: the time between two rounds, not a movement
 SAME = 0.001        # metres: closer than this, client and server agree
 # Where they start in a drive, "x z yaw", so that a drive has little to walk.
-DRIVE_PLACES = {"guard": ",spawn_guard=0 4 0", "thief": ",spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"}
+DRIVE_PLACES = {"guard": ",spawn_guard=-3.5 4 0", "thief": ",spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"}
 DRIVE_TIME = 180    # seconds a drive may take
 STARTUP_TIME = 60   # seconds a match may take on top of its round before it is given up
 

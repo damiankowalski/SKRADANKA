@@ -1538,6 +1538,7 @@ namespace Penumbra {
 				GPU::PackWorldRows(world, draw.Constants.WorldRow0, draw.Constants.WorldRow1, draw.Constants.WorldRow2);
 				GPU::PackWorldRows(previousWorld, draw.Constants.PrevWorldRow0, draw.Constants.PrevWorldRow1, draw.Constants.PrevWorldRow2);
 				draw.Constants.Variation = glm::vec2(copyVariation.Shade, copyVariation.Warmth);
+				draw.Constants.RimGlow = glm::vec4(glm::max(Math::Finite(meshComponent.RimGlow, glm::vec3(0.0f)), glm::vec3(0.0f)), 0.0f);
 
 				nvrhi::ITexture* albedo = nullptr;
 				nvrhi::ITexture* normal = nullptr;

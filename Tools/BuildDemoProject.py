@@ -132,7 +132,7 @@ def flame_shadows(always):
     return {"CastShadows": True} if always else {"CastShadows": False, "HighShadows": True}
 
 
-def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, name="Torch"):
+def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, name="Torch", light=None):
     """Wall torch: a post plus a flame child (flickering light, emissive, continuous fire)."""
     post = doc.add(name, parent,
                    Transform=transform(position),
@@ -150,7 +150,7 @@ def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, n
             Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=material((0.08, 0.06, 0.04), roughness=1.0))
     doc.add("Flame", post, Transform=transform((0, 1.28, 0)),
             Flame={"Height": 0.5, "Radius": 0.11, "Intensity": 4.5},
-            PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 11.0, "Range": 10.0, "Flicker": 0.18, **flame_shadows(shadows)},
+            PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 11.0, "Range": 10.0, "Flicker": 0.18, **flame_shadows(shadows), **(light or {})},
             StimSource={"Stim": "Fire", "Delivery": "Continuous", "Radius": 0.5, "Intensity": 1.0},
             # A generous sensor around the flame: arrows aimed at it register a hit (sensors never block sight).
             SphereCollider={"Radius": 1.2}, RigidBody={"Type": "Static", "IsTrigger": True})
@@ -1214,12 +1214,21 @@ def build_ai_lab():
     doc.save("Scenes/AILab.pscene")
 
 
+# The duel's lights: x, z and how far each reaches; a lamp also has its switch: x, z and which way it faces.
+DUEL_TORCHES = ((3.6, -15.2, 7.0), (-19.0, -4.9, 6.0), (-6.6, 0.3, 6.0), (6.9, -2.6, 5.0), (-14.0, 6.4, 5.5), (-10.9, 15.2, 5.0), (13.0, 6.4, 7.5))
+DUEL_LAMPS = ((-13.5, -15.0, 6.5, -7.72, -11.3, 90), (14.0, -6.4, 6.5, 7.72, -10.3, -90), (12.5, 4.6, 6.5, 7.72, 3.8, -90),
+              (-2.5, 6.4, 7.5, 1.3, 5.72, 180), (-9.4, 2.9, 5.5, -7.72, 0.2, 90))
+
+
 def build_duel_lab():
     """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
-    neighbours joined by a doorway that does not face the next one, open to the sky and lit evenly. Not the game's map: the
-    place to play the rules. Scripts/Pvp/World.lua finds its places by their names."""
+    neighbours joined by a doorway that does not face the next one. A night without a moon: only the torches and the lamps
+    give light, and what they do not reach is black (BlackFloor). Not the game's map: the place to play the rules.
+    Scripts/Pvp/World.lua finds its places by their names."""
     doc = Document("PenumbraScene")
-    add_environment(doc, ambient=0.05, map_intensity=0.6, fog=0.0, moon=1.2)
+    doc.add("Environment", Transform=transform(), Environment={
+        "EnvironmentIntensity": 0.0, "SkyboxIntensity": 0.0, "AmbientColor": [0.0, 0.0, 0.0], "Exposure": 1.4, "FogDensity": 0.0,
+        "SSAOEnabled": True, "BloomIntensity": 0.05, "BlackFloor": 0.01})
     doc.add("Camera", Transform=transform((0, 30, 24), (-55, 0, 0)), Camera={"VerticalFOV": 65.0})
     doc.add("NavMesh", Transform=transform(), NavMesh={})
 
@@ -1231,7 +1240,7 @@ def build_duel_lab():
     # A wall of each row and column in its own shade, so that one room does not look like the next.
     shades = ((0.42, 0.33, 0.27), (0.46, 0.44, 0.4), (0.33, 0.38, 0.44), (0.5, 0.42, 0.28), (0.36, 0.41, 0.33), (0.45, 0.32, 0.31),
               (0.33, 0.32, 0.31), (0.48, 0.45, 0.38), (0.4, 0.36, 0.46))
-    count = 0
+    count, doorways = 0, []
 
     def wall(x0, z0, x1, z1, colour, tall=height):
         nonlocal count
@@ -1247,6 +1256,7 @@ def build_duel_lab():
                 box(doc, f"Lintel{count}", (middle, height - 0.25, fixed) if along_x else (fixed, height - 0.25, middle),
                     (door, 0.5, thick) if along_x else (thick, 0.5, door), colour)
                 at = middle + door / 2
+                doorways.append((middle, fixed, True) if along_x else (fixed, middle, False))
 
     for z in (north, south):
         wall(west, z, east, z, stone)
@@ -1264,8 +1274,6 @@ def build_duel_lab():
             x, z = (columns[column] + columns[column + 1]) / 2, (rows[row] + rows[row + 1]) / 2
             number = row * 3 + column + 1
             doc.add(f"Room{number}", Transform=transform((x, 0, z)))
-            doc.add(f"Lamp{number}", Transform=transform((x, 5.0, z)),
-                    PointLight={"Color": [1.0, 0.85, 0.65], "Intensity": 30.0, "Range": 14.0, "CastShadows": False})
 
     # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot.
     tables = ((-15.0, -8.0, 2.4, 0.8, 1.0), (-4.0, -9.5, 1.0, 0.8, 2.4), (13.0, -11.5, 2.4, 0.8, 1.0), (-14.0, -1.5, 2.6, 0.8, 1.2),
@@ -1277,6 +1285,33 @@ def build_duel_lab():
                                          (11.5, -2.5, 2.6, 1.8, 0.8), (-12.5, 13.0, 2.6, 1.8, 0.8), (1.5, 9.0, 1.2, 2.6, 1.2),
                                          (17.0, 8.5, 2.6, 1.8, 0.8))):
         box(doc, f"Cover{i + 1}", (x, h / 2, z), (w, h, d), stone)
+
+    # Light: Torch1.. (a flame the thief can put out and the guard can light again), Lamp1.. (electric; Switch1.. on the wall of the
+    # same number turns it off and on, and it can be smashed). The rest of the map is dark.
+    for i, (x, z, reach) in enumerate(DUEL_TORCHES):
+        torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}", light={"Range": reach})
+    for i, (x, z, reach, sx, sz, yaw) in enumerate(DUEL_LAMPS):
+        lamp = doc.add(f"Lamp{i + 1}", Transform=transform((x, 0, z)))
+        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Mesh={"Mesh": "builtin:cylinder"},
+                Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
+        doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.26, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                Material=material((1.0, 0.9, 0.7), emissive=6.0),
+                PointLight={"Color": [1.0, 0.86, 0.62], "Intensity": 11.0, "Range": reach, "CastShadows": True})
+        plate = doc.add(f"Switch{i + 1}", Transform=transform((sx, 1.25, sz), rotation=(0, yaw, 0)))
+        doc.add("Plate", plate, Transform=transform(scale=(0.16, 0.22, 0.04)), Mesh={"Mesh": "builtin:cube"}, Material=material((0.5, 0.36, 0.14)))
+        # A spark behind glass, so that it can be found in the dark: too small to light anything.
+        doc.add("Spark", plate, Transform=transform((0, 0.06, -0.025), scale=(0.03, 0.03, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=material((1.0, 0.5, 0.2), emissive=0.15))
+
+    # Faint landmarks, so that the dark can be walked: a stud of dim glass low on either side of every doorway, on both faces of
+    # the wall. They light nothing.
+    for i, (x, z, along_x) in enumerate(doorways):
+        for side in (-1, 1):
+            for face in (-1, 1):
+                along, across = side * (door / 2 + 0.12), face * (thick / 2 + 0.01)
+                at = (x + along, 0.3, z + across) if along_x else (x + across, 0.3, z + along)
+                doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.06, 0.06, 0.03) if along_x else (0.03, 0.06, 0.06)),
+                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.1, 0.1, 0.1), emissive=0.06, emissive_color=(0.55, 0.75, 1.0)))
 
     for i, (prop, x, z) in enumerate((("candelabrum", -20.0, -14.0), ("jewel_box", 19.5, -13.5), ("ledger", 19.5, 13.5))):
         box(doc, f"Pedestal{i + 1}", (x, 0.45, z), (0.6, 0.9, 0.6), (0.6, 0.56, 0.45))
