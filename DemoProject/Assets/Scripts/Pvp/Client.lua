@@ -1,9 +1,9 @@
 -- One player's end of the duel (docs/Multiplayer.md). His own character is predicted: it moves the moment he presses a key,
 -- by the same Move.step the server uses, and when a snapshot shows the server got somewhere else, the client takes the
--- server's state and plays the inputs it has sent since over it again. The rival is shown where he was INTERPOLATION
+-- server's state and plays the inputs it has sent since over it again. Where he looks is never predicted nor corrected: his
+-- view follows his mouse every frame, as in the game for one, and the server takes it as it comes. The rival is shown where he was INTERPOLATION
 -- seconds ago, between two snapshots that have both arrived.
 local Controls = require("Scripts/Pvp/Controls")
-local Look = require("Scripts/Pvp/Look")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -17,18 +17,19 @@ local RESEND = 10             -- every packet carries this many of the newest in
 local TARGET_MARGIN = 2       -- inputs waiting on the server at the worst moment of the last MARGIN_WINDOW snapshots
 local MARGIN_WINDOW = 15
 local JUMP_BELOW = -3         -- further behind than this: skip ahead instead of running faster
+local SETTLE = 0.1            -- seconds, and a round trip, after skipping ahead before he judges again
 local MAX_RATE = 0.05         -- the client's clock runs up to this much faster or slower to keep the margin
 local SNAP = 1.5              -- metres: a correction bigger than this is a new place, not smoothed
 local SMOOTHING = 12          -- per second: how fast the picture catches up with a correction
+local MOUSE_SENSITIVITY = 0.12 -- degrees a count (Scripts/Player.lua)
 local SAME = 1e-4             -- metres: below this the prediction was right
 
 function Client.new(world, source, wanted_role)
     return setmetatable({
-        world = world, controls = Controls.new(source), look = Look.new(), wanted_role = wanted_role, status = "connecting", role = nil,
-        seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0,
+        world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
+        seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
         order = 0, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
-        turn_free = false, turn_asked = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
 end
@@ -47,7 +48,7 @@ function Client:how(seq, state, input)
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
     local busy = self.role == "thief" and s.phase == "playing" and not frozen and input.buttons & Protocol.USE ~= 0
         and self.world:stash_for(state.position, s.private) ~= nil
-    return Move.how(s.turn, tick, s.effects, frozen, busy)
+    return Move.how(tick, s.effects, frozen, busy)
 end
 
 -- Without his senses, at the newest input's turn.
@@ -77,13 +78,25 @@ function Client:choose_keys()
     end
 end
 
+-- His view after this frame's way of the mouse: the same reckoning as Player:update_look. Without his senses it stays.
+function Client:look()
+    local dx, dy = self.controls.source.mouse_delta()
+    if self:is_asleep() then return end
+    self.yaw = self.yaw - dx * MOUSE_SENSITIVITY
+    self.pitch = math.max(Rules.pitch_min, math.min(Rules.pitch_max, self.pitch - dy * MOUSE_SENSITIVITY))
+end
+
+-- Turned to where a state looks: at the start, and wherever he is put.
+function Client:face(state) self.yaw, self.pitch = Rules.degrees(state.yaw), Rules.degrees(state.pitch) end
+
 function Client:step()
     self.seq = self.seq + 1
     local state = self.state
-    local buttons, yaw, pitch = self.controls:take(self:view())
-    if self:is_asleep() then self.look:rest(state) end
-    local wanted_yaw, wanted_pitch = self.look:move(state, yaw, pitch)
-    local input = { buttons = buttons, yaw = wanted_yaw, pitch = wanted_pitch, seen = self:seen() }
+    if self.controls.source.think then -- a bot is asked once a tick
+        self.controls.source.think(self:view())
+        self:look()
+    end
+    local input = { buttons = self.controls:take(), yaw = Rules.units(self.yaw) % Rules.UNITS, pitch = Rules.units(self.pitch), seen = self:seen() }
     self.previous = state
     self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:how(self.seq, state, input))
     self.history[self.seq] = { input = input, state = self.state }
@@ -114,14 +127,14 @@ end
 
 function Client:reconcile(s)
     local place = s.round .. s.role .. tostring(s.phase == "waiting")
-    if self.state and self.place ~= place then
-        -- Put back at the start. What was asked for before he knew wants the old direction: the server passes over it
+    if self.place ~= place then
+        -- Put at the start. What he sent before he knew looks the old way: the server passes over it
         -- (Server:view_of), and so does what is played again here.
         for seq = s.ack + 1, self.seq do
             local later = self.history[seq]
             if later then later.input.yaw, later.input.pitch = s.own.yaw, s.own.pitch end
         end
-        self.look:rest(s.own)
+        self:face(s.own)
     end
     self.place = place
     local entry = self.history[s.ack]
@@ -168,7 +181,7 @@ end
 
 -- Keeps the inputs arriving just before their turn: the clock runs a little faster or slower, or skips when far behind.
 function Client:keep_ahead(s)
-    if s.ack == 0 or s.ack < self.jumped_to then return end
+    if s.ack == 0 or s.ack < self.jumped_to or self.clock < self.settled then return end
     local margins = self.margins
     margins[#margins + 1] = s.margin
     if #margins > MARGIN_WINDOW then table.remove(margins, 1) end
@@ -178,6 +191,7 @@ function Client:keep_ahead(s)
         local skip = TARGET_MARGIN - worst
         self.seq = self.seq + skip
         self.jumped_to = self.seq
+        self.settled = self.clock + (self.rtt or 0) / 1000 + SETTLE -- what the server says until then is of before
         self.margins = {}
         self.stats.skipped = self.stats.skipped + skip
         return
@@ -195,7 +209,7 @@ function Client:on_snapshot(s)
     end
     self.stats.snapshots = self.stats.snapshots + 1
     self:reconcile(s)
-    self:keep_ahead(s)
+    self.newest_snapshot = s
     if s.phase == "choosing" and (not last or last.phase ~= "choosing") then self.order = 0 end
 
     local arrived = s.tick * Rules.TICK - self.clock
@@ -218,7 +232,7 @@ function Client:on_message(data)
     elseif kind == "welcome" or kind == "refused" then
         local answer = Protocol.decode_answer(data)
         if answer and answer.role and not self.role then
-            self.role, self.turn_free, self.seat, self.status = answer.role, answer.free, answer.seat, "playing"
+            self.role, self.seat, self.status = answer.role, answer.seat, "playing"
             playtest.record({ type = "joined", role = self.role, clock = net.clock() })
             log.info("playing the", self.role)
         elseif answer and answer.refused then
@@ -254,6 +268,9 @@ function Client:poll()
             self:on_message(event.data)
         end
     end
+    -- After a stutter many come at once: only the last tells how far behind he is now.
+    if self.newest_snapshot then self:keep_ahead(self.newest_snapshot) end
+    self.newest_snapshot = nil
 end
 
 -- The rival between the two snapshots around the moment shown.
@@ -280,26 +297,10 @@ function Client:interpolate_rival()
     end
 end
 
--- The speed of turning in degrees a second: the one asked for until the server's answer is here.
-function Client:turn_speed()
-    local told = self.snapshot and math.floor(Rules.degrees(self.snapshot.turn) / Rules.TICK + 0.5) or Rules.turn_speed
-    if self.turn_asked and Rules.turn_units(self.turn_asked) == Rules.turn_units(told) then self.turn_asked = nil end
-    return self.turn_asked or told
-end
-
--- Asks for another speed, where the server lets him; true when it asked.
-function Client:ask_turn_speed(degrees)
-    degrees = math.max(Rules.turn_speed_min, math.min(degrees, Rules.turn_speed_max))
-    if not self.turn_free or degrees == self:turn_speed() then return false end
-    self.turn_asked = degrees
-    net.send(SERVER, Protocol.turning(degrees), true)
-    return true
-end
-
 -- What the player sees, for a bot.
 function Client:view()
     local s = self.snapshot
-    return { role = self.role, own = self.state, aim = self.look.yaw or self.state.yaw, rival = self.rival, phase = s.phase,
+    return { role = self.role, own = self.state, rival = self.rival, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
         private = s.private, gone = s.gone, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
@@ -310,6 +311,7 @@ function Client:update(dt)
     self:poll()
     if self.status ~= "playing" or not self.snapshot then return end
     self.controls:frame()
+    if not self.controls.source.think then self:look() end
     self:choose_keys()
     self:interpolate_rival()
     self.pending = self.pending + dt * self.rate
@@ -326,7 +328,7 @@ function Client:update(dt)
     self.smooth = self.smooth * math.exp(-dt * SMOOTHING)
 end
 
--- His own character as drawn: between the last two ticks, a correction easing in.
+-- His own character as drawn: between the last two ticks, a correction easing in; the view as it is now.
 function Client:shown()
     if not self.state then return nil end
     local a, b, t = self.previous, self.state, math.min(self.pending / Rules.TICK, 1)
@@ -334,8 +336,7 @@ function Client:shown()
     return {
         position = a.position:lerp(b.position, t) + self.smooth,
         height = a.height + (b.height - a.height) * t,
-        yaw = (a.yaw + Rules.turn(a.yaw, b.yaw) * t) % Rules.UNITS,
-        pitch = a.pitch + (b.pitch - a.pitch) * t,
+        yaw = self.yaw, pitch = self.pitch, -- degrees
     }
 end
 

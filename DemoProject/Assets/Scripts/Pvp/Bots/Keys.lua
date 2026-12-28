@@ -1,11 +1,12 @@
 -- A bot's virtual keyboard and mouse: the functions of the input table that Scripts/Pvp/Controls.lua reads, and the two
 -- things every bot does with them, turning the view and walking a path, and what it can see. A bot sets keys, never positions, so it is bound
--- by the same speeds, the same turning limit and the same network as a person.
-local Controls = require("Scripts/Pvp/Controls")
+-- by the same speeds and the same network as a person; it turns no faster than TURN (a person's mouse has no such limit).
 local Rules = require("Scripts/Pvp/Rules")
 
 local Keys = {}
 
+local TURN = 180      -- degrees a second a bot turns its view at most
+local SENSITIVITY = 0.12 -- degrees a count (Client.lua)
 local CORNER = 0.35   -- metres: a path's corner counts as reached this close
 
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
@@ -55,16 +56,17 @@ function Keys.new(seed)
         keys.clicked = false
         return was
     end
-    function keys.mouse_motion()
+    function keys.mouse_delta()
         local dx, dy = keys.dx, keys.dy
         keys.dx, keys.dy = 0, 0
         return dx, dy
     end
 
-    -- Points the mouse at a yaw, which the view then turns to; returns how far off it is now (degrees).
+    -- Moves the mouse towards a yaw, for a tick; returns how far off the view was (degrees).
     function keys.look(view, yaw)
         local off = Rules.degrees(Rules.turn(view.own.yaw, Rules.units(yaw) % Rules.UNITS))
-        keys.dx = -Rules.turn(view.aim, Rules.units(yaw) % Rules.UNITS) / Controls.per_count(Controls.TURN_CM)
+        local most = TURN * Rules.TICK
+        keys.dx = -math.max(-most, math.min(most, off)) / SENSITIVITY
         return math.abs(off)
     end
 

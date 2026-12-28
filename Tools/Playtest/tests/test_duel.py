@@ -56,26 +56,6 @@ class Duel(unittest.TestCase):
         self.assertIsNone(duel.between([1.0, 2.0], [[0], [10]], 1.5))
         self.assertEqual(duel.between([1.0, 1.02], [[0], [10]], 1.01), [5])
 
-    def test_turning_is_remembered(self):
-        with tempfile.TemporaryDirectory() as folder:
-            duel.TURNING, kept = Path(folder) / "duel" / "turning.txt", duel.TURNING
-            try:
-                logs = [Path(folder) / "guard.log", Path(folder) / "thief.log"]
-                logs[0].write_text("[10:00:02.000] [info] turning: speed 195 hand 24 wait 45\n[10:00:05.000] [info] other\n", encoding="utf-8")
-                duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), (195, 24, 45))
-                logs[1].write_text("[10:00:03.000] [info] turning: speed 90 hand 18 wait 180\n", encoding="utf-8")
-                duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), (90, 18, 180))
-                logs[0].write_text("", encoding="utf-8")
-                logs[1].write_text("", encoding="utf-8")
-                duel.remember_turning(logs)
-                self.assertEqual(duel.turning(), (90, 18, 180))
-                duel.TURNING.write_text("18", encoding="utf-8")
-                self.assertIsNone(duel.turning())
-            finally:
-                duel.TURNING = kept
-
     def test_problems(self):
         run = {"seed": 1, "exits": {"server": 0, "guard": 0, "thief": 0}, "errors": [], "timed_out": False, "wall": 3}
         self.assertEqual(duel.problems_of(run, duel.measure(*records())), [])

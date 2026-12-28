@@ -625,7 +625,7 @@ namespace Penumbra {
 			if (args.contains("x") || args.contains("y"))
 			{
 				const glm::vec2 current = Input::GetMousePosition();
-				Input::MoveMouse({ Optional<float>(args, "x", current.x), Optional<float>(args, "y", current.y) });
+				Input::SetMousePosition({ Optional<float>(args, "x", current.x), Optional<float>(args, "y", current.y) });
 			}
 			return json::object();
 		});

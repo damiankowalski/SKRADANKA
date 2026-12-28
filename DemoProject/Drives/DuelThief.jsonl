@@ -1,9 +1,9 @@
 # A whole match played in a window, first as the thief, then as the guard (python3 Tools/Playtest/duel.py drive --role thief).
-# He chooses his order, tries his speeds, the camera and the turning, takes a target, stashes it, stuns the guard from behind
+# He chooses his order, tries his speeds, the camera and the mouse, takes a target, stashes it, stuns the guard from behind
 # and leaves; then the roles are swapped and he kills the thief, who stands still (Bots/Dummy.lua). Long ways are walked by the
 # bots' legs (walk), which press the same keys.
 {"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing' and client.rival ~= nil", "seconds": 40, "message": "both are in"}
-{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function(view) there = there or k.walk(view, vec3(x, 0, z), true) if there then k.stand() end end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'thief' and client.seat == 2", "message": "we are the thief"}
+{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false local still = 0 k.think = function(view) still = k.walk(view, vec3(x, 0, z), true) and still + 1 or 0 there = still > 20 end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'thief' and client.seat == 2", "message": "we are the thief"}
 {"press": "1"}
 {"press": "3"}
 {"press": "2"}
@@ -29,41 +29,27 @@
 {"screenshot": "out/duel/drive/thief-3-crouch.png"}
 {"press": "C"}
 {"move": [100, 400]}
-{"wait": 0.5}
-{"expect": "R, look = require('Scripts/Pvp/Rules'), client.look client.controls:set_turn(20) function mark() yaw, pitch = client.state.yaw, client.state.pitch return true end function turned() return -R.degrees(R.way(yaw, client.state.yaw)) end function waits() return -R.degrees((look:waiting(client.state))) end return client:turn_speed() == 180 and mark()", "message": "the mouse at rest; 180 degrees a second"}
+{"wait": 0.3}
+{"expect": "R = require('Scripts/Pvp/Rules') function mark() yaw, pitch = client.yaw, client.pitch return true end function camera_yaw() local f = scene.find('Camera'):forward() return math.deg(math.atan(-f.x, -f.z)) end function off(a, b) return math.abs((a - b + 180) % 360 - 180) end return mark()", "message": "the mouse at rest"}
 {"move": [150, 380]}
-{"wait": 0.1}
-{"expect": "slow = turned() local up = R.degrees(client.state.pitch - pitch) return waits() == 0 and slow > 1 and up > 0.4 and math.abs(slow / up - 2.5) < 0.1", "message": "a small move is followed at once, to the right and up by the same measure"}
+{"frames": 1}
+{"expect": "slow = yaw - client.yaw local up = client.pitch - pitch return slow > 1 and up > 0.4 and math.abs(slow / up - 2.5) < 0.01 and off(camera_yaw(), client.yaw) < 0.1", "message": "a small move is followed at once, by the camera too"}
 {"expect": "return mark()"}
 {"move": [1200, 380]}
-{"until": "return waits() > 20", "seconds": 1, "message": "a swipe: the view is still on its way"}
-{"screenshot": "out/duel/drive/thief-5-turning.png"}
-{"until": "return waits() == 0", "seconds": 2, "message": "it gets there"}
-{"expect": "return math.abs(turned() / slow - 21) < 0.2", "message": "21 times the way is 21 times the angle"}
+{"frames": 1}
+{"expect": "return math.abs((yaw - client.yaw) / slow - 21) < 0.01 and off(camera_yaw(), client.yaw) < 0.1", "message": "a swipe 21 times as long turns 21 times as far, and as soon"}
+{"screenshot": "out/duel/drive/thief-5-turned.png"}
 {"expect": "return mark()"}
-{"move": [100, 380]}
-{"until": "return waits() < -20", "seconds": 1, "message": "a swipe back"}
-{"move": [160, 380]}
-{"wait": 0.15}
-{"expect": "return waits() == 0 and turned() > -45", "message": "a small move the other way stops it"}
-{"press": "Equal"}
+{"wait": 0.4}
+{"expect": "return client.yaw == yaw and client.pitch == pitch and off(R.degrees(client.state.yaw), yaw) < 0.01", "message": "and there it stays"}
+{"move": [150, 380]}
+{"frames": 1}
+{"expect": "return math.abs((yaw - client.yaw) / slow + 21) < 0.01", "message": "the same way back is the same angle back"}
 {"press": "Equal"}
 {"press": "Minus"}
-{"until": "return client.snapshot.turn == R.turn_units(195) and client:turn_speed() == 195", "seconds": 2, "message": "= turns faster and - slower, 15 degrees a second at a time, and the server follows"}
-{"press": "Minus"}
-{"press": "LeftBracket"}
-{"press": "LeftBracket"}
-{"press": "RightBracket"}
 {"press": "T"}
 {"frames": 2}
-{"expect": "return client.controls.cm == 21 and look.most == 45", "message": "[ and ] change the hand's way, T how much may wait"}
-{"move": [1250, 380]}
-{"until": "return waits() > 5", "seconds": 1, "message": "another swipe"}
-{"expect": "return waits() <= 45", "message": "now at most 45 degrees wait"}
-{"screenshot": "out/duel/drive/thief-6-waiting.png"}
-{"press": "T"}
-{"frames": 2}
-{"expect": "return look.most == 180", "message": "and T again: half a turn"}
+{"expect": "return mark()"}
 {"expect": "return walk(18.6, 13.5)"}
 {"until": "return there", "seconds": 15, "message": "to the ledger"}
 {"expect": "return hands()"}
@@ -84,7 +70,7 @@
 {"screenshot": "out/duel/drive/thief-8-stashed.png"}
 {"expect": "return walk(14.9, 0)"}
 {"until": "return there", "seconds": 30, "message": "behind the guard"}
-{"expect": "hands() client.look.yaw = R.units(90) return client.rival.pose == 'normal'"}
+{"expect": "hands() client.yaw = 90 return client.rival.pose == 'normal'"}
 {"wait": 1.2}
 {"press": "MouseLeft"}
 {"until": "return client.rival.pose == 'stunned'", "seconds": 3, "message": "struck from behind he is stunned"}
@@ -100,10 +86,13 @@
 {"expect": "return client.result == nil and client.snapshot.private.stashed == 0 and client.last_result == nil", "message": "and no word of what it was worth"}
 {"until": "return client.snapshot.round == 2 and client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 20, "message": "the second round begins"}
 {"expect": "return client.role == 'guard' and client.snapshot.private == nil", "message": "and he is the guard"}
+{"expect": "return off(client.yaw, R.degrees(client.world.spawns.guard.yaw)) < 0.01 and off(camera_yaw(), client.yaw) < 0.1", "message": "looking as he was put, no jump"}
 {"expect": "function gap() local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function wounded() return true end blows = client.snapshot.blows return true"}
 {"until": "return gap() < 3.3", "seconds": 40, "message": "the thief comes"}
 {"wait": 0.6}
-{"hold": "W", "seconds": 1.25}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function() k.held = { W = gap() > 0.95 } there = gap() <= 0.95 end client.controls.source = k return true"}
+{"until": "return there", "seconds": 8, "message": "W, up to him"}
+{"expect": "return hands()"}
 {"wait": 0.3}
 {"press": "MouseLeft"}
 {"wait": 1.5}

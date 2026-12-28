@@ -1,7 +1,7 @@
 # A whole match played in a window, first as the guard, then as the thief (python3 Tools/Playtest/duel.py drive --role guard).
 # The thief (Bots/Dummy.lua) comes to a spot three metres in front of him, waits to be struck, and strikes when a back is turned.
 {"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing' and client.rival ~= nil", "seconds": 40, "message": "both are in"}
-{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function(view) there = there or k.walk(view, vec3(x, 0, z), true) if there then k.stand() end end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'guard' and client.seat == 1", "message": "we are the guard"}
+{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false local still = 0 k.think = function(view) still = k.walk(view, vec3(x, 0, z), true) and still + 1 or 0 there = still > 20 end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'guard' and client.seat == 1", "message": "we are the guard"}
 {"screenshot": "out/duel/drive/guard-1-start.png"}
 {"until": "return client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 20, "message": "the round begins"}
 {"expect": "R = require('Scripts/Pvp/Rules') function gap() local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function blood() local n = 0 for _, e in ipairs(scene.entities_with('Decal')) do n = n + 1 end return n end return gap() > 6 and client.snapshot.private == nil", "message": "the thief starts far away, and nothing of his is known here"}
@@ -13,7 +13,9 @@
 {"expect": "return client.snapshot.effects.slow_until > client.snapshot.tick and blood() == 0", "message": "from three metres it misses, and slows him"}
 {"screenshot": "out/duel/drive/guard-2-missed.png"}
 {"wait": 1.2}
-{"hold": "W", "seconds": 1.25}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function() k.held = { W = gap() > 0.95 } there = gap() <= 0.95 end client.controls.source = k return true"}
+{"until": "return there", "seconds": 8, "message": "W, up to him"}
+{"expect": "return hands()"}
 {"wait": 0.8}
 {"expect": "return gap() < 1.15 and gap() > 0.4 and blood() == 0 and client.snapshot.phase == 'playing'", "message": "being near does not wound him"}
 {"screenshot": "out/duel/drive/guard-3-near.png"}
@@ -24,13 +26,13 @@
 {"expect": "return client.state.position:distance(at) < 0.3", "message": "the guard stands after a hit"}
 {"screenshot": "out/duel/drive/guard-4-hit.png"}
 {"wait": 1}
-{"expect": "client.look.yaw = (client.state.yaw + 32700) % R.SPAN return true"}
+{"expect": "client.yaw = client.yaw + 179 return true"}
 {"until": "return client:is_asleep()", "seconds": 5, "message": "he turns his back, and is struck"}
 {"wait": 0.3}
 {"screenshot": "out/duel/drive/guard-5-stunned.png"}
 {"expect": "return client.rival == nil and client.snapshot.rival == nil", "message": "he sees nothing, and is told nothing"}
 {"until": "return not client:is_asleep() and client.rival ~= nil", "seconds": 9, "message": "he wakes"}
-{"expect": "local d = client.rival.position - client.state.position client.look.yaw = R.units(math.deg(math.atan(-d.x, -d.z))) % R.SPAN return true"}
+{"expect": "local d = client.rival.position - client.state.position client.yaw = math.deg(math.atan(-d.x, -d.z)) return true"}
 {"wait": 1.3}
 {"press": "MouseLeft"}
 {"wait": 1.5}

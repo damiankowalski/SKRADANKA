@@ -51,6 +51,9 @@ namespace Penumbra {
 		void SetTitle(const std::string& title);
 		void SetCursorLocked(bool locked);
 		bool IsCursorLocked() const { return m_CursorLocked; }
+		// Off: the real mouse and keyboard do nothing here and the pointer is never locked, so somebody can go on using the
+		// computer while a script plays in this window.
+		void SetDeviceInput(bool enabled) { m_DeviceInput = enabled; }
 
 		GLFWwindow* GetNativeWindow() const { return m_Window; }
 
@@ -62,7 +65,7 @@ namespace Penumbra {
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		bool m_CursorLocked = false;
-		glm::dvec2 m_LastCursor{ 0.0 }; // the locked cursor's last place, for its motion
+		bool m_DeviceInput = true;
 		EventCallback m_EventCallback;
 	};
 

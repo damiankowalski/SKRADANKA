@@ -75,6 +75,8 @@ namespace Penumbra {
 				Finish(1);
 				return;
 			}
+			if (Window* window = Application::Get().GetWindow())
+				window->SetDeviceInput(false);
 			PN_CORE_INFO("Driving the run from {} ({} steps)", m_Options.DrivePath->string(), m_Drive->GetSteps().size());
 		}
 		if (!OpenNetSession())

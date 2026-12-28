@@ -1,15 +1,14 @@
 -- What the duel's two ends say to each other (docs/Multiplayer.md). Everything that arrives is a stranger's until it has
 -- been through decode_*: those return nil for whatever is not exactly a message we know, and never raise an error.
 --
--- Client to server: hello (the role it wants first), choose (the thief's order), a speed of turning where the server lets
--- players choose it, and inputs (keys, view angles and which
--- moment of the rival was on the screen; never a position).
+-- Client to server: hello (the role it wants first), choose (the thief's order) and inputs (keys, view angles
+-- and which moment of the rival was on the screen; never a position).
 -- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (sounds and marks), and the
 -- match's result, which is sent once the last round is over and not before.
 --
 -- What only the thief may know (his order, the open stashes, what he carries) is in a part of the snapshot that is written
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
-local Protocol = { VERSION = 6, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 7, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -25,18 +24,16 @@ Protocol.REFUSALS = { "version", "taken" }
 Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
 Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.STRIKE, Protocol.USE = 16, 32, 64, 128, 256
 
-local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, TURNING = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
-local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "turning" }
+local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT = 1, 2, 3, 4, 5, 6, 7, 8, 9
+local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result" }
 local HELLO_FORMAT = "<BI2B"
 local CHOOSE_FORMAT = "<BB"               -- the ordered targets, a bit each
-local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I4i2I2"
-local ANSWER_FORMAT = "<BI2BBB"           -- welcome (role, may he choose the speed of turning, seat) and refused (why)
-local TURNING_FORMAT = "<BI2"             -- degrees a second
--- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot), speed of
--- turning (units a tick) |
+local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I2i2I2"
+local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (why)
+-- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot) |
 -- ack, margin, x y z, fall speed, height, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
 -- to %, pace %, without senses until | is there a rival, x y z, height, yaw, pose, his blows
-local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2" .. "I4i1fffffI4i2fBI4I4BBI4" .. "BffffI2BB"
+local SNAPSHOT_FORMAT = "<BI4BBBfI4I4" .. "I4i1fffffI2i2fBI4I4BBI4" .. "BffffI2BB"
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255).
 local PRIVATE_FORMAT = "<BBBBBBI2B"
@@ -121,22 +118,15 @@ function Protocol.seen_age(tick, seen)
     return (age >= 32768 and age - 65536 or age) / Protocol.SEEN
 end
 
-function Protocol.turning(degrees) return string.pack(TURNING_FORMAT, TURNING, degrees) end
-function Protocol.decode_turning(data)
-    if #data ~= string.packsize(TURNING_FORMAT) then return nil end
-    local kind, degrees = string.unpack(TURNING_FORMAT, data)
-    return kind == TURNING and degrees or nil
+function Protocol.welcome(role, seat)
+    return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), seat)
 end
-
-function Protocol.welcome(role, free, seat)
-    return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), flag(free), seat)
-end
-function Protocol.refused(why) return string.pack(ANSWER_FORMAT, REFUSED, Protocol.VERSION, index_of(Protocol.REFUSALS, why), 0, 0) end
+function Protocol.refused(why) return string.pack(ANSWER_FORMAT, REFUSED, Protocol.VERSION, index_of(Protocol.REFUSALS, why), 0) end
 
 function Protocol.decode_answer(data)
     if #data ~= string.packsize(ANSWER_FORMAT) then return nil end
-    local kind, version, value, free, seat = string.unpack(ANSWER_FORMAT, data)
-    if kind == WELCOME and Protocol.ROLES[value] then return { version = version, role = Protocol.ROLES[value], free = free ~= 0, seat = seat } end
+    local kind, version, value, seat = string.unpack(ANSWER_FORMAT, data)
+    if kind == WELCOME and Protocol.ROLES[value] then return { version = version, role = Protocol.ROLES[value], seat = seat } end
     if kind == REFUSED and Protocol.REFUSALS[value] then return { version = version, refused = Protocol.REFUSALS[value] } end
     return nil
 end
@@ -145,7 +135,7 @@ end
 function Protocol.snapshot(s)
     local own, rival, effects, private = s.own, s.rival, s.effects, s.private
     local data = string.pack(SNAPSHOT_FORMAT, SNAPSHOT, s.tick, index_of(Protocol.ROLES, s.role), index_of(Protocol.PHASES, s.phase), s.round,
-        s.time_left, s.frozen_until, s.gone, s.turn,
+        s.time_left, s.frozen_until, s.gone,
         s.ack, math.max(-127, math.min(127, s.margin)), own.position.x, own.position.y, own.position.z, own.fall, own.height, own.yaw,
         own.pitch, s.pause, s.blows, effects.stop_until, effects.slow_until, effects.slow, effects.pace, effects.stun_until,
         flag(rival), rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
@@ -158,7 +148,7 @@ end
 function Protocol.decode_snapshot(data)
     local size = string.packsize(SNAPSHOT_FORMAT)
     if #data ~= size and #data ~= size + string.packsize(PRIVATE_FORMAT) then return nil end
-    local kind, tick, role, phase, round, time_left, frozen_until, gone, turn, ack, margin, x, y, z, fall, height, yaw, pitch, pause, blows,
+    local kind, tick, role, phase, round, time_left, frozen_until, gone, ack, margin, x, y, z, fall, height, yaw, pitch, pause, blows,
         stop_until, slow_until, slow, pace, stun_until, has_rival, rx, ry, rz, rheight, ryaw, pose, rblows = string.unpack(SNAPSHOT_FORMAT, data)
     if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] then return nil end
     if not finite(time_left, x, y, z, fall, height, pause, rx, ry, rz, rheight) then return nil end
@@ -171,7 +161,7 @@ function Protocol.decode_snapshot(data)
     end
     return {
         tick = tick, role = Protocol.ROLES[role], phase = Protocol.PHASES[phase], round = round, time_left = time_left,
-        frozen_until = frozen_until, gone = gone, turn = turn, ack = ack, margin = margin, pause = pause, blows = blows, private = private,
+        frozen_until = frozen_until, gone = gone, ack = ack, margin = margin, pause = pause, blows = blows, private = private,
         effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until },
         own = { position = vec3(x, y, z), fall = fall, height = height, yaw = yaw, pitch = pitch },
         rival = has_rival == 1 and { position = vec3(rx, ry, rz), height = rheight, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows } or nil,

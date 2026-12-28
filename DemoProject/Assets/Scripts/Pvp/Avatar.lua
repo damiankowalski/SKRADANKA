@@ -7,6 +7,7 @@ local Rules = require("Scripts/Pvp/Rules")
 local Avatar = {}
 Avatar.__index = Avatar
 
+local BODY_TURN = 720    -- degrees a second the model turns at most; a picture only, the view and the blows do not wait for it
 local MAX_RATE = 1.9     -- the fastest a clip plays (the guard's sprint is faster than the thief's)
 local STRIKES = { guard = { clip = "Sword_Attack", rate = 1.8, time = 0.8 }, thief = { clip = "Takedown", rate = 1.2, time = 0.7 } }
 local POSES = { -- what he does instead of standing and walking; dead and stunned are played once and held
@@ -50,8 +51,8 @@ function Avatar:strike()
     self.busy = strike.time
 end
 
--- turn: degrees a second the body turns at most, the same as the view.
-function Avatar:update(dt, shown, turn, pose)
+-- yaw: where he looks, in degrees.
+function Avatar:update(dt, shown, yaw, pose)
     if self.blows and shown.blows ~= self.blows and shown.blows ~= 0 then self:strike() end
     self.blows = shown.blows
     local last = self.last or shown.position
@@ -64,12 +65,12 @@ function Avatar:update(dt, shown, turn, pose)
 
     -- The feet point where he goes, or where he looks when he stands.
     if pose ~= "dead" then
-        local wanted = shown.yaw
-        if speed > 0.3 and self.busy <= 0 then wanted = Rules.units(math.deg(math.atan(-step.x, -step.z))) end
+        local wanted = yaw
+        if speed > 0.3 and self.busy <= 0 then wanted = math.deg(math.atan(-step.x, -step.z)) end
         self.yaw = self.yaw or wanted
-        local off, most = Rules.degrees(Rules.turn(math.floor(self.yaw), math.floor(wanted))), turn * dt
-        self.yaw = (self.yaw + Rules.units(math.max(-most, math.min(most, off)))) % Rules.UNITS
-        self.entity:set_rotation(vec3(0, Rules.degrees(self.yaw), 0))
+        local off, most = (wanted - self.yaw + 180) % 360 - 180, BODY_TURN * dt
+        self.yaw = self.yaw + math.max(-most, math.min(most, off))
+        self.entity:set_rotation(vec3(0, self.yaw, 0))
     end
 
     if not self.model then return end

@@ -18,20 +18,14 @@ namespace Penumbra {
 		static bool IsMouseButtonPressed(MouseCode button);
 		static glm::vec2 GetMousePosition();
 		static glm::vec2 GetMouseDelta();
-		// How far the mouse itself moved this frame, for turning a view: its own counts where the system lets us have them
-		// (IsMouseMotionRaw), so the system's pointer speed and acceleration do not come in, and only while the cursor is
-		// locked. GetMouseDelta is the pointer's way instead.
-		static glm::vec2 GetMouseMotion();
-		static bool IsMouseMotionRaw();
 		static float GetScrollDelta();
 
 		static void SetKeyState(KeyCode key, bool down);
 		static void SetMouseButtonState(MouseCode button, bool down);
 		static void SetMousePosition(const glm::vec2& position);
-		static void AddMouseMotion(const glm::vec2& motion);
-		static void SetMouseMotionRaw(bool raw);
-		// Both at once, as a test or a script moves it.
-		static void MoveMouse(const glm::vec2& position);
+		// The pointer is somewhere else without anybody having moved it (locked, let go, the window in front again): the next
+		// position is where it is, not a way it went.
+		static void ForgetMousePosition();
 		static void AddScroll(float delta);
 
 		// Called once per frame after gameplay has consumed input.

@@ -9,7 +9,6 @@ local Hud = {}
 
 local WHITE, GREY, GOLD, RED = { 1, 1, 1, 0.95 }, { 0.75, 0.75, 0.75, 0.9 }, { 1.0, 0.85, 0.4, 1 }, { 1.0, 0.45, 0.35, 1 }
 local BLUE, SHADE = { 0.6, 0.8, 1.0, 1 }, { 0, 0, 0, 0.6 }
-local MARK_FROM = 4        -- degrees the view has to be behind before the mark shows
 local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local KEYS = {
@@ -39,21 +38,6 @@ local function sign(place, text, color, position)
     if not x or x < 0 or x > ui.width() or y < 0 or y > ui.height() then return end
     text = string.format("%s  %d m", text, math.floor(place.position:distance(position) + 0.5))
     ui.text(x - ui.text_width(text, 1.6) / 2, y, text, 1.6, color)
-end
-
--- Where the view is still turning to: a mark on the screen, at its edge when that is out of the picture.
-local function wanted_mark(client, camera)
-    local yaw, pitch = client.look:waiting(client.state)
-    if math.sqrt(yaw * yaw + pitch * pitch) < Rules.units(MARK_FROM) then return end
-    local w, h, edge = ui.width(), ui.height(), 24
-    local a, b = math.rad(Rules.degrees(client.look.yaw)), math.rad(Rules.degrees(client.look.pitch))
-    local way = vec3(-math.sin(a) * math.cos(b), math.sin(b), -math.cos(a) * math.cos(b))
-    local x, y = nil, nil
-    if math.abs(yaw) < Rules.units(80) then x, y = ui.world_to_screen(camera:get_position() + way * 50) end
-    if not x then x, y = yaw < 0 and w or 0, h / 2 end
-    x, y = math.max(edge, math.min(w - edge, x)), math.max(edge, math.min(h - edge, y))
-    ui.rect(x - 7, y - 7, 14, 14, SHADE)
-    ui.rect(x - 5, y - 5, 10, 10, GOLD)
 end
 
 local function draw_thief(client, shown)
@@ -134,21 +118,7 @@ local function draw_result(client)
     say("The next match begins by itself", GREY, h * 0.22 + 190, 1.8)
 end
 
-local function draw_turning(client, camera, told)
-    local h = ui.height()
-    local _, _, raw = input.mouse_motion()
-    local speed = string.format("Turning: %d degrees a second   - slower   = faster", client:turn_speed())
-    if not client.turn_free then speed = string.format("Turning: %d degrees a second (the server's)", client:turn_speed()) end
-    local hand = string.format("Hand: %d cm for a full turn   [ longer   ] shorter      Waiting: up to %d degrees   T changes", client.controls.cm,
-        client.look.most)
-    if not raw then hand = hand .. "      (mouse at the system's pointer speed)" end
-    ui.text(20, h - 88, speed, 1.6, told and GOLD or GREY)
-    ui.text(20, h - 62, hand, 1.6, GREY)
-    wanted_mark(client, camera)
-end
-
--- person: somebody plays here, not a bot; told: he pressed a key for turning that the server does not allow.
-function Hud.draw(client, shown, camera, person, told)
+function Hud.draw(client, shown)
     local w, h = ui.width(), ui.height()
     if client.status == "connecting" then return say("Connecting...", GREY) end
     if client.status == "unreachable" then return say("The server does not answer", RED) end

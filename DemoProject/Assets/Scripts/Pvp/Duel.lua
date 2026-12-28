@@ -4,12 +4,10 @@
 --
 -- Controls: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, mouse look, left mouse the guard's sword or the thief's
 -- blackjack, E take, leave by an exit, held: stash; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it
--- back). Turning: - and = the speed, [ and ] the hand's way, T how much may wait.
+-- back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
-local Controls = require("Scripts/Pvp/Controls")
 local Hud = require("Scripts/Pvp/Hud")
-local Look = require("Scripts/Pvp/Look")
 local Rules = require("Scripts/Pvp/Rules")
 local Server = require("Scripts/Pvp/Server")
 local Stage = require("Scripts/Pvp/Stage")
@@ -23,7 +21,7 @@ local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 function Duel:on_create()
     self.world = World.new()
     self.camera = scene.find("Camera")
-    self.boom, self.told = self.camera_distance, 0
+    self.boom = self.camera_distance
     local mode = net.mode()
     if mode == "server" then
         self.server = Server.new(self.world)
@@ -33,8 +31,6 @@ function Duel:on_create()
         if bot then source = require(bot).new(game.get("bot_seed", 1)) else input.set_cursor_locked(true) end
         self.bot = bot ~= nil
         self.client = Client.new(self.world, source, game.get("net_role", nil))
-        self.client.controls:set_turn(game.get("turn_cm", Controls.TURN_CM))
-        if game.get("turn_wait", Look.MOST[1]) == Look.MOST[2] then self.client.look.most = Look.MOST[2] end
         self.avatars = {}
         self.controllers = {}
         for role, entity in pairs(self.world.entities) do
@@ -58,11 +54,9 @@ end
 
 function Duel:update_client(dt)
     local client = self.client
-    self.told = math.max(0, self.told - dt)
     if not self.bot then
         if input.key_pressed("Escape") then input.set_cursor_locked(false) end
         if input.mouse_pressed("Left") then input.set_cursor_locked(true) end
-        self:turning_keys()
     end
     client:update(dt)
     if client.status == "playing" and client.snapshot then client.rtt = (net.stats() or {}).rtt or client.rtt end
@@ -78,13 +72,13 @@ function Duel:update_client(dt)
         local own, rival = self.avatars[client.role], self.avatars[self.rival_role]
         shown.blows = client.snapshot.blows
         own:show(true)
-        own:update(dt, shown, client:turn_speed(), client:own_pose())
+        own:update(dt, shown, shown.yaw, client:own_pose())
         rival:show(client.rival ~= nil)
-        if client.rival then rival:update(dt, client.rival, client:turn_speed(), client.rival.pose) end
+        if client.rival then rival:update(dt, client.rival, Rules.degrees(client.rival.yaw), client.rival.pose) end
         self.stage:update(client)
         self:update_camera(dt, shown)
     end
-    Hud.draw(client, shown, self.camera, not self.bot, self.told > 0)
+    Hud.draw(client, shown)
 end
 
 -- He plays this one from now on. The rival is only a picture here: nothing on this side moves him but the snapshots.
@@ -95,28 +89,10 @@ function Duel:take_role(role)
     if rival:has("CharacterController") then rival:remove("CharacterController") end
 end
 
-function Duel:turning_keys()
-    local client, changed = self.client, false
-    for key, degrees in pairs(Controls.SPEED_KEYS) do
-        if input.key_pressed(key) then
-            if client.turn_free then changed = client:ask_turn_speed(client:turn_speed() + degrees) or changed else self.told = 3 end
-        end
-    end
-    for key, cm in pairs(Controls.HAND_KEYS) do
-        if input.key_pressed(key) then changed = client.controls:set_turn(client.controls.cm + cm) or changed end
-    end
-    if input.key_pressed("T") then
-        client.look.most = client.look.most == Look.MOST[1] and Look.MOST[2] or Look.MOST[1]
-        changed = true
-    end
-    -- The log line is how Tools/Playtest/duel.py remembers it for the next time.
-    if changed then log.info(string.format("turning: speed %d hand %d wait %d", client:turn_speed(), client.controls.cm, client.look.most)) end
-end
-
 -- Behind him and over his right shoulder; pulled in by a wall at once, back out slowly (as Scripts/Player.lua).
 function Duel:update_camera(dt, shown)
     if not self.camera then return end
-    local yaw, pitch = math.rad(Rules.degrees(shown.yaw)), math.rad(Rules.degrees(shown.pitch))
+    local yaw, pitch = math.rad(shown.yaw), math.rad(shown.pitch)
     local look = vec3(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
     local right = vec3(math.cos(yaw), 0, -math.sin(yaw))
     local own = self.world.entities[self.client.role]

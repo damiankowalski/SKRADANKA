@@ -15,7 +15,7 @@
 -- same whatever the thief chose and carries, and nobody's tell the first round's score.
 --
 -- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, blow_rewind (0: judge by
--- the present), turn_speed (degrees a second, for both), turn_free (a player may change it: practice only), spawn_guard and spawn_thief ("x z yaw", for tests).
+-- the present), spawn_guard and spawn_thief ("x z yaw", for tests).
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -43,7 +43,7 @@ function Server.new(world, send)
     return setmetatable({
         world = world, send = send or net.send, players = {}, peers = {}, tick = 0, pending = 0, phase = "waiting", round = 0, matches_played = 0,
         phase_time = 0, time_left = 0, frozen_until = 0, waited = 0, finished = false, scores = {}, was = { guard = {}, thief = {} },
-        rewind = Rules.rewind(), turn = Rules.turn_units(game.get("turn_speed", Rules.turn_speed)), turn_free = game.get("turn_free", false) == true,
+        rewind = Rules.rewind(),
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time),
         loot = {}, marks = {}, gone = 0, gone_seen = 0,
@@ -166,12 +166,12 @@ function Server:join(peer, hello)
     local other = self.players[OTHER[role]]
     local seat = other and 3 - other.seat or role == "guard" and 1 or 2 -- who he is through the match, whatever he plays
     local player = { role = role, wanted = role, seat = seat, peer = peer.id, inputs = {},
-        last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0 }
+        last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0, late = 0 }
     self:reset(player)
     player.last.yaw, player.last.pitch = player.state.yaw, player.state.pitch
     peer.player = player
     self.players[role] = player
-    self.send(peer.id, Protocol.welcome(role, self.turn_free, player.seat), true)
+    self.send(peer.id, Protocol.welcome(role, player.seat), true)
     log.info(role, "joined")
 end
 
@@ -194,6 +194,12 @@ function Server:leave(peer)
     end
 end
 
+-- An input that will not be played (his computer or the line stuttered): where he went is lost, but what he pressed goes
+-- with the next one.
+function Server:keep_press(player, input)
+    player.late = player.late | input.buttons & (Protocol.STRIKE | Protocol.USE)
+end
+
 function Server:take_inputs(player, first, inputs)
     local newest = first + #inputs - 1
     if not player.next then player.next, player.newest = newest, newest end
@@ -203,6 +209,7 @@ function Server:take_inputs(player, first, inputs)
             player.inputs[seq] = input
             player.newest = math.max(player.newest, seq)
         elseif seq < player.next then
+            if seq > player.newest then self:keep_press(player, input) end -- too late for its turn
             player.newest = math.max(player.newest, seq)
         end
     end
@@ -217,12 +224,6 @@ function Server:on_message(peer, data)
         local order = Protocol.decode_choose(data, Rules.order_size)
         if order then -- late, or from the guard: only the thief's, and only while he may
             if self.phase == "choosing" and peer.player == self.players.thief then self:choose(order) end
-            return
-        end
-    elseif kind == "turning" and peer.player and self.turn_free then
-        local degrees = Protocol.decode_turning(data)
-        if degrees then
-            self.turn = Rules.turn_units(degrees)
             return
         end
     elseif kind == "inputs" and peer.player then
@@ -261,7 +262,10 @@ function Server:next_input(player)
     if not player.next then return player.last end
     if player.newest - player.next > TRIM_ABOVE then -- after a stall: his inputs would stay late for ever
         local to = player.newest - TRIM_TO
-        for seq = player.next, to - 1 do player.inputs[seq] = nil end
+        for seq = player.next, to - 1 do
+            if player.inputs[seq] then self:keep_press(player, player.inputs[seq]) end
+            player.inputs[seq] = nil
+        end
         player.next = to
     end
     local input = player.inputs[player.next]
@@ -276,13 +280,17 @@ function Server:next_input(player)
         input = { buttons = player.silent > REPEAT_TICKS and 0 or input.buttons, yaw = input.yaw, pitch = input.pitch,
             seen = input.seen }
     end
+    if player.late ~= 0 then
+        input = { buttons = input.buttons | player.late, yaw = input.yaw, pitch = input.pitch, seen = input.seen }
+        player.late = 0
+    end
     player.ack = player.next
     player.next = player.next + 1
     player.margin = player.newest - player.ack
     return input
 end
 
--- An input made before the player knew that he had been put somewhere else still wants the old direction: not that one.
+-- An input made before the player knew that he had been put somewhere else still looks the old way: not that one.
 function Server:view_of(player, input)
     if not input.seen or Protocol.seen_age(self.tick, input.seen) <= self.tick - player.placed then return input end
     return { buttons = input.buttons, yaw = player.state.yaw, pitch = player.state.pitch, seen = input.seen }
@@ -483,7 +491,7 @@ function Server:step()
             local awake = self.tick >= player.effects.stun_until
             if role == "thief" and use and playing then busy = self.world:stash_for(player.state.position, self.thief) end
             player.state = Move.step(self.world.entities[role], role, player.state, input,
-                Move.how(self.turn, self.tick, player.effects, frozen, role == "thief" and busy ~= nil))
+                Move.how(self.tick, player.effects, frozen, role == "thief" and busy ~= nil))
             player.pause = math.max(0, player.pause - Rules.TICK)
             local strike = input.buttons & Protocol.STRIKE ~= 0
             if playing and awake and strike and not player.striking and player.pause <= 0 and self.tick >= player.effects.stop_until
@@ -551,7 +559,7 @@ function Server:finish(code, why)
     if why then log.error(why) end
     local starved = {}
     for _, player in pairs(self.players) do starved[player.seat] = player.starved end
-    playtest.record({ type = "end", ticks = self.tick, starved = starved, turn = self.turn, stats = net.stats(), why = why })
+    playtest.record({ type = "end", ticks = self.tick, starved = starved, stats = net.stats(), why = why })
     for id in pairs(self.peers) do net.disconnect(id) end
     net.flush()
     scene.quit(code)
@@ -580,7 +588,7 @@ function Server:send_snapshots()
         local asleep = self.tick < player.effects.stun_until and self.phase == "playing"
         self.send(player.peer, Protocol.snapshot({
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,
-            frozen_until = self.frozen_until, turn = self.turn, gone = role == "thief" and self.gone or self.gone_seen,
+            frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
             ack = player.ack, margin = player.margin, own = player.state, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = rival and not asleep and { position = rival.state.position, height = rival.state.height, yaw = rival.state.yaw,
                 pose = self:pose(OTHER[role]), blows = rival.blows } or nil,

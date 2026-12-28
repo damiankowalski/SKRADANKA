@@ -449,10 +449,6 @@ namespace Penumbra {
 			const glm::vec2 delta = Input::GetMouseDelta();
 			return std::make_tuple(delta.x, delta.y);
 		});
-		input.set_function("mouse_motion", []() {
-			const glm::vec2 motion = Input::GetMouseMotion();
-			return std::make_tuple(motion.x, motion.y, Input::IsMouseMotionRaw());
-		});
 		input.set_function("scroll", []() { return Input::GetScrollDelta(); });
 		input.set_function("set_cursor_locked", [scene](bool locked) { scene->RequestCursorLock(locked); });
 

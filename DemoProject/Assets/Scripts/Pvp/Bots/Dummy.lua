@@ -6,14 +6,15 @@ local Rules = require("Scripts/Pvp/Rules")
 
 local Dummy = {}
 
+local THINKS = 90 -- ticks before he sends his order, so that who watches sees him choose
 local AHEAD = 3.0 -- metres in front of the guard's start
 
 function Dummy.new(seed)
     local keys = Keys.new(seed)
-    local chosen = nil
+    local waited = 0
     function keys.think(view)
-        if view.phase == "choosing" and view.role == "thief" and chosen ~= view.round then
-            chosen = view.round
+        waited = view.phase == "choosing" and view.role == "thief" and waited + 1 or 0
+        if waited == THINKS then
             for _, key in ipairs({ "1", "2", "Enter" }) do keys.press(key) end
         end
         if view.phase ~= "playing" or view.frozen or view.role == "guard" then

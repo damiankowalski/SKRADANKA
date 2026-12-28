@@ -22,7 +22,6 @@ import math
 import os
 import platform
 import signal
-import re
 import socket
 import statistics
 import subprocess
@@ -34,8 +33,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = "Scenes/DuelLab.pscene"
 ROLES = ("guard", "thief")
-TURNING = ROOT / "out" / "duel" / "turning.txt"
-TURN_SPEED = 180    # Scripts/Pvp/Rules.lua, turn_speed: degrees a second
 REWIND = 0.2        # Scripts/Pvp/Rules.lua, blow_rewind: provisional
 ROUNDS = 2          # a match: the roles swap after a round
 WOUNDS = 3          # the last one kills
@@ -75,10 +72,8 @@ def line_options(args, seed):
     return ["--net-ping", str(args.ping), "--net-jitter", str(args.jitter), "--net-loss", str(args.loss), "--net-seed", str(seed)]
 
 
-def server_command(args, port, matches, seed=1, free=False, values=""):
-    """free: a player may change the speed of turning, for both; only for playing alone on this computer."""
-    rewind = ("" if args.rewind else ",blow_rewind=0") + (f",turn_speed={args.turn_speed:g}" if args.turn_speed else "")
-    rewind += ",turn_free=true" if free else ""
+def server_command(args, port, matches, seed=1, values=""):
+    rewind = "" if args.rewind else ",blow_rewind=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
                                  "--set", f"matches={matches},round_time={args.round_time}{rewind}{values}"]
 
@@ -89,10 +84,8 @@ def bot_command(args, port, role, seed, quits, bot=BOT, places=""):
                                  "--seed", str(seed), "--set", values] + line_options(args, seed * 2 + ROLES.index(role))
 
 
-def window_command(args, port, role, position=None, size=None, chosen=True, values=""):
+def window_command(args, port, role, position=None, size=None, values=""):
     command = base_command(args) + ["--connect", f"127.0.0.1:{port}", "--role", role] + line_options(args, 1 + ROLES.index(role))
-    if chosen and turning():
-        command += ["--set", "turn_cm={1},turn_wait={2}".format(*turning())]
     if values:
         command += ["--set", values]
     if position:
@@ -100,25 +93,6 @@ def window_command(args, port, role, position=None, size=None, chosen=True, valu
     if size:
         command += ["--width", str(size[0]), "--height", str(size[1])]
     return command
-
-
-def turning():
-    """What somebody last chose in a window: (degrees a second, centimetres of mouse for a full turn, degrees that may wait)."""
-    try:
-        chosen = tuple(int(word) for word in TURNING.read_text(encoding="utf-8").split())
-    except (OSError, ValueError):
-        return None
-    return chosen if len(chosen) == 3 else None
-
-
-def remember_turning(logs):
-    """Keeps the last choice the windows' logs tell of (- = [ ] T in the game), for this copy of the prototype only."""
-    told = re.compile(r"^(\S+ ).*turning: speed (\d+) hand (\d+) wait (\d+)$")  # a line begins with its time
-    chosen = [match.groups() for log in logs if log.exists() for line in log.read_text(encoding="utf-8", errors="replace").splitlines()
-              if (match := told.match(line))]
-    if chosen:
-        TURNING.parent.mkdir(parents=True, exist_ok=True)
-        TURNING.write_text(" ".join(max(chosen, key=lambda choice: choice[0])[1:]), encoding="utf-8")
 
 
 def stop(processes):
@@ -444,9 +418,7 @@ def play(args, roles):
         return processes[-1]
 
     try:
-        if not args.turn_speed and turning():
-            args.turn_speed = turning()[0]
-        server = start("server", server_command(args, port, 0, free=True))
+        server = start("server", server_command(args, port, 0))
         if not wait_for_server(server, folder / "server.log"):
             sys.exit(f"the server did not start: see {folder / 'server.log'}")
         for i, role in enumerate(roles):
@@ -462,7 +434,6 @@ def play(args, roles):
         pass
     finally:
         stop(processes)
-        remember_turning([folder / f"{role}.log" for role in roles])
 
 
 def drive(args):
@@ -480,11 +451,11 @@ def drive(args):
         return processes[-1], log
 
     try:
-        server, log = start("server", server_command(args, port, 0, free=True, values=f",choose_time=60{DRIVE_PLACES[args.role]}"))
+        server, log = start("server", server_command(args, port, 0, values=f",choose_time=60{DRIVE_PLACES[args.role]}"))
         if not wait_for_server(server, log):
             print(f"the server did not start: see {log}")
             return 1
-        command = window_command(args, port, args.role, chosen=False, values=DRIVE_PLACES[args.role][1:]) + ["--drive", str(script)]
+        command = window_command(args, port, args.role, values=DRIVE_PLACES[args.role][1:]) + ["--drive", str(script)]
         if args.headless:
             command += ["--headless", "--no-render"]
         player, log = start("player", command)
@@ -512,8 +483,6 @@ def main():
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
     line.add_argument("--no-rewind", dest="rewind", action="store_false",
                       help="judge a blow by where the other one is when it reaches the server, not by what the striker saw")
-    line.add_argument("--turn-speed", type=float, default=0,
-                      help=f"degrees a second a view turns, 90 to 360 (default {TURN_SPEED}; play and both: the last one chosen there)")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")

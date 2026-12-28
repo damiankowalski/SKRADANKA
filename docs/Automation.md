@@ -51,7 +51,7 @@ through `script.exec` and renders them from fixed cameras (`docs/art/mood/README
 clicked in window units (what the operating system reports, so the whole path from the window to the scripts is
 exercised), widgets clicked by the name their script gives them with `ui.mark`, Lua checks and screenshots
 (`Automation/InputScript.h`). The run exits 0 when every check passed and 1 otherwise, after logging one PASS or FAIL
-line per check. One JSON object per line:
+line per check. In a window it leaves the real mouse and keyboard alone and is not touched by them. One JSON object per line:
 
 | Step | Does |
 |---|---|

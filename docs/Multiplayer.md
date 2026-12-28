@@ -24,7 +24,7 @@ trip (there and back, not one way), up to so many more each way, percent of data
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the thief: 1 2 3 and Enter for his order, E takes a thing or leaves by an exit, E held uses a stash. Esc lets
-the mouse go and a click takes it back, - = [ ] and T set how he turns ("Turning"). The screen shows the keys.
+the mouse go and a click takes it back. The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
 `--jobs` runs several at once, three processes each. Records and the report go to `out/duel/<date-time>/`.
@@ -48,7 +48,7 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 | | Thief | Guard (15% faster) |
 |---|---|---|
 | Crouch / walk / run / sprint, m/s | 1.2 / 1.6 / 3.0 / 5.0 | 1.38 / 1.84 / 3.45 / 5.75 |
-| View | turns to where the mouse points at 180 degrees a second | the same |
+| View | follows the mouse at once | the same |
 
 * **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
   chooses **(t)**); both stand for 3 s **(t)**; then he has 8 minutes. A round ends when he dies, leaves by an exit, or the time is up.
@@ -74,33 +74,28 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   judges by where he is when the blow reaches the server. See "Blows and the delay".
 * The players walk through each other **(t)**, and nobody jumps **(t)**. Sounds are the game's old ones (**(t)**: `Stage.lua`).
 
-## Turning
+## The mouse
 
-* **One speed.** The mouse moves the direction a player wants to look in; the view and the body turn there at 180 degrees a second,
-  as a turret does: no easing in or out, the same for both roles, every mouse and every hand (`Move.look`, `Rules.turn_speed`). Half
-  a turn takes a second. Up and down follow the same rule, both together at that one speed: a slanted swipe goes straight to where it
-  points. A move slower than that is followed within the tick (1/60 s), so aiming feels direct.
-* **What the hand is ahead by waits** (`Look.lua`), at most half a turn, so one swipe turns him right round, never the long way.
-  Key T makes it 45 degrees instead (the view stops soon after the hand). A gold mark shows where the view is going while it is
-  more than 4 degrees behind, at the edge of the screen when that is out of the picture.
-* **The other way stops it.** Two degrees of the hand against the turn (about a millimetre) drop what waits and the view starts back.
-  Less than that, or a tremble that comes and goes, does not.
-* **Keys.** - and = change the speed, 15 degrees a second at a time from 90 to 360, for both players at once, as the server is the one
-  that turns them. It takes that only where it was started with `turn_free` (`duel.py play`, `both`, `drive`); a match keeps the
-  server's (`--turn-speed`, game value `turn_speed`) and the screen says so. [ and ] change how far the hand goes for a full turn (20 cm
-  by default, for a mouse of 800 counts to the inch), not how fast he turns. `out/duel/turning.txt` remembers the choices.
-* **The mouse's own counts.** The system's pointer speed and acceleration do not come in: raw input on Windows, the event's
-  unaccelerated counts on macOS (`Core/RawMouse`, Lua `input.mouse_motion`). A device that reports none (some trackpads) is
-  used at the system's speed, and the screen says so. When the mouse is let go, the log says how far it went by both measures.
-* The client sends the wanted direction, the server turns the view by the same step, so no client can turn faster. Changing the speed
-  while playing may cost a small correction, as the inputs on their way were predicted at the old one.
+* **As in the game for one** (the owner, 2026-12-28: two versions with a limited speed of turning felt wrong). `Client:look` reckons like
+  `Player:update_look`: `input.mouse_delta`, 0.12 degrees a count, down to -70 and up to 45 degrees, every frame, the same for both
+  roles. No limit, no easing, no settings of its own. A test gives both the same moves and compares every frame to the last digit.
+* The client sends where he looks, and the server takes it as it comes: it is the player's own business. So the view is never
+  corrected; the server's word on where he stands moves only the body. Movement and blows use the direction in whole numbers
+  (65536 to a turn).
+* Without his senses a player's view stays; put at a start he looks as the start says.
+* **No jump** when the pointer is locked or let go, or the window comes back to the front: GLFW moves the pointer then, by up to hundreds
+  of counts, so the first move after it is taken as a new place, not a way (`Input::ForgetMousePosition`; the game for one has it too).
+* Bots turn at 180 degrees a second at most (`Bots/Keys.lua`, TURN). Nothing stops a person, or a modified client, from spinning
+  faster; a rule against that would be a decision of its own.
 
 ## How it works
 
 * **The server decides** (`Scripts/Pvp/Server.lua`). It is the same runtime without a window, 60 ticks a second by the clock.
   Clients send keys and view angles, never positions. Each tick moves each player by exactly one input, so sending more or
-  faster gains nothing; the view turns at the server's speed. An input that is not there in time is replaced by
-  the last one for a quarter of a second, then the player stands. Snapshots go out 30 times a second.
+  faster gains nothing. An input that is not there in time is replaced by
+  the last one for a quarter of a second, then the player stands. What was pressed in an input that came too late, or was
+  passed over after a stall, goes with the next one: a stutter costs steps, never a click. Snapshots go out 30 times a
+  second.
 * **One step, two places** (`Scripts/Pvp/Move.lua`, `character.simulate`, `PhysicsWorld::SimulateCharacter`). A tick of
   movement is computed from a state and an input alone, so the same code gives the same result on the server, on the client,
   and when it is played again.
@@ -144,7 +139,7 @@ the striker saw. All 24 were played to the end.
 ## The bots
 
 `Scripts/Pvp/Bots/Player.lua` plays whole matches: `Patrol.lua` as the guard, `Burglar.lua` as the thief. They press keys on a
-virtual keyboard, so speeds, turning and the network bind them as they bind a person (`--bot <module>`), and they get the same
+virtual keyboard, so speeds and the network bind them as they bind a person (`--bot <module>`), and they get the same
 snapshots.
 
 * The guard walks between the targets, stashes and exits, chases what he sees (50 degrees either side, walls in the way, all round

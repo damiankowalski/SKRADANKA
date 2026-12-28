@@ -9,11 +9,7 @@ local Rules = {
     sprint_speed = 5.0,
     crouch_speed = 1.2,
     guard_factor = 1.15,      -- the guard is this much faster at everything
-    -- The mouse moves the direction a player wants to look in; the view and the body turn there at one speed, as a turret
-    -- does, whatever the mouse and the hand (Look.lua). Degrees a second, up and round together, for both roles; the server's
-    -- game value turn_speed, within these bounds.
-    turn_speed = 180, turn_speed_min = 90, turn_speed_max = 360,
-    pitch_min = -70, pitch_max = 45,
+    pitch_min = -70, pitch_max = 45, -- degrees the view goes down and up (the same as Scripts/Player.lua)
 
     stand_height = 1.8,
     crouch_height = 1.1,
@@ -63,18 +59,8 @@ function Rules.rewind()
     local asked = tonumber(game.get("blow_rewind", Rules.blow_rewind))
     return asked and asked == asked and math.max(0, math.min(asked, Rules.blow_rewind)) or Rules.blow_rewind
 end
--- A speed of turning in whole units a tick.
-function Rules.turn_units(degrees)
-    degrees = tonumber(degrees) or Rules.turn_speed
-    if degrees ~= degrees then degrees = Rules.turn_speed end
-    return Rules.units(math.max(Rules.turn_speed_min, math.min(degrees, Rules.turn_speed_max)) * Rules.TICK)
-end
 -- Seconds as whole ticks.
 function Rules.ticks(seconds) return math.floor(seconds / Rules.TICK + 0.5) end
--- Yaws are kept over four whole turns, so that the way from the view to a wanted direction nearly half a turn off is never
--- taken for the shorter one, even when one end is a few ticks behind the other. Everything else about a yaw repeats each turn.
-Rules.SPAN = 4 * Rules.UNITS
-function Rules.way(from, to) return (to - from + Rules.SPAN // 2) % Rules.SPAN - Rules.SPAN // 2 end
 -- The shorter way round from one yaw to another, in units.
 function Rules.turn(from, to)
     local d = (to - from) % Rules.UNITS
