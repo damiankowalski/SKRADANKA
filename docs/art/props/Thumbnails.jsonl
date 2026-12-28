@@ -240,6 +240,12 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bracket_lantern.png", "width": 256, "height": 256, "camera": {"position": [200.501, 0.937, 198.803], "target": [200.0, 0.292, 200.019], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.141, 1.581, 199.018]}, "PointLight": {"Intensity": 9.681, "Range": 5.532}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [201.288, 0.722, 199.304]}, "PointLight": {"Intensity": 2.013, "Range": 4.605}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/bracket/bracket_lantern_amber.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/bracket_lantern_amber.png", "width": 256, "height": 256, "camera": {"position": [200.501, 0.937, 198.803], "target": [200.0, 0.292, 200.019], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [198.527, 2.632, 198.289]}, "PointLight": {"Intensity": 24.215, "Range": 9.49}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [202.21, 1.159, 198.78]}, "PointLight": {"Intensity": 4.759, "Range": 7.899}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/bracket/bracket_sign.glb", "CastShadows": true}}}
@@ -1301,6 +1307,108 @@
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/stove/stove_box.glb", "CastShadows": true}}}
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/stove_box.png", "width": 256, "height": 256, "camera": {"position": [201.932, 4.004, 195.308], "target": [200.0, 1.52, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [192.904, 11.11, 191.722]}, "PointLight": {"Intensity": 513.067, "Range": 45.716}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [210.645, 4.014, 194.087]}, "PointLight": {"Intensity": 97.122, "Range": 38.05}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_cloth/street_cloth_bunting_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_cloth_bunting_north.png", "width": 256, "height": 256, "camera": {"position": [204.14, 5.788, 189.948], "target": [200.0, 0.466, 200.001], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.443, 10.247, 192.354]}, "PointLight": {"Intensity": 438.375, "Range": 42.242}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.836, 3.69, 194.539]}, "PointLight": {"Intensity": 83.01, "Range": 35.159}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_cloth/street_cloth_bunting_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_cloth_bunting_south.png", "width": 256, "height": 256, "camera": {"position": [203.825, 5.329, 190.714], "target": [200.0, 0.411, 200.004], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.637, 10.173, 192.586]}, "PointLight": {"Intensity": 412.934, "Range": 40.991}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.545, 3.81, 194.707]}, "PointLight": {"Intensity": 78.203, "Range": 34.118}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_cloth/street_cloth_washing.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_cloth_washing.png", "width": 256, "height": 256, "camera": {"position": [203.712, 5.401, 190.996], "target": [200.0, 0.628, 200.01], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.668, 8.513, 194.946]}, "PointLight": {"Intensity": 192.584, "Range": 27.908}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.498, 4.181, 196.39]}, "PointLight": {"Intensity": 36.571, "Range": 23.228}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_chimney.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_chimney.png", "width": 256, "height": 256, "camera": {"position": [202.527, 5.264, 193.863], "target": [200.0, 2.015, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.889, 8.018, 195.425]}, "PointLight": {"Intensity": 173.552, "Range": 26.476}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.164, 3.908, 196.795]}, "PointLight": {"Intensity": 32.975, "Range": 22.037}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_churchyard.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_churchyard.png", "width": 256, "height": 256, "camera": {"position": [202.397, 4.935, 194.398], "target": [199.999, 1.853, 200.22], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.568, 14.639, 190.09]}, "PointLight": {"Intensity": 723.547, "Range": 54.323}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.649, 6.206, 192.901]}, "PointLight": {"Intensity": 136.889, "Range": 45.214}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_east_0.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_east_0.png", "width": 256, "height": 256, "camera": {"position": [204.919, 8.314, 187.982], "target": [200.0, 1.99, 199.928], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.569, 14.639, 190.09]}, "PointLight": {"Intensity": 723.441, "Range": 54.319}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.649, 6.207, 192.901]}, "PointLight": {"Intensity": 136.869, "Range": 45.211}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_east_1.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_east_1.png", "width": 256, "height": 256, "camera": {"position": [204.92, 8.315, 187.982], "target": [200.001, 1.991, 199.928], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.576, 14.628, 190.019]}, "PointLight": {"Intensity": 722.208, "Range": 54.272}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.638, 6.203, 192.827]}, "PointLight": {"Intensity": 136.636, "Range": 45.172}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_east_2.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_east_2.png", "width": 256, "height": 256, "camera": {"position": [204.915, 8.31, 187.913], "target": [200.001, 1.991, 199.848], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.573, 14.633, 190.095]}, "PointLight": {"Intensity": 722.789, "Range": 54.294}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.643, 6.205, 192.904]}, "PointLight": {"Intensity": 136.746, "Range": 45.191}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_east_3.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_east_3.png", "width": 256, "height": 256, "camera": {"position": [204.917, 8.312, 187.988], "target": [200.001, 1.991, 199.928], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.419, 16.892, 190.241]}, "PointLight": {"Intensity": 748.776, "Range": 55.265}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.866, 8.314, 193.101]}, "PointLight": {"Intensity": 141.656, "Range": 45.998}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_gate.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_gate.png", "width": 256, "height": 256, "camera": {"position": [205.002, 10.458, 188.097], "target": [199.998, 4.024, 200.25], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [164.802, 52.802, 158.935]}, "PointLight": {"Intensity": 12570.419, "Range": 226.75}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [252.798, 17.603, 170.668]}, "PointLight": {"Intensity": 2375.209, "Range": 188.73}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_kerb.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_kerb.png", "width": 256, "height": 256, "camera": {"position": [220.533, 26.403, 150.136], "target": [200.0, 0.004, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [193.627, 11.546, 192.596]}, "PointLight": {"Intensity": 414.265, "Range": 41.058}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [209.561, 5.173, 194.72]}, "PointLight": {"Intensity": 78.455, "Range": 34.173}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_north_house.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_north_house.png", "width": 256, "height": 256, "camera": {"position": [203.718, 6.766, 191.003], "target": [200.001, 1.986, 200.031], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.574, 14.632, 190.096]}, "PointLight": {"Intensity": 722.577, "Range": 54.286}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.641, 6.205, 192.905]}, "PointLight": {"Intensity": 136.706, "Range": 45.184}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_tavern.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_tavern.png", "width": 256, "height": 256, "camera": {"position": [204.916, 8.312, 187.99], "target": [200.0, 1.992, 199.928], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [166.129, 67.156, 160.484]}, "PointLight": {"Intensity": 11640.32, "Range": 218.198}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [250.806, 33.285, 171.774]}, "PointLight": {"Intensity": 2199.478, "Range": 181.613}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_tower.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_tower.png", "width": 256, "height": 256, "camera": {"position": [219.758, 41.753, 152.016], "target": [200.0, 16.35, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.573, 14.633, 190.095]}, "PointLight": {"Intensity": 722.789, "Range": 54.294}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.643, 6.205, 192.904]}, "PointLight": {"Intensity": 136.746, "Range": 45.191}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_west_0.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_west_0.png", "width": 256, "height": 256, "camera": {"position": [204.917, 8.312, 187.988], "target": [200.001, 1.991, 199.928], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.573, 14.631, 190.016]}, "PointLight": {"Intensity": 722.665, "Range": 54.29}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.641, 6.204, 192.825]}, "PointLight": {"Intensity": 136.723, "Range": 45.187}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_west_1.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_west_1.png", "width": 256, "height": 256, "camera": {"position": [204.916, 8.311, 187.909], "target": [200.0, 1.99, 199.848], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [191.569, 14.639, 190.09]}, "PointLight": {"Intensity": 723.441, "Range": 54.319}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [212.649, 6.207, 192.901]}, "PointLight": {"Intensity": 136.869, "Range": 45.211}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/street_stone/street_stone_west_3.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/street_stone_west_3.png", "width": 256, "height": 256, "camera": {"position": [204.92, 8.315, 187.982], "target": [200.001, 1.991, 199.928], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [197.141, 4.678, 196.665]}, "PointLight": {"Intensity": 85.107, "Range": 18.416}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.288, 1.819, 197.618]}, "PointLight": {"Intensity": 16.264, "Range": 15.329}}}

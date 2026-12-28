@@ -359,6 +359,78 @@
 			"metallic": 0.0,
 			"note": "a log burnt black"
 		},
+		"street_rubble": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.3,
+			"base_color": [0.72, 0.75, 0.78],
+			"note": "the lane's houses: rubble, stones about 0.28 m high"
+		},
+		"street_rubble_dark": {
+			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1002_mr.png",
+			"metres_per_repeat": 1.5,
+			"base_color": [1.0, 0.98, 0.95],
+			"note": "the lane's older houses and its ends: big dark stones, damp"
+		},
+		"street_rubble_mossy": {
+			"albedo": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+			"normal": "Textures/MossyStone/mossy_stone_1002_normal.png",
+			"metallic_roughness": "Textures/MossyStone/mossy_stone_1002_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [0.62, 0.62, 0.6],
+			"note": "a damp house of the lane, moss in its joints"
+		},
+		"street_dressed": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.2, 0.225, 0.26],
+			"note": "quoins, sills, the kerb and the church tower"
+		},
+		"tavern_pane": {
+			"base_color": [0.1, 0.05, 0.02],
+			"roughness": 0.3,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.33, 0.07],
+			"emissive_strength": 0.6,
+			"note": "the tavern's windows from the street: old glass with the fire behind it"
+		},
+		"amber_glass": {
+			"base_color": [0.5, 0.28, 0.1],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.4, 0.09],
+			"emissive_strength": 1.6,
+			"note": "the street lanterns' panes, warmer than horn"
+		},
+		"wool_ochre": {
+			"base_color": [0.4, 0.26, 0.08],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "faded bunting"
+		},
+		"wool_slate": {
+			"base_color": [0.1, 0.14, 0.2],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "faded bunting, a blue shirt on the line"
+		},
+		"linen_grey": {
+			"base_color": [0.4, 0.38, 0.32],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "washing on the lane's line, damp"
+		},
+		"hemp": {
+			"base_color": [0.09, 0.08, 0.06],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "cord"
+		},
 		"soot_stone": {
 			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
 			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",

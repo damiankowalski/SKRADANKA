@@ -61,9 +61,13 @@ def sources(module):
     return [module.__file__, kit / "mesh.py"] + [kit / name for name in getattr(module, "KIT", ())] + ([kit / "blender_kit.py"] if in_blender(module) else [])
 
 
-def generate(names, settings, assets, out_root, blender_executable=None):
-    """Builds the families `names` into `out_root`. Blender families need `blender_executable`."""
+def generate(names, settings, assets, out_root, blender_executable=None, built=None):
+    """Builds the families `names` into `out_root`. Blender families need `blender_executable`; `built`: what
+    blender.build_families made of them already."""
     written = []
+    in_blenders = [FAMILIES[name] for name in names if in_blender(FAMILIES[name])]
+    if built is None and blender_executable:
+        built = blender.build_families(in_blenders, settings["materials"], blender_executable)
     for name in names:
         module = FAMILIES[name]
         folder = out_root / module.FAMILY
@@ -72,11 +76,10 @@ def generate(names, settings, assets, out_root, blender_executable=None):
         if in_blender(module):
             if not blender_executable:
                 raise RuntimeError(f"{name} is built in Blender, which was not found (set $BLENDER)")
-            built = blender.build_family(module, settings["materials"], blender_executable)
             made_in = {"blender": blender.version(blender_executable)}
         for variant in module.VARIANTS:
             if in_blender(module):
-                prop, parameters = built[variant], module.VARIANTS[variant]
+                prop, parameters = built[name][variant], module.VARIANTS[variant]
             else:
                 prop, parameters = build(module, variant, settings)
             stem = f"{module.FAMILY}_{variant}"

@@ -3,7 +3,7 @@ a lantern hung from a short arm, and a sign board hung on two chains from a long
 
 Mounted on a wall: the arm reaches out along -Z (away from the wall, towards the street). Like the sconce, the pivot is
 the middle of the footprint at the foot of the prop; the wall's face is at z = `wall` (parameters) and the plate's foot
-`drop` above the pivot. The lantern's panes glow (`horn`); its light is the scene's own entity, at `light` from the
+`drop` above the pivot. The lantern's panes glow (`horn`; `lantern_amber`: the lane's, a warmer glass); its light is the scene's own entity, at `light` from the
 pivot. The sign's board is plain dark oak: the scene lays the sign's picture on its faces (Tools/BuildDemoProject.py)."""
 
 FAMILY = "bracket"
@@ -11,6 +11,7 @@ BUDGET = "furniture"
 VARIANTS = {
     # wall, drop: where the plate sits from the pivot (the middle of the footprint at the prop's lowest point).
     "lantern": {"kind": "lantern", "reach": 0.55, "wall": 0.34, "drop": 0.035, "light": [0.0, 0.21, -0.21]},
+    "lantern_amber": {"kind": "lantern", "reach": 0.55, "wall": 0.34, "drop": 0.035, "light": [0.0, 0.21, -0.21], "glass": "amber_glass"},
     "sign": {"kind": "sign", "reach": 1.25, "board": [0.9, 0.6], "wall": 0.63, "drop": 0.295, "light": None},
 }
 
@@ -38,7 +39,7 @@ class _Shifted:
         self.prop.collide(self._at(centre), half_extents)
 
 
-def build(prop, kind, reach, wall, drop, light=None, board=None):
+def build(prop, kind, reach, wall, drop, light=None, board=None, glass="horn"):
     prop = _Shifted(prop, drop, wall)
     # The back plate, two bolts, the arm out from its top and a stay under it from its foot.
     prop.box((0, PLATE[1] / 2, -PLATE[2] / 2), PLATE, "iron", lods=(0, 1, 2), name="plate")
@@ -70,7 +71,7 @@ def build(prop, kind, reach, wall, drop, light=None, board=None):
         prop.box((lx, cap_y + 0.02, lz), (0.2, 0.06, 0.2), "iron", lods=(2,), name="cap")
         body_top, body_bottom = cap_y - 0.02, cap_y - 0.3
         half = 0.085
-        prop.box((lx, (body_top + body_bottom) / 2, lz), (2 * half, body_top - body_bottom, 2 * half), "horn", lods=(0, 1, 2),
+        prop.box((lx, (body_top + body_bottom) / 2, lz), (2 * half, body_top - body_bottom, 2 * half), glass, lods=(0, 1, 2),
                  name="panes")
         for x in (-1, 1):
             for z in (-1, 1):

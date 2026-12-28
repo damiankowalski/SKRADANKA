@@ -1,6 +1,7 @@
 """PropGen tests: the mesh kit, the .glb writer and reader, the checks, and the committed props matching their
 scripts. Python's standard library only (run by CTest as Tools.PropGen, Tools/PropGen/README.md)."""
 
+import functools
 import json
 import math
 import struct
@@ -266,6 +267,17 @@ class CheckTests(unittest.TestCase):
                 problems = check.check_prop(meta, SETTINGS, ASSETS)
                 self.assertEqual(not any("not on the pivot" in p for p in problems), passes, f"{pivot} {depth}: {problems}")
 
+    def test_a_walls_facing_has_its_pivot_on_the_walls_face(self):
+        for pivot, z, passes in (("face", 0.2, True), (None, 0.2, False), ("face", 0.3, False)):  # a slab 0.5 m deep, its middle at z
+            with scratch() as folder:
+                prop = Prop(SETTINGS["materials"], 0)
+                prop.box((0, 0.5, z), (1.0, 1.0, 0.5), "wood")
+                meta = self.write_prop(folder, prop)
+                provenance = json.loads(meta.read_text(encoding="utf-8"))
+                meta.write_text(json.dumps(provenance | ({"pivot": pivot} if pivot else {})), encoding="utf-8")
+                problems = check.check_prop(meta, SETTINGS, ASSETS)
+                self.assertEqual(not any("pivot" in p for p in problems), passes, f"{pivot} {z}: {problems}")
+
     def test_a_floating_prop_off_its_pivot_fails(self):
         with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 6)
@@ -384,14 +396,19 @@ class FamilyTests(unittest.TestCase):
                     self.assertGreater(abs(along - centre), (width + manor.WINDOW[0]) / 2, f"{side}: a window in a door")
 
 
+@functools.cache
+def blender_props():
+    """Every Blender family, built once for all the tests."""
+    return blender.build_families([module for module in FAMILIES.values() if generate.in_blender(module)], SETTINGS["materials"], BLENDER)
+
+
 @unittest.skipUnless(BLENDER, "Blender is not installed: the Blender families' committed files are checked instead")
 class BlenderFamilyTests(unittest.TestCase):
     """The Blender families, built through Blender (on the owner's Mac; CI has no Blender)."""
 
     @classmethod
     def setUpClass(cls):
-        cls.built = {name: blender.build_family(FAMILIES[name], SETTINGS["materials"], BLENDER)
-                     for name, module in FAMILIES.items() if generate.in_blender(module)}
+        cls.built = blender_props()
 
     def test_bevelled_blocks_are_heavier_up_close_and_the_same_size(self):
         for name in ("arch", "vault", "column"):
@@ -495,7 +512,7 @@ class CommittedPropsTests(unittest.TestCase):
         names = [name for name, module in FAMILIES.items() if same_blender or not generate.in_blender(module)]
         with scratch() as folder:
             fresh = Path(folder) / "Assets" / "Models" / "Props"
-            generate.generate(names, SETTINGS, ASSETS, fresh, BLENDER if same_blender else None)
+            generate.generate(names, SETTINGS, ASSETS, fresh, BLENDER if same_blender else None, blender_props() if same_blender else None)
             for path in sorted(fresh.rglob("*")):
                 if path.is_dir():
                     continue

@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .mesh import Face, Part, Prop
@@ -46,6 +47,13 @@ def build_family(module, materials, executable):
             raise RuntimeError(f"Blender failed on {module.FAMILY} ({run.returncode}):\n{run.stdout[-3000:]}\n{run.stderr[-3000:]}")
         built = json.loads(result.read_text(encoding="utf-8"))
     return {variant: to_prop(built[variant], materials) for variant in module.VARIANTS}
+
+
+def build_families(modules, materials, executable, at_once=3):
+    """{family: {variant: Prop}}, a few Blenders side by side."""
+    with ThreadPoolExecutor(max_workers=at_once) as pool:
+        built = pool.map(lambda module: build_family(module, materials, executable), modules)
+        return {module.FAMILY: props for module, props in zip(modules, built)}
 
 
 def to_prop(built, materials):

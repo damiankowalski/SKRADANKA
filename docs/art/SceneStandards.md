@@ -80,6 +80,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   0.35-0.5: what stands beside it is far brighter than the wall.
 * **One cold light against the warm ones**: the moon at a window (a spot light just inside the panes, falling on the
   floor; a weak point light at a second window). Inside the `Room`, or the room keeps it out.
+* **Night outdoors is cold, its lamps are orange.** Fog that takes much lamplight (`FogScattering` above about 0.15) turns the
+  whole lane the lamps' brown; keep it low, give the fog and the shadows the cold colour, and put the moon behind what the
+  thief looks towards: wet cobbles then glitter at him.
 * **Shadows from a few lights only**: the strongest per wall and the hearth; the rest without shadows, so the frame
   stays in budget.
 * **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about
