@@ -22,7 +22,7 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -145,6 +145,8 @@ and their committed files checked.
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chamber_fireplace (burnt down to embers), chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
 | library | case_a, case_b, case_c (bookcases full of books), ladder, wing_chair, globe, reading_desk, desk_lamp, screen (a draught screen, chest high) | 120-1770 / 84-464 / 12-60 |
 | chamber | four_poster (the mayor's bed), dressing_table, washstand, clothes_horse (washing hung to dry, chest high) | 1092-4896 / 232-1312 / 24-128 |
+| taproom | floor, ceiling, beams (with corbels, knee braces, joists, the mantel and the lintels): the tavern hall's timber; dresser (full of crockery), larder and herbs (poles of hams, onions and herbs under the joists), pot (over the hearth's fire) | 428-3088 / 180-1116 / 24-192 |
+| taproom_stone (Blender) | north, south, west, east, hearth: the tavern hall's walls with real relief, their windows, the hearth | 4638-9619 / 1755-3755 / 635-1176 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
 | food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
 | loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, ledger_open, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
@@ -200,7 +202,7 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
   which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
   do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
   version; the output is the same bytes on every run.
-* **Relief** (`propgen/relief.py`, the family `masonry`): a surface sampled every 2 cm is pushed into the wall by its
+* **Relief** (`propgen/relief.py`, the families `masonry` and `taproom_stone`): a surface sampled every 2-3 cm is pushed into the wall by its
   texture's own height map (the metallic-roughness sheet's red channel), then thinned by Blender's Decimate, which keeps
   the triangles at the stones' edges. Only for a place the player stands in: about 10 times the plain piece's triangles.
   `SHARED = True` stores equal corners once, a third of the vertices.

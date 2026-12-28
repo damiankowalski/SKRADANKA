@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, manor, sconce  # noqa: E402  (the catacombs' and the manor's plans, shared with their models; a sconce's wicks)
+from families import catacomb, manor, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -3862,6 +3862,7 @@ PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "in
                  ("library", ["case_a", "case_b", "case_c", "ladder"]),
                  ("library", ["wing_chair", "globe", "reading_desk", "screen", "desk_lamp"]),
                  ("chamber", ["four_poster", "dressing_table", "washstand", "clothes_horse"]),
+                 ("taproom", ["dresser", "larder", "herbs", "pot"]),
                  ("furnishing", ["chamber_fireplace"])]
 PROP_LAB_ROW = 2.2  # metres between rows, back (-Z) to front
 
@@ -4392,28 +4393,28 @@ def build_picture_lab():
 # iron sconces on the walls. The player keeps to the hall: an invisible wall runs along the bar.
 # --------------------------------------------------------------------------------------------
 
-TAVERN_HALF = (6.0, 4.5)   # the hall's inner half sizes (x, z): its walls' room faces
-TAVERN_CEILING = 3.85      # the boards' underside; the beams hang 0.25 m below
+TAVERN_HALF = taproom_stone.HALF   # the hall's inner half sizes (x, z): its walls' room faces
+TAVERN_CEILING = taproom_stone.CEILING  # the boards' underside; the beams hang 0.25 m below
 TAVERN_WALL = 0.3
-TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
+TAVERN_DOOR = taproom_stone.DOOR  # the south door's middle (x), width and height
 # Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
 # the ceiling (the owner, 2026-12-17: dust where no broom reaches).
-TAVERN_GRIME = (0.6, 0.7)
+TAVERN_GRIME = (0.7, 1.0)
 # The hall's bounce light (RoomComponent::Bounce). Traced light keeps the corners dark, so it can lift the people, the
 # bar and the shelves out of black (the owner, 2026-12-22; spread evenly, 0.3 flattened the room and 0.15 was the most).
-TAVERN_BOUNCE = 0.3
+TAVERN_BOUNCE = 0.22
 # Soot over a torch (DecalComponent): a patchy dark smudge on the wall, from the flame to the beams.
 TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "Strength": 0.9, "Softness": 0.45,
                "Breakup": 0.45, "NoiseScale": 0.1}
-# Parallax occlusion (MaterialComponent::Parallax, in texture repeats): the stones stand about 5 cm out of their mortar
-# (a 1.6 m tile), the boards about 1 cm out of their gaps (a 1 m tile).
+# Parallax occlusion (MaterialComponent::Parallax, in texture repeats) for the street's stone boxes: the stones stand
+# about 5 cm out of their mortar (a 1.6 m tile).
 TAVERN_PARALLAX_STONE = 0.03
-TAVERN_PARALLAX_PLANKS = 0.01
-TAVERN_STONE_TILE = 1.6    # metres of wall one repeat of the stone texture covers (stones about 0.35 m high)
 TAVERN_BAR_X = 3.6         # the bar's middle line (it runs along Z)
-TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up
-    ("north", -1.75, True), ("north", 1.75, False), ("west", -1.6, True), ("west", 2.0, False), ("east", -1.2, True),
-    ("east", 2.4, False), ("south", 1.6, True)]
+TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up. Few, between the beams'
+    # corbels, so that darkness lies between the pools of light (seven, till package 4, lit the whole hall alike).
+    ("west", 2.0, True), ("east", -2.0, True), ("east", 2.2, False)]
+TAVERN_CANDLELIGHT = [1.0, 0.62, 0.3]
+TAVERN_CANDLE = {"Color": TAVERN_CANDLELIGHT, "Range": 3.8, "SourceRadius": 0.4}  # a candle on a table
 # A cloak hangs from the shoulders to the knees and follows the legs (it is skinned to the thighs): seated, it falls
 # through the seat. Seated customers wear their hoods without one.
 HOODED_NO_CLOAK = male("Peasant", "Ranger_Head_Hood")
@@ -4429,58 +4430,45 @@ SIT_BACK = 0.3             # how far behind its feet a seated character's seat i
 SIT_HEIGHT = 0.5           # the seat's height in Sitting_Idle, its feet on the floor
 
 
-def tavern_wall_box(doc, name, centre, size, along):
-    """One piece of the hall's walls: rubble stone from the floor to the beams (the owner, 2026-12-17: stone all the way,
-    no panelling against plaster). `along` is the axis the piece runs along ("x" or "z")."""
-    sx, sy, sz = size
-    length = sx if along == "x" else sz
-    box(doc, name, centre, size, (0.2, 0.2, 0.2), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.72, (length / TAVERN_STONE_TILE, sy / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-
-
 def tavern_shell(doc):
-    """Floor, walls (the south one round the door), ceiling boards and the beams under them."""
+    """Floor, walls (the south one round the door) and ceiling: plain boxes that stop bodies and eyes, drawn by PropGen's
+    taproom (timber) and taproom_stone (rubble stone from the floor to the beams: the owner, 2026-12-17, wants stone all
+    the way, no panelling against plaster)."""
     hx, hz = TAVERN_HALF
-    t = TAVERN_WALL
-    box(doc, "Tavern_Floor", (0, -0.5, 0), (2 * hx + 2 * t, 1, 2 * hz + 2 * t), (0.3, 0.3, 0.3), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1000", 0.62, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
-    h = TAVERN_CEILING
-    box(doc, "Tavern_Ceiling", (0, h + 0.1, 0), (2 * hx + 2 * t, 0.2, 2 * hz + 2 * t), (0.2, 0.15, 0.1), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.7, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
-    tavern_wall_box(doc, "Tavern_WallNorth", (0, h / 2, -hz - t / 2), (2 * hx + 2 * t, h, t), "x")
-    tavern_wall_box(doc, "Tavern_WallWest", (-hx - t / 2, h / 2, 0), (t, h, 2 * hz), "z")
-    tavern_wall_box(doc, "Tavern_WallEast", (hx + t / 2, h / 2, 0), (t, h, 2 * hz), "z")
+    t, h = TAVERN_WALL, TAVERN_CEILING
     door_x, door_width, door_height = TAVERN_DOOR
     left, right = door_x - door_width / 2, door_x + door_width / 2
-    tavern_wall_box(doc, "Tavern_WallSouthWest", ((-hx - t + left) / 2, h / 2, hz + t / 2), (left + hx + t, h, t), "x")
-    tavern_wall_box(doc, "Tavern_WallSouthEast", ((right + hx + t) / 2, h / 2, hz + t / 2), (hx + t - right, h, t), "x")
-    tavern_wall_box(doc, "Tavern_Lintel", (door_x, (door_height + h) / 2, hz + t / 2), (door_width, h - door_height, t), "x")
+    for name, centre, size, surface in (
+            ("Floor", (0, -0.5, 0), (2 * hx + 2 * t, 1, 2 * hz + 2 * t), "Wood"),
+            ("Ceiling", (0, h + 0.1, 0), (2 * hx + 2 * t, 0.2, 2 * hz + 2 * t), "Wood"),
+            ("WallNorth", (0, h / 2, -hz - t / 2), (2 * hx + 2 * t, h, t), "Stone"),
+            ("WallWest", (-hx - t / 2, h / 2, 0), (t, h, 2 * hz), "Stone"),
+            ("WallEast", (hx + t / 2, h / 2, 0), (t, h, 2 * hz), "Stone"),
+            ("WallSouthWest", ((-hx - t + left) / 2, h / 2, hz + t / 2), (left + hx + t, h, t), "Stone"),
+            ("WallSouthEast", ((right + hx + t) / 2, h / 2, hz + t / 2), (hx + t - right, h, t), "Stone"),
+            ("Lintel", (door_x, (door_height + h) / 2, hz + t / 2), (door_width, h - door_height, t), "Stone")):
+        albedo = (0.16, 0.11, 0.07) if surface == "Wood" else (0.2, 0.2, 0.18)
+        box(doc, f"Tavern_{name}", centre, size, albedo, surface=surface)
+        drawn_elsewhere(tagged(doc, f"Tavern_{name}"), albedo)
+    mesh_only(doc, "Tavern_FloorBoards", ("taproom", "floor"), (0, 0, 0), shadows=False)
+    mesh_only(doc, "Tavern_CeilingBoards", ("taproom", "ceiling"), (0, h, 0), shadows=False)
+    mesh_only(doc, "Tavern_Beams", ("taproom", "beams"), (0, round(taproom.BASE, 3), 0))
+    for piece in ("north", "south", "west", "east"):
+        x, z = taproom_stone.origin(piece)
+        mesh_only(doc, f"Tavern_Stones_{piece}", ("taproom_stone", piece), (x, 0, z), shadows=False)
     # The door: closed (the night outside is not part of the place), in a dark oak frame.
     door = add_prop(doc, "door", "house", (door_x, 0, hz + t / 2), name="Tavern_Door")
     # F at the door takes the thief out into the street (Scripts/World/Passage.lua; Scenes/Street.pscene).
     doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
         "scene": "Scenes/Street.pscene", "arrival": "FromTavern", "prompt": "go out into the street"}})
-    oak = (0.12, 0.08, 0.05)
+    # The frame is as deep as the wall and the night stands behind it: the stones' model is a face without a thickness.
+    oak = tiled_material("Textures/Planks/planks_1002", 0.6, (0.12, 1.0))
     for side in (-1, 1):
-        box(doc, f"Tavern_DoorJamb{side + 1}", (door_x + side * (door_width / 2 + 0.06), door_height / 2, hz + 0.02),
-            (0.12, door_height, 0.1), oak, collider=False)
-    box(doc, "Tavern_DoorHead", (door_x, door_height + 0.08, hz + 0.02), (door_width + 0.24, 0.16, 0.1), oak, collider=False)
-    # The beams across the hall, two 6 m lengths end to end, a wall plate under the ceiling along the long walls.
-    beam_y = round(h - prop_provenance("beam", "ceiling_6m")["bounds"]["max"][1], 3)
-    for index, z in enumerate((-3.0, -1.0, 1.0, 3.0)):
-        for x in (-3.0, 3.0):
-            add_prop(doc, "beam", "ceiling_6m", (x, beam_y, z), name=f"Tavern_Beam{index}_{'W' if x < 0 else 'E'}")
-    for side, name in ((-1, "North"), (1, "South")):
-        box(doc, f"Tavern_WallPlate{name}", (0, h - 0.11, side * (hz - 0.09)), (2 * hx, 0.22, 0.18), oak, collider=False,
-            mat=tiled_material("Textures/Planks/planks_1002", 0.6, (6, 0.2), TAVERN_PARALLAX_PLANKS))
-    # A window in the north wall: night behind old glass, a dark frame and a cross bar.
-    wx, wy, wz = 2.4, 1.75, -hz + 0.01
-    box(doc, "Tavern_WindowGlass", (wx, wy, wz), (0.9, 1.0, 0.02), (0.05, 0.07, 0.12), emissive=0.1,
-        emissive_color=(0.35, 0.45, 0.8), collider=False)
-    for name, position, size in (("Top", (0, 0.54, 0), (1.06, 0.08, 0.1)), ("Bottom", (0, -0.54, 0), (1.06, 0.08, 0.14)),
-                                 ("Left", (-0.49, 0, 0), (0.08, 1.0, 0.1)), ("Right", (0.49, 0, 0), (0.08, 1.0, 0.1)),
-                                 ("Cross", (0, 0, 0), (0.04, 1.0, 0.05)), ("Bar", (0, 0.1, 0), (0.9, 0.04, 0.05))):
-        box(doc, f"Tavern_Window{name}", (wx + position[0], wy + position[1], wz + 0.04), size, oak, collider=False)
+        box(doc, f"Tavern_DoorJamb{side + 1}", (door_x + side * (door_width / 2 + 0.05), door_height / 2, hz + t / 2 - 0.02),
+            (0.14, door_height, t + 0.06), (0.12, 0.08, 0.05), collider=False, mat=oak)
+    box(doc, "Tavern_DoorHead", (door_x, door_height + 0.07, hz + t / 2 - 0.02), (door_width + 0.4, 0.2, t + 0.08), (0.12, 0.08, 0.05), collider=False,
+        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1.0, 0.12)))
+    box(doc, "Tavern_DoorNight", (door_x, door_height / 2, hz + t + 0.06), (door_width + 0.4, door_height + 0.3, 0.02), (0.01, 0.01, 0.012), collider=False)
     # Straw tramped in by the door.
     for index, (x, z, yaw, size) in enumerate(((-4.1, 3.7, 12, (1.5, 1.0)), (-3.4, 2.9, -20, (0.9, 0.7)))):
         doc.add(f"Tavern_Straw{index}", Transform=transform((x, 0.004, z), (0, yaw, 0), scale=(size[0], 0.008, size[1])),
@@ -4489,59 +4477,58 @@ def tavern_shell(doc):
 
 
 def tavern_hearth(doc):
-    """The hearth in the north wall: stone jambs and a mantel under a plastered chimney breast, a fire on the
-    hearthstone between them, its light and its sound."""
-    hz = TAVERN_HALF[1]
-    h = TAVERN_CEILING
-    # Stones at the wall's size: one repeat per TAVERN_STONE_TILE metres (a box gets one repeat count for all its faces:
-    # the jambs' by their inner face, the one the fire lights).
-    stone = tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (0.7 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
-    for side in (-1, 1):
-        box(doc, f"Tavern_HearthJamb{side + 1}", (side * 0.85, 0.65, -hz + 0.35), (0.4, 1.3, 0.7), (0.3, 0.3, 0.3),
-            surface="Stone", mat=stone)
-    box(doc, "Tavern_HearthMantel", (0, 1.42, -hz + 0.38), (2.2, 0.24, 0.76), (0.15, 0.1, 0.06), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1, 0.2), TAVERN_PARALLAX_PLANKS))
-    # The chimney breast stands only 0.12 m out of the wall: the torches either side (their flames 0.33 m out) light its
-    # face from the side, as they light the wall; a deeper breast hides its face from them and reads as a dark slab.
-    box(doc, "Tavern_HearthBreast", (0, (1.54 + h) / 2, -hz + 0.06), (1.9, h - 1.54, 0.12), (0.3, 0.3, 0.3),
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.9 / TAVERN_STONE_TILE, (h - 1.54) / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-    box(doc, "Tavern_HearthStone", (0, 0.06, -hz + 0.55), (2.4, 0.12, 1.1), (0.3, 0.3, 0.3), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (2.4 / TAVERN_STONE_TILE, 1.1 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-    # The firebox: the same stones, blackened by soot but still stones (the owner, 2026-12-17: an untextured black back
-    # darker than the wall beside the fire read as false), lit from inside by the fire's glow below.
-    soot = tiled_material("Textures/StoneWall/stone_wall_1002", 0.3, (1.3 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
-    box(doc, "Tavern_HearthBack", (0, 0.7, -hz + 0.02), (1.3, 1.3, 0.04), (0.1, 0.1, 0.1), collider=False, mat=soot)
-    for side in (-1, 1):
-        box(doc, f"Tavern_HearthSoot{side + 1}", (side * 0.645, 0.65, -hz + 0.35), (0.01, 1.3, 0.7), (0.1, 0.1, 0.1),
-            collider=False, mat=soot)
-    box(doc, "Tavern_HearthSootTop", (0, 1.295, -hz + 0.35), (1.3, 0.01, 0.7), (0.012, 0.01, 0.008), collider=False, roughness=1.0)
-    for index, (x, yaw) in enumerate(((-0.12, 80), (0.14, 100))):
-        doc.add(f"Tavern_Log{index}", Transform=transform((x, 0.2, -hz + 0.38), (90, yaw, 0), scale=(0.13, 0.7, 0.13)),
-                Mesh={"Mesh": "builtin:cylinder"}, Material=material((0.025, 0.015, 0.01), roughness=1.0, emissive=0.12,
-                                                                     emissive_color=(1.0, 0.35, 0.08)))
-    # On the mantel: two candlesticks lighting the chimney breast from below (the torches hang behind its face's plane
-    # and cannot light it: without them it is a flat dark slab), a jug and a tankard between them.
-    shelf_top, shelf_z = 1.54, round(-hz + 0.68, 3)
+    """The hearth in the north wall (PropGen taproom_stone): dressed jambs under an oak mantel, a tapering breast, a pot over
+    the fire; its light and its sound. The boxes only stop bodies and eyes."""
+    hz, h = TAVERN_HALF[1], TAVERN_CEILING
+    grey, oak = (0.2, 0.2, 0.18), (0.12, 0.08, 0.05)
+    for name, centre, size, surface, albedo in (
+            ("Jamb0", (-0.85, 0.65, -hz + 0.34), (0.4, 1.3, 0.68), "Stone", grey),
+            ("Jamb2", (0.85, 0.65, -hz + 0.34), (0.4, 1.3, 0.68), "Stone", grey),
+            ("Mantel", (0, 1.42, -hz + 0.38), (2.24, 0.24, 0.76), "Wood", oak),
+            ("Breast", (0, (1.54 + h) / 2, -hz + 0.13), (1.6, h - 1.54, 0.26), "Stone", grey),
+            ("Stone", (0, 0.06, -hz + 0.55), (2.4, 0.12, 1.1), "Stone", grey)):
+        box(doc, f"Tavern_Hearth{name}", centre, size, albedo, surface=surface)
+        drawn_elsewhere(tagged(doc, f"Tavern_Hearth{name}"), albedo)
+    x, z = taproom_stone.origin("hearth")
+    mesh_only(doc, "Tavern_Hearth", ("taproom_stone", "hearth"), (x, 0, z))
+    mesh_only(doc, "Tavern_HearthPot", ("taproom", "pot"), (0, 0.72, -hz + 0.36), shadows=False)
+    for index, (x, y, yaw, thick) in enumerate(((-0.12, 0.19, 80, 0.13), (0.14, 0.19, 100, 0.12), (0.02, 0.28, 62, 0.1))):
+        doc.add(f"Tavern_Log{index}", Transform=transform((x, y, -hz + 0.38), (90, yaw, 0), scale=(thick, 0.7, thick)),
+                Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
+                Material=material((0.025, 0.015, 0.01), roughness=1.0, emissive=0.12, emissive_color=(1.0, 0.35, 0.08)))
+    # On the mantel: two candlesticks, a jug and a tankard between them.
+    shelf_top, shelf_z = taproom_stone.MANTEL, round(-hz + 0.62, 3)
     stick = prop_provenance("candlestick", "table")["bounds"]["max"][1]
-    for index, x in enumerate((-0.82, 0.82)):
+    for index, x in enumerate((-0.86, 0.78)):
         candle = add_prop(doc, "candlestick", "table", (x, shelf_top, shelf_z), name=f"Tavern_MantelCandle{index}", shadows=False)
         flame = doc.add("Flame", candle, Transform=transform((0, stick + 0.005, 0)),
                         Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
         doc.add("Light", flame, Transform=transform((0, 0.075, 0.06)),
-                PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": 1.6, "Range": 2.6, "Flicker": 0.12, "CastShadows": False})
-    add_prop(doc, "pottery", "jug", (-0.35, shelf_top, shelf_z), yaw=200, name="Tavern_MantelJug")
-    add_prop(doc, "tankard", "pewter", (0.3, shelf_top, shelf_z), yaw=150, name="Tavern_MantelTankard")
+                PointLight={"Color": TAVERN_CANDLELIGHT, "Intensity": 1.5, "Range": 2.8, "Flicker": 0.12, "CastShadows": False, "SourceRadius": 0.4})
+    set_out(doc, "Tavern_Mantel", shelf_top, (("pottery", "jug", -0.42, shelf_z, 200), ("tankard", "pewter", 0.3, shelf_z, 150)))
     fire = doc.add("Tavern_HearthFire", Transform=transform((0, 0.22, -hz + 0.38)),
-            Flame={"Height": 0.62, "Radius": 0.3, "Intensity": 6.0},
+            Flame={"Height": 0.58, "Radius": 0.3, "Intensity": 6.0},
             StimSource={"Stim": "Fire", "Delivery": "Continuous", "Radius": 0.5, "Intensity": 1.0},
             AudioSource={"Clip": "Audio/Generated/Fire_02.wav", "Loop": True, "PlayOnStart": True, "Spatial": True,
                          "Volume": 0.8, "MinDistance": 1.5, "MaxDistance": 14.0})
     # The fire's light stands at the firebox's mouth: from inside it would only burn the firebox's walls white.
     doc.add("Light", fire, Transform=transform((0, 0.3, 0.95)),
-            PointLight={"Color": [1.0, 0.5, 0.2], "Intensity": 10.0, "Range": 9.0, "Flicker": 0.22, "CastShadows": True})
+            PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": 13.0, "Range": 9.0, "Flicker": 0.22, "CastShadows": True})
     # The glow inside the firebox: weak and short, so the sooted stones show without burning white.
     doc.add("Glow", fire, Transform=transform((0, 0.38, -0.05)),
-            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.8, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+
+
+def tavern_night(doc):
+    """The hall's cold light (the concept art's, against all the fire's): the moon through the south window onto the boards
+    under it, a thin edge of it at the north window. Inside the room: a Room keeps the lamps outside it out."""
+    hz = TAVERN_HALF[1]
+    top = taproom_stone.WINDOW[2] + taproom_stone.WINDOW[1]
+    south, north = taproom_stone.WINDOWS["south"][0], taproom_stone.WINDOWS["north"][0]
+    doc.add("Tavern_MoonSouth", Transform=transform((south, top - 0.1, hz - 0.06), (-52, 0, 0)),
+            SpotLight={"Color": list(CRYPT_MOON), "Intensity": 45.0, "Range": 6.0, "InnerAngle": 12.0, "OuterAngle": 34.0, "CastShadows": False})
+    doc.add("Tavern_MoonNorth", Transform=transform((north, 1.75, -hz + 0.3)),
+            PointLight={"Color": list(CRYPT_MOON), "Intensity": 1.1, "Range": 2.2, "CastShadows": False, "SourceRadius": 0.4})
 
 
 def tavern_bar(doc):
@@ -4567,18 +4554,13 @@ def tavern_bar(doc):
     # Behind the bar: the great cask against the wall at the north end, a shelf of crockery, the barmaid.
     cask = prop_provenance("cask", "great")["bounds"]
     add_prop(doc, "cask", "great", (round(hx - 0.04 - cask["max"][2], 3), 0, -3.3), yaw=90, name="Tavern_CaskGreat")
-    shelf = prop_provenance("shelf", "kitchen")["bounds"]
-    add_prop(doc, "shelf", "kitchen", (round(hx - 0.01 - shelf["max"][2], 3), 0, 0.9), yaw=90, name="Tavern_Shelf")
-    # Crockery and bottles on the shelf's boards (Tools/PropGen/families/shelf.py: boards every 0.42 m from 0.08 m).
-    sx = round(hx - 0.01 - shelf["max"][2], 3)
-    for index, (family, variant, level, z) in enumerate((
-            ("pottery", "jug", 0.5, 0.6), ("pottery", "jug", 0.5, 1.15), ("pottery", "bowl", 0.5, 0.88), ("pottery", "bowl", 0.92, 0.6),
-            ("pottery", "mug", 0.92, 0.85), ("pottery", "mug", 0.92, 1.0), ("tankard", "pewter", 0.92, 1.25),
-            ("bottle", "wine", 1.34, 0.55), ("bottle", "tall", 1.34, 0.7), ("bottle", "squat", 1.34, 0.9),
-            ("bottle", "wine", 1.34, 1.1), ("pottery", "jug", 1.34, 1.27))):
-        add_prop(doc, family, variant, (sx, level + 0.0125, z), yaw=90, name=f"Tavern_Shelf_{family}_{index}")
-    # The storage jar is taller than a shelf's gap and deeper than its boards: on the floor beside it.
-    add_prop(doc, "pottery", "storage_jar", (5.7, 0, 1.85), name="Tavern_StorageJar")
+    dresser = prop_provenance("taproom", "dresser")["bounds"]
+    add_prop(doc, "taproom", "dresser", (round(hx - 0.01 - dresser["max"][2], 3), 0, 0.2), yaw=90, name="Tavern_Dresser")
+    add_prop(doc, "pottery", "storage_jar", (5.7, 0, 1.55), name="Tavern_StorageJar")
+    # Hams, sausages, onions and herbs on a pole under the joists over the counter, herbs drying near the fire.
+    for name, variant, x, z in (("Tavern_Larder", "larder", 3.5625, 0.0), ("Tavern_Herbs", "herbs", -1.425, -2.0)):
+        hung = prop_provenance("taproom", variant)["bounds"]["max"][1]
+        mesh_only(doc, name, ("taproom", variant), (x, round(TAVERN_CEILING - 0.13 - hung, 3), z), yaw=90)
     barmaid = doc.add("Barmaid", Transform=transform((bx + 0.95, 0, -0.35), (0, 90, 0)),
                       CapsuleCollider={"Radius": 0.35, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
     character_model(doc, barmaid, BARMAID, face="barmaid", clip="Idle_Talking", speed=0.85)
@@ -4591,16 +4573,18 @@ def tavern_bar(doc):
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
 
-def tavern_candle(doc, name, position, cluster=False, shadows=False, high=False):
-    """A candle (or a cluster of three) on a table: its flame, a small warm light; high: its shadow on High only."""
+def tavern_candle(doc, name, position, cluster=False, shadows=False, high=False, light=None):
+    """A candle (or a cluster of three) on a table: its flame, a small warm light (`light`: another than the hall's); high:
+    its shadow on High only."""
     variant = "cluster" if cluster else "stub"
     candle = add_prop(doc, "candle", variant, position, name=name, shadows=False)
     height = prop_provenance("candle", variant)["bounds"]["max"][1]
     flame = doc.add("Flame", candle, Transform=transform((0, height + 0.005, 0)),
                     Flame={"Height": 0.07 if not cluster else 0.08, "Radius": 0.014 if not cluster else 0.03, "Intensity": 4.0})
     # The light at the flame's tip, clear of the candle's own collision.
+    light = light or TAVERN_CANDLE
     doc.add("Light", flame, Transform=transform((0, 0.075, 0)),
-            PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": 2.2 if not cluster else 3.2, "Range": 3.6, "Flicker": 0.12,
+            PointLight={"Color": light["Color"], "Intensity": 2.4 if not cluster else 3.2, **light, "Flicker": 0.12,
                         **(flame_shadows(shadows) if high or shadows else {"CastShadows": False})})
     return candle
 
@@ -4621,10 +4605,10 @@ def tavern_tables(doc):
     small = prop_provenance("table", "small")["bounds"]["max"][1]
     laid = [  # (table top, x, z, family, variant, yaw)
         (kitchen, -1.6, -1.6, None, None, 0), (kitchen, -2.15, -1.78, "tankard", "wood", 160),
-        (kitchen, -1.12, -1.42, "tankard", "pewter", 20), (kitchen, -1.3, -1.75, "tableware", "trencher", 0),
+        (kitchen, -1.12, -1.42, "tankard", "pewter", 20), (kitchen, -1.36, -1.78, "food", "roast", 25), (kitchen, -1.92, -1.4, "food", "loaf", -30),
         (kitchen, -0.98, -1.75, "pottery", "jug", 0),
         (kitchen, -1.6, 1.7, None, None, 0), (kitchen, -1.15, 1.52, "tankard", "wood", 200),
-        (kitchen, -2.05, 1.9, "tankard", "wood", -10), (kitchen, -2.3, 1.55, "tableware", "plate", 0),
+        (kitchen, -2.05, 1.9, "tankard", "wood", -10), (kitchen, -2.2, 1.55, "food", "cheese", 70), (kitchen, -1.42, 1.95, "food", "loaf", 15),
         (kitchen, -0.95, 1.85, "bottle", "squat", 0),
         (small, 1.7, -2.7, None, None, 0), (small, 1.45, -2.72, "tankard", "pewter", 260),
         (small, 1.7, 2.6, None, None, 0), (small, 1.9, 2.5, "tankard", "wood", 80), (small, 1.55, 2.75, "pottery", "mug", 0)]
@@ -4635,6 +4619,15 @@ def tavern_tables(doc):
             tavern_candle(doc, f"Tavern_Candle{index}", (x, top, z), shadows=index == 0, high=top == small)
         else:
             add_prop(doc, family, variant, (x, top, z), yaw=yaw, name=f"Tavern_{family}_{index}")
+
+
+def tavern_stores(doc):
+    """Along the west wall, by the torch: what did not fit behind the bar, and a river in an oak frame over it."""
+    hx = TAVERN_HALF[0]
+    for index, (family, variant, x, z, yaw) in enumerate((("barrel", "water", 0.36, 0.35, 0), ("barrel", "keg", 0.3, -0.25, 30), ("sack", "grain", 0.42, 1.05, 80),
+                                                          ("crate", "small", 0.4, -0.95, 8), ("basket", "round", 0.4, -1.6, 0))):
+        add_prop(doc, family, variant, (round(-hx + x, 3), 0, z), yaw=yaw, name=f"Tavern_Store{index}")
+    add_picture(doc, "heron_river", (-hx + 0.004, 1.45, -0.05), yaw=-90.0, name="Tavern_Picture")
 
 
 def tavern_customers(doc):
@@ -4666,6 +4659,8 @@ def tavern_machinery(doc):
          shadows=False)
     lamp(doc, "Tavern_StoveGlow", (-2.95, 0.35, -3.6), intensity=1.4, light_range=2.6, colour=(1.0, 0.42, 0.12), glow=False,
          shadows=False)
+    # Candles beside it: the copper shines by what it mirrors.
+    candle_sconce(doc, "Tavern_StillCandles", (-hx, 1.45, -2.35), -90, intensity=2.0, light_range=3.4)
     doc.add("Tavern_Steam", Transform=transform((-4.6, 2.35, -3.95)),
             FogVolume={"Shape": "Sphere", "HalfExtents": [0.55, 0.7, 0.45], "Density": 0.9, "EdgeFade": 0.5,
                        "Color": [0.9, 0.9, 0.95]})
@@ -4684,7 +4679,7 @@ def tavern_torches(doc):
             x, z = wx + (out if wall == "west" else -out), along
         sconce = add_prop(doc, "sconce", "torch", (x, 1.55, z), yaw=yaw, name=f"Tavern_Torch{index}", shadows=False)
         doc.add("Flame", sconce, Transform=transform((0, 0.84, 0.2)), Flame={"Height": 0.38, "Radius": 0.08, "Intensity": 4.0},
-                PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 6.0, "Range": 7.5, "Flicker": 0.18, **flame_shadows(shadows)})
+                PointLight={"Color": [1.0, 0.52, 0.22], "Intensity": 5.0, "Range": 6.5, "Flicker": 0.18, "SourceRadius": 0.5, **flame_shadows(shadows)})
         # The torch's soot on the wall above it, widening as it rises (DecalComponent).
         doc.add(f"Tavern_TorchSoot{index}", Transform=transform((x if wall in ("north", "south") else wx, 2.95,
                                                                    z if wall in ("west", "east") else wz), (0, yaw, 0)),
@@ -4720,10 +4715,16 @@ def build_tavern():
             FogVolume={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "Density": 0.006, "EdgeFade": 0.3, "Color": [1.0, 0.9, 0.8]})
     doc.add("Tavern_SmokeUnderBeams", Transform=transform((0, TAVERN_CEILING - 0.4, -1.0)),
             FogVolume={"HalfExtents": [hx, 0.45, hz - 1.0], "Density": 0.025, "EdgeFade": 0.4, "Color": [0.9, 0.85, 0.8]})
+    # The picture's look (as in the crypt): deeper creases, more contrast, a glow round the flames.
+    doc.add("Tavern_Look", Transform=transform((0, TAVERN_CEILING / 2, 0)),
+            LookVolume={"HalfExtents": [hx + 1, TAVERN_CEILING, hz + 1], "EdgeFade": 0.5, "Contrast": 1.08, "Vignette": 0.2, "BloomIntensity": 0.07,
+                        "SSAOIntensity": 1.4, "SSAODirect": 0.7})
     tavern_shell(doc)
     tavern_hearth(doc)
+    tavern_night(doc)
     tavern_bar(doc)
     tavern_tables(doc)
+    tavern_stores(doc)
     tavern_customers(doc)
     tavern_machinery(doc)
     tavern_torches(doc)
@@ -4906,7 +4907,7 @@ def street_crypt_door(doc):
     add_readable(doc, "SextonsNotice", (face - side * 0.012, 1.55, z + 1.1), 90.0 if side > 0 else -90.0, "notice",
                  SEXTONS_NOTICE, "The sexton")
     # On the door's other side: a planter stands under the notice.
-    tavern_candle(doc, "Street_CryptCandles", (face - side * 0.3, 0.01, z - 1.0), cluster=True)
+    tavern_candle(doc, "Street_CryptCandles", (face - side * 0.3, 0.01, z - 1.0), cluster=True, light={"Color": [1.0, 0.68, 0.36], "Range": 3.6})
     # The votive lamp: red glass on a short bracket over the door, just under the cross; no shadow map.
     doc.add("Street_CryptLamp", Transform=transform((face - side * 0.3, 2.5, z), scale=(0.09, 0.14, 0.09)),
             Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},

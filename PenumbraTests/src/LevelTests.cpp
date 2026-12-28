@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <array>
 #include <set>
+#include <tuple>
 #include <unordered_set>
 
 using namespace Penumbra;
@@ -782,13 +783,13 @@ TEST_SUITE("World")
 			});
 	}
 
-	TEST_CASE("Tavern: a hall lit by torches, candles and the hearth; the stout barmaid behind the bar, customers seated; the bar keeps the thief out")
+	TEST_CASE("Tavern: a hall lit by the hearth, candles and a few torches, the moon at its windows; the stout barmaid behind the bar, customers seated; the bar keeps the thief out")
 	{
 		Level tavern("Scenes/Tavern.pscene");
 		tavern.Run(0.5f);
 		Scene& scene = tavern.SceneInstance;
-		// Every flame is lit and brings its light (on itself or on a child: a candle's at its flame's tip, the hearth's at
-		// the firebox's mouth).
+		// Every flame is lit and brings its light (on itself, on a child: a candle's at its flame's tip, the hearth's at the
+		// firebox's mouth, or beside it: the two candles of a wall plate share one).
 		int torches = 0, candles = 0, flames = 0;
 		for (entt::entity handle : scene.GetRegistry().view<FlameComponent>())
 		{
@@ -804,6 +805,9 @@ TEST_SUITE("World")
 			bool lit = flame.HasComponent<PointLightComponent>();
 			for (Entity child : flame.GetChildren())
 				lit = lit || child.HasComponent<PointLightComponent>();
+			if (!lit && flame.GetParent())
+				for (Entity beside : flame.GetParent().GetChildren())
+					lit = lit || beside.HasComponent<PointLightComponent>();
 			CHECK(lit);
 		}
 		// The music: a playlist of every accepted track, starting on one of them.
@@ -815,9 +819,13 @@ TEST_SUITE("World")
 		const std::string& playing = music.GetComponent<AudioSourceComponent>().Clip;
 		CHECK(playing.find("TavernMusic_") != std::string::npos);
 		CHECK(clips.find(playing) != std::string::npos);
-		CHECK(torches == 7);
-		CHECK(candles >= 5);
+		CHECK(torches == 3);
+		CHECK(candles >= 8);
 		CHECK(flames == torches + candles + 1);
+		// Against all the fire, the moon: a cold light through the south window, onto the boards under it.
+		const Entity moon = tavern.Entity("Tavern_MoonSouth");
+		REQUIRE(moon.HasComponent<SpotLightComponent>());
+		CHECK(moon.GetComponent<SpotLightComponent>().Color.b > 2.0f * moon.GetComponent<SpotLightComponent>().Color.r);
 		// One room bounds every lamp; its sky light is next to none (night, one small window).
 		REQUIRE(tavern.Entity("Tavern_Room").HasComponent<RoomComponent>());
 		CHECK(tavern.Entity("Tavern_Room").GetComponent<RoomComponent>().SkyLight < 0.1f);
@@ -873,6 +881,20 @@ TEST_SUITE("World")
 			tavern.Run(3.0f);
 			Input::SetKeyState(Key::W, false);
 			CHECK(tavern.Position("Player").x < bar.x + 0.1f);
+		}
+		// The walls are models over plain boxes: the thief stops at the stones' faces, and before the hearth's fire.
+		for (const auto& [spot, yaw, axis, limit] : { std::tuple{ "vec3(-4.8, 0.05, 1.7)", 90, 0, -6.0f }, std::tuple{ "vec3(-3.8, 0.05, -3.2)", 0, 2, -4.5f },
+				 std::tuple{ "vec3(0.6, 0.05, 3.6)", 180, 2, 4.5f }, std::tuple{ "vec3(-0.85, 0.05, -2.9)", 0, 2, -3.82f } })
+		{
+			CAPTURE(spot);
+			tavern.Lua("local p = scene.find('Player'); p:set_position(" + std::string(spot) + "); p:script().yaw = " + std::to_string(yaw));
+			tavern.Run(0.3f);
+			Input::SetKeyState(Key::W, true);
+			tavern.Run(1.5f);
+			Input::SetKeyState(Key::W, false);
+			const float reached = std::abs(tavern.Position("Player")[axis]);
+			CHECK(reached < std::abs(limit) - 0.2f);
+			CHECK(reached > std::abs(limit) - 0.7f);
 		}
 		CHECK(scene.GetScriptEngine()->GetErrors().empty());
 	}
