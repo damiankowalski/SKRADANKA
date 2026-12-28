@@ -572,7 +572,11 @@ function Server:step()
                 blows[role] = input
             end
             used[role] = use and not player.using and awake
-            player.striking, player.using = strike, use
+            -- Nothing is heard of him for a while: what he holds is unknown, not let go. A press is still one when he is back, and
+            -- what he was at waits for him.
+            local quiet = player.silent > REPEAT_TICKS
+            player.striking, player.using = strike or quiet and player.striking, use or quiet and player.using
+            player.waits = quiet and awake
             self.world.entities[role]:set_position(player.state.position)
         end
     end
@@ -611,10 +615,10 @@ function Server:blows_and_loot(guard, thief, blows, used, held, held_at)
     if blows.guard or blows.thief then self:blows(guard, thief, blows.guard, blows.thief) end
     if self.phase ~= "playing" then return end -- he is dead
     self:bleed(thief)
-    self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch")
+    if used.thief or not thief.waits then self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch") end
     if self.phase ~= "playing" then return end -- he is out
-    self:use_light(guard, used.guard, held.guard, held_at.guard)
-    self:use_light(thief, used.thief, held.thief, held_at.thief)
+    if used.guard or not guard.waits then self:use_light(guard, used.guard, held.guard, held_at.guard) end
+    if used.thief or not thief.waits then self:use_light(thief, used.thief, held.thief, held_at.thief) end
     self:see_lights(guard)
     self:see_lights(thief)
     self:see_what_is_gone(guard)

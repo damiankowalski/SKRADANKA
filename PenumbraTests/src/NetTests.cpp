@@ -577,6 +577,46 @@ TEST_SUITE("Net")
 			return 'fine')") == "\"fine\"");
 	}
 
+	TEST_CASE("Held keys outlast a silence on the line: what was begun waits, and is neither started over nor pressed again")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local light = d.world.light
+			local torch, lamp = 3, 7 + 4
+			local at, plate = light.list[torch].position, light.list[lamp].switch_position
+			local function silence(n) for i = 1, n do s:step() end end
+			put('guard', -18, -14) put('thief', at.x + 0.9, at.z, 0)
+			-- 0.4 s without a word, again and again; the first quarter of a second of each still counts as held.
+			for i = 1, 4 do ticks(14, 0, P.USE) silence(24) end
+			assert(light:lit(torch), 'the silence itself does the work')
+			ticks(10, 0, P.USE)
+			assert(not light:lit(torch), 'started over')
+			-- Let go for real, it starts from nothing.
+			match()
+			put('guard', -18, -14) put('thief', at.x + 0.9, at.z, 0)
+			ticks(100, 0, P.USE) silence(24) ticks(1) ticks(100, 0, P.USE)
+			assert(light:lit(torch))
+			-- At a stash the same.
+			s.thief.open, s.thief.loot = 1, 50
+			local stash = d.world.stashes[1]
+			for _, way in ipairs({ vec3(0, 0, 0.9), vec3(0, 0, -0.9), vec3(0.9, 0, 0), vec3(-0.9, 0, 0) }) do
+				local spot = nav.closest_point(vec3(stash.position.x, 0, stash.position.z) + way, 0.5)
+				if spot and d.world:reaches(spot, stash) then put('thief', spot.x, spot.z) break end
+			end
+			assert(d.world:reaches(s.players.thief.state.position, stash))
+			ticks(100, 0, P.USE) silence(24) ticks(90, 0, P.USE)
+			assert(s.thief.bank == 50, 'the stash started over')
+			-- A switch held through it was pressed once.
+			put('thief', plate.x, plate.z + 0.8)
+			ticks(20, 0, P.USE) silence(24) ticks(20, 0, P.USE)
+			assert(not light:lit(lamp), 'pressed twice')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
 	TEST_CASE("After a frame too long to be played the client's next input is for now, not for the time it lost")
 	{
 		DemoProjectLoaded project;
