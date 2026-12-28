@@ -108,12 +108,15 @@ def check_prop(meta_path, settings, assets):
         if any(not full["min"][i] - GRIP_TOLERANCE <= 0.0 <= full["max"][i] + GRIP_TOLERANCE for i in range(3)):
             problems.append(f"{meta_path.stem}: the grip (the pivot) lies outside the prop")
     else:
-        sunk = FLOOR_RELIEF if provenance.get("pivot") == "floor" else 0.0
+        sunk = FLOOR_RELIEF if provenance.get("pivot") in ("floor", "face") else 0.0
         if not -sunk - PIVOT_TOLERANCE <= full["min"][1] <= PIVOT_TOLERANCE:
             problems.append(f"{meta_path.stem}: the base is at y = {full['min'][1]:.3f}, not on the pivot")
         for axis, label in ((0, "x"), (2, "z")):
             middle, extent = (full["min"][axis] + full["max"][axis]) / 2, full["max"][axis] - full["min"][axis]
-            if abs(middle) > CENTRE_TOLERANCE * extent:
+            if provenance.get("pivot") == "face" and label == "z":  # a wall's facing: the pivot lies on its face
+                if not full["min"][2] <= 0.0 <= full["max"][2]:
+                    problems.append(f"{meta_path.stem}: the pivot is not on the wall's face")
+            elif abs(middle) > CENTRE_TOLERANCE * extent:
                 problems.append(f"{meta_path.stem}: the footprint's middle is {middle:.3f} m off the pivot along {label}")
     if not provenance.get("collision"):
         problems.append(f"{meta_path.stem}: no collision boxes")

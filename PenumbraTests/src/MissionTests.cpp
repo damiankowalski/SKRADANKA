@@ -275,6 +275,22 @@ TEST_SUITE("Mission")
 		}
 	}
 
+	TEST_CASE("The street's plain walls stop bodies where its relief stones are drawn")
+	{
+		// The fronts are drawn by one model a house (PropGen street_stone), their faces 3.4 m from the lane's middle; what
+		// stops a body is the kit's plain walls, which nothing draws. Above the doors, under the lanterns;
+		// ivy hangs up to 10 cm in front.
+		Demo street("Scenes/Street.pscene");
+		for (auto [handle, tag] : street.SceneInstance.GetAllEntitiesWith<TagComponent>().each())
+			if (tag.Tag.starts_with("Street_Wall"))
+				CHECK_MESSAGE(!street.Entity(tag.Tag).HasComponent<MeshComponent>(), tag.Tag);
+		street.SceneInstance.OnRuntimeStart();
+		street.Run(0.1f);
+		CHECK(street.Lua("local bad = 0 for side = -1, 1, 2 do for z = -15.5, 15.5 do "
+						 "local hit = physics.raycast(vec3(0, 2.6, z), vec3(side, 0, 0), 6) "
+						 "if not hit or math.abs(hit.point.x) > 3.41 or math.abs(hit.point.x) < 3.3 then bad = bad + 1 end end end return bad") == "0");
+	}
+
 	TEST_CASE("The tavern's door leads into the street and back: F loads the other scene, the thief comes out at its door")
 	{
 		// The street: F at the tavern's door asks for the tavern and names where he comes out there.

@@ -22,7 +22,8 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone, street_stone,
+street_cloth: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -73,7 +74,8 @@ and their committed files checked.
 * each `.glb` reads as glTF 2.0; every triangle winds the way its normal points; UVs are numbers;
 * the base lies on the pivot (y = 0 within 2 mm) and the footprint's middle within 15% of the pivot; a held prop
   (`PIVOT = "grip"`: its pivot is where the hand closes) has the pivot inside its bounds instead,
-  a floor with relief (`PIVOT = "floor"`) may reach 6 cm below it, its joints;
+  a floor with relief (`PIVOT = "floor"`) may reach 6 cm below it, its joints; a wall's facing (`PIVOT = "face"`) as well,
+  and its pivot lies on the wall's face;
 * triangles within the family's size class (config.json `budgets`: clutter 500, furniture 2,000, big 5,000,
   hero 10,000, masonry 30,000), LOD1 and LOD2 lighter (about 50% and 15%, or under 120 and 64 triangles for light props);
 * every texture a prop names exists inside the project's assets; collision boxes exist;
@@ -134,7 +136,7 @@ and their committed files checked.
 | planter | pot (clay, a shrub), tub (a half cask with a bush), window_box (herbs in a dark box under a sill) | 1102-1604 / 600-880 / 60-87 |
 | cart | leftovers (a two-wheeled handcart heaped with a feast's scraps; shafts at the back, at the hands' height) | 2126 / 854 / 144 |
 | shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge), manor_open, manor_closed (the manor's taller windows) | 240 / 72 / 24 |
-| bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
+| bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), lantern_amber (the lane's: warmer panes), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 | bones | skull, skull_side, long, skull_old and long_old (stained, for close by), heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
@@ -147,6 +149,8 @@ and their committed files checked.
 | chamber | four_poster (the mayor's bed), dressing_table, washstand, clothes_horse (washing hung to dry, chest high) | 1092-4896 / 232-1312 / 24-128 |
 | taproom | floor, ceiling, beams (with corbels, knee braces, joists, the mantel and the lintels): the tavern hall's timber; dresser (full of crockery), larder and herbs (poles of hams, onions and herbs under the joists), pot (over the hearth's fire) | 428-3088 / 180-1116 / 24-192 |
 | taproom_stone (Blender) | north, south, west, east, hearth: the tavern hall's walls with real relief, their windows, the hearth | 4638-9619 / 1755-3755 / 635-1176 |
+| street_stone (Blender) | west_*, east_*, tavern (a house's ground floor, two bays: relief stone, quoins, windows, door frame, the jetty's braces), north_house, churchyard, gate, kerb, chimney, tower | 220-10143 / 12-3708 / 12-1548 |
+| street_cloth (Blender) | bunting_north, bunting_south, washing: what hangs across the lane, one model each | 536-928 / 188-272 / 18-60 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
 | food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
 | loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, ledger_open, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
@@ -202,7 +206,7 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
   which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
   do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
   version; the output is the same bytes on every run.
-* **Relief** (`propgen/relief.py`, the families `masonry` and `taproom_stone`): a surface sampled every 2-3 cm is pushed into the wall by its
+* **Relief** (`propgen/relief.py`, the families `masonry`, `taproom_stone` and `street_stone`; walls with openings and leaded windows: `propgen/stonework.py`): a surface sampled every 2-3 cm is pushed into the wall by its
   texture's own height map (the metallic-roughness sheet's red channel), then thinned by Blender's Decimate, which keeps
   the triangles at the stones' edges. Only for a place the player stands in: about 10 times the plain piece's triangles.
   `SHARED = True` stores equal corners once, a third of the vertices.

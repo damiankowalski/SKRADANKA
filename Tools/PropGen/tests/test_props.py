@@ -266,6 +266,17 @@ class CheckTests(unittest.TestCase):
                 problems = check.check_prop(meta, SETTINGS, ASSETS)
                 self.assertEqual(not any("not on the pivot" in p for p in problems), passes, f"{pivot} {depth}: {problems}")
 
+    def test_a_walls_facing_has_its_pivot_on_the_walls_face(self):
+        for pivot, z, passes in (("face", 0.2, True), (None, 0.2, False), ("face", 0.3, False)):  # a slab 0.5 m deep, its middle at z
+            with scratch() as folder:
+                prop = Prop(SETTINGS["materials"], 0)
+                prop.box((0, 0.5, z), (1.0, 1.0, 0.5), "wood")
+                meta = self.write_prop(folder, prop)
+                provenance = json.loads(meta.read_text(encoding="utf-8"))
+                meta.write_text(json.dumps(provenance | ({"pivot": pivot} if pivot else {})), encoding="utf-8")
+                problems = check.check_prop(meta, SETTINGS, ASSETS)
+                self.assertEqual(not any("pivot" in p for p in problems), passes, f"{pivot} {z}: {problems}")
+
     def test_a_floating_prop_off_its_pivot_fails(self):
         with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 6)

@@ -1,11 +1,11 @@
 {
 	"NightStreetAfterRain": {
-		"Description": "A lane at night after rain: thin fog that glows round the lamps, wet glistening stones with water in their hollows, cool shadows and warm lamplight. With it: a moon at about 0.03, lanterns about 13 with range 10.",
+		"Description": "A lane at night after rain: thin cold fog with a little glow round the lamps, wet glistening stones with water in their hollows, cool shadows and warm lamplight. With it: a high moon at about 0.6, lanterns of a deep orange, about 20 with range 9.",
 		"Environment": {
-			"EnvironmentIntensity": 0.05, "SkyboxIntensity": 0.6, "AmbientColor": [0.006, 0.006, 0.0084], "Exposure": 1.4,
-			"FogDensity": 0.018, "FogColor": [0.02, 0.025, 0.035], "FogScattering": 0.35,
-			"SSAOEnabled": true, "BloomIntensity": 0.05,
-			"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.08, "Vignette": 0.3, "Grain": 0.12,
+			"EnvironmentIntensity": 0.1, "SkyboxIntensity": 0.4, "AmbientColor": [0.011, 0.024, 0.043], "Exposure": 1.4,
+			"FogDensity": 0.018, "FogColor": [0.010, 0.019, 0.029], "FogScattering": 0.14,
+			"SSAOEnabled": true, "BloomIntensity": 0.07,
+			"ShadowTint": [0.9, 0.96, 1.1], "HighlightTint": [1.05, 1.0, 0.93], "Contrast": 1.12, "Vignette": 0.3, "Grain": 0.12,
 			"Wetness": 0.85, "PuddleLevel": 0.35
 		}
 	},
