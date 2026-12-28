@@ -236,6 +236,7 @@ local function run(self)
     audio.stop(speaker)
     test.check(not audio.is_playing(speaker), "audio.stop")
     test.check(audio.play_at("Audio/Bow.wav", vec3(0, 1, 0), 0.5), "audio.play_at")
+    test.check(audio.play_at("Audio/Bow.wav", vec3(0, 1, 0), 0.5, 0, 600), "audio.play_at, muffled")
 
     -- ---------------------------------------------------------------- AI perception
     local guard = scene.find("Guard")
@@ -245,6 +246,9 @@ local function run(self)
     ai.calm(guard)
     test.equal(ai.state(guard), "Unaware", "guard starts unaware")
     test.check(ai.luminance(vec3(0, 1, 0)) >= 0, "ai.luminance")
+    local heard = ai.hear(guard, guard:get_position() + vec3(2, 0, 0), 6)
+    test.near(heard.level, ai.hearing(guard, guard:get_position() + vec3(2, 0, 0), 6), 1e-3, "ai.hear: the level is ai.hearing's")
+    test.check(heard.direction.x > 0.5 and heard.muffling >= 0, "ai.hear: from that side")
     test.check(ai.luminance(vec3(0, 1, 0), guard) >= ai.luminance(vec3(0, 1, 0)), "ai.luminance: whoever is left out casts no shadow")
     -- A room (Room) bounds the lamp standing in it, for the guards as for the picture: light inside, none beyond.
     local room_lamp = scene.create("RoomLamp")

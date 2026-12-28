@@ -3,12 +3,12 @@
 --
 -- Client to server: hello (the role it wants first), choose (the thief's order) and inputs (keys, view angles
 -- and which moment of the rival was on the screen; never a position).
--- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (sounds and marks), and the
+-- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (marks on the ground), sounds, and the
 -- match's result, which is sent once the last round is over and not before.
 --
 -- What only the thief may know (his order, the open stashes, what he carries) is in a part of the snapshot that is written
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
-local Protocol = { VERSION = 8, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 9, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -17,15 +17,18 @@ Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
 Protocol.PHASES = { "waiting", "choosing", "playing", "over", "final" }
 Protocol.POSES = { "normal", "stunned", "dead", "stashing" }
 Protocol.ENDS = { "killed", "escaped", "time" }
-Protocol.EVENTS = { "miss", "hit", "stun", "blocked", "blood", "douse", "light", "switch", "smash" } -- what is heard, or seen on the ground, and where
+Protocol.EVENTS = { "blood" } -- what is seen on the ground, and where
+-- What is heard: how things sound, never where they are. A footstep is "step" and its floor.
+Protocol.SOUNDS = { "miss", "hit", "stun", "blocked", "douse", "light", "switch", "smash", "take", "stash",
+    "stepStone", "stepCarpet", "stepGrass", "stepMoss", "stepWood", "stepGravel", "stepMetal" }
 Protocol.REFUSALS = { "version", "taken" }
 
 -- The input's buttons.
 Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
 Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.STRIKE, Protocol.USE = 16, 32, 64, 128, 256
 
-local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT = 1, 2, 3, 4, 5, 6, 7, 8, 9
-local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result" }
+local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, SOUND = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "sound" }
 local HELLO_FORMAT = "<BI2B"
 local CHOOSE_FORMAT = "<BB"               -- the ordered targets, a bit each
 local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I2i2I2"
@@ -39,6 +42,7 @@ local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2I2B" .. "I4i1fffffI2i2fBI4I4BBI4" .. "Bff
 -- how far he is with the stash (0-255).
 local PRIVATE_FORMAT = "<BBBBBBI2B"
 local EVENT_FORMAT = "<BBfff"
+local SOUND_FORMAT = "<BBi1i1i1BB" -- which, the way it comes from (127: 1; all 0: he made it himself), level and muffling (25: 1)
 local RESULT_HEAD, RESULT_ROUND = "<BBB", "<BI2BfB" -- winner's seat (0: a draw), rounds | the thief's seat, score, targets, time, end
 
 local function index_of(list, value)
@@ -190,6 +194,23 @@ function Protocol.decode_event(data)
     local kind, name, x, y, z = string.unpack(EVENT_FORMAT, data)
     if kind ~= EVENT or not Protocol.EVENTS[name] or not finite(x, y, z) then return nil end
     return { name = Protocol.EVENTS[name], position = vec3(x, y, z) }
+end
+
+-- heard: { level, direction, muffling } of ai.hear; own: it is his own.
+function Protocol.sound(name, heard, own)
+    local function part(x) return own and 0 or math.floor(x * 127 + 0.5) end
+    local function byte(x) return math.max(0, math.min(255, math.floor(x * 25 + 0.5))) end
+    local d = heard.direction
+    return string.pack(SOUND_FORMAT, SOUND, index_of(Protocol.SOUNDS, name) or index_of(Protocol.SOUNDS, "stepStone"), part(d.x), part(d.y), part(d.z),
+        byte(heard.level), byte(heard.muffling))
+end
+
+function Protocol.decode_sound(data)
+    if #data ~= string.packsize(SOUND_FORMAT) then return nil end
+    local kind, name, x, y, z, level, muffling = string.unpack(SOUND_FORMAT, data)
+    if kind ~= SOUND or not Protocol.SOUNDS[name] then return nil end
+    return { name = Protocol.SOUNDS[name], heard = true, own = x == 0 and y == 0 and z == 0, direction = vec3(x, y, z) * (1 / 127), level = level / 25,
+        muffling = muffling / 25 }
 end
 
 -- rounds: { { seat (the thief's), score, targets, time, ending }, ... }.

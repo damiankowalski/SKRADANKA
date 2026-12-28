@@ -24,6 +24,7 @@ function Sight.new(world)
         guard:add("Perception", { ViewDistance = 60, FieldOfView = 359, FocusFieldOfView = 359, PeripheralContrast = 1, ContrastMin = CONTRAST,
             DarkSensitivity = 0, GlareSensitivity = 0 })
     end
+    if not thief:has("Perception") then thief:add("Perception", {}) end -- his ears
     if not thief:has("PerceptionTarget") then thief:add("PerceptionTarget", {}) end
     return self
 end

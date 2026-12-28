@@ -26,6 +26,28 @@ function Keys.sees(view, half)
     return view.world:clear(own.position + vec3(0, 1.6, 0), rival.position + vec3(0, rival.height * 0.7, 0))
 end
 
+-- Can the rival be told from the dark: lit himself, or black before something bright, which the server sends him for from afar?
+-- Near by he is always sent, and then only light shows him, as on a person's screen.
+function Keys.shows(view)
+    local rival, light = view.rival, view.world.light
+    if not rival then return false end
+    if light:brightness(rival.position, rival.height, view.world.entities[view.role == "guard" and "thief" or "guard"]) > 1 then return true end
+    return view.role == "guard" and rival.position:distance(view.own.position) > 4.5
+end
+
+-- About where a sound was made, as a person guesses: from its side, and the farther the fainter. usual: how loud such a thing is.
+function Keys.guess(view, sound, usual)
+    local far = math.max(1.5, math.min(14, 1.4 * 2 ^ ((usual - sound.muffling - sound.level) / 2)))
+    return Keys.floor(view.own.position + Keys.flat(sound.direction) * far)
+end
+
+-- The clearest of the new sounds; nil: nothing.
+function Keys.loudest(view)
+    local best = nil
+    for _, sound in ipairs(view.heard) do if not best or sound.level > best.level then best = sound end end
+    return best
+end
+
 -- Degrees between where somebody looks and a point.
 function Keys.off(state, point)
     return math.abs(Rules.degrees(Rules.turn(state.yaw, Rules.units(Keys.yaw_to(state.position, point)) % Rules.UNITS)))
@@ -70,10 +92,11 @@ function Keys.new(seed)
         return math.abs(off)
     end
 
-    -- Holds the keys to go straight towards a point whatever way the view faces.
+    -- Holds the keys to go straight towards a point whatever way the view faces. sprint: true, or "run", or "crouch".
     function keys.go(view, point, sprint)
         local off = Rules.degrees(Rules.turn(view.own.yaw, Rules.units(Keys.yaw_to(view.own.position, point)) % Rules.UNITS))
-        keys.held = { LeftShift = sprint, LeftAlt = sprint }
+        keys.held = { LeftShift = sprint == true or sprint == "run", LeftAlt = sprint == true }
+        keys.crouch(view, sprint == "crouch")
         if math.abs(off) < 67.5 then keys.held.W = true end
         if math.abs(off) > 112.5 then keys.held.S = true end
         if off > 22.5 and off < 157.5 then keys.held.A = true end
@@ -92,6 +115,14 @@ function Keys.new(seed)
         return false
     end
     function keys.stand() keys.held = {} end
+    -- C pressed when he is not yet as he should be (not again before the server had the time to answer).
+    function keys.crouch(view, down)
+        keys.crouch_wait = (keys.crouch_wait or 0) - 1
+        if (view.own.height < 1.45) ~= down and keys.crouch_wait <= 0 then
+            keys.press("C")
+            keys.crouch_wait = 40
+        end
+    end
 
     -- The next corner on the way to a point (looked up again only every so often).
     function keys.corner(view, point, refresh)

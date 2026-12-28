@@ -30,7 +30,8 @@ namespace Penumbra {
 		bool Play(Entity entity);
 		void StopSource(Entity entity);
 		bool IsPlaying(Entity entity) const;
-		bool PlayOneShot(const std::string& clip, const glm::vec3& position, float volume = 1.0f, float noiseLoudness = 0.0f);
+		// lowPass: above 0, only what is below about so many Hz is heard (a sound behind a wall).
+		bool PlayOneShot(const std::string& clip, const glm::vec3& position, float volume = 1.0f, float noiseLoudness = 0.0f, float lowPass = 0.0f);
 
 		bool IsInitialized() const;
 		size_t GetActiveVoiceCount() const;

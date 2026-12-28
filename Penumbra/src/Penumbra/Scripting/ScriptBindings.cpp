@@ -620,8 +620,8 @@ namespace Penumbra {
 		audio.set_function("stop", [requireAudio](const ScriptEntity& e) { requireAudio().StopSource(e.Resolve()); });
 		audio.set_function("is_playing", [requireAudio](const ScriptEntity& e) { return requireAudio().IsPlaying(e.Resolve()); });
 		audio.set_function("play_at", [requireAudio](const std::string& clip, const glm::vec3& position, sol::optional<float> volume,
-										  sol::optional<float> noiseLoudness) {
-			return requireAudio().PlayOneShot(clip, position, volume.value_or(1.0f), noiseLoudness.value_or(0.0f));
+										  sol::optional<float> noiseLoudness, sol::optional<float> lowPass) {
+			return requireAudio().PlayOneShot(clip, position, volume.value_or(1.0f), noiseLoudness.value_or(0.0f), lowPass.value_or(0.0f));
 		});
 
 		// --- ai ---------------------------------------------------------------------------
@@ -648,6 +648,16 @@ namespace Penumbra {
 									   float loudness) {
 			requirePerceptionComponent(observer);
 			return requirePerception().HearingLevel(observer.Resolve(), position, loudness);
+		});
+		ai.set_function("hear", [requirePerception, requirePerceptionComponent](const ScriptEntity& observer, const glm::vec3& position,
+									float loudness, sol::optional<ScriptEntity> source, sol::this_state state) {
+			requirePerceptionComponent(observer);
+			const auto heard = requirePerception().Hear(observer.Resolve(), position, loudness, source ? source->Resolve().GetUUID() : UUID(UUID::Invalid));
+			sol::table result = sol::state_view(state).create_table();
+			result["level"] = heard.Level;
+			result["direction"] = heard.Direction;
+			result["muffling"] = heard.Muffling;
+			return result;
 		});
 		ai.set_function("notify", [requirePerception, requirePerceptionComponent](const ScriptEntity& observer, const glm::vec3& position,
 									  float strength, sol::optional<std::string> cause) {

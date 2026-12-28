@@ -86,6 +86,7 @@ function Duel:update_client(dt)
         if not client.rival then rival.last = nil end -- he comes back where he is, not from where he went
         if client.rival then rival:update(dt, client.rival, Rules.degrees(client.rival.yaw), client.rival.pose) end
         self.stage:update(client)
+        self.stage:walk(client)
         self:read_light(dt, shown)
         self:update_camera(dt, shown)
     end

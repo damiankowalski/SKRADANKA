@@ -20,6 +20,7 @@ local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
 local Sight = require("Scripts/Pvp/Sight")
+local Steps = require("Scripts/Pvp/Steps")
 
 local Server = {}
 Server.__index = Server
@@ -61,6 +62,7 @@ function Server:reset(player)
     player.pause, player.blows, player.effects = 0, 0, fresh_effects()
     player.velocity, player.stashing, player.working, player.working_on = vec3(0, 0, 0), 0, 0, nil
     player.marks_told, player.mark_at = {}, 0
+    player.steps, player.steps_until, player.step_noise = Steps.new(self.world.entities[player.role], player.role), 0, 0
     player.lights, player.broken = self.world.light.on, self.broken -- as far as he knows
 end
 
@@ -374,12 +376,26 @@ function Server:judge(verdict, striker, other, input)
     return why
 end
 
--- A sound where it was made, for whoever has his senses and is near enough for one so loud.
-function Server:sound(name, position)
-    local range = ai.noise_range(Rules.noise[name])
-    for _, player in pairs(self.players) do
-        if self.tick >= player.effects.stun_until and player.state.position:distance(position) <= range then self.send(player.peer, Protocol.event(name, position), true) end
+-- What somebody hears of a sound: the engine's hearing, the same for both, less what his own steps drown. He is told how it
+-- sounds and from which side it comes, round a corner from the opening, never where it was made. maker: the role of who made it.
+function Server:sound(name, position, maker, loudness)
+    loudness = loudness or Rules.noise[name]
+    for role, player in pairs(self.players) do
+        local own = role == maker
+        if self.tick >= player.effects.stun_until and not (own and name:sub(1, 4) == "step") then
+            local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
+                or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
+            if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
+            if heard.level > 0.05 then self.send(player.peer, Protocol.sound(name, heard, own), true) end
+        end
     end
+end
+
+function Server:walk_noise(player)
+    local material, loudness = player.steps:update(player.state, Rules.TICK)
+    if not material then return end
+    player.steps_until, player.step_noise = self.tick + Rules.ticks(Rules.masking_time), loudness
+    self:sound("step" .. material, player.state.position, player.role, loudness)
 end
 
 function Server:mark(position)
@@ -392,7 +408,7 @@ function Server:apply_sword(guard, thief, why)
     guard.pause, guard.blows = Rules.sword_pause, (guard.blows + 1) % 256
     if why then
         guard.effects.slow, guard.effects.slow_until = Rules.miss_slow, now + Rules.ticks(Rules.miss_slow_time) + 1
-        return self:sound("miss", guard.state.position)
+        return self:sound("miss", guard.state.position + vec3(0, 1.2, 0), "guard")
     end
     local t = self.thief
     t.wounds = t.wounds + 1
@@ -401,7 +417,7 @@ function Server:apply_sword(guard, thief, why)
     thief.stashing = 0
     if t.wounds >= Rules.hurt_wounds then thief.effects.pace = Rules.hurt_pace end
     guard.effects.stop_until = now + Rules.ticks(Rules.hit_still) + 1
-    self:sound("hit", thief.state.position)
+    self:sound("hit", thief.state.position + vec3(0, 1.2, 0), "thief")
     self:mark(thief.state.position)
     log.info("the thief is wounded:", t.wounds)
     if t.wounds >= Rules.deadly_wounds then self:end_round("killed") end
@@ -412,9 +428,9 @@ function Server:apply_blackjack(guard, thief, why)
     if why == "front" then
         thief.effects.slow, thief.effects.slow_until = Rules.unbalance_slow, self.tick + Rules.ticks(Rules.unbalance_time) + 1
     end
-    if why == "front" or why == "immune" then return self:sound("blocked", guard.state.position) end
+    if why == "front" or why == "immune" then return self:sound("blocked", guard.state.position + vec3(0, 1.2, 0), "thief") end
     if why then return self:smash(thief) end
-    self:sound("stun", guard.state.position)
+    self:sound("stun", guard.state.position + vec3(0, 1.2, 0), "thief")
     guard.effects.stun_until = self.tick + Rules.ticks(Rules.stun_time) + 1
     guard.pause = 0
     log.info("the guard is stunned")
@@ -441,7 +457,7 @@ function Server:change_light(i, player, name)
     local light, bit = self.world.light, 1 << (i - 1)
     light:set(light.on ~ bit)
     player.lights = player.lights & ~bit | light.on & bit
-    self:sound(name, name == "switch" and light.list[i].switch_position or light.list[i].position + vec3(0, 1.2, 0))
+    self:sound(name, name == "switch" and light.list[i].switch_position or light.list[i].position + vec3(0, 1.2, 0), player.role)
     playtest.record({ type = "light", round = self.round, tick = self.tick, by = player.role, light = i, how = name, lit = light:lit(i) })
 end
 
@@ -457,7 +473,7 @@ function Server:smash(thief)
             light:set(light.on & ~bit)
             thief.lights = thief.lights & ~bit
             playtest.record({ type = "light", round = self.round, tick = self.tick, by = "thief", light = i, how = "smash", lit = false })
-            return self:sound("smash", lamp.position + vec3(0, 1.6, 0))
+            return self:sound("smash", lamp.position + vec3(0, 1.6, 0), "thief")
         end
     end
 end
@@ -504,6 +520,7 @@ function Server:take(i)
     local t = self.thief
     self.gone = self.gone | 1 << (i - 1)
     if i <= Protocol.TARGETS then t.carried = i else t.loot = t.loot + self.loot[i - Protocol.TARGETS].value end
+    self:sound("take", self.players.thief.state.position + vec3(0, 1, 0), "thief")
     playtest.record({ type = "take", round = self.round, tick = self.tick, thing = i })
 end
 
@@ -524,6 +541,7 @@ function Server:use(thief, pressed, busy, at_light)
         local bit = t.carried > 0 and 1 << (t.carried - 1) or 0
         t.bank, t.bank_targets = t.bank + t.loot, t.bank_targets + ordered(t, bit)
         t.stashed, t.used = t.stashed | bit, t.used | 1 << (busy - 1)
+        self:sound("stash", position + vec3(0, 0.5, 0), "thief")
         playtest.record({ type = "stash", round = self.round, tick = self.tick, stash = busy, target = t.carried, loot = t.loot })
         t.carried, t.loot, thief.stashing = 0, 0, 0
     end
@@ -596,6 +614,8 @@ function Server:step()
         self:record_tick(guard, thief)
         self:remember(guard)
         self:remember(thief)
+        self:walk_noise(guard)
+        self:walk_noise(thief)
         self:blows_and_loot(guard, thief, blows, used, held, held_at)
     elseif self.phase == "over" then
         if self.phase_time > Rules.over_time then

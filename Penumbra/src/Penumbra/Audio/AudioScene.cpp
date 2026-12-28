@@ -21,6 +21,7 @@ namespace Penumbra {
 		struct Voice
 		{
 			std::unique_ptr<ma_sound> Sound;
+			std::unique_ptr<ma_lpf_node> Muffler; // between the sound and the mix; none: plays as it is
 			UUID Owner = UUID::Invalid; // invalid for one-shots
 			glm::vec3 Position{ 0.0f };
 			float NoiseLoudness = 0.0f;
@@ -71,6 +72,11 @@ namespace Penumbra {
 			{
 				ma_sound_uninit(voice.Sound.get());
 				voice.Sound.reset();
+			}
+			if (voice.Muffler)
+			{
+				ma_lpf_node_uninit(voice.Muffler.get(), nullptr);
+				voice.Muffler.reset();
 			}
 		}
 	};
@@ -198,7 +204,7 @@ namespace Penumbra {
 		return voice && voice->Sound && ma_sound_is_playing(voice->Sound.get());
 	}
 
-	bool AudioScene::PlayOneShot(const std::string& clip, const glm::vec3& position, float volume, float noiseLoudness)
+	bool AudioScene::PlayOneShot(const std::string& clip, const glm::vec3& position, float volume, float noiseLoudness, float lowPass)
 	{
 		if (noiseLoudness > 0.0f)
 		{
@@ -212,9 +218,21 @@ namespace Penumbra {
 		ma_sound_set_volume(sound.get(), std::max(volume, 0.0f));
 		ma_sound_set_position(sound.get(), position.x, position.y, position.z);
 		ma_sound_set_attenuation_model(sound.get(), ma_attenuation_model_inverse);
-		ma_sound_start(sound.get());
 
 		Impl::Voice voice;
+		if (std::isfinite(lowPass) && lowPass > 0.0f)
+		{
+			auto muffler = std::make_unique<ma_lpf_node>();
+			const ma_lpf_node_config config = ma_lpf_node_config_init(ma_engine_get_channels(&m_Impl->Engine), SampleRate,
+				std::clamp(static_cast<double>(lowPass), 20.0, SampleRate * 0.45), 2);
+			if (ma_lpf_node_init(ma_engine_get_node_graph(&m_Impl->Engine), &config, nullptr, muffler.get()) == MA_SUCCESS)
+			{
+				ma_node_attach_output_bus(muffler.get(), 0, ma_engine_get_endpoint(&m_Impl->Engine), 0);
+				ma_node_attach_output_bus(sound.get(), 0, muffler.get(), 0);
+				voice.Muffler = std::move(muffler);
+			}
+		}
+		ma_sound_start(sound.get());
 		voice.Sound = std::move(sound);
 		voice.Position = position;
 		m_Impl->Voices.push_back(std::move(voice));

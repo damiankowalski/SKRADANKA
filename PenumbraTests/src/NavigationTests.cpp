@@ -282,6 +282,14 @@ TEST_SUITE("Navigation")
 		REQUIRE(aroundCorner > throughWall);
 
 		CHECK(Test::Near(perception.HearingLevel(guard, noise, 7.0f), aroundCorner, 0.05f));
+		// And seems to come from the gap (to the east, along the wall), not from behind the wall in front of him.
+		const auto heard = perception.Hear(guard, noise, 7.0f);
+		CHECK(heard.Direction.x > 0.6f);
+		CHECK(Test::Near(glm::length(heard.Direction), 1.0f, 0.001f));
+		CHECK(Test::Near(heard.Muffling, PerceptionModel::CornerLoss, 0.001f));
+		const auto near = perception.Hear(guard, { 6.0f, 0.1f, -4.0f }, 7.0f);
+		CHECK(near.Muffling == 0.0f);
+		CHECK(near.Direction.z < -0.5f);
 		// The far end of the wall (the gap is on the other side) is reached only through the wall.
 		const glm::vec3 farNoise(-6.0f, 0.1f, 2.0f);
 		CHECK(perception.HearingLevel(guard, farNoise, 7.0f) < perception.HearingLevel(guard, noise, 7.0f));

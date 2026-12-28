@@ -128,6 +128,7 @@ namespace {
 		local function heard(name, peer)
 			local count = 0
 			for _, data in ipairs(kinds('event', peer)) do if P.decode_event(data).name == name then count = count + 1 end end
+			for _, data in ipairs(kinds('sound', peer)) do if P.decode_sound(data).name == name then count = count + 1 end end
 			return count
 		end
 		-- n ticks with these buttons held; `seen` as an input says it. Views stay where they are.
@@ -394,7 +395,11 @@ TEST_SUITE("Net")
 				assert((P.decode_choose(P.choose(order), 2) == order) == good, 'order ' .. order)
 			end
 			local event = P.decode_event(P.event('blood', vec3(1, 2, 3)))
-			assert(event.name == 'blood' and event.position == vec3(1, 2, 3) and P.decode_event(P.event('hit', vec3(0 / 0, 0, 0))) == nil)
+			assert(event.name == 'blood' and event.position == vec3(1, 2, 3) and P.decode_event(P.event('blood', vec3(0 / 0, 0, 0))) == nil)
+			local sound = P.decode_sound(P.sound('stepWood', { level = 3.2, direction = vec3(-1, 0, 0), muffling = 4 }))
+			assert(sound.name == 'stepWood' and not sound.own and sound.direction == vec3(-1, 0, 0) and sound.level == 3.2 and sound.muffling == 4)
+			assert(P.decode_sound(P.sound('hit', { level = 8, direction = vec3(1, 0, 0), muffling = 0 }, true)).own)
+			assert(P.decode_sound(P.sound('hit', sound) .. 'x') == nil and P.decode_sound('\10\99aaaaa') == nil)
 			local loot = {}
 			for i = 1, P.LOOT do loot[i] = { spot = i + 3, value = 20 } end
 			local round, back = P.decode_layout(P.layout(2, loot))
@@ -411,7 +416,7 @@ TEST_SUITE("Net")
 				for j = 1, math.random(1, 130) do bytes[j] = string.char(math.random(0, j == 1 and 12 or 255)) end
 				local data = table.concat(bytes)
 				P.kind(data) P.decode_hello(data) P.decode_inputs(data) P.decode_answer(data) P.decode_snapshot(data)
-				P.decode_choose(data, 2) P.decode_event(data) P.decode_layout(data) P.decode_result(data)
+				P.decode_choose(data, 2) P.decode_event(data) P.decode_sound(data) P.decode_layout(data) P.decode_result(data)
 			end
 			return 'fine')") == "\"fine\"");
 	}
@@ -843,7 +848,7 @@ TEST_SUITE("Net")
 			s:mark(at)
 			ticks(2)
 			for _, data in ipairs(kinds('snapshot', 1)) do assert(P.decode_snapshot(data).rival == nil, 'he sees the thief') end
-			assert(#kinds('event', 1) == 0 and #kinds('event', 2) == 2, 'he hears')
+			assert(#kinds('event', 1) == 0 and #kinds('sound', 1) == 0 and #kinds('event', 2) == 1 and #kinds('sound', 2) == 1, 'he hears')
 			assert(s:blackjack(thief, guard.state) == 'immune', 'again while he lies')
 			ticks(12)
 			local told = kinds('snapshot', 1)
@@ -1032,6 +1037,7 @@ TEST_SUITE("Net")
 				math.randomseed(7)
 				match(secret and 6 or 3)
 				put('guard', 0, 4, 180) put('thief', 0, -14)
+				ticks(1) -- they are there, out of each other's hearing
 				s.thief.open = secret and 12 or 3
 				if secret then
 					s:take(2) s:take(9) s:take(20)
@@ -1094,6 +1100,7 @@ TEST_SUITE("Net")
 	{
 		DemoProjectLoaded project;
 		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
 			match()
 			local light = d.world.light
@@ -1129,11 +1136,12 @@ TEST_SUITE("Net")
 			put('thief', 20, -10) put('guard', plate.x, plate.z + 0.8) ticks(14)
 			ticks(1, P.USE) assert(lit(lamp), 'the guard turns it on again')
 
-			-- Smashed: heard far off, and dark for good.
+			-- Smashed: heard through the walls, though not at the other end of the map, and dark for good.
 			local bulb = light.list[lamp].position
-			put('guard', -5, -10) put('thief', bulb.x, bulb.z + 1.1, 0)
+			put('guard', -3, -1) put('thief', bulb.x, bulb.z + 1.1, 0)
 			ticks(1, 0, P.STRIKE)
-			assert(not lit(lamp) and s.broken == 1 << (lamp - 1) and heard('smash', 1) == 1)
+			assert(not lit(lamp) and s.broken == 1 << (lamp - 1))
+			assert(heard('smash', 1) == 1 and heard('smash', 2) == 1)
 			ticks(2) assert(last(2).broken == s.broken)
 			put('guard', plate.x, plate.z + 0.8) ticks(14)
 			assert(last(1).broken == s.broken)
@@ -1246,6 +1254,148 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(R"(local s = T.s
 			s:mark(vec3(-5, 0, 1)) T.ticks(20)
 			assert(T.heard('blood', 1) == 1, 'and blood by a torch is found')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Feet are heard by floor and gait, the guard's louder than the thief's, however often they are looked at")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local d = scene.find('Duel'):script()
+			local Steps, R, Move = require('Scripts/Pvp/Steps'), require('Scripts/Pvp/Rules'), require('Scripts/Pvp/Move')
+			-- Six metres over the open floor from x, z eastwards: how many steps, and how loud.
+			local function walk(role, speed, height, dt, x, z)
+				local entity = d.world.entities[role]
+				local steps, count, loud, floor = Steps.new(entity, role), 0, nil, nil
+				for i = 0, math.floor(2.5 / speed / dt) do
+					local state = { position = vec3(x + i * dt * speed, 0, z), height = height }
+					entity:set_position(state.position)
+					local material, loudness = steps:update(state, dt)
+					if material then count, loud, floor = count + 1, loudness, material end
+				end
+				return count, loud, floor
+			end
+			local tall, low = R.stand_height, R.crouch_height
+			local gaits = { { R.crouch_speed, low, 1 }, { R.walk_speed, tall, 3 }, { R.run_speed, tall, 5 }, { R.sprint_speed, tall, 6 } }
+			for i, gait in ipairs(gaits) do
+				local n, thief, stone = walk('thief', gait[1], gait[2], 1 / 60, -1, 5)
+				local _, guard = walk('guard', gait[1] * R.guard_factor, gait[2], 1 / 60, -1, 5)
+				assert(n > 0 and stone == 'Stone' and thief == gait[3] and guard == gait[3] + R.guard_noise, i .. ': ' .. tostring(thief) .. ' ' .. tostring(guard))
+			end
+			local often, seldom = walk('thief', R.run_speed, tall, 1 / 60, -1, 5), walk('thief', R.run_speed, tall, 1 / 20, -1, 5)
+			assert(math.abs(often - seldom) <= 1, often .. ' ' .. seldom)
+			local _, carpet, soft = walk('thief', R.walk_speed, tall, 1 / 60, -17, -12.8)
+			local _, metal, grate = walk('thief', R.walk_speed, tall, 1 / 60, 11.8, 0)
+			assert(soft == 'Carpet' and carpet == 1 and grate == 'Metal' and metal == 5.5, tostring(carpet) .. ' ' .. tostring(metal))
+			-- On a carpet a crouched thief makes no sound at all; and somebody put elsewhere has not walked there.
+			assert(walk('thief', R.crouch_speed, low, 1 / 60, -17, -12.8) == 0)
+			local steps = Steps.new(d.world.entities.thief, 'thief')
+			steps:update({ position = vec3(0, 0, 5), height = tall }, 1 / 60)
+			assert(steps:update({ position = vec3(5, 0, 5), height = tall }, 1 / 60) == nil)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Both are told how a sound reaches them and from which opening, never where it was made; own steps drown the faint")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local function sounds(peer)
+				local found = {}
+				for _, data in ipairs(kinds('sound', peer)) do found[#found + 1] = P.decode_sound(data) end
+				sent = {}
+				return found
+			end
+			local function flat(v) return vec3(v.x, 0, v.z):normalized() end
+			-- In the open: from where it is, whoever makes it, and he who makes it is told it is his.
+			for peer, role in ipairs({ 'guard', 'thief' }) do
+				local other = role == 'guard' and 'thief' or 'guard'
+				put(role, 0, 4) put(other, 3, 4) ticks(1) sounds()
+				s:sound('stun', vec3(3, 1.2, 4), other)
+				local all = {}
+				for _, m in ipairs(sent) do if P.kind(m.data) == 'sound' then all[m.peer] = P.decode_sound(m.data) end end
+				assert(all[peer].direction.x > 0.95 and all[peer].muffling == 0 and not all[peer].own and all[3 - peer].own, role)
+				assert(all[peer].level > 2 and all[peer].level < 4)
+			end
+			-- All over the map: behind something it is muffled, and mostly seems to come from elsewhere than it does.
+			local hidden, elsewhere, muffled = 0, 0, 0
+			for x = -18, 18, 3 do
+				for z = -12, 12, 3 do
+					for _, off in ipairs({ vec3(5, 0, 0), vec3(0, 0, 5) }) do
+						local a, b = nav.closest_point(vec3(x, 0, z), 0.4), nav.closest_point(vec3(x, 0, z) + off, 0.4)
+						if a and b and not d.world:clear(a + vec3(0, 1.65, 0), b + vec3(0, 0.15, 0)) then
+							put('guard', a.x, a.z) put('thief', b.x, b.z) ticks(1) sent = {}
+							s:sound('smash', b, 'thief')
+							local told = sounds(1)[1]
+							assert(told, 'nine levels, five metres, and nothing heard')
+							hidden = hidden + 1
+							if told.muffling >= 1 then muffled = muffled + 1 end
+							if flat(told.direction):dot(flat(b - a)) < 0.94 then elsewhere = elsewhere + 1 end
+						end
+					end
+				end
+			end
+			assert(hidden > 20 and muffled > hidden * 0.8 and elsewhere > hidden * 0.6, hidden .. ' ' .. muffled .. ' ' .. elsewhere)
+			-- Own steps hide a part of it, and only for a moment; without his senses he hears nothing.
+			put('guard', 0, 4) put('thief', 5, 4) ticks(1) sent = {}
+			local guard = s.players.guard
+			local function level() sent = {} s:sound('switch', vec3(1.5, 0.2, 4), 'thief') local told = sounds(1)[1] return told and told.level or 0 end
+			local still = level()
+			guard.steps_until, guard.step_noise = s.tick + 10, 4
+			local walking = level()
+			assert(still > 0.2 and walking < still, still .. ' ' .. walking)
+			ticks(12)
+			assert(level() == still)
+			guard.effects.stun_until = s.tick + 60
+			assert(level() == 0)
+			-- Running by, the thief is heard, and is not told of his own feet, which he hears without the server.
+			match()
+			put('guard', 0, 4, 0) put('thief', -3, 2, -90) sent = {}
+			ticks(60, 0, P.FORWARD | P.RUN)
+			local steps = 0
+			for _, sound in ipairs(sounds(1)) do if sound.name:sub(1, 4) == 'step' then steps = steps + 1 end end
+			assert(steps >= 2 and steps <= 4, steps)
+			match()
+			put('guard', 0, 4, 0) put('thief', -3, 2, -90) ticks(60, 0, P.FORWARD | P.RUN)
+			assert(#sounds(2) == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The bots go by what a player would see and hear: a lit rival, and a sound's side and loudness")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
+		CHECK(duel.Lua(R"(
+			local d = scene.find('Duel'):script()
+			local Keys, Patrol = require('Scripts/Pvp/Bots/Keys'), require('Scripts/Pvp/Bots/Patrol')
+			local light = d.world.light
+			local function view(role, rival, heard)
+				return { role = role, phase = 'playing', tick = 1, pause = 0, lights = light.all, broken = 0, world = d.world, heard = heard or {},
+					own = { position = vec3(0, 0, 4), height = 1.8, yaw = 0, pitch = 0 }, rival = rival and { position = rival, height = 1.8 } }
+			end
+			local floor = light.floor
+			light.floor = 1e6 -- everything is black
+			assert(not Keys.shows(view('guard', vec3(0, 0, 1))), 'sent because he is near, and black')
+			assert(Keys.shows(view('guard', vec3(0, 0, -3))), 'sent from afar: seen against the light')
+			assert(not Keys.shows(view('thief', vec3(0, 0, 1))) and not Keys.shows(view('guard')))
+			light.floor = 0
+			assert(Keys.shows(view('guard', vec3(0, 0, 1))))
+			light.floor = floor
+			-- Fainter is farther, muffled is not; and it is from that side.
+			local loud, faint, wall = { level = 4, muffling = 0 }, { level = 1, muffling = 0 }, { level = 1, muffling = 3 }
+			for _, sound in ipairs({ loud, faint, wall }) do sound.name, sound.direction = 'stepStone', vec3(1, 0, 0) end
+			local function far(sound) return Keys.guess(view('guard'), sound, 5).x end
+			assert(far(faint) > far(loud) and math.abs(far(wall) - far(loud)) < 0.01 and far(loud) > 1)
+			local keys = Keys.new(1)
+			Patrol.new(keys)(view('guard', nil, { faint, loud }))
+			assert(keys.held.LeftShift and keys.path[#keys.path].x > 1, 'he does not go to see')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}

@@ -46,6 +46,12 @@ namespace Penumbra {
 
 	float PerceptionSystem::HearingLevel(Entity observer, const glm::vec3& position, float loudness, UUID source)
 	{
+		return Hear(observer, position, loudness, source).Level;
+	}
+
+	PerceptionSystem::HeardSound PerceptionSystem::Hear(Entity observer, const glm::vec3& position, float loudness, UUID source)
+	{
+		HeardSound heard;
 		const auto& perception = observer.GetComponent<PerceptionComponent>();
 		// Alert memory sharpens the ears: up to 50% further.
 		const float sensitivity = std::max(perception.HearingSensitivity * (1.0f + 0.5f * perception.RuntimeAlertness), 1e-3f);
@@ -54,12 +60,15 @@ namespace Penumbra {
 		const glm::vec3 toEar = ear - position;
 		const float distance = glm::length(toEar);
 		if (distance / sensitivity >= PerceptionModel::NoiseRange(loudness))
-			return 0.0f;
+			return heard;
 
 		const float direct = PerceptionModel::HeardLevel(loudness, distance / sensitivity);
+		heard.Level = direct;
+		if (distance > Math::Epsilon)
+			heard.Direction = -toEar / distance;
 		const PhysicsWorld* physics = m_Scene.GetPhysicsWorld();
 		if (!physics || distance <= Math::Epsilon)
-			return direct;
+			return heard;
 		std::vector<UUID> ignore;
 		CollectHierarchy(observer, ignore);
 		auto filter = [&](UUID entity) { return entity != source && IsSightBlocker(entity, ignore); };
@@ -68,13 +77,14 @@ namespace Penumbra {
 		const glm::vec3 origin = position + glm::vec3(0.0f, 0.15f, 0.0f);
 		const std::optional<float> through = TransmissionLoss(origin, ear, filter, false);
 		if (through && *through <= 0.0f)
-			return direct;
+			return heard;
 
 		// Occluded: through closed doors (muffled by each), through a wall (heavily muffled; never
 		// worse than that), or around along walkable space, which stands in for the doorways and
 		// corridors sound travels through. The navmesh runs through closed doors: they cost their
 		// SoundLoss on the way.
-		float level = direct - std::min(through.value_or(PerceptionModel::WallLoss), PerceptionModel::WallLoss);
+		heard.Muffling = std::min(through.value_or(PerceptionModel::WallLoss), PerceptionModel::WallLoss);
+		heard.Level = direct - heard.Muffling;
 		const NavigationSystem* navigation = m_Scene.GetNavigationSystem();
 		if (const NavMesh* navMesh = navigation ? navigation->GetBakedNavMesh() : nullptr)
 		{
@@ -84,10 +94,24 @@ namespace Penumbra {
 				const glm::vec3 lift(0.0f, 1.0f, 0.0f);
 				for (size_t i = 1; i < path->Points.size(); i++)
 					doors += TransmissionLoss(path->Points[i - 1] + lift, path->Points[i] + lift, filter, true).value_or(0.0f);
-				level = std::max(level, PerceptionModel::HeardLevel(loudness, path->Length / sensitivity) - PerceptionModel::CornerLoss - doors);
+				const float around = PerceptionModel::HeardLevel(loudness, path->Length / sensitivity) - PerceptionModel::CornerLoss - doors;
+				if (around > heard.Level)
+				{
+					heard.Level = around;
+					heard.Muffling = PerceptionModel::CornerLoss + doors;
+				}
+				// The way's last corner before the ear, at the height of the head, also when more comes through the wall: a wall
+				// does not tell what is behind it. The noise itself when the way has no corner (a closed door between them).
+				if (const size_t count = path->Points.size(); count > 2)
+				{
+					glm::vec3 opening = path->Points[count - 2] - feet;
+					opening.y = 0.0f;
+					if (glm::length(opening) > Math::Epsilon)
+						heard.Direction = glm::normalize(opening);
+				}
 			}
 		}
-		return level;
+		return heard;
 	}
 
 	bool PerceptionSystem::IsAwake(Entity entity)

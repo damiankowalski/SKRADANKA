@@ -29,7 +29,7 @@ function Client.new(world, source, wanted_role)
         world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0, lost = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
-        order = 0, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
+        order = 0, heard = {}, blood = nil, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
 end
@@ -94,6 +94,7 @@ function Client:step()
     local state = self.state
     if self.controls.source.think then -- a bot is asked once a tick
         self.controls.source.think(self:view())
+        self.heard = {}
         self:look()
     end
     local input = { buttons = self.controls:take(), yaw = Rules.units(self.yaw) % Rules.UNITS, pitch = Rules.units(self.pitch), seen = self:seen() }
@@ -240,11 +241,17 @@ function Client:on_message(data)
             log.error("the server refused us:", answer.refused)
         end
     elseif kind == "event" then
-        self.events[#self.events + 1] = Protocol.decode_event(data)
+        local event = Protocol.decode_event(data)
+        self.events[#self.events + 1] = event
+        if event then self.blood = event.position end
+    elseif kind == "sound" then
+        local sound = Protocol.decode_sound(data)
+        self.events[#self.events + 1] = sound
+        if sound and not sound.own then self.heard[#self.heard + 1] = sound end
     elseif kind == "layout" then
         local round, loot = Protocol.decode_layout(data)
         if round then
-            self.loot_round, self.loot, self.result = round, loot, nil
+            self.loot_round, self.loot, self.result, self.blood = round, loot, nil, nil
             self.events[#self.events + 1] = { name = "layout" }
         end
     elseif kind == "result" then
@@ -308,7 +315,7 @@ function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, rival = self.rival, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
-        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
+        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
 -- lost: seconds that passed beside dt, in a frame too long to be played. The server has gone on without him, so he does not
@@ -318,6 +325,7 @@ function Client:update(dt, lost)
     self.events = {}
     self:poll()
     if self.status ~= "playing" or not self.snapshot then return end
+    while #self.heard > 32 do table.remove(self.heard, 1) end
     self.controls:frame()
     if not self.controls.source.think then self:look() end
     self:choose_keys()

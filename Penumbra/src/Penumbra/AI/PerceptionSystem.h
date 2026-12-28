@@ -78,6 +78,17 @@ namespace Penumbra {
 		// around them; <= 0 means inaudible. Does not include the scene's ambient masking.
 		float HearingLevel(Entity observer, const glm::vec3& position, float loudness, UUID source = UUID::Invalid);
 
+		// The same, and what tells a person where it came from.
+		struct HeardSound
+		{
+			float Level = 0.0f;
+			// Towards what is heard, from the ear (unit): the sound itself, or, when something is between them and there is a
+			// way round, the last opening on that way.
+			glm::vec3 Direction{ 0.0f, 0.0f, -1.0f };
+			float Muffling = 0.0f; // levels lost to walls, doors and corners on the way it came
+		};
+		HeardSound Hear(Entity observer, const glm::vec3& position, float loudness, UUID source = UUID::Invalid);
+
 		// Gives the observer a stimulus of the given strength (0-10). It is taken when it is at
 		// least as strong as what the observer is still reacting to; it then sets the reaction
 		// time, the stimulus position and the state. Returns whether it was taken.

@@ -47,7 +47,10 @@ local Rules = {
     -- Light. How long E is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
-    noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7 },
+    noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3 },
+    guard_noise = 1,          -- his boots are this much louder than the thief's at the same gait (which: Scripts/AI/Noises.lua)
+    masking = 0.3,            -- one's own step hides this part of its loudness from what comes from elsewhere...
+    masking_time = 0.4,       -- ...for this many seconds
 
     round_time = 480,         -- seconds (game value round_time)
     choose_time = 20,         -- seconds to choose the order; after it the server chooses

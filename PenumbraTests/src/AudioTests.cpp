@@ -43,6 +43,8 @@ TEST_SUITE("Audio")
 
 		CHECK(audio.PlayOneShot("Audio/Beep.wav", { 1.0f, 0.0f, 0.0f }));
 		CHECK_FALSE(audio.PlayOneShot("Audio/Missing.wav", glm::vec3(0.0f)));
+		CHECK(audio.PlayOneShot("Audio/Beep.wav", { 1.0f, 0.0f, 0.0f }, 1.0f, 0.0f, 400.0f)); // muffled
+		CHECK(audio.PlayOneShot("Audio/Beep.wav", { 1.0f, 0.0f, 0.0f }, 1.0f, 0.0f, std::numeric_limits<float>::infinity())); // as it is
 		scene.OnRuntimeStop();
 	}
 

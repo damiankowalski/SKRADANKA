@@ -1275,6 +1275,12 @@ def build_duel_lab():
             number = row * 3 + column + 1
             doc.add(f"Room{number}", Transform=transform((x, 0, z)))
 
+    # Floors that sound different, with the quiet way seldom the short one. The rest is stone.
+    for i, (surface, x, z, w, d) in enumerate((("Carpet", -15.0, -12.8, 9.0, 3.0), ("Wood", 14.5, -9.0, 9.0, 4.5), ("Gravel", -14.5, 0.5, 5.0, 8.5),
+                                               ("Grass", 3.0, -2.5, 5.0, 3.5), ("Metal", 13.0, 0.0, 3.0, 7.5), ("Wood", -14.5, 10.5, 4.0, 8.0),
+                                               ("Carpet", 15.4, 13.5, 8.2, 2.5), ("Moss", 5.2, 9.0, 2.5, 4.0))):
+        floor_patch(doc, f"Floor{i + 1}", surface, (x, z), (w, d))
+
     # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot.
     tables = ((-15.0, -8.0, 2.4, 0.8, 1.0), (-4.0, -9.5, 1.0, 0.8, 2.4), (13.0, -11.5, 2.4, 0.8, 1.0), (-14.0, -1.5, 2.6, 0.8, 1.2),
               (17.0, 0.5, 1.2, 0.8, 2.4), (-17.5, 10.0, 1.0, 0.8, 2.4), (-3.5, 10.0, 2.4, 0.8, 1.0), (13.5, 11.0, 1.0, 0.8, 2.0))
