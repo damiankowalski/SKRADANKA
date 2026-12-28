@@ -484,6 +484,8 @@ TEST_SUITE("Net")
 		other.Lua(client + "local k = c.controls.source k.think = function() k.stand() end return true"); // he keeps away: a stun would hold the view
 		aloneLua("player = scene.find('Player'):script() player.yaw, player.pitch = 30, -10 return true");
 
+		server.Lua(std::string(DuelLua) + "starved = d.server.players." + role + ".starved return true");
+
 		// Flicks, slow aiming, stops, trembles, turning back; several moves to a frame, as a mouse reports them.
 		std::mt19937 random(7);
 		auto between = [&](int from, int to) { return std::uniform_int_distribution<int>(from, to)(random); };
@@ -514,8 +516,14 @@ TEST_SUITE("Net")
 		}
 		CHECK(different == 0);
 		CHECK(farthest > 90.0f);
-		CHECK(std::stof(own.Lua(client + "return c.stats.max_error")) < 0.05f);
-		CHECK(std::stoi(own.Lua(client + "return c.stats.corrections - corrected")) <= (guards ? 0 : 3)); // a lost run of packets, at most
+		// He is only put right where an input did not reach the server in time (its last one stood in for it): never without that,
+		// and by no more than he walks meanwhile, there and back.
+		const int late = std::stoi(server.Lua(std::string(DuelLua) + "return d.server.players." + role + ".starved - starved"));
+		const int corrections = std::stoi(own.Lua(client + "return c.stats.corrections - corrected"));
+		const float off = std::stof(own.Lua(client + "return c.stats.max_error"));
+		MESSAGE(std::string(role) << ": " << late << " inputs late, " << corrections << " corrections, the largest " << off << " m");
+		CHECK(corrections <= late);
+		CHECK(off < 0.001f + 2.0f * 1.84f / 60.0f * static_cast<float>(late));
 		Input::Reset();
 		for (int i = 0; i < 60; i++)
 			frame();
