@@ -611,7 +611,10 @@ TEST_SUITE("Net")
 			assert(s.thief.bank == 50, 'the stash started over')
 			-- A switch held through it was pressed once.
 			put('thief', plate.x, plate.z + 0.8)
-			ticks(20, 0, P.USE) silence(24) ticks(20, 0, P.USE)
+			ticks(1)
+			ticks(20, 0, P.USE)
+			assert(not light:lit(lamp), 'not pressed')
+			silence(24) ticks(20, 0, P.USE)
 			assert(not light:lit(lamp), 'pressed twice')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
