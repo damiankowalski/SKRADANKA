@@ -59,6 +59,12 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
+* **Light.** Seven torches and five electric lamps; what they do not reach is black. E held for 2 s beside a torch: the thief puts it out
+  (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. E at a wall switch turns its lamp off or on, for
+  both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
+  sword does not **(t)**. A new round starts with everything lit.
+* **The gauge** (thief): a coil in a glass box glows more the more light falls on him. Out, he is exactly black on any screen. It never
+  says whether anybody looks. Each player sees a faint edge around his own character, on his own screen only.
 * **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
   **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
 * **Stashes.** Two of the four are open, each for one use. E held for 3 s, standing, hands in everything he carries; let go or
@@ -122,6 +128,24 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **Messages** (`Scripts/Pvp/Protocol.lua`) are checked for size and content before use; a connection that keeps sending
   nonsense is closed.
 
+## Light, and who sees whom
+
+* **Black is black.** `Environment.BlackFloor` (0.01 here, off elsewhere) turns everything darker into exact 0,0,0 with a short ramp above
+  it, whatever bloom, grain or grading add, so a brighter monitor shows nothing more. The gauge (`Light.lua`) uses the same number, for
+  the brightest thing on a player and a flame at its highest.
+* **The lights** have one true state, on the server. A player's client is told of a change once his character could see the light or floor
+  it falls on, up to 2.5 m before, so where both can see a light they see the same; a torch put out at the other end of the map
+  is not in the messages, since it would say where the thief has been.
+* **The rival** is in a snapshot only when the character could see him (`Sight.lua`): a free line from the eyes, or half a metre to
+  either side, or where he will be in 0.25 s, to any part of the other one. The thief must also stand out: lit, or dark before
+  something lit (the engine's contrast model, docs/Perception.md, with a threshold of 0.04 where its guards need 0.1). Within 4 m a free
+  line is enough, within 2 m nothing is asked. He stays in the messages 0.3 s after he was last to be seen. Where in doubt, he is sent.
+* **Blood** is told of when it lies in light, in view and within 25 m. **Sounds** are told to whoever is within the range of their
+  loudness.
+* **Blows** do not depend on any of this: the server keeps both players' places itself.
+
+The map's ways from the starts and exits to the targets and on to the stashes are 47% in the dark on average, 20 to 89% each.
+
 ## Blows and the delay
 
 Eight bot matches in each case (2026-12-27, release, an M1 Pro busy with other work), rounds of up to 8 minutes, blows judged by what
@@ -167,8 +191,8 @@ snapshots.
 
 ## Known limits
 
-* The server tells each client where the other player is and what he does (standing at a stash too) at all times, but for a stunned
-  guard, and both where the small loot lies. A
-  stealth game has to keep back what a player could not see or hear, or a modified client shows it: step 3.
+* The rival is sent whichever way the character looks, since a mouse turns the view faster than the network answers: a modified client
+  could show somebody behind its player's back, and a thief in the dark within 4 m. Both are told where the small loot lies.
+* A sound is still told with the place it was made at.
 * Nothing yet tries a round that runs its full eight minutes between bots: theirs end sooner. The end by time is tested with the clock nearly run out.
 * The server still opens a graphics device at the start (it draws nothing), and builds for Windows and macOS only.

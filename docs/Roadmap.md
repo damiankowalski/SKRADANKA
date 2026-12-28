@@ -348,8 +348,10 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 **Two players over the network, a prototype** (branch `feature/pvp-network`, not merged; `docs/Multiplayer.md`). Steps 1 and 2: the
 server that decides, moving, the mouse as in the game for one; the round's rules (sword and wounds, blackjack, ordered targets, small loot, stashes,
 exits, two rounds with the roles swapped) on a test map of nine rooms; bots that play whole matches; a window for either role.
-Waiting for the owner: how it plays, and whether a blow is judged by what the striker saw (provisionally
-yes, 0.2 s at most). Then light, hearing and hiding the rival (step 3), a lobby and people playing over the internet.
+Step 3, first half: a dark map with torches and lamps to put out, a floor of true black, the thief's light gauge, and a rival who is
+in the messages only when the character could see him. Waiting for the owner: how it plays, and whether a blow is judged by what
+the striker saw (provisionally yes, 0.2 s at most). Then sound and hearing (step 3, second half), a lobby and people playing over
+the internet.
 
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for

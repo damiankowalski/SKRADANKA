@@ -3678,7 +3678,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -3891,7 +3892,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -4104,7 +4106,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -4317,7 +4320,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -4530,7 +4534,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -4743,7 +4748,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -4956,7 +4962,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -5136,7 +5143,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -5383,7 +5391,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -5630,7 +5639,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -5877,7 +5887,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [
@@ -6124,7 +6135,8 @@
           ]
         },
         "Mesh": {
-          "Mesh": "builtin:cylinder"
+          "Mesh": "builtin:cylinder",
+          "CastShadows": false
         },
         "Material": {
           "BaseColor": [

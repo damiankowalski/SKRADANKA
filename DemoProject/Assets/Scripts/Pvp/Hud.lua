@@ -134,7 +134,9 @@ local function draw_guard(client, shown)
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
     if client.rival and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
         local offset = client.rival.position - shown.position
-        if vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 100) end
+        -- Never for a thief who is black in the dark: the words would find him.
+        local seen = client.world.light:brightness(client.rival.position, client.rival.height, client.world.entities.thief) > 1
+        if seen and vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 100) end
     end
 end
 

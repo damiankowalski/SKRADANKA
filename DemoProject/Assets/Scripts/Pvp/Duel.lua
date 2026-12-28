@@ -17,7 +17,7 @@ local Duel = { Properties = { camera_distance = 3.2 } }
 
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
 local LONGEST_FRAME = 0.0999 -- seconds
-local OUTLINE = vec3(0.05, 0.07, 0.1) -- the thief's, on his own screen
+local OUTLINE = vec3(0.05, 0.07, 0.1) -- one's own, on one's own screen only
 local GAUGE_EVERY = 0.1    -- seconds between readings of the light that falls on him
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
@@ -80,7 +80,7 @@ function Duel:update_client(dt)
         shown.blows = client.snapshot.blows
         own:show(true)
         own:update(dt, shown, shown.yaw, client:own_pose())
-        own:outline(client.role == "thief" and OUTLINE or nil)
+        own:outline(OUTLINE)
         rival:outline(nil)
         rival:show(client.rival ~= nil)
         if not client.rival then rival.last = nil end -- he comes back where he is, not from where he went

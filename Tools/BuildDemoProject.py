@@ -144,7 +144,7 @@ def torch_prefab_entities(doc, position=(0, 0, 0), parent=None, shadows=False, n
                        {"Stim": "Fire", "Threshold": 0.3, "Once": False, "Actions": [
                            {"Type": "EnableLights"}]}]})
     doc.add("Pole", post, Transform=transform((0, 0.6, 0), scale=(0.08, 1.2, 0.08)),
-            Mesh={"Mesh": "builtin:cylinder"}, Material=material((0.25, 0.16, 0.1)),
+            Mesh={"Mesh": "builtin:cylinder", **({"CastShadows": False} if light else {})}, Material=material((0.25, 0.16, 0.1)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
     doc.add("Wrap", post, Transform=transform((0, 1.22, 0), scale=(0.13, 0.16, 0.13)),
             Mesh={"Mesh": "builtin:cylinder", "CastShadows": False}, Material=material((0.08, 0.06, 0.04), roughness=1.0))
@@ -1292,7 +1292,7 @@ def build_duel_lab():
         torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}", light={"Range": reach})
     for i, (x, z, reach, sx, sz, yaw) in enumerate(DUEL_LAMPS):
         lamp = doc.add(f"Lamp{i + 1}", Transform=transform((x, 0, z)))
-        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Mesh={"Mesh": "builtin:cylinder"},
+        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
                 Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
         doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.26, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
                 Material=material((1.0, 0.9, 0.7), emissive=6.0),
