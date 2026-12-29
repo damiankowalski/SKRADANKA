@@ -553,6 +553,19 @@ namespace Penumbra {
 			return std::make_tuple(to->Position, to->VerticalVelocity, to->Height, to->Grounded);
 		});
 
+		// --- bounce -----------------------------------------------------------------------
+		// Light off the walls of open rooms when a door moves (Scene/BounceLight.h).
+		sol::table bounce = lua.create_named_table("bounce");
+		bounce.set_function("add_state", [scene](const glm::vec3& centre, float radius) -> sol::optional<int> {
+			BounceLight* light = scene->GetBounceLight();
+			const int state = light ? light->AddState(*scene, centre, radius) : -1;
+			return state >= 0 ? sol::optional<int>(state) : sol::nullopt;
+		});
+		bounce.set_function("set_state", [scene](int state, float weight) {
+			BounceLight* light = scene->GetBounceLight();
+			return light && light->SetState(state, weight);
+		});
+
 		// --- net --------------------------------------------------------------------------
 		// The connection the host opened (PenumbraRuntime --server / --connect; docs/Multiplayer.md). Without one, mode()
 		// is nil, poll() is empty and send() does nothing.

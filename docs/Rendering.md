@@ -187,6 +187,10 @@ comes back off the next room's walls. Differences from the above: probes 1 m apa
 not scaled to `RoomBox::Fill`, since the light no longer stays in one box. A lamp in an open room does not light closed ones. Off by default;
 the duel's map uses it (docs/Multiplayer.md): 9 rooms, 4455 probes and 12 lamps take 0.5 to 0.9 s at the start (M1 Pro, release).
 
+A door that opens lets light through. `BounceLight::AddState` (Lua `bounce.add_state`) traces again, with the door where it stands now, only what passes
+near it, and keeps the difference from the first trace; `SetState` blends it in by how far the door is open, without tracing anything. States add up,
+so light that needs two doors open at once, one behind the other, is left out. A scene that never asks for a state is traced as before.
+
 ## Wet surfaces
 
 A scene after rain: `EnvironmentComponent::Wetness` (0 dry .. 1 soaked) and `PuddleLevel` (0..1). In `GetSurface`

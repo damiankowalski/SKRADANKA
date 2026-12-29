@@ -246,7 +246,166 @@ namespace Penumbra {
 			return sum / 6.0f;
 		}
 
+		// An open room while it is traced: what each probe's rays meet.
+		struct OpenRoom
+		{
+			RoomBox Box;
+			glm::ivec3 Count{ 0 };
+			size_t Probes = 0;
+			std::vector<Hit> Hits;
+			std::vector<int> Where; // the open room each hit is in; -1: none, or nothing hit
+			std::vector<uint8_t> Valid;
+		};
+
 	}
+
+	// What Bake found out about the open rooms, kept so that AddState can trace again only what has changed.
+	struct BounceLight::OpenTrace
+	{
+		std::unordered_map<UUID, glm::vec3> Surfaces;
+		std::vector<Lamp> Lamps;
+		std::vector<OpenRoom> Rooms;
+		std::vector<float> Scales;                           // per room: from its surfaces' colours to its Bounce
+		std::vector<std::vector<std::vector<float>>> Direct; // per lamp, room and hit
+	};
+
+	namespace {
+
+		int OpenRoomAt(const std::vector<OpenRoom>& open, const glm::vec3& point)
+		{
+			int best = -1;
+			float smallest = 0.0f;
+			for (size_t i = 0; i < open.size(); i++)
+			{
+				const glm::vec3 e = open[i].Box.HalfExtents;
+				if (InsideRoom(open[i].Box, point, RoomMargin) && (best < 0 || e.x * e.y * e.z < smallest))
+				{
+					best = static_cast<int>(i);
+					smallest = e.x * e.y * e.z;
+				}
+			}
+			return best;
+		}
+
+		float OpenReach(const OpenRoom& room) { return glm::length(room.Box.HalfExtents) * 4.0f + 1.0f; }
+
+		// What one probe sees, with the surfaces' own colours.
+		void TraceProbe(const PhysicsWorld& physics, const BounceLight::OpenTrace& trace, const std::vector<OpenRoom>& open, OpenRoom& room, size_t probe)
+		{
+			static const std::array<glm::vec3, RayCount> directions = RayDirections();
+			const PhysicsEntityFilter solid = [&](UUID entity) { return trace.Surfaces.contains(entity); };
+			const glm::vec3 origin = ProbePosition(room.Box, room.Count, probe);
+			for (size_t ray = 0; ray < RayCount; ray++)
+			{
+				const std::optional<RaycastHit> found = physics.Raycast(origin, directions[ray], OpenReach(room), solid);
+				if (!found)
+					continue;
+				if (found->Distance <= 1e-4f)
+				{
+					room.Valid[probe] = 0;
+					return;
+				}
+				const size_t i = probe * RayCount + ray;
+				room.Hits[i] = { found->Point + found->Normal * SurfaceOffset, found->Normal, trace.Surfaces.at(found->Entity) };
+				room.Where[i] = OpenRoomAt(open, found->Point);
+			}
+		}
+
+		// The share of light a hit gives back, from its surface's own colour.
+		glm::vec3 SentBack(const BounceLight::OpenTrace& trace, const OpenRoom& room, size_t i)
+		{
+			const bool counted = room.Where[i] >= 0 && room.Valid[i / RayCount];
+			const float scale = counted ? trace.Scales[static_cast<size_t>(room.Where[i])] : 0.0f;
+			return glm::min(room.Hits[i].Reflectance * scale, glm::vec3(MaxReflectance));
+		}
+
+		float OpenDirect(const PhysicsWorld& physics, const BounceLight::OpenTrace& trace, const Lamp& lamp, const Hit& hit)
+		{
+			if (hit.Reflectance == glm::vec3(0.0f))
+				return 0.0f;
+			const PhysicsEntityFilter shades = [&](UUID entity) {
+				return trace.Surfaces.contains(entity) && std::find(lamp.Related.begin(), lamp.Related.end(), entity) == lamp.Related.end();
+			};
+			return DirectLight(physics, lamp, hit, shades) / lamp.SolidAngle;
+		}
+
+		// Sends one lamp's light on from surface to surface: what every probe of every room gathers of it. False: nothing.
+		bool Spread(const std::vector<OpenRoom>& open, const std::vector<std::vector<float>>& direct, std::vector<std::vector<BounceFaces>>& total)
+		{
+			static const std::array<glm::vec3, RayCount> directions = RayDirections();
+			std::vector<BounceGrid> last(open.size()); // what the last round gathered
+			std::vector<float> brightest(open.size(), 0.0f);
+			total.resize(open.size());
+			for (size_t r = 0; r < open.size(); r++)
+				total[r].assign(open[r].Probes, BounceFaces{});
+			bool any = false;
+			for (int bounce = 0; bounce < OpenBounceCount; bounce++)
+			{
+				std::vector<std::vector<BounceFaces>> gathered(open.size());
+				for (size_t r = 0; r < open.size(); r++)
+				{
+					const OpenRoom& room = open[r];
+					gathered[r].assign(room.Probes, BounceFaces{});
+					ParallelFor(room.Probes, [&](size_t probe) {
+						for (size_t ray = 0; ray < RayCount; ray++)
+						{
+							const size_t i = probe * RayCount + ray;
+							const Hit& hit = room.Hits[i];
+							if (hit.Reflectance == glm::vec3(0.0f))
+								continue;
+							glm::vec3 arriving(bounce == 0 ? direct[r][i] : 0.0f);
+							if (const size_t where = static_cast<size_t>(room.Where[i]); bounce > 0 && brightest[where] > LeastBounce)
+							{
+								const RoomBox& there = open[where].Box;
+								const glm::vec3 local = there.ToLocal * (hit.Point - there.Center);
+								arriving = BounceSample{ last[where].Sample(local, there.HalfExtents), there.ToLocal }.Facing(hit.Normal);
+							}
+							if (arriving == glm::vec3(0.0f))
+								continue;
+							const glm::vec3 sent = arriving * hit.Reflectance * (4.0f / static_cast<float>(RayCount));
+							const glm::vec3 local = room.Box.ToLocal * directions[ray];
+							for (int axis = 0; axis < 3; axis++)
+								gathered[r][probe][static_cast<size_t>(axis * 2 + (local[axis] < 0.0f ? 1 : 0))] += sent * std::abs(local[axis]);
+						}
+					});
+				}
+				// Each round holds only its own light, so that rooms it no longer reaches cost nothing.
+				float most = 0.0f;
+				for (size_t r = 0; r < open.size(); r++)
+				{
+					FillBuried(open[r].Count, open[r].Valid, gathered[r]);
+					brightest[r] = 0.0f;
+					for (size_t probe = 0; probe < open[r].Probes; probe++)
+					{
+						brightest[r] = std::max(brightest[r], Math::Luminance(AverageOf(gathered[r][probe])));
+						for (size_t face = 0; face < 6; face++)
+							total[r][probe][face] += gathered[r][probe][face];
+					}
+					most = std::max(most, brightest[r]);
+					last[r].Count = open[r].Count;
+					last[r].Probes = std::move(gathered[r]);
+				}
+				any = any || most > 0.0f;
+				if (most <= LeastBounce)
+					break;
+			}
+			return any;
+		}
+
+		// Does the way from one point to another come within `radius` of a third?
+		bool PassesNear(const glm::vec3& from, const glm::vec3& to, const glm::vec3& centre, float radius)
+		{
+			const glm::vec3 way = to - from;
+			const float squared = glm::dot(way, way);
+			const float t = squared > 1e-8f ? std::clamp(glm::dot(centre - from, way) / squared, 0.0f, 1.0f) : 0.0f;
+			const glm::vec3 offset = from + way * t - centre;
+			return glm::dot(offset, offset) <= radius * radius;
+		}
+
+	}
+
+	BounceLight::BounceLight() = default;
+	BounceLight::~BounceLight() = default;
 
 	glm::vec3 BounceSample::Facing(const glm::vec3& normal) const
 	{
@@ -270,6 +429,9 @@ namespace Penumbra {
 	void BounceLight::Bake(Scene& scene)
 	{
 		m_Rooms.clear();
+		m_Open.reset();
+		m_States.clear();
+		m_Untouched.clear();
 		const PhysicsWorld* physics = scene.GetPhysicsWorld();
 		if (!physics)
 			return;
@@ -438,69 +600,27 @@ namespace Penumbra {
 		}
 
 		// The open rooms, all at once: a probe's ray that leaves by a doorway gathers what the next room sends back.
-		struct OpenRoom
-		{
-			const RoomBox* Box;
-			glm::ivec3 Count;
-			size_t Probes;
-			std::vector<Hit> Hits;
-			std::vector<int> Where; // the open room each hit is in; -1: none, or nothing hit
-			std::vector<uint8_t> Valid;
-			std::vector<float> Direct;
-			BounceGrid Last;  // what the last round gathered
-			float Most = 0.0f;
-		};
-		std::vector<OpenRoom> open;
+		m_Open = CreateScope<OpenTrace>();
+		m_Open->Surfaces = surfaces;
+		m_Open->Lamps = lamps;
 		for (const RoomBox& room : rooms)
 		{
 			if (room.Bounce <= 0.0f || !room.Open || glm::any(glm::lessThanEqual(room.HalfExtents, glm::vec3(1e-3f))))
 				continue;
-			OpenRoom& entry = open.emplace_back();
-			entry.Box = &room;
+			OpenRoom& entry = m_Open->Rooms.emplace_back();
+			entry.Box = room;
 			entry.Count = ProbeCount(room, OpenProbeSpacing);
 			entry.Probes = static_cast<size_t>(entry.Count.x) * static_cast<size_t>(entry.Count.y) * static_cast<size_t>(entry.Count.z);
+			entry.Hits.resize(entry.Probes * RayCount);
+			entry.Where.assign(entry.Probes * RayCount, -1);
+			entry.Valid.assign(entry.Probes, 1);
 		}
-		const auto openRoomAt = [&](const glm::vec3& point) {
-			int best = -1;
-			float smallest = 0.0f;
-			for (size_t i = 0; i < open.size(); i++)
-			{
-				const glm::vec3 e = open[i].Box->HalfExtents;
-				if (InsideRoom(*open[i].Box, point, RoomMargin) && (best < 0 || e.x * e.y * e.z < smallest))
-				{
-					best = static_cast<int>(i);
-					smallest = e.x * e.y * e.z;
-				}
-			}
-			return best;
-		};
-		const PhysicsEntityFilter solid = [&](UUID entity) { return surfaces.contains(entity); };
+		std::vector<OpenRoom>& open = m_Open->Rooms;
 		std::vector<double> sums(open.size(), 0.0);
 		std::vector<size_t> counts(open.size(), 0);
 		for (OpenRoom& room : open)
 		{
-			room.Hits.resize(room.Probes * RayCount);
-			room.Where.assign(room.Probes * RayCount, -1);
-			room.Valid.assign(room.Probes, 1);
-			room.Direct.resize(room.Probes * RayCount);
-			const float reach = glm::length(room.Box->HalfExtents) * 4.0f + 1.0f;
-			ParallelFor(room.Probes, [&](size_t probe) {
-				const glm::vec3 origin = ProbePosition(*room.Box, room.Count, probe);
-				for (size_t ray = 0; ray < RayCount; ray++)
-				{
-					const std::optional<RaycastHit> found = physics->Raycast(origin, directions[ray], reach, solid);
-					if (!found)
-						continue;
-					if (found->Distance <= 1e-4f)
-					{
-						room.Valid[probe] = 0;
-						return;
-					}
-					const size_t i = probe * RayCount + ray;
-					room.Hits[i] = { found->Point + found->Normal * SurfaceOffset, found->Normal, surfaces.at(found->Entity) };
-					room.Where[i] = openRoomAt(found->Point);
-				}
-			});
+			ParallelFor(room.Probes, [&](size_t probe) { TraceProbe(*physics, *m_Open, open, room, probe); });
 			for (size_t i = 0; i < room.Hits.size(); i++)
 				if (room.Valid[i / RayCount] && room.Where[i] >= 0)
 				{
@@ -508,101 +628,170 @@ namespace Penumbra {
 					counts[static_cast<size_t>(room.Where[i])]++;
 				}
 		}
+		for (size_t r = 0; r < open.size(); r++)
+			m_Open->Scales.push_back(sums[r] > 1e-6 ? open[r].Box.Bounce * static_cast<float>(static_cast<double>(counts[r]) / sums[r]) : 0.0f);
 		for (OpenRoom& room : open)
 		{
 			for (size_t i = 0; i < room.Hits.size(); i++)
-			{
-				const size_t where = static_cast<size_t>(std::max(room.Where[i], 0));
-				const bool counted = room.Where[i] >= 0 && room.Valid[i / RayCount] && sums[where] > 1e-6;
-				const float scale = counted ? open[where].Box->Bounce * static_cast<float>(static_cast<double>(counts[where]) / sums[where]) : 0.0f;
-				room.Hits[i].Reflectance = glm::min(room.Hits[i].Reflectance * scale, glm::vec3(MaxReflectance));
-			}
-			TracedRoom& traced = m_Rooms[room.Box->Owner];
+				room.Hits[i].Reflectance = SentBack(*m_Open, room, i);
+			TracedRoom& traced = m_Rooms[room.Box.Owner];
 			traced.Count = room.Count;
-			traced.HalfExtents = room.Box->HalfExtents;
+			traced.HalfExtents = room.Box.HalfExtents;
 			traced.Open = true;
 			probeTotal += room.Probes;
 		}
-		for (const Lamp& lamp : lamps)
+		m_Open->Direct.resize(lamps.size());
+		for (size_t l = 0; l < lamps.size(); l++)
 		{
+			const Lamp& lamp = lamps[l];
 			if (open.empty() || lamp.SolidAngle <= 1e-4f)
 				break;
-			const PhysicsEntityFilter shades = [&](UUID entity) {
-				return surfaces.contains(entity) && std::find(lamp.Related.begin(), lamp.Related.end(), entity) == lamp.Related.end();
-			};
-			std::vector<std::vector<BounceFaces>> total(open.size());
+			std::vector<std::vector<float>>& direct = m_Open->Direct[l];
+			direct.resize(open.size());
 			for (size_t r = 0; r < open.size(); r++)
 			{
-				OpenRoom& room = open[r];
-				total[r].assign(room.Probes, BounceFaces{});
-				room.Last = {};
-				room.Most = 0.0f;
-				ParallelFor(room.Probes, [&](size_t probe) {
+				direct[r].resize(open[r].Hits.size());
+				ParallelFor(open[r].Probes, [&](size_t probe) {
 					for (size_t ray = 0; ray < RayCount; ray++)
-					{
-						const size_t i = probe * RayCount + ray;
-						room.Direct[i] = room.Hits[i].Reflectance == glm::vec3(0.0f) ? 0.0f
-																					 : DirectLight(*physics, lamp, room.Hits[i], shades) / lamp.SolidAngle;
-					}
+						direct[r][probe * RayCount + ray] = OpenDirect(*physics, *m_Open, lamp, open[r].Hits[probe * RayCount + ray]);
 				});
 			}
-			bool any = false;
-			for (int bounce = 0; bounce < OpenBounceCount; bounce++)
-			{
-				std::vector<std::vector<BounceFaces>> gathered(open.size());
-				for (size_t r = 0; r < open.size(); r++)
-				{
-					OpenRoom& room = open[r];
-					gathered[r].assign(room.Probes, BounceFaces{});
-					ParallelFor(room.Probes, [&](size_t probe) {
-						for (size_t ray = 0; ray < RayCount; ray++)
-						{
-							const size_t i = probe * RayCount + ray;
-							const Hit& hit = room.Hits[i];
-							if (hit.Reflectance == glm::vec3(0.0f))
-								continue;
-							glm::vec3 arriving(bounce == 0 ? room.Direct[i] : 0.0f);
-							if (const OpenRoom& there = open[static_cast<size_t>(room.Where[i])]; bounce > 0 && there.Most > LeastBounce)
-							{
-								const glm::vec3 local = there.Box->ToLocal * (hit.Point - there.Box->Center);
-								arriving = BounceSample{ there.Last.Sample(local, there.Box->HalfExtents), there.Box->ToLocal }.Facing(hit.Normal);
-							}
-							if (arriving == glm::vec3(0.0f))
-								continue;
-							const glm::vec3 sent = arriving * hit.Reflectance * (4.0f / static_cast<float>(RayCount));
-							const glm::vec3 local = room.Box->ToLocal * directions[ray];
-							for (int axis = 0; axis < 3; axis++)
-								gathered[r][probe][static_cast<size_t>(axis * 2 + (local[axis] < 0.0f ? 1 : 0))] += sent * std::abs(local[axis]);
-						}
-					});
-				}
-				// Each round holds only its own light, so that rooms it no longer reaches cost nothing.
-				float most = 0.0f;
-				for (size_t r = 0; r < open.size(); r++)
-				{
-					OpenRoom& room = open[r];
-					FillBuried(room.Count, room.Valid, gathered[r]);
-					room.Most = 0.0f;
-					for (size_t probe = 0; probe < room.Probes; probe++)
-					{
-						room.Most = std::max(room.Most, Math::Luminance(AverageOf(gathered[r][probe])));
-						for (size_t face = 0; face < 6; face++)
-							total[r][probe][face] += gathered[r][probe][face];
-					}
-					most = std::max(most, room.Most);
-					room.Last.Count = room.Count;
-					room.Last.Probes = std::move(gathered[r]);
-				}
-				any = any || most > 0.0f;
-				if (most <= LeastBounce)
-					break;
-			}
+			std::vector<std::vector<BounceFaces>> total;
+			lampTotal += Spread(open, direct, total) ? 1 : 0;
 			for (size_t r = 0; r < open.size(); r++)
-				m_Rooms[open[r].Box->Owner].Lamps[lamp.Entity] = { open[r].Box->ToLocal * (lamp.Position - open[r].Box->Center), std::move(total[r]) };
-			lampTotal += any ? 1 : 0;
+				m_Rooms[open[r].Box.Owner].Lamps[lamp.Entity] = { open[r].Box.ToLocal * (lamp.Position - open[r].Box.Center), std::move(total[r]) };
 		}
+		if (open.empty())
+			m_Open.reset();
 		const float milliseconds = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - started).count();
 		PN_CORE_INFO("Bounced light: {} rooms, {} probes, {} lamps traced in {:.0f} ms", m_Rooms.size(), probeTotal, lampTotal, milliseconds);
+	}
+
+	int BounceLight::AddState(Scene& scene, const glm::vec3& centre, float radius)
+	{
+		const PhysicsWorld* physics = scene.GetPhysicsWorld();
+		if (!physics || !m_Open)
+			return -1;
+		static const std::array<glm::vec3, RayCount> directions = RayDirections();
+		std::vector<OpenRoom> open = m_Open->Rooms;
+		std::vector<std::vector<uint8_t>> changed(open.size()); // per hit
+		std::vector<uint8_t> touched(open.size(), 0);
+		for (size_t r = 0; r < open.size(); r++)
+		{
+			OpenRoom& room = open[r];
+			changed[r].assign(room.Hits.size(), 0);
+			ParallelFor(room.Probes, [&](size_t probe) {
+				const size_t first = probe * RayCount;
+				const glm::vec3 origin = ProbePosition(room.Box, room.Count, probe);
+				bool again = PassesNear(origin, origin, centre, radius);
+				for (size_t ray = 0; ray < RayCount && !again && room.Valid[probe]; ray++)
+				{
+					const Hit& hit = room.Hits[first + ray];
+					again = PassesNear(origin, hit.Normal == glm::vec3(0.0f) ? origin + directions[ray] * OpenReach(room) : hit.Point, centre, radius);
+				}
+				if (!again)
+					return;
+				room.Valid[probe] = 1;
+				std::fill_n(room.Hits.begin() + static_cast<std::ptrdiff_t>(first), RayCount, Hit{});
+				std::fill_n(room.Where.begin() + static_cast<std::ptrdiff_t>(first), RayCount, -1);
+				TraceProbe(*physics, *m_Open, m_Open->Rooms, room, probe);
+				for (size_t i = first; i < first + RayCount; i++)
+				{
+					room.Hits[i].Reflectance = SentBack(*m_Open, room, i);
+					const Hit& was = m_Open->Rooms[r].Hits[i];
+					changed[r][i] = room.Hits[i].Point != was.Point || room.Hits[i].Reflectance != was.Reflectance;
+				}
+			});
+			touched[r] = std::find(changed[r].begin(), changed[r].end(), uint8_t(1)) != changed[r].end();
+		}
+
+		State& state = m_States.emplace_back();
+		for (size_t l = 0; l < m_Open->Lamps.size(); l++)
+		{
+			const Lamp& lamp = m_Open->Lamps[l];
+			if (m_Open->Direct[l].empty())
+				continue;
+			std::vector<std::vector<float>> direct = m_Open->Direct[l];
+			std::atomic<bool> differs{ false };
+			for (size_t r = 0; r < open.size(); r++)
+			{
+				ParallelFor(open[r].Probes, [&](size_t probe) {
+					for (size_t i = probe * RayCount; i < (probe + 1) * RayCount; i++)
+					{
+						const Hit& hit = open[r].Hits[i];
+						if (!changed[r][i] && (glm::distance(hit.Point, lamp.Position) >= lamp.Range || !PassesNear(hit.Point, lamp.Position, centre, radius)))
+							continue;
+						direct[r][i] = OpenDirect(*physics, *m_Open, lamp, hit);
+						if (direct[r][i] != m_Open->Direct[l][r][i])
+							differs = true;
+					}
+				});
+				// Its light off the walls goes another way where it reaches a room whose view has changed.
+				if (touched[r] && !differs)
+					for (const BounceFaces& probe : m_Rooms.at(open[r].Box.Owner).Lamps.at(lamp.Entity).Shape)
+						if (Math::Luminance(AverageOf(probe)) > LeastBounce)
+						{
+							differs = true;
+							break;
+						}
+			}
+			if (!differs)
+				continue;
+			std::vector<std::vector<BounceFaces>> total;
+			Spread(open, direct, total);
+			for (size_t r = 0; r < open.size(); r++)
+			{
+				const std::vector<BounceFaces>& base = BaseShape(open[r].Box.Owner, lamp.Entity);
+				float most = 0.0f;
+				for (size_t probe = 0; probe < total[r].size(); probe++)
+					for (size_t face = 0; face < 6; face++)
+					{
+						total[r][probe][face] -= base[probe][face];
+						most = std::max(most, Math::Luminance(glm::abs(total[r][probe][face])));
+					}
+				if (most > LeastBounce)
+					state.Changes.push_back({ open[r].Box.Owner, lamp.Entity, std::move(total[r]) });
+			}
+		}
+		return static_cast<int>(m_States.size()) - 1;
+	}
+
+	const std::vector<BounceFaces>& BounceLight::BaseShape(UUID room, UUID lamp) const
+	{
+		for (const Untouched& kept : m_Untouched)
+			if (kept.Room == room && kept.Lamp == lamp)
+				return kept.Shape;
+		return m_Rooms.at(room).Lamps.at(lamp).Shape;
+	}
+
+	bool BounceLight::SetState(int index, float weight)
+	{
+		if (index < 0 || index >= static_cast<int>(m_States.size()))
+			return false;
+		State& state = m_States[static_cast<size_t>(index)];
+		weight = std::clamp(weight, 0.0f, 1.0f);
+		if (state.Weight == weight)
+			return true;
+		state.Weight = weight;
+		for (const Change& change : state.Changes)
+		{
+			TracedRoom& room = m_Rooms.at(change.Room);
+			std::vector<BounceFaces>& shape = room.Lamps.at(change.Lamp).Shape;
+			if (std::none_of(m_Untouched.begin(), m_Untouched.end(), [&](const Untouched& kept) { return kept.Room == change.Room && kept.Lamp == change.Lamp; }))
+				m_Untouched.push_back({ change.Room, change.Lamp, shape });
+			shape = BaseShape(change.Room, change.Lamp);
+			for (const State& other : m_States)
+				for (const Change& part : other.Changes)
+					if (other.Weight > 0.0f && part.Room == change.Room && part.Lamp == change.Lamp)
+						for (size_t probe = 0; probe < shape.size(); probe++)
+							for (size_t face = 0; face < 6; face++)
+								shape[probe][face] += part.Difference[probe][face] * other.Weight;
+			for (BounceFaces& probe : shape)
+				for (glm::vec3& face : probe)
+					face = glm::max(face, glm::vec3(0.0f));
+			room.Combined.reset();
+		}
+		return true;
 	}
 
 	std::shared_ptr<const BounceGrid> BounceLight::Combine(UUID room, const glm::vec3& halfExtents, const std::vector<BounceLamp>& lamps, float gain)

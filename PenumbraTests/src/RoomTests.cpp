@@ -1,6 +1,7 @@
 #include "TestHelpers.h"
 
 #include "Penumbra/AI/LuminanceProvider.h"
+#include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Scene/BounceLight.h"
 #include "Penumbra/Scene/RoomUtils.h"
 
@@ -251,5 +252,91 @@ TEST_SUITE("Scene")
 		provider.BeginFrame(0.0f);
 		CHECK(provider.GatherLighting(through, {}).Lights.empty());
 		scene.OnRuntimeStop();
+	}
+
+	TEST_CASE("Open rooms with a door: a state holds what the light does with it open, and shut again it is as before")
+	{
+		// The two rooms above with a door leaf in the doorway, and what comes back off the walls with it here or there.
+		struct Rooms
+		{
+			Test::TemporaryProject Project;
+			Scene SceneInstance;
+			Entity Lamp, Leaf;
+
+			explicit Rooms(bool open)
+			{
+				SceneInstance.SetAudioDeviceEnabled(false);
+				for (int i = 0; i < 2; i++)
+				{
+					Entity room = SceneInstance.CreateEntity("Room");
+					room.Transform().Translation = { i * 6.2f - 3.1f, 1.5f, 0.0f };
+					auto& bounds = room.AddComponent<RoomComponent>();
+					bounds.HalfExtents = { 3.1f, 1.5f, 3.0f };
+					bounds.Bounce = 0.5f;
+					bounds.Open = true;
+				}
+				Test::CreateBox(SceneInstance, "Floor", { 0.0f, -0.25f, 0.0f }, { 7.0f, 0.25f, 3.5f });
+				Test::CreateBox(SceneInstance, "Ceiling", { 0.0f, 3.25f, 0.0f }, { 7.0f, 0.25f, 3.5f });
+				Test::CreateBox(SceneInstance, "West", { -6.45f, 1.5f, 0.0f }, { 0.25f, 1.5f, 3.5f });
+				Test::CreateBox(SceneInstance, "East", { 6.45f, 1.5f, 0.0f }, { 0.25f, 1.5f, 3.5f });
+				Test::CreateBox(SceneInstance, "North", { 0.0f, 1.5f, -3.25f }, { 7.0f, 1.5f, 0.25f });
+				Test::CreateBox(SceneInstance, "South", { 0.0f, 1.5f, 3.25f }, { 7.0f, 1.5f, 0.25f });
+				Test::CreateBox(SceneInstance, "Between", { 0.0f, 1.5f, 0.75f }, { 0.1f, 1.5f, 2.25f }); // the doorway: z -3 to -1.5
+				Leaf = Test::CreateBox(SceneInstance, "Leaf", open ? Aside() : Across(), { 0.04f, 1.5f, 0.75f });
+				Leaf.AddOrReplaceComponent<RigidBodyComponent>().Type = RigidBodyType::Kinematic;
+				Lamp = SceneInstance.CreateEntity("Lamp");
+				Lamp.Transform().Translation = { -3.0f, 1.8f, -2.2f };
+				auto& light = Lamp.AddComponent<PointLightComponent>();
+				light.Color = glm::vec3(1.0f);
+				light.Intensity = 20.0f;
+				light.Range = 7.0f;
+				light.Flicker = 0.0f;
+				light.CastShadows = true;
+				SceneInstance.OnRuntimeStart();
+			}
+			static glm::vec3 Across() { return { 0.0f, 1.5f, -2.25f }; }
+			static glm::vec3 Aside() { return { -0.2f, 1.5f, -0.75f }; } // slid along the wall
+			void Put(const glm::vec3& position)
+			{
+				Leaf.Transform().Translation = position;
+				SceneInstance.GetPhysicsWorld()->Teleport(Leaf, position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+			}
+			float At(const glm::vec3& point) { return Math::Luminance(BounceAt(GatherRooms(SceneInstance), point).Average()); }
+		};
+		const std::array<glm::vec3, 4> points = { { { 3.0f, 1.0f, 2.0f }, { 2.0f, 1.0f, -2.2f }, { 5.0f, 2.0f, 0.0f }, { -3.0f, 1.5f, 1.0f } } };
+
+		Rooms open(true), shut(false);
+		BounceLight& light = *shut.SceneInstance.GetBounceLight();
+		std::array<float, 4> closed{};
+		for (size_t i = 0; i < points.size(); i++)
+			closed[i] = shut.At(points[i]);
+		CHECK(closed[0] < 1e-4f); // nothing gets past the leaf
+		CHECK(open.At(points[0]) > 1e-3f);
+
+		shut.Put(Rooms::Aside());
+		const int state = light.AddState(shut.SceneInstance, glm::vec3(0.0f, 1.5f, -1.5f), 2.5f);
+		shut.Put(Rooms::Across());
+		REQUIRE(state == 0);
+		for (size_t i = 0; i < points.size(); i++)
+			CHECK(shut.At(points[i]) == closed[i]); // nothing yet
+
+		CHECK(light.SetState(state, 1.0f));
+		for (size_t i = 0; i < points.size(); i++)
+		{
+			CAPTURE(i);
+			CHECK(shut.At(points[i]) == doctest::Approx(open.At(points[i])).epsilon(0.03));
+		}
+		CHECK(light.SetState(state, 0.5f)); // half open
+		CHECK(shut.At(points[0]) == doctest::Approx((closed[0] + open.At(points[0])) / 2).epsilon(0.05));
+		CHECK(light.SetState(state, 0.0f));
+		for (size_t i = 0; i < points.size(); i++)
+			CHECK(shut.At(points[i]) == closed[i]);
+		CHECK_FALSE(light.SetState(1, 1.0f));
+		CHECK_FALSE(light.SetState(-1, 1.0f));
+
+		// A room that keeps its light to itself has no states.
+		BounceRoom plain;
+		plain.SceneInstance.OnRuntimeStart();
+		CHECK(plain.SceneInstance.GetBounceLight()->AddState(plain.SceneInstance, glm::vec3(0.0f), 2.0f) == -1);
 	}
 }

@@ -54,6 +54,11 @@ namespace Penumbra {
 	class BounceLight
 	{
 	public:
+		struct OpenTrace; // Bake's work on the open rooms (BounceLight.cpp)
+
+		BounceLight();
+		~BounceLight();
+
 		// Traces every room with Bounce against the physics world's still bodies. Deterministic.
 		void Bake(Scene& scene);
 
@@ -61,6 +66,14 @@ namespace Penumbra {
 		// moved from where they were traced) evenly. gain: RoomBox::Fill per unit of flux. Null for a room that was not
 		// traced. Kept until the lamps change.
 		std::shared_ptr<const BounceGrid> Combine(UUID room, const glm::vec3& halfExtents, const std::vector<BounceLamp>& lamps, float gain);
+
+		// The open rooms (RoomComponent::Open) once more, for a world in which something has moved since Bake, all of it
+		// within `radius` of `centre`: a door that stands open now. Only what goes past there is traced again. It changes
+		// nothing until SetState. Returns the state's number; -1 when there are no open rooms.
+		int AddState(Scene& scene, const glm::vec3& centre, float radius);
+		// How much of a state holds now, 0 (Bake's world) to 1. Several states add up: light that needs two of them at
+		// once, through two doors in a row, is left out. False: there is no such state.
+		bool SetState(int state, float weight);
 
 		// What one lamp alone sends back at a point of an open room (RoomComponent::Open) when it burns: the average
 		// irradiance per unit of its flux. local: in the room's axes, from its centre. 0 for a lamp that was not traced.
@@ -84,7 +97,29 @@ namespace Penumbra {
 			std::shared_ptr<const BounceGrid> Combined;
 		};
 
+		struct Change
+		{
+			UUID Room, Lamp;
+			std::vector<BounceFaces> Difference; // from Bake's world, per probe
+		};
+		struct State
+		{
+			std::vector<Change> Changes;
+			float Weight = 0.0f;
+		};
+		struct Untouched
+		{
+			UUID Room, Lamp;
+			std::vector<BounceFaces> Shape;
+		};
+
+		// A lamp's light in a room as Bake traced it, whatever states hold.
+		const std::vector<BounceFaces>& BaseShape(UUID room, UUID lamp) const;
+
 		std::unordered_map<UUID, TracedRoom> m_Rooms;
+		Scope<OpenTrace> m_Open;
+		std::vector<State> m_States;
+		std::vector<Untouched> m_Untouched; // what states have changed, as it was
 	};
 
 }
