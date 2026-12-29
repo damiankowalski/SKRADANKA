@@ -168,6 +168,61 @@ TEST_SUITE("World")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The light gem: a brass gauge at the bottom of the screen, its coil cold in the dark and glowing in the light")
+	{
+		Manor manor("WP_A1");
+		manor.Run(0.2f);
+		const OverlayList& overlay = manor.SceneInstance.GetOverlay();
+		const float width = static_cast<float>(manor.SceneInstance.GetViewportWidth());
+		const float height = static_cast<float>(manor.SceneInstance.GetViewportHeight());
+		const std::optional<OverlayMark> gauge = overlay.FindMark("light gem");
+		REQUIRE(gauge);
+		CHECK(gauge->Position.x + gauge->Size.x * 0.5f == doctest::Approx(width * 0.5f));
+		CHECK(gauge->Position.y > height * 0.8f);
+		CHECK(gauge->Position.y + gauge->Size.y < height);
+
+		// The coil's eight turns (3 x 22) and the glow around them, for a gauge drawn with a given value.
+		struct Coil
+		{
+			int Turns = 0;
+			float Red = 0.0f;
+			float Halo = 0.0f; // the strongest glow around a turn
+		};
+		const auto drawn = [&](const std::string& value) {
+			const size_t before = overlay.GetRects().size();
+			manor.Lua("require('Scripts/LightGem').draw(" + value + ", 200, 200)");
+			Coil coil;
+			for (size_t i = before; i < overlay.GetRects().size(); ++i)
+			{
+				const OverlayRect& rect = overlay.GetRects()[i];
+				CHECK(rect.Position.x >= 146.0f); // nothing outside the frame
+				CHECK(rect.Position.x + rect.Size.x <= 254.0f);
+				CHECK(rect.Position.y >= 171.0f);
+				CHECK(rect.Position.y + rect.Size.y <= 229.0f);
+				if (rect.Size == glm::vec2(3.0f, 22.0f))
+				{
+					++coil.Turns;
+					coil.Red = rect.Color.r;
+				}
+				else if (rect.Color.a < 0.5f)
+					coil.Halo = std::max(coil.Halo, rect.Color.a);
+			}
+			return coil;
+		};
+		const Coil dark = drawn("0");
+		const Coil half = drawn("0.5");
+		const Coil lit = drawn("1");
+		CHECK(dark.Turns == 8);
+		CHECK(lit.Turns == 8);
+		CHECK(dark.Red < 0.2f);
+		CHECK(dark.Halo == 0.0f);
+		CHECK(half.Red > dark.Red + 0.3f);
+		CHECK(lit.Red > half.Red + 0.3f);
+		CHECK(lit.Halo > half.Halo);
+		CHECK(half.Halo > 0.0f);
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Picking the cellar lock: right letters set pins, a wrong one slips, F gives up, the last pin opens the door")
 	{
 		Manor manor("WP_A1");

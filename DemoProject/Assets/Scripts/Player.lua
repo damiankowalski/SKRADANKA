@@ -389,7 +389,7 @@ function Player:plain_action() end
 function Player:draw_hud(dt)
     local target = self.entity:get("PerceptionTarget")
     local w, h = ui.width(), ui.height()
-    LightGem.draw(LightGem.update(self.gem, target.LightGem or 0, dt), w / 2, h - 50)
+    LightGem.draw(LightGem.update(self.gem, target.LightGem or 0, dt), w / 2, h - 53)
 
     local arrow = ARROWS[self.arrow]
     ui.text(20, h - 44, arrow.name .. " bolt  [1-5]", 2.4, arrow.color)

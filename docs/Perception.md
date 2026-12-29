@@ -221,7 +221,8 @@ and strengths in `Scripts/World/Events.lua`).
 `PerceptionTarget.LightLevel` is the luminance of the body from the light it stands in, averaged over
 all directions (independent of any guard); `LightGem` maps it to 0..1 on a log scale for the HUD. It tells
 the player how lit they are; whether the silhouette stands out against what is behind them is left to the
-player, as in the brief. `Exposure` (max stimulus B over guards) exists for debugging, not for the HUD.
+player, as in the brief. `Scripts/LightGem.lua` draws it: a glass box in a brass frame whose coil glows with the value
+(the look of the duel's gauge; the owner chose it on 2026-12-29). `Exposure` (max stimulus B over guards) exists for debugging, not for the HUD.
 
 ## Dressed as drawn: which wall to stand against
 
