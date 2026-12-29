@@ -15,13 +15,14 @@ VARIANTS = {
     "cabinet": {"kind": "case", "size": (2.0, 1.8, 0.6), "doors": 3, "drawers": 1, "material": "wood_ebony"},
     "wardrobe": {"kind": "case", "size": (2.0, 2.2, 0.8), "doors": 2, "drawers": 1, "material": "wood_ebony"},
     "desk": {"kind": "case", "size": (2.0, 0.8, 1.0), "doors": 4, "drawers": 1, "material": "wood_ebony"},
-    "nightstand": {"kind": "case", "size": (0.6, 0.6, 0.6), "doors": 1, "drawers": 1, "material": "wood_dark"},
+    "nightstand": {"kind": "case", "size": (0.6, 0.6, 0.6), "doors": 1, "drawers": 1, "material": "wood_ebony"},
     "work_table": {"kind": "case", "size": (3.0, 0.9, 1.2), "doors": 5, "drawers": 1, "material": "wood", "both": True},
     "feast_table": {"kind": "feast", "size": (7.0, 0.8, 1.2)},
     "settee": {"kind": "settee", "size": (3.0, 0.95, 0.9)},
     "bath": {"kind": "bath", "size": (1.8, 0.7, 0.9)},
     "hearth": {"kind": "hearth", "size": (2.6, 1.6, 0.9), "height": 3.7},
     "fireplace": {"kind": "fireplace", "size": (2.6, 1.8, 0.6), "height": 3.7},
+    "chamber_fireplace": {"kind": "fireplace", "size": (2.0, 1.35, 0.5), "height": 4.0, "breast": "wallpaper_green", "embers": True},
     "chandelier": {"kind": "chandelier", "radius": 0.55, "candles": 8, "chain": 0.75},
     "coat_stand": {"kind": "coat_stand", "height": 1.85},
 }
@@ -63,6 +64,9 @@ def case(prop, size, doors, drawers, material, both=False):
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 
+FALL = 0.34  # how far the feast's cloth hangs over the table's edge
+
+
 def cloth_side(prop, a, b, top, foot, out, material, lods, count, wave):
     """A cloth hanging from a table's edge between two corners (x, z), in soft folds."""
     part = shape.part(prop, material, lods, "cloth")
@@ -99,19 +103,28 @@ def cloth_side(prop, a, b, top, foot, out, material, lods, count, wave):
 
 
 def feast(prop, size):
-    """A long table under a linen cloth that hangs almost to the floor: nobody sees or shoots through it."""
+    """A long table under a linen cloth whose folds fall a hand and a half over its edge; under it the table's own body,
+    oak boxed in between posts almost to the floor: nobody sees or shoots through it."""
     w, h, d = size
     hx, hz = w / 2 - 0.03, d / 2 - 0.03
-    for lod, (along, across) in enumerate(((84, 16), (28, 6), (1, 1))):
+    for lod, (along, across) in enumerate(((112, 20), (36, 8), (1, 1))):
         lods = (lod,)
-        prop.box((0, h - 0.006, 0), (2 * hx + 0.008, 0.012, 2 * hz + 0.008), "linen", lods=lods, name="cloth top")
+        prop.box((0, h - 0.006, 0), (2 * hx + 0.008, 0.012, 2 * hz + 0.008), "linen_old", lods=lods, name="cloth top")
         for a, b, out, count in (((-hx, -hz), (hx, -hz), (0, -1), along), ((-hx, hz), (hx, hz), (0, 1), along),
                                  ((-hx, -hz), (-hx, hz), (-1, 0), across), ((hx, -hz), (hx, hz), (1, 0), across)):
-            cloth_side(prop, a, b, h - 0.006, 0.05 if lod < 2 else 0.0, out, "linen", lods, count, 0.045 if lod < 2 else 0.0)
-    # A dark runner down the middle, and the trestles' feet under the hem.
+            cloth_side(prop, a, b, h - 0.006, h - FALL, out, "linen_old", lods, count, 0.05 if lod < 2 else 0.0)
     prop.box((0, h + 0.0015, 0), (w - 0.5, 0.003, 0.36), "carpet_red", grain="x", lods=(0, 1), name="runner")
-    for x in (-w / 2 + 0.35, 0, w / 2 - 0.35):
-        prop.box((x, 0.04, 0), (0.09, 0.08, d - 0.2), "wood_dark", grain="z", lods=(0, 1), name="foot")
+    # The body: boards behind a frame of posts and rails, on a plinth.
+    bx, bz = hx - 0.06, hz - 0.06
+    prop.box((0, 0.42, 0), (2 * bx - 0.05, 0.68, 2 * bz - 0.05), "panel_field", grain="x", name="body")
+    prop.box((0, 0.05, 0), (2 * bx + 0.02, 0.1, 2 * bz + 0.02), "wood_ebony", grain="x", name="plinth")
+    bays = 7
+    for side in (-1, 1):
+        prop.box((0, 0.135, side * (bz - 0.012)), (2 * bx, 0.07, 0.03), "wood_ebony", grain="x", lods=(0, 1), name="rail")
+        prop.box((side * (bx - 0.012), 0.135, 0), (0.03, 0.07, 2 * bz), "wood_ebony", grain="z", lods=(0, 1), name="rail")
+        for k in range(bays + 1):
+            x = -bx + 0.04 + (2 * bx - 0.08) * k / bays
+            prop.box((x, 0.43, side * (bz - 0.005)), (0.09, 0.66, 0.04), "wood_ebony", grain="y", lods=(0, 1), name="post")
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 
@@ -211,8 +224,9 @@ def hearth(prop, size, height):
     prop.collide((0, (h + height) / 2, 0.2), (0.75, (height - h) / 2, d / 2 - 0.2))
 
 
-def fireplace(prop, size, height):
-    """A dressed stone chimneypiece: pilasters, a frieze, a deep mantel, and the panelled breast over it."""
+def fireplace(prop, size, height, breast="wallpaper", embers=False):
+    """A dressed stone chimneypiece: pilasters, a frieze, a deep mantel, and the papered breast over it. `embers`: the fire has
+    burnt down to them."""
     w, h, d = size
     front, back = -d / 2, d / 2
     jamb, frieze, shelf = 0.4, 0.34, 0.09
@@ -232,10 +246,17 @@ def fireplace(prop, size, height):
     prop.box((0, opening + frieze / 2, front + 0.03), (0.5, frieze * 0.62, 0.05), "ashlar", lods=(0,), name="tablet")
     prop.box((0, h - shelf / 2, 0), (w, shelf, d), "ashlar", grain="x", lods=lods, name="mantel")
     prop.box((0, h - shelf - 0.025, 0.02), (w - 0.1, 0.05, d - 0.04), "ashlar", grain="x", lods=(0,), name="mantel")
-    prop.box((0, (h + height) / 2, back - 0.1), (w - 0.4, height - h, 0.2), "wallpaper", grain="y", aligned=True, lods=(0, 1, 2), name="breast")
+    prop.box((0, (h + height) / 2, back - 0.1), (w - 0.4, height - h, 0.2), breast, grain="y", aligned=True, lods=(0, 1, 2), name="breast")
     prop.box((0, h / 2, 0), (w, h, d), "ashlar", lods=(2,), name="mass")
     for x, y, yaw in ((-0.15, 0.13, 86), (0.18, 0.13, 95), (0.0, 0.24, 80)):
         prop.lathe([(0.05, -0.3), (0.055, 0.0), (0.045, 0.3)], 7, "pitch", centre=(x, y, 0.02), rotate=(0, yaw - 90, 90), lods=(0,), name="log", caps=(True, True))
+    if embers:
+        for n in range(16):
+            r = prop.random
+            at = (r.uniform(-0.26, 0.26), 0.075 + r.uniform(0.0, 0.03), r.uniform(-0.1, 0.12))
+            prop.box(at, (r.uniform(0.04, 0.08), r.uniform(0.03, 0.05), r.uniform(0.04, 0.07)), "ember" if n % 3 else "pitch",
+                     rotate=(r.uniform(-25, 25), r.uniform(0, 90), 0), lods=(0, 1) if n % 2 else (0,), name="embers")
+        prop.box((0, 0.064, 0.01), (0.62, 0.012, 0.3), "pitch", lods=lods, name="ash")
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 

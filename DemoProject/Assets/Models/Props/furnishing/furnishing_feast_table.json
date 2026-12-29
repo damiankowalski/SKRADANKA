@@ -11,23 +11,23 @@
       1.2
     ]
   },
-  "source_hash": "ef0233236151610d",
+  "source_hash": "bf13fc9990d97ecc",
   "budget": "big",
   "triangles": [
-    460,
-    196,
-    20
+    816,
+    464,
+    44
   ],
   "bounds": {
     "min": [
-      -3.5225,
+      -3.527,
       0.0,
-      -0.6268
+      -0.6318
     ],
     "max": [
-      3.5225,
+      3.527,
       0.803,
-      0.6268
+      0.6318
     ]
   },
   "collision": [
@@ -50,11 +50,16 @@
       "normal": "Textures/Rug/rug_2000_normal.png",
       "metallic_roughness": "Textures/Rug/rug_2000_mr.png"
     },
-    "linen": {},
-    "wood_dark": {
-      "albedo": "Textures/Planks/planks_1002_albedo.png",
-      "normal": "Textures/Planks/planks_1002_normal.png",
-      "metallic_roughness": "Textures/Planks/planks_1002_mr.png"
+    "linen_old": {},
+    "panel_field": {
+      "albedo": "Textures/Planks/planks_1000_albedo.png",
+      "normal": "Textures/Planks/planks_1000_normal.png",
+      "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
+    },
+    "wood_ebony": {
+      "albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",
+      "normal": "Textures/PolishedWood/polished_wood_1002_normal.png",
+      "metallic_roughness": "Textures/PolishedWood/polished_wood_1002_mr.png"
     }
   },
   "files": {

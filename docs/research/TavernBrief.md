@@ -51,3 +51,20 @@ The street outside, townsfolk reacting to the thief, guards in the tavern, decal
   every clip the barmaid uses.
 * Many candles in one room: light culling (#92) and room-bounded lights (#91) carry it; measured with `--perf-out`.
 * Stable Audio's music may be weak; then the tavern ships with ambience only and music waits for package B.
+
+## Package 4: the crypt's look (2026-12-28)
+
+Against the concept art the hall was lit alike everywhere: seven equal torches, flat boxes for walls, a window like a
+blue panel. The places, the customers, the door and what stops the thief stay; what is drawn is new.
+
+* **Stone** (PropGen `taproom_stone`, Blender): walls with real relief from the floor to the beams, two leaded windows let
+  into them, a hearth of single dressed blocks under a tapering breast, a pot over the fire.
+* **Timber** (PropGen `taproom`): a floor of single boards, great beams on corbels with knee braces, joists, an oak mantel;
+  behind the bar a dresser full of crockery (one model instead of a shelf and twelve), hams, onions and herbs on poles.
+* **Light**: three torches instead of seven, the hearth a little stronger, candles that light what stands beside them
+  (`SourceRadius`), two candles by the still; the moon through the south window onto the boards. Less bounce light (0.22),
+  more grime, a `LookVolume` as in the crypt.
+* **Cost** (M1 Pro, `Drives/Tavern.jsonl`, before -> after): Medium GPU 13.0 -> 12.6 ms, 881 -> 860 draws; High GPU 19.4 ->
+  18.8 ms, 1153 -> 938 draws. The limits stay. Over ten views on High the GPU's worst is 17.2 ms (19.0 before).
+* **For the thief**: nobody hunts him here, and the hall is still no hiding place: on a grid of 130 points the light gem is
+  never under 0.25, before or after; under 0.5 on 5% of them (none before).

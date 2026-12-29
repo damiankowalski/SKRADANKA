@@ -1,6 +1,6 @@
 """What the thief comes for, and the bells that call the guard on him: silver plates, a gold goblet, a snuffbox, a
-three-armed candelabrum, a jewel box, a signet ring, the mayor's ledger, an inkwell, a purse, a key; an alarm bell on its
-post. The metals shine a little by themselves, so that loot is found in the dark (Scripts/Loot.lua)."""
+three-armed candelabrum, a jewel box, a signet ring, the mayor's ledger (shut, and open at its last entry), an inkwell, a
+purse, a key; an alarm bell on its post. The metals shine a little by themselves, so that loot is found in the dark (Scripts/Loot.lua)."""
 
 import math
 
@@ -10,7 +10,8 @@ FAMILY = "loot"
 BUDGET = "clutter"
 KIT = ("shape.py",)
 VARIANTS = {name: {"kind": name} for name in ("plate", "goblet", "snuffbox", "candelabrum", "jewel_box", "ring", "ledger",
-                                              "inkwell", "purse", "key", "bell", "hand_bell")}
+                                              "inkwell", "purse", "key", "bell", "hand_bell",
+                                              "ledger_open")}
 SIDES = (24, 12, 6)
 
 
@@ -87,6 +88,21 @@ def build(prop, kind):
         for z in (-0.12, 0.12):
             prop.box((0.1, 0.0815, z), (0.1, 0.004, 0.03), "brass", lods=(0,), name="strap")
             prop.box((0.152, 0.04, z), (0.005, 0.08, 0.03), "brass", lods=(0,), name="clasp")
+    elif kind == "ledger_open":
+        # The same book lying open at its last entry: written pages, the last of them half empty, a red wax seal on it.
+        for side in (-1, 1):
+            prop.box((side * 0.142, 0.005, 0), (0.284, 0.01, 0.4), "leather", grain="z", name="cover")
+            prop.box((side * 0.134, 0.026, 0), (0.266, 0.034, 0.376), "paper", rotate=(0, 0, side * -3.0), grain="z", lods=(0, 1), name="pages")
+            for n in range(13):
+                if side > 0 and n > 6:
+                    continue
+                long = 0.2 if n % 3 != 2 else 0.12
+                x = side * 0.134 - (0.2 - long) / 2
+                y = 0.0436 - math.sin(math.radians(3.0)) * (x - side * 0.134) * side
+                prop.box((x, y, -0.15 + 0.024 * n), (long, 0.001, 0.005), "ink", rotate=(0, 0, side * -3.0), lods=(0,), name="line")
+        prop.box((0, 0.021, 0), (0.532, 0.032, 0.376), "paper", grain="z", lods=(2,), name="pages")
+        prop.lathe([(0.019, 0.0), (0.017, 0.005)], 10, "leather_red", centre=(0.17, 0.0405, 0.09), rotate=(0, 0, -3.0), caps=(False, True), lods=(0,), name="seal")
+        prop.box((0.02, 0.046, 0.12), (0.012, 0.002, 0.2), "velvet_red", rotate=(0, 8, 0), lods=(0,), name="ribbon")
     elif kind == "inkwell":
         turned(prop, [(0.04, 0.0), (0.04, 0.012), (0.03, 0.03), (0.036, 0.055), (0.02, 0.074), (0.022, 0.082)], "gold", "well", (16, 10, 6), (True, True), (0, 3, -1))
         shape.rod(prop, [(0.004, 0.06, 0), (0.028, 0.15, 0.01), (0.07, 0.24, 0.02)], [0.0025, 0.006, 0.002], 4, "linen", (0, 1), "quill")

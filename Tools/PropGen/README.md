@@ -22,7 +22,8 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone, street_stone, manor_stone,
+manor_grounds, street_cloth: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -73,7 +74,8 @@ and their committed files checked.
 * each `.glb` reads as glTF 2.0; every triangle winds the way its normal points; UVs are numbers;
 * the base lies on the pivot (y = 0 within 2 mm) and the footprint's middle within 15% of the pivot; a held prop
   (`PIVOT = "grip"`: its pivot is where the hand closes) has the pivot inside its bounds instead,
-  a floor with relief (`PIVOT = "floor"`) may reach 6 cm below it, its joints;
+  a floor with relief (`PIVOT = "floor"`) may reach 6 cm below it, its joints; a wall's facing (`PIVOT = "face"`) as well,
+  and its pivot lies on the wall's face;
 * triangles within the family's size class (config.json `budgets`: clutter 500, furniture 2,000, big 5,000,
   hero 10,000, masonry 30,000), LOD1 and LOD2 lighter (about 50% and 15%, or under 120 and 64 triangles for light props);
 * every texture a prop names exists inside the project's assets; collision boxes exist;
@@ -110,7 +112,7 @@ and their committed files checked.
 | sack (Blender) | grain, flour (tied with a cord), open (rolled mouth, grain inside) | 360-388 / 140-176 / 32-44 |
 | curtain (Blender) | window, tied (drawn back with a cord), doorway (sacking) | 1100-1756 / 380-604 / 52-76 |
 | frame | portrait_gilt, landscape_dark (ebony, a brass lip), painting_oak: picture frames for ArtStudio's pictures, which hang in them as a canvas (`add_picture`) | 156 / 60 / 12 |
-| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window, rubble_2m, rubble_4m, rubble_door, rubble_window (the town's houses: the stone at half the size) | 12-132 / 12-108 / 12-48 |
+| wall | plaster_4m, plaster_window, stone_2m, stone_4m, stone_door, stone_window, rubble_2m, rubble_4m, rubble_door, rubble_window (the town's houses: the stone at half the size; this window's wall is a whole 4 m bay, the other kinds' 2 m) | 12-132 / 12-108 / 12-48 |
 | beam | ceiling_4m, ceiling_6m, post, post_braced | 24-60 / 12-60 / 12-24 |
 | stairs | cellar, short, storey | 48-300 / 24-156 / 12-48 |
 | floor | boards, boards_dark (4 x 2 m), flags, cobble (4 x 4 m), tiles (2 x 2 m) | 12-120 / 12 / 12 |
@@ -125,7 +127,7 @@ and their committed files checked.
 | bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
 | cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |
 | tankard | wood (staved, two hoops), pewter (its lid standing open) | 212-300 / 132 / 32 |
-| sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty | 140-216 / 40-116 / 12-24 |
+| sconce | torch (an iron sconce on the wall, a pitch-wrapped torch in it; the flame is the scene's), empty, candles (two on brass arms) | 140-288 / 40-124 / 12-24 |
 | still | copper: a firebox with glowing embers, a copper pot, column and helmet, the swan neck to a condenser, brass gauges, a valve wheel, a whistle, a keg | 1378 / 756 / 192 |
 | stove | box: cast iron on bowed legs, embers behind its grate, a brass hob rail, the flue to the ceiling | 604 / 188 / 36 |
 | timber | upper_4m, upper_window (a half-timbered upper storey, 4 x 3 m: plaster between posts, rails and braces; leaded glass), jetty_4m (the bressumer and joist ends the storey stands out on, 0.4 m over the ground floor); upper_boards_4m, upper_boards_window (boarded between the timbers) | 108-216 / 24-108 / 24-60 |
@@ -134,7 +136,7 @@ and their committed files checked.
 | planter | pot (clay, a shrub), tub (a half cask with a bush), window_box (herbs in a dark box under a sill) | 1102-1604 / 600-880 / 60-87 |
 | cart | leftovers (a two-wheeled handcart heaped with a feast's scraps; shafts at the back, at the hands' height) | 2126 / 854 / 144 |
 | shutter | ground_open, ground_closed, upper_open, upper_closed, upper_hanging (ledged board leaves by a window; one leaf off its lower hinge), manor_open, manor_closed (the manor's taller windows) | 240 / 72 / 24 |
-| bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
+| bracket | lantern (an iron wall arm, a horn-paned lantern hanging from it), lantern_amber (the lane's: warmer panes), sign (a longer arm, a dark oak board on chains with an iron rim; the picture is the scene's) | 156-196 / 72-100 / 36 |
 | bones | skull, skull_side, long, skull_old and long_old (stained, for close by), heap, niche (two ledges of skulls over stacked bones), shelf (an ossuary's stone shelf, three rows of skulls) | 176-9924 / 104-4740 / 28-780 |
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
@@ -142,10 +144,19 @@ and their committed files checked.
 | masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-23306 / 144-8580 / 48-4066 |
 | grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
-| furnishing | feast_table, sideboard, work_table, hearth, fireplace, chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
+| manor_oak | dining_, drawing_, kitchen_, hall_ceiling (single boards, hewn beams, the kitchen's joists), dining_panels, drawing_panels (raised oak panelling round the doors and windows), dining_floor: the manor's ground-floor joinery over `manor`'s plan, whose shells leave these surfaces out (`BOARDED`) | 2092-5124 / 428-3172 / 50-244 |
+| manor_stone (Blender) | hall_*, kitchen_* (each room's four walls with real relief, the plan's doors and windows cut out; `manor`'s `RELIEF`) | 5390-7487 / 2156-2994 / 645-898 |
+| manor_grounds (Blender) | front_* (the ground storey of the four fronts in relief stone, the plinth's course and the corner stones, over `manor`'s plan), wall_a, wall_b, wall_c (5.2 m of garden wall, a pier at the joint), gate_pier, low_wall, well_side, well_end | 576-12258 / 160-4499 / 52-1090 |
+| furnishing | feast_table, sideboard, work_table, hearth, fireplace, chamber_fireplace (burnt down to embers), chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
+| library | case_a, case_b, case_c (bookcases full of books), ladder, wing_chair, globe, reading_desk, desk_lamp, screen (a draught screen, chest high) | 120-1770 / 84-464 / 12-60 |
+| chamber | four_poster (the mayor's bed), dressing_table, washstand, clothes_horse (washing hung to dry, chest high) | 1092-4896 / 232-1312 / 24-128 |
+| taproom | floor, ceiling, beams (with corbels, knee braces, joists, the mantel and the lintels): the tavern hall's timber; dresser (full of crockery), larder and herbs (poles of hams, onions and herbs under the joists), pot (over the hearth's fire) | 428-3088 / 180-1116 / 24-192 |
+| taproom_stone (Blender) | north, south, west, east, hearth: the tavern hall's walls with real relief, their windows, the hearth | 4638-9619 / 1755-3755 / 635-1176 |
+| street_stone (Blender) | west_*, east_*, tavern (a house's ground floor, two bays: relief stone, quoins, windows, door frame, the jetty's braces), north_house, churchyard, gate, kerb, chimney, tower | 220-10143 / 12-3708 / 12-1548 |
+| street_cloth (Blender) | bunting_north, bunting_south, washing: what hangs across the lane, one model each | 536-928 / 188-272 / 18-60 |
 | garden | hedge, fountain, vines, gate_leaf | 762-3712 / 84-792 / 12-34 |
 | food | roast, ham, loaf, cheese, apples | 43-336 / 43-144 / 12 |
-| loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
+| loot | plate, goblet, snuffbox, candelabrum, jewel_box, ring, ledger, ledger_open, inkwell, purse, key, bell, hand_bell: what the thief takes or rings | 36-471 / 24-248 / 12-83 |
 
 **Held props** (weapon, lantern) have their pivot at the grip, the grip along +Y (a crossbow's stock runs forward
 along -Z, a lantern hangs down along -Y). The game hangs them on a bone through a socket: `SOCKETS` in
@@ -198,7 +209,7 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
   which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
   do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
   version; the output is the same bytes on every run.
-* **Relief** (`propgen/relief.py`, the family `masonry`): a surface sampled every 2 cm is pushed into the wall by its
+* **Relief** (`propgen/relief.py`, the families `masonry`, `taproom_stone`, `street_stone`, `manor_stone` and `manor_grounds`; walls with openings and leaded windows: `propgen/stonework.py`): a surface sampled every 2-3 cm is pushed into the wall by its
   texture's own height map (the metallic-roughness sheet's red channel), then thinned by Blender's Decimate, which keeps
   the triangles at the stones' edges. Only for a place the player stands in: about 10 times the plain piece's triangles.
   `SHARED = True` stores equal corners once, a third of the vertices.

@@ -8,18 +8,18 @@
     "name": "Library",
     "storey": 1
   },
-  "source_hash": "91758e3599120f29",
+  "source_hash": "e4d52abb3651a38a",
   "budget": "hero",
   "triangles": [
-    424,
-    256,
-    64
+    1192,
+    592,
+    112
   ],
   "bounds": {
     "min": [
-      -6.85,
+      -6.95,
       0.0,
-      -4.85
+      -4.95
     ],
     "max": [
       7.0,
@@ -42,15 +42,31 @@
     }
   ],
   "materials": {
-    "whitewash": {
-      "albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
-      "normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
-      "metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png"
+    "boards_waxed": {
+      "albedo": "Textures/Planks/planks_1000_albedo.png",
+      "normal": "Textures/Planks/planks_1000_normal.png",
+      "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
+    },
+    "glass": {},
+    "iron": {
+      "albedo": "Textures/Metal/metal_1000_albedo.png",
+      "normal": "Textures/Metal/metal_1000_normal.png",
+      "metallic_roughness": "Textures/Metal/metal_1000_mr.png"
+    },
+    "panel_library": {
+      "albedo": "Textures/WoodPanel/wood_panel_1001_albedo.png",
+      "normal": "Textures/WoodPanel/wood_panel_1001_normal.png",
+      "metallic_roughness": "Textures/WoodPanel/wood_panel_1001_mr.png"
     },
     "wood_dark": {
       "albedo": "Textures/Planks/planks_1002_albedo.png",
       "normal": "Textures/Planks/planks_1002_normal.png",
       "metallic_roughness": "Textures/Planks/planks_1002_mr.png"
+    },
+    "wood_ebony": {
+      "albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",
+      "normal": "Textures/PolishedWood/polished_wood_1002_normal.png",
+      "metallic_roughness": "Textures/PolishedWood/polished_wood_1002_mr.png"
     }
   },
   "files": {

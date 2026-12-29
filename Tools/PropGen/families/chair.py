@@ -7,6 +7,7 @@ BUDGET = "furniture"
 VARIANTS = {
     "plain": {"seat": 0.44, "seat_height": 0.45, "back_height": 0.92, "slats": 0, "material": "wood"},
     "slatted": {"seat": 0.46, "seat_height": 0.46, "back_height": 1.0, "slats": 4, "material": "wood_dark"},
+    "library": {"seat": 0.48, "seat_height": 0.46, "back_height": 1.12, "slats": 5, "material": "wood_ebony"},
 }
 
 LEG = 0.04

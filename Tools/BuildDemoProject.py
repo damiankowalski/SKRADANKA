@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, manor  # noqa: E402  (the catacombs' and the manor's plans, shared with their models)
+from families import catacomb, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -834,7 +834,7 @@ def add_door(doc, name, hinge, yaw, width=1.2, height=2.2, label="door", locked=
     entity's +X. The panel is a plank door from PropGen (door_variant), its front facing the entity's -Z
     (`back`: the second leaf of a pair, turned half round, keeps its front on the same side as the first),
     fitted to the leaf; it is kinematic (the navmesh runs through the doorway) and lets sound through muffled
-    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar hangs."""
+    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar stands."""
     door = doc.add(name, Transform=transform(hinge, rotation=(0, yaw, 0)),
                    Script={"Script": "Scripts/World/Door.lua", "Properties": {
                        "label": label, "width": width, "locked": locked, "key": key, "key_label": key_label, "pins": pins}})
@@ -904,11 +904,11 @@ def environment_preset(name):
 
 
 def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08, fog_scattering=None, occlusion=None, grading=None,
-                    preset=None):
+                    preset=None, moon_rotation=(-35, 140, 0)):
     if preset is not None:  # a place built on an engine preset: its values, the night sky; the rest at their defaults
         doc.add("Environment", Transform=transform(),
                 Environment={"EnvironmentMap": "Environment/NightSky_1k.hdr", **environment_preset(preset)})
-        doc.add("Moon", Transform=transform(rotation=(-35, 140, 0)),
+        doc.add("Moon", Transform=transform(rotation=moon_rotation),
                 DirectionalLight={"Color": [0.55, 0.65, 1.0], "Intensity": moon, "CastShadows": True, "ShadowSoftness": 1.5})
         return
     environment = {"EnvironmentMap": "Environment/NightSky_1k.hdr", "EnvironmentIntensity": map_intensity,
@@ -921,7 +921,7 @@ def add_environment(doc, ambient=0.006, map_intensity=0.12, fog=0.01, moon=0.08,
     if grading is not None:
         environment.update(grading)  # ShadowTint, HighlightTint, Saturation, Contrast, Vignette, Grain
     doc.add("Environment", Transform=transform(), Environment=environment)
-    doc.add("Moon", Transform=transform(rotation=(-35, 140, 0)),
+    doc.add("Moon", Transform=transform(rotation=moon_rotation),
             DirectionalLight={"Color": [0.55, 0.65, 1.0], "Intensity": moon, "CastShadows": True, "ShadowSoftness": 1.5})
 
 
@@ -2280,17 +2280,55 @@ MANUELS_NOTE = ("To whoever leaves the kitchen last: the cart with the feast's l
                 "house. Ring the bell by the back door and the guards will take it out past the gate.")
 
 
+# The mayor's ledger (Scripts/World/Readable.lua: "||" turns the page, "|" starts a paragraph), two pages to an opening: what
+# he is paid to keep quiet about. The last entry is the thief's own client (docs/research/VerticalSlice.md, "The story").
+MAYORS_LEDGER = (
+    "What I am paid to forget, and by whom. | Kept in my own hand. No clerk has seen this book."
+    "|| The miller Odo, 12 crowns a year. His scales are light. I have not noticed. | The sexton, 3 crowns a month. I do not ask "
+    "who goes down to his crypt at night, nor how far the old tunnel runs."
+    "|| The captain of the watch, 20 crowns. His brother came home from the gallows, and nobody counted. | Widow Tamsin, 8 crowns, "
+    "for a garden wall that moved a yard in the dark."
+    "|| The dyers' guild, 40 crowns. The river was always that colour. | The bishop's clerk, a cask of the good red each autumn. "
+    "We understand each other."
+    "|| Councillor Hern, 600 crowns. There is sand in the new bridge where the stone should be. He signs with his bird, so I have "
+    "kept the wax."
+    "|| He has paid twice now, and asks for this page back. He shall not have it while I live. | If this book is ever stolen, look "
+    "for the man who seals his letters with a heron.")
+# On the desk beside it: the client's own words, under the seal the thief knows from his own letter (the briefing).
+CLIENTS_LETTER = ("Master Mayor, | The bridge stands, and what it cost the town is between you, me and one page of your book. I have "
+                  "paid for that page twice. Tear it out and burn it. | If I must send a man to fetch it, he will not stop to look "
+                  "for one page. He will bring me the whole book.")
+
+
+def slice_story(doc):
+    """The story's end on the library's desk (package 6a): the ledger lies open at its last entry, to be read and taken, the
+    client's letter beside it."""
+    ledger = tagged(doc, "Ledger")
+    components = ledger["Components"]
+    components["Transform"] = transform((58.3, 4.8, -4.52))
+    components["Mesh"] = {"Mesh": f"{PROPS}/loot/loot_ledger_open.glb", "CastShadows": False}
+    components["BoxCollider"] = {"HalfExtents": [0.285, 0.04, 0.21], "Offset": [0, 0.04, 0]}
+    components["Script"] = {"Script": "Scripts/World/Readable.lua", "Properties": {
+        "title": "the mayor's ledger", "text": MAYORS_LEDGER, "paper": "Textures/Pictures/ledger_spread.png", "spread": True, "scale": 2.5,
+        "item": "Ledger", "known": "LedgerRead"}}
+    add_readable(doc, "ClientsLetter", (57.78, 4.806, -4.24), 168, "letter", CLIENTS_LETTER, paper="Textures/Pictures/client_letter.png",
+                 size=(0.21, 0.275), flat=True)
+    # A hand's height to aim at, not the paper's.
+    tagged(doc, "ClientsLetter")["Components"]["BoxCollider"] = {"HalfExtents": [0.5, 0.5, 5.0]}
+
+
 def add_readable(doc, name, position, yaw, title, text, signature="", paper="Textures/Pictures/note_paper.png",
-                 size=(0.25, 0.33)):
+                 size=(0.25, 0.33), flat=False):
     """A sheet of paper on a wall (`position` its middle, `yaw` turns its face, -Z, to the room) that the thief reads
-    with F (Scripts/World/Readable.lua): the paper picture on a thin card, a collider for the use ray."""
+    with F (Scripts/World/Readable.lua): the paper picture on a thin card, a collider for the use ray. `flat`: lying on
+    a top instead, face up."""
     mat = material((1, 1, 1), roughness=0.95)
     mat["AlbedoTexture"] = paper
-    return doc.add(name, Transform=transform(position, (0, yaw, 0), (size[0], size[1], 0.004)),
+    return doc.add(name, Transform=transform(position, (90 if flat else 0, yaw, 0), (size[0], size[1], 0.004)),
                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=mat,
                    BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]},
                    Script={"Script": "Scripts/World/Readable.lua",
-                           "Properties": {"title": title, "text": text, "signature": signature, "paper": paper}})
+                           "Properties": {"title": f"the {title}", "text": text, "signature": signature, "paper": paper}})
 
 
 def m1_manor(doc, cart=True):
@@ -2757,22 +2795,29 @@ def catacomb_decals(doc):
 # --------------------------------------------------------------------------------------------
 # The manor's final look on the ground floor and in the yard (package 5). As in the catacombs the blockout's boxes stay
 # as the collision and as what the guards' eyes meet; PropGen's `manor` shells draw the house over them, `furnishing`,
-# `garden` and `food` what stands in it. The first floor has its plain walls and floors until package 6.
+# `garden`, `library` and `food` what stands in it. The first floor's library and corridor are finished (package 6a), its
+# other rooms have plain walls until package 6b.
 # --------------------------------------------------------------------------------------------
 
 # The mean linear albedo of the manor's surfaces as they are drawn (config.json's sheets by their tint).
 MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.196), "panel_oak": (0.08, 0.053, 0.033),
                 "ashlar": (0.349, 0.297, 0.23), "wallpaper": (0.085, 0.105, 0.102), "wood_dark": (0.098, 0.096, 0.084),
                 "wood_ebony": (0.016, 0.015, 0.013), "tiles": (0.172, 0.086, 0.047), "flags_hall": (0.096, 0.095, 0.076),
-                "tiles_blue": (0.181, 0.179, 0.149), "carpet_red": (0.037, 0.014, 0.02), "linen": (0.58, 0.54, 0.46),
-                "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14)}
+                "tiles_blue": (0.181, 0.179, 0.149), "carpet_red": (0.037, 0.014, 0.02), "linen": (0.4, 0.35, 0.27),
+                "leaves": (0.055, 0.095, 0.037), "wood": (0.174, 0.11, 0.061), "copper": (0.45, 0.24, 0.14),
+                "panel_library": (0.155, 0.094, 0.059), "wallpaper_ochre": (0.103, 0.095, 0.054), "wallpaper_green": (0.053, 0.089, 0.054),
+                "books": (0.11, 0.055, 0.03), "hall_stone": (0.224, 0.191, 0.136), "kitchen_stone": (0.105, 0.096, 0.065),
+                "panel_ground": (0.128, 0.07, 0.032), "floor_manor": (0.139, 0.079, 0.038),
+                "plaster_manor": (0.274, 0.243, 0.178), "front_rubble": (0.084, 0.082, 0.065), "garden_rubble": (0.069, 0.073, 0.053),
+                "grounds_dressed": (0.249, 0.212, 0.147)}
 # Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
 MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
-               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5)}
+               "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5),
+               "Bedroom": (0.12, 0.2, 0.45), "MaidRoom": (0.12, 0.33, 0.55), "Guest": (0.15, 0.3, 0.5), "UpperBath": (0.12, 0.33, 0.5)}
 # The lamps under their real sources: candles and lanterns burn warmer than the blockout's cubes, and over dark oak and
 # red wool they need more light to show the rooms; no more than the thief can live with. (intensity, range)
-MANOR_CANDLELIGHT = (1.0, 0.7, 0.42)
-MANOR_LAMPS = {"DiningCandles": (8.5, 8.5), "HallLamp": (13.0, 10.0), "FireplaceLight": (16.0, 11.0), "KitchenHearthLight": (10.0, 8.0),
+MANOR_CANDLELIGHT = (1.0, 0.62, 0.32)
+MANOR_LAMPS = {"DiningCandles": (8.5, 7.0), "HallLamp": (11.0, 9.0), "FireplaceLight": (16.0, 9.5), "KitchenHearthLight": (10.0, 8.0),
                "BackStairsLamp": (4.5, 6.0), "BathLamp": (3.5, 5.0)}
 MANOR_YAW = {"south": 180.0, "north": 0.0, "west": 90.0, "east": -90.0}  # a front's pieces, their -Z away from the house
 MANOR_FACE = 0.15  # a wall's face off the plan's line
@@ -2782,16 +2827,16 @@ def tagged(doc, name):
     return next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == name)
 
 
-def mesh_only(doc, name, model, position, yaw=0.0, parent=None, shadows=True, variation=0.0):
-    """A generated model without its collision boxes: something else stops bodies and eyes there."""
+def mesh_only(doc, name, model, position, yaw=0.0, parent=None, shadows=True, variation=0.0, stretch=1):
+    """A generated model without its collision boxes: something else stops bodies and eyes there. `stretch`: along its X."""
     family, variant = model
     mesh = {"Mesh": f"{PROPS}/{family}/{prop_provenance(family, variant)['files']['lod0']}", "CastShadows": shadows}
     if variation:
         mesh["Variation"] = variation
-    return doc.add(name, parent, Transform=transform(position, (0, yaw, 0)), Mesh=mesh)
+    return doc.add(name, parent, Transform=transform(position, (0, yaw, 0), scale=(stretch, 1, 1)), Mesh=mesh)
 
 
-def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variation=0.0):
+def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variation=0.0, stretch=1):
     """One of the blockout's boxes drawn by a model of its size: the box stays as the collision. `at`: moves both."""
     entity = tagged(doc, name)
     place = entity["Components"]["Transform"]
@@ -2799,7 +2844,7 @@ def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variat
         place["Translation"][0], place["Translation"][2] = at
     x, y, z = place["Translation"]
     drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
-    return mesh_only(doc, f"{name}Look", model, (x, round(y - place["Scale"][1] / 2, 4), z), yaw, shadows=shadows, variation=variation)
+    return mesh_only(doc, f"{name}Look", model, (x, round(y - place["Scale"][1] / 2, 4), z), yaw, shadows=shadows, variation=variation, stretch=stretch)
 
 
 def manor_wall_halves(entity, storey):
@@ -2816,8 +2861,8 @@ def manor_wall_halves(entity, storey):
             px, pz = (s, line + side * 0.5) if along_x else (line + side * 0.5, s)
             for name, rects in rooms.items():
                 if any(x0 < px < x1 and z0 < pz < z1 for x0, z0, x1, z1 in rects):
-                    return manor.STYLES.get(name, manor.PLAIN)["wall"] if not storey else manor.PLAIN["wall"]
-            return "render"
+                    return manor.STYLES.get(name, manor.PLAIN)["wall"]
+            return "render" if storey else "front_rubble"
 
         cuts = [low] + [float(s) for s in range(math.floor(low) + 1, math.ceil(high)) if low < s < high] + [high]
         pieces = []
@@ -2858,13 +2903,13 @@ def slice_manor(doc):
                     Material=material(albedo, roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
     for entity in doc.entities[first:]:
         name = entity["Components"]["Tag"]["Tag"]
-        for pattern, albedo in ((r"ManorFirstFloor", "wood_dark"), (r"ManorRoof", "wood_dark"), (r"DiningFloor$", "wood"),
+        for pattern, albedo in ((r"ManorFirstFloor", "wood_dark"), (r"ManorRoof", "wood_dark"), (r"DiningFloor$", "floor_manor"),
                                 (r"DrawingFloor$", "carpet_red"), (r"BackStairsStep", "wood_dark"), (r"GrandStairsStep", "wood"),
                                 (r"BackStairsRailing", "wood_dark"), (r"GrandStairsRailing", "panel_oak")):
             if re.match(pattern, name):
                 drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
-        found = re.match(r"ManorGround([A-Za-z]+)Room\d+$", name)
-        if found:
+        found = re.match(r"Manor(?:Ground|Upper)([A-Za-z]+)Room\d+$", name)
+        if found and found.group(1) in MANOR_ROOMS:
             sky, bounce, grime = MANOR_ROOMS[found.group(1)]
             entity["Components"]["Room"].update({"SkyLight": sky, "Bounce": bounce, "Grime": grime, "GrimeReach": 0.7})
     for variant, spec in manor.VARIANTS.items():
@@ -2873,6 +2918,16 @@ def slice_manor(doc):
         # The floors with their own surface lie 2 cm up (floor_patch).
         y += 0.016 if spec["name"] in ("Dining", "Drawing") else 0.0
         mesh_only(doc, f"Manor_{variant}", ("manor", variant), (x, y, z))
+    for variant, spec in manor_stone.VARIANTS.items():
+        x, z = manor_stone.origin(manor, **spec)
+        mesh_only(doc, f"ManorStone_{variant}", ("manor_stone", variant), (round(x, 4), 0, round(z, 4)), shadows=False)
+    for side in manor.SIDES:
+        x, z = manor_grounds.origin(manor, side)
+        mesh_only(doc, f"ManorFrontStone_{side}", ("manor_grounds", f"front_{side}"), (round(x, 4), 0, round(z, 4)), shadows=False)
+    for variant, spec in manor_oak.VARIANTS.items():
+        x, z = manor.origin(f"room_{spec['name'].lower()}")
+        # The dining hall's boards lie 2 cm up, on its floor's own box (floor_patch).
+        mesh_only(doc, f"ManorOak_{variant}", ("manor_oak", variant), (x, 0.022 if spec["kind"] == "floor" else round(manor_oak.height(variant), 3), z), shadows=False)
     for name, (intensity, light_range) in MANOR_LAMPS.items():
         light = tagged(doc, name)["Components"]["PointLight"]
         light.update({"Intensity": intensity, "Range": light_range})
@@ -2887,7 +2942,27 @@ def slice_manor(doc):
     manor_kitchen(doc)
     manor_hall(doc)
     manor_other_rooms(doc)
+    manor_ground_night(doc)
+    manor_library(doc)
+    manor_corridor(doc)
+    manor_bedroom(doc)
+    manor_upper_rooms(doc)
+    unseen_from_below(doc, doc.entities[first:])
     manor_fronts(doc)
+
+
+def unseen_from_below(doc, entities):
+    """Each floor's furniture under one entity that hides it while the thief is in the catacombs (UnseenBelow.lua):
+    the tunnel looks towards the manor, and what stands behind ground and walls is drawn too. The rooms themselves, the
+    curtains in the windows, the lamps and what has a script of its own stay out of it."""
+    storeys = [doc.add(name, Transform=transform((0, 0, 0)), Script={"Script": "Scripts/UnseenBelow.lua", "Properties": {"depth": -3.5}})
+               for name in ("GroundFurniture", "UpperFurniture")]
+    for entity in entities:
+        components = entity["Components"]
+        mesh = components.get("Mesh", {}).get("Mesh", "")
+        if "Parent" in entity or "Script" in components or "/Props/" not in mesh or re.search(r"/(manor|curtain|shutter|door)_", mesh):
+            continue
+        entity["Parent"] = storeys[components["Transform"]["Translation"][1] >= 3.95]
 
 
 def lit_candle(doc, name, family, variant, position, intensity=1.5, light_range=3.2, size=0.07):
@@ -2949,8 +3024,9 @@ def manor_dining(doc):
         ("bottle", "squat", 57.08, -9.7, 0), ("tableware", "goblet", 55.42, -9.5, 0), ("tableware", "goblet", 55.55, -9.62, 0), ("tableware", "goblet", 54.85, -9.45, 0),
         ("tableware", "plate", 57.35, -9.45, 0)))
     set_out(doc, "SideboardDish", 1.0 + platter - top, (("food", "ham", 56.0, -9.5, 165),))
-    add_picture(doc, "feast_still_life", (56.0, 1.55, -10 + MANOR_FACE), yaw=180.0, name="FeastPainting")
-    add_picture(doc, "manor_vineyard", (62 - MANOR_FACE, 1.55, -8.2), yaw=90.0, name="VineyardPainting")
+    face = MANOR_FACE + manor_oak.PROUD  # the pictures hang on the raised panels
+    add_picture(doc, "feast_still_life", (56.0, 1.55, -10 + face), yaw=180.0, name="FeastPainting")
+    add_picture(doc, "manor_vineyard", (62 - face, 1.55, -8.2), yaw=90.0, name="VineyardPainting")
     for index, x in enumerate((53.0, 59.0)):
         mesh_only(doc, f"DiningCurtainNorth{index + 1}", ("curtain", "tied"), (x, 0.42, -9.71), 180.0, shadows=False)
     for index, z in enumerate((-7.6, -2.4)):
@@ -3035,8 +3111,7 @@ def manor_hall(doc):
 
 
 def manor_other_rooms(doc):
-    """The rooms beyond open doors: the drawing room, the bathroom, the cloakroom, and the first floor's furniture in
-    plain dark wood until its own package."""
+    """The ground floor's rooms beyond open doors: the drawing room, the bathroom, the cloakroom."""
     dressed_box(doc, "Fireplace", ("furnishing", "fireplace"), "ashlar", yaw=180.0)
     dressed_box(doc, "Settee", ("furnishing", "settee"), "carpet_red")
     dressed_box(doc, "DrawingCabinet", ("furnishing", "cabinet"), "wood_ebony", yaw=90.0, at=(79.55, -4))
@@ -3060,22 +3135,270 @@ def manor_other_rooms(doc):
     add_prop(doc, "furnishing", "coat_stand", (75.0, 0, 5.75), yaw=30.0, name="CloakStand")
     add_prop(doc, "bench", "long", (77.0, 0, 5.4), name="CloakBench")
 
-    for name, model, yaw in (("LibraryDesk", "desk", 0.0), ("Nightstand", "nightstand", 180.0), ("Wardrobe", "wardrobe", 90.0)):
-        dressed_box(doc, name, ("furnishing", model), "wood_dark" if model == "nightstand" else "wood_ebony", yaw=yaw)
-    dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
-    for entity in doc.entities:
-        if entity["Components"]["Tag"]["Tag"].startswith("Bookcase"):
-            sx, sy, sz = entity["Components"]["Transform"]["Scale"]
-            entity["Components"]["Material"] = tiled_material("Textures/WoodPanel/wood_panel_1000", 0.8, (max(sx, sz) / 2.0, sy / 2.0))
-    add_prop(doc, "bed", "grand", (74.7, 4.0, -8.78), yaw=180.0, name="Bed")
-    add_prop(doc, "bed", "plain", (50.72, 4.0, 8.8), name="MaidBed")
-    add_prop(doc, "bed", "grand", (66, 4.0, 8.75), name="GuestBed")
+
+# The moon on the ground floor's floors: (name, window: side and place, intensity). A pool of cold light under one window a
+# room, against the candles. The dining hall's stays off the west wall: a lit floor behind the garden door would show the
+# thief's outline to the watch outside.
+GROUND_MOON = (("Hall", "south", 69, 40.0), ("Dining", "north", 59, 36.0), ("Drawing", "north", 78, 34.0),
+               ("Kitchen", "west", 8.4, 30.0), ("Cloak", "south", 78, 34.0), ("Bath", "east", 2.5, 26.0), ("BackStairs", "south", 60, 24.0))
+
+
+def manor_ground_night(doc):
+    """The ground floor's cold light, its look and the wet and the dirt of a house after a feast."""
+    top = manor.WINDOW[2] + manor.WINDOW[1]
+    for name, side, along, intensity in GROUND_MOON:
+        axis, line, out = manor.SIDES[side]
+        across = round(line - out * (MANOR_FACE + 0.06), 3)
+        x, z = (across, along) if axis == "x" else (along, across)
+        yaw = {"south": 0, "north": 180, "west": -90, "east": 90}[side]
+        doc.add(f"Moon{name}", Transform=transform((x, round(top - 0.1, 3), z), (-52, yaw, 0)),
+                SpotLight={"Color": UPPER_MOON["Color"], "Intensity": intensity, "Range": 6.0, "InnerAngle": 12.0, "OuterAngle": 34.0, "CastShadows": False})
+    # Candles on the cabinet, above the thief's head: they show the drawing room's far end and leave its floor dark.
+    height = prop_provenance("furnishing", "cabinet")["bounds"]["max"][1]
+    for index, z in enumerate((-4.55, -3.45)):
+        lit_candle(doc, f"CabinetCandle{index + 1}", "candlestick", "table", (79.5, height, z), intensity=0.0 if index else 1.8, light_range=2.8)
+    doc.add("GroundFloorLook", Transform=transform((65, 1.9, 0)),
+            LookVolume={"HalfExtents": [14.8, 1.9, 9.8], "EdgeFade": 1.2, "Contrast": 1.0, "Vignette": 0.2, "BloomIntensity": 0.07,
+                        "SSAOIntensity": 1.6, "SSAODirect": 0.85})
+    wet = {"Color": [0.03, 0.028, 0.025], "Strength": 0.3, "Softness": 0.5, "Breakup": 0.5, "NoiseScale": 0.6, "Wetness": 0.6, "Puddles": 0.75}
+    for name, x, z, hx, hz in (("KitchenWet", 52.6, 5.6, 1.4, 2.4), ("KitchenSlops", 56.3, 7.6, 1.3, 1.6), ("HallWet", 66, 8.4, 2.2, 1.4),
+                               ("BathWet", 76.9, 2.6, 1.6, 1.3)):
+        doc.add(name, Transform=transform((x, 0.0, z)), Decal={**wet, "HalfExtents": [hx, 0.06, hz]})
+
+
+# The library's cases of books: (box of the blockout, model, (x, z), yaw). Four along the north wall, one between the west
+# windows, two by the door; each against the wall's skirting.
+LIBRARY_CASES = (("Bookcase1", "case_a", (55.25, -9.615), 180.0), ("Bookcase2", "case_b", (57.25, -9.615), 180.0),
+                 ("Bookcase3", "case_c", (59.25, -9.615), 180.0), ("Bookcase4", "case_a", (61.25, -9.615), 180.0),
+                 ("BookcaseWest1", "case_b", (50.385, -5.0), -90.0),
+                 ("Bookcase5", "case_c", (52.1, -0.385), 0.0), ("BookcaseWest2", "case_a", (54.1, -0.385), 0.0))
+# The moon by the first floor's windows, the cold side of its light.
+UPPER_MOON = {"Color": [0.39, 0.54, 1.0], "Flicker": 0.0, "SourceRadius": 0.5}
+
+
+def candle_sconce(doc, name, position, yaw, intensity=0.9, light_range=2.4):
+    """Two candles on brass arms on a wall (`position`: on the wall's face, the plate's foot), a flame on each and one small
+    light between them without a shadow map."""
+    x, y, z = position
+    turn = math.radians(yaw)
+    x, z = round(x - math.sin(turn) * 0.1, 3), round(z - math.cos(turn) * 0.1, 3)
+    holder = mesh_only(doc, name, ("sconce", "candles"), (x, y, z), yaw, shadows=False)
+    for index, along in enumerate(prop_provenance("sconce", "candles")["parameters"]["arms"]):
+        doc.add(f"Flame{index + 1}", holder, Transform=transform((along, sconce.CANDLE_TOP + 0.005, sconce.CANDLE_Z)),
+                Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
+    doc.add("Light", holder, Transform=transform((0, sconce.CANDLE_TOP + 0.08, sconce.CANDLE_Z - 0.08)),
+            PointLight={"Color": [1.0, 0.64, 0.32], "Intensity": intensity, "Range": light_range, "Flicker": 0.12, "CastShadows": False,
+                        "SourceRadius": 0.35})
+    return holder
+
+
+def carpet(doc, name, centre, size, texture, repeats, y=4.0):
+    """A carpet on the first floor: quieter to the feet too."""
+    box(doc, name, (centre[0], y + 0.01, centre[1]), (size[0], 0.02, size[1]), SURFACE_COLORS["Carpet"], surface="Carpet",
+        mat=tiled_material(texture, 1.0, repeats))
+    tagged(doc, name)["Components"]["Mesh"]["CastShadows"] = False
+
+
+def manor_library(doc):
+    """The mayor's library (package 6a): books from wall to wall, his desk and its lamp on a blue carpet, a draught screen
+    inside the door that also hides the desk from the corridor, a chair to read in by the window, the town on the wall."""
+    y = 4.0
+    for name, model, (x, z), yaw in LIBRARY_CASES:
+        entity = tagged(doc, name)
+        w, h, d = prop_provenance("library", model)["parameters"]["size"]
+        entity["Components"]["Transform"] = transform((x, y + h / 2, z), scale=(d, h, w) if abs(yaw) == 90.0 else (w, h, d))
+        drawn_elsewhere(entity, MANOR_ALBEDO["books"])
+        mesh_only(doc, f"{name}Look", ("library", model), (x, y, z), yaw, shadows=False, variation=0.3)  # flat on the wall
+    carpet(doc, "LibraryCarpet", (57.9, -4.9), (4.6, 3.4), "Textures/Rug/rug_1001", (3.4 / 1.7, 4.6 / 1.7))
+    dressed_box(doc, "LibraryDesk", ("furnishing", "desk"), "wood_ebony", yaw=180.0)
+    add_prop(doc, "chair", "library", (58.1, y + 0.02, -5.62), yaw=172.0, name="LibraryChair")
+    # The lamp under its shade: the light hangs just below it, over the desk.
+    top = y + 0.8
+    lamp_at = (57.3, -4.72)
+    holder = mesh_only(doc, "LibraryDeskLamp", ("library", "desk_lamp"), (lamp_at[0], top, lamp_at[1]), 160.0, shadows=False)
+    doc.add("Flame", holder, Transform=transform((0, 0.205, 0)), Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
+    light = tagged(doc, "LibraryLamp")["Components"]
+    light["Transform"]["Translation"] = [lamp_at[0], round(top + 0.5, 3), lamp_at[1]]
+    light["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.0, "Range": 5.7, "Flicker": 0.08, "SourceRadius": 0.35})
+    set_out(doc, "LibraryDeskTop", top, (("book", "stack", 58.78, -4.82, 20), ("book", "lying", 57.05, -4.2, 35), ("candle", "stub", 58.86, -4.3, 0)))
+    add_prop(doc, "library", "screen", (57.35, y, -2.3), name="LibraryScreen", variation=0.0)
+    # The ladder leans on the cases; the globe in the corner; the reading desk by the east wall, under the town.
+    add_prop(doc, "library", "ladder", (61.4, y, -9.04), yaw=180.0, name="LibraryLadder", variation=0.0)
+    add_prop(doc, "library", "globe", (63.05, y, -9.0), yaw=25.0, name="LibraryGlobe", variation=0.0)
+    add_prop(doc, "library", "reading_desk", (63.3, y, -5.9), yaw=90.0, name="LibraryReadingDesk", variation=0.0)
+    # The chair by the window, a small table with candles beside it.
+    add_prop(doc, "library", "wing_chair", (51.5, y, -8.45), yaw=-140.0, name="LibraryWingChair", variation=0.0)
+    add_prop(doc, "table", "small", (52.95, y, -9.0), yaw=0.0, name="LibraryTable")
+    table = y + prop_provenance("table", "small")["bounds"]["max"][1]
+    cluster = mesh_only(doc, "LibraryCandles", ("burning", "cluster"), (53.15, table, -9.02), 30.0, shadows=False)
+    catacomb_flame(doc, "LibraryCandle", cluster, 0.206, 0.8, 2.6, size=0.06, shadows="high", color=(1.0, 0.62, 0.3), at=(-0.035, 0.02), source=0.35)
+    for index, (x, z, height) in enumerate(((0.04, 0.025, 0.136), (0.0, -0.04, 0.086))):
+        doc.add(f"LibraryCandleFlame{index + 1}", cluster, Transform=transform((x, height + 0.005, z)),
+                Flame={"Height": 0.05, "Radius": 0.015, "Intensity": 4.0})
+    set_out(doc, "LibraryTableTop", table, (("book", "open", 52.75, -8.95, 15),))
+    # Velvet at the windows; moonlight through the ones to the west.
+    for index, z in enumerate((-7.5, -2.5)):
+        mesh_only(doc, f"LibraryCurtainWest{index + 1}", ("curtain", "tied"), (50.29, y + 0.42, z), -90.0, shadows=False)
+        doc.add(f"LibraryMoon{index + 1}", Transform=transform((50.55, y + 1.85, z)),
+                PointLight={**UPPER_MOON, "Intensity": 0.45, "Range": 2.6, "CastShadows": False})
+    mesh_only(doc, "LibraryCurtainNorth", ("curtain", "tied"), (53.0, y + 0.42, -9.71), 180.0, shadows=False)
+    for name, z in (("LibrarySconce1", -4.85), ("LibrarySconce2", -6.95)):
+        candle_sconce(doc, name, (64 - MANOR_FACE, y + 1.5, z), 90.0, intensity=0.6, light_range=2.4)
+    # On the bookcases' uprights, above the thief's head: they show the books and leave the floor its shadows.
+    for index, x in enumerate((56.25, 60.25)):
+        candle_sconce(doc, f"BookcaseSconce{index + 1}", (x, y + 1.95, -9.47), 180.0, intensity=0.8, light_range=2.1)
+    candle_sconce(doc, "BookcaseSconce3", (53.1, y + 1.95, -0.53), 0.0, intensity=0.7, light_range=2.2)
+    add_picture(doc, "town_map", (64 - MANOR_FACE, y + 1.45, -5.9), yaw=90.0, name="TownMap")
+    add_picture(doc, "ancestor_founder", (64 - MANOR_FACE, y + 1.4, -4.15), yaw=90.0, name="FounderPortrait")
+    doc.add("LibraryLook", Transform=transform((57.0, y + 2.0, -5.0)),
+            LookVolume={"HalfExtents": [6.8, 2.0, 4.8], "EdgeFade": 1.2, "Contrast": 1.0, "BloomIntensity": 0.07, "SSAOIntensity": 1.6, "SSAODirect": 0.85})
+
+
+def manor_corridor(doc):
+    """The first floor's corridor: a red runner from end to end, the lanterns by the library and the bedroom, candles by the
+    bedroom's door, the family on the walls. Between the lanterns it stays dark: a thief's way past the guard."""
+    y = 4.0
     for lamp_name in ("CorridorLamp1", "CorridorLamp2"):
         hanging_lantern(doc, lamp_name, 8.0)
-    lit_candle(doc, "LibraryCandle", "candlestick", "table", (58.0, 4.8, -4.2), intensity=0.0)
-    lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, 4.6, -8.72), intensity=0.0)
-    add_prop(doc, "table", "small", (52.5, 4.0, 9.45), name="MaidTable")
-    lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, 4.74, 9.4), intensity=0.0)
+        tagged(doc, lamp_name)["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 4.2})
+    carpet(doc, "CorridorRunner", (65.0, 1.5), (28.4, 1.3), "Textures/Rug/rug_2000", (1.0, 28.4 / 1.3))
+    # None by the library's door: whoever looks along from the east would see the thief there against a lit wall.
+    for name, x in (("CorridorSconce1", 73.4), ("CorridorSconce2", 78.2)):
+        candle_sconce(doc, name, (x, y + 1.5, MANOR_FACE), 180.0, intensity=0.45, light_range=1.9)
+    add_picture(doc, "heron_river", (54.4, y + 1.4, MANOR_FACE), yaw=180.0, name="HeronPainting")
+    add_picture(doc, "ancestor_lady", (74.45, y + 1.4, MANOR_FACE), yaw=180.0, name="LadyPortrait")
+    chest = prop_provenance("chest", "dowry")["bounds"]["max"][2]
+    add_prop(doc, "chest", "dowry", (68.6, y, round(MANOR_FACE + 0.026 + chest, 3)), yaw=180.0, name="CorridorChest")
+    add_prop(doc, "bench", "long", (64.0, y, 3 - MANOR_FACE - 0.026 - 0.18), name="CorridorBench")
+    for index, x in enumerate((50.62, 79.38)):
+        add_prop(doc, "planter", "tub", (x, y, 0.62), yaw=70.0 * index, name=f"CorridorPlant{index + 1}")
+    doc.add("CorridorWear", Transform=transform((60, y, 3.4)), Decal={"HalfExtents": [1.6, 0.05, 0.7], "Color": [0.04, 0.032, 0.025],
+            "Strength": 0.4, "Softness": 0.8, "Breakup": 0.6, "NoiseScale": 0.25})
+
+
+def by_wall(family, variant, wall, along, gap=0.03):
+    """Where a piece stands with its back (+Z) to a wall of the first floor, clear of the skirting: ((x, z), yaw). `wall`:
+    (which way the wall lies, the plan's line)."""
+    way, line = wall
+    depth = prop_provenance(family, variant)["bounds"]["max"][2] + gap + MANOR_FACE
+    return {"north": ((along, round(line + depth, 3)), 180.0), "south": ((along, round(line - depth, 3)), 0.0),
+            "west": ((round(line + depth, 3), along), -90.0), "east": ((round(line - depth, 3), along), 90.0)}[way]
+
+
+def stand_by(doc, name, family, variant, wall, along, **options):
+    """A prop against a wall (`by_wall`)."""
+    (x, z), yaw = by_wall(family, variant, wall, along)
+    return add_prop(doc, family, variant, (x, 4.0, z), yaw=yaw, name=name, **options)
+
+
+def moonlit(doc, name, position, intensity, light_range):
+    doc.add(name, Transform=transform(position), PointLight={**UPPER_MOON, "Intensity": intensity, "Range": light_range, "CastShadows": False})
+
+
+def manor_bedroom(doc):
+    """The mayor's bedroom (package 6b): sage paper over panelling, his four-poster with the quilt thrown back, a fire burnt
+    down to embers, a table by the window where he sat up late. Light by the bed, by the fire and at the table; the door
+    from the corridor and the middle of the room stay dark."""
+    y = 4.0
+    north, south, west, east = ("north", -10), ("south", 0), ("west", 64), ("east", 80)
+    dressed_box(doc, "Nightstand", ("furnishing", "nightstand"), "wood_ebony", yaw=180.0)
+    dressed_box(doc, "Wardrobe", ("furnishing", "wardrobe"), "wood_ebony", yaw=90.0)
+    carpet(doc, "BedroomCarpet", (75.0, -7.3), (4.4, 3.3), "Textures/Rug/rug_2000", (3.3 / 2.2, 4.4 / 2.2))
+    stand_by(doc, "Bed", "chamber", "four_poster", north, 75.0)
+    lit_candle(doc, "BedsideStick", "candle", "chamberstick", (73.4, y + 0.6, -8.72), intensity=0.0)
+    tagged(doc, "BedsideCandle")["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.6, "Range": 5.0, "Flicker": 0.1, "SourceRadius": 0.3})
+    foot = prop_provenance("chest", "dowry")["bounds"]["max"][1]
+    add_prop(doc, "chest", "dowry", (75.0, y + 0.02, -7.12), yaw=180.0, name="BedroomChest")
+    set_out(doc, "BedroomChestTop", y + 0.02 + foot, (("cloth", "blanket_folded", 74.7, -7.12, 8), ("book", "lying", 75.35, -7.1, 40)))
+    # The fire has burnt down: a red glow over the hearth and the wardrobe's side.
+    stand_by(doc, "BedroomFireplace", "furnishing", "chamber_fireplace", east, -5.7)
+    doc.add("BedroomEmbers", Transform=transform((78.95, y + 0.5, -5.7)),
+            PointLight={"Color": [1.0, 0.36, 0.12], "Intensity": 4.2, "Range": 5.0, "Flicker": 0.16, "CastShadows": False, "HighShadows": True, "SourceRadius": 0.3})
+    mantel = y + 1.35
+    set_out(doc, "BedroomMantel", mantel, (("candlestick", "table", 79.66, -6.4, 0), ("tableware", "goblet", 79.62, -5.35, 0)))
+    lit_candle(doc, "BedroomMantelCandle", "candlestick", "table", (79.66, mantel, -5.0), intensity=0.9, light_range=2.8)
+    stand_by(doc, "BedroomDressingTable", "chamber", "dressing_table", north, 77.95)
+    add_prop(doc, "chair", "library", (77.8, y, -8.85), yaw=12.0, name="BedroomDressingChair")
+    # By the window the lamp still burns: a bottle, two chairs, the lit window seen from the garden.
+    carpet(doc, "BedroomRug", (67.9, -8.0), (3.2, 2.3), "Textures/Rug/rug_1001", (2.3 / 1.7, 3.2 / 1.7))
+    add_prop(doc, "table", "small", (67.95, y + 0.02, -8.55), name="BedroomTable")
+    table = y + 0.02 + prop_provenance("table", "small")["bounds"]["max"][1]
+    lit_candle(doc, "BedroomCandles", "candle", "cluster", (67.75, table, -8.62), intensity=2.8, light_range=4.4)
+    set_out(doc, "BedroomTableTop", table, (("bottle", "wine", 68.2, -8.7, 0), ("tableware", "goblet", 68.05, -8.36, 0), ("tableware", "goblet", 67.62, -8.36, 0), ("book", "open", 68.25, -8.42, 200)))
+    add_prop(doc, "library", "wing_chair", (66.75, y + 0.02, -8.1), yaw=-120.0, name="BedroomWingChair", variation=0.0)
+    add_prop(doc, "chair", "library", (69.0, y + 0.02, -8.2), yaw=70.0, name="BedroomChair")
+    stand_by(doc, "BedroomBookcase", "bookcase", "tall", west, -6.1)
+    for index, z in enumerate((-4.9, -7.3)):
+        candle_sconce(doc, f"BedroomSconce{index + 1}", (64 + MANOR_FACE, y + 1.5, z), -90.0, intensity=0.55, light_range=2.3)
+    # Between the table and the bed a draught screen: cover on the way across.
+    add_prop(doc, "library", "screen", (71.2, y, -5.6), yaw=78.0, name="BedroomScreen", variation=0.0)
+    stand_by(doc, "BedroomCabinet", "furnishing", "cabinet", south, 67.4)
+    add_prop(doc, "furnishing", "coat_stand", (64.75, y, -3.5), yaw=30.0, name="BedroomCoatStand")
+    for index, x in enumerate((65.0, 68.0, 71.5, 78.0)):
+        mesh_only(doc, f"BedroomCurtain{index + 1}", ("curtain", "tied"), (x, y + 0.42, -9.71), 180.0, shadows=False)
+    mesh_only(doc, "BedroomCurtainEast", ("curtain", "tied"), (79.71, y + 0.42, -7.5), 90.0, shadows=False)
+    moonlit(doc, "BedroomMoon1", (71.5, y + 1.9, -9.2), 0.8, 3.6)
+    moonlit(doc, "BedroomMoon2", (79.2, y + 1.9, -7.5), 0.6, 3.0)
+    doc.add("BedroomLook", Transform=transform((72.0, y + 2.0, -5.0)),
+            LookVolume={"HalfExtents": [7.8, 2.0, 4.8], "EdgeFade": 1.2, "Contrast": 1.0, "BloomIntensity": 0.07, "SSAOIntensity": 1.6, "SSAODirect": 0.85})
+
+
+def manor_upper_rooms(doc):
+    """The first floor's other rooms (package 6b): the maids', with the washing hung to dry; the guest's, where a councillor
+    slept off the feast and left in the dark; the bathroom, its tub filled. The maid's way in and out of hers and of the
+    bathroom stays clear."""
+    y = 4.0
+    # The maids' room: two beds under the window, a candle between them.
+    south, west, east = ("south", 10), ("west", 50), ("east", 58)
+    for name, x in (("MaidBed", 50.72), ("MaidBed2", 53.55)):
+        depth = -prop_provenance("bed", "plain")["bounds"]["min"][2]  # a bed's head is at -Z
+        add_prop(doc, "bed", "plain", (x, y, round(10 - MANOR_FACE - 0.03 - depth, 3)), yaw=180.0, name=name)
+    stand_by(doc, "MaidTable", "table", "small", south, 52.15)
+    top = y + prop_provenance("table", "small")["bounds"]["max"][1]
+    lit_candle(doc, "MaidStick", "candlestick", "table", (52.5, top, 9.4), intensity=0.0)
+    tagged(doc, "MaidCandle")["Components"]["PointLight"].update({"Color": list(MANOR_CANDLELIGHT), "Intensity": 3.0, "Range": 6.5, "Flicker": 0.1, "SourceRadius": 0.3})
+    set_out(doc, "MaidTableTop", top, (("pottery", "jug", 52.0, 9.55, 20), ("pottery", "mug", 52.2, 9.3, 60), ("basket", "bread", 51.95, 9.32, 0)))
+    stand_by(doc, "MaidChest", "chest", "travel", west, 4.7)
+    stand_by(doc, "MaidShelf", "shelf", "low", ("north", 3), 56.5)
+    shelf = y + prop_provenance("shelf", "low")["bounds"]["max"][1]
+    set_out(doc, "MaidLinen", shelf, (("cloth", "blanket_folded", 56.25, 3.36, 184), ("cloth", "pillow", 56.78, 3.36, 175)))
+    add_prop(doc, "chamber", "clothes_horse", (55.9, y, 6.5), yaw=28.0, name="MaidClothesHorse")
+    add_prop(doc, "basket", "laundry", (54.9, y, 7.3), yaw=15.0, name="MaidBasket")
+    stand_by(doc, "MaidWorkTable", "table", "kitchen", east, 8.2)
+    top = y + prop_provenance("table", "kitchen")["bounds"]["max"][1]
+    set_out(doc, "MaidIroning", top, (("cloth", "blanket_folded", 57.4, 7.85, 90), ("cloth", "blanket_folded", 57.42, 8.6, 96), ("candle", "stub", 57.2, 8.25, 0)))
+    add_prop(doc, "bucket", "washtub", (56.6, y, 9.3), name="MaidWashtub")
+    add_prop(doc, "stool", "milking", (52.3, y, 8.4), yaw=20.0, name="MaidStool")
+
+    # The guest's room: moonlight only.
+    west, east = ("west", 62), ("east", 70)
+    carpet(doc, "GuestCarpet", (66.0, 6.7), (3.0, 2.2), "Textures/Rug/rug_1001", (2.2 / 1.7, 3.0 / 1.7))
+    depth = -prop_provenance("bed", "grand")["bounds"]["min"][2]
+    add_prop(doc, "bed", "grand", (66.0, y, round(10 - MANOR_FACE - 0.03 - depth, 3)), yaw=180.0, name="GuestBed")
+    stand_by(doc, "GuestNightstand", "furnishing", "nightstand", south, 64.75)
+    set_out(doc, "GuestNightstandTop", y + 0.6, (("candle", "stub", 64.65, 9.6, 0), ("bottle", "wine", 64.9, 9.5, 0), ("tableware", "goblet", 64.7, 9.4, 0)))
+    add_prop(doc, "chest", "travel", (66.35, y + 0.02, 7.3), yaw=170.0, name="GuestChest")
+    set_out(doc, "GuestChestTop", y + 0.02 + prop_provenance("chest", "travel")["bounds"]["max"][1], (("book", "lying", 66.5, 7.3, 30),))
+    stand_by(doc, "GuestWashstand", "chamber", "washstand", east, 6.3)
+    stand_by(doc, "GuestCabinet", "furnishing", "cabinet", west, 6.2)
+    add_prop(doc, "library", "wing_chair", (68.75, y, 8.75), yaw=40.0, name="GuestWingChair", variation=0.0)
+    add_prop(doc, "furnishing", "coat_stand", (69.2, y, 3.9), yaw=60.0, name="GuestCoatStand")
+    for index, x in enumerate((63.0, 69.0)):
+        mesh_only(doc, f"GuestCurtain{index + 1}", ("curtain", "tied"), (x, y + 0.42, 9.71), 0.0, shadows=False)
+        moonlit(doc, f"GuestMoon{index + 1}", (x, y + 1.9, 9.0), 2.0, 5.5)
+
+    # The bathroom: a candle by the tub, its light in the window.
+    west, east = ("west", 74), ("east", 80)
+    dressed_box(doc, "UpperBathtub", ("furnishing", "bath"), "copper", yaw=90.0)
+    add_prop(doc, "stool", "tavern", (77.65, y, 9.4), name="UpperBathStool")
+    lit_candle(doc, "UpperBathCandle", "candle", "chamberstick", (77.65, y + prop_provenance("stool", "tavern")["bounds"]["max"][1], 9.4), intensity=2.6, light_range=5.0)
+    stand_by(doc, "UpperBathWashstand", "chamber", "washstand", east, 5.3)
+    stand_by(doc, "UpperBathBench", "bench", "short", west, 6.6)
+    set_out(doc, "UpperBathTowels", y + prop_provenance("bench", "short")["bounds"]["max"][1], (("cloth", "blanket_folded", by_wall("bench", "short", west, 6.6)[0][0], 6.45, 90),))
+    add_prop(doc, "chamber", "clothes_horse", (75.55, y, 8.6), yaw=62.0, name="UpperBathTowelHorse")
+    for index, (x, z) in enumerate(((77.75, 8.0), (77.5, 8.45))):
+        add_prop(doc, "bucket", "well", (x, y, z), yaw=50.0 * index, name=f"UpperBathBucket{index + 1}")
+    moonlit(doc, "UpperBathMoon", (79.2, y + 1.9, 7.5), 0.8, 3.6)
 
 
 # How the kit dresses the manor's fronts: shutters at most windows, few closed; ivy where the wall is bare.
@@ -3144,18 +3467,25 @@ def manor_fronts(doc):
 
 
 def grounds_wall(doc, name, centre, size):
-    """A garden wall: rubble at its real size under a coping of dressed stone."""
+    """A garden wall in modules of mossy rubble (manor_grounds), a pier at each joint, a coping of single stones; the box
+    stays as what stops bodies and eyes."""
     along_x = size[0] > size[2]
     length = max(size[0], size[2])
-    entity = tagged(doc, name)["Components"]
-    entity["Material"] = tiled_material("Textures/StoneWall/stone_wall_1000", 1.4, (length / 1.8, size[1] / 1.8), TAVERN_PARALLAX_STONE)
-    coping = (length, 0.14, 0.62) if along_x else (0.62, 0.14, length)
-    box(doc, f"{name}Coping", (centre[0], centre[1] + size[1] / 2 + 0.07, centre[2]), coping, (0.3, 0.3, 0.3), collider=False,
-        mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.5, (length / 1.6, 0.4)))
+    drawn_elsewhere(tagged(doc, name), MANOR_ALBEDO["garden_rubble"])
+    count = max(1, round(length / manor_grounds.MODULE))
+    step = length / count
+    # Its face towards the house.
+    yaw = (0.0 if centre[2] > 0 else 180.0) if along_x else (90.0 if centre[0] > 65 else -90.0)
+    for n in range(count):
+        along = (centre[0] if along_x else centre[2]) - length / 2 + step * (n + 0.5)
+        at = (along, 0, centre[2]) if along_x else (centre[0], 0, along)
+        mesh_only(doc, f"{name}_{n + 1}", ("manor_grounds", f"wall_{'abc'[(n + len(name)) % 3]}"), tuple(round(c, 4) for c in at), yaw, variation=0.5,
+                  shadows=name in ("GroundsWallWest", "GroundsWallNorth"),  # the others' moon shadows fall outside the grounds
+                  stretch=round(step / manor_grounds.MODULE, 4))
 
 
 MANOR_LOOT = {"SilverPlate": ("plate", 0), "FeastGoblet": ("goblet", 0), "Snuffbox": ("snuffbox", 180), "Candelabrum": ("candelabrum", 90),
-              "JewelBox": ("jewel_box", 90), "SignetRing": ("ring", 30), "GraveRing": ("ring", 0), "Ledger": ("ledger", 200), "Inkwell": ("inkwell", 0),
+              "JewelBox": ("jewel_box", 180), "SignetRing": ("ring", 30), "GraveRing": ("ring", 0), "Ledger": ("ledger", 200), "Inkwell": ("inkwell", 0),
               "Purse": ("purse", 0), "BedroomKey": ("key", 0), "GardenKey": ("key", 0)}
 
 
@@ -3201,10 +3531,14 @@ def slice_grounds(doc):
             entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.6, (size[2] / 2.4, size[0] / 2.4), 0.02)
         elif re.match(r"GardenSoil\d+$", name):
             entity["Components"]["Material"] = tiled_material("Textures/Grass/grass_1001", 0.9, (size[2] / 2.5, size[0] / 2.5))
-        elif re.match(r"WellHouse(North|South|West)$", name):
-            entity["Components"]["Material"] = tiled_material("Textures/MossyStone/mossy_stone_1002", 1.3, (max(size[0], size[2]) / 1.4, size[1] / 1.4))
         elif name == "LaneOutside":
             entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.1, (size[2] / 2.4, size[0] / 2.4))
+    # The ruined well house over the tunnel's mouth.
+    for name, variant, yaw in (("WellHouseNorth", "well_side", 0.0), ("WellHouseSouth", "well_side", 180.0), ("WellHouseWest", "well_end", 90.0)):
+        wall = tagged(doc, name)
+        x, _, z = wall["Components"]["Transform"]["Translation"]
+        drawn_elsewhere(wall, MANOR_ALBEDO["garden_rubble"])
+        mesh_only(doc, f"{name}Look", ("manor_grounds", variant), (x, 0, z), yaw)
     for wall in ("GroundsWallWest", "GroundsWallNorth", "GroundsWallEast", "GroundsWallSouthA", "GroundsWallSouthB"):
         place = tagged(doc, wall)["Components"]["Transform"]
         grounds_wall(doc, wall, place["Translation"], place["Scale"])
@@ -3228,16 +3562,16 @@ def slice_grounds(doc):
         leaf["BoxCollider"] = {"HalfExtents": [0.99, 1.75, 0.06], "Offset": [0, 1.75, 0]}
         del leaf["Material"]
     p = prop_provenance("bracket", "lantern")["parameters"]
-    stone = tiled_material("Textures/DressedStone/dressed_stone_1000", 0.36, (0.45, 2.6))
     for index, x in enumerate((73.6, 78.4)):
-        box(doc, f"GatePier{index + 1}", (x, 2.25, 30.2), (0.7, 4.5, 0.7), (0.3, 0.3, 0.3), surface="Stone", mat=stone)
-        box(doc, f"GatePierCap{index + 1}", (x, 4.57, 30.2), (0.9, 0.16, 0.9), (0.3, 0.3, 0.3), collider=False, mat=stone)
+        box(doc, f"GatePier{index + 1}", (x, 2.25, 30.2), (0.7, 4.5, 0.7), (0.3, 0.3, 0.3), surface="Stone")
+        dressed_box(doc, f"GatePier{index + 1}", ("manor_grounds", "gate_pier"), "grounds_dressed")
         light = f"GateLamp{index + 1}"
         doc.entities[:] = [e for e in doc.entities if not (e.get("Parent") == tagged(doc, light)["ID"] and e["Components"]["Tag"]["Tag"] == "Glow")]
         place = tagged(doc, light)["Components"]["Transform"]["Translation"]
         pivot = 30.2 - 0.35 - p["wall"]
         add_prop(doc, "bracket", "lantern", (x, round(place[1] - p["light"][1], 3), round(pivot, 3)), name=f"{light}Bracket", shadows=False)
         place[0], place[2] = x, round(pivot + p["light"][2], 3)
+    garden_cover(doc)
     # By the kitchen door: what the cellar sent up and the cart has not taken.
     for index, (family, variant, x, y, z, yaw) in enumerate((
             ("barrel", "wine", 50.75, 0, 10.62, 0), ("barrel", "wine", 51.5, 0, 10.6, 70), ("crate", "large", 58.3, 0, 10.62, 4), ("crate", "small", 59.05, 0, 10.5, -8),
@@ -3251,6 +3585,28 @@ def slice_grounds(doc):
     for index, (x, z, hx, hz, yaw) in enumerate(((58.2, 13.2, 3.4, 1.5, 0), (66.5, 17.5, 4.0, 1.1, -32), (73.0, 22.5, 3.2, 1.1, -52), (76.0, 27.5, 1.3, 2.4, 0),
                                                  (54, 12.4, 1.2, 1.2, 0), (48.0, -5, 1.0, 2.6, 0), (47.5, 6, 0.9, 4.0, 0), (47.5, -11.5, 0.9, 3.0, 0))):
         doc.add(f"YardMud{index + 1}", Transform=transform((x, 0, z), (0, yaw, 0)), Decal={**mud, "HalfExtents": [hx, 0.08, hz]})
+    # Rain standing in the hollows: round the fountain, under the rain pipes, on the way to the gate and before the garden door.
+    wet = {"Color": [0.03, 0.03, 0.032], "Strength": 0.35, "Softness": 0.5, "Breakup": 0.5, "NoiseScale": 0.7, "Wetness": 0.7, "Puddles": 0.8}
+    for index, (x, z, hx, hz) in enumerate(((78.0, 20.0, 3.4, 3.4), (61.8, 12.2, 1.8, 1.6), (73.2, 13.4, 2.4, 2.6), (70.0, 24.5, 3.4, 2.2), (52.5, 17.5, 2.6, 3.0),
+                                            (47.6, 1.5, 1.3, 2.6), (47.4, -8.2, 1.3, 2.0))):
+        doc.add(f"YardWet{index + 1}", Transform=transform((x, 0, z)), Decal={**wet, "HalfExtents": [hx, 0.07, hz]})
+
+
+# What a crouching thief hides behind on the way from the tunnel to the garden door while the garden's guard comes up his
+# beat from the south (x = 47.5): low walls, (name, (x, z), length along X). The beat itself stays open, 1.8 m wide.
+GARDEN_WALLS = (("GardenWallVines", (45.75, -2.0), 1.5), ("GardenWallDoor", (49.05, -3.2), 1.4))
+GARDEN_WALL_HEIGHT = 1.25
+
+
+def garden_cover(doc):
+    """Low garden walls on both sides of the guard's beat by the garden door, a rain barrel at the vines' end."""
+    for name, (x, z), length in GARDEN_WALLS:
+        box(doc, name, (x, GARDEN_WALL_HEIGHT / 2, z), (length, GARDEN_WALL_HEIGHT, 0.3), (0.3, 0.3, 0.3), surface="Stone")
+        dressed_box(doc, name, ("manor_grounds", "low_wall"), "garden_rubble", stretch=round(length / 1.45, 4))
+        # The coping, 10 cm more to hide behind.
+        box(doc, f"{name}Coping", (x, GARDEN_WALL_HEIGHT + 0.05, z), (length + 0.08, 0.1, 0.42), (0.3, 0.3, 0.3), surface="Stone")
+        drawn_elsewhere(tagged(doc, f"{name}Coping"), MANOR_ALBEDO["grounds_dressed"])
+    add_prop(doc, "barrel", "water", (45.5, 0, -1.5), yaw=40, name="GardenRainBarrel")
 
 
 def slice_garden(doc):
@@ -3331,9 +3687,13 @@ def slice_checkpoints(doc):
             Script={"Script": "Scripts/World/Checkpoint.lua", "Properties": {"label": "the ledger", "item": "Ledger"}})
 
 
+GROUNDS_MOON = 0.2
+
+
 def build_mayors_manor():
     doc = Document("PenumbraScene")
-    add_environment(doc)
+    # The moon stands over the vineyard: it rakes the garden front and the north one, and lays a shadow behind every row of vines.
+    add_environment(doc, moon=GROUNDS_MOON, moon_rotation=(-34, -128, 0))
     start = (-16.8 + SLICE_CATACOMBS_X, -3.95, -4.75)  # at the foot of the way down from the street
     doc.add("Camera", Transform=transform((start[0], -2.4, start[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     slab(doc, "Ground", (-6, -34, 91, 31), 0.0, 1.0, M1_COLOURS["street"], holes=((32, -4.85, 38, -3.15),))
@@ -3367,6 +3727,8 @@ def build_mayors_manor():
     # and its dark side is left to the thief (in the blockout that was the navigation mesh's luck).
     tagged(doc, "WP_Scullion1")["Components"]["Transform"]["Translation"] = [54.3, 0, 2]
     m1_manor_loot(doc)
+    # Under the dressing table's mirror: on the wardrobe, over its edge, no hand reached it from the floor.
+    tagged(doc, "JewelBox")["Components"]["Transform"]["Translation"] = [77.95, 4.0 + 0.76 + 0.1, -9.46]
     add_purse(doc, guards["HallGuard"], 75)
     add_purse(doc, guards["UpperGuard"], 75)
     slice_keys(doc, guards)
@@ -3386,6 +3748,7 @@ def build_mayors_manor():
                                                        "Properties": {"mission": SLICE_MISSION, "scene": SLICE_MANOR}})
     slice_checkpoints(doc)
     dress_loot(doc)
+    slice_story(doc)
     doc.add("Ambience", Transform=transform((40, 3, 0)),
             AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
     doc.save(SLICE_MANOR)
@@ -3669,7 +4032,8 @@ def add_prop(doc, family, variant, position, yaw=0.0, name=None, parent=None, sh
 
 
 # The game's final pictures (ArtStudio, Textures/Pictures) and the frame each hangs in (Tools/PropGen frame).
-PICTURE_FRAMES = {"mayor_portrait": "portrait_gilt", "manor_vineyard": "landscape_dark", "feast_still_life": "painting_oak"}
+PICTURE_FRAMES = {"mayor_portrait": "portrait_gilt", "manor_vineyard": "landscape_dark", "feast_still_life": "painting_oak",
+                  "town_map": "landscape_dark", "ancestor_founder": "portrait_gilt", "ancestor_lady": "portrait_gilt", "heron_river": "painting_oak"}
 
 
 def add_picture(doc, picture, position, yaw=0.0, name=None, parent=None):
@@ -3697,10 +4061,15 @@ def add_picture(doc, picture, position, yaw=0.0, name=None, parent=None):
 PROP_LAB_ROWS = [("door", ["house", "cellar", "leaf", "inner", "inner_back", "inner_dark"]), ("shelf", ["kitchen", "cellar", "low"]),
                  ("wine_rack", ["wall", "barrel"]), ("crate", ["small", "large", "long", "banded"]),
                  ("barrel", ["wine", "water", "keg"]), ("chest", ["travel", "strongbox", "dowry"]),
-                 ("table", ["kitchen", "small", "feast"]), ("chair", ["plain", "slatted"]),
+                 ("table", ["kitchen", "small", "feast"]), ("chair", ["plain", "slatted", "library"]),
                  ("stool", ["milking", "tavern"]), ("bench", ["short", "long"]),
                  ("pottery", ["jug", "mug", "bowl", "storage_jar"]), ("bucket", ["well", "washtub"]),
-                 ("candlestick", ["table", "pricket"])]
+                 ("candlestick", ["table", "pricket"]),
+                 ("library", ["case_a", "case_b", "case_c", "ladder"]),
+                 ("library", ["wing_chair", "globe", "reading_desk", "screen", "desk_lamp"]),
+                 ("chamber", ["four_poster", "dressing_table", "washstand", "clothes_horse"]),
+                 ("taproom", ["dresser", "larder", "herbs", "pot"]),
+                 ("furnishing", ["chamber_fireplace"])]
 PROP_LAB_ROW = 2.2  # metres between rows, back (-Z) to front
 
 
@@ -4230,28 +4599,28 @@ def build_picture_lab():
 # iron sconces on the walls. The player keeps to the hall: an invisible wall runs along the bar.
 # --------------------------------------------------------------------------------------------
 
-TAVERN_HALF = (6.0, 4.5)   # the hall's inner half sizes (x, z): its walls' room faces
-TAVERN_CEILING = 3.85      # the boards' underside; the beams hang 0.25 m below
+TAVERN_HALF = taproom_stone.HALF   # the hall's inner half sizes (x, z): its walls' room faces
+TAVERN_CEILING = taproom_stone.CEILING  # the boards' underside; the beams hang 0.25 m below
 TAVERN_WALL = 0.3
-TAVERN_DOOR = (-4.2, 1.4, 2.2)  # the south door's middle (x), width and height
+TAVERN_DOOR = taproom_stone.DOOR  # the south door's middle (x), width and height
 # Soot and dirt in the hall's creases (RoomComponent::Grime, GrimeReach): the foot of the walls, the corners, under
 # the ceiling (the owner, 2026-12-17: dust where no broom reaches).
-TAVERN_GRIME = (0.6, 0.7)
+TAVERN_GRIME = (0.7, 1.0)
 # The hall's bounce light (RoomComponent::Bounce). Traced light keeps the corners dark, so it can lift the people, the
 # bar and the shelves out of black (the owner, 2026-12-22; spread evenly, 0.3 flattened the room and 0.15 was the most).
-TAVERN_BOUNCE = 0.3
+TAVERN_BOUNCE = 0.22
 # Soot over a torch (DecalComponent): a patchy dark smudge on the wall, from the flame to the beams.
 TAVERN_SOOT = {"HalfExtents": [0.4, 0.7, 0.15], "Color": [0.012, 0.011, 0.01], "Strength": 0.9, "Softness": 0.45,
                "Breakup": 0.45, "NoiseScale": 0.1}
-# Parallax occlusion (MaterialComponent::Parallax, in texture repeats): the stones stand about 5 cm out of their mortar
-# (a 1.6 m tile), the boards about 1 cm out of their gaps (a 1 m tile).
+# Parallax occlusion (MaterialComponent::Parallax, in texture repeats) for the street's stone boxes: the stones stand
+# about 5 cm out of their mortar (a 1.6 m tile).
 TAVERN_PARALLAX_STONE = 0.03
-TAVERN_PARALLAX_PLANKS = 0.01
-TAVERN_STONE_TILE = 1.6    # metres of wall one repeat of the stone texture covers (stones about 0.35 m high)
 TAVERN_BAR_X = 3.6         # the bar's middle line (it runs along Z)
-TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up
-    ("north", -1.75, True), ("north", 1.75, False), ("west", -1.6, True), ("west", 2.0, False), ("east", -1.2, True),
-    ("east", 2.4, False), ("south", 1.6, True)]
+TAVERN_TORCHES = [  # (wall, along, casts shadows): the sconces' places on the walls, 1.55 m up. Few, between the beams'
+    # corbels, so that darkness lies between the pools of light (seven, till package 4, lit the whole hall alike).
+    ("west", 2.0, True), ("east", -2.0, True), ("east", 2.2, False)]
+TAVERN_CANDLELIGHT = [1.0, 0.62, 0.3]
+TAVERN_CANDLE = {"Color": TAVERN_CANDLELIGHT, "Range": 3.8, "SourceRadius": 0.4}  # a candle on a table
 # A cloak hangs from the shoulders to the knees and follows the legs (it is skinned to the thighs): seated, it falls
 # through the seat. Seated customers wear their hoods without one.
 HOODED_NO_CLOAK = male("Peasant", "Ranger_Head_Hood")
@@ -4267,58 +4636,45 @@ SIT_BACK = 0.3             # how far behind its feet a seated character's seat i
 SIT_HEIGHT = 0.5           # the seat's height in Sitting_Idle, its feet on the floor
 
 
-def tavern_wall_box(doc, name, centre, size, along):
-    """One piece of the hall's walls: rubble stone from the floor to the beams (the owner, 2026-12-17: stone all the way,
-    no panelling against plaster). `along` is the axis the piece runs along ("x" or "z")."""
-    sx, sy, sz = size
-    length = sx if along == "x" else sz
-    box(doc, name, centre, size, (0.2, 0.2, 0.2), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.72, (length / TAVERN_STONE_TILE, sy / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-
-
 def tavern_shell(doc):
-    """Floor, walls (the south one round the door), ceiling boards and the beams under them."""
+    """Floor, walls (the south one round the door) and ceiling: plain boxes that stop bodies and eyes, drawn by PropGen's
+    taproom (timber) and taproom_stone (rubble stone from the floor to the beams: the owner, 2026-12-17, wants stone all
+    the way, no panelling against plaster)."""
     hx, hz = TAVERN_HALF
-    t = TAVERN_WALL
-    box(doc, "Tavern_Floor", (0, -0.5, 0), (2 * hx + 2 * t, 1, 2 * hz + 2 * t), (0.3, 0.3, 0.3), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1000", 0.62, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
-    h = TAVERN_CEILING
-    box(doc, "Tavern_Ceiling", (0, h + 0.1, 0), (2 * hx + 2 * t, 0.2, 2 * hz + 2 * t), (0.2, 0.15, 0.1), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.7, (hz + t, hx + t), TAVERN_PARALLAX_PLANKS))
-    tavern_wall_box(doc, "Tavern_WallNorth", (0, h / 2, -hz - t / 2), (2 * hx + 2 * t, h, t), "x")
-    tavern_wall_box(doc, "Tavern_WallWest", (-hx - t / 2, h / 2, 0), (t, h, 2 * hz), "z")
-    tavern_wall_box(doc, "Tavern_WallEast", (hx + t / 2, h / 2, 0), (t, h, 2 * hz), "z")
+    t, h = TAVERN_WALL, TAVERN_CEILING
     door_x, door_width, door_height = TAVERN_DOOR
     left, right = door_x - door_width / 2, door_x + door_width / 2
-    tavern_wall_box(doc, "Tavern_WallSouthWest", ((-hx - t + left) / 2, h / 2, hz + t / 2), (left + hx + t, h, t), "x")
-    tavern_wall_box(doc, "Tavern_WallSouthEast", ((right + hx + t) / 2, h / 2, hz + t / 2), (hx + t - right, h, t), "x")
-    tavern_wall_box(doc, "Tavern_Lintel", (door_x, (door_height + h) / 2, hz + t / 2), (door_width, h - door_height, t), "x")
+    for name, centre, size, surface in (
+            ("Floor", (0, -0.5, 0), (2 * hx + 2 * t, 1, 2 * hz + 2 * t), "Wood"),
+            ("Ceiling", (0, h + 0.1, 0), (2 * hx + 2 * t, 0.2, 2 * hz + 2 * t), "Wood"),
+            ("WallNorth", (0, h / 2, -hz - t / 2), (2 * hx + 2 * t, h, t), "Stone"),
+            ("WallWest", (-hx - t / 2, h / 2, 0), (t, h, 2 * hz), "Stone"),
+            ("WallEast", (hx + t / 2, h / 2, 0), (t, h, 2 * hz), "Stone"),
+            ("WallSouthWest", ((-hx - t + left) / 2, h / 2, hz + t / 2), (left + hx + t, h, t), "Stone"),
+            ("WallSouthEast", ((right + hx + t) / 2, h / 2, hz + t / 2), (hx + t - right, h, t), "Stone"),
+            ("Lintel", (door_x, (door_height + h) / 2, hz + t / 2), (door_width, h - door_height, t), "Stone")):
+        albedo = (0.16, 0.11, 0.07) if surface == "Wood" else (0.2, 0.2, 0.18)
+        box(doc, f"Tavern_{name}", centre, size, albedo, surface=surface)
+        drawn_elsewhere(tagged(doc, f"Tavern_{name}"), albedo)
+    mesh_only(doc, "Tavern_FloorBoards", ("taproom", "floor"), (0, 0, 0), shadows=False)
+    mesh_only(doc, "Tavern_CeilingBoards", ("taproom", "ceiling"), (0, h, 0), shadows=False)
+    mesh_only(doc, "Tavern_Beams", ("taproom", "beams"), (0, round(taproom.BASE, 3), 0))
+    for piece in ("north", "south", "west", "east"):
+        x, z = taproom_stone.origin(piece)
+        mesh_only(doc, f"Tavern_Stones_{piece}", ("taproom_stone", piece), (x, 0, z), shadows=False)
     # The door: closed (the night outside is not part of the place), in a dark oak frame.
     door = add_prop(doc, "door", "house", (door_x, 0, hz + t / 2), name="Tavern_Door")
     # F at the door takes the thief out into the street (Scripts/World/Passage.lua; Scenes/Street.pscene).
     doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
         "scene": "Scenes/Street.pscene", "arrival": "FromTavern", "prompt": "go out into the street"}})
-    oak = (0.12, 0.08, 0.05)
+    # The frame is as deep as the wall and the night stands behind it: the stones' model is a face without a thickness.
+    oak = tiled_material("Textures/Planks/planks_1002", 0.6, (0.12, 1.0))
     for side in (-1, 1):
-        box(doc, f"Tavern_DoorJamb{side + 1}", (door_x + side * (door_width / 2 + 0.06), door_height / 2, hz + 0.02),
-            (0.12, door_height, 0.1), oak, collider=False)
-    box(doc, "Tavern_DoorHead", (door_x, door_height + 0.08, hz + 0.02), (door_width + 0.24, 0.16, 0.1), oak, collider=False)
-    # The beams across the hall, two 6 m lengths end to end, a wall plate under the ceiling along the long walls.
-    beam_y = round(h - prop_provenance("beam", "ceiling_6m")["bounds"]["max"][1], 3)
-    for index, z in enumerate((-3.0, -1.0, 1.0, 3.0)):
-        for x in (-3.0, 3.0):
-            add_prop(doc, "beam", "ceiling_6m", (x, beam_y, z), name=f"Tavern_Beam{index}_{'W' if x < 0 else 'E'}")
-    for side, name in ((-1, "North"), (1, "South")):
-        box(doc, f"Tavern_WallPlate{name}", (0, h - 0.11, side * (hz - 0.09)), (2 * hx, 0.22, 0.18), oak, collider=False,
-            mat=tiled_material("Textures/Planks/planks_1002", 0.6, (6, 0.2), TAVERN_PARALLAX_PLANKS))
-    # A window in the north wall: night behind old glass, a dark frame and a cross bar.
-    wx, wy, wz = 2.4, 1.75, -hz + 0.01
-    box(doc, "Tavern_WindowGlass", (wx, wy, wz), (0.9, 1.0, 0.02), (0.05, 0.07, 0.12), emissive=0.1,
-        emissive_color=(0.35, 0.45, 0.8), collider=False)
-    for name, position, size in (("Top", (0, 0.54, 0), (1.06, 0.08, 0.1)), ("Bottom", (0, -0.54, 0), (1.06, 0.08, 0.14)),
-                                 ("Left", (-0.49, 0, 0), (0.08, 1.0, 0.1)), ("Right", (0.49, 0, 0), (0.08, 1.0, 0.1)),
-                                 ("Cross", (0, 0, 0), (0.04, 1.0, 0.05)), ("Bar", (0, 0.1, 0), (0.9, 0.04, 0.05))):
-        box(doc, f"Tavern_Window{name}", (wx + position[0], wy + position[1], wz + 0.04), size, oak, collider=False)
+        box(doc, f"Tavern_DoorJamb{side + 1}", (door_x + side * (door_width / 2 + 0.05), door_height / 2, hz + t / 2 - 0.02),
+            (0.14, door_height, t + 0.06), (0.12, 0.08, 0.05), collider=False, mat=oak)
+    box(doc, "Tavern_DoorHead", (door_x, door_height + 0.07, hz + t / 2 - 0.02), (door_width + 0.4, 0.2, t + 0.08), (0.12, 0.08, 0.05), collider=False,
+        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1.0, 0.12)))
+    box(doc, "Tavern_DoorNight", (door_x, door_height / 2, hz + t + 0.06), (door_width + 0.4, door_height + 0.3, 0.02), (0.01, 0.01, 0.012), collider=False)
     # Straw tramped in by the door.
     for index, (x, z, yaw, size) in enumerate(((-4.1, 3.7, 12, (1.5, 1.0)), (-3.4, 2.9, -20, (0.9, 0.7)))):
         doc.add(f"Tavern_Straw{index}", Transform=transform((x, 0.004, z), (0, yaw, 0), scale=(size[0], 0.008, size[1])),
@@ -4327,59 +4683,58 @@ def tavern_shell(doc):
 
 
 def tavern_hearth(doc):
-    """The hearth in the north wall: stone jambs and a mantel under a plastered chimney breast, a fire on the
-    hearthstone between them, its light and its sound."""
-    hz = TAVERN_HALF[1]
-    h = TAVERN_CEILING
-    # Stones at the wall's size: one repeat per TAVERN_STONE_TILE metres (a box gets one repeat count for all its faces:
-    # the jambs' by their inner face, the one the fire lights).
-    stone = tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (0.7 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
-    for side in (-1, 1):
-        box(doc, f"Tavern_HearthJamb{side + 1}", (side * 0.85, 0.65, -hz + 0.35), (0.4, 1.3, 0.7), (0.3, 0.3, 0.3),
-            surface="Stone", mat=stone)
-    box(doc, "Tavern_HearthMantel", (0, 1.42, -hz + 0.38), (2.2, 0.24, 0.76), (0.15, 0.1, 0.06), surface="Wood",
-        mat=tiled_material("Textures/Planks/planks_1002", 0.6, (1, 0.2), TAVERN_PARALLAX_PLANKS))
-    # The chimney breast stands only 0.12 m out of the wall: the torches either side (their flames 0.33 m out) light its
-    # face from the side, as they light the wall; a deeper breast hides its face from them and reads as a dark slab.
-    box(doc, "Tavern_HearthBreast", (0, (1.54 + h) / 2, -hz + 0.06), (1.9, h - 1.54, 0.12), (0.3, 0.3, 0.3),
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.9 / TAVERN_STONE_TILE, (h - 1.54) / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-    box(doc, "Tavern_HearthStone", (0, 0.06, -hz + 0.55), (2.4, 0.12, 1.1), (0.3, 0.3, 0.3), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.8, (2.4 / TAVERN_STONE_TILE, 1.1 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE))
-    # The firebox: the same stones, blackened by soot but still stones (the owner, 2026-12-17: an untextured black back
-    # darker than the wall beside the fire read as false), lit from inside by the fire's glow below.
-    soot = tiled_material("Textures/StoneWall/stone_wall_1002", 0.3, (1.3 / TAVERN_STONE_TILE, 1.3 / TAVERN_STONE_TILE), TAVERN_PARALLAX_STONE)
-    box(doc, "Tavern_HearthBack", (0, 0.7, -hz + 0.02), (1.3, 1.3, 0.04), (0.1, 0.1, 0.1), collider=False, mat=soot)
-    for side in (-1, 1):
-        box(doc, f"Tavern_HearthSoot{side + 1}", (side * 0.645, 0.65, -hz + 0.35), (0.01, 1.3, 0.7), (0.1, 0.1, 0.1),
-            collider=False, mat=soot)
-    box(doc, "Tavern_HearthSootTop", (0, 1.295, -hz + 0.35), (1.3, 0.01, 0.7), (0.012, 0.01, 0.008), collider=False, roughness=1.0)
-    for index, (x, yaw) in enumerate(((-0.12, 80), (0.14, 100))):
-        doc.add(f"Tavern_Log{index}", Transform=transform((x, 0.2, -hz + 0.38), (90, yaw, 0), scale=(0.13, 0.7, 0.13)),
-                Mesh={"Mesh": "builtin:cylinder"}, Material=material((0.025, 0.015, 0.01), roughness=1.0, emissive=0.12,
-                                                                     emissive_color=(1.0, 0.35, 0.08)))
-    # On the mantel: two candlesticks lighting the chimney breast from below (the torches hang behind its face's plane
-    # and cannot light it: without them it is a flat dark slab), a jug and a tankard between them.
-    shelf_top, shelf_z = 1.54, round(-hz + 0.68, 3)
+    """The hearth in the north wall (PropGen taproom_stone): dressed jambs under an oak mantel, a tapering breast, a pot over
+    the fire; its light and its sound. The boxes only stop bodies and eyes."""
+    hz, h = TAVERN_HALF[1], TAVERN_CEILING
+    grey, oak = (0.2, 0.2, 0.18), (0.12, 0.08, 0.05)
+    for name, centre, size, surface, albedo in (
+            ("Jamb0", (-0.85, 0.65, -hz + 0.34), (0.4, 1.3, 0.68), "Stone", grey),
+            ("Jamb2", (0.85, 0.65, -hz + 0.34), (0.4, 1.3, 0.68), "Stone", grey),
+            ("Mantel", (0, 1.42, -hz + 0.38), (2.24, 0.24, 0.76), "Wood", oak),
+            ("Breast", (0, (1.54 + h) / 2, -hz + 0.13), (1.6, h - 1.54, 0.26), "Stone", grey),
+            ("Stone", (0, 0.06, -hz + 0.55), (2.4, 0.12, 1.1), "Stone", grey)):
+        box(doc, f"Tavern_Hearth{name}", centre, size, albedo, surface=surface)
+        drawn_elsewhere(tagged(doc, f"Tavern_Hearth{name}"), albedo)
+    x, z = taproom_stone.origin("hearth")
+    mesh_only(doc, "Tavern_Hearth", ("taproom_stone", "hearth"), (x, 0, z))
+    mesh_only(doc, "Tavern_HearthPot", ("taproom", "pot"), (0, 0.72, -hz + 0.36), shadows=False)
+    for index, (x, y, yaw, thick) in enumerate(((-0.12, 0.19, 80, 0.13), (0.14, 0.19, 100, 0.12), (0.02, 0.28, 62, 0.1))):
+        doc.add(f"Tavern_Log{index}", Transform=transform((x, y, -hz + 0.38), (90, yaw, 0), scale=(thick, 0.7, thick)),
+                Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
+                Material=material((0.025, 0.015, 0.01), roughness=1.0, emissive=0.12, emissive_color=(1.0, 0.35, 0.08)))
+    # On the mantel: two candlesticks, a jug and a tankard between them.
+    shelf_top, shelf_z = taproom_stone.MANTEL, round(-hz + 0.62, 3)
     stick = prop_provenance("candlestick", "table")["bounds"]["max"][1]
-    for index, x in enumerate((-0.82, 0.82)):
+    for index, x in enumerate((-0.86, 0.78)):
         candle = add_prop(doc, "candlestick", "table", (x, shelf_top, shelf_z), name=f"Tavern_MantelCandle{index}", shadows=False)
         flame = doc.add("Flame", candle, Transform=transform((0, stick + 0.005, 0)),
                         Flame={"Height": 0.07, "Radius": 0.014, "Intensity": 4.0})
         doc.add("Light", flame, Transform=transform((0, 0.075, 0.06)),
-                PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": 1.6, "Range": 2.6, "Flicker": 0.12, "CastShadows": False})
-    add_prop(doc, "pottery", "jug", (-0.35, shelf_top, shelf_z), yaw=200, name="Tavern_MantelJug")
-    add_prop(doc, "tankard", "pewter", (0.3, shelf_top, shelf_z), yaw=150, name="Tavern_MantelTankard")
+                PointLight={"Color": TAVERN_CANDLELIGHT, "Intensity": 1.5, "Range": 2.8, "Flicker": 0.12, "CastShadows": False, "SourceRadius": 0.4})
+    set_out(doc, "Tavern_Mantel", shelf_top, (("pottery", "jug", -0.42, shelf_z, 200), ("tankard", "pewter", 0.3, shelf_z, 150)))
     fire = doc.add("Tavern_HearthFire", Transform=transform((0, 0.22, -hz + 0.38)),
-            Flame={"Height": 0.62, "Radius": 0.3, "Intensity": 6.0},
+            Flame={"Height": 0.58, "Radius": 0.3, "Intensity": 6.0},
             StimSource={"Stim": "Fire", "Delivery": "Continuous", "Radius": 0.5, "Intensity": 1.0},
             AudioSource={"Clip": "Audio/Generated/Fire_02.wav", "Loop": True, "PlayOnStart": True, "Spatial": True,
                          "Volume": 0.8, "MinDistance": 1.5, "MaxDistance": 14.0})
     # The fire's light stands at the firebox's mouth: from inside it would only burn the firebox's walls white.
     doc.add("Light", fire, Transform=transform((0, 0.3, 0.95)),
-            PointLight={"Color": [1.0, 0.5, 0.2], "Intensity": 10.0, "Range": 9.0, "Flicker": 0.22, "CastShadows": True})
+            PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": 13.0, "Range": 9.0, "Flicker": 0.22, "CastShadows": True})
     # The glow inside the firebox: weak and short, so the sooted stones show without burning white.
     doc.add("Glow", fire, Transform=transform((0, 0.38, -0.05)),
-            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+            PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.8, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+
+
+def tavern_night(doc):
+    """The hall's cold light (the concept art's, against all the fire's): the moon through the south window onto the boards
+    under it, a thin edge of it at the north window. Inside the room: a Room keeps the lamps outside it out."""
+    hz = TAVERN_HALF[1]
+    top = taproom_stone.WINDOW[2] + taproom_stone.WINDOW[1]
+    south, north = taproom_stone.WINDOWS["south"][0], taproom_stone.WINDOWS["north"][0]
+    doc.add("Tavern_MoonSouth", Transform=transform((south, top - 0.1, hz - 0.06), (-52, 0, 0)),
+            SpotLight={"Color": list(CRYPT_MOON), "Intensity": 45.0, "Range": 6.0, "InnerAngle": 12.0, "OuterAngle": 34.0, "CastShadows": False})
+    doc.add("Tavern_MoonNorth", Transform=transform((north, 1.75, -hz + 0.3)),
+            PointLight={"Color": list(CRYPT_MOON), "Intensity": 1.1, "Range": 2.2, "CastShadows": False, "SourceRadius": 0.4})
 
 
 def tavern_bar(doc):
@@ -4405,18 +4760,13 @@ def tavern_bar(doc):
     # Behind the bar: the great cask against the wall at the north end, a shelf of crockery, the barmaid.
     cask = prop_provenance("cask", "great")["bounds"]
     add_prop(doc, "cask", "great", (round(hx - 0.04 - cask["max"][2], 3), 0, -3.3), yaw=90, name="Tavern_CaskGreat")
-    shelf = prop_provenance("shelf", "kitchen")["bounds"]
-    add_prop(doc, "shelf", "kitchen", (round(hx - 0.01 - shelf["max"][2], 3), 0, 0.9), yaw=90, name="Tavern_Shelf")
-    # Crockery and bottles on the shelf's boards (Tools/PropGen/families/shelf.py: boards every 0.42 m from 0.08 m).
-    sx = round(hx - 0.01 - shelf["max"][2], 3)
-    for index, (family, variant, level, z) in enumerate((
-            ("pottery", "jug", 0.5, 0.6), ("pottery", "jug", 0.5, 1.15), ("pottery", "bowl", 0.5, 0.88), ("pottery", "bowl", 0.92, 0.6),
-            ("pottery", "mug", 0.92, 0.85), ("pottery", "mug", 0.92, 1.0), ("tankard", "pewter", 0.92, 1.25),
-            ("bottle", "wine", 1.34, 0.55), ("bottle", "tall", 1.34, 0.7), ("bottle", "squat", 1.34, 0.9),
-            ("bottle", "wine", 1.34, 1.1), ("pottery", "jug", 1.34, 1.27))):
-        add_prop(doc, family, variant, (sx, level + 0.0125, z), yaw=90, name=f"Tavern_Shelf_{family}_{index}")
-    # The storage jar is taller than a shelf's gap and deeper than its boards: on the floor beside it.
-    add_prop(doc, "pottery", "storage_jar", (5.7, 0, 1.85), name="Tavern_StorageJar")
+    dresser = prop_provenance("taproom", "dresser")["bounds"]
+    add_prop(doc, "taproom", "dresser", (round(hx - 0.01 - dresser["max"][2], 3), 0, 0.2), yaw=90, name="Tavern_Dresser")
+    add_prop(doc, "pottery", "storage_jar", (5.7, 0, 1.55), name="Tavern_StorageJar")
+    # Hams, sausages, onions and herbs on a pole under the joists over the counter, herbs drying near the fire.
+    for name, variant, x, z in (("Tavern_Larder", "larder", 3.5625, 0.0), ("Tavern_Herbs", "herbs", -1.425, -2.0)):
+        hung = prop_provenance("taproom", variant)["bounds"]["max"][1]
+        mesh_only(doc, name, ("taproom", variant), (x, round(TAVERN_CEILING - 0.13 - hung, 3), z), yaw=90)
     barmaid = doc.add("Barmaid", Transform=transform((bx + 0.95, 0, -0.35), (0, 90, 0)),
                       CapsuleCollider={"Radius": 0.35, "HalfHeight": 0.6, "Offset": [0, 0.9, 0]})
     character_model(doc, barmaid, BARMAID, face="barmaid", clip="Idle_Talking", speed=0.85)
@@ -4429,16 +4779,18 @@ def tavern_bar(doc):
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
 
-def tavern_candle(doc, name, position, cluster=False, shadows=False, high=False):
-    """A candle (or a cluster of three) on a table: its flame, a small warm light; high: its shadow on High only."""
+def tavern_candle(doc, name, position, cluster=False, shadows=False, high=False, light=None):
+    """A candle (or a cluster of three) on a table: its flame, a small warm light (`light`: another than the hall's); high:
+    its shadow on High only."""
     variant = "cluster" if cluster else "stub"
     candle = add_prop(doc, "candle", variant, position, name=name, shadows=False)
     height = prop_provenance("candle", variant)["bounds"]["max"][1]
     flame = doc.add("Flame", candle, Transform=transform((0, height + 0.005, 0)),
                     Flame={"Height": 0.07 if not cluster else 0.08, "Radius": 0.014 if not cluster else 0.03, "Intensity": 4.0})
     # The light at the flame's tip, clear of the candle's own collision.
+    light = light or TAVERN_CANDLE
     doc.add("Light", flame, Transform=transform((0, 0.075, 0)),
-            PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": 2.2 if not cluster else 3.2, "Range": 3.6, "Flicker": 0.12,
+            PointLight={"Color": light["Color"], "Intensity": 2.4 if not cluster else 3.2, **light, "Flicker": 0.12,
                         **(flame_shadows(shadows) if high or shadows else {"CastShadows": False})})
     return candle
 
@@ -4459,10 +4811,10 @@ def tavern_tables(doc):
     small = prop_provenance("table", "small")["bounds"]["max"][1]
     laid = [  # (table top, x, z, family, variant, yaw)
         (kitchen, -1.6, -1.6, None, None, 0), (kitchen, -2.15, -1.78, "tankard", "wood", 160),
-        (kitchen, -1.12, -1.42, "tankard", "pewter", 20), (kitchen, -1.3, -1.75, "tableware", "trencher", 0),
+        (kitchen, -1.12, -1.42, "tankard", "pewter", 20), (kitchen, -1.36, -1.78, "food", "roast", 25), (kitchen, -1.92, -1.4, "food", "loaf", -30),
         (kitchen, -0.98, -1.75, "pottery", "jug", 0),
         (kitchen, -1.6, 1.7, None, None, 0), (kitchen, -1.15, 1.52, "tankard", "wood", 200),
-        (kitchen, -2.05, 1.9, "tankard", "wood", -10), (kitchen, -2.3, 1.55, "tableware", "plate", 0),
+        (kitchen, -2.05, 1.9, "tankard", "wood", -10), (kitchen, -2.2, 1.55, "food", "cheese", 70), (kitchen, -1.42, 1.95, "food", "loaf", 15),
         (kitchen, -0.95, 1.85, "bottle", "squat", 0),
         (small, 1.7, -2.7, None, None, 0), (small, 1.45, -2.72, "tankard", "pewter", 260),
         (small, 1.7, 2.6, None, None, 0), (small, 1.9, 2.5, "tankard", "wood", 80), (small, 1.55, 2.75, "pottery", "mug", 0)]
@@ -4473,6 +4825,15 @@ def tavern_tables(doc):
             tavern_candle(doc, f"Tavern_Candle{index}", (x, top, z), shadows=index == 0, high=top == small)
         else:
             add_prop(doc, family, variant, (x, top, z), yaw=yaw, name=f"Tavern_{family}_{index}")
+
+
+def tavern_stores(doc):
+    """Along the west wall, by the torch: what did not fit behind the bar, and a river in an oak frame over it."""
+    hx = TAVERN_HALF[0]
+    for index, (family, variant, x, z, yaw) in enumerate((("barrel", "water", 0.36, 0.35, 0), ("barrel", "keg", 0.3, -0.25, 30), ("sack", "grain", 0.42, 1.05, 80),
+                                                          ("crate", "small", 0.4, -0.95, 8), ("basket", "round", 0.4, -1.6, 0))):
+        add_prop(doc, family, variant, (round(-hx + x, 3), 0, z), yaw=yaw, name=f"Tavern_Store{index}")
+    add_picture(doc, "heron_river", (-hx + 0.004, 1.45, -0.05), yaw=-90.0, name="Tavern_Picture")
 
 
 def tavern_customers(doc):
@@ -4504,6 +4865,8 @@ def tavern_machinery(doc):
          shadows=False)
     lamp(doc, "Tavern_StoveGlow", (-2.95, 0.35, -3.6), intensity=1.4, light_range=2.6, colour=(1.0, 0.42, 0.12), glow=False,
          shadows=False)
+    # Candles beside it: the copper shines by what it mirrors.
+    candle_sconce(doc, "Tavern_StillCandles", (-hx, 1.45, -2.35), -90, intensity=2.0, light_range=3.4)
     doc.add("Tavern_Steam", Transform=transform((-4.6, 2.35, -3.95)),
             FogVolume={"Shape": "Sphere", "HalfExtents": [0.55, 0.7, 0.45], "Density": 0.9, "EdgeFade": 0.5,
                        "Color": [0.9, 0.9, 0.95]})
@@ -4522,7 +4885,7 @@ def tavern_torches(doc):
             x, z = wx + (out if wall == "west" else -out), along
         sconce = add_prop(doc, "sconce", "torch", (x, 1.55, z), yaw=yaw, name=f"Tavern_Torch{index}", shadows=False)
         doc.add("Flame", sconce, Transform=transform((0, 0.84, 0.2)), Flame={"Height": 0.38, "Radius": 0.08, "Intensity": 4.0},
-                PointLight={"Color": [1.0, 0.55, 0.25], "Intensity": 6.0, "Range": 7.5, "Flicker": 0.18, **flame_shadows(shadows)})
+                PointLight={"Color": [1.0, 0.52, 0.22], "Intensity": 5.0, "Range": 6.5, "Flicker": 0.18, "SourceRadius": 0.5, **flame_shadows(shadows)})
         # The torch's soot on the wall above it, widening as it rises (DecalComponent).
         doc.add(f"Tavern_TorchSoot{index}", Transform=transform((x if wall in ("north", "south") else wx, 2.95,
                                                                    z if wall in ("west", "east") else wz), (0, yaw, 0)),
@@ -4558,10 +4921,16 @@ def build_tavern():
             FogVolume={"HalfExtents": [hx, TAVERN_CEILING / 2, hz], "Density": 0.006, "EdgeFade": 0.3, "Color": [1.0, 0.9, 0.8]})
     doc.add("Tavern_SmokeUnderBeams", Transform=transform((0, TAVERN_CEILING - 0.4, -1.0)),
             FogVolume={"HalfExtents": [hx, 0.45, hz - 1.0], "Density": 0.025, "EdgeFade": 0.4, "Color": [0.9, 0.85, 0.8]})
+    # The picture's look (as in the crypt): deeper creases, more contrast, a glow round the flames.
+    doc.add("Tavern_Look", Transform=transform((0, TAVERN_CEILING / 2, 0)),
+            LookVolume={"HalfExtents": [hx + 1, TAVERN_CEILING, hz + 1], "EdgeFade": 0.5, "Contrast": 1.08, "Vignette": 0.2, "BloomIntensity": 0.07,
+                        "SSAOIntensity": 1.4, "SSAODirect": 0.7})
     tavern_shell(doc)
     tavern_hearth(doc)
+    tavern_night(doc)
     tavern_bar(doc)
     tavern_tables(doc)
+    tavern_stores(doc)
     tavern_customers(doc)
     tavern_machinery(doc)
     tavern_torches(doc)
@@ -4619,7 +4988,8 @@ STREET_GABLES = {(-1, -3), (-1, 2), (1, -4), (1, -1), (1, 2)}
 STREET_TOP = STREET_GROUND + STREET_JETTY + STREET_UPPER  # the upper storeys' heads, where the roofs start
 STREET_LANTERNS = [  # (side, z, casts shadows): wall lanterns, 2.9 m up on the ground floors
     (-1, -1.0, True), (1, -9.0, True), (-1, 9.5, False), (1, 6.0, False)]
-STREET_LANTERN = {"Color": [1.0, 0.72, 0.42], "Intensity": 13.0, "Range": 10.0, "Flicker": 0.04}
+STREET_WINDOW_LIGHT = {"Color": [1.0, 0.5, 0.2], "Intensity": 9.0, "Range": 7.0, "InnerAngle": 35.0, "OuterAngle": 68.0}
+STREET_LANTERN = {"Color": [1.0, 0.58, 0.27], "Intensity": 20.0, "Range": 9.0, "Flicker": 0.04, "SourceRadius": 0.7}
 
 
 def street_face_x(side, setback=0.0):
@@ -4627,8 +4997,26 @@ def street_face_x(side, setback=0.0):
     return side * (STREET_HALF + 0.15 + setback)
 
 
+def street_wall(doc, variant, position, yaw, name):
+    """The kit's plain wall as what bodies and eyes meet; its relief stones are street_stone's (street_house_stone)."""
+    wall = doc.add(name, Transform=transform(position, (0, yaw, 0)), Surface=dict(SURFACES["Stone"]))
+    for index, box_ in enumerate(prop_provenance("wall", variant)["collision"]):
+        doc.add(f"Collider{index}", wall, Transform=transform(box_["center"]), BoxCollider={"HalfExtents": box_["half_extents"]})
+
+
+def street_house_stone(doc, side, house):
+    """The ground floor of one house, two bays wide: its stones, its corners, its windows and the frame of its door
+    (PropGen street_stone). Its openings must be the plan's."""
+    bays = [2 * house - 4, 2 * house - 3]
+    variant = "tavern" if side < 0 and bays[0] == STREET_TAVERN_BAYS[0] else f"{'west' if side < 0 else 'east'}_{house}"
+    plan = tuple({"stone_window": "window", "stone_door": "door", "stone_4m": "plain"}[STREET_PLAN[(side, bay)][0]] for bay in bays[::-side])
+    assert plan == tuple(prop_provenance("street_stone", variant)["parameters"]["bays"]), (variant, plan)
+    mesh_only(doc, f"Street_Ground{'W' if side < 0 else 'E'}{house}", ("street_stone", variant), (side * (STREET_HALF + STREET_SETBACK), 0, bays[1] * 4.0),
+              yaw=90.0 if side > 0 else -90.0)
+
+
 def street_house_bay(doc, side, bay):
-    """One 4 m bay of a house front: stone ground floor, the jetty, the half-timbered upper storey, the roof's slope."""
+    """One 4 m bay of a house front: its ground floor's wall and door, the jetty, the half-timbered upper storey, the roof's slope."""
     z = bay * 4.0 + 2.0
     yaw = 90.0 if side > 0 else -90.0  # the pieces' fronts (-Z) towards the lane
     ground, upper = STREET_PLAN.get((side, bay), ("stone_4m", "upper_4m"))
@@ -4637,8 +5025,7 @@ def street_house_bay(doc, side, bay):
         ground = "stone_door"
     if (side, bay) in STREET_BOARDED:
         upper = upper.replace("upper_", "upper_boards_")
-    wall = add_prop(doc, "wall", ground.replace("stone_", "rubble_"), (street_face_x(side, STREET_SETBACK), 0, z), yaw=yaw,
-                    name=f"Street_Ground{tag}")
+    street_wall(doc, ground.replace("stone_", "rubble_"), (street_face_x(side, STREET_SETBACK), 0, z), yaw, f"Street_Wall{tag}")
     if ground == "stone_door":
         # A closed plank door in the doorway (the tavern's opens the way in, Passage.lua).
         door = add_prop(doc, "door", "house", (street_face_x(side, STREET_SETBACK) - side * 0.05, 0, z), yaw=yaw,
@@ -4649,29 +5036,10 @@ def street_house_bay(doc, side, bay):
         if (side, bay) == STREET_CRYPT_DOOR:
             doc.set_component(door, "Script", {"Script": "Scripts/World/Passage.lua", "Properties": {
                 "scene": SLICE_MANOR, "prompt": "go down into the old crypt", "mission_only": True}})
-    if ground == "stone_window":
-        tavern = side < 0 and bay in STREET_TAVERN_BAYS
-        # Leaded panes: the tavern's glow warm onto the cobbles, the houses' dark.
-        pane_x = street_face_x(side, STREET_SETBACK) - side * 0.1
-        if tavern:
-            box(doc, f"Street_Pane{tag}", (pane_x, 1.5, z), (0.03, 1.0, 0.8), (0.12, 0.08, 0.05), emissive=0.3,
-                emissive_color=(1.0, 0.5, 0.18), collider=False)
-            # Leading in a lattice over the glass, as in the concept: dark bars on the street side.
-            lead = material((0.03, 0.03, 0.03), roughness=0.6)
-            for n in range(-2, 3):
-                doc.add(f"Street_LeadV{tag}_{n}", Transform=transform((pane_x - side * 0.02, 1.5, z + n * 0.16), scale=(0.01, 1.0, 0.015)),
-                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=lead)
-            for n in range(-3, 4):
-                doc.add(f"Street_LeadH{tag}_{n}", Transform=transform((pane_x - side * 0.02, 1.5 + n * 0.14, z), scale=(0.01, 0.015, 0.8)),
-                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=lead)
-            # The room's light through the glass, out onto the cobbles (a spot just outside the pane, so it does not
-            # light the pane itself).
-            doc.add(f"Street_WindowLight{tag}", Transform=transform((pane_x - side * 0.12, 1.8, z), (-35, yaw, 0)),
-                    SpotLight={"Color": [1.0, 0.62, 0.32], "Intensity": 6.0, "Range": 7.0, "InnerAngle": 40.0, "OuterAngle": 70.0,
-                               "CastShadows": False})
-        else:
-            box(doc, f"Street_Pane{tag}", (pane_x, 1.5, z), (0.03, 1.0, 0.8), (0.03, 0.035, 0.045), roughness=0.1,
-                collider=False)
+    if ground == "stone_window" and side < 0 and bay in STREET_TAVERN_BAYS:
+        # The room's light through the tavern's glass, out onto the cobbles (a spot just outside the pane).
+        doc.add(f"Street_WindowLight{tag}", Transform=transform((side * (STREET_HALF + STREET_SETBACK - 0.07), 1.8, z), (-35, yaw, 0)),
+                SpotLight=dict(STREET_WINDOW_LIGHT, CastShadows=False))
     add_prop(doc, "timber", "jetty_4m", (street_face_x(side), STREET_GROUND, z), yaw=yaw, name=f"Street_Jetty{tag}")
     add_prop(doc, "timber", upper, (street_face_x(side), STREET_GROUND + STREET_JETTY, z), yaw=yaw, name=f"Street_Upper{tag}")
     if (side, bay) in STREET_GABLES:
@@ -4718,14 +5086,14 @@ def street_tavern_front(doc):
 
 
 def street_lanterns(doc):
-    provenance = prop_provenance("bracket", "lantern")
+    provenance = prop_provenance("bracket", "lantern_amber")
     p = provenance["parameters"]
     for index, (side, z, shadows) in enumerate(STREET_LANTERNS):
         face = side * (STREET_HALF + STREET_SETBACK)
         yaw = 90.0 if side > 0 else -90.0
         x = face - side * p["wall"]
         y = 2.9 - p["drop"]
-        add_prop(doc, "bracket", "lantern", (x, y, z), yaw=yaw, name=f"Street_Lantern{index}", shadows=False)
+        add_prop(doc, "bracket", "lantern_amber", (x, y, z), yaw=yaw, name=f"Street_Lantern{index}", shadows=False)
         # The light in the lantern's panes: `light` from the pivot, its -Z towards the lane.
         doc.add(f"Street_LanternLight{index}", Transform=transform((x - side * -p["light"][2], y + p["light"][1], z)),
                 PointLight=dict(STREET_LANTERN, **flame_shadows(shadows)))
@@ -4744,7 +5112,7 @@ def street_crypt_door(doc):
     add_readable(doc, "SextonsNotice", (face - side * 0.012, 1.55, z + 1.1), 90.0 if side > 0 else -90.0, "notice",
                  SEXTONS_NOTICE, "The sexton")
     # On the door's other side: a planter stands under the notice.
-    tavern_candle(doc, "Street_CryptCandles", (face - side * 0.3, 0.01, z - 1.0), cluster=True)
+    tavern_candle(doc, "Street_CryptCandles", (face - side * 0.3, 0.01, z - 1.0), cluster=True, light={"Color": [1.0, 0.68, 0.36], "Range": 3.6})
     # The votive lamp: red glass on a short bracket over the door, just under the cross; no shadow map.
     doc.add("Street_CryptLamp", Transform=transform((face - side * 0.3, 2.5, z), scale=(0.09, 0.14, 0.09)),
             Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
@@ -4758,44 +5126,34 @@ def street_crypt_door(doc):
 def street_ends(doc):
     """North: a house and the churchyard's wall across the lane's end, the church's tower beyond them. South:
     an archway. Invisible walls keep the thief in the lane."""
-    stone = tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (2.5, 3.0), TAVERN_PARALLAX_STONE)
+    grey = (0.2, 0.2, 0.18)
     # North: across the lane from the west houses to a gap on the east.
     north = -16.0
-    # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner.
+    # A house front across the lane (stone below, timber above), facing south; the lane turns east past its corner. The
+    # window's bay runs on behind the west row's corner.
     front_z = north - 0.15
-    add_prop(doc, "wall", "rubble_window", (-2.4, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround0")
-    add_prop(doc, "wall", "rubble_2m", (0.6, 0, front_z - STREET_SETBACK), yaw=180.0, name="Street_NorthGround1")
+    street_wall(doc, "rubble_window", (-2.4, 0, front_z - STREET_SETBACK), 180.0, "Street_NorthWall0")
+    street_wall(doc, "rubble_2m", (0.6, 0, front_z - STREET_SETBACK), 180.0, "Street_NorthWall1")
+    mesh_only(doc, "Street_NorthGround", ("street_stone", "north_house"), (-1.4, 0, north - STREET_SETBACK), yaw=180.0)
     add_prop(doc, "timber", "jetty_4m", (-1.4, STREET_GROUND, front_z), yaw=180.0, name="Street_NorthJetty")
     add_prop(doc, "timber", "upper_window", (-1.4, STREET_GROUND + STREET_JETTY, front_z), yaw=180.0, name="Street_NorthUpper")
     box(doc, "Street_NorthHouse", (-1.4, 3.6, front_z - 3.6), (4.0, 7.2, 6.0), (0.02, 0.018, 0.016), collider=False, roughness=1.0)
     # The churchyard's wall closes the gap beside it: the mission brings the thief to the sexton's door right here.
-    box(doc, "Street_ChurchyardWall", (2.6, 1.5, north - 0.35), (2.8, 3.4, 0.5), (0.3, 0.3, 0.3), surface="Stone",
-        mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.75, 2.1), TAVERN_PARALLAX_STONE))
-    box(doc, "Street_ChurchyardCoping", (2.6, 3.25, north - 0.35), (2.8, 0.12, 0.62), (0.3, 0.3, 0.3), collider=False,
-        mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.3, (4.0, 0.8)))
+    box(doc, "Street_ChurchyardWall", (2.6, 1.6, north - 0.35), (2.8, 3.2, 0.5), grey, surface="Stone")
+    drawn_elsewhere(tagged(doc, "Street_ChurchyardWall"), grey)
+    mesh_only(doc, "Street_ChurchyardStones", ("street_stone", "churchyard"), (2.6, 0, north - 0.1), yaw=180.0)
     doc.add("Street_NorthInvisible", Transform=transform((2.2, 2.0, north - 1.0), scale=(2.4, 4.0, 0.3)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
-    # The church's tower, far in the fog: a dark mass with a pointed roof.
-    # On the lane's axis, as the concept has it: it closes the view up the lane over the house at its end. Square,
-    # pinnacles at its corners, the belfry's openings dark slits.
-    tower = (0.5, 0.0, -44.0)
-    box(doc, "Street_ChurchTower", (tower[0], 14.0, tower[2]), (7.0, 28.0, 7.0), (0.2, 0.2, 0.21), collider=False,
-        mat=tiled_material("Textures/StoneWall/stone_wall_1002", 0.45, (4.0, 16.0)))
-    dark = material((0.05, 0.05, 0.055), roughness=0.9)
-    for cx in (-1, 1):
-        for cz in (-1, 1):
-            doc.add(f"Street_ChurchPinnacle{cx + 1}{cz + 1}", Transform=transform((tower[0] + cx * 3.1, 29.6, tower[2] + cz * 3.1),
-                                                                               scale=(0.8, 3.2, 0.8)),
-                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=dark)
-    for index, x in enumerate((-1.3, 1.3)):
-        doc.add(f"Street_ChurchBelfry{index}", Transform=transform((tower[0] + x, 23.5, tower[2] + 3.52), scale=(0.7, 3.2, 0.05)),
-                Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=dark)
+    # The church's tower, far in the fog, on the lane's axis as the concept has it: it closes the view up the
+    # lane over the house at its end.
+    mesh_only(doc, "Street_ChurchTower", ("street_stone", "tower"), (0.5, 0.0, -44.0), shadows=False)
     # South: a wall across the lane with an archway, the way out barred for now.
     south = 16.0
     add_prop(doc, "arch", "passage", (0.0, 0.0, south + 0.2), name="Street_Arch")
     for side in (-1, 1):
-        box(doc, f"Street_ArchWall{side + 1}", (side * 3.2, 3.5, south + 0.2), (2.4, 7.0, 0.6), (0.3, 0.3, 0.3), surface="Stone",
-            mat=tiled_material("Textures/StoneWall/stone_wall_1000", 0.6, (1.5, 4.4), TAVERN_PARALLAX_STONE))
+        box(doc, f"Street_ArchWall{side + 1}", (side * 3.2, 3.5, south + 0.35), (2.4, 7.0, 0.6), grey, surface="Stone")
+        drawn_elsewhere(tagged(doc, f"Street_ArchWall{side + 1}"), grey)
+    mesh_only(doc, "Street_Gate", ("street_stone", "gate"), (0.0, 0.0, south + 0.05))
     doc.add("Street_SouthInvisible", Transform=transform((0.0, 2.0, south - 0.3), scale=(4.0, 4.0, 0.3)),
             BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
@@ -4862,6 +5220,12 @@ def street_facade_dressing():
             for piece in facade_kit.dress(facades, STREET_DRESSING_RULES, sizes)]
 
 
+def street_cloth(doc, name, variant, ends, heading=0.0):
+    """Bunting or washing hung across the lane: `ends` the middle of the line between the cord's two ends."""
+    height = prop_provenance("street_cloth", variant)["parameters"]["height"]
+    mesh_only(doc, name, ("street_cloth", variant), (ends[0], round(ends[1] - height, 3), ends[2]), yaw=heading)
+
+
 def street_dressing(doc):
     """What lives in the lane: casks and crates by the tavern, a cooper's yard of stock under a jetty, a washtub and a
     rain barrel, washing hung across the lane between the upper storeys, a few windows still lit. Nothing stands in
@@ -4885,15 +5249,7 @@ def street_dressing(doc):
         add_prop(doc, family, variant, (x, y, z), yaw=yaw, name=f"Street_Dressing{index}_{family}")
     # Washing on a line across the lane between two upper windows' sills, out of reach, swaying nowhere (no wind).
     line_z, line_y = -4.6, 6.55
-    rope = material((0.09, 0.08, 0.06), roughness=0.9)
-    doc.add("Street_WashingLine", Transform=transform((0.0, line_y, line_z), scale=(2 * STREET_HALF, 0.012, 0.012)),
-            Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=rope)
-    # (x, width, drop, colour): shirts, a sheet, a red petticoat, linen gone grey; damp, so dark and rough.
-    for index, (x, width, drop, colour) in enumerate([
-            (-2.1, 0.55, 0.75, (0.42, 0.4, 0.34)), (-1.2, 1.0, 1.1, (0.5, 0.47, 0.4)), (0.15, 0.45, 0.6, (0.3, 0.1, 0.08)),
-            (0.85, 0.5, 0.8, (0.22, 0.25, 0.3)), (1.9, 0.7, 0.55, (0.45, 0.42, 0.35))]):
-        doc.add(f"Street_Washing{index}", Transform=transform((x, line_y - drop / 2, line_z), scale=(width, drop, 0.012)),
-                Mesh={"Mesh": "builtin:cube"}, Material=material(colour, roughness=0.95))
+    street_cloth(doc, "Street_WashingLine", "washing", (0.0, line_y, line_z))
     # By the tavern's door: a bench against the wall, the landlord's slate of the day's fare beside the door.
     add_prop(doc, "bench", "short", (west + 0.2, 0.0, 0.35), yaw=-90.0, name="Street_TavernBench")
     box(doc, "Street_TavernSlate", (west + 0.012, 1.6, 3.05), (0.02, 0.42, 0.34), (0.04, 0.035, 0.03), collider=False,
@@ -4940,34 +5296,11 @@ def street_dressing(doc):
     for index, (x, z) in enumerate(((west + 0.7, 5.9), (west + 0.6, -7.5), (east - 0.6, 8.4))):
         add_prop(doc, "weeds", "straw", (x, 0.0, z), yaw=37.0 * index, name=f"Street_Straw{index}", shadows=False)
     # Bunting across the lane, sagging between the upper storeys (the concept's flags): faded reds, ochres, blues.
-    colours = [(0.32, 0.08, 0.06), (0.45, 0.33, 0.12), (0.1, 0.13, 0.22), (0.4, 0.38, 0.32), (0.12, 0.2, 0.18),
-               (0.28, 0.16, 0.1)]
-    for line, (z0, z1, y, sag) in enumerate(((-9.0, -12.0, 5.6, 0.6), (11.0, 9.5, 5.3, 0.5))):
-        x0, x1 = -STREET_HALF, STREET_HALF
-        span = math.hypot(x1 - x0, z1 - z0)
-        heading = math.degrees(math.atan2(-(z1 - z0), x1 - x0))
-        steps = 8
-        for n in range(steps):
-            t0, t1 = n / steps, (n + 1) / steps
-            mid = (t0 + t1) / 2
-            ya, yb = y - sag * 4 * t0 * (1 - t0), y - sag * 4 * t1 * (1 - t1)
-            doc.add(f"Street_BuntingCord{line}_{n}",
-                    Transform=transform((x0 + (x1 - x0) * mid, (ya + yb) / 2, z0 + (z1 - z0) * mid),
-                                        (0, heading, math.degrees(math.atan2(yb - ya, span / steps))),
-                                        scale=(span / steps + 0.01, 0.01, 0.01)),
-                    Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=rope)
-        flags = int(span / 0.38)
-        for n in range(1, flags):
-            t = n / flags
-            cord = y - sag * 4 * t * (1 - t)
-            doc.add(f"Street_Bunting{line}_{n}", Transform=transform((x0 + (x1 - x0) * t, cord - 0.17, z0 + (z1 - z0) * t),
-                                                                     (0, heading, 0), scale=(0.24, 0.32, 0.01)),
-                    Mesh={"Mesh": "builtin:cube"}, Material=material(colours[(n + line) % len(colours)], roughness=0.95))
+    for name, variant, z0, z1, y in (("Street_Bunting0", "bunting_north", -9.0, -12.0, 5.6), ("Street_Bunting1", "bunting_south", 11.0, 9.5, 5.3)):
+        street_cloth(doc, name, variant, (0.0, y, (z0 + z1) / 2), heading=math.degrees(math.atan2(z0 - z1, 2 * STREET_HALF)))
     # Chimneys of rubble stone through the roofs.
-    chimney = tiled_material("Textures/StoneWall/stone_wall_1002", 0.4, (0.5, 1.5))
     for index, (side, z) in enumerate(((-1, -5.2), (-1, 6.8), (1, 1.2), (1, 13.0), (-1, -13.5), (1, -10.5))):
-        box(doc, f"Street_Chimney{index}", (side * (STREET_HALF + 2.6), 9.0, z), (0.7, 3.6, 0.9), (0.2, 0.2, 0.2),
-            collider=False, mat=chimney)
+        mesh_only(doc, f"Street_Chimney{index}", ("street_stone", "chimney"), (side * (STREET_HALF + 2.6), 7.2, z), shadows=False)
     # Lit upper windows: a warm pane just in front of the prop's dark glass (timber.py: the glass 0.09 m in from the
     # street face, WINDOW = 0.9 x 1.0 on a 0.85 m sill), behind its mullion and transom.
     for side, bay in STREET_LIT_WINDOWS:
@@ -5014,26 +5347,27 @@ def street_decals(doc):
 
 def build_street():
     doc = Document("PenumbraScene")
-    # The engine's night street after rain (made from this lane: thin glowing fog, wet stones, water in the hollows,
-    # a low moon behind cloud).
-    add_environment(doc, moon=0.03, preset="NightStreetAfterRain")
+    # The engine's night street after rain (made from this lane: thin cold fog, wet stones, water in the hollows).
+    # The moon stands high behind the church: it reaches the cobbles and the west fronts, and glitters on the wet lane
+    # towards whoever looks up it.
+    add_environment(doc, moon=0.6, preset="NightStreetAfterRain", moon_rotation=(-52, 160, 0))
     # The lane: cobbles between the ground floors, mud and muddy cobbles along their foot.
     width = 2 * (STREET_HALF + STREET_SETBACK)
     length = 34.0
     box(doc, "Street_Cobbles", (0, -0.5, 0), (width, 1.0, length), (0.3, 0.3, 0.3), surface="Stone",
-        mat=tiled_material("Textures/Cobblestone/cobblestone_1001", 0.75, (length / 2.0, width / 2.0), 0.03))
+        mat=tiled_material("Textures/Cobblestone/cobblestone_1001", 0.95, (length / 1.4, width / 1.4), 0.03))
     for side in (-1, 1):
         # Flagstones along the houses' feet, a kerb of dressed stone between them and the cobbles (the concept's
         # pavement); low enough to walk over without a step.
         box(doc, f"Street_Pavement{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.45), 0.004, 0), (0.9, 0.01, length),
             (0.3, 0.3, 0.3), collider=False,
             mat=tiled_material("Textures/StoneFloor/stone_floor_1000", 0.5, (length / 1.2, 0.75), 0.02))
-        box(doc, f"Street_Kerb{side + 1}", (side * (STREET_HALF + STREET_SETBACK - 0.975), 0.025, 0), (0.15, 0.05, length),
-            (0.3, 0.3, 0.3), collider=False,
-            mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.18, (length / 0.6, 0.25)))
+        mesh_only(doc, f"Street_Kerb{side + 1}", ("street_stone", "kerb"), (side * (STREET_HALF + STREET_SETBACK - 0.975), 0.0, 0), yaw=90.0 * side, shadows=False)
     for side in (-1, 1):
         for bay in STREET_BAYS:
             street_house_bay(doc, side, bay)
+        for house in range(len(STREET_BAYS) // 2):
+            street_house_stone(doc, side, house)
         # The houses' bodies behind their fronts: dark rooms behind every doorway and window, and the mass the roofs
         # stand on (nobody goes in; the thief's way in is the tavern's door).
         depth = 6.0
@@ -5057,6 +5391,9 @@ def build_street():
                        CharacterController={"Radius": 0.3, "Height": 1.8},
                        Script={"Script": "Scripts/World/Watchman.lua", "Properties": {"waypoints": ",".join(route)}})
     character_model(doc, watchman, WATCHMAN, lantern=True)
+    # His lantern is one of the lane's: as warm, and weaker than a guard's beam (the fog went white in front of him).
+    beam = next(e for e in reversed(doc.entities) if "SpotLight" in e["Components"])
+    beam["Components"]["SpotLight"].update(Color=STREET_LANTERN["Color"], Intensity=16.0, Range=11.0)
     door_z = STREET_TAVERN_DOOR_BAY * 4.0 + 2.0
     arrival = (-(STREET_HALF + STREET_SETBACK) + 1.2, 0.05, door_z)
     doc.add("FromTavern", Transform=transform(arrival), Script={"Script": "Scripts/World/Arrival.lua"})

@@ -221,6 +221,46 @@
 			"base_color": [0.8, 0.8, 0.8],
 			"note": "a faded blue-green paper, its pattern printed by hand: the manor's drawing room"
 		},
+		"panel_library": {
+			"albedo": "Textures/WoodPanel/wood_panel_1001_albedo.png",
+			"normal": "Textures/WoodPanel/wood_panel_1001_normal.png",
+			"metallic_roughness": "Textures/WoodPanel/wood_panel_1001_mr.png",
+			"metres_per_repeat": 2.0,
+			"base_color": [1.0, 0.96, 0.92],
+			"note": "oak panelling in large raised fields, two across and two up a repeat: the manor's library, the first floor's wainscot"
+		},
+		"wallpaper_ochre": {
+			"albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+			"normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+			"metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.95, 0.72, 0.42],
+			"note": "the same printed paper gone the colour of tobacco: the first floor's corridor"
+		},
+		"wallpaper_green": {
+			"albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
+			"normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
+			"metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.5, 0.68, 0.42],
+			"note": "the same printed paper in a deep sage green: the mayor's bedroom"
+		},
+		"boards_waxed": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.6, 0.57, 0.55],
+			"note": "oak boards darkened by years of wax: the first floor's rooms"
+		},
+		"globe": {
+			"albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
+			"normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
+			"metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png",
+			"metres_per_repeat": 1.1,
+			"base_color": [0.5, 0.36, 0.17],
+			"note": "a globe's paper under old varnish: its stains read as coasts"
+		},
 		"flags_hall": {
 			"albedo": "Textures/StoneFloor/stone_floor_1000_albedo.png",
 			"normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
@@ -259,6 +299,138 @@
 			"metallic": 0.0,
 			"note": "still dark water in a fountain's basin"
 		},
+		"tavern_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.86, 0.84, 0.82],
+			"note": "the tavern's rubble, stones about 0.35 m high, dulled by smoke"
+		},
+		"beam_oak": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.33, 0.29, 0.25],
+			"boards_per_repeat": 8,
+			"note": "heavy old oak, smoke-dark: one of the sheet's boards is a whole face of a beam (0.3 m)"
+		},
+		"floor_oak": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.9,
+			"base_color": [0.5, 0.45, 0.4],
+			"boards_per_repeat": 8,
+			"note": "wide floorboards (0.24 m), trodden and stained"
+		},
+		"hearth_stone": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.13, 0.135, 0.15],
+			"note": "the hearth's and the windows' dressed blocks, grey from smoke"
+		},
+		"night_pane": {
+			"base_color": [0.02, 0.025, 0.04],
+			"roughness": 0.25,
+			"metallic": 0.0,
+			"emissive": [0.3, 0.42, 0.85],
+			"emissive_strength": 0.12,
+			"note": "old window glass with the night behind it"
+		},
+		"herbs": {
+			"base_color": [0.13, 0.15, 0.07],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "bunches of herbs hung to dry"
+		},
+		"onion": {
+			"base_color": [0.42, 0.2, 0.08],
+			"roughness": 0.45,
+			"metallic": 0.0,
+			"note": "an onion's dry skin"
+		},
+		"charred": {
+			"base_color": [0.03, 0.024, 0.02],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "a log burnt black"
+		},
+		"street_rubble": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.3,
+			"base_color": [0.72, 0.75, 0.78],
+			"note": "the lane's houses: rubble, stones about 0.28 m high"
+		},
+		"street_rubble_dark": {
+			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1002_mr.png",
+			"metres_per_repeat": 1.5,
+			"base_color": [1.0, 0.98, 0.95],
+			"note": "the lane's older houses and its ends: big dark stones, damp"
+		},
+		"street_rubble_mossy": {
+			"albedo": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+			"normal": "Textures/MossyStone/mossy_stone_1002_normal.png",
+			"metallic_roughness": "Textures/MossyStone/mossy_stone_1002_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [0.62, 0.62, 0.6],
+			"note": "a damp house of the lane, moss in its joints"
+		},
+		"street_dressed": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.2, 0.225, 0.26],
+			"note": "quoins, sills, the kerb and the church tower"
+		},
+		"tavern_pane": {
+			"base_color": [0.1, 0.05, 0.02],
+			"roughness": 0.3,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.33, 0.07],
+			"emissive_strength": 0.6,
+			"note": "the tavern's windows from the street: old glass with the fire behind it"
+		},
+		"amber_glass": {
+			"base_color": [0.5, 0.28, 0.1],
+			"roughness": 0.4,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.4, 0.09],
+			"emissive_strength": 1.6,
+			"note": "the street lanterns' panes, warmer than horn"
+		},
+		"wool_ochre": {
+			"base_color": [0.4, 0.26, 0.08],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "faded bunting"
+		},
+		"wool_slate": {
+			"base_color": [0.1, 0.14, 0.2],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "faded bunting, a blue shirt on the line"
+		},
+		"linen_grey": {
+			"base_color": [0.4, 0.38, 0.32],
+			"roughness": 0.95,
+			"metallic": 0.0,
+			"note": "washing on the lane's line, damp"
+		},
+		"hemp": {
+			"base_color": [0.09, 0.08, 0.06],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "cord"
+		},
 		"soot_stone": {
 			"albedo": "Textures/StoneWall/stone_wall_1002_albedo.png",
 			"normal": "Textures/StoneWall/stone_wall_1002_normal.png",
@@ -266,6 +438,87 @@
 			"metres_per_repeat": 1.0,
 			"base_color": [0.35, 0.33, 0.31],
 			"note": "a firebox's stones under years of soot"
+		},
+		"front_rubble": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [0.8, 0.79, 0.78],
+			"note": "the manor's ground storey from outside: damp rubble"
+		},
+		"garden_rubble": {
+			"albedo": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+			"normal": "Textures/MossyStone/mossy_stone_1002_normal.png",
+			"metallic_roughness": "Textures/MossyStone/mossy_stone_1002_mr.png",
+			"metres_per_repeat": 1.5,
+			"base_color": [0.72, 0.72, 0.7],
+			"note": "the grounds' walls: mossy rubble"
+		},
+		"grounds_dressed": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.4, 0.4, 0.41],
+			"note": "the manor's corner stones and plinth, the grounds' copings and piers, weathered"
+		},
+		"hall_stone": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.8,
+			"base_color": [0.36, 0.36, 0.38],
+			"note": "the manor's hall: dressed courses in relief, darkened by two centuries of candles"
+		},
+		"kitchen_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [1.0, 0.92, 0.78],
+			"note": "the manor's kitchen: rubble under old limewash, smoked"
+		},
+		"panel_ground": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.62, 0.54, 0.46],
+			"boards_per_repeat": 8,
+			"note": "the flat oak between and behind the raised panels"
+		},
+		"panel_field": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.8, 0.68, 0.56],
+			"boards_per_repeat": 8,
+			"note": "a raised oak panel, waxed: one of the sheet's boards is a panel's width"
+		},
+		"floor_manor": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.9,
+			"base_color": [0.8, 0.72, 0.62],
+			"boards_per_repeat": 8,
+			"note": "the dining hall's wide boards, waxed and trodden"
+		},
+		"plaster_manor": {
+			"albedo": "Textures/Plaster/plaster_1000_albedo.png",
+			"normal": "Textures/Plaster/plaster_1000_normal.png",
+			"metallic_roughness": "Textures/Plaster/plaster_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.4, 0.36, 0.31],
+			"note": "the manor's service rooms: old lime plaster, damp behind it"
+		},
+		"linen_old": {
+			"base_color": [0.4, 0.35, 0.27],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "a feast's tablecloth at the evening's end"
 		},
 		"crust": {
 			"base_color": [0.36, 0.19, 0.08],
@@ -502,6 +755,24 @@
 			"metallic": 0.0,
 			"note": "deep red velvet: the manor's curtains"
 		},
+		"gold_cord": {
+			"base_color": [0.34, 0.23, 0.08],
+			"roughness": 0.7,
+			"metallic": 0.0,
+			"note": "gilt braid and cord gone dull: a bed's hangings"
+		},
+		"mirror": {
+			"base_color": [0.3, 0.32, 0.33],
+			"roughness": 0.25,
+			"metallic": 0.6,
+			"note": "an old mirror, its silver gone dim (the engine reflects no room in it)"
+		},
+		"faience": {
+			"base_color": [0.56, 0.55, 0.5],
+			"roughness": 0.35,
+			"metallic": 0.0,
+			"note": "white tin-glazed ware: a basin and its ewer"
+		},
 		"steel": {
 			"base_color": [0.62, 0.63, 0.65],
 			"roughness": 0.35,
@@ -595,6 +866,12 @@
 			"roughness": 0.9,
 			"metallic": 0.0,
 			"note": "a torch's head: rags soaked in pitch, charred"
+		},
+		"ink": {
+			"base_color": [0.12, 0.07, 0.04],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "lines of brown ink on an open page"
 		}
 	}
 }

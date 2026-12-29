@@ -62,7 +62,7 @@ namespace Penumbra {
 
 	// World-space HUD: a rectangle or a line of text hanging at a point in the scene, always facing
 	// the camera, sized in metres. Unlike the pixel HUD it is depth tested: walls and characters in
-	// front of it hide it (a lockpicking bar on a door the thief's own body can cover).
+	// front of it hide it (a name over a door or a figure in the labs).
 	struct OverlayWorldRect
 	{
 		glm::vec3 Center{ 0.0f };

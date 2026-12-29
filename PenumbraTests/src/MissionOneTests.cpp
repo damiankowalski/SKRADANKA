@@ -3,6 +3,7 @@
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/AI/PerceptionSystem.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
+#include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Project/Project.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
@@ -302,6 +303,73 @@ TEST_SUITE("MissionOne")
 		CHECK(mission.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The mayor's ledger: pages turn, Esc leaves it, F takes it along; its last page tells who the client is")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		const auto press = [&](KeyCode key) {
+			Input::SetKeyState(key, true);
+			manor.Run(1.0f / 60.0f); // one frame: the press ends with it
+			Input::EndFrame();
+			Input::SetKeyState(key, false);
+			manor.Run(0.1f);
+		};
+		const std::string book = "local b = scene.find('Ledger'):script(); ";
+		const std::string open = "local p = scene.find('Player'); p:set_position(vec3(58.3, 4.05, -3.3)); scene.find('Ledger'):script():on_use(p)";
+		manor.Lua(open);
+		manor.Run(0.1f);
+		CHECK(manor.Lua(book + "return b.open and b.page == 1 and #b.pages == 6 and b.fits") == "true");
+		press(Key::A); // nothing before the first page
+		CHECK(manor.Lua(book + "return b.page == 1") == "true");
+		press(Key::D);
+		CHECK(manor.Lua(book + "return b.page == 3 and b.fits") == "true");
+		CHECK_FALSE(manor.Holds("M.has('LedgerRead')"));
+		press(Key::Escape);
+		CHECK(manor.Lua(book + "return not b.open and not b.taken and not game.get('ui_open', false)") == "true");
+		CHECK_FALSE(manor.Holds("M.has('Ledger')"));
+
+		manor.Lua(open);
+		manor.Run(0.1f);
+		press(Key::D);
+		press(Key::D);
+		press(Key::D); // nothing after the last
+		CHECK(manor.Lua(book + "return b.page == 5 and b.fits and b.pages[6]:find('heron') ~= nil") == "true");
+		CHECK(manor.Holds("M.has('LedgerRead') and not M.has('Ledger')"));
+		press(Key::F);
+		CHECK_FALSE(manor.SceneInstance.FindEntityByName("Ledger"));
+		CHECK(manor.Holds("M.has('Ledger')"));
+		CHECK(manor.Lua("return game.get('ui_open', false) or game.get('reading', false)") == "false");
+
+		// The client's letter beside it: one page, put down with F, still there.
+		manor.Lua("scene.find('ClientsLetter'):script():on_use(scene.find('Player'))");
+		manor.Run(0.1f);
+		CHECK(manor.Lua("local n = scene.find('ClientsLetter'):script(); return n.open and n.fits and not n:turn(1)") == "true");
+		press(Key::F);
+		CHECK(manor.Lua("return not scene.find('ClientsLetter'):script().open") == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The Mayor's Leftovers ends with its story: Enter turns the ending to the summary, another to the menu")
+	{
+		for (const bool read : { false, true })
+		{
+			CAPTURE(read);
+			MissionOne manor("", "Scenes/MayorsManor.pscene");
+			manor.Run(0.2f);
+			manor.Lua(std::string("local M = require('Scripts/Mission/Mission'); M.current.state = 'complete'; ") +
+				(read ? "M.take(0, 'LedgerRead'); M.current.items.LedgerRead = true" : ""));
+			manor.Run(0.1f);
+			const std::string control = "local c = scene.find('Mission'):script(); ";
+			CHECK(manor.Lua(control + "return c:ending_up() and c.ending_fits") == "true");
+			CHECK(manor.Lua(control + "return c:ending_text():find('Councillor Hern') ~= nil") == "true");
+			CHECK(manor.Lua(control + "return c:ending_text():find('last page once more') ~= nil") == (read ? "true" : "false"));
+			CHECK(manor.Lua(control + "return c:continue()") == "\"summary\"");
+			CHECK(manor.Lua(control + "return not c:ending_up()") == "true");
+			CHECK(manor.Lua(control + "return c:continue()") == "\"menu\"");
+			CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+		}
+	}
+
 	TEST_CASE("The slice's manor: from the crypt's door the tunnel leads up into the garden and on to the library; everyone walks his round")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
@@ -338,6 +406,31 @@ TEST_SUITE("MissionOne")
 			CHECK(travelled[name] > 20.0f);
 		}
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's garden: by the garden door a crouching thief hides behind the low walls, only the guard's own path is open")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		manor.Run(0.2f);
+		// From the eyes of the guard coming up his beat to the top of a crouching thief between the tunnel and the door.
+		auto seen = [&](float thiefX, float guardZ) {
+			const glm::vec3 eyes{ 47.5f, 1.7f, guardZ };
+			const glm::vec3 sight = glm::vec3(thiefX, 1.05f, -4.7f) - eyes;
+			return !manor.SceneInstance.GetPhysicsWorld()->Raycast(eyes + glm::normalize(sight), glm::normalize(sight), glm::length(sight) - 1.4f).has_value();
+		};
+		for (float guardZ = 6.0f; guardZ <= 14.0f; guardZ += 1.0f)
+		{
+			INFO(guardZ);
+			CHECK_FALSE(seen(41.0f, guardZ)); // behind the vines
+			CHECK_FALSE(seen(45.5f, guardZ)); // behind the wall at their end
+			CHECK_FALSE(seen(49.2f, guardZ)); // at the door
+			CHECK(seen(47.5f, guardZ));
+		}
+		// The walls leave the beat as it was: straight past the door.
+		const NavPath beat = manor.Path({ 47.5f, 0.0f, 14.0f }, { 47.5f, 0.0f, -14.0f });
+		CHECK(beat.Complete);
+		CHECK(beat.Length < 28.5f);
+		CHECK(manor.Path({ 39.5f, 0.0f, -4.0f }, { 49.0f, 0.0f, -5.0f }).Length < 10.5f);
 	}
 
 	TEST_CASE("The slice's catacombs: what is drawn is what stops the camera, bolts and eyes; every light burns on something, dark between them")
@@ -391,6 +484,57 @@ TEST_SUITE("MissionOne")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
+	TEST_CASE("The slice's manor from below: the house's furniture is not drawn while the thief is underground, but stays solid")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		const auto drawn = [&manor]
+		{
+			return manor.Lua("local n, all = 0, 0; for floor, least in pairs({ GroundFurniture = 60, UpperFurniture = 90 }) do local things = scene.find(floor):children(); "
+							 "if #things <= least then return 'too few on ' .. floor end all = all + #things "
+							 "for _, e in ipairs(things) do if e:get('Mesh').Visible then n = n + 1 end end end "
+							 "return n == all and 'all' or n == 0 and 'none' or 'some'");
+		};
+		const std::string bedIsSolid = "local h = physics.raycast(vec3(75, 5.6, -8.5), vec3(0, -1, 0), 1.4); return h ~= nil and h.point.y > 4.2";
+		manor.Lua("scene.find('Player'):set_position(vec3(22, -3.95, -4)) return true");
+		manor.Run(0.1f);
+		CHECK(drawn() == "\"none\"");
+		CHECK(manor.Lua(bedIsSolid) == "true");
+		// Up the tunnel's stairs, before the house comes into view.
+		manor.Lua("scene.find('Player'):set_position(vec3(35.5, -2.8, -4)) return true");
+		manor.Run(0.1f);
+		CHECK(drawn() == "\"all\"");
+		CHECK(manor.Lua(bedIsSolid) == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's manor by candlelight and moonlight: the rooms and the grounds keep their dark places, the pools of light stay lit")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		for (const std::string name : { "TerraceWatch", "HallGuard", "UpperGuard", "YardGuard", "Scullion", "Maid" })
+			manor.Lua(std::format("ai.knock_out(scene.find('{}')) return true", name)); // the place, not its people
+		manor.Entity("Player").GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent{}.SilhouettePoints;
+		const auto lightGem = [&](float x, float z) {
+			manor.Lua(std::format("scene.find('Player'):set_position(vec3({}, 0.05, {})); return true", x, z));
+			manor.Run(0.3f);
+			return manor.Entity("Player").GetComponent<PerceptionTargetComponent>().RuntimeLightGem;
+		};
+		CHECK(lightGem(63.4f, -1.8f) < 0.1f);  // the drawing room, behind its door
+		CHECK(lightGem(79.4f, -1.0f) < 0.15f); // and its far corner
+		CHECK(lightGem(73.0f, 4.6f) < 0.1f);   // the hall, under the great stairs
+		CHECK(lightGem(57.2f, 0.6f) < 0.15f);  // the kitchen, away from the hearth
+		CHECK(lightGem(74.6f, 7.2f) < 0.1f);   // the cloakroom
+		CHECK(lightGem(66.0f, 5.0f) > 0.4f);   // the hall's carpet under the ring of candles
+		CHECK(lightGem(55.4f, -6.2f) > 0.4f);  // at the feast table
+		// Outside the moon rakes the garden: he can cross it, and the vines and the house lay darker shadows.
+		const float moonlit = lightGem(47.8f, 5.0f);
+		CHECK(moonlit > 0.08f);
+		CHECK(moonlit < 0.22f);
+		CHECK(lightGem(45.3f, 2.5f) < moonlit - 0.03f); // behind a row of vines
+		CHECK(lightGem(85.0f, 13.5f) < 0.05f);          // in the house's shadow
+		CHECK(lightGem(66.0f, 12.0f) > 0.4f);           // before the front door, under its lanterns
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("The slice's manor as drawn: the silver is in reach, the furniture leaves the ways free, every lamp burns on something")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
@@ -407,6 +551,20 @@ TEST_SUITE("MissionOne")
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(66, 0, 6), vec3(71, 4, 1.8))")) < 14.0f);
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54.3, 0, 2), vec3(52.4, 0, 7))")) < 8.0f);
 		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54, 0, 1), vec3(57.4, 0, 9))")) < 10.5f);
+		// Upstairs the maid's ways into her room and the bathroom, and the thief's across the bedroom, go straight.
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(54, 4, 4), vec3(52, 4, 6))")) < 3.2f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(77, 4, 4), vec3(77, 4, 6))")) < 2.3f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(72, 4, -1), vec3(72.6, 4, -7.6))")) < 7.5f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(72, 4, -1), vec3(78.2, 4, -3.5))")) < 7.5f);
+		CHECK(std::stof(manor.Lua("return nav.distance(vec3(65, 4, -2), vec3(72, 4, -1))")) < 8.0f);
+		// The ring and the jewel box: nothing between them and the thief beside them.
+		for (const auto& [loot, from] : { std::pair<std::string, std::string>{ "SignetRing", "vec3(72.7, 5.6, -7.9)" }, { "JewelBox", "vec3(78.7, 5.6, -8.9)" } })
+		{
+			INFO(loot);
+			CHECK(manor.Lua(std::format("local t = scene.find('{}'):get_position() + vec3(0, 0.05, 0); local from = {}; "
+										"local h = physics.raycast(from, (t - from):normalized(), 3); return h and h.entity and h.entity:get_name() == '{}'",
+									 loot, from, loot)) == "true");
+		}
 		// The hall's carpet is one to the feet too.
 		CHECK(manor.Lua("local h = physics.raycast(vec3(66, 0.5, 2), vec3(0, -1, 0), 1); return h.entity:get('Surface').Material == 'Carpet'") == "true");
 		// A flame or a lantern where each lamp is, and none of the blockout's glowing cubes.
@@ -649,7 +807,7 @@ TEST_SUITE("MissionOne")
 		manor.Lua(Player + "p:set_position(vec3(38.9, 0.05, 6))");
 		manor.Run(0.5f);
 		CHECK(manor.Lua("return game.get('checkpoint', '')") == taken);
-		manor.Lua(Player + "p:set_position(vec3(58, 4.05, -2)); scene.find('Ledger'):script():on_use(p)");
+		manor.Lua(Player + "p:set_position(vec3(58, 4.05, -2)); scene.find('Ledger'):script():take()");
 		manor.Run(0.5f);
 		CHECK(label() == "\"the ledger\"");
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());

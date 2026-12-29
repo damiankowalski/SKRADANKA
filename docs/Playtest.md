@@ -70,6 +70,7 @@ return {
         { use = "GoldGoblet" },                          -- loot: walk up, aim the camera at it, F until taken
         { wait = 4 },                                    -- seconds (varied by the jitter)
         { wait_for = "GuardB", away = 10, timeout = 60 },-- until the guard is farther than 10 m and walking off
+        { wait_for = "GuardB", away = 6, within = 12 },  -- until he has just gone by: not at the far end, about to turn
         { wait_for = { "GuardA", "GuardB" }, away = 10 },-- until neither is near nor coming closer
         { ride = true },                                 -- stay hidden in the leftovers cart until it is out
         { lean = "left", hold = 2 },                     -- Q / E held

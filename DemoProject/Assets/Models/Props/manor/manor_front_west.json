@@ -7,12 +7,12 @@
     "part": "front",
     "name": "west"
   },
-  "source_hash": "91758e3599120f29",
+  "source_hash": "e4d52abb3651a38a",
   "budget": "hero",
   "triangles": [
-    2262,
-    1254,
-    162
+    1724,
+    716,
+    152
   ],
   "bounds": {
     "min": [

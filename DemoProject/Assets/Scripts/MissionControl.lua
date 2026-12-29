@@ -3,10 +3,12 @@
 -- objectives (Tab), and the summary when the thief escapes or fails.
 -- Enter on the summary: back to the menu after a success, try again after a failure: from the last checkpoint
 -- (Scripts/Mission/Checkpoint.lua), else from the start of the place the thief came to last, when the mission spans
--- several scenes. R then starts the whole mission over.
+-- several scenes. R then starts the whole mission over. A mission with an `ending` shows it first: a picture and how the
+-- story ends; Enter turns to the summary.
 
 local Checkpoint = require("Scripts/Mission/Checkpoint")
 local Mission = require("Scripts/Mission/Mission")
+local Paper = require("Scripts/World/Paper")
 
 local MissionControl = {
     Properties = {
@@ -136,9 +138,46 @@ function MissionControl:draw_summary()
     ui.text((w - ui.text_width(next_step, 2)) / 2, h - 80, next_step, 2, { 0.8, 0.8, 0.8, 1 })
 end
 
--- Enter on the summary: what happens next (returned for tests).
+-- The story's end is up: the mission is complete, has one, and Enter has not turned it over yet.
+function MissionControl:ending_up()
+    return self.mission.state == "complete" and self.mission.definition.ending ~= nil and not self.ending_read
+end
+
+-- How the story ends for this thief: some missions tell it otherwise to one who already knows.
+function MissionControl:ending_text()
+    local ending = self.mission.definition.ending
+    if ending.known and self.mission.items[ending.known] then return ending.known_text end
+    return ending.text
+end
+
+-- The picture over the whole window (cut, never stretched), the text on a dark band at its foot.
+function MissionControl:draw_ending()
+    local w, h = ui.width(), ui.height()
+    ui.rect(0, 0, w, h, { 0, 0, 0, 1 })
+    local pw, ph = ui.image_size(self.mission.definition.ending.picture)
+    if pw then
+        local scale = math.max(w / pw, h / ph)
+        ui.image(self.mission.definition.ending.picture, (w - pw * scale) / 2, (h - ph * scale) / 2, pw * scale, ph * scale, { 1, 1, 1, 1 })
+    end
+    local small = math.min(1, h / 820) -- a smaller window shows the same lines, as a sheet does (Scripts/World/Readable.lua)
+    local scale, room = 2.2 * small, math.min(w - 80 * small, 1100 * small)
+    local lines = Paper.wrap(self:ending_text(), room, scale)
+    local step = 16 * scale
+    local top = h - 90 * small - #lines * step
+    ui.rect(0, top - 24 * small, w, h - top + 24 * small, { 0, 0, 0, 0.72 })
+    for index, line in ipairs(lines) do
+        ui.text((w - ui.text_width(line, scale)) / 2, top + (index - 1) * step, line, scale, { 0.93, 0.89, 0.8, 1 })
+    end
+    ui.text((w - ui.text_width("[Enter]", 1.8 * small)) / 2, h - 50 * small, "[Enter]", 1.8 * small, { 0.7, 0.7, 0.7, 1 })
+    self.ending_fits = top > h * 0.4
+end
+
+-- Enter on the ending or the summary: what happens next (returned for tests).
 function MissionControl:continue()
-    if self.mission.state == "complete" then
+    if self:ending_up() then
+        self.ending_read = true
+        return "summary"
+    elseif self.mission.state == "complete" then
         scene.load(self.menu_scene)
         return "menu"
     elseif self.mission.state == "failed" then
@@ -175,7 +214,7 @@ function MissionControl:on_update(dt)
     end
     -- Over: the thief stands still (Player.lua) and the summary shows how it went.
     input.set_cursor_locked(false)
-    self:draw_summary()
+    if self:ending_up() then self:draw_ending() else self:draw_summary() end
     if input.key_pressed("Enter") then
         self:continue()
     elseif input.key_pressed("R") then

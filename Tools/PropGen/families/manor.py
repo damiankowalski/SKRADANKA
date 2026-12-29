@@ -43,17 +43,33 @@ LIT = {("north", 1, 53), ("north", 0, 59), ("north", 1, 68), ("north", 0, 75), (
        ("south", 0, 57), ("south", 0, 63), ("south", 0, 69), ("south", 1, 54), ("south", 1, 78)}
 SIDES = {"south": ("z", 10, 1), "north": ("z", -10, -1), "west": ("x", 50, -1), "east": ("x", 80, 1)}  # axis, line, outwards
 
+# The first floor's windows that its rooms show from inside (side, along): the others stand behind the library's cases, the
+# beds and the wardrobe.
+UPPER_GLAZED = {("west", -7.5), ("west", -2.5), ("north", 53),
+                ("north", 65), ("north", 68), ("north", 71.5), ("north", 78), ("east", -7.5),
+                ("west", 7.5), ("south", 54), ("south", 57), ("south", 63), ("south", 69), ("south", 75), ("south", 78), ("east", 7.5)}
+
 # wall, floor, ceiling, trim: materials; dado: a rail at that height; beams: every so many metres, along an axis.
+# wainscot: another material from the floor up to the dado, whose rail covers the join.
 STYLES = {
-    "Dining": {"wall": "panel_oak", "floor": "wood", "trim": "wood_ebony", "dado": 1.03, "beams": ("z", 2.0)},
-    "Drawing": {"wall": "wallpaper", "floor": "carpet_red", "trim": "wood_ebony", "beams": ("z", 3.0)},
-    "Kitchen": {"wall": "whitewash", "floor": "tiles", "trim": "wood_dark", "beams": ("x", 1.6)},
-    "BackStairs": {"wall": "whitewash", "floor": "tiles", "trim": "wood_dark"},
-    "Hall": {"wall": "ashlar", "floor": "flags_hall", "trim": "wood_ebony", "beams": ("z", 2.0)},
-    "Bath": {"wall": "whitewash", "floor": "tiles_blue", "trim": "wood_dark"},
-    "Cloak": {"wall": "whitewash", "floor": "flags_hall", "trim": "wood_dark"},
+    "Dining": {"wall": "panel_ground", "floor": "wood", "trim": "wood_ebony", "dado": 1.03, "beams": ("z", 2.0)},
+    "Drawing": {"wall": "wallpaper", "wainscot": "panel_ground", "dado": 1.05, "floor": "carpet_red", "trim": "wood_ebony", "beams": ("z", 3.0)},
+    "Kitchen": {"wall": "kitchen_stone", "floor": "tiles", "trim": "wood_dark", "beams": ("x", 1.6)},
+    "BackStairs": {"wall": "plaster_manor", "floor": "tiles", "trim": "wood_dark"},
+    "Hall": {"wall": "hall_stone", "floor": "flags_hall", "trim": "wood_ebony", "beams": ("z", 2.0)},
+    "Bath": {"wall": "plaster_manor", "wainscot": "tiles_blue", "floor": "tiles_blue", "trim": "wood_dark", "dado": 1.4},
+    "Cloak": {"wall": "plaster_manor", "floor": "flags_hall", "trim": "wood_dark"},
+    "Library": {"wall": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "beams": ("z", 2.0)},
+    "Corridor": {"wall": "wallpaper_ochre", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02},
+    "Bedroom": {"wall": "wallpaper_green", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02, "beams": ("z", 2.0)},
+    "MaidRoom": {"wall": "whitewash", "floor": "wood", "trim": "wood_dark", "beams": ("z", 1.6)},
+    "Guest": {"wall": "wallpaper", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 0.9},
+    "UpperBath": {"wall": "whitewash", "wainscot": "tiles_blue", "floor": "tiles_blue", "trim": "wood_dark", "dado": 1.4},
 }
-PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}  # the first floor, until its own package
+# Ground-floor surfaces modelled on their own: the walls in relief stone (manor_stone), the ceilings and the dining hall's floor
+# in single boards (manor_oak); the shells leave them out.
+RELIEF, BOARDED = ("Hall", "Kitchen"), {"Dining": ("ceiling", "floor"), "Drawing": ("ceiling",), "Kitchen": ("ceiling",), "Hall": ("ceiling",)}
+PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}
 
 VARIANTS = {**{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 0} for name in GROUND},
             **{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 1} for name in UPPER},
@@ -237,9 +253,13 @@ def room(shell, name, storey, lod):
         at = line + facing * INNER
         holes = [(s - w / 2, s + w / 2, 0.0, top) for s, w, top in holes_on(axis, line, openings) if a < s < b]
         front = side_of(axis, line)
-        glazed = [s for s in WINDOWS[front][0] if a < s < b] if front and not storey else []
+        glazed = [s for s in WINDOWS[front][storey] if a < s < b and (not storey or (front, s) in UPPER_GLAZED)] if front else []
         panes = [(s - WINDOW[0] / 2, s + WINDOW[0] / 2, WINDOW[2], WINDOW[2] + WINDOW[1]) for s in glazed]
-        shell.pierced(style["wall"], lods, axis, at, facing, a, b, 0.0, height, holes + panes)
+        foot = style["dado"] if style.get("wainscot") else 0.0
+        if foot:
+            shell.pierced(style["wainscot"], lods, axis, at, facing, a, b, 0.0, foot, holes + panes)
+        if name not in RELIEF:
+            shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, height, holes + panes)
         for s in glazed:
             shell.window(axis, at, facing, s, 0.0, trim, False, lod)
         for s0, s1, _, top in holes:
@@ -273,7 +293,10 @@ def room(shell, name, storey, lod):
             return value if any(r[0] < x < r[2] and r[1] < z < r[3] for r in rects) else value - outwards * INNER
 
         inner = (edge(x0, -1, "x"), edge(z0, -1, "z"), edge(x1, 1, "x"), edge(z1, 1, "z"))
-        shell.level(style["floor"], lods, inner, FLOOR, True, wells if storey else ())
+        if "floor" not in BOARDED.get(name, ()):
+            shell.level(style["floor"], lods, inner, FLOOR, True, wells if storey else ())
+        if "ceiling" in BOARDED.get(name, ()):
+            continue
         shell.level("wood_dark", lods, inner, height, False, () if storey else wells, "ceiling", turn=style.get("beams", ("x",))[0] == "x")
         if style.get("beams") and lod < 2:
             axis, step = style["beams"]
@@ -299,7 +322,9 @@ def front(shell, side, lod):
     doors = [(s - w / 2, s + w / 2, 0.0, top) for s, w, top in holes_on(axis, line, GROUND_OPENINGS)]
     windows = [(s, storey * STOREY, (side, storey, s) in LIT) for storey in (0, 1) for s in WINDOWS[side][storey]]
     panes = [(s - WINDOW[0] / 2, s + WINDOW[0] / 2, base + WINDOW[2], base + WINDOW[2] + WINDOW[1]) for s, base, _ in windows]
-    shell.pierced("render", lods, axis, at, out, a, b, 0.0, 2 * STOREY + 0.1, doors + panes)
+    # The ground storey is relief stone, the corner stones and the plinth single blocks (manor_grounds); a dark wall behind.
+    shell.pierced("stone_dark", lods, axis, at - out * 0.08, out, a + 0.1, b - 0.1, 0.0, BAND[0], doors + [p for p in panes if p[2] < BAND[0]])
+    shell.pierced("render", lods, axis, at, out, a, b, BAND[0], 2 * STOREY + 0.1, [p for p in panes if p[2] > BAND[0]])
     for s, base, lit in windows:
         shell.window(axis, at, out, s, base, "ashlar", lit, lod)
     for s0, s1, _, top in doors:
@@ -318,21 +343,9 @@ def front(shell, side, lod):
     if lod == 2:
         shell.bar("ashlar", lods, axis, at, out, a, b, *CORNICE, 0.2, "cornice")
         return
-    gaps = [(s0 - 0.3 - 0.02 * (s1 - s0 > 2), s1 + 0.3 + 0.02 * (s1 - s0 > 2)) for s0, s1, *_ in doors]
-    for low, high in spans(a, b, gaps):
-        shell.bar("stone_dark", lods, axis, at, out, low, high, 0.0, PLINTH, 0.05, "plinth")
-        shell.bar("ashlar", lods, axis, at, out, low, high, PLINTH, PLINTH + 0.08, 0.07, "plinth")
     shell.bar("ashlar", lods, axis, at, out, a, b, *BAND, 0.05, "string course")
     shell.bar("ashlar", lods, axis, at, out, a, b, CORNICE[0], CORNICE[0] + 0.15, 0.1, "cornice")
     shell.bar("ashlar", lods, axis, at, out, a - 0.05, b + 0.05, CORNICE[0] + 0.15, CORNICE[1], 0.22, "cornice")
-    # Dressed stones up the house's corners, long and short.
-    y, n = PLINTH + 0.08, 0
-    while y < CORNICE[0] - 0.05:
-        top = min(y + 0.36, CORNICE[0])
-        long = QUOIN if (n + (axis == "x")) % 2 else QUOIN * 0.62
-        for low, high in ((a - 0.03, a + long), (b - long, b + 0.03)):
-            shell.bar("ashlar", lods, axis, at, out, low, high, y, top - (0.012 if lod == 0 else 0.0), 0.035, "quoin")
-        y, n = top, n + 1
 
 
 def roof(shell, lod):

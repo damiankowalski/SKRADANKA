@@ -55,3 +55,22 @@ the Mission 1 blockout's start so it can move into the mission later.
 2. ~~Its own scene or inside Mission1~~: its own scene, joined by the tavern's door (2026-12-19).
 3. ~~Rain~~: no rain falling, the ground wet after it; night and fog (2026-12-19).
 4. ~~Any picture to follow~~: four concepts, the agent chose `concept_street` (2026-12-19).
+
+## Package 4: the crypt's look (2026-12-28)
+
+Against the concept art the fog was brown and washed the lane flat, the walls were one regular sheet of stone, the tavern's
+window a pale panel, the church a see-through box. The plan, the doors, the watchman's round, the dressing's rules and what
+stops the thief stay; what is drawn is new.
+
+* **Stone** (PropGen `street_stone`, Blender): one model a house, two bays wide: rubble with real relief in three stones, so
+  neighbours differ; dressed quoins, door frames, leaded windows (the tavern's lit), oak braces under the jetty. The front
+  and the churchyard's wall in the north, a barred gate under merlons in the south, kerbstones, chimneys, the church's tower
+  with buttresses, belfry and pinnacles.
+* **Cloth** (`street_cloth`): the bunting and the washing, one model each instead of some 50 boxes.
+* **Light** (`NightStreetAfterRain`): cold thin fog that takes less lamplight (0.14 instead of 0.35), cold shadows; the moon
+  high behind the church, so the wet cobbles glitter towards whoever looks up the lane; lanterns, the tavern's window and
+  the watchman's lantern a deeper orange. Smaller cobbles.
+* **Cost** (M1 Pro, `Drives/Street.jsonl`, before -> after): Medium GPU 9.7 -> 10.1 ms, 606 -> 711 draws; High GPU 14.3 ->
+  15.4 ms, 626 -> 731 draws. The limits stay (Medium 14 ms, High 23 ms, 900 draws).
+* **For the thief**: nobody hunts him here. The lane is a little lighter: on a grid of 160 points the light gem's mean goes
+  from 0.46 to 0.54; its darkest corners stay (under 0.1 on 5 points, 4 before).

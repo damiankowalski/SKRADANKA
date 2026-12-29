@@ -42,7 +42,7 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **One material per wall, floor to ceiling.** No hard horizontal joins between unlike materials (panelling against
   plaster); where two materials must meet, a real piece covers the join (a beam, a skirting board, a sill).
 * **Every texture at its real size.** A tiled material's repeat is set from the surface's metres and the texture's
-  real size (`TAVERN_STONE_TILE`: stones about 0.35 m high), never by stretching one repeat over a box. Neighbouring
+  real size (the tavern's rubble: a 1.6 m repeat, stones about 0.35 m high), never by stretching one repeat over a box. Neighbouring
   pieces of one wall use the same density, so courses line up.
 * **Grime where hands, feet and smoke go**: every interior's `Room` sets `Grime` (about 0.6) and `GrimeReach` (about
   0.7 m), which darkens the foot of its walls, its corners and the line under its ceiling. Soot over every torch and
@@ -51,7 +51,14 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   the scene, set the lamps' `Flicker` to 0 and take each shot after a few warm-up shots of the same camera (walking
   lights, flicker and the fog's history change a frame more than a decal does). Outdoors at night they read less than
   indoors: keep those that show (mud and spills, soot by lamps) and drop long faint bands that meet many draws.
-* **Relief on stone and boards**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
+* **A place the player stands in is modelled, not boxed**: walls with real relief (`propgen/relief.py`), a floor of single
+  boards, beams with braces (PropGen's `taproom`, `taproom_stone`); the plain boxes stay as collision only
+  (`drawn_elsewhere`), their faces on the stones' faces. A model's wall has no thickness: let it run 10 cm on behind its
+  neighbours, line every opening as deep as the wall and put something dark behind it, or the sky shows through the gaps.
+* **A big dark room shows its shape by its woodwork**: raised panels (PropGen's `manor_oak`) and beams catch a candle on every
+  edge where a picture of panelling stays flat. A patterned floor seen at a low angle must still read as what it is: thin
+  light vines on a dark carpet look like cracked paving.
+* **Relief on boxes and tiled surfaces**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
   0.01 for planks); check a wall at a slant near a lamp: above about 0.05 the stones smear.
 * **Start from an environment preset** (`Penumbra/presets/EnvironmentPresets.json`; the editor's Environment
   right-click menu, `environment.apply_preset`, or `add_environment(doc, preset=...)` in `BuildDemoProject.py`):
@@ -61,7 +68,7 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **Colour grading**: the presets' is the start (cool shadows, warm lights, contrast 1.08, vignette 0.3, grain 0.12);
   compare a stronger and a weaker one in renders; never so strong that the darks lose detail.
 * **Bounce light in lamp-lit interiors**: the `Room` sets `Bounce` from what its sides are made of (0.3 for dark
-  stone, wood and soot, as in the tavern; up to 0.4 for whitewash). Compare 0.15, 0.3 and 0.45 while the scene runs
+  stone, wood and soot, 0.22 in the tavern; up to 0.4 for whitewash; 0.14 for the library, dark oak and books on every wall; 0.2 for the mayor's bedroom). Compare 0.15, 0.3 and 0.45 while the scene runs
   (edit mode spreads the light evenly, which looks flatter): too much leaves no dark corner for the thief.
 * **Projections are lit like their wall.** A surface that stands out of a wall (a chimney breast, a pillar) stays
   shallow next to wall lamps, or gets its own light; a deep box beside a torch hides its face from it and reads as a
@@ -71,7 +78,20 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 
 * **Every light has a visible source** (a flame, a lamp, a window), and every visible flame a light.
 * **Night interiors**: the sky light under 0.1, warm sources (torches, candles, the hearth) and darkness between them;
-  a thief has shadows to use. Candles on each table, wall lights no further apart than their range.
+  a thief has shadows to use. Candles on each table; few wall lights, a pool of light each: seven equal torches lit the
+  whole tavern alike and flat, three with the hearth and the candles give it depth. A small flame's `SourceRadius` is
+  0.35-0.5: what stands beside it is far brighter than the wall.
+* **One cold light against the warm ones**: the moon at a window (a spot light just inside the panes, falling on the
+  floor; a weak point light at a second window). Inside the `Room`, or the room keeps it out.
+* **No bright floor behind a door a guard watches**: moonlight inside the garden door drew the thief's outline for the watch
+  outside (a stimulus of 1.22 instead of 1.02). Put the pool of light to the side.
+* **Night outdoors is cold, its lamps are orange.** Fog that takes much lamplight (`FogScattering` above about 0.15) turns the
+  whole lane the lamps' brown; keep it low, give the fog and the shadows the cold colour, and put the moon behind what the
+  thief looks towards: wet cobbles then glitter at him.
+* **A big building needs the moon on the side the thief comes from.** Unlit, a front is a black cut-out however good its stone.
+  A weak moon that rakes it (0.2 over the manor's grounds) shows the relief and gives every hedge a shadow to use; check the
+  light gem on a grid, since it lifts the whole open ground at once. Its shadow maps are dear (1.4 ms on Medium at the manor):
+  what throws its shadow outside the level casts none.
 * **Shadows from a few lights only**: the strongest per wall and the hearth; the rest without shadows, so the frame
   stays in budget.
 * **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about

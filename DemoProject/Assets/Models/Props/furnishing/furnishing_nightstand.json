@@ -12,9 +12,9 @@
     ],
     "doors": 1,
     "drawers": 1,
-    "material": "wood_dark"
+    "material": "wood_ebony"
   },
-  "source_hash": "ef0233236151610d",
+  "source_hash": "bf13fc9990d97ecc",
   "budget": "big",
   "triangles": [
     144,
@@ -49,10 +49,10 @@
   ],
   "materials": {
     "brass": {},
-    "wood_dark": {
-      "albedo": "Textures/Planks/planks_1002_albedo.png",
-      "normal": "Textures/Planks/planks_1002_normal.png",
-      "metallic_roughness": "Textures/Planks/planks_1002_mr.png"
+    "wood_ebony": {
+      "albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",
+      "normal": "Textures/PolishedWood/polished_wood_1002_normal.png",
+      "metallic_roughness": "Textures/PolishedWood/polished_wood_1002_mr.png"
     }
   },
   "files": {

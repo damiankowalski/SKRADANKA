@@ -1,6 +1,7 @@
 """PropGen tests: the mesh kit, the .glb writer and reader, the checks, and the committed props matching their
 scripts. Python's standard library only (run by CTest as Tools.PropGen, Tools/PropGen/README.md)."""
 
+import functools
 import json
 import math
 import struct
@@ -266,6 +267,17 @@ class CheckTests(unittest.TestCase):
                 problems = check.check_prop(meta, SETTINGS, ASSETS)
                 self.assertEqual(not any("not on the pivot" in p for p in problems), passes, f"{pivot} {depth}: {problems}")
 
+    def test_a_walls_facing_has_its_pivot_on_the_walls_face(self):
+        for pivot, z, passes in (("face", 0.2, True), (None, 0.2, False), ("face", 0.3, False)):  # a slab 0.5 m deep, its middle at z
+            with scratch() as folder:
+                prop = Prop(SETTINGS["materials"], 0)
+                prop.box((0, 0.5, z), (1.0, 1.0, 0.5), "wood")
+                meta = self.write_prop(folder, prop)
+                provenance = json.loads(meta.read_text(encoding="utf-8"))
+                meta.write_text(json.dumps(provenance | ({"pivot": pivot} if pivot else {})), encoding="utf-8")
+                problems = check.check_prop(meta, SETTINGS, ASSETS)
+                self.assertEqual(not any("pivot" in p for p in problems), passes, f"{pivot} {z}: {problems}")
+
     def test_a_floating_prop_off_its_pivot_fails(self):
         with scratch() as folder:
             prop = Prop(SETTINGS["materials"], 6)
@@ -383,6 +395,37 @@ class FamilyTests(unittest.TestCase):
                 for centre, width, _ in doors:
                     self.assertGreater(abs(along - centre), (width + manor.WINDOW[0]) / 2, f"{side}: a window in a door")
 
+    def test_the_manors_joinery_keeps_off_its_doors_and_windows(self):
+        # The raised panels stand in front of the walls: none may cross a doorway or a window, none may stand out so far
+        # that a body, stopped by the wall's plain box, would sink into it.
+        manor, oak = FAMILIES["manor"], FAMILIES["manor_oak"]
+        w, h, sill = manor.WINDOW
+        for name in oak.PANELS:
+            prop = self.build("manor_oak", f"{name.lower()}_panels")
+            ox, oz = manor.origin(f"room_{name.lower()}")
+            base, runs = oak.PANELS[name][0][0], manor.runs(manor.GROUND[name])
+            for face in (face for part in prop.parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / len(face.points) for i in range(3))
+                x, y, z = x + ox, y + base, z + oz
+                near = []
+                for axis, line, facing, a, b in runs:
+                    off, along = (x, z) if axis == "x" else (z, x)
+                    if -0.001 <= (off - line) * facing - manor.INNER <= 0.036 and a < along < b:
+                        near.append((axis, line, along))
+                self.assertTrue(near, f"{name}: a panel at {x:.2f}, {y:.2f}, {z:.2f} is on no wall")
+                for axis, line, along in near:
+                    for centre, width, top in manor.holes_on(axis, line, manor.GROUND_OPENINGS):
+                        self.assertFalse(abs(along - centre) < width / 2 and y < top, f"{name}: a panel in a doorway")
+                    side = manor.side_of(axis, line)
+                    for centre in manor.WINDOWS[side][0] if side else ():
+                        self.assertFalse(abs(along - centre) < w / 2 and sill < y < sill + h, f"{name}: a panel in a window")
+
+
+@functools.cache
+def blender_props():
+    """Every Blender family, built once for all the tests."""
+    return blender.build_families([module for module in FAMILIES.values() if generate.in_blender(module)], SETTINGS["materials"], BLENDER)
+
 
 @unittest.skipUnless(BLENDER, "Blender is not installed: the Blender families' committed files are checked instead")
 class BlenderFamilyTests(unittest.TestCase):
@@ -390,8 +433,7 @@ class BlenderFamilyTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.built = {name: blender.build_family(FAMILIES[name], SETTINGS["materials"], BLENDER)
-                     for name, module in FAMILIES.items() if generate.in_blender(module)}
+        cls.built = blender_props()
 
     def test_bevelled_blocks_are_heavier_up_close_and_the_same_size(self):
         for name in ("arch", "vault", "column"):
@@ -408,6 +450,40 @@ class BlenderFamilyTests(unittest.TestCase):
                 for part in prop.parts:
                     for face in part.faces:
                         self.assertTrue(winds_with(face), f"{name}_{variant}: {part.name}")
+
+    def test_the_manors_stones_stay_in_the_wall_and_leave_the_doorways_open(self):
+        manor, stone = FAMILIES["manor"], FAMILIES["manor_stone"]
+        for variant, prop in self.built["manor_stone"].items():
+            spec = stone.VARIANTS[variant]
+            axis, line, facing, a, b = stone.run_of(manor, **spec)
+            ox, oz = stone.origin(manor, **spec)
+            doors = manor.holes_on(axis, line, manor.GROUND_OPENINGS)
+            # Thinning the relief out may lift a face by a millimetre or two.
+            for face in (face for part in prop.parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / 3 for i in range(3))
+                off, along = (x + ox, z + oz) if axis == "x" else (z + oz, x + ox)
+                self.assertLess((off - line) * facing - manor.INNER, 0.005, f"{variant}: a stone stands out of the wall")
+                for centre, width, top in doors:
+                    self.assertFalse(abs(along - centre) < width / 2 - 0.03 and y < top - 0.03, f"{variant}: a stone in a doorway")
+
+    def test_the_manors_fronts_keep_off_doors_and_windows_and_the_grounds_stones_stay_in_the_walls(self):
+        manor, grounds = FAMILIES["manor"], FAMILIES["manor_grounds"]
+        w, h, sill = manor.WINDOW
+        for side, (axis, line, out) in manor.SIDES.items():
+            ox, oz = grounds.origin(manor, side)
+            doors = manor.holes_on(axis, line, manor.GROUND_OPENINGS)
+            for face in (face for part in self.built["manor_grounds"][f"front_{side}"].parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / len(face.points) for i in range(3))
+                off, along = (x + ox, z + oz) if axis == "x" else (z + oz, x + ox)
+                self.assertLess((off - line) * out - manor.INNER, 0.065, f"{side}: a stone stands far out of the wall")
+                for centre, width, top in doors:
+                    self.assertFalse(abs(along - centre) < width / 2 - 0.03 and y < top - 0.03, f"{side}: a stone in a doorway")
+                for centre in manor.WINDOWS[side][0]:
+                    self.assertFalse(abs(along - centre) < w / 2 - 0.03 and sill + 0.03 < y < sill + h - 0.03, f"{side}: a stone before a window")
+        for variant in ("wall_a", "wall_b", "wall_c"):
+            for part in self.built["manor_grounds"][variant].parts:
+                for z in (p[2] for face in part.faces for p in face.points if p[1] < 3.9):
+                    self.assertGreater(z, -grounds.WALL[1] / 2 - grounds.PROUD - 0.005, f"{variant}: {part.name} reaches into the garden")
 
     def test_an_arch_leaves_its_opening_free_up_to_the_springing(self):
         for variant, prop in self.built["arch"].items():
@@ -495,7 +571,7 @@ class CommittedPropsTests(unittest.TestCase):
         names = [name for name, module in FAMILIES.items() if same_blender or not generate.in_blender(module)]
         with scratch() as folder:
             fresh = Path(folder) / "Assets" / "Models" / "Props"
-            generate.generate(names, SETTINGS, ASSETS, fresh, BLENDER if same_blender else None)
+            generate.generate(names, SETTINGS, ASSETS, fresh, BLENDER if same_blender else None, blender_props() if same_blender else None)
             for path in sorted(fresh.rglob("*")):
                 if path.is_dir():
                     continue

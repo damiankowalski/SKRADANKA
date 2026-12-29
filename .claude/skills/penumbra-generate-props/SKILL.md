@@ -34,3 +34,4 @@ PenumbraEditor --headless --exec docs/art/props/PropLab.jsonl --project DemoProj
    script, never in the `.glb`.
 6. Commit the script, the generated files and the screenshots together; `Tools.PropGen` fails when the committed
    files are stale.
+7. Changed `manor.py` (the plan)? Regenerate every family that reads it: `manor manor_oak manor_stone manor_grounds`.

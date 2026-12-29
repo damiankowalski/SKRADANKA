@@ -16,11 +16,11 @@ other rooms) follows it.
 | 3 | Checkpoints | S-M | done |
 | 4 | The catacombs' final look | M | done |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | done |
-| 6 | The library and the story's end | S-M | next |
+| 6 | The library, the first floor's corridor and the story's end (6a, M); the first floor's other rooms (6b, S-M) | M+S-M | done |
 | 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
 
-* **Story**: the last entry in the mayor's ledger is the thief's own client (package 6).
+* **Story**: the last entry in the mayor's ledger is the thief's own client (package 6a, below).
 * **Weapons**: no new ones; the crossbow's five bolts, the blackjack and the lockpicks are enough for the slice.
 * **Models**: Kimodo is the fallback, not a step (the owner, 2026-12-23): package 2 was made without it, and it is tried
   only if the guard's pushing does not satisfy, or to liven up the manor's people. Voices after package 6 (`AITools.md`). Each download is
@@ -161,7 +161,7 @@ by the level and by the models.
   **The kitchen**: the hearth and its fire, the work table, shelves of crockery, casks and sacks, a tiled floor.
   **The hall**: flagstones, a red carpet, a ring of candles, the mayor's portrait, the great stairs with their rail.
   **The yard and garden**: muddy cobbles, hedges, the fountain, stone walls, an oak gate, shutters and ivy on the fronts.
-  The drawing room, bathroom and cloakroom have a few pieces; the first floor has plain walls and floors until package 6.
+  The drawing room, bathroom and cloakroom have a few pieces; the first floor had plain walls and floors until package 6.
 * **Drawn and solid agree**: the plan's boxes stay as the collision and as what the guards' eyes meet, each side of a wall
   with the mean colour of what is drawn on it. What lies on the tables has no collision: it must not take the thief's hand
   from the silver.
@@ -181,3 +181,119 @@ by the level and by the models.
 * **Cost** on the owner's M1 Pro, windowed at 1600 x 900: Medium's GPU goes from 7.1-10.4 to 7.9-11.6 ms (0.7-2.9 more a
   view), the frame at most 11.7 of the 16.7 that 60 a second leave; High 11.4-16.7 of the 23 ms the target card has. 370-1440
   draws, 170-670 before: rooms behind walls are drawn too, also from the crypt and the tunnel below (890-1020).
+
+## Cover by the garden door, and the street's fronts (two repairs before package 6)
+
+* **The garden's guard** (`TerraceWatch`) roused himself in 17 of the playtester's 20 runs on the back stairs route, always
+  as the thief came out by the garden door. Two reasons: nothing to hide behind between the vines and the house, and a
+  bot that came out just as the guard turned back at the south end of his beat, 18 m away.
+* **Cover**: two low walls (`GARDEN_WALLS` in `BuildDemoProject.py`), one at the vines' end, one by the door, 1.25 m under
+  their coping, on both sides of his beat. Measured with the guard 6 to 14 m south of the door, his face to it: a
+  crouching thief at the door or at the vines' end is out of his sight (before: a stimulus of up to 0.94 there, 1 is what
+  he registers); standing he shows his head and shoulders. The guard's own path, 1.8 m wide, stays open: 1.18 on it, as before.
+  The light gem is the same everywhere: no lamp moved.
+* **The bot** waits inside the door until the guard has just gone by (`wait_for` with `within`, `docs/Playtest.md`), as a
+  careful player does. 20 seeds a route: 19/20 on both, as before; the garden's guard rouses himself in none of the runs that
+  got away. The lost seed is the maid at the library, as before (package 6a). The back stairs route takes 9:13 (8:37 before),
+  the wait for the guard.
+* **The street**: the ground floors' window walls were 2 m wide in 4 m bays, so a metre on each side showed the plain dark
+  body of the house behind. `wall_rubble_window` is a whole bay now; `MissionTests` checks that the fronts have no gap.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU): the garden 9.4-9.8 ms on Medium, within 0.1 ms of before, and
+  12.3-13.7 on High, no dearer than before; the street 7.0-8.1 and 10.4-12.1.
+
+## Package 6a: the library, the first floor's corridor and the story's end
+
+The blockout's rooms, doors, patrols and loot stay, as in package 5. New models: PropGen's family `library`, a library chair,
+a sconce with two candles, the open ledger. The other first-floor rooms are package 6b.
+
+* **The library**: oak panelling, seven cases of books with a ladder, the mayor's desk and its shaded lamp on a blue carpet, a
+  wing chair and candles by the window, a globe, a reading desk, moonlight behind velvet curtains.
+  **The corridor**: ochre paper over panelling, a red runner, the family's portraits, candles by the bedroom's door.
+  Between its two lanterns it stays dark.
+* **The story's end.** The ledger lies open on the desk: F holds it up, A and D turn its three openings, F takes it, Esc leaves
+  it. Its last entry is Councillor Hern, who seals his letters with a heron; so did the thief's client (the briefing, and the
+  letter beside the ledger). After the escape a picture and a few lines end the story before the summary, told one way to a thief
+  who read the last page and another to one who did not (`docs/Missions.md`, "Things to read" and `ending`).
+* **What changed for play.** The runner and the library's carpet are quiet underfoot. A chest-high draught screen inside the
+  library's door hides a crouching thief at the desk from the corridor. There is no candle by that door: whoever looks along the
+  corridor would see the thief against a lit wall.
+  Tried and dropped: a shorter round for the maid. It put the whole house out of step, and the bot failed at the cart.
+* **Light**: the candles on the bookcases hang above the thief's head, so they show the books and leave the floor its shadows.
+  Bounce light is 0.14 there (dark oak and books); 0.3 left no dark corner. The light gem on a grid, the
+  floor under 0.25: the library 55 % before, 53 % after; the corridor 56 % and 50 %.
+* **The playtester**, 20 seeds a route: 20/20 on both (19/20 before; the lost seed was the maid at the library). She still comes
+  close to seeing him at that door (a stimulus of up to 1.2, 1.35-1.48 before), without an alarm in any run. The bot glances at the
+  open ledger and takes it.
+* **Checked by** `Drives/Library.jsonl` (with the frame budget) and `MissionOneTests` (the pages, the letter, both endings).
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU): Medium 8.8-10.8 ms before, 9.5-11.6 after; High 12.7-15.2 before, 13.4-16.0
+  after. Up to 1693 draws of the budget's 1700, looking west along the corridor on High (rooms behind walls are still
+  drawn); the owner raised the manor's limit to 2100 for package 6b.
+
+## Package 6b: the mayor's bedroom and the first floor's other rooms
+
+The rooms, doors and patrols stay. New models: PropGen's family `chamber` (a four-poster, a dressing table with a mirror, a
+washstand, a clothes horse with washing) and a small fireplace burnt down to embers; no Blender needed.
+
+* **The mayor's bedroom**: sage paper over oak panelling, the four-poster with its quilt thrown back, a candle on the
+  nightstand, embers, a dressing table, and two chairs with a bottle by the window that is lit from the garden. A draught
+  screen stands between the table and the bed: cover on the way across.
+  **The maids' room**: two beds, a candle between them, washing on a clothes horse to hide behind. **The guest's**: moonlight
+  only; whoever slept there has left his chest and coat. **The bathroom**: tiled to the shoulder, a copper bath, a candle.
+* **What changed for play.** The jewel box stood on the wardrobe, where its edge kept every hand off it from the floor; it is
+  under the dressing table's mirror now. The bedroom's carpets are quiet underfoot.
+* **Light**: the rooms were nearly black (two had no light at all). The floor under a light gem of 0.25: the bedroom 88 %
+  before, 49 % after; the maids' room 71 % and 54 %; the guest's 100 % and 54 %; the bathroom 100 % and 55 %; the library and
+  the corridor unchanged. The bedroom is dark from its doors to three metres in. The gem on a grid needs ten frames a
+  point (with three it shows the point before), and `--no-render` does the whole floor in five seconds.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected. The maid by the library's door as before (a stimulus
+  of up to 1.2).
+* **Not drawn from below**: the engine draws what stands behind ground and walls, and with the new furniture the tunnel
+  went from 1215 draws to 1318 of its 1300. The first floor's furniture now stands under one entity (`UpperFurniture`,
+  `Scripts/UnseenBelow.lua`) that hides it while the thief is below -3.5 m; its collision stays. The tunnel is at 1073, the
+  crypt at 992 (1063 before the package). The same can win draws for the ground floor in package 5.
+* **Checked by** `Drives/Bedroom.jsonl` (with the frame budget) and `MissionOneTests` (the ways through the rooms, the ring
+  and the jewel box in reach).
+* **Cost**: up to about 1900 draws of 2100 on High, looking west along the corridor; the other views 590-1800. Only the
+  embers cast new shadows, from High up. The frame times are in the package's pull request.
+
+## The ground floor again: the crypt's look (roadmap, "The crypt's look everywhere", step 5)
+
+Rooms, doors, patrols, loot and collision stay; what is drawn over them is new. Two new families: `manor_stone` (walls with
+real relief, built in Blender) and `manor_oak` (joinery), both on `manor.py`'s plan.
+
+* **The hall**: dressed stone in relief, darker than before; beams and single boards overhead; moonlight before the
+  great stairs. **The kitchen**: smoked rubble, joists, a wet floor that catches the fire.
+  **The dining hall**: raised oak panels, wide floorboards, and on the table a linen cloth that hangs in folds over the
+  table's own boarded body (the white block is gone; what is solid has not changed).
+  **The drawing room**: wainscot, candles on the cabinet. **The bathroom, the cloakroom, the servants' stairs**: old damp plaster, tiles
+  to the shoulder round the bath, moonlight in the two that had none.
+* **Light**: warmer candles whose light reaches less far, one window of moonlight a room, and a look of its own for the ground floor
+  (`GroundFloorLook`). The guards see by the same lights and the new surfaces' mean colours (`MANOR_ALBEDO`).
+* **Hiding.** The floor under a light gem of 0.25, before and after: the dining hall 4 % and 10 %, the hall 12 % and 15 %, the kitchen
+  16 % and 16 %, the drawing room 29 % and 21 %, the cloakroom 100 % and 57 % (it was black). `MissionOneTests` holds
+  the darkest corners dark.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the watch at the garden
+  door 0.92 (1.02 before), the maid at the library 1.11 (1.19), the hall guard on the servants' stairs 0.99 (1.22). The dining hall's moonlight stands
+  at the far window for the first: beside the door it raised his to 1.22.
+* **Not drawn from below**: the ground floor's furniture hides like the first floor's (`GroundFurniture`).
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU, over 18 views): Medium 8.3-12.6 ms before, 7.8-12.4 after; High 10.6-19.7
+  before, 10.7-18.8 after; up to 1807 draws of the 2100 (1790 before).
+
+## The garden and the yard again: the crypt's look (roadmap, "The crypt's look everywhere", step 5)
+
+Paths, patrols, cover and collision stay; what is drawn over them is new. One new family, `manor_grounds` (Blender, on
+`manor.py`'s plan).
+
+* **The house**: the ground storey in relief stone under the old plaster, a plinth course, corner stones laid one by one.
+  **The grounds' walls**: mossy rubble in relief, a pier every five metres, a coping of single stones; the gate's piers, the
+  low walls by the garden door and the ruined well house match.
+* **The vines and hedges**: smaller, folded leaves that grow over the top wire (it was a bare green plank from above).
+* **Light**: the moon stands over the vineyard (0.2; 0.08 from the other side before), so the front the thief comes towards is no
+  longer black and every row of vines throws a shadow. Rainwater stands round the fountain, by the pipes and before the garden door.
+* **Hiding.** Under a light gem of 0.25, before and after: the garden 99 % and 98 %, the yard 77 % and 73 %. The open garden is
+  no longer pitch dark, though (mean 0.02 and 0.14): under 0.1 lie 18 % of it (97 % before) and 16 % of the yard (65 %).
+  `MissionOneTests` holds the shadows darker than the open ground.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the watch at the garden
+  door 1.01 (0.92 before, 1.02 before the ground floor's pass), the others unchanged.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU, five views, before and after): Medium 7.8-12.2 and 9.0-13.0 ms (limit 14), High
+  10.7-18.0 and 12.4-19.7 (limit 23); up to 1890 draws of the 2100. The fronts' relief is thinned to 300 triangles a metre.

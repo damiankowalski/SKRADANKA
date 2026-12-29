@@ -55,12 +55,12 @@ over and lights it again. Moss arrows (#8, key 4): a patch of moss on a floor (f
 on a wall. Doors (#20): hinged, kinematic doors that block sight and light while closed and muffle
 sound (`Surface.SoundLoss`, straight through and along the navmesh, which runs through doorways);
 NPCs open them and shut them behind them. Locks and keys (#19), as the owner designed it: the right
-key (a Mission item, the captain's cellar key) opens at once; otherwise a progress bar hangs at the
-lock in the world (world-space HUD, `ui.world_rect` / `ui.world_text`, hidden by whatever stands in
-front, the thief's own body included) over random W/A/S/D letters to press in order; a wrong key
-slips one pin back; the thief stands still while picking, E gives up. The Stealth level's new cellar
-has a locked door on GuardA's round. Out of scope: lockable chests (the lock works on any door-like
-script, chests need their own lid), guards noticing doors left open.
+key (a Mission item, the captain's cellar key) opens at once; otherwise a progress bar stands at the
+lock over random W/A/S/D letters to press in order (at first in the world, hidden by whatever stood in
+front; since 2026-12-27 on the screen, over everything: the owner found the letters behind the thief's
+own body while playing); a wrong key slips one pin back; the thief stands still while picking, F gives
+up. The Stealth level's new cellar has a locked door on GuardA's round. Out of scope: lockable chests
+(the lock works on any door-like script, chests need their own lid), guards noticing doors left open.
 
 **Test levels**: `Cloister` (a square garden ringed by covered corridors, a pair of doors into it from
 each side, east and west wings; two guards walk the ring opposite ways; from the east wing to the west
@@ -593,7 +593,8 @@ Each package still needs its own brief and the owner's approval before it starts
    (the garden, the house, the ledger). Package 4, done: the catacombs' final look. Package 5, done: the manor's
    kitchen, dining hall, hall and yard. Beside them, done: the crypt as a trial of a richer picture (wet joints, near
    candlelight, a place's own look, stones with real relief; `VerticalSlice.md`, "The crypt again"), from which the owner
-   decides what the other places get. Next: package 6, the library and the story's end.
+   decides what the other places get. Next, in the order the owner approved on 2026-12-27: the crypt's look carried over
+   to the whole slice ("The crypt's look everywhere" below), package 6 in it (6a, the library and the story's end: done).
    Voices (AudioGen C) may be tried after package 6. The image-quality package before it:
    **right after the tavern, the image-quality package** (the owner approved it on 2026-12-17, from his look at
    the tavern: lit edges look unnatural, corners need dirt and shade, the brass rail shimmers), one PR each, in this
@@ -749,6 +750,36 @@ The player character's jitter (Known bugs) waits for the owner to narrow it down
 **Later, discussed**: a full-screen map on a key (S as a static picture, M drawn from the level; the picture can
 come from AssetGen, see below).
 
+### The crypt's look everywhere: the order (approved by the owner, 2026-12-27)
+
+From an analysis of every place in the slice against the crypt (no change to the game in it). One PR each, each with its
+own short description and the owner's word before it starts; after each place the pictures before and after, the frame
+rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds a route.
+
+1. **Two repairs** (S): the gaps beside the street's ground-floor windows; cover by the garden door and a careful way out
+   for the bot (`research/VerticalSlice.md`, "Cover by the garden door"). Done.
+2. **Package 6a** (M): the library, the first floor's corridor, the ledger and the story's end
+   (`research/VerticalSlice.md`, "Package 6a"). Done.
+3. **Package 6b** (S-M): the mayor's bedroom and the first floor's other rooms (`research/VerticalSlice.md`, "Package 6b").
+   Done. The manor's limit is 2100 draws (the owner, 2026-12-27; 1700 before): it is a guard against a scene that grows
+   unnoticed, not the engine's; the time limits stay.
+4. **The tavern** (S-M; done: `art/SceneStandards.md` has what it taught, `research/TavernBrief.md` "Package 4" what
+   changed), then **the street** (M; done: `research/StreetBrief.md` "Package 4").
+5. **The manor's ground floor** (M; the riskiest for hiding; done: `research/VerticalSlice.md`, "The ground floor again"),
+   **the garden and the yard** (S-M; done: the same, "The garden and the yard again"), then **the rest of the catacombs** (M; Medium is nearly full there). The dark passages
+   stay dark for now.
+6. **Flint and steel, and guards who notice a glow** ("Later: the thief's own light" below): before the sound, because it
+   changes how the thief hides.
+7. **Package 7**, sound and music, then **package 8**, the polish.
+
+Beside the order (the owner, 2026-12-29): the light gem has the look of the duel's gauge (`feature/pvp-network`), a glass box in a
+brass frame whose coil glows; what it measures has not changed.
+
+Open: the light gem tells how lit the thief is, not whether he stands dark against something lighter (by the garden door
+it shows 0 where a guard may make him out); a gem that warns of that too would be S-M and changes the rules, so it is the
+owner's decision. Blender 5.2 LTS beside 4.5 LTS (supported until July 2027): a trial of its own after package 6, nothing
+installed without the owner's word.
+
 ### Discussed: what the engine review found (2026-12-23)
 
 The review ([`research/EngineReview.md`](research/EngineReview.md), measured at #129) is the evidence; this is what it
@@ -764,7 +795,7 @@ the engine gets only what is listed here.
 |---|---|---|---|
 | **The RTX 3060 was never measured** (1); High's budget is worked out from data sheets | The owner has no such machine (2026-12-24): High stays an estimate and Medium on the M1 Pro is the budget that counts. Measure once a PC of that class can be borrowed or a tester has one, `--perf-out` files kept | S; what it shows may cost M-L | When a machine turns up, at the latest before a release |
 | **CI took over two hours** (5); the drives drawn in software were 80-94% of the Windows test time (#131). The repository stays public (the owner, 2026-12-24): private, a month like the last would cost about 500 dollars | Done: the drives run once on Windows, in three jobs side by side; the owner's Mac stands in when GitHub has none (`AGENTS.md`) | S | Done, before package 5 |
-| **Bounce light is on only in the tavern** | On in the manor's ground floor; the first floor is left, with a playtest before and after | S per room | Ground floor done, package 5; package 6 |
+| **Bounce light is on only in the tavern** | On in the whole manor, with a playtest before and after | S per room | Done: packages 5, 6a, 6b |
 | **The fog of war paints black patches over lit fog** (9) | Done: the surface darkens, the haze in front of it stays lit (`docs/FogOfWar.md`) | S | Done, package 5 |
 | **Torch shadows are equally soft at any distance** | Softness from the distance to what casts them, as the moon's | S-M | Package 6 |
 | **Guards' cost is missing from `--perf-out`** (10) | Done: `systems_ms` (`docs/DebugTools.md`) | S | Done, package 5 |

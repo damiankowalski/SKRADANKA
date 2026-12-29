@@ -1,21 +1,23 @@
--- Picking a lock. A progress bar hangs at the lock in the scene (ui.world_rect): it is not drawn
--- on top of everything, so walls and the thief's own body can hide it, and turning the camera
--- needs care. Under it a row of letters from W, A, S, D, drawn at random, to press in order: each
+-- Picking a lock. A progress bar stands at the lock on the screen, over everything: the thief's own
+-- body and walls never hide it, and it stays near the middle when the camera turns away from the
+-- lock. Under it a row of letters from W, A, S, D, drawn at random, to press in order: each
 -- right key sets a pin; a wrong one makes the pick slip and the last pin set falls back.
--- The thief cannot walk meanwhile (W, A, S, D are the letters); E gives up.
+-- The thief cannot walk meanwhile (W, A, S, D are the letters); F gives up.
 --
 -- Started by Scripts/World/Door.lua; the thief's script calls update() every frame while busy
--- (Player:start_busy), the door calls draw().
+-- (Player:start_busy), right after his camera has moved, and update() draws it.
 
 local Noises = require("Scripts/AI/Noises")
 
 local Lockpick = {
     letters = { "W", "A", "S", "D" },
     slip_penalty = 1,  -- pins lost on a wrong key
-    bar_width = 0.5,   -- metres
-    letter_height = 0.07,
-    letter_spacing = 0.1,
-    standoff = 0.3,    -- how far out from the door it hangs (letters must not sink into the frame)
+    letter_spacing = 38, -- logical pixels between the letters' middles
+    letter_scale = 3,    -- ui.text's scale; the next letter is larger
+    next_scale = 4,
+    bar_height = 10,
+    standoff = 0.3,      -- metres out from the door: where the picking is heard, and the bar's place in the view
+    padding = 12,        -- the dark panel's margin around the bar and the letters
 }
 Lockpick.__index = Lockpick
 
@@ -24,19 +26,17 @@ function Lockpick.new(door, pins, user)
     local self = setmetatable({ door = door, sequence = {}, index = 1, done = false, slip = 0 }, Lockpick)
     for i = 1, math.max(1, pins) do self.sequence[i] = Lockpick.letters[math.random(#Lockpick.letters)] end
     self.user = user
-    -- The bar hangs a little out from the door on the thief's side.
-    self.side = 1
+    self.side = 1 -- the thief's side of the door
     if user and user:valid() then
         self.side = (user:get_position() - door:center()):dot(door:facing()) >= 0 and 1 or -1
     end
-    self.camera = scene.find("Camera")
     return self
 end
 
 function Lockpick:progress() return (self.index - 1) / #self.sequence end
 function Lockpick:current() return self.sequence[self.index] end
 
--- Where the bar hangs: above the lock, out from the door's face on the thief's side.
+-- The place in the scene: above the lock, out from the door's face on the thief's side.
 function Lockpick:anchor()
     local lock = self.door.lock and self.door.lock:valid() and self.door.lock:get_position() or (self.door:center() + vec3(0, 1, 0))
     return lock + self.door:facing() * (Lockpick.standoff * self.side) + vec3(0, 0.25, 0)
@@ -80,37 +80,41 @@ function Lockpick:update(player, dt)
     end
     local w, h = ui.width(), ui.height()
     local hint = "[W A S D] pick the lock   [F] give up"
-    ui.text(w / 2 - #hint * 6, h - 130, hint, 2, { 1, 1, 1, 0.7 }) -- low: the bar itself hangs near the middle
+    ui.text((w - ui.text_width(hint, 2)) / 2, h - 130, hint, 2, { 1, 1, 1, 0.7 }) -- low: the bar stands near the middle
+    if not self.done then self:draw() end
     return not self.done
 end
 
+-- The panel's middle on the screen: at the lock, kept near the middle (clear of the objectives and the controls);
+-- a lock behind the camera has no place on the screen, then it stands in the middle.
+function Lockpick:screen_position()
+    local w, h = ui.width(), ui.height()
+    local x, y = ui.world_to_screen(self:anchor())
+    if not x then return w * 0.5, h * 0.6 end
+    return math.max(w * 0.4, math.min(w * 0.6, x)), math.max(h * 0.35, math.min(h * 0.75, y))
+end
+
 function Lockpick:draw()
-    if self.done then return end
-    local right = self.camera and self.camera:valid() and self.camera:right() or self.door:hinge_right()
-    right = vec3(right.x, 0, right.z):normalized()
-    local at = self:anchor()
-    local width = Lockpick.bar_width
-    ui.world_rect(at, width + 0.02, 0.055, { 0.03, 0.03, 0.03, 0.85 })
-    local progress = self:progress()
-    if progress > 0 then
-        local fill = width * progress
-        ui.world_rect(at - right * ((width - fill) * 0.5), fill, 0.035, { 0.85, 0.7, 0.25, 0.95 })
-    end
-    -- The letters, centred under the bar: set ones dim, the next one bright (red after a slip).
-    local count = #self.sequence
-    local row = at - vec3(0, 0.1, 0)
+    local count, spacing, pad = #self.sequence, Lockpick.letter_spacing, Lockpick.padding
+    local x, y = self:screen_position()
+    local width, letters = count * spacing, 7 * Lockpick.next_scale -- a capital is 7 x its scale tall
+    local height = Lockpick.bar_height + pad + letters
+    local left, top = x - width / 2, y - height / 2
+    ui.rect(left - pad, top - pad, width + 2 * pad, height + 2 * pad, { 0, 0, 0, 0.65 })
+    ui.mark("lockpick", left - pad, top - pad, width + 2 * pad, height + 2 * pad)
+    ui.rect(left, top, width, Lockpick.bar_height, { 0.2, 0.2, 0.2, 0.9 })
+    ui.rect(left, top, width * self:progress(), Lockpick.bar_height, { 0.85, 0.7, 0.25, 0.95 })
+    -- The letters, centred under the bar: set ones dim, the next one large and bright (red after a slip).
+    local middle = top + Lockpick.bar_height + pad + letters / 2
     for i, letter in ipairs(self.sequence) do
-        local color
+        local color = { 0.9, 0.9, 0.9, 0.85 }
         if i < self.index then
             color = { 0.45, 0.6, 0.4, 0.8 }
         elseif i == self.index then
             color = self.slip > 0 and { 1.0, 0.25, 0.2, 1.0 } or { 1.0, 0.9, 0.35, 1.0 }
-        else
-            color = { 0.9, 0.9, 0.9, 0.85 }
         end
-        local offset = (i - (count + 1) * 0.5) * Lockpick.letter_spacing
-        local height = i == self.index and Lockpick.letter_height * 1.4 or Lockpick.letter_height
-        ui.world_text(row + right * offset, letter, height, color)
+        local scale = i == self.index and Lockpick.next_scale or Lockpick.letter_scale
+        ui.text(left + (i - 0.5) * spacing - ui.text_width(letter, scale) / 2, middle - 3.5 * scale, letter, scale, color)
     end
 end
 

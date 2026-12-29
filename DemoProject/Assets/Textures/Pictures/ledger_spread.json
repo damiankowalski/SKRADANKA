@@ -1,0 +1,24 @@
+{
+  "tool": "Tools/ArtStudio",
+  "name": "ledger_spread",
+  "source_id": "20261227-210104-df67",
+  "kind": "paper",
+  "width": 1344,
+  "height": 960,
+  "date": "2026-12-27T21:12:59",
+  "steps": [
+    {
+      "op": "generate",
+      "model": "Tongyi-MAI/Z-Image-Turbo",
+      "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+      "license": "Apache-2.0",
+      "prompt": "A medieval handwritten book lying open, photographed straight from above, filling the frame, both pages completely empty: thick uneven yellowed parchment with worn brown edges, faint stains and candle grease, a deep dark gutter between the two pages, a dark worn leather binding just showing at the edges, no lines, no ruling, no writing, no letters, soft even light.",
+      "prompt_pl": "",
+      "seed": 1502066019,
+      "steps": 9,
+      "quantize": 8,
+      "width": 1344,
+      "height": 960
+    }
+  ]
+}
