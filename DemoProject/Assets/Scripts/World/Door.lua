@@ -12,6 +12,7 @@
 --
 -- The "Lock" child marks where the lock is: the lockpicking bar stands there on the screen.
 
+local DoorLeaf = require("Scripts/Shared/DoorLeaf")
 local Noises = require("Scripts/AI/Noises")
 local Mission = require("Scripts/Mission/Mission")
 
@@ -30,9 +31,9 @@ end
 local Door = {
     Properties = {
         label = "door",
-        width = 1.2,          -- metres from the hinge to the far edge (the panel's extent along +X)
-        open_angle = 95.0,    -- degrees
-        swing_speed = 160.0,  -- degrees per second
+        width = DoorLeaf.WIDTH, -- metres from the hinge to the far edge (the panel's extent along +X)
+        open_angle = DoorLeaf.OPEN_ANGLE, -- degrees
+        swing_speed = DoorLeaf.SWING_SPEED, -- degrees per second
         locked = false,
         key = "",             -- Mission item that unlocks it ("CellarKey"); empty: no key, only picking
         key_label = "key",
@@ -47,12 +48,8 @@ local Door = {
 
 function Door:on_create()
     self.is_door = true
-    -- The yaw from where the closed panel runs (its local +X). The Euler angles may read back as
-    -- (180, 0, 180) for a leaf turned half round, whose y alone would be 0.
-    local right = self.entity:right()
-    self.base_yaw = math.deg(math.atan(-right.z, right.x))
-    self.angle = 0          -- current swing, degrees (0 = closed)
-    self.target = 0
+    self.leaf = DoorLeaf.new(self.entity, self.width, self.open_angle, self.swing_speed)
+    self.angle = 0          -- the leaf's swing now, degrees (0 = closed)
     self.npc_opened = false -- opened by an NPC, who closes it again
     self.empty_time = 0
     self.check = 0
@@ -63,24 +60,12 @@ function Door:on_create()
     self:refresh()
 end
 
-function Door:is_open() return self.target ~= 0 end
+function Door:is_open() return self.leaf.target ~= 0 end
 
--- The middle of the doorway (closed panel), on the floor.
-function Door:center()
-    return self.entity:get_position() + self:hinge_right() * (self.width * 0.5)
-end
-
--- The closed panel runs along this direction from the hinge.
-function Door:hinge_right()
-    local yaw = math.rad(self.base_yaw)
-    return vec3(math.cos(yaw), 0, -math.sin(yaw))
-end
-
--- The closed door's facing (its -Z): a positive swing moves the panel to this side.
-function Door:facing()
-    local yaw = math.rad(self.base_yaw)
-    return vec3(-math.sin(yaw), 0, -math.cos(yaw))
-end
+-- The middle of the doorway, along the closed panel from the hinge, and the closed door's facing (Scripts/Shared/DoorLeaf.lua).
+function Door:center() return self.leaf:center() end
+function Door:hinge_right() return self.leaf:along() end
+function Door:facing() return self.leaf:facing() end
 
 function Door:refresh()
     if self:is_open() then
@@ -100,12 +85,7 @@ function Door:open(who)
         self.picking:abort()
         self.picking = nil
     end
-    local away = 1
-    if who and who:valid() then
-        local side = (who:get_position() - self:center()):dot(self:facing())
-        away = side > 0 and -1 or 1
-    end
-    self.target = away * self.open_angle
+    self.leaf.target = self.leaf:away_from(who and who:valid() and who:get_position() or nil) * self.open_angle
     door_noise("DoorOpen", self:center() + vec3(0, 1, 0), who, self.open_clip)
     self:refresh()
     return true
@@ -113,7 +93,7 @@ end
 
 function Door:close(who)
     if not self:is_open() then return false end
-    self.target = 0
+    self.leaf.target = 0
     self.npc_opened = false
     self.closing_by = who
     self:refresh()
@@ -227,29 +207,26 @@ end
 
 function Door:on_update(dt)
     self:update_npcs(dt)
-    if self.angle ~= self.target then
-        local step = self.swing_speed * dt
-        local delta = self.target - self.angle
-        if math.abs(delta) <= step then
-            self.angle = self.target
-            if self.target == 0 then door_noise("DoorShut", self:center() + vec3(0, 1, 0), self.closing_by, self.shut_clip) end
-        else
-            self.angle = self.angle + (delta > 0 and step or -step)
+    if self.angle ~= self.leaf.target then
+        if self.leaf:swing(dt) and self.leaf.target == 0 then
+            door_noise("DoorShut", self:center() + vec3(0, 1, 0), self.closing_by, self.shut_clip)
         end
-        self.entity:set_rotation(vec3(0, self.base_yaw + self.angle, 0))
+        self.angle = self.leaf.angle
+        self.leaf:show()
     end
 end
 
 -- Its part of a checkpoint (Scripts/Mission/Checkpoint.lua): locked or not, and which way it stands open.
 function Door:checkpoint_save()
-    return { locked = self.locked, target = self.target, npc_opened = self.npc_opened,
+    return { locked = self.locked, target = self.leaf.target, npc_opened = self.npc_opened,
              opened_by = self.opened_by and self.opened_by:valid() and self.opened_by.id or nil }
 end
 
 function Door:checkpoint_load(data)
-    self.locked, self.target, self.angle, self.npc_opened = data.locked, data.target, data.target, data.npc_opened
+    self.locked, self.npc_opened = data.locked, data.npc_opened
+    self.leaf.target, self.leaf.angle, self.angle = data.target, data.target, data.target
     self.opened_by = data.opened_by and scene.get(data.opened_by) or nil
-    self.entity:set_rotation(vec3(0, self.base_yaw + self.angle, 0))
+    self.leaf:show()
     self:refresh()
 end
 
