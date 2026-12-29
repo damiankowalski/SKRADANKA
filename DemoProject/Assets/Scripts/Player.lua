@@ -22,11 +22,13 @@
 
 local Clips = require("Scripts/AI/Clips")
 local Compass = require("Scripts/Compass")
+local Lean = require("Scripts/Shared/Lean")
 local LightGem = require("Scripts/LightGem")
 local Mission = require("Scripts/Mission/Mission")
 local Noises = require("Scripts/AI/Noises")
 local Props = require("Scripts/AI/Props")
 local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
+local Silhouette = require("Scripts/Shared/Silhouette")
 
 local Player = {
     Properties = {
@@ -69,16 +71,8 @@ local MAX_RATE = 1.7       -- the fastest a clip plays
 
 local REACH = 2.2          -- metres: how far use (F) and the blackjack (V) reach
 
-local LEAN = 0.45          -- metres the head leans out standing (less crouched)
-local LEAN_RADIUS = 0.15   -- the head's clearance from walls while leaning
-local LEAN_SPEED = 10      -- how fast the lean eases in and out (per second)
 local CARRY_SLOWDOWN = 0.6 -- speed multiplier with a body on the shoulders
 local CARRY_CENTER = 0.8   -- metres from a fallen body's feet to its middle
-
-local STANDING = {
-    vec3(0, 1.70, 0), vec3(-0.22, 1.45, 0), vec3(0.22, 1.45, 0), vec3(0, 1.15, 0),
-    vec3(-0.2, 0.9, 0), vec3(0.2, 0.9, 0), vec3(0, 0.45, 0),
-}
 
 function Player:on_create()
     -- Yaw from the facing direction (Euler angles are ambiguous for some rotations).
@@ -150,46 +144,25 @@ function Player:update_silhouette()
     local key = string.format("%.3f %.3f", self.visual_height, self.lean)
     if key == self.silhouette_key then return end
     self.silhouette_key = key
-    local scale = self.visual_height / self.stand_height
-    local top = STANDING[1].y
-    local points = {}
-    for i, p in ipairs(STANDING) do
-        points[i] = vec3(p.x + self.lean * p.y / top, p.y * scale, p.z)
-    end
-    self.entity:set("PerceptionTarget", { SilhouettePoints = points })
+    self.entity:set("PerceptionTarget", { SilhouettePoints = Silhouette.points(self.visual_height, self.stand_height, self.lean) })
 end
 
 -- Leaning (Q left, E right, held) puts his head out past a corner: the eye he sees with (the fog of war),
 -- the camera, the silhouette guards see and the model all move sideways, square to where the camera looks.
--- Only standing or crouching still, on the ground, hands free; a movement key ends it. A wall at the side
--- stops the head at once; easing back out is gradual.
+-- Only standing or crouching still, on the ground, hands free; a movement key ends it (Scripts/Shared/Lean.lua).
 function Player:update_lean(dt, wants_to_move)
     local want = 0
     if not wants_to_move and not self.busy and not self.carrying and character.is_grounded(self.entity) then
         if self.controls.key("Q") then want = want - 1 end
         if self.controls.key("E") then want = want + 1 end
     end
-    local target = want * LEAN * self.visual_height / self.stand_height
-    if target ~= 0 then
-        local yaw = math.rad(self.yaw)
-        local side = vec3(math.cos(yaw), 0, -math.sin(yaw)) * (target > 0 and 1 or -1)
-        local eye = self.entity:get_position() + vec3(0, self.visual_height - 0.15, 0)
-        local hit = physics.spherecast(eye, side, LEAN_RADIUS, math.abs(target), self.entity)
-        if hit then target = (target > 0 and 1 or -1) * hit.distance end
-    end
-    if math.abs(target) < math.abs(self.lean) and target * self.lean >= 0 and want ~= 0 then
-        self.lean = target -- a wall: in at once
-    else
-        self.lean = self.lean + (target - self.lean) * math.min(dt * LEAN_SPEED, 1)
-    end
-    if math.abs(self.lean) < 0.005 then self.lean = 0 end
+    self.lean = Lean.update(self.lean, dt, want, self.entity, self.entity:get_position(), self.visual_height, self.stand_height, self.yaw)
     self.leaning = self.lean ~= 0
 
     if self.entity:has("FogOfWar") then self.entity:set("FogOfWar", { Lean = self.lean }) end
     if self.model and self.model_yaw then
         -- The body tilts from the feet so the head ends up self.lean to the side.
-        local tilt = math.deg(math.asin(math.max(-0.5, math.min(0.5, self.lean / math.max(self.visual_height, 0.5)))))
-        self.model:set_rotation(vec3(0, self.model_yaw, -tilt))
+        self.model:set_rotation(vec3(0, self.model_yaw, -Lean.tilt(self.lean, self.visual_height)))
     end
 end
 

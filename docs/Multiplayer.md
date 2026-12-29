@@ -101,6 +101,7 @@ What is meant to behave the same in both games is one script in `Scripts/Shared`
 of the balance and the network stay apart.
 
 * `ShoulderCamera.lua`: the camera behind the shoulder.
+* `Lean.lua`: how far a head gets out round a corner; `Silhouette.lua`: the outline others see, lower when he crouches, aside when he leans.
 
 Whoever moves code there, or changes it, runs `python3 Tools/Playtest/same.py --against <commit>`: it plays recorded input in the game for one with
 the scripts of that commit and with today's, and compares every frame to the last digit (the thief, the camera, doors, clips, sounds, the HUD).
