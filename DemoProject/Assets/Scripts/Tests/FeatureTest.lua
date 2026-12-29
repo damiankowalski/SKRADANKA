@@ -494,6 +494,8 @@ local function run(self)
     test.check(p1 == p2 and type(fall) == "number" and height > 1.7 and type(grounded) == "boolean", "character.simulate again")
     test.check(not bounce.set_state(99, 1), "bounce.set_state knows no such state")
     test.check(bounce.add_state(vec3(0, 1, 0), 1) == nil, "bounce.add_state needs open rooms")
+    for _ = 1, 30 do p1, fall, height, grounded = character.simulate(walker, p1, fall, 1.8, vec3(0, 0, 0), 1.8) end -- down to the floor
+    test.check(grounded, "character.simulate lands")
     local _, up = character.simulate(walker, p1, fall, 1.8, vec3(0, 0, 0), 1.8, 4.5)
     test.check(up > 4 and character.simulate(walker, p1, fall, 1.8, vec3(0, 0, 0), 1.8).y < 0.1, "character.simulate jumps when asked to")
     walker:destroy()

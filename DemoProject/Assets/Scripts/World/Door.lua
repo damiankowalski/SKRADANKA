@@ -49,7 +49,7 @@ local Door = {
 function Door:on_create()
     self.is_door = true
     self.leaf = DoorLeaf.new(self.entity, self.width, self.open_angle, self.swing_speed)
-    self.angle = 0          -- the leaf's swing now, degrees (0 = closed)
+    self.angle, self.target = 0, 0 -- the leaf's swing now and where to, degrees (0 = closed)
     self.npc_opened = false -- opened by an NPC, who closes it again
     self.empty_time = 0
     self.check = 0
@@ -60,7 +60,10 @@ function Door:on_create()
     self:refresh()
 end
 
-function Door:is_open() return self.leaf.target ~= 0 end
+-- Where the leaf is to swing to.
+function Door:swing_to(angle) self.target, self.leaf.target = angle, angle end
+
+function Door:is_open() return self.target ~= 0 end
 
 -- The middle of the doorway, along the closed panel from the hinge, and the closed door's facing (Scripts/Shared/DoorLeaf.lua).
 function Door:center() return self.leaf:center() end
@@ -85,7 +88,7 @@ function Door:open(who)
         self.picking:abort()
         self.picking = nil
     end
-    self.leaf.target = self.leaf:away_from(who and who:valid() and who:get_position() or nil) * self.open_angle
+    self:swing_to(self.leaf:away_from(who and who:valid() and who:get_position() or nil) * self.open_angle)
     door_noise("DoorOpen", self:center() + vec3(0, 1, 0), who, self.open_clip)
     self:refresh()
     return true
@@ -93,7 +96,7 @@ end
 
 function Door:close(who)
     if not self:is_open() then return false end
-    self.leaf.target = 0
+    self:swing_to(0)
     self.npc_opened = false
     self.closing_by = who
     self:refresh()
@@ -207,8 +210,8 @@ end
 
 function Door:on_update(dt)
     self:update_npcs(dt)
-    if self.angle ~= self.leaf.target then
-        if self.leaf:swing(dt) and self.leaf.target == 0 then
+    if self.angle ~= self.target then
+        if self.leaf:swing(dt) and self.target == 0 then
             door_noise("DoorShut", self:center() + vec3(0, 1, 0), self.closing_by, self.shut_clip)
         end
         self.angle = self.leaf.angle
@@ -218,13 +221,14 @@ end
 
 -- Its part of a checkpoint (Scripts/Mission/Checkpoint.lua): locked or not, and which way it stands open.
 function Door:checkpoint_save()
-    return { locked = self.locked, target = self.leaf.target, npc_opened = self.npc_opened,
+    return { locked = self.locked, target = self.target, npc_opened = self.npc_opened,
              opened_by = self.opened_by and self.opened_by:valid() and self.opened_by.id or nil }
 end
 
 function Door:checkpoint_load(data)
     self.locked, self.npc_opened = data.locked, data.npc_opened
-    self.leaf.target, self.leaf.angle, self.angle = data.target, data.target, data.target
+    self:swing_to(data.target)
+    self.leaf.angle, self.angle = data.target, data.target
     self.opened_by = data.opened_by and scene.get(data.opened_by) or nil
     self.leaf:show()
     self:refresh()
