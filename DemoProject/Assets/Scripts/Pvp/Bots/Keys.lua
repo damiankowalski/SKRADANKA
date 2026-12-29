@@ -1,6 +1,7 @@
 -- A bot's virtual keyboard and mouse: the functions of the input table that Scripts/Pvp/Controls.lua reads, and the two
 -- things every bot does with them, turning the view and walking a path, and what it can see. A bot sets keys, never positions, so it is bound
 -- by the same speeds and the same network as a person; it turns no faster than TURN (a person's mouse has no such limit).
+local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
 
@@ -9,6 +10,9 @@ local Keys = {}
 local TURN = 180      -- degrees a second a bot turns its view at most
 local SENSITIVITY = 0.12 -- degrees a count (Client.lua)
 local CORNER = 0.35   -- metres: a path's corner counts as reached this close
+local AT_DOOR = 1.5   -- metres: this near to a shut door on his way he opens it
+local ROUND = 0.5     -- metres: how far from an open leaf's edge he goes round it
+local STUCK = 45      -- ticks of walking without getting anywhere before he tries another way
 
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
 
@@ -52,6 +56,12 @@ end
 -- Degrees between where somebody looks and a point.
 function Keys.off(state, point)
     return math.abs(Rules.degrees(Rules.turn(state.yaw, Rules.units(Keys.yaw_to(state.position, point)) % Rules.UNITS)))
+end
+
+-- Does the way from a to b cross the way from c to d, on the floor?
+local function crosses(a, b, c, d)
+    local function side(p, q, r) return (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x) end
+    return side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0
 end
 
 -- The bot's own random numbers (xorshift32), apart from math.random.
@@ -110,10 +120,64 @@ function Keys.new(seed)
             keys.stand()
             return true
         end
-        local corner = keys.corner(view, point, 60)
+        local corner = keys.past_doors(view, keys.corner(view, point, 60))
+        corner = keys.unstick(view, corner)
         keys.look(view, Keys.yaw_to(view.own.position, corner))
         keys.go(view, corner, sprint)
         return false
+    end
+    -- Would F work a door here, and not what he is after? Then he has to go nearer to that.
+    function keys.door_wins(view) return view.world:door_first(view.own.position, view.role, view.knows) ~= nil end
+    -- The doors on his way to a corner: a shut one he opens (F), round the leaf of an open one he goes. Behind him he shuts the one he
+    -- opened, unless somebody he would rather watch is in sight. Returns where to go now.
+    function keys.past_doors(view, corner)
+        local position, doors = view.own.position, view.world.doors
+        keys.door_wait = (keys.door_wait or 0) - 1
+        local function press(i)
+            if keys.door_wait > 0 or view.world:door_first(position, view.role, view.knows) ~= i then return false end
+            keys.press("F")
+            keys.door_wait = 25
+            return true
+        end
+        for i, door in ipairs(doors.list) do
+            local offset = Keys.flat(position - door.centre)
+            if offset:length() < 3.5 then
+                local swing, target = Doors.at(view.doors, i)
+                local jamb = door.hinge + door.along * door.width
+                local through = crosses(position, corner + (corner - position) * 0.05, door.hinge, jamb)
+                if through and target == 0 and offset:length() < AT_DOOR then
+                    if press(i) then keys.opened, keys.opened_side = i, offset:dot(door.facing) > 0 end
+                elseif keys.opened == i and not through and target ~= 0 and (offset:dot(door.facing) > 0) ~= keys.opened_side
+                    and offset:length() > 1.0 and (view.role == "thief" or not Keys.sees(view, 180)) then
+                    if press(i) then keys.opened = nil end
+                elseif swing ~= 0 then
+                    local tip = doors:tip(i, swing)
+                    local out = (tip - door.hinge):normalized()
+                    if crosses(position, corner, door.hinge, tip + out * (ROUND - 0.1)) then return tip + out * ROUND end
+                end
+            elseif keys.opened == i and offset:length() > 3 then
+                keys.opened = nil -- too late
+            end
+        end
+        return corner
+    end
+
+    -- He walks and gets nowhere (a leaf against the other one, a corner): a few steps some other way, then a new path.
+    function keys.unstick(view, corner)
+        local position = view.own.position
+        if not keys.was or keys.was:distance(position) > 0.25 then keys.was, keys.was_tick = position, view.tick end
+        if keys.aside then
+            if view.tick < keys.aside_until then return keys.aside end
+            keys.aside, keys.path, keys.was = nil, nil, nil
+        elseif view.tick - (keys.was_tick or view.tick) > STUCK and view.tick - keys.was_tick < 4 * STUCK then
+            local angle = keys.random() * 2 * math.pi
+            keys.aside, keys.aside_until = position + vec3(math.sin(angle), 0, math.cos(angle)) * 1.5, view.tick + 25
+            keys.stuck = (keys.stuck or 0) + 1
+            return keys.aside
+        elseif view.tick - (keys.was_tick or view.tick) >= 4 * STUCK then
+            keys.was = nil -- he stood somewhere meanwhile, on purpose
+        end
+        return corner
     end
     function keys.stand() keys.held = {} end
     -- C pressed when he is not yet as he should be (not again before the server had the time to answer).

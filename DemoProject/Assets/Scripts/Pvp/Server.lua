@@ -16,6 +16,7 @@
 --
 -- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, blow_rewind (0: judge by
 -- the present), spawn_guard and spawn_thief ("x z yaw", for tests).
+local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -36,6 +37,8 @@ local GOODBYE_TIME = 1        -- with matches: seconds the last result is up bef
 local LOOK_EVERY = 6          -- ticks between looks at what the guard sees is gone
 local LOOK_FAR, LOOK_WIDE = 25, 50 -- metres, and degrees either side: about what his screen shows
 local LIGHTS_EVERY = 12       -- ticks between looks at whether he can see that a light has changed
+local DOORS_EVERY = 6         -- ticks between looks at whether he can see that a door has moved
+local DOOR_NEAR = 3           -- metres: and this near to a doorway he always knows, for he may walk into the leaf
 local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
 local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
@@ -51,7 +54,7 @@ function Server.new(world, send)
         rewind = Rules.rewind(),
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time),
-        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0,
+        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
 end
@@ -65,6 +68,7 @@ function Server:reset(player)
     player.marks_told, player.mark_at = {}, 0
     player.steps, player.steps_until, player.step_noise = Steps.new(self.world.entities[player.role], player.role), 0, 0
     player.lights, player.broken = self.world.light.on, self.broken -- as far as he knows
+    player.doors, player.spent = self.doors, false
 end
 
 -- ---------------------------------------------------------------------------------------------- the match
@@ -92,6 +96,7 @@ function Server:start_round()
     self.frozen_until, self.was = NEVER, { guard = {}, thief = {} }
     self.marks, self.gone, self.gone_seen, self.loot, self.broken = {}, 0, 0, {}, 0
     self.world.light:set(self.world.light.all)
+    self.doors, self.door_by = self.world.doors.all_shut, {}
     self.sight:forget()
     local open = 0
     for _, i in ipairs(draw(Rules.stashes_open, Protocol.STASHES)) do open = open | 1 << (i - 1) end
@@ -213,6 +218,9 @@ end
 function Server:take_inputs(player, first, inputs)
     local newest = first + #inputs - 1
     if not player.next then player.next, player.newest = newest, newest end
+    -- He is so far ahead that all he sends would be thrown away, and nothing else is coming: the count goes on from there. Without
+    -- this he would stand for good, and be told that he is late (after a stall in which he skipped ahead too often).
+    if newest > player.next + MAX_AHEAD and player.silent > REPEAT_TICKS then player.next, player.newest, player.inputs = newest, newest, {} end
     for i, input in ipairs(inputs) do
         local seq = first + i - 1
         if seq >= player.next and seq <= player.next + MAX_AHEAD then
@@ -390,10 +398,11 @@ end
 -- What somebody hears of a sound: the engine's hearing, the same for both, less what his own steps drown. He is told how it
 -- sounds and from which side it comes, round a corner from the opening, never where it was made. maker: the role of who made it.
 function Server:sound(name, position, maker, loudness)
-    loudness = loudness or Rules.noise[name]
+    loudness = loudness or Rules.noise[name] or name == "doorOpen" and Doors.OPEN_NOISE or name == "doorShut" and Doors.SHUT_NOISE
     for role, player in pairs(self.players) do
         local own = role == maker
-        if self.tick >= player.effects.stun_until and not (own and name:sub(1, 4) == "step") then
+        -- His own steps and the creak of a door he opens are played by his own client the moment he does it.
+        if self.tick >= player.effects.stun_until and not (own and (name:sub(1, 4) == "step" or name == "doorOpen")) then
             local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
@@ -521,6 +530,57 @@ function Server:see_lights(player)
     end
 end
 
+-- ---------------------------------------------------------------------------------------------- doors
+
+-- F pressed at a door, by the doors as he knows them. Within a moment of the other one's hand on it a press does nothing, so that
+-- two who reach for it together do not undo each other's.
+function Server:use_door(player, i)
+    player.spent = true
+    local last = self.door_by[i]
+    if last and last.role ~= player.role and self.tick - last.tick < Rules.ticks(Rules.door_wait) then return end
+    local was_shut = Doors.at(self.doors, i) == 0
+    self.door_by[i] = { role = player.role, tick = self.tick }
+    self.doors = self.world.doors:work(self.doors, i, player.state.position)
+    player.doors = Doors.copy(player.doors, self.doors, i)
+    if was_shut then self:sound("doorOpen", self.world.doors.list[i].centre + vec3(0, 1, 0), player.role) end
+    local _, target = Doors.at(self.doors, i)
+    playtest.record({ type = "door", round = self.round, tick = self.tick, by = player.role, door = i, open = target ~= 0 })
+end
+
+-- The one true state of the doors a tick later, and what each player knows of it: a door he has not seen move goes on in his
+-- mind as he left it.
+function Server:step_doors()
+    local doors, bodies, fell = self.world.doors, {}, nil
+    for _, player in pairs(self.players) do bodies[#bodies + 1] = player.state.position end
+    self.doors, fell = doors:step(self.doors, bodies)
+    doors:pose(self.doors)
+    doors:light()
+    for _, i in ipairs(fell or {}) do
+        self:sound("doorShut", doors.list[i].centre + vec3(0, 1, 0), self.door_by[i] and self.door_by[i].role)
+    end
+    for _, player in pairs(self.players) do
+        local before = player.doors
+        player.doors = doors:step(before, {})
+        if player.doors ~= self.doors then self:see_doors(player) end
+    end
+end
+
+function Server:see_doors(player)
+    local asleep = self.tick < player.effects.stun_until
+    for i, door in ipairs(self.world.doors.list) do
+        if player.doors:byte(i) ~= self.doors:byte(i) and (door.centre:distance(player.state.position) < DOOR_NEAR
+            or not asleep and (self.tick + i) % DOORS_EVERY == 0 and self.sight:notices_door(player, i, self.doors, player.doors)) then
+            player.doors = Doors.copy(player.doors, self.doors, i)
+        end
+    end
+end
+
+-- What a player knows of the things F is for (World:door_first).
+function Server:knows(player)
+    return { doors = player.doors, lights = player.lights, broken = player.broken, gone = self.gone, loot = self.loot,
+        private = player.role == "thief" and self.thief or nil }
+end
+
 -- ---------------------------------------------------------------------------------------------- loot
 
 function Server:place_of(i)
@@ -580,14 +640,28 @@ function Server:step()
     self.phase_time = self.phase_time + Rules.TICK
     local frozen = self.tick < self.frozen_until
     local playing = self.phase == "playing" and not frozen
-    local blows, used, held, held_at = {}, {}, {}, {}
-    for _, role in ipairs(Protocol.ROLES) do
+    local blows, used, held, held_at, inputs = {}, {}, {}, {}, {}
+    for _, role in ipairs(Protocol.ROLES) do -- first the doors, then the two among them
         local player = self.players[role]
         if player then
             local input = self:view_of(player, self:next_input(player))
+            inputs[role] = input
+            local use = input.buttons & Protocol.USE ~= 0
+            if not use and player.silent <= REPEAT_TICKS then player.spent = false end
+            if use and playing and not player.using and self.tick >= player.effects.stun_until and player.state.grounded ~= false then
+                local door = self.world:door_first(player.state.position, role, self:knows(player))
+                if door then self:use_door(player, door) end
+            end
+        end
+    end
+    self:step_doors()
+    for _, role in ipairs(Protocol.ROLES) do
+        local player = self.players[role]
+        if player then
+            local input = inputs[role]
             local use = input.buttons & Protocol.USE ~= 0
             local awake = self.tick >= player.effects.stun_until
-            if use and playing and awake and player.state.grounded ~= false then -- not in the air
+            if use and playing and awake and not player.spent and player.state.grounded ~= false then -- not in the air
                 held[role], held_at[role] = self.world:held_for(player.state.position, role, player.lights, player.broken, role == "thief" and self.thief or nil)
             end
             local before = player.state.position
@@ -600,7 +674,7 @@ function Server:step()
                 and not held[role] then
                 blows[role] = input
             end
-            used[role] = use and not player.using and awake
+            used[role] = use and not player.using and awake and not player.spent
             -- Nothing is heard of him for a while: what he holds is unknown, not let go. A press is still one when he is back, and
             -- what he was at waits for him.
             local quiet = player.silent > REPEAT_TICKS
@@ -703,7 +777,7 @@ function Server:send_snapshots()
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,
             frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
             lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(Rules.torch_time))),
-            ack = player.ack, margin = player.margin, own = player.state, pause = player.pause, blows = player.blows, effects = player.effects,
+            doors = player.doors, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
                 pose = self:pose(OTHER[role]), blows = rival.blows } or nil,
             private = role == "thief" and self:private(player) or nil,

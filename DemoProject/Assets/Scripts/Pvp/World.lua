@@ -1,5 +1,6 @@
 -- The duel's map as both ends know it: who stands in for the players, where they start, the main targets, the stashes, the
 -- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab).
+local Doors = require("Scripts/Pvp/Doors")
 local Light = require("Scripts/Pvp/Light")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -56,7 +57,9 @@ function World.new()
     if #world.exits == 0 or #world.spots < Protocol.LOOT or #world.spots > 255 then
         error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
     end
-    world.light = Light.new()
+    world.doors = Doors.new()
+    if #world.doors.list ~= Protocol.DOORS then error("the scene needs Door1 to Door" .. Protocol.DOORS) end
+    world.light = Light.new(world.doors)
     return world
 end
 
@@ -81,6 +84,43 @@ function World:reaches(position, place)
     local offset = place.position - position
     if vec3(offset.x, 0, offset.z):length() > Rules.use_reach or math.abs(offset.y) > 2 then return false end
     return self:clear(position + vec3(0, 1.2, 0), place.position + vec3(0, 0.35, 0), place.entity)
+end
+
+-- The door he can work where he stands, the way he knows them: the nearest, by its doorway or by its leaf. And how far away.
+function World:door_for(position, state)
+    local best, nearest = nil, math.huge
+    for i, door in ipairs(self.doors.list) do
+        local offset = door.centre - position
+        if Light.flat(offset):length() < Rules.door_reach + door.width and math.abs(offset.y) <= 2 then
+            local leaf = (door.hinge + self.doors:tip(i, (Doors.at(state, i)))) * 0.5
+            for _, point in ipairs({ door.centre, leaf }) do
+                local distance = Light.flat(point - position):length()
+                if distance < nearest and distance <= Rules.door_reach
+                    and self:clear(position + vec3(0, 1.2, 0), point + vec3(0, 1.2, 0), door.panel) then
+                    best, nearest = i, distance
+                end
+            end
+        end
+    end
+    return best, nearest
+end
+
+-- The door that F would work: one that is nearer than anything else F does there. know: { doors, lights, broken, gone, loot,
+-- private (the thief's) }, as he knows them; both ends ask, and must agree.
+function World:door_first(position, role, know)
+    local i, distance = self:door_for(position, know.doors)
+    if not i then return nil end
+    local function nearer(place) return place and Light.flat(place.position - position):length() < distance end
+    local _, _, light = self:light_for(position, role, know.lights, know.broken)
+    if light and light < distance then return nil end
+    if role == "thief" and know.private then
+        local private = know.private
+        local thing = self:thing_for(position, know.gone, know.loot, private.carried)
+        if thing and nearer(thing <= Protocol.TARGETS and self.targets[thing] or self.spots[know.loot[thing - Protocol.TARGETS].spot]) then return nil end
+        local stash, exit = self:stash_for(position, private), self:exit_for(position)
+        if nearer(stash and self.stashes[stash]) or nearer(exit and self.exits[exit]) then return nil end
+    end
+    return i
 end
 
 -- The stash the thief may use where he stands; nil: none, or nothing to put there. Both ends ask, and must agree: he stands
@@ -110,7 +150,7 @@ function World:light_for(position, role, lights, broken)
             end
         end
     end
-    return kind, best
+    return kind, best, nearest
 end
 
 -- What he does with F held, standing still: "stash" or "torch", and which. Both ends ask, and must agree (Move.how).

@@ -42,6 +42,7 @@ local Rules = {
     escape_bonus = 200,       -- for getting out when at least one ordered target is out or stashed
     loot = { { value = 10, count = 8 }, { value = 20, count = 6 }, { value = 30, count = 4 }, { value = 40, count = 2 } }, -- 400
     use_reach = 1.6,          -- metres to a thing, a stash or an exit
+    door_reach = 1.8,         -- to a door: far enough to shut it without standing in the leaf's way
     stashes_open = 2,         -- of the four, each good for one use
     stash_time = 3,           -- seconds of standing with F held
 
@@ -49,6 +50,7 @@ local Rules = {
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
     noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3 },
+    door_wait = 0.3,          -- seconds after one player worked a door in which the other one's press does nothing
     guard_noise = 1,          -- his boots are this much louder than the thief's at the same gait (which: Scripts/AI/Noises.lua)
     masking = 0.3,            -- one's own step hides this part of its loudness from what comes from elsewhere...
     masking_time = 0.4,       -- ...for this many seconds

@@ -24,6 +24,7 @@ local SOUNDS = {
     take = { { "Audio/Footstep_Soft.wav", 0.8 } },
     stash = { { "Audio/Coins.wav", 0.8 } },
 }
+for name, noise in pairs({ doorOpen = Noises.sounds.DoorOpen, doorShut = Noises.sounds.DoorShut }) do SOUNDS[name] = { { noise.clip, 1.0 } } end
 for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material] = { { clips, 1.0 } } end
 
 -- How loud what is heard at a level plays (0 to 1), and what a wall or a corner leaves of it (Hz; 0: all).

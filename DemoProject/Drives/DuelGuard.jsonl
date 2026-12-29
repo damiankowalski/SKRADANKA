@@ -13,6 +13,32 @@
 {"expect": "return client.snapshot.effects.slow_until > client.snapshot.tick and blood() == 0", "message": "from three metres it misses, and slows him"}
 {"screenshot": "out/duel/drive/guard-2-missed.png"}
 {"wait": 1.2}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
+{"wait": 0.5}
+{"expect": "return client.state.lean > 0.4 and client.snapshot.own.lean > 0.4 or 'lean ' .. client.state.lean", "message": "E held leans right, and the server knows"}
+{"screenshot": "out/duel/drive/guard-2a-lean.png"}
+{"expect": "return hands()"}
+{"wait": 0.5}
+{"expect": "return client.state.lean == 0", "message": "let go, he stands straight"}
+{"expect": "high = 0 local own = client.state.position.y return own < 0.05"}
+{"press": "Space"}
+{"until": "high = math.max(high, client.state.position.y) return high > 0.9 and client.state.grounded", "seconds": 3, "message": "Space jumps nearly a metre, and he lands"}
+{"expect": "Doors = require('Scripts/Pvp/Doors') door = client.world.doors.list[2] function swing() return (Doors.at(client.state.doors, 2)) end start = client.world.spawns.guard.position return walk(door.centre.x, door.centre.z + 1.2)"}
+{"until": "return there", "seconds": 20, "message": "to the courtyard's door"}
+{"expect": "hands() client.yaw = 0 return swing() == 0"}
+{"wait": 0.4}
+{"screenshot": "out/duel/drive/guard-2b-shut.png"}
+{"press": "F"}
+{"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "F opens it, away from him"}
+{"wait": 0.4}
+{"screenshot": "out/duel/drive/guard-2c-open.png"}
+{"expect": "return Doors.at(client.snapshot.own.doors, 2) ~= 0", "message": "the server says so too"}
+{"press": "F"}
+{"until": "return swing() == 0", "seconds": 2, "message": "and shuts it"}
+{"expect": "return walk(start.x, start.z)"}
+{"until": "return there", "seconds": 20, "message": "back"}
+{"expect": "hands() local d = client.rival.position - client.state.position client.yaw = math.deg(math.atan(-d.x, -d.z)) return gap() > 2.3 and gap() < 3.7 or 'gap ' .. gap()"}
+{"wait": 0.4}
 {"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function() k.held = { W = gap() > 0.95 } there = gap() <= 0.95 end client.controls.source = k return true"}
 {"until": "return there", "seconds": 8, "message": "W, up to him"}
 {"expect": "return hands()"}

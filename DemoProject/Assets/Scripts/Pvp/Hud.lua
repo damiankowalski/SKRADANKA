@@ -1,5 +1,6 @@
 -- What a player reads on his screen: the time, what he himself carries, knows and suffers, and what F or the left mouse
 -- button would do where he stands. Nothing about the other one, and no word of a theft.
+local Doors = require("Scripts/Pvp/Doors")
 local LightGem = require("Scripts/LightGem")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -13,8 +14,8 @@ local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local MOVES = "WASD move   Shift run   Alt+Shift sprint   C crouch   Space jump   Q / E lean, standing still   "
 local KEYS = {
-    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword   F: switch   hold F: light a torch" },
-    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   F: take, leave, switch   hold F: stash, put out" },
+    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword   F: door, switch   hold F: light a torch" },
+    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   F: door, take, leave, switch   hold F: stash, put out" },
 }
 
 -- Text with a dark edge, to be read over a wall in full light as over the dark.
@@ -51,6 +52,15 @@ local function progress(part)
     local w = 220
     ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w, 10, SHADE)
     ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w * part, 10, GOLD)
+end
+
+-- What F does to a door here.
+local function door_prompt(client, position)
+    if client.snapshot.working > 0 then return nil end
+    local i = client.world:door_first(position, client.role, client:knows(client.state.doors))
+    if not i then return nil end
+    local _, target = Doors.at(client.state.doors, i)
+    return target == 0 and "[F] open the door" or "[F] close the door"
 end
 
 -- What F does to a light here.
@@ -92,11 +102,13 @@ local function draw_thief(client, shown)
     for _, exit in ipairs(world.exits) do sign(exit, "Exit", BLUE, position) end
     if s.phase ~= "playing" or client:is_frozen(client.seq) then return end
     local prompt
-    local light = light_prompt(client, position)
+    local light, door = light_prompt(client, position), door_prompt(client, position)
     local thing = world:thing_for(position, s.gone, client.loot or {}, private.carried)
     if private.stashing > 0 then
         progress(private.stashing / 255)
         prompt = "Hiding it all"
+    elseif door then
+        prompt = door
     elseif thing then
         prompt = "[F] take " .. (thing <= Protocol.TARGETS and world.TARGETS[thing] or "loot worth " .. client.loot[thing - Protocol.TARGETS].value)
     elseif world:stash_for(position, private) then
@@ -111,7 +123,7 @@ end
 
 local function draw_guard(client, shown)
     local s = client.snapshot
-    local light = s.phase == "playing" and not client:is_frozen(client.seq) and light_prompt(client, shown.position)
+    local light = s.phase == "playing" and not client:is_frozen(client.seq) and (door_prompt(client, shown.position) or light_prompt(client, shown.position))
     if light then say(light, GOLD, ui.height() / 2 + 40) end
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
     if client.rival and not client.hidden and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then

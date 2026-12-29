@@ -28,6 +28,18 @@
 {"expect": "return client.state.height < 1.3", "message": "C crouches"}
 {"screenshot": "out/duel/drive/thief-3-crouch.png"}
 {"press": "C"}
+{"wait": 0.4}
+{"expect": "hands = hands or function() client.controls.source = input there = false return true end return true"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
+{"wait": 0.5}
+{"expect": "return client.state.lean > 0.4 and client.snapshot.own.lean > 0.4 or 'lean ' .. client.state.lean", "message": "E held leans right, and the server knows"}
+{"screenshot": "out/duel/drive/thief-3a-lean.png"}
+{"expect": "return hands()"}
+{"wait": 0.5}
+{"expect": "return client.state.lean == 0", "message": "let go, he stands straight"}
+{"expect": "high = 0 local own = client.state.position.y return own < 0.05"}
+{"press": "Space"}
+{"until": "high = math.max(high, client.state.position.y) return high > 0.9 and client.state.grounded", "seconds": 3, "message": "Space jumps nearly a metre, and he lands"}
 {"move": [100, 400]}
 {"wait": 0.3}
 {"expect": "R = require('Scripts/Pvp/Rules') function mark() yaw, pitch = client.yaw, client.pitch return true end function camera_yaw() local f = scene.find('Camera'):forward() return math.deg(math.atan(-f.x, -f.z)) end function off(a, b) return math.abs((a - b + 180) % 360 - 180) end return mark()", "message": "the mouse at rest"}
@@ -50,6 +62,18 @@
 {"press": "T"}
 {"frames": 2}
 {"expect": "return mark()"}
+{"expect": "Doors = require('Scripts/Pvp/Doors') door = client.world.doors.list[5] function swing() return (Doors.at(client.state.doors, 5)) end return walk(door.centre.x + 1.2, door.centre.z)"}
+{"until": "return there", "seconds": 20, "message": "to the chapel's door"}
+{"expect": "hands() client.yaw = 90 return swing() == 0"}
+{"wait": 0.4}
+{"screenshot": "out/duel/drive/thief-5a-shut.png"}
+{"press": "F"}
+{"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "F opens it, away from him"}
+{"wait": 0.4}
+{"screenshot": "out/duel/drive/thief-5b-open.png"}
+{"expect": "return Doors.at(client.snapshot.own.doors, 5) ~= 0", "message": "the server says so too"}
+{"press": "F"}
+{"until": "return swing() == 0", "seconds": 2, "message": "and shuts it"}
 {"expect": "torch = client.world.light.list[7] return walk(torch.position.x + 1, torch.position.z)"}
 {"until": "return there", "seconds": 15, "message": "to the torch"}
 {"expect": "hands() client.yaw = 90 return true"}
@@ -66,7 +90,7 @@
 {"expect": "return client.glow == 0 or 'glow ' .. client.glow", "message": "in the dark the gauge is out"}
 {"screenshot": "out/duel/drive/thief-7-target.png"}
 {"press": "F"}
-{"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "E takes it"}
+{"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "F takes it"}
 {"expect": "stash = nil for i, place in ipairs(client.world.stashes) do if client.snapshot.private.open & 1 << (i - 1) ~= 0 and (not stash or nav.distance(client.state.position, nav.closest_point(place.position, 2)) < nav.distance(client.state.position, nav.closest_point(stash, 2))) then stash = place.position end end local at = nav.closest_point(stash, 2) return walk(at.x, at.z)", "message": "the nearer open stash"}
 {"until": "return there", "seconds": 25, "message": "he is there"}
 {"expect": "return hands()"}
@@ -95,7 +119,7 @@
 {"until": "return there", "seconds": 20, "message": "to the exit"}
 {"expect": "return hands()"}
 {"press": "F"}
-{"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "E at the exit ends the round"}
+{"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "F at the exit ends the round"}
 {"wait": 0.5}
 {"screenshot": "out/duel/drive/thief-A-over.png"}
 {"expect": "return client.result == nil and client.snapshot.private.stashed == 0 and client.last_result == nil", "message": "and no word of what it was worth"}

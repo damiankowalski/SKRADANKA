@@ -1,6 +1,7 @@
 -- What a player's character could see, for the server to decide what he is told (docs/Multiplayer.md, "Who sees whom"). From
 -- the character, not from the camera behind him, and all round, since a mouse turns the view faster than the network answers.
 -- Where in doubt he is told: a rival whom a person could see must never be missing from the picture.
+local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
 local Silhouette = require("Scripts/Shared/Silhouette")
@@ -106,18 +107,43 @@ end
 -- Nobody has seen anybody yet: a new round.
 function Sight:forget() self.until_tick = { guard = 0, thief = 0 } end
 
--- Can he see, or could he a few steps from here, whether a light burns: the light itself, or what it falls on?
-function Sight:notices(player, i)
-    local light, eye = self.light.list[i], eye_of(player.state)
+-- An eye, and where it could be a few steps from here.
+function Sight:steps_from(eye)
     local eyes = { eye }
     for k = 0, 7 do
         local to = eye + vec3(math.sin(k * math.pi / 4), 0, math.cos(k * math.pi / 4)) * STEP_IN
         if self.world:clear(eye, to) then eyes[#eyes + 1] = to end
     end
-    for _, from in ipairs(eyes) do
+    return eyes
+end
+
+-- Can he see, or could he a few steps from here, whether a light burns: the light itself, or what it falls on?
+function Sight:notices(player, i)
+    local light = self.light.list[i]
+    for _, from in ipairs(self:steps_from(eye_of(player.state))) do
         if self.world:clear(from, light.position + vec3(0, 1.7, 0), light.entity) then return true end
         for _, at in ipairs(self.light:places(i)) do
             if self.world:clear(from, at) then return true end
+        end
+    end
+    return false
+end
+
+-- Could he see, or a few steps from here, that a door stands otherwise than he knows? Looked for at the doorway, at the leaf
+-- where it is and where he thinks it is, whatever the light: where in doubt he is told.
+function Sight:notices_door(player, i, state, known)
+    local doors, eye = self.world.doors, Move.eye(player.state)
+    local door = doors.list[i]
+    local eyes, points = self:steps_from(eye), { door.centre }
+    for _, swing in ipairs({ (Doors.at(state, i)), (Doors.at(known, i)) }) do
+        local tip = doors:tip(i, swing)
+        points[#points + 1], points[#points + 2] = tip, (door.hinge + tip) * 0.5
+    end
+    for _, from in ipairs(eyes) do
+        for _, point in ipairs(points) do
+            for _, up in ipairs({ 0.4, 1.2, 2.0 }) do
+                if self.world:clear(from, point + vec3(0, up, 0), door.panel) then return true end
+            end
         end
     end
     return false

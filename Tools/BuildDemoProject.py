@@ -829,15 +829,16 @@ def door_variant(width, locked=False, back=False):
 
 
 def add_door(doc, name, hinge, yaw, width=1.2, height=2.2, label="door", locked=False, key="", key_label="key", pins=6,
-             back=False):
+             back=False, script=True):
     """A hinged door (Scripts/World/Door.lua) standing at its hinge; the closed panel runs along the
     entity's +X. The panel is a plank door from PropGen (door_variant), its front facing the entity's -Z
     (`back`: the second leaf of a pair, turned half round, keeps its front on the same side as the first),
     fitted to the leaf; it is kinematic (the navmesh runs through the doorway) and lets sound through muffled
-    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar stands."""
-    door = doc.add(name, Transform=transform(hinge, rotation=(0, yaw, 0)),
-                   Script={"Script": "Scripts/World/Door.lua", "Properties": {
-                       "label": label, "width": width, "locked": locked, "key": key, "key_label": key_label, "pins": pins}})
+    (Surface.SoundLoss). The Lock child marks the ring pull, where the lockpicking bar stands. Without `script` another
+    one moves it (the duel's, Scripts/Pvp/Doors.lua)."""
+    components = {"Script": {"Script": "Scripts/World/Door.lua", "Properties": {
+        "label": label, "width": width, "locked": locked, "key": key, "key_label": key_label, "pins": pins}}} if script else {}
+    door = doc.add(name, Transform=transform(hinge, rotation=(0, yaw, 0)), **components)
     variant = door_variant(width, locked, back)
     provenance = prop_provenance("door", variant)
     size = [high - low for low, high in zip(provenance["bounds"]["min"], provenance["bounds"]["max"])]
@@ -1218,6 +1219,9 @@ def build_ai_lab():
 DUEL_TORCHES = ((3.6, -15.2, 7.0), (-19.0, -4.9, 6.0), (-6.6, 0.3, 6.0), (6.9, -2.6, 5.0), (-14.0, 6.4, 5.5), (-10.9, 15.2, 5.0), (13.0, 6.4, 7.5))
 DUEL_LAMPS = ((-13.5, -15.0, 6.5, -7.72, -11.3, 90), (14.0, -6.4, 6.5, 7.72, -10.3, -90), (12.5, 4.6, 6.5, 7.72, 3.8, -90),
               (-2.5, 6.4, 7.5, 1.3, 5.72, 180), (-9.4, 2.9, 5.5, -7.72, 0.2, 90))
+# The doorways that have a door (x, z), Door1 to Door6 in this order; the others stand open. Every room keeps an open way in.
+DUEL_DOORS = ((-7.5, 3.0), (4.4, -5.5), (17.0, -5.5), (-12.0, 5.5), (7.5, 8.6), (-17.0, -5.5))
+DUEL_DOOR_WIDTH, DUEL_DOOR_HEIGHT = 1.4, 2.2
 DUEL_BOUNCE = 0.6  # the share of light the walls and floors give back: pale plaster
 DUEL_REACH, DUEL_TORCH, DUEL_LAMP = 1.1, 32.0, 28.0  # the ranges above times this; how strong they burn
 DUEL_FLOOR = (0.42, 0.4, 0.36)
@@ -1226,7 +1230,7 @@ DUEL_BLACK = 0.05  # darker than this is black (Environment.BlackFloor)
 
 def build_duel_lab():
     """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
-    neighbours joined by a doorway that does not face the next one. Only the torches and the lamps give light, straight and
+    neighbours joined by a doorway that does not face the next one, six of them with a door. Only the torches and the lamps give light, straight and
     off the walls (Room, Open), and what they do not reach is black (BlackFloor). Not the game's map: the place to play the rules.
     Scripts/Pvp/World.lua finds its places by their names."""
     doc = Document("PenumbraScene")
@@ -1255,13 +1259,19 @@ def build_duel_lab():
     def wall_with_doors(fixed, start, end, doors, along_x, colour):
         at = start
         for middle in list(doors) + [None]:
-            stop = end if middle is None else middle - door / 2
+            place = (middle, fixed) if along_x else (fixed, middle)
+            shut = place in DUEL_DOORS
+            wide, above = (DUEL_DOOR_WIDTH, height - DUEL_DOOR_HEIGHT) if shut else (door, 0.5)
+            stop = end if middle is None else middle - wide / 2
             wall(*((at, fixed, stop, fixed) if along_x else (fixed, at, fixed, stop)), colour)
             if middle is not None:
-                box(doc, f"Lintel{count}", (middle, height - 0.25, fixed) if along_x else (fixed, height - 0.25, middle),
-                    (door, 0.5, thick) if along_x else (thick, 0.5, door), colour)
-                at = middle + door / 2
-                doorways.append((middle, fixed, True) if along_x else (fixed, middle, False))
+                box(doc, f"Lintel{count}", (middle, height - above / 2, fixed) if along_x else (fixed, height - above / 2, middle),
+                    (wide, above, thick) if along_x else (thick, above, wide), colour)
+                at = middle + wide / 2
+                doorways.append((*place, along_x, wide))
+                if shut:
+                    add_door(doc, f"Door{DUEL_DOORS.index(place) + 1}", (stop, 0, fixed) if along_x else (fixed, 0, stop), 0 if along_x else -90,
+                             width=DUEL_DOOR_WIDTH, height=DUEL_DOOR_HEIGHT, script=False)
 
     for z in (north, south):
         wall(west, z, east, z, stone)
@@ -1321,11 +1331,11 @@ def build_duel_lab():
 
     # Faint landmarks, so that the dark can be walked: a stud of dim glass low on either side of every doorway, on both faces of
     # the wall. They light nothing.
-    for i, (x, z, along_x) in enumerate(doorways):
+    for i, (x, z, along_x, wide) in enumerate(doorways):
         doc.add(f"Doorway{i + 1}", Transform=transform((x, height - 0.25, z), rotation=(0, 0 if along_x else 90, 0)))
         for side in (-1, 1):
             for face in (-1, 1):
-                along, across = side * (door / 2 + 0.12), face * (thick / 2 + 0.01)
+                along, across = side * (wide / 2 + 0.12), face * (thick / 2 + 0.01)
                 at = (x + along, 0.3, z + across) if along_x else (x + across, 0.3, z + along)
                 doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.06, 0.06, 0.03) if along_x else (0.03, 0.06, 0.06)),
                         Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.1, 0.1, 0.1), emissive=0.2, emissive_color=(0.55, 0.75, 1.0)))

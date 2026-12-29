@@ -25,8 +25,9 @@ function Light.source(entity)
     return nil
 end
 
-function Light.new()
-    local self = setmetatable({ list = {}, on = 0, broken = 0 }, Light)
+-- doors: Doors.lua's, which let light through or not.
+function Light.new(doors)
+    local self = setmetatable({ list = {}, on = 0, broken = 0, doors = doors }, Light)
     for _, kind in ipairs({ "Torch", "Lamp" }) do
         for i = 1, Light.MOST do
             local entity = scene.find(kind .. i)
@@ -88,10 +89,16 @@ function Light:alone(i, position)
 end
 
 -- Places that show whether a light burns, spread over all it reaches, straight or off the walls: a hand above the floor and at
--- a man's chest.
+-- a man's chest. With every door open: what a shut one keeps from him now, he cannot see from here either.
 function Light:places(i)
     self.lit_places = self.lit_places or {}
-    if self.lit_places[i] then return self.lit_places[i] end
+    if not self.lit_places[i] then
+        self.lit_places[i] = self.doors and self.doors:while_open(function() return self:find_places(i) end) or self:find_places(i)
+    end
+    return self.lit_places[i]
+end
+
+function Light:find_places(i)
     local all, spread, from = {}, {}, self.list[i].position
     for x = -SPILL, SPILL, 1 do
         for z = -SPILL, SPILL, 1 do
@@ -110,12 +117,12 @@ function Light:places(i)
         spread[#spread + 1] = chosen
         for k, at in ipairs(all) do gaps[k] = math.min(gaps[k], at:distance(chosen)) end
     end
-    self.lit_places[i] = spread
     return spread
 end
 
 -- Finds them for one light more: a light a frame before the match, not all at once in it.
 function Light:prepare()
+    if self.doors and not self.doors:prepare() then return end
     self.prepared = self.prepared or 0
     if self.prepared < #self.list then
         self.prepared = self.prepared + 1

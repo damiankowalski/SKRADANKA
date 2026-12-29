@@ -86,6 +86,11 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   is without his senses, or has F held at something; slowed, he goes half as far. In the air F does nothing, a sword reaches him, and he bleeds
   only once down. A landing makes 1 of noise for every m/s he fell and never less than the step he would have made (the guard 1 more), so
   hopping is no quieter than running. Tables (0.8 m) can be jumped on; the covers are 2.2 m, higher than a jump from a table.
+* **Doors** (F, for both; `Doors.lua`): six of the twelve doorways have one, every room keeps an open way in, all are shut when a round begins, and
+  none has a lock yet. The leaf is the main game's: it opens away from whoever opens it, in 0.6 s, and creaks (3) and falls shut (4) as there.
+  Shut, it stops bodies, blows, eyes and light, and muffles sound. It pushes nobody: it waits while somebody stands in its way, so a door
+  can be held shut, or open, with one's body **(t)**. For 0.3 s after one player worked it the other one's press does nothing **(t)**.
+  F works a door when that is nearer than anything else F does there; F held on after it does nothing more.
 * The players walk through each other **(t)**.
 
 ## The mouse
@@ -145,6 +150,11 @@ the scripts of that commit and with today's, and compares every frame to the las
   (`Application::Run`) while the server goes on: the client passes over the rest at once, instead of being late until it is told.
   Another program that keeps the graphics card busy makes such frames (measured on the owner's Mac on 2026-12-28 while pictures
   were being generated: 120 a minute, the game waiting for the card).
+* **Doors.** The server owns them (`Server:step_doors`, before the two move in a tick). How they stand is a byte for each door in whole ticks of
+  swing, so the client opens his door in the tick he presses F and plays it over again like his own steps. A player is told that a door moved
+  when he could see the doorway or the leaf, a few steps ahead (`Sight:notices_door`, whatever the light), when he worked it, or within 3 m, where he
+  may walk into it; until then it stands for him as he last knew it. What he hears of it is a sound like any other.
+* **A player whose count of inputs ran far ahead** after a stall is taken up again where he is, instead of standing for good.
 * **The connection** (`Penumbra/Net`): ENet over UDP. `NetRelay` is the bad line: a relay on this machine that delays and drops
   whole datagrams, below ENet, so everything suffers as on a real line.
 * **Messages** (`Scripts/Pvp/Protocol.lua`) are checked for size and content before use; a connection that keeps sending
@@ -156,6 +166,8 @@ the scripts of that commit and with today's, and compares every frame to the las
   own character only. What walls, furniture and pillars hide from his eyes is grey, and the rival is not drawn there; crouching lowers the eye.
   It only darkens, so black stays black. The server does not reckon with it: it sends the rival all round, so that turning shows him at once,
   and a test holds that whoever the view shows in the light is sent.
+* **Doors and light.** How the light off the walls changes with each door open is traced at the start (about 0.15 s a door) and blended in as the leaf
+  swings, on both ends. Light that needs two doors open one behind the other comes only straight, not off the walls.
 * **What changed shows when he sees it**: a thing gone or lying about, blood, a light put out, lit or smashed stays as he last saw it till his
   character's eye falls on it, though the message came before.
 * **Light comes off the walls.** The nine rooms are `Room`s with `Bounce` 0.6 and `Open` (docs/Rendering.md, "Open rooms"): a lamp
@@ -197,8 +209,7 @@ the striker saw. All 24 were played to the end.
 ## What is heard
 
 The server decides what each player hears (`Server:sound`), by the hearing the game's guards have (`ai.hear`, docs/Perception.md), the
-same for both. A sound of loudness 0 to 10 loses 2 levels each time the way doubles; a wall takes 4 more, a closed wooden door 2.5 (this
-map has none), a corner 1, whichever way in is the louder. A player is sent **which sound, how loud it reaches him, how muffled, and the direction it
+same for both. A sound of loudness 0 to 10 loses 2 levels each time the way doubles; a wall takes 4 more, a closed wooden door 2.5, a corner 1, whichever way in is the louder. A player is sent **which sound, how loud it reaches him, how muffled, and the direction it
 comes from**: where nothing is between, its own; otherwise that of the last opening on the way to him, also when more of it comes
 through the wall. He is never sent where it was made, nor sounds that do not reach him. The level does say about how far it is, as it does to an ear.
 
@@ -230,6 +241,8 @@ snapshots.
   guard faces and who reaches a place first, and knows from the start where all the loot lies. He walks softly after a sound, crouches in
   the dark when steps are close, and puts out a torch beside what he is after. *Less:* he smashes no lamps, uses no switches, and chooses
   no route for its shade or floor.
+* Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard
+  looks behind a door that stands otherwise than he knew. Neither leans nor jumps.
 * Neither uses a rival who is only sent: near by he must be lit (`Keys.shows`), as on a person's screen.
 * They were made to try the rules. **Nothing about the game's balance follows from their results.**
 
@@ -247,6 +260,9 @@ snapshots.
 
 ## Known limits
 
+* Sliding round a wall's corner the two ends can differ by 2 to 6 cm for a moment, without any input late: the engine meets the corner's two faces
+  in another order. It was so before the doors; narrower doorways make it more frequent. The picture eases over it.
+* A door moves on the screen now, the rival is shown 0.1 s back: walking through right behind a leaf he can seem to touch it.
 * The rival is sent whichever way the character looks, since a mouse turns the view faster than the network answers: a modified client
   could show somebody behind its player's back, and a thief in the dark within 4 m. Both are told where the small loot lies.
 * Nothing yet tries a round that runs its full eight minutes between bots: theirs end sooner. The end by time is tested with the clock nearly run out.

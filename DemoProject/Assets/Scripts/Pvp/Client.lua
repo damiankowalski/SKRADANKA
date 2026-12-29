@@ -4,6 +4,7 @@
 -- view follows his mouse every frame, as in the game for one, and the server takes it as it comes. The rival is shown where he was INTERPOLATION
 -- seconds ago, between two snapshots that have both arrived.
 local Controls = require("Scripts/Pvp/Controls")
+local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -46,9 +47,37 @@ function Client:seen() return Protocol.seen(self.rival and self.rival.tick or se
 function Client:how(seq, state, input)
     local s = self.snapshot
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
-    local busy = s.phase == "playing" and not frozen and state.grounded ~= false and input.buttons & Protocol.USE ~= 0
+    local busy = s.phase == "playing" and not frozen and state.grounded ~= false and not state.spent and input.buttons & Protocol.USE ~= 0
         and self.world:held_for(state.position, self.role, s.lights, s.broken, s.private) ~= nil
     return Move.how(tick, s.effects, frozen, busy)
+end
+
+-- What he knows of the things F is for (World:door_first).
+function Client:knows(doors)
+    local s = self.snapshot
+    return { doors = doors, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {} }
+end
+
+-- The state after an input's turn: the doors first, his hand on one among them, then he himself (as Server:step). Second: the
+-- door he opened now.
+function Client:advance(seq, state, input)
+    local s, world = self.snapshot, self.world
+    local use, last = input.buttons & Protocol.USE ~= 0, self.history[seq - 1]
+    local held = { position = state.position, grounded = state.grounded, spent = use and state.spent }
+    local doors, opened = state.doors, nil
+    if use and not (last and last.input.buttons & Protocol.USE ~= 0) and s.phase == "playing" and not self:is_frozen(seq)
+        and state.grounded ~= false and s.tick + (seq - s.ack) >= s.effects.stun_until then
+        local door = world:door_first(state.position, self.role, self:knows(doors))
+        if door then
+            if Doors.at(doors, door) == 0 then opened = door end
+            doors, held.spent = world.doors:work(doors, door, state.position), true
+        end
+    end
+    doors = world.doors:step(doors, { state.position, self.rival and self.rival.position })
+    world.doors:pose(doors)
+    local after = Move.step(world.entities[self.role], self.role, state, input, self:how(seq, held, input))
+    after.doors, after.spent = doors, held.spent
+    return after, opened
 end
 
 -- Without his senses, at the newest input's turn.
@@ -99,7 +128,9 @@ function Client:step()
     end
     local input = { buttons = self.controls:take(), yaw = Rules.units(self.yaw) % Rules.UNITS, pitch = Rules.units(self.pitch), seen = self:seen() }
     self.previous = state
-    self.state = Move.step(self.world.entities[self.role], self.role, state, input, self:how(self.seq, state, input))
+    local opened = nil
+    self.state, opened = self:advance(self.seq, state, input)
+    if opened then self.events[#self.events + 1] = { name = "doorOpen", level = Doors.OPEN_NOISE, direction = vec3(0, 0, 0), muffling = 0 } end
     self.history[self.seq] = { input = input, state = self.state }
     if playtest.enabled() then
         local p = self.state.position
@@ -147,7 +178,8 @@ function Client:reconcile(s)
         self.state, self.previous = s.own, s.own
         return
     end
-    if entry and not differs(entry.state, s.own) then return end
+    local moved_only = entry and not differs(entry.state, s.own) -- only a door stands otherwise than he thought
+    if moved_only and entry.state.doors == s.own.doors and entry.state.spent == s.own.spent then return end
     if s.ack == 0 then -- the server has not had an input yet
         self.state, self.previous = s.own, s.own
         return
@@ -159,7 +191,7 @@ function Client:reconcile(s)
         local later = self.history[seq]
         if later then
             previous = state
-            state = Move.step(self.world.entities[self.role], self.role, state, later.input, self:how(seq, previous, later.input))
+            state = self:advance(seq, state, later.input)
             later.state = state
         end
     end
@@ -174,7 +206,7 @@ function Client:reconcile(s)
     else
         self.smooth = self.smooth + moved
     end
-    if entry then
+    if entry and not (moved_only and size < SAME) then
         self.stats.corrections = self.stats.corrections + 1
         if size <= SNAP then self.stats.max_error = math.max(self.stats.max_error, size) end
         playtest.record({ type = "correction", ack = s.ack, size = size, phase = s.phase, clock = net.clock() })
@@ -314,7 +346,7 @@ end
 -- What the player sees, for a bot.
 function Client:view()
     local s = self.snapshot
-    return { role = self.role, own = self.state, rival = not self.hidden and self.rival or nil, phase = s.phase,
+    return { role = self.role, own = self.state, doors = self.state.doors, knows = self:knows(self.state.doors), rival = not self.hidden and self.rival or nil, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
         private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end

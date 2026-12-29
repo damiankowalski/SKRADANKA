@@ -8,10 +8,13 @@
 --
 -- What only the thief may know (his order, the open stashes, what he carries) is in a part of the snapshot that is written
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
-local Protocol = { VERSION = 10, MAX_INPUTS = 16 }
+local Doors = require("Scripts/Pvp/Doors")
+
+local Protocol = { VERSION = 11, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
+Protocol.DOORS = 6
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
 Protocol.PHASES = { "waiting", "choosing", "playing", "over", "final" }
@@ -19,7 +22,7 @@ Protocol.POSES = { "normal", "stunned", "dead", "stashing" }
 Protocol.ENDS = { "killed", "escaped", "time" }
 Protocol.EVENTS = { "blood" } -- what is seen on the ground, and where
 -- What is heard: how things sound, never where they are. A footstep is "step" and its floor.
-Protocol.SOUNDS = { "miss", "hit", "stun", "blocked", "douse", "light", "switch", "smash", "take", "stash",
+Protocol.SOUNDS = { "miss", "hit", "stun", "blocked", "douse", "light", "switch", "smash", "take", "stash", "doorOpen", "doorShut",
     "stepStone", "stepCarpet", "stepGrass", "stepMoss", "stepWood", "stepGravel", "stepMetal" }
 Protocol.REFUSALS = { "version", "taken" }
 
@@ -36,16 +39,19 @@ local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I2i2I2"
 local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (why)
 -- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot),
 -- the lights that burn and those smashed as far as he knows (a bit each), how far he is with a torch (0-255) |
+-- how the doors stand as far as he knows (Doors.lua) |
 -- ack, margin, x y z, fall speed, height, lean, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
--- to %, pace %, without senses until | flags (is there a rival; do he and the rival stand on something), the rival's x y z,
+-- to %, pace %, without senses until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows
-local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2I2B" .. "I4i1ffffffI2i2fBI4I4BBI4" .. "BfffffI2BB"
+local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2I2Bc" .. Protocol.DOORS .. "I4i1ffffffI2i2fBI4I4BBI4" .. "BfffffI2BB"
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255).
 local PRIVATE_FORMAT = "<BBBBBBI2B"
 local EVENT_FORMAT = "<BBfff"
 local SOUND_FORMAT = "<BBi1i1i1BB" -- which, the way it comes from (127: 1; all 0: he made it himself), level and muffling (25: 1)
 local RESULT_HEAD, RESULT_ROUND = "<BBB", "<BI2BfB" -- winner's seat (0: a draw), rounds | the thief's seat, score, targets, time, end
+
+local SHUT = Doors.shut(Protocol.DOORS)
 
 local function index_of(list, value)
     for i, v in ipairs(list) do
@@ -142,10 +148,11 @@ end
 function Protocol.snapshot(s)
     local own, rival, effects, private = s.own, s.rival, s.effects, s.private
     local data = string.pack(SNAPSHOT_FORMAT, SNAPSHOT, s.tick, index_of(Protocol.ROLES, s.role), index_of(Protocol.PHASES, s.phase), s.round,
-        s.time_left, s.frozen_until, s.gone, s.lights or 0, s.broken or 0, s.working or 0,
+        s.time_left, s.frozen_until, s.gone, s.lights or 0, s.broken or 0, s.working or 0, s.doors or SHUT,
         s.ack, math.max(-127, math.min(127, s.margin)), own.position.x, own.position.y, own.position.z, own.fall, own.height, own.lean or 0, own.yaw,
         own.pitch, s.pause, s.blows, effects.stop_until, effects.slow_until, effects.slow, effects.pace, effects.stun_until,
-        flag(rival) | flag(own.grounded ~= false) << 1 | flag(rival and rival.grounded ~= false) << 2, rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
+        flag(rival) | flag(own.grounded ~= false) << 1 | flag(rival and rival.grounded ~= false) << 2 | flag(s.spent) << 3,
+        rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
         rival and rival.height or 0, rival and rival.lean or 0, rival and rival.yaw % 65536 or 0, rival and index_of(Protocol.POSES, rival.pose) or 1, rival and rival.blows or 0)
     if s.role ~= "thief" then return data end
     return data .. string.pack(PRIVATE_FORMAT, private.wounds, private.order, private.open, private.used, private.carried, private.stashed,
@@ -155,9 +162,9 @@ end
 function Protocol.decode_snapshot(data)
     local size = string.packsize(SNAPSHOT_FORMAT)
     if #data ~= size and #data ~= size + string.packsize(PRIVATE_FORMAT) then return nil end
-    local kind, tick, role, phase, round, time_left, frozen_until, gone, lights, broken, working, ack, margin, x, y, z, fall, height, lean, yaw, pitch, pause, blows,
+    local kind, tick, role, phase, round, time_left, frozen_until, gone, lights, broken, working, doors, ack, margin, x, y, z, fall, height, lean, yaw, pitch, pause, blows,
         stop_until, slow_until, slow, pace, stun_until, flags, rx, ry, rz, rheight, rlean, ryaw, pose, rblows = string.unpack(SNAPSHOT_FORMAT, data)
-    if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] then return nil end
+    if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] or not Doors.valid(doors) then return nil end
     if not finite(time_left, x, y, z, fall, height, lean, pause, rx, ry, rz, rheight, rlean) then return nil end
     if (Protocol.ROLES[role] == "thief") ~= (#data ~= size) then return nil end
     local private = nil
@@ -170,7 +177,7 @@ function Protocol.decode_snapshot(data)
         tick = tick, role = Protocol.ROLES[role], phase = Protocol.PHASES[phase], round = round, time_left = time_left,
         frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private,
         effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until },
-        own = { position = vec3(x, y, z), fall = fall, height = height, lean = lean, grounded = flags & 2 ~= 0, yaw = yaw, pitch = pitch },
+        own = { position = vec3(x, y, z), fall = fall, height = height, lean = lean, grounded = flags & 2 ~= 0, spent = flags & 8 ~= 0, doors = doors, yaw = yaw, pitch = pitch },
         rival = flags & 1 ~= 0 and { position = vec3(rx, ry, rz), height = rheight, lean = rlean, grounded = flags & 4 ~= 0, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows } or nil,
     }
 end

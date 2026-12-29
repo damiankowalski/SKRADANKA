@@ -131,7 +131,7 @@ function Burglar.new(keys)
             local behind = Keys.off({ position = rival.position, yaw = rival.yaw }, position) > Rules.guard_front / 2 + 15
             if behind and distance < BRAVE and not proof then
                 local off = keys.look(view, Keys.yaw_to(position, rival.position))
-                keys.go(view, rival.position, true)
+                keys.go(view, keys.past_doors(view, rival.position), true)
                 if distance <= 1.05 and off < 30 and view.pause <= 0 then keys.clicked = true end
                 flee_to, place = nil, nil
                 return
@@ -172,9 +172,9 @@ function Burglar.new(keys)
         if not softly and view.time_left > HURRY and place.position:distance(position) < 10 then torch, number = torch_by(view, place) end
         if torch and not skipped[number] then
             local kind, i = view.world:light_for(position, "thief", view.lights, view.broken)
-            if kind == "torch" and i == number then
-                skipped.since = skipped.since or view.tick
-                if view.tick - skipped.since > 300 then skipped[number], skipped.since = true, nil end
+            skipped.since = skipped.since or view.tick
+            if view.tick - skipped.since > 500 then skipped[number], skipped.since = true, nil end
+            if kind == "torch" and i == number and not keys.door_wins(view) then
                 keys.held = { F = true }
             else
                 keys.walk(view, Keys.floor(torch.position), "run")
@@ -182,7 +182,7 @@ function Burglar.new(keys)
             return
         end
         skipped.since = nil
-        if view.world:reaches(position, place) then
+        if view.world:reaches(position, place) and not keys.door_wins(view) then
             keys.stand()
             if hold then
                 if not keys.key("F") then keys.held = { F = true } end
