@@ -95,6 +95,16 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * Bots turn at 180 degrees a second at most (`Bots/Keys.lua`, TURN). Nothing stops a person, or a modified client, from spinning
   faster; a rule against that would be a decision of its own.
 
+## Shared code
+
+What is meant to behave the same in both games is one script in `Scripts/Shared`, used by `Scripts/Player.lua` and by `Scripts/Pvp`. Rules, numbers
+of the balance and the network stay apart.
+
+* `ShoulderCamera.lua`: the camera behind the shoulder.
+
+Whoever moves code there, or changes it, runs `python3 Tools/Playtest/same.py --against <commit>`: it plays recorded input in the game for one with
+the scripts of that commit and with today's, and compares every frame to the last digit (the thief, the camera, doors, clips, sounds, the HUD).
+
 ## How it works
 
 * **The server decides** (`Scripts/Pvp/Server.lua`). It is the same runtime without a window, 60 ticks a second by the clock.

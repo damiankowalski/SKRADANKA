@@ -10,21 +10,20 @@ local Client = require("Scripts/Pvp/Client")
 local Hud = require("Scripts/Pvp/Hud")
 local Rules = require("Scripts/Pvp/Rules")
 local Server = require("Scripts/Pvp/Server")
+local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
 local Stage = require("Scripts/Pvp/Stage")
 local World = require("Scripts/Pvp/World")
 
 local Duel = { Properties = { camera_distance = 3.2 } }
 
-local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
 local LONGEST_FRAME = 0.0999 -- seconds
 local OUTLINE = vec3(0.13, 0.18, 0.26) -- one's own, on one's own screen only
 local GAUGE_EVERY = 0.05   -- seconds between readings of the light that falls on him
-local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
 function Duel:on_create()
     self.world = World.new()
     self.camera = scene.find("Camera")
-    self.boom = self.camera_distance
+    self.view = ShoulderCamera.new(self.camera, self.camera_distance)
     local mode = net.mode()
     if mode == "server" then
         self.server = Server.new(self.world)
@@ -90,7 +89,7 @@ function Duel:update_client(dt)
         self.stage:update(client)
         self.stage:walk(client)
         self:read_light(dt, shown)
-        self:update_camera(dt, shown)
+        self.view:update(dt, self.world.entities[client.role], shown.position, shown.height, shown.yaw, shown.pitch, 0)
     end
     Hud.draw(client, shown)
 end
@@ -125,23 +124,6 @@ function Duel:take_role(role)
     if not own:has("FogOfWar") then own:add("FogOfWar", {}) end
     if own:has("Perception") then own:remove("Perception") end
     if not rival:has("Perception") then rival:add("Perception", {}) end
-end
-
--- Behind him and over his right shoulder; pulled in by a wall at once, back out slowly (as Scripts/Player.lua).
-function Duel:update_camera(dt, shown)
-    if not self.camera then return end
-    local yaw, pitch = math.rad(shown.yaw), math.rad(shown.pitch)
-    local look = vec3(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
-    local right = vec3(math.cos(yaw), 0, -math.sin(yaw))
-    local own = self.world.entities[self.client.role]
-    local head = shown.position + vec3(0, shown.height + 0.15, 0)
-    local side = physics.spherecast(head, right, CAMERA_RADIUS, SHOULDER, own)
-    local pivot = head + right * (side and side.distance or SHOULDER)
-    local behind = physics.spherecast(pivot, -look, CAMERA_RADIUS, self.camera_distance, own)
-    local wanted = behind and behind.distance or self.camera_distance
-    self.boom = wanted < self.boom and wanted or math.min(wanted, self.boom + dt * 4)
-    self.camera:set_position(pivot - look * self.boom)
-    self.camera:look_at(pivot + look * 10)
 end
 
 return Duel

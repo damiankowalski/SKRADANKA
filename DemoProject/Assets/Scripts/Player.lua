@@ -26,6 +26,7 @@ local LightGem = require("Scripts/LightGem")
 local Mission = require("Scripts/Mission/Mission")
 local Noises = require("Scripts/AI/Noises")
 local Props = require("Scripts/AI/Props")
+local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
 
 local Player = {
     Properties = {
@@ -65,8 +66,6 @@ local CONTROLS = {
 }
 
 local MAX_RATE = 1.7       -- the fastest a clip plays
-local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls: wider than its near plane
-local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
 local REACH = 2.2          -- metres: how far use (F) and the blackjack (V) reach
 
@@ -110,7 +109,7 @@ function Player:on_create()
     self.swing_cooldown = 0
     self.camera = scene.find("Camera")
     self.aiming = false
-    self.boom = self.camera_distance -- current camera distance (eases back out after a wall)
+    self.view = ShoulderCamera.new(self.camera, self.camera_distance)
     self.lean = 0           -- metres the head leans right of the view (negative: left)
     self.leaning = false
     -- The height and lean the silhouette points were last built for: the scene's own points stand until either
@@ -305,35 +304,10 @@ function Player:update_animation(dt, gait)
     anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(speed / ground, MAX_RATE)) or 1.0)
 end
 
--- The over-the-shoulder camera never sees through walls: a sphere wider than the camera's near
--- plane is swept from the head out to the shoulder (a wall on the right pulls the shoulder in),
--- then back along the boom (a wall behind pulls the camera in). Pulling in is instant, easing
--- back out is gradual, so the view does not pump along a rough wall.
+-- Behind him and over his shoulder (Scripts/Shared/ShoulderCamera.lua); he aims along its view.
 function Player:update_camera(dt)
-    if not self.camera then return end
-    local yaw, pitch = math.rad(self.yaw), math.rad(self.pitch)
-    local look = vec3(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
-    local right = vec3(math.cos(yaw), 0, -math.sin(yaw))
-    local head = self.entity:get_position() + vec3(0, self.visual_height + 0.15, 0) + right * self.lean
-
-    local shoulder = SHOULDER
-    local side = physics.spherecast(head, right, CAMERA_RADIUS, SHOULDER, self.entity)
-    if side then shoulder = side.distance end
-    local pivot = head + right * shoulder
-
-    local wanted = self.camera_distance
-    local behind = physics.spherecast(pivot, -look, CAMERA_RADIUS, wanted, self.entity)
-    if behind then wanted = behind.distance end
-    if wanted < self.boom then
-        self.boom = wanted
-    else
-        self.boom = math.min(wanted, self.boom + (dt or 0) * 4.0)
-    end
-
-    self.camera:set_position(pivot - look * self.boom)
-    self.camera:look_at(pivot + look * 10)
-    self.aim_origin = pivot
-    self.aim_direction = look
+    local pivot, look = self.view:update(dt or 0, self.entity, self.entity:get_position(), self.visual_height, self.yaw, self.pitch, self.lean)
+    if pivot then self.aim_origin, self.aim_direction = pivot, look end
 end
 
 function Player:update_arrows(dt)
