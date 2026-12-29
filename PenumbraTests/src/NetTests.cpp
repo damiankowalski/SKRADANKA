@@ -1102,7 +1102,7 @@ TEST_SUITE("Net")
 		DuelScene duel;
 		duel.Step(); // the navmesh is there from the first frame
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
-			match()
+			match() night() -- what a light shows is judged against the black
 			local light = d.world.light
 			assert(#light.list == 12 and light.on == light.all and s.players.guard.lights == light.all)
 			local torch, lamp = 3, 7 + 4 -- by the hall's west wall; the entry's lamp, its switch across the wall's end
@@ -1111,7 +1111,7 @@ TEST_SUITE("Net")
 			local function lit(i, mask) return light:lit(i, mask) end
 
 			-- Two seconds beside it, standing still; let go too soon and nothing has happened.
-			put('guard', -18, -14) put('thief', at.x + 0.9, at.z, 0)
+			put('guard', -12, -14) put('thief', at.x + 0.9, at.z, 0)
 			ticks(100, 0, P.USE) ticks(1) ticks(100, 0, P.USE)
 			assert(lit(torch) and last(2).working > 0 and last(1).working == 0 and s:pose('thief') == 'stashing')
 			local from = s.players.thief.state.position
@@ -1181,7 +1181,7 @@ TEST_SUITE("Net")
 		// In the light, and in the dark: the courtyard's floor.
 		frames(5);
 		CHECK(duel.Lua("T.dark, T.lit = nil, nil local W = T.d.world local L = W.light for x = -6.5, 6.5, 0.5 do for z = -4.5, 4.5, 0.5 do local p = vec3(x, 0, z) "
-					   "if nav.closest_point(p, 0.3) then local v = L:brightness(p, 1.8, W.entities.thief) if v < 0.5 then T.dark = T.dark or {} table.insert(T.dark, p) elseif v > 10 then T.lit = T.lit or {} table.insert(T.lit, p) end end end end "
+					   "if nav.closest_point(p, 0.3) then local v = L:brightness(p, 1.8, W.entities.thief) if v < 3 then T.dark = T.dark or {} table.insert(T.dark, p) elseif v > 10 then T.lit = T.lit or {} table.insert(T.lit, p) end end end end "
 					   "return T.dark ~= nil and T.lit ~= nil and #T.dark > 5 and #T.lit > 5") == "true");
 		// Every lit place in the hall is seen from every other place with a free line; a dark one with the dark behind it is not.
 		CHECK(duel.Lua(R"(local W, s = T.d.world, T.s
@@ -1252,6 +1252,7 @@ TEST_SUITE("Net")
 		for (int i = 0; i < 10; i++)
 			duel.Step();
 		CHECK(duel.Lua(R"(local s = T.s
+			s.marks = {} T.clear()
 			s:mark(vec3(-5, 0, 1)) T.ticks(20)
 			assert(T.heard('blood', 1) == 1, 'and blood by a torch is found')
 			return 'fine')") == "\"fine\"");
@@ -1398,6 +1399,164 @@ TEST_SUITE("Net")
 			assert(keys.held.LeftShift and keys.path[#keys.path].x > 1, 'he does not go to see')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("A player sees as in the game for one: walls hide the rival, and what changes shows when his eye falls on it")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		const auto frames = [&](int count) {
+			for (int i = 0; i < count; i++)
+				duel.Step();
+		};
+		// The guard's client beside the west doorway of the courtyard, his camera behind him; the rival where the test puts him.
+		CHECK(duel.Lua(R"(
+			local d = scene.find('Duel'):script()
+			d.controllers = {} for role, e in pairs(d.world.entities) do d.controllers[role] = e:get('CharacterController') end
+			local Stage = require('Scripts/Pvp/Stage')
+			d.client, d.update_client, d.server = { role = 'guard' }, function() end, nil
+			d:take_role('guard')
+			local guard, thief = d.world.entities.guard, d.world.entities.thief
+			T = { d = d, guard = guard, thief = thief, L = d.world.light, stage = Stage.new(d.world) }
+			assert(guard:has('FogOfWar') and not guard:has('Perception') and not thief:has('FogOfWar') and thief:has('Perception'))
+			-- With the settings of the game for one: nothing here says otherwise.
+			local alone = scene.create('Alone') alone:add('FogOfWar', {})
+			local a, b = guard:get('FogOfWar'), alone:get('FogOfWar')
+			for _, field in ipairs({ 'EyeHeight', 'ViewDistance', 'AwarenessRadius', 'ConeFromCamera', 'SeeOverHeight', 'Brightness', 'Saturation', 'HideActors', 'MemoryTime' }) do
+				assert(a[field] == b[field], field)
+			end
+			scene.destroy(alone)
+			function T.look(x, z, yaw)
+				guard:set_position(vec3(x, 0, z))
+				local r = math.rad(yaw)
+				local way = vec3(-math.sin(r), 0, -math.cos(r))
+				scene.find('Camera'):set_position(vec3(x, 2, z) - way * 2.5)
+				scene.find('Camera'):look_at(vec3(x, 1.8, z) + way * 10)
+			end
+			T.look(0, 4, 0) thief:set_position(vec3(0, 0, -4))
+			return 'fine')") == "\"fine\"");
+		frames(30);
+		CHECK(duel.Lua("return fog.active() and not fog.hidden(T.thief)") == "true");
+		CHECK(duel.Lua("T.thief:set_position(vec3(0, 0, -8)) return 'behind the wall'") == "\"behind the wall\"");
+		frames(30); // longer than MemoryTime
+		CHECK(duel.Lua("return fog.hidden(T.thief)") == "true");
+		// Turned away: behind the camera he is not seen either.
+		CHECK(duel.Lua("T.thief:set_position(vec3(0, 0, -4)) T.look(0, 0, 180) return 1") == "1");
+		frames(30);
+		CHECK(duel.Lua("return fog.hidden(T.thief)") == "true");
+		CHECK(duel.Lua("T.look(0, 4, 180) return 1") == "1");
+		frames(5);
+
+		// Told of a thing gone, blood and a light out behind the wall, he sees none of it until he goes there; loot he has not come
+		// upon is not there for him.
+		CHECK(duel.Lua(R"(
+			local W, stage = T.d.world, T.stage
+			T.spots = {}
+			for i, spot in ipairs(W.spots) do T.spots[i] = { spot = i, value = 10 } end
+			T.client = { role = 'guard', events = { { name = 'layout' } }, loot = T.spots, snapshot = { lights = T.L.all, broken = 0, gone = 0 } }
+			stage:update(T.client)
+			return 'fine')") == "\"fine\"");
+		frames(5);
+		CHECK(duel.Lua(R"(
+			local W, stage, c = T.d.world, T.stage, T.client
+			c.events = {} stage:update(c)
+			local shown, seen = 0, 0
+			for i, entity in ipairs(stage.loot) do
+				local there = entity:get('Mesh').Visible
+				if there then shown = shown + 1 end
+				assert(there == fog.can_see(entity:get_position() + vec3(0, 0.12, 0)), 'loot ' .. i)
+			end
+			assert(shown < #stage.loot / 2, 'most of the map is out of his sight: ' .. shown)
+			c.events = { { name = 'blood', position = vec3(-15, 0, -10) } }
+			c.snapshot = { lights = T.L.all & ~1, broken = 0, gone = 1 }
+			stage:update(c)
+			assert(#stage.blood == 0 and #stage.unseen == 1 and c.blood == nil, 'blood behind a wall')
+			assert(T.L:lit(1), 'the hall\'s torch goes out before his eyes, three walls away')
+			assert(stage.shown[1] == nil, 'nor does he know the candelabrum is gone')
+			T.look(-15, -8, 0)
+			return 'fine')") == "\"fine\"");
+		frames(15);
+		CHECK(duel.Lua("local c = T.client c.events = {} T.stage:update(c) return #T.stage.blood == 1 and c.blood ~= nil and #T.stage.unseen == 0") == "true");
+		CHECK(duel.Lua("T.look(3.6, -11, 0) return 1") == "1");
+		frames(15);
+		CHECK(duel.Lua("T.stage:update(T.client) return not T.L:lit(1)") == "true");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Whom the player's view shows lit, the server tells him of: no gap at the edges")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match() night()
+			math.randomseed(11)
+			local g, t = d.world.entities.guard, d.world.entities.thief
+			if not g:has('FogOfWar') then g:add('FogOfWar', { ConeFromCamera = false, ViewAngle = 360 }) end -- all round: every way he may turn
+			keep() T.tried, T.shown, T.missing = 0, 0, {}
+			function T.place()
+				local function spot() while true do
+					local p = nav.closest_point(vec3(math.random() * 42 - 21, 0, math.random() * 30 - 15), 1)
+					if p and p.y < 0.3 then return vec3(p.x, 0, p.z) end
+				end end
+				T.a, T.b = spot(), spot()
+				-- Half of them near a corner of sight: a step or two apart in the same or the next room.
+				if math.random() < 0.7 then T.b = nav.closest_point(T.a + vec3(math.random() * 16 - 8, 0, math.random() * 16 - 8), 2) or T.b T.b = vec3(T.b.x, 0, T.b.z) end
+				put('guard', T.a.x, T.a.z) put('thief', T.b.x, T.b.z) g:set_position(T.a) t:set_position(T.b)
+			end
+			function T.judge()
+				T.tried = T.tried + 1
+				local lit = d.world.light:brightness(T.b, 1.8, t) > 1
+				if lit and fog.can_see(t) then
+					T.shown = T.shown + 1
+					s.sight:forget()
+					if not s.sight:sees('guard', s.players.guard, s.players.thief, 5000) then T.missing[#T.missing + 1] = tostring(T.a) .. ' to ' .. tostring(T.b) end
+				end
+				T.place()
+			end
+			T.place()
+			return 'fine')") == "\"fine\"");
+		for (int i = 0; i < 400; i++)
+		{
+			duel.Step();
+			duel.Step();
+			duel.Lua("T.judge() return 1");
+		}
+		CHECK(duel.Lua("return table.concat(T.missing, '; ')") == "\"\"");
+		CHECK(duel.Lua("return T.shown > 60 or T.shown") == "true");
+	}
+
+	TEST_CASE("Light spreads between the rooms and leaves dark places; the gauge tells them apart and goes out only in the black")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		const char* floor = "W = scene.find('Duel'):script().world L = W.light all = {} for x = -21, 21 do for z = -15, 15 do local p = vec3(x, 0, z) local c = nav.closest_point(p, 0.3) "
+							"if c and c.y < 0.3 then all[#all + 1] = p end end end ";
+		CHECK(duel.Lua(std::string(floor) + R"(
+			local black, half, bright = 0, 0, 0
+			for _, p in ipairs(all) do
+				local g, times = L:falls_on(p, 1.8, W.entities.thief), L:brightness(p, 1.8, W.entities.thief)
+				assert((g == 0) == (times <= 1), 'out, and yet to be seen')
+				if g == 0 then black = black + 1 elseif g < 0.5 then half = half + 1 else bright = bright + 1 end
+			end
+			-- A part of each, so that a walk through the map turns the gauge up and down.
+			return black > #all * 0.1 and black < #all * 0.4 and half > #all * 0.25 and bright > #all * 0.2 or black .. ' ' .. half .. ' ' .. bright .. ' of ' .. #all)") == "true");
+		// The treasury's lamp shows in the guardroom beyond the doorway; put out, it takes that light along.
+		CHECK(duel.Lua("before = {} for i, p in ipairs(all) do before[i] = L:brightness(p, 1.8) end L:set(L.all & ~(1 << 8)) return L.list[9].kind") == "\"lamp\"");
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		CHECK(duel.Lua(R"(
+			local other, least = 0, 0
+			for i, p in ipairs(all) do
+				local now, alone = L:brightness(p, 1.8), L:alone(9, p + vec3(0, 0.9, 0))
+				if before[i] > now * 1.2 and before[i] > 1 and W:room_at(p) ~= 'Treasury' then other = other + 1 assert(alone > 0) end
+			end
+			return other > 5 or other)") == "true");
+		CHECK(duel.Lua("L:set(0) return 0") == "0");
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");
 	}
 
 	TEST_CASE("On the screen the rival goes when the server says so, and comes back where he is")

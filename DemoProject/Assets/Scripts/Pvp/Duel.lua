@@ -17,8 +17,8 @@ local Duel = { Properties = { camera_distance = 3.2 } }
 
 local CAMERA_RADIUS = 0.2  -- the camera's clearance from walls (as Scripts/Player.lua)
 local LONGEST_FRAME = 0.0999 -- seconds
-local OUTLINE = vec3(0.05, 0.07, 0.1) -- one's own, on one's own screen only
-local GAUGE_EVERY = 0.1    -- seconds between readings of the light that falls on him
+local OUTLINE = vec3(0.13, 0.18, 0.26) -- one's own, on one's own screen only
+local GAUGE_EVERY = 0.05   -- seconds between readings of the light that falls on him
 local SHOULDER = 0.5       -- the over-the-shoulder offset to the right
 
 function Duel:on_create()
@@ -46,6 +46,7 @@ function Duel:on_create()
 end
 
 function Duel:on_update(dt)
+    self.world.light:prepare()
     if self.server then
         self.server:update(dt)
     elseif self.client then
@@ -65,6 +66,7 @@ function Duel:update_client(dt)
     local now = net.clock()
     local lost = self.clock and dt >= LONGEST_FRAME and math.max(now - self.clock - dt, 0) or 0
     self.clock = now
+    client.hidden = self.rival_role ~= nil and fog.hidden(self.world.entities[self.rival_role]) -- as last drawn
     client:update(dt, lost)
     if client.status == "playing" and client.snapshot then client.rtt = (net.stats() or {}).rtt or client.rtt end
 
@@ -106,7 +108,7 @@ function Duel:read_light(dt, shown)
         self.falls = self.world.light:falls_on(shown.position, shown.height, self.world.entities.thief)
     end
     local glow = client.glow or self.falls
-    glow = glow + (self.falls - glow) * math.min(1, dt * 12)
+    glow = glow + (self.falls - glow) * math.min(1, dt * 16)
     if self.falls == 0 and glow < 0.02 then glow = 0 end
     client.glow = glow
 end
@@ -117,6 +119,12 @@ function Duel:take_role(role)
     local own, rival = self.world.entities[role], self.world.entities[self.rival_role]
     if not own:has("CharacterController") then own:add("CharacterController", self.controllers[role]) end
     if rival:has("CharacterController") then rival:remove("CharacterController") end
+    -- He sees what his character's eye sees, as in the game for one: its fog of war with its settings (docs/FogOfWar.md). A
+    -- Perception makes the rival a character to it, who is not drawn where he cannot be seen.
+    if rival:has("FogOfWar") then rival:remove("FogOfWar") end
+    if not own:has("FogOfWar") then own:add("FogOfWar", {}) end
+    if own:has("Perception") then own:remove("Perception") end
+    if not rival:has("Perception") then rival:add("Perception", {}) end
 end
 
 -- Behind him and over his right shoulder; pulled in by a wall at once, back out slowly (as Scripts/Player.lua).

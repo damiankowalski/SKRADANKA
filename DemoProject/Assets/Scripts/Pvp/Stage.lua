@@ -1,5 +1,6 @@
 -- What a client shows of the map beside the two players: the things still there to be taken, blood on the ground, and
--- the sounds of what happens. It knows only what the server told this player.
+-- the sounds of what happens. It knows only what the server told this player, and shows him a change (a thing gone, blood, a light
+-- out) when his character's eye falls on it (Scripts/Pvp/Duel.lua, the fog of war), not the moment it is told.
 local Noises = require("Scripts/AI/Noises")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -29,7 +30,7 @@ for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material
 local function volume(level) return math.min(1, 2 ^ ((level - 8) / 2.2)) end
 local function low_pass(muffling) return muffling > 0.1 and 8000 * 2 ^ -muffling or 0 end
 
-function Stage.new(world) return setmetatable({ world = world, loot = {}, blood = {}, shown = {} }, Stage) end
+function Stage.new(world) return setmetatable({ world = world, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
 
 local function clear(list)
     for _, entity in ipairs(list) do scene.destroy(entity) end
@@ -39,12 +40,12 @@ end
 function Stage:layout(loot)
     clear(self.loot)
     clear(self.blood)
-    self.loot, self.blood, self.shown = {}, {}, {}
+    self.loot, self.blood, self.unseen, self.shown, self.fresh = {}, {}, {}, {}, true
     for i, thing in ipairs(loot) do
         local spot = self.world.spots[thing.spot]
         local entity = scene.create("Loot")
         if spot then entity:set_position(spot.position) end
-        entity:add("Mesh", { Mesh = "Models/Props/loot/loot_" .. (MODELS[thing.value] or "goblet") .. ".glb", CastShadows = false })
+        entity:add("Mesh", { Mesh = "Models/Props/loot/loot_" .. (MODELS[thing.value] or "goblet") .. ".glb", CastShadows = false, Visible = false })
         self.loot[i] = entity
     end
 end
@@ -52,11 +53,7 @@ end
 function Stage:event(event, client)
     if event.name == "layout" then return self:layout(client.loot) end
     if event.name == "blood" then
-        local mark = scene.create("Blood")
-        mark:set_position(event.position)
-        mark:set_rotation(vec3(0, (#self.blood * 137) % 360, 0))
-        mark:add("Decal", BLOOD)
-        self.blood[#self.blood + 1] = mark
+        self.unseen[#self.unseen + 1] = event.position
         return
     end
     self:play(event.name, event.level, event.direction, event.muffling)
@@ -83,21 +80,66 @@ function Stage:walk(client)
     if material and not client:is_asleep() then self:play("step" .. material, loudness - 1, vec3(0, -1, 0), 0) end
 end
 
-function Stage:update(client)
-    for _, event in ipairs(client.events) do self:event(event, client) end
-    if client.snapshot then
-        self.world.light:set(client.snapshot.lights)
-        self.world.light:smash(client.snapshot.broken)
-    end
-    local gone = client.snapshot and client.snapshot.gone or 0
-    for i = 1, Protocol.TARGETS + #self.loot do
-        local there = gone & 1 << (i - 1) == 0
-        if self.shown[i] ~= there then
-            self.shown[i] = there
-            local entity = i <= Protocol.TARGETS and self.world.targets[i].entity or self.loot[i - Protocol.TARGETS]
-            entity:set("Mesh", { Visible = there })
+-- The blood he has come to see.
+function Stage:mark_blood(client)
+    for k = #self.unseen, 1, -1 do
+        local position = self.unseen[k]
+        if fog.can_see(position + vec3(0, 0.05, 0)) then
+            table.remove(self.unseen, k)
+            local mark = scene.create("Blood")
+            mark:set_position(position)
+            mark:set_rotation(vec3(0, (#self.blood * 137) % 360, 0))
+            mark:add("Decal", BLOOD)
+            self.blood[#self.blood + 1] = mark
+            client.blood = position
         end
     end
+end
+
+-- Does his eye fall on a light, or on something it lights, himself too?
+function Stage:sees_light(client, i)
+    local light = self.world.light
+    if fog.can_see(light.list[i].position + vec3(0, 1.7, 0)) then return true end
+    if client.state and light:alone(i, client.state.position + vec3(0, 1, 0)) > 1 then return true end
+    for _, at in ipairs(light:places(i)) do
+        if fog.can_see(at) then return true end
+    end
+    return false
+end
+
+function Stage:show_lights(client)
+    local light, told = self.world.light, client.snapshot
+    local mask, broken = light.on, light.broken
+    for i = 1, #light.list do
+        local bit = 1 << (i - 1)
+        if ((mask ~ told.lights) | (broken ~ told.broken)) & bit ~= 0 and (self.fresh or self:sees_light(client, i)) then
+            mask, broken = mask & ~bit | told.lights & bit, broken & ~bit | told.broken & bit
+        end
+    end
+    light:set(mask)
+    light:smash(broken)
+end
+
+-- What lies where he has not looked yet is not there for him; what he has seen stays until he sees that it is gone.
+function Stage:show_loot(client)
+    for i = 1, Protocol.TARGETS + #self.loot do
+        local there = client.snapshot.gone & 1 << (i - 1) == 0
+        if self.shown[i] ~= there then
+            local entity = i <= Protocol.TARGETS and self.world.targets[i].entity or self.loot[i - Protocol.TARGETS]
+            local seen = fog.can_see(entity:get_position() + vec3(0, 0.12, 0))
+            if seen then self.shown[i] = there end
+            if seen or self.shown[i] == nil then entity:set("Mesh", { Visible = seen and there }) end
+        end
+    end
+end
+
+function Stage:update(client)
+    for _, event in ipairs(client.events) do self:event(event, client) end
+    if not client.snapshot then return end
+    self:show_lights(client)
+    self:show_loot(client)
+    self:mark_blood(client)
+    self.fresh = false
 end
 
 return Stage

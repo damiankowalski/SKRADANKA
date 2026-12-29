@@ -59,12 +59,13 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
-* **Light.** Seven torches and five electric lamps; what they do not reach is black. E held for 2 s beside a torch: the thief puts it out
+* **Light.** Seven torches and five electric lamps; what they do not reach, straight or off the walls, is black. E held for 2 s beside a torch: the thief puts it out
   (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. E at a wall switch turns its lamp off or on, for
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
-* **The gauge** (thief): a coil in a glass box glows more the more light falls on him. Out, he is exactly black on any screen. It never
-  says whether anybody looks. Each player sees a faint edge around his own character, on his own screen only.
+* **The gauge** (thief): a coil in a glass box, dim red in the half-dark, then orange, then yellow-white with a glow that lights the brass and
+  the screen around it. Its scale is logarithmic, from the black to 60 times it (one place in twenty has more). Out, he is exactly black on any
+  screen. It never says whether anybody looks. Each player sees a faint edge around his own character, on his own screen only.
 * **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
   **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
 * **Stashes.** Two of the four are open, each for one use. E held for 3 s, standing, hands in everything he carries; let go or
@@ -130,9 +131,18 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 
 ## Light, and who sees whom
 
-* **Black is black.** `Environment.BlackFloor` (0.01 here, off elsewhere) turns everything darker into exact 0,0,0 with a short ramp above
+* **The view is the character's**, as in the game for one: the same fog of war (docs/FogOfWar.md) with its default settings, on each client for his
+  own character only. What walls, furniture and pillars hide from his eyes is grey, and the rival is not drawn there; crouching lowers the eye.
+  It only darkens, so black stays black. The server does not reckon with it: it sends the rival all round, so that turning shows him at once,
+  and a test holds that whoever the view shows in the light is sent.
+* **What changed shows when he sees it**: a thing gone or lying about, blood, a light put out, lit or smashed stays as he last saw it till his
+  character's eye falls on it, though the message came before.
+* **Light comes off the walls.** The nine rooms are `Room`s with `Bounce` 0.6 and `Open` (docs/Rendering.md, "Open rooms"): a lamp
+  lights the next room through the doorway, straight and bounced, and takes all of it along when it goes out. The server reckons with the same
+  light the clients draw.
+* **Black is black.** `Environment.BlackFloor` (0.05 here, off elsewhere) turns everything darker into exact 0,0,0 with a short ramp above
   it, whatever bloom, grain or grading add, so a brighter monitor shows nothing more. The gauge (`Light.lua`) uses the same number, for
-  the brightest thing on a player and a flame at its highest.
+  the brightest thing on the thief (his eyes and skin) and a flame at its highest.
 * **The lights** have one true state, on the server. A player's client is told of a change once his character could see the light or floor
   it falls on, up to 2.5 m before, so where both can see a light they see the same; a torch put out at the other end of the map
   is not in the messages, since it would say where the thief has been.
@@ -143,7 +153,8 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **Blood** is told of when it lies in light, in view and within 25 m. **Sounds**: below.
 * **Blows** do not depend on any of this: the server keeps both players' places itself.
 
-The map's ways from the starts and exits to the targets and on to the stashes are 47% in the dark on average, 20 to 89% each.
+The map's ways from the starts and exits to the targets and on to the stashes are 17% in the black on average, 3 to 55% each (47% before light came
+off the walls, at the owner's wish for more of it), and 48% in the black or the half-dark, where the gauge is at most dim red.
 
 ## Blows and the delay
 
@@ -218,4 +229,6 @@ snapshots.
 * The rival is sent whichever way the character looks, since a mouse turns the view faster than the network answers: a modified client
   could show somebody behind its player's back, and a thief in the dark within 4 m. Both are told where the small loot lies.
 * Nothing yet tries a round that runs its full eight minutes between bots: theirs end sooner. The end by time is tested with the clock nearly run out.
+* The bounced light is traced once, at the start, against what stands still: the two players do not stop or colour it, and it is coarse (a probe
+  a metre), so its edges are soft blots rather than shapes.
 * The server still opens a graphics device at the start (it draws nothing), and builds for Windows and macOS only.

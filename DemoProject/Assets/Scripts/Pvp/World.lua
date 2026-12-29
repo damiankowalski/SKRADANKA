@@ -52,6 +52,7 @@ function World.new()
     world.spots = places("LootSpot")
     world.rooms = places("Room", #World.ROOMS)
     for i, room in ipairs(world.rooms) do room.name = World.ROOMS[i] end
+    world.doorways = places("Doorway")
     if #world.exits == 0 or #world.spots < Protocol.LOOT or #world.spots > 255 then
         error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
     end

@@ -243,7 +243,6 @@ function Client:on_message(data)
     elseif kind == "event" then
         local event = Protocol.decode_event(data)
         self.events[#self.events + 1] = event
-        if event then self.blood = event.position end
     elseif kind == "sound" then
         local sound = Protocol.decode_sound(data)
         self.events[#self.events + 1] = sound
@@ -313,7 +312,7 @@ end
 -- What the player sees, for a bot.
 function Client:view()
     local s = self.snapshot
-    return { role = self.role, own = self.state, rival = self.rival, phase = s.phase,
+    return { role = self.role, own = self.state, rival = not self.hidden and self.rival or nil, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
         private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end

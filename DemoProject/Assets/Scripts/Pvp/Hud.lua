@@ -16,9 +16,15 @@ local KEYS = {
     thief = "WASD move   Shift run   Alt+Shift sprint   C crouch   E take, leave, switch   hold E: stash, put out   Left mouse: blackjack, from behind   Esc: free the mouse",
 }
 
+-- Text with a dark edge, to be read over a wall in full light as over the dark.
+local function write(x, y, text, size, color)
+    ui.text(x + 1, y + 1, text, size, { 0, 0, 0, 0.8 * (color and color[4] or 1) })
+    ui.text(x, y, text, size, color)
+end
+
 function Hud.say(text, color, y, size)
     size = size or 2.4
-    ui.text((ui.width() - ui.text_width(text, size)) / 2, y or ui.height() / 2, text, size, color)
+    write((ui.width() - ui.text_width(text, size)) / 2, y or ui.height() / 2, text, size, color)
 end
 local say = Hud.say
 
@@ -37,7 +43,7 @@ local function sign(place, text, color, position)
     local x, y = ui.world_to_screen(place.position + vec3(0, 1.3, 0))
     if not x or x < 0 or x > ui.width() or y < 0 or y > ui.height() then return end
     text = string.format("%s  %d m", text, math.floor(place.position:distance(position) + 0.5))
-    ui.text(x - ui.text_width(text, 1.6) / 2, y, text, 1.6, color)
+    write(x - ui.text_width(text, 1.6) / 2, y, text, 1.6, color)
 end
 
 local function progress(part)
@@ -59,36 +65,67 @@ local function light_prompt(client, position)
     return nil
 end
 
--- The thief's light gauge: a glass box in a brass frame, its coil glowing more the more light falls on him. Out: he is as
--- black as the dark on any screen.
-local BRASS, BRASS_DARK, GLASS = { 0.62, 0.46, 0.2, 1 }, { 0.3, 0.21, 0.09, 1 }, { 0.03, 0.035, 0.04, 0.95 }
-local function draw_gauge(glow)
-    local w, h = 108, 58
-    local x, y = ui.width() / 2 - w / 2, ui.height() - h - 24
-    ui.mark("light gauge", x, y, w, h)
-    ui.rect(x, y, w, h, BRASS_DARK)
-    ui.rect(x + 2, y + 2, w - 4, h - 4, BRASS)
-    ui.rect(x + 7, y + 7, w - 14, h - 14, GLASS)
-    for _, corner in ipairs({ { 2, 2 }, { w - 6, 2 }, { 2, h - 6 }, { w - 6, h - 6 } }) do ui.rect(x + corner[1], y + corner[2], 4, 4, BRASS_DARK) end
-    local cy = y + h / 2
-    ui.rect(x + 7, cy + 9, 14, 3, BRASS)
-    ui.rect(x + w - 21, cy + 9, 14, 3, BRASS)
-    local wire = { 0.13 + 0.87 * glow, 0.11 + 0.62 * glow, 0.1 + 0.2 * glow * glow, 1 }
-    for turn = 0, 7 do -- the coil
-        local tx = x + 23 + turn * 8
-        if glow > 0 then
-            for halo = 3, 1, -1 do ui.rect(tx - halo * 2, cy - 11 - halo * 2, 3 + halo * 4, 22 + halo * 4, { 1, 0.55, 0.15, 0.05 * glow }) end
+-- The thief's light gauge: a glass box in a brass frame, its coil dim red in the half-dark, orange, then yellow-white with a
+-- glow that lights the glass, the brass and the screen around it. Out: he is as black as the dark on any screen.
+local HEAT = { { 0, 0.1, 0.09, 0.09 }, { 0.06, 0.42, 0.05, 0.02 }, { 0.3, 0.85, 0.17, 0.03 }, { 0.55, 1.0, 0.5, 0.08 }, { 0.8, 1.0, 0.82, 0.35 }, { 1, 1.0, 0.95, 0.68 } }
+local function heat(glow, alpha)
+    for k = 2, #HEAT do
+        local a, b = HEAT[k - 1], HEAT[k]
+        if glow <= b[1] or k == #HEAT then
+            local t = math.min(1, (glow - a[1]) / (b[1] - a[1]))
+            return { a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t, alpha or 1 }
         end
-        ui.rect(tx, cy - 11, 3, 22, wire)
-        if turn < 7 then ui.rect(tx + 3, turn % 2 == 0 and cy - 11 or cy + 9, 5, 2, wire) end
     end
+end
+
+-- A soft round glow: ellipses one in another, each of flat strips.
+local function halo(x, y, rx, ry, color, strength)
+    local rings, strips = 14, 36
+    color[4] = strength / rings
+    for ring = 1, rings do
+        local size = ring / rings
+        local h = 2 * ry * size / strips
+        for k = 0, strips - 1 do
+            local v = (k + 0.5) / strips * 2 - 1
+            local half = rx * size * math.sqrt(1 - v * v)
+            ui.rect(x - half, y - ry * size + k * h, half * 2, h, color)
+        end
+    end
+end
+
+local function mixed(a, b, t) return { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, a[4] or 1 } end
+
+local BRASS, BRASS_DARK, GLASS = { 0.5, 0.36, 0.15, 1 }, { 0.22, 0.15, 0.06, 1 }, { 0.02, 0.022, 0.025, 1 }
+local function draw_gauge(glow)
+    local w, h = 156, 84
+    local x, y = ui.width() / 2 - w / 2, ui.height() - h - 30
+    local cx, cy, hot = x + w / 2, y + h / 2, heat(glow)
+    ui.mark("light gauge", x, y, w, h)
+    if glow > 0 then halo(cx, cy, w * (0.5 + 0.75 * glow), h * (0.5 + 1.0 * glow), heat(glow), 0.1 + 0.75 * glow * glow) end
+    local lit = 0.55 * glow
+    ui.rect(x, y, w, h, mixed(BRASS_DARK, hot, lit * 0.6))
+    ui.rect(x + 3, y + 3, w - 6, h - 6, mixed(BRASS, hot, lit))
+    ui.rect(x + 10, y + 10, w - 20, h - 20, mixed(GLASS, hot, 0.05 * math.min(1, glow * 10) + 0.3 * glow))
+    for _, corner in ipairs({ { 3, 3 }, { w - 9, 3 }, { 3, h - 9 }, { w - 9, h - 9 } }) do ui.rect(x + corner[1], y + corner[2], 6, 6, mixed(BRASS_DARK, hot, lit)) end
+    if glow > 0 then halo(cx, cy, w * 0.42, h * 0.36, heat(glow), 0.25 + 0.55 * glow) end
+    ui.rect(x + 10, cy + 13, 20, 4, mixed(BRASS, hot, lit))
+    ui.rect(x + w - 30, cy + 13, 20, 4, mixed(BRASS, hot, lit))
+    local wire, core = heat(glow), mixed(hot, { 1, 1, 1 }, 0.6 * glow)
+    for turn = 0, 7 do -- the coil
+        local tx = x + 30 + turn * 13
+        if glow > 0 then ui.rect(tx - 2, cy - 18, 8, 36, heat(glow, 0.35)) end
+        ui.rect(tx, cy - 16, 4, 32, wire)
+        if turn < 7 then ui.rect(tx + 4, turn % 2 == 0 and cy - 16 or cy + 13, 9, 3, wire) end
+        if glow > 0.5 then ui.rect(tx + 1, cy - 15, 2, 30, core) end
+    end
+    if glow > 0 then ui.rect(x + 14, y + 14, w - 60, 2, { 1, 1, 1, 0.1 + 0.25 * glow }) end -- the shine on the glass
 end
 
 local function draw_thief(client, shown)
     local s, world = client.snapshot, client.world
     local private, y = s.private, 104
     local function line(text, color)
-        ui.text(20, y, text, 1.8, color or WHITE)
+        write(20, y, text, 1.8, color or WHITE)
         y = y + 24
     end
     for i = 1, Protocol.TARGETS do
@@ -132,7 +169,7 @@ local function draw_guard(client, shown)
     local light = s.phase == "playing" and not client:is_frozen(client.seq) and light_prompt(client, shown.position)
     if light then say(light, GOLD, ui.height() / 2 + 40) end
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
-    if client.rival and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
+    if client.rival and not client.hidden and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
         local offset = client.rival.position - shown.position
         -- Never for a thief who is black in the dark: the words would find him.
         local seen = client.world.light:brightness(client.rival.position, client.rival.height, client.world.entities.thief) > 1
@@ -184,20 +221,24 @@ function Hud.draw(client, shown)
         ui.rect(0, 0, w, h, { 0, 0, 0, 1 })
         say("You were struck from behind. You see and hear nothing", GREY)
     end
-    ui.text(20, 16, NAMES[client.role], 3, client.role == "guard" and RED or GOLD)
-    ui.text(20, 48, string.format("ping %d ms", client.rtt or 0), 1.6, GREY)
+    write(20, 16, NAMES[client.role], 3, client.role == "guard" and RED or GOLD)
+    write(20, 48, string.format("ping %d ms", client.rtt or 0), 1.6, GREY)
     if s.phase == "playing" then say(clock(s.time_left), WHITE, 16, 3) end
     if s.phase ~= "waiting" and s.phase ~= "final" then say(string.format("Round %d of %d", s.round, Rules.match_rounds), GREY, 48, 1.6) end
     if s.phase == "playing" and not asleep then
         local here = client.world:room_at(shown.position)
         say(here, GREY, 70, 2)
-        for _, room in ipairs(client.world.rooms) do -- the names of the others, over their walls
-            if room.name ~= here then ui.world_text(room.position + vec3(0, 3.4, 0), room.name, 0.35, { 0.9, 0.85, 0.7, 0.6 }) end
+        for _, door in ipairs(client.world.doorways) do -- over each doorway of this room, where it leads
+            local across = door.entity:forward()
+            local side = (shown.position - door.position):dot(across) > 0 and 1 or -1
+            if client.world:room_at(door.position + across * side) == here and door.position:distance(shown.position) > 3.5 then
+                ui.world_text(door.position + across * (side * 0.26), client.world:room_at(door.position - across * side), 0.22, { 0.9, 0.85, 0.7, 0.5 })
+            end
         end
     end
     if client.role == "thief" and s.private.wounds > 0 then
         local wounds = s.private.wounds
-        ui.text(20, 74, string.format("Wounds: %d of %d%s", wounds, Rules.deadly_wounds, wounds == Rules.hurt_wounds and " - you are slower, the next one kills" or ""), 2, RED)
+        write(20, 74, string.format("Wounds: %d of %d%s", wounds, Rules.deadly_wounds, wounds == Rules.hurt_wounds and " - you are slower, the next one kills" or ""), 2, RED)
     end
     if s.phase == "waiting" then
         say("Waiting for the other player", WHITE, h * 0.3)
@@ -221,10 +262,10 @@ function Hud.draw(client, shown)
         end
     end
     if client.glow and s.phase == "playing" then draw_gauge(client.glow) end
-    if Move.is_crouched(shown) then ui.text(w / 2 + 70, h - 58, "crouching", 2, GREY) end
+    if Move.is_crouched(shown) then write(w / 2 + 96, h - 80, "crouching", 2, GREY) end
     if person then
         draw_turning(client, camera, told)
-        ui.text(20, h - 36, KEYS[client.role], 1.8, GREY)
+        write(20, h - 36, KEYS[client.role], 1.8, GREY)
     end
 end
 

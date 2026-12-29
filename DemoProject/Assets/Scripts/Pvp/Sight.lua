@@ -13,11 +13,10 @@ local ASIDE, BROAD = 0.5, 0.35 -- metres: the eyes' way to either side (the came
 local CONTRAST = 0.04      -- of the engine's model; its own guards need 0.1 at the least
 local HOLD = 0.3           -- seconds he is told of after he was last to be seen
 local STEP_IN = 2.5        -- metres: a light's change is told this far before it can be seen
-local SAMPLES = 16         -- places on a light's floor that show whether it burns
 local FAST = 12            -- m/s: nobody walks that; he was put somewhere else
 
 function Sight.new(world)
-    local self = setmetatable({ world = world, light = world.light, lit_floor = {}, until_tick = { guard = 0, thief = 0 } }, Sight)
+    local self = setmetatable({ world = world, light = world.light, until_tick = { guard = 0, thief = 0 } }, Sight)
     -- The engine's own contrast check, with an eye that looks everywhere and never tires.
     local guard, thief = world.entities.guard, world.entities.thief
     if not guard:has("Perception") then
@@ -94,31 +93,7 @@ end
 -- Nobody has seen anybody yet: a new round.
 function Sight:forget() self.until_tick = { guard = 0, thief = 0 } end
 
--- Places on the floor that a light reaches, spread out.
-function Sight:floor_of(i)
-    if self.lit_floor[i] then return self.lit_floor[i] end
-    local light, all, spread = self.light.list[i], {}, {}
-    local source, reach = light.position + vec3(0, 1.6, 0), light.reach
-    for x = -reach, reach do
-        for z = -reach, reach do
-            local at = light.position + vec3(x, 0.1, z)
-            if vec3(x, 0, z):length() < reach * 0.9 and self.world:clear(source, at, light.entity) then all[#all + 1] = at end
-        end
-    end
-    while #spread < SAMPLES and #all > 0 do -- each the farthest from those already chosen
-        local best, most = 1, -1
-        for k, at in ipairs(all) do
-            local nearest = math.huge
-            for _, other in ipairs(spread) do nearest = math.min(nearest, at:distance(other)) end
-            if nearest > most then best, most = k, nearest end
-        end
-        spread[#spread + 1] = table.remove(all, best)
-    end
-    self.lit_floor[i] = spread
-    return spread
-end
-
--- Can he see, or could he a few steps from here, whether a light burns: the light itself, or floor it falls on?
+-- Can he see, or could he a few steps from here, whether a light burns: the light itself, or what it falls on?
 function Sight:notices(player, i)
     local light, eye = self.light.list[i], eye_of(player.state)
     local eyes = { eye }
@@ -128,7 +103,7 @@ function Sight:notices(player, i)
     end
     for _, from in ipairs(eyes) do
         if self.world:clear(from, light.position + vec3(0, 1.7, 0), light.entity) then return true end
-        for _, at in ipairs(self:floor_of(i)) do
+        for _, at in ipairs(self.light:places(i)) do
             if self.world:clear(from, at) then return true end
         end
     end

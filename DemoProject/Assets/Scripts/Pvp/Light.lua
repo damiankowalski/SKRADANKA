@@ -5,21 +5,24 @@ Light.__index = Light
 
 Light.MOST = 16 -- as many fit in the masks of a snapshot
 
--- What counts as black is what the screen shows as black: Environment.BlackFloor, for the brightest thing on a player (skin,
--- brass) and a flame at its highest. So whoever stands where Light:on is 0 is drawn as exactly 0, whoever looks.
-local BRIGHTEST = 0.7   -- albedo
+-- What counts as black is what the screen shows as black: Environment.BlackFloor, for the brightest thing on the thief (his
+-- skin is 0.3, the whites of his eyes 0.45) and a flame at its highest. So whoever stands where Light:on is 0 is drawn as exactly 0, whoever looks.
+local BRIGHTEST = 0.45  -- albedo
 local NEUTRAL = 0.5     -- the albedo ai.luminance reckons with (PerceptionSystem)
 local FLICKER = 1.2
-local FULL = 250        -- times the floor: as much light as the gauge shows, about two metres from a lamp
+local SPILL = 11        -- metres: how far from a light it is looked for
+local SHOWS = 2         -- times the floor: less nobody can tell from black
+local SAMPLES = 28      -- places that show whether a light burns
+local FULL = 60         -- times the floor: as much light as the gauge shows. One place in twenty on the map has more; half have under 3
 
--- How far it shines: the range of the point light somewhere below it.
-function Light.reach(entity)
-    if entity:has("PointLight") then return entity:get("PointLight").Range end
+-- The point light somewhere below it.
+function Light.source(entity)
+    if entity:has("PointLight") then return entity end
     for _, child in ipairs(entity:children()) do
-        local reach = Light.reach(child)
-        if reach > 0 then return reach end
+        local source = Light.source(child)
+        if source then return source end
     end
-    return 0
+    return nil
 end
 
 function Light.new()
@@ -30,7 +33,7 @@ function Light.new()
             if not entity then break end
             local switch = kind == "Lamp" and (scene.find("Switch" .. i) or error("the scene needs an entity called Switch" .. i)) or nil
             self.list[#self.list + 1] = { kind = kind:lower(), entity = entity, position = entity:get_position(),
-                switch = switch, switch_position = switch and switch:get_position(), reach = Light.reach(entity) }
+                switch = switch, switch_position = switch and switch:get_position(), source = Light.source(entity) or error(kind .. i .. " has no light") }
         end
     end
     if #self.list > Light.MOST then error("the scene has more than " .. Light.MOST .. " lights") end
@@ -76,6 +79,48 @@ function Light:brightness(position, height, who)
         most = math.max(most, ai.luminance(position + vec3(0, height * share, 0), who))
     end
     return most * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / self.floor
+end
+
+-- How bright one light alone, burning, can make something at a point, in times the black floor: below 1 nobody sees it there.
+function Light:alone(i, position)
+    if self.floor <= 0 then return math.huge end
+    return ai.lamp_luminance(self.list[i].source, position) * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / self.floor
+end
+
+-- Places that show whether a light burns, spread over all it reaches, straight or off the walls: a hand above the floor and at
+-- a man's chest.
+function Light:places(i)
+    self.lit_places = self.lit_places or {}
+    if self.lit_places[i] then return self.lit_places[i] end
+    local all, spread, from = {}, {}, self.list[i].position
+    for x = -SPILL, SPILL, 1 do
+        for z = -SPILL, SPILL, 1 do
+            for _, y in ipairs({ 0.1, 1.2 }) do
+                local at = from + vec3(x, y, z)
+                if self:alone(i, at) > SHOWS then all[#all + 1] = at end
+            end
+        end
+    end
+    local gaps = {}
+    for k = 1, #all do gaps[k] = math.huge end
+    while #spread < SAMPLES and #spread < #all do -- each the farthest from those already chosen
+        local best = 1
+        for k = 2, #all do if gaps[k] > gaps[best] then best = k end end
+        local chosen = all[best]
+        spread[#spread + 1] = chosen
+        for k, at in ipairs(all) do gaps[k] = math.min(gaps[k], at:distance(chosen)) end
+    end
+    self.lit_places[i] = spread
+    return spread
+end
+
+-- Finds them for one light more: a light a frame before the match, not all at once in it.
+function Light:prepare()
+    self.prepared = self.prepared or 0
+    if self.prepared < #self.list then
+        self.prepared = self.prepared + 1
+        self:places(self.prepared)
+    end
 end
 
 -- The same for the gauge: 0 where he is black, up to 1, as the eye counts (each step so many times more light).
