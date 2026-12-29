@@ -20,10 +20,10 @@
 -- (Scripts/Playtest/Bot.lua, docs/Playtest.md). Either way the thief moves, sounds and shows himself through the
 -- same code.
 
-local Clips = require("Scripts/AI/Clips")
 local Compass = require("Scripts/Compass")
 local Lean = require("Scripts/Shared/Lean")
 local LightGem = require("Scripts/LightGem")
+local Locomotion = require("Scripts/Shared/Locomotion")
 local Mission = require("Scripts/Mission/Mission")
 local Noises = require("Scripts/AI/Noises")
 local Props = require("Scripts/AI/Props")
@@ -253,28 +253,14 @@ function Player:update_noise_probe()
     end
 end
 
--- Picks the clip from stance, gait ("walk", "run", "sprint") and movement; the playback rate follows the ground speed
--- (each clip's own in Scripts/AI/Clips.lua), clamped so a clip never looks frantic or slow-motion. The run is the jog
--- with a shorter stride (Run), the sprint the jog itself: never the library's sprint (the owner, 2026-12-02).
-local GAIT_CLIPS = { walk = "Walk", run = "Run", sprint = "Jog" }
+-- His legs' clip from stance, gait ("walk", "run", "sprint") and speed (Scripts/Shared/Locomotion.lua).
 function Player:update_animation(dt, gait)
     if not self.model then return end
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
     if self.shoot_timer > 0 then return end -- let the shot play out
     local velocity = character.get_velocity(self.entity)
-    local speed = vec3(velocity.x, 0, velocity.z):length()
-    local moving = speed > 0.2
-    local clip = "Idle"
-    if not character.is_grounded(self.entity) then
-        clip = "Jump"
-    elseif self.crouched then
-        clip = moving and "Crouch_Walk" or "Crouch_Idle"
-    elseif moving then
-        clip = GAIT_CLIPS[gait] or "Walk"
-    end
-    anim.play(self.model, clip, 0.2, true)
-    local ground = moving and Clips[clip].ground_speed or 0
-    anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(speed / ground, MAX_RATE)) or 1.0)
+    Locomotion.play(self.model, { speed = vec3(velocity.x, 0, velocity.z):length(), grounded = character.is_grounded(self.entity),
+        crouched = self.crouched, gait = gait, max_rate = MAX_RATE })
 end
 
 -- Behind him and over his shoulder (Scripts/Shared/ShoulderCamera.lua); he aims along its view.
