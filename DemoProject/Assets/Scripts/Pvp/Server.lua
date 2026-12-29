@@ -743,7 +743,7 @@ function Server:finish(code, why)
     if self.finished then return end
     self.finished = true
     if why then log.error(why) end
-    local starved = {}
+    local starved = { 0, 0 } -- by seat, also when only one came
     for _, player in pairs(self.players) do starved[player.seat] = player.starved end
     playtest.record({ type = "end", ticks = self.tick, starved = starved, stats = net.stats(), why = why })
     for id in pairs(self.peers) do net.disconnect(id) end

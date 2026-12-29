@@ -46,6 +46,9 @@ function Duel:on_create()
 end
 
 function Duel:on_update(dt)
+    -- All the doors' light before the first word over the network: a door a frame kept a slow machine silent for a second or two
+    -- at a time just while the players were connecting, and they gave up.
+    while not self.world.doors:prepare() do end
     self.world.light:prepare()
     if self.server then
         self.server:update(dt)

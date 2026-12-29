@@ -72,9 +72,14 @@ namespace {
 			SceneInstance.SetAudioDeviceEnabled(false);
 			REQUIRE_MESSAGE(SceneSerializer::Deserialize(SceneInstance, Project::GetAssetDirectory() / "Scenes/DuelLab.pscene", error), error);
 			SceneInstance.GetGameState() = values;
+			const bool connects = session != nullptr;
 			SceneInstance.SetNetSession(std::move(session));
 			SceneInstance.SetRecordSink([this](const std::string& line) { Records.push_back(line); });
 			SceneInstance.OnRuntimeStart();
+			// The three of a match share this thread. A door's light takes a debug build over a second: were it traced a door a
+			// frame, as in the game, nobody would answer the others in time and the connection would be given up.
+			if (connects)
+				REQUIRE(Lua("local D = scene.find('Duel'):script().world.doors while not D:prepare() do end return D.list[1].glow ~= nil") == "true");
 		}
 
 		~DuelScene() { SceneInstance.OnRuntimeStop(); }
@@ -1636,7 +1641,7 @@ TEST_SUITE("Net")
 		CHECK(duel.Errors() == "");
 	}
 
-	TEST_CASE("Torches are put out and lit by holding E, lamps switched and smashed, and both are told the one truth")
+	TEST_CASE("Torches are put out and lit by holding F, lamps switched and smashed, and both are told the one truth")
 	{
 		DemoProjectLoaded project;
 		DuelScene duel;

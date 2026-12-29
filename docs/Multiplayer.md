@@ -167,7 +167,7 @@ the scripts of that commit and with today's, and compares every frame to the las
   own character only. What walls, furniture and pillars hide from his eyes is grey, and the rival is not drawn there; crouching lowers the eye.
   It only darkens, so black stays black. The server does not reckon with it: it sends the rival all round, so that turning shows him at once,
   and a test holds that whoever the view shows in the light is sent.
-* **Doors and light.** How the light off the walls changes with each door open is traced at the start (about 0.15 s a door) and blended in as the leaf
+* **Doors and light.** How the light off the walls changes with each door open is traced at the start, before a word goes over the network (about 0.15 s a door), and blended in as the leaf
   swings, on both ends. Light that needs two doors open one behind the other comes only straight, not off the walls.
 * **What changed shows when he sees it**: a thing gone or lying about, blood, a light put out, lit or smashed stays as he last saw it till his
   character's eye falls on it, though the message came before.
