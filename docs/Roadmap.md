@@ -763,6 +763,9 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
    changes how the thief hides.
 7. **Package 7**, sound and music, then **package 8**, the polish.
 
+Beside the order (the owner, 2026-12-29): the light gem has the look of the duel's gauge (`feature/pvp-network`), a glass box in a
+brass frame whose coil glows; what it measures has not changed.
+
 Open: the light gem tells how lit the thief is, not whether he stands dark against something lighter (by the garden door
 it shows 0 where a guard may make him out); a gem that warns of that too would be S-M and changes the rules, so it is the
 owner's decision. Blender 5.2 LTS beside 4.5 LTS (supported until July 2027): a trial of its own after package 6, nothing
