@@ -1,6 +1,7 @@
 -- What a player reads on his screen: the time, what he himself carries, knows and suffers, and what E or the left mouse
 -- button would do where he stands. Nothing about the other one, and no word of a theft.
 local Controls = require("Scripts/Pvp/Controls")
+local LightGem = require("Scripts/LightGem")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -63,62 +64,6 @@ local function light_prompt(client, position)
     if kind == "torch" then return client.role == "thief" and "[hold E] put the torch out" or "[hold E] light the torch" end
     if kind == "switch" then return s.lights & 1 << (i - 1) ~= 0 and "[E] lamp off" or "[E] lamp on" end
     return nil
-end
-
--- The thief's light gauge: a glass box in a brass frame, its coil dim red in the half-dark, orange, then yellow-white with a
--- glow that lights the glass, the brass and the screen around it. Out: he is as black as the dark on any screen.
-local HEAT = { { 0, 0.1, 0.09, 0.09 }, { 0.06, 0.42, 0.05, 0.02 }, { 0.3, 0.85, 0.17, 0.03 }, { 0.55, 1.0, 0.5, 0.08 }, { 0.8, 1.0, 0.82, 0.35 }, { 1, 1.0, 0.95, 0.68 } }
-local function heat(glow, alpha)
-    for k = 2, #HEAT do
-        local a, b = HEAT[k - 1], HEAT[k]
-        if glow <= b[1] or k == #HEAT then
-            local t = math.min(1, (glow - a[1]) / (b[1] - a[1]))
-            return { a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t, alpha or 1 }
-        end
-    end
-end
-
--- A soft round glow: ellipses one in another, each of flat strips.
-local function halo(x, y, rx, ry, color, strength)
-    local rings, strips = 14, 36
-    color[4] = strength / rings
-    for ring = 1, rings do
-        local size = ring / rings
-        local h = 2 * ry * size / strips
-        for k = 0, strips - 1 do
-            local v = (k + 0.5) / strips * 2 - 1
-            local half = rx * size * math.sqrt(1 - v * v)
-            ui.rect(x - half, y - ry * size + k * h, half * 2, h, color)
-        end
-    end
-end
-
-local function mixed(a, b, t) return { a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t, a[4] or 1 } end
-
-local BRASS, BRASS_DARK, GLASS = { 0.5, 0.36, 0.15, 1 }, { 0.22, 0.15, 0.06, 1 }, { 0.02, 0.022, 0.025, 1 }
-local function draw_gauge(glow)
-    local w, h = 156, 84
-    local x, y = ui.width() / 2 - w / 2, ui.height() - h - 30
-    local cx, cy, hot = x + w / 2, y + h / 2, heat(glow)
-    ui.mark("light gauge", x, y, w, h)
-    if glow > 0 then halo(cx, cy, w * (0.5 + 0.75 * glow), h * (0.5 + 1.0 * glow), heat(glow), 0.1 + 0.75 * glow * glow) end
-    local lit = 0.55 * glow
-    ui.rect(x, y, w, h, mixed(BRASS_DARK, hot, lit * 0.6))
-    ui.rect(x + 3, y + 3, w - 6, h - 6, mixed(BRASS, hot, lit))
-    ui.rect(x + 10, y + 10, w - 20, h - 20, mixed(GLASS, hot, 0.05 * math.min(1, glow * 10) + 0.3 * glow))
-    for _, corner in ipairs({ { 3, 3 }, { w - 9, 3 }, { 3, h - 9 }, { w - 9, h - 9 } }) do ui.rect(x + corner[1], y + corner[2], 6, 6, mixed(BRASS_DARK, hot, lit)) end
-    if glow > 0 then halo(cx, cy, w * 0.42, h * 0.36, heat(glow), 0.25 + 0.55 * glow) end
-    ui.rect(x + 10, cy + 13, 20, 4, mixed(BRASS, hot, lit))
-    ui.rect(x + w - 30, cy + 13, 20, 4, mixed(BRASS, hot, lit))
-    local wire, core = heat(glow), mixed(hot, { 1, 1, 1 }, 0.6 * glow)
-    for turn = 0, 7 do -- the coil
-        local tx = x + 30 + turn * 13
-        if glow > 0 then ui.rect(tx - 2, cy - 18, 8, 36, heat(glow, 0.35)) end
-        ui.rect(tx, cy - 16, 4, 32, wire)
-        if turn < 7 then ui.rect(tx + 4, turn % 2 == 0 and cy - 16 or cy + 13, 9, 3, wire) end
-        if glow > 0.5 then ui.rect(tx + 1, cy - 15, 2, 30, core) end
-    end
-    if glow > 0 then ui.rect(x + 14, y + 14, w - 60, 2, { 1, 1, 1, 0.1 + 0.25 * glow }) end -- the shine on the glass
 end
 
 local function draw_thief(client, shown)
@@ -261,7 +206,7 @@ function Hud.draw(client, shown)
             say("He saw it coming: you are off balance", RED, h / 2 + 100, 2)
         end
     end
-    if client.glow and s.phase == "playing" then draw_gauge(client.glow) end
+    if client.glow and s.phase == "playing" then LightGem.draw(client.glow, w / 2, h - 30 - LightGem.BRIGHT.height / 2, LightGem.BRIGHT) end
     if Move.is_crouched(shown) then write(w / 2 + 96, h - 80, "crouching", 2, GREY) end
     if person then
         draw_turning(client, camera, told)
