@@ -6,7 +6,7 @@
   "parameters": {
     "kind": "ceiling"
   },
-  "source_hash": "9e75ebff03ee9468",
+  "source_hash": "4471219e90966f35",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -17,7 +17,7 @@
   "bounds": {
     "min": [
       -6.1185,
-      -0.0,
+      0.0,
       -4.619
     ],
     "max": [

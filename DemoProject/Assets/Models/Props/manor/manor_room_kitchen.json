@@ -8,12 +8,12 @@
     "name": "Kitchen",
     "storey": 0
   },
-  "source_hash": "a2a7957dbe318957",
+  "source_hash": "c0a68af8ed2ccbff",
   "budget": "hero",
   "triangles": [
-    1004,
-    548,
-    116
+    910,
+    454,
+    82
   ],
   "bounds": {
     "min": [
@@ -52,11 +52,6 @@
       "albedo": "Textures/CeramicTiles/ceramic_tiles_1000_albedo.png",
       "normal": "Textures/CeramicTiles/ceramic_tiles_1000_normal.png",
       "metallic_roughness": "Textures/CeramicTiles/ceramic_tiles_1000_mr.png"
-    },
-    "whitewash": {
-      "albedo": "Textures/GrimyPlaster/grimy_plaster_2002_albedo.png",
-      "normal": "Textures/GrimyPlaster/grimy_plaster_2002_normal.png",
-      "metallic_roughness": "Textures/GrimyPlaster/grimy_plaster_2002_mr.png"
     },
     "wood_dark": {
       "albedo": "Textures/Planks/planks_1002_albedo.png",

@@ -55,6 +55,9 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   boards, beams with braces (PropGen's `taproom`, `taproom_stone`); the plain boxes stay as collision only
   (`drawn_elsewhere`), their faces on the stones' faces. A model's wall has no thickness: let it run 10 cm on behind its
   neighbours, line every opening as deep as the wall and put something dark behind it, or the sky shows through the gaps.
+* **A big dark room shows its shape by its woodwork**: raised panels (PropGen's `manor_oak`) and beams catch a candle on every
+  edge where a picture of panelling stays flat. A patterned floor seen at a low angle must still read as what it is: thin
+  light vines on a dark carpet look like cracked paving.
 * **Relief on boxes and tiled surfaces**: AssetGen materials take `parallax` in `tiled_material` (0.03 for a 1.6 m stone tile,
   0.01 for planks); check a wall at a slant near a lamp: above about 0.05 the stones smear.
 * **Start from an environment preset** (`Penumbra/presets/EnvironmentPresets.json`; the editor's Environment
@@ -80,6 +83,8 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
   0.35-0.5: what stands beside it is far brighter than the wall.
 * **One cold light against the warm ones**: the moon at a window (a spot light just inside the panes, falling on the
   floor; a weak point light at a second window). Inside the `Room`, or the room keeps it out.
+* **No bright floor behind a door a guard watches**: moonlight inside the garden door drew the thief's outline for the watch
+  outside (a stimulus of 1.22 instead of 1.02). Put the pool of light to the side.
 * **Night outdoors is cold, its lamps are orange.** Fog that takes much lamplight (`FogScattering` above about 0.15) turns the
   whole lane the lamps' brown; keep it low, give the fog and the shadows the cold colour, and put the moon behind what the
   thief looks towards: wet cobbles then glitter at him.

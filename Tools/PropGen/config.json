@@ -439,6 +439,63 @@
 			"base_color": [0.35, 0.33, 0.31],
 			"note": "a firebox's stones under years of soot"
 		},
+		"hall_stone": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.8,
+			"base_color": [0.36, 0.36, 0.38],
+			"note": "the manor's hall: dressed courses in relief, darkened by two centuries of candles"
+		},
+		"kitchen_stone": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [1.0, 0.92, 0.78],
+			"note": "the manor's kitchen: rubble under old limewash, smoked"
+		},
+		"panel_ground": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.62, 0.54, 0.46],
+			"boards_per_repeat": 8,
+			"note": "the flat oak between and behind the raised panels"
+		},
+		"panel_field": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.8, 0.68, 0.56],
+			"boards_per_repeat": 8,
+			"note": "a raised oak panel, waxed: one of the sheet's boards is a panel's width"
+		},
+		"floor_manor": {
+			"albedo": "Textures/Planks/planks_1000_albedo.png",
+			"normal": "Textures/Planks/planks_1000_normal.png",
+			"metallic_roughness": "Textures/Planks/planks_1000_mr.png",
+			"metres_per_repeat": 1.9,
+			"base_color": [0.8, 0.72, 0.62],
+			"boards_per_repeat": 8,
+			"note": "the dining hall's wide boards, waxed and trodden"
+		},
+		"plaster_manor": {
+			"albedo": "Textures/Plaster/plaster_1000_albedo.png",
+			"normal": "Textures/Plaster/plaster_1000_normal.png",
+			"metallic_roughness": "Textures/Plaster/plaster_1000_mr.png",
+			"metres_per_repeat": 2.4,
+			"base_color": [0.4, 0.36, 0.31],
+			"note": "the manor's service rooms: old lime plaster, damp behind it"
+		},
+		"linen_old": {
+			"base_color": [0.4, 0.35, 0.27],
+			"roughness": 0.9,
+			"metallic": 0.0,
+			"note": "a feast's tablecloth at the evening's end"
+		},
 		"crust": {
 			"base_color": [0.36, 0.19, 0.08],
 			"roughness": 0.85,

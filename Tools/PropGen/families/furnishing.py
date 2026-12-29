@@ -64,6 +64,9 @@ def case(prop, size, doors, drawers, material, both=False):
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 
+FALL = 0.34  # how far the feast's cloth hangs over the table's edge
+
+
 def cloth_side(prop, a, b, top, foot, out, material, lods, count, wave):
     """A cloth hanging from a table's edge between two corners (x, z), in soft folds."""
     part = shape.part(prop, material, lods, "cloth")
@@ -100,19 +103,28 @@ def cloth_side(prop, a, b, top, foot, out, material, lods, count, wave):
 
 
 def feast(prop, size):
-    """A long table under a linen cloth that hangs almost to the floor: nobody sees or shoots through it."""
+    """A long table under a linen cloth whose folds fall a hand and a half over its edge; under it the table's own body,
+    oak boxed in between posts almost to the floor: nobody sees or shoots through it."""
     w, h, d = size
     hx, hz = w / 2 - 0.03, d / 2 - 0.03
-    for lod, (along, across) in enumerate(((84, 16), (28, 6), (1, 1))):
+    for lod, (along, across) in enumerate(((112, 20), (36, 8), (1, 1))):
         lods = (lod,)
-        prop.box((0, h - 0.006, 0), (2 * hx + 0.008, 0.012, 2 * hz + 0.008), "linen", lods=lods, name="cloth top")
+        prop.box((0, h - 0.006, 0), (2 * hx + 0.008, 0.012, 2 * hz + 0.008), "linen_old", lods=lods, name="cloth top")
         for a, b, out, count in (((-hx, -hz), (hx, -hz), (0, -1), along), ((-hx, hz), (hx, hz), (0, 1), along),
                                  ((-hx, -hz), (-hx, hz), (-1, 0), across), ((hx, -hz), (hx, hz), (1, 0), across)):
-            cloth_side(prop, a, b, h - 0.006, 0.05 if lod < 2 else 0.0, out, "linen", lods, count, 0.045 if lod < 2 else 0.0)
-    # A dark runner down the middle, and the trestles' feet under the hem.
+            cloth_side(prop, a, b, h - 0.006, h - FALL, out, "linen_old", lods, count, 0.05 if lod < 2 else 0.0)
     prop.box((0, h + 0.0015, 0), (w - 0.5, 0.003, 0.36), "carpet_red", grain="x", lods=(0, 1), name="runner")
-    for x in (-w / 2 + 0.35, 0, w / 2 - 0.35):
-        prop.box((x, 0.04, 0), (0.09, 0.08, d - 0.2), "wood_dark", grain="z", lods=(0, 1), name="foot")
+    # The body: boards behind a frame of posts and rails, on a plinth.
+    bx, bz = hx - 0.06, hz - 0.06
+    prop.box((0, 0.42, 0), (2 * bx - 0.05, 0.68, 2 * bz - 0.05), "panel_field", grain="x", name="body")
+    prop.box((0, 0.05, 0), (2 * bx + 0.02, 0.1, 2 * bz + 0.02), "wood_ebony", grain="x", name="plinth")
+    bays = 7
+    for side in (-1, 1):
+        prop.box((0, 0.135, side * (bz - 0.012)), (2 * bx, 0.07, 0.03), "wood_ebony", grain="x", lods=(0, 1), name="rail")
+        prop.box((side * (bx - 0.012), 0.135, 0), (0.03, 0.07, 2 * bz), "wood_ebony", grain="z", lods=(0, 1), name="rail")
+        for k in range(bays + 1):
+            x = -bx + 0.04 + (2 * bx - 0.08) * k / bays
+            prop.box((x, 0.43, side * (bz - 0.005)), (0.09, 0.66, 0.04), "wood_ebony", grain="y", lods=(0, 1), name="post")
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 

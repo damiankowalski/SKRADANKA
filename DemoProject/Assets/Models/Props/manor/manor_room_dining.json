@@ -8,12 +8,12 @@
     "name": "Dining",
     "storey": 0
   },
-  "source_hash": "a2a7957dbe318957",
+  "source_hash": "c0a68af8ed2ccbff",
   "budget": "hero",
   "triangles": [
-    1758,
-    870,
-    150
+    1692,
+    804,
+    144
   ],
   "bounds": {
     "min": [
@@ -48,20 +48,15 @@
       "normal": "Textures/Metal/metal_1000_normal.png",
       "metallic_roughness": "Textures/Metal/metal_1000_mr.png"
     },
-    "panel_oak": {
-      "albedo": "Textures/WoodPanel/wood_panel_1000_albedo.png",
-      "normal": "Textures/WoodPanel/wood_panel_1000_normal.png",
-      "metallic_roughness": "Textures/WoodPanel/wood_panel_1000_mr.png"
+    "panel_ground": {
+      "albedo": "Textures/Planks/planks_1000_albedo.png",
+      "normal": "Textures/Planks/planks_1000_normal.png",
+      "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
     },
     "wood": {
       "albedo": "Textures/Planks/planks_1000_albedo.png",
       "normal": "Textures/Planks/planks_1000_normal.png",
       "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
-    },
-    "wood_dark": {
-      "albedo": "Textures/Planks/planks_1002_albedo.png",
-      "normal": "Textures/Planks/planks_1002_normal.png",
-      "metallic_roughness": "Textures/Planks/planks_1002_mr.png"
     },
     "wood_ebony": {
       "albedo": "Textures/PolishedWood/polished_wood_1002_albedo.png",

@@ -54,8 +54,8 @@ def ceiling(prop):
     boards(prop, hx + 0.12, hz + 0.12, OAK, up=False)
 
 
-def boards(prop, hx, hz, material, up):
-    """`up`: a floor's boards along z, seen from above; else a ceiling's, along x, seen from below, on y = 0."""
+def boards(prop, hx, hz, material, up, at=(0.0, 0.0, 0.0)):
+    """`up`: a floor's boards along z, seen from above; else a ceiling's, along x, seen from below; their faces about `at`."""
     r = prop.random
     across, along = (hx, hz) if up else (hz, hx)
     repeat = prop.materials[material]["metres_per_repeat"]
@@ -63,8 +63,11 @@ def boards(prop, hx, hz, material, up):
     wide = 2 * across / count
     sign = 1.0 if up else -1.0
 
+    ax, ay, az = at
+
     def put(target, c0, c1, l0, l1, y0, y1, index, start, down):
-        place = (lambda c, l, y: (c, y, l)) if up else (lambda c, l, y: (l, y, c))
+        turn = (lambda c, l, y: (c, y, l)) if up else (lambda c, l, y: (l, y, c))
+        place = (lambda c, l, y: (c + ax, y + ay, l + az)) if up else (lambda c, l, y: (l + ax, y + ay, c + az))
         u0, u1 = index / 8, (index + 1) / 8
         v = lambda l: (l + start) / repeat
         shape.face(target, [place(c0, l0, y0), place(c1, l0, y1), place(c1, l1, y1), place(c0, l1, y0)], (0, sign, 0),
@@ -72,11 +75,11 @@ def boards(prop, hx, hz, material, up):
         if down:
             for c, y, side in ((c0, y0, -1), (c1, y1, 1)):
                 low = y - sign * down
-                shape.face(target, [place(c, l0, y), place(c, l1, y), place(c, l1, low), place(c, l0, low)], place(side, 0, 0),
+                shape.face(target, [place(c, l0, y), place(c, l1, y), place(c, l1, low), place(c, l0, low)], turn(side, 0, 0),
                            [(u0, v(l0)), (u0, v(l1)), (u0 + 0.02, v(l1)), (u0 + 0.02, v(l0))])
             for l, side in ((l0, -1), (l1, 1)):
                 shape.face(target, [place(c0, l, y0), place(c1, l, y1), place(c1, l, y1 - sign * down), place(c0, l, y0 - sign * down)],
-                           place(0, side, 0), [(u0, 0), (u1, 0), (u1, 0.02), (u0, 0.02)])
+                           turn(0, side, 0), [(u0, 0), (u1, 0), (u1, 0.02), (u0, 0.02)])
 
     fine, mid, far = (shape.part(prop, material, (lod,), "boards") for lod in range(3))
     for n in range(count):
