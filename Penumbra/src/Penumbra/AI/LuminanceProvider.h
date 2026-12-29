@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Penumbra/Scene/DecalUtils.h"
+#include "Penumbra/Scene/Entity.h"
 #include "Penumbra/Scene/RoomUtils.h"
 #include "Penumbra/AI/AlbedoCache.h"
 #include "Penumbra/Core/UUID.h"
@@ -82,6 +83,9 @@ namespace Penumbra {
 		// to the eye), before FogScattering: each lamp's strength and falloff, its Henyey-Greenstein phase
 		// (anisotropy) and its shadow as the renderer casts it (Scene/FogUtils.h, shaders/Fog.hlsl).
 		virtual float FogLight(const glm::vec3& point, const glm::vec3& towardEye, float anisotropy) const = 0;
+		// What one point lamp alone brings to a point when it burns at rest, whether it does now or not: its own light past
+		// the walls, and what it sends back in an open room (RoomComponent::Open). Illuminance, as with a zero normal.
+		virtual float LampLight(Entity /*lamp*/, const glm::vec3& /*point*/) const { return 0.0f; }
 	};
 
 	// Approach (1): sums the contributions of the scene's lights with physics shadow rays.
@@ -98,6 +102,7 @@ namespace Penumbra {
 		float MarkedAlbedo(UUID entity, const glm::vec3& point, float albedo) const override;
 		float SkyLuminance() const override { return m_SkyLuminance; }
 		float FogLight(const glm::vec3& point, const glm::vec3& towardEye, float anisotropy) const override;
+		float LampLight(Entity lamp, const glm::vec3& point) const override;
 
 	private:
 		struct LightSample

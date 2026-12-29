@@ -733,6 +733,13 @@ namespace Penumbra {
 				ignored.push_back(ignore->Resolve().GetUUID());
 			return requirePerception().SampleLuminance(position, ignored);
 		});
+		// What one lamp alone (the entity with the PointLight) adds to ai.luminance there when it burns, on or off now.
+		ai.set_function("lamp_luminance", [requirePerception](const ScriptEntity& lamp, const glm::vec3& position) {
+			Entity entity = lamp.Resolve();
+			if (!entity.HasComponent<PointLightComponent>())
+				throw std::runtime_error(std::format("'{}' has no PointLight", entity.GetName()));
+			return requirePerception().SampleLampLuminance(entity, position);
+		});
 		ai.set_function("state", [requirePerceptionComponent](const ScriptEntity& e) {
 			return std::string(EnumToString(requirePerceptionComponent(e).RuntimeState));
 		});

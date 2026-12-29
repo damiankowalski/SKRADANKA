@@ -23,6 +23,9 @@ namespace Penumbra {
 		const glm::ivec3 MaxProbes(24, 8, 24);
 		constexpr int RayCount = 64;          // per probe, evenly over the sphere
 		constexpr int BounceCount = 2;        // the lamp's light off a surface, and off a second one
+		constexpr float OpenProbeSpacing = 1.0f; // open rooms: a whole floor is traced at once
+		constexpr int OpenBounceCount = 4;       // and the amount is what was traced, so more of them count
+		constexpr float LeastBounce = 1e-5f;     // irradiance per unit of flux: less is not followed any further
 		constexpr float MaxReflectance = 0.9f;
 		constexpr float MovedDistance = 0.25f; // a lamp this far from where it was traced lights the room evenly
 		constexpr float SurfaceOffset = 0.03f;
@@ -46,7 +49,21 @@ namespace Penumbra {
 			float CosOuter = -1.0f;
 			float CosInner = -1.0f;
 			bool Spot = false;
+			float SolidAngle = 4.0f * glm::pi<float>(); // its flux per unit of intensity
 		};
+
+		// The grid's size for a room.
+		glm::ivec3 ProbeCount(const RoomBox& room, float spacing)
+		{
+			return glm::clamp(glm::ivec3(glm::round(room.HalfExtents * 2.0f / spacing)), glm::ivec3(2), MaxProbes);
+		}
+
+		glm::vec3 ProbePosition(const RoomBox& room, const glm::ivec3& count, size_t probe)
+		{
+			const int index = static_cast<int>(probe);
+			const glm::vec3 cell(index % count.x, (index / count.x) % count.y, index / (count.x * count.y));
+			return room.Center + glm::transpose(room.ToLocal) * (((cell + 0.5f) / glm::vec3(count) * 2.0f - 1.0f) * room.HalfExtents);
+		}
 
 		// Runs body(i) for every i on a few threads; each i writes its own results, so the order does not matter.
 		template<typename Body>
@@ -137,6 +154,90 @@ namespace Penumbra {
 			return directions;
 		}
 
+		// A probe inside something takes its neighbours' light, from the outside in.
+		void FillBuried(const glm::ivec3& count, const std::vector<uint8_t>& valid, std::vector<BounceFaces>& gathered)
+		{
+			const auto index = [&](int x, int y, int z) { return static_cast<size_t>((z * count.y + y) * count.x + x); };
+			std::vector<uint8_t> known = valid;
+			for (int round = 0; round < MaxProbes.x; round++)
+			{
+				std::vector<uint8_t> next = known;
+				bool filled = false;
+				for (int z = 0; z < count.z; z++)
+					for (int y = 0; y < count.y; y++)
+						for (int x = 0; x < count.x; x++)
+						{
+							const size_t probe = index(x, y, z);
+							if (known[probe])
+								continue;
+							BounceFaces total{};
+							float neighbours = 0.0f;
+							for (const glm::ivec3& step : { glm::ivec3(1, 0, 0), glm::ivec3(-1, 0, 0), glm::ivec3(0, 1, 0), glm::ivec3(0, -1, 0),
+									 glm::ivec3(0, 0, 1), glm::ivec3(0, 0, -1) })
+							{
+								const glm::ivec3 at = glm::ivec3(x, y, z) + step;
+								if (glm::any(glm::lessThan(at, glm::ivec3(0))) || glm::any(glm::greaterThanEqual(at, count)))
+									continue;
+								const size_t other = index(at.x, at.y, at.z);
+								if (!known[other])
+									continue;
+								for (size_t face = 0; face < 6; face++)
+									total[face] += gathered[other][face];
+								neighbours += 1.0f;
+							}
+							if (neighbours <= 0.0f)
+								continue;
+							for (size_t face = 0; face < 6; face++)
+								gathered[probe][face] = total[face] / neighbours;
+							next[probe] = 1;
+							filled = true;
+						}
+				known = std::move(next);
+				if (!filled)
+					break;
+			}
+		}
+
+		// The lamp's own light on a surface, per unit of its intensity.
+		float DirectLight(const PhysicsWorld& physics, const Lamp& lamp, const Hit& hit, const PhysicsEntityFilter& shades)
+		{
+			const glm::vec3 toLamp = lamp.Position - hit.Point;
+			const float distance = glm::length(toLamp);
+			const float facing = glm::dot(hit.Normal, toLamp);
+			if (facing <= 0.0f || distance >= lamp.Range || distance < Math::Epsilon)
+				return 0.0f;
+			const glm::vec3 direction = toLamp / distance;
+			float light = LightUtils::DistanceAttenuation(distance, lamp.Range, lamp.SourceRadius) * facing / distance;
+			if (lamp.Spot)
+				light *= LightUtils::SpotAttenuation(-direction, lamp.Direction, lamp.CosOuter, lamp.CosInner);
+			return light > 1e-6f && !physics.Raycast(hit.Point, direction, distance - SurfaceOffset, shades) ? light : 0.0f;
+		}
+
+		// Between the eight probes around a point in the room's axes.
+		BounceFaces SampleProbes(const glm::ivec3& size, const std::vector<BounceFaces>& probes, const glm::vec3& local, const glm::vec3& halfExtents)
+		{
+			BounceFaces result{};
+			if (probes.empty())
+				return result;
+			// As a clamped, filtered 3D texture reads it.
+			const glm::vec3 count(size);
+			const glm::vec3 cell = glm::clamp((local + halfExtents) / glm::max(halfExtents * 2.0f, glm::vec3(1e-4f)) * count - 0.5f, glm::vec3(0.0f), count - 1.0f);
+			const glm::ivec3 low = glm::min(glm::ivec3(cell), glm::max(size - 2, glm::ivec3(0)));
+			const glm::vec3 t = cell - glm::vec3(low);
+			for (int corner = 0; corner < 8; corner++)
+			{
+				const glm::ivec3 step(corner & 1, (corner >> 1) & 1, corner >> 2);
+				const glm::ivec3 at = glm::min(low + step, size - 1);
+				const float weight = (step.x ? t.x : 1.0f - t.x) * (step.y ? t.y : 1.0f - t.y) * (step.z ? t.z : 1.0f - t.z);
+				if (weight <= 0.0f)
+					continue;
+				const BounceFaces& probe = probes[static_cast<size_t>((at.z * size.y + at.y) * size.x + at.x)];
+				for (size_t face = 0; face < 6; face++)
+					result[face] += probe[face] * weight;
+			}
+			return result;
+		}
+
 		glm::vec3 AverageOf(const BounceFaces& faces)
 		{
 			glm::vec3 sum(0.0f);
@@ -163,26 +264,7 @@ namespace Penumbra {
 
 	BounceFaces BounceGrid::Sample(const glm::vec3& local, const glm::vec3& halfExtents) const
 	{
-		BounceFaces result{};
-		if (Probes.empty())
-			return result;
-		// As a clamped, filtered 3D texture reads it.
-		const glm::vec3 count(Count);
-		const glm::vec3 cell = glm::clamp((local + halfExtents) / glm::max(halfExtents * 2.0f, glm::vec3(1e-4f)) * count - 0.5f, glm::vec3(0.0f), count - 1.0f);
-		const glm::ivec3 low = glm::min(glm::ivec3(cell), glm::max(Count - 2, glm::ivec3(0)));
-		const glm::vec3 t = cell - glm::vec3(low);
-		for (int corner = 0; corner < 8; corner++)
-		{
-			const glm::ivec3 step(corner & 1, (corner >> 1) & 1, corner >> 2);
-			const glm::ivec3 at = glm::min(low + step, Count - 1);
-			const float weight = (step.x ? t.x : 1.0f - t.x) * (step.y ? t.y : 1.0f - t.y) * (step.z ? t.z : 1.0f - t.z);
-			if (weight <= 0.0f)
-				continue;
-			const BounceFaces& probe = Probes[Index(at.x, at.y, at.z)];
-			for (size_t face = 0; face < 6; face++)
-				result[face] += probe[face] * weight;
-		}
-		return result;
+		return SampleProbes(Count, Probes, local, halfExtents);
 	}
 
 	void BounceLight::Bake(Scene& scene)
@@ -222,6 +304,7 @@ namespace Penumbra {
 				lamp->Direction = Math::Forward(scene.GetWorldRotation(entity));
 				lamp->CosOuter = std::cos(glm::radians(light.OuterAngle));
 				lamp->CosInner = std::cos(glm::radians(std::min(light.InnerAngle, light.OuterAngle)));
+				lamp->SolidAngle = 2.0f * glm::pi<float>() * (1.0f - std::cos(glm::radians(std::clamp(light.OuterAngle, 0.0f, 90.0f))));
 			}
 		}
 
@@ -230,10 +313,9 @@ namespace Penumbra {
 		size_t probeTotal = 0, lampTotal = 0;
 		for (const RoomBox& room : rooms)
 		{
-			if (room.Bounce <= 0.0f || glm::any(glm::lessThanEqual(room.HalfExtents, glm::vec3(1e-3f))))
+			if (room.Bounce <= 0.0f || room.Open || glm::any(glm::lessThanEqual(room.HalfExtents, glm::vec3(1e-3f))))
 				continue;
-			const glm::mat3 toWorld = glm::transpose(room.ToLocal);
-			const glm::ivec3 count = glm::clamp(glm::ivec3(glm::round(room.HalfExtents * 2.0f / ProbeSpacing)), glm::ivec3(2), MaxProbes);
+			const glm::ivec3 count = ProbeCount(room, ProbeSpacing);
 			const size_t probes = static_cast<size_t>(count.x) * static_cast<size_t>(count.y) * static_cast<size_t>(count.z);
 
 			// What each probe sees.
@@ -242,9 +324,7 @@ namespace Penumbra {
 			const PhysicsEntityFilter seen = [&](UUID entity) { return surfaces.contains(entity); };
 			const float reach = glm::length(room.HalfExtents) * 2.0f + 1.0f;
 			ParallelFor(probes, [&](size_t probe) {
-				const int index = static_cast<int>(probe);
-				const glm::vec3 cell(index % count.x, (index / count.x) % count.y, index / (count.x * count.y));
-				const glm::vec3 origin = room.Center + toWorld * (((cell + 0.5f) / glm::vec3(count) * 2.0f - 1.0f) * room.HalfExtents);
+				const glm::vec3 origin = ProbePosition(room, count, probe);
 				for (size_t ray = 0; ray < RayCount; ray++)
 				{
 					const std::optional<RaycastHit> found = physics->Raycast(origin, directions[ray], reach, seen);
@@ -305,17 +385,7 @@ namespace Penumbra {
 					{
 						const size_t i = probe * RayCount + ray;
 						const Hit& hit = hits[i];
-						const glm::vec3 toLamp = lamp.Position - hit.Point;
-						const float distance = glm::length(toLamp);
-						const float facing = glm::dot(hit.Normal, toLamp);
-						if (facing <= 0.0f || distance >= lamp.Range || distance < Math::Epsilon)
-							continue;
-						const glm::vec3 direction = toLamp / distance;
-						float light = LightUtils::DistanceAttenuation(distance, lamp.Range, lamp.SourceRadius) * facing / distance;
-						if (lamp.Spot)
-							light *= LightUtils::SpotAttenuation(-direction, lamp.Direction, lamp.CosOuter, lamp.CosInner);
-						if (light > 1e-6f && !physics->Raycast(hit.Point, direction, distance - SurfaceOffset, shades))
-							direct[i] = light;
+						direct[i] = DirectLight(*physics, lamp, hit, shades);
 					}
 				});
 
@@ -347,45 +417,7 @@ namespace Penumbra {
 								gathered[probe][static_cast<size_t>(axis * 2 + (local[axis] < 0.0f ? 1 : 0))] += sent * std::abs(local[axis]);
 						}
 					});
-					// A probe inside something takes its neighbours' light, from the outside in.
-					std::vector<uint8_t> known = valid;
-					for (int round = 0; round < MaxProbes.x; round++)
-					{
-						std::vector<uint8_t> next = known;
-						bool filled = false;
-						for (int z = 0; z < count.z; z++)
-							for (int y = 0; y < count.y; y++)
-								for (int x = 0; x < count.x; x++)
-								{
-									const size_t probe = grid.Index(x, y, z);
-									if (known[probe])
-										continue;
-									BounceFaces total{};
-									float neighbours = 0.0f;
-									for (const glm::ivec3& step : { glm::ivec3(1, 0, 0), glm::ivec3(-1, 0, 0), glm::ivec3(0, 1, 0), glm::ivec3(0, -1, 0),
-											 glm::ivec3(0, 0, 1), glm::ivec3(0, 0, -1) })
-									{
-										const glm::ivec3 at = glm::ivec3(x, y, z) + step;
-										if (glm::any(glm::lessThan(at, glm::ivec3(0))) || glm::any(glm::greaterThanEqual(at, count)))
-											continue;
-										const size_t other = grid.Index(at.x, at.y, at.z);
-										if (!known[other])
-											continue;
-										for (size_t face = 0; face < 6; face++)
-											total[face] += gathered[other][face];
-										neighbours += 1.0f;
-									}
-									if (neighbours <= 0.0f)
-										continue;
-									for (size_t face = 0; face < 6; face++)
-										gathered[probe][face] = total[face] / neighbours;
-									next[probe] = 1;
-									filled = true;
-								}
-						known = std::move(next);
-						if (!filled)
-							break;
-					}
+					FillBuried(count, valid, gathered);
 					grid.Probes = std::move(gathered);
 				}
 
@@ -403,6 +435,171 @@ namespace Penumbra {
 				traced.Lamps[lamp.Entity] = { room.ToLocal * (lamp.Position - room.Center), std::move(grid.Probes) };
 				lampTotal++;
 			}
+		}
+
+		// The open rooms, all at once: a probe's ray that leaves by a doorway gathers what the next room sends back.
+		struct OpenRoom
+		{
+			const RoomBox* Box;
+			glm::ivec3 Count;
+			size_t Probes;
+			std::vector<Hit> Hits;
+			std::vector<int> Where; // the open room each hit is in; -1: none, or nothing hit
+			std::vector<uint8_t> Valid;
+			std::vector<float> Direct;
+			BounceGrid Last;  // what the last round gathered
+			float Most = 0.0f;
+		};
+		std::vector<OpenRoom> open;
+		for (const RoomBox& room : rooms)
+		{
+			if (room.Bounce <= 0.0f || !room.Open || glm::any(glm::lessThanEqual(room.HalfExtents, glm::vec3(1e-3f))))
+				continue;
+			OpenRoom& entry = open.emplace_back();
+			entry.Box = &room;
+			entry.Count = ProbeCount(room, OpenProbeSpacing);
+			entry.Probes = static_cast<size_t>(entry.Count.x) * static_cast<size_t>(entry.Count.y) * static_cast<size_t>(entry.Count.z);
+		}
+		const auto openRoomAt = [&](const glm::vec3& point) {
+			int best = -1;
+			float smallest = 0.0f;
+			for (size_t i = 0; i < open.size(); i++)
+			{
+				const glm::vec3 e = open[i].Box->HalfExtents;
+				if (InsideRoom(*open[i].Box, point, RoomMargin) && (best < 0 || e.x * e.y * e.z < smallest))
+				{
+					best = static_cast<int>(i);
+					smallest = e.x * e.y * e.z;
+				}
+			}
+			return best;
+		};
+		const PhysicsEntityFilter solid = [&](UUID entity) { return surfaces.contains(entity); };
+		std::vector<double> sums(open.size(), 0.0);
+		std::vector<size_t> counts(open.size(), 0);
+		for (OpenRoom& room : open)
+		{
+			room.Hits.resize(room.Probes * RayCount);
+			room.Where.assign(room.Probes * RayCount, -1);
+			room.Valid.assign(room.Probes, 1);
+			room.Direct.resize(room.Probes * RayCount);
+			const float reach = glm::length(room.Box->HalfExtents) * 4.0f + 1.0f;
+			ParallelFor(room.Probes, [&](size_t probe) {
+				const glm::vec3 origin = ProbePosition(*room.Box, room.Count, probe);
+				for (size_t ray = 0; ray < RayCount; ray++)
+				{
+					const std::optional<RaycastHit> found = physics->Raycast(origin, directions[ray], reach, solid);
+					if (!found)
+						continue;
+					if (found->Distance <= 1e-4f)
+					{
+						room.Valid[probe] = 0;
+						return;
+					}
+					const size_t i = probe * RayCount + ray;
+					room.Hits[i] = { found->Point + found->Normal * SurfaceOffset, found->Normal, surfaces.at(found->Entity) };
+					room.Where[i] = openRoomAt(found->Point);
+				}
+			});
+			for (size_t i = 0; i < room.Hits.size(); i++)
+				if (room.Valid[i / RayCount] && room.Where[i] >= 0)
+				{
+					sums[static_cast<size_t>(room.Where[i])] += static_cast<double>(Math::Luminance(room.Hits[i].Reflectance));
+					counts[static_cast<size_t>(room.Where[i])]++;
+				}
+		}
+		for (OpenRoom& room : open)
+		{
+			for (size_t i = 0; i < room.Hits.size(); i++)
+			{
+				const size_t where = static_cast<size_t>(std::max(room.Where[i], 0));
+				const bool counted = room.Where[i] >= 0 && room.Valid[i / RayCount] && sums[where] > 1e-6;
+				const float scale = counted ? open[where].Box->Bounce * static_cast<float>(static_cast<double>(counts[where]) / sums[where]) : 0.0f;
+				room.Hits[i].Reflectance = glm::min(room.Hits[i].Reflectance * scale, glm::vec3(MaxReflectance));
+			}
+			TracedRoom& traced = m_Rooms[room.Box->Owner];
+			traced.Count = room.Count;
+			traced.HalfExtents = room.Box->HalfExtents;
+			traced.Open = true;
+			probeTotal += room.Probes;
+		}
+		for (const Lamp& lamp : lamps)
+		{
+			if (open.empty() || lamp.SolidAngle <= 1e-4f)
+				break;
+			const PhysicsEntityFilter shades = [&](UUID entity) {
+				return surfaces.contains(entity) && std::find(lamp.Related.begin(), lamp.Related.end(), entity) == lamp.Related.end();
+			};
+			std::vector<std::vector<BounceFaces>> total(open.size());
+			for (size_t r = 0; r < open.size(); r++)
+			{
+				OpenRoom& room = open[r];
+				total[r].assign(room.Probes, BounceFaces{});
+				room.Last = {};
+				room.Most = 0.0f;
+				ParallelFor(room.Probes, [&](size_t probe) {
+					for (size_t ray = 0; ray < RayCount; ray++)
+					{
+						const size_t i = probe * RayCount + ray;
+						room.Direct[i] = room.Hits[i].Reflectance == glm::vec3(0.0f) ? 0.0f
+																					 : DirectLight(*physics, lamp, room.Hits[i], shades) / lamp.SolidAngle;
+					}
+				});
+			}
+			bool any = false;
+			for (int bounce = 0; bounce < OpenBounceCount; bounce++)
+			{
+				std::vector<std::vector<BounceFaces>> gathered(open.size());
+				for (size_t r = 0; r < open.size(); r++)
+				{
+					OpenRoom& room = open[r];
+					gathered[r].assign(room.Probes, BounceFaces{});
+					ParallelFor(room.Probes, [&](size_t probe) {
+						for (size_t ray = 0; ray < RayCount; ray++)
+						{
+							const size_t i = probe * RayCount + ray;
+							const Hit& hit = room.Hits[i];
+							if (hit.Reflectance == glm::vec3(0.0f))
+								continue;
+							glm::vec3 arriving(bounce == 0 ? room.Direct[i] : 0.0f);
+							if (const OpenRoom& there = open[static_cast<size_t>(room.Where[i])]; bounce > 0 && there.Most > LeastBounce)
+							{
+								const glm::vec3 local = there.Box->ToLocal * (hit.Point - there.Box->Center);
+								arriving = BounceSample{ there.Last.Sample(local, there.Box->HalfExtents), there.Box->ToLocal }.Facing(hit.Normal);
+							}
+							if (arriving == glm::vec3(0.0f))
+								continue;
+							const glm::vec3 sent = arriving * hit.Reflectance * (4.0f / static_cast<float>(RayCount));
+							const glm::vec3 local = room.Box->ToLocal * directions[ray];
+							for (int axis = 0; axis < 3; axis++)
+								gathered[r][probe][static_cast<size_t>(axis * 2 + (local[axis] < 0.0f ? 1 : 0))] += sent * std::abs(local[axis]);
+						}
+					});
+				}
+				// Each round holds only its own light, so that rooms it no longer reaches cost nothing.
+				float most = 0.0f;
+				for (size_t r = 0; r < open.size(); r++)
+				{
+					OpenRoom& room = open[r];
+					FillBuried(room.Count, room.Valid, gathered[r]);
+					room.Most = 0.0f;
+					for (size_t probe = 0; probe < room.Probes; probe++)
+					{
+						room.Most = std::max(room.Most, Math::Luminance(AverageOf(gathered[r][probe])));
+						for (size_t face = 0; face < 6; face++)
+							total[r][probe][face] += gathered[r][probe][face];
+					}
+					most = std::max(most, room.Most);
+					room.Last.Count = room.Count;
+					room.Last.Probes = std::move(gathered[r]);
+				}
+				any = any || most > 0.0f;
+				if (most <= LeastBounce)
+					break;
+			}
+			for (size_t r = 0; r < open.size(); r++)
+				m_Rooms[open[r].Box->Owner].Lamps[lamp.Entity] = { open[r].Box->ToLocal * (lamp.Position - open[r].Box->Center), std::move(total[r]) };
+			lampTotal += any ? 1 : 0;
 		}
 		const float milliseconds = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - started).count();
 		PN_CORE_INFO("Bounced light: {} rooms, {} probes, {} lamps traced in {:.0f} ms", m_Rooms.size(), probeTotal, lampTotal, milliseconds);
@@ -428,6 +625,19 @@ namespace Penumbra {
 		for (const BounceLamp& lamp : lamps)
 		{
 			const auto shape = traced.Lamps.find(lamp.Entity);
+			if (traced.Open)
+			{
+				// How much was traced too. One that was not (a lantern in a hand, a new lamp) fills only the room it is in.
+				if (shape != traced.Lamps.end() && glm::distance(shape->second.Position, lamp.Position) <= MovedDistance)
+				{
+					for (size_t probe = 0; probe < grid->Probes.size(); probe++)
+						for (size_t face = 0; face < 6; face++)
+							grid->Probes[probe][face] += shape->second.Shape[probe][face] * lamp.Power;
+				}
+				else if (glm::all(glm::lessThanEqual(glm::abs(lamp.Position), halfExtents)))
+					even += lamp.Power * gain;
+				continue;
+			}
 			if (shape == traced.Lamps.end() || glm::distance(shape->second.Position, lamp.Position) > MovedDistance)
 			{
 				even += lamp.Power * gain;
@@ -445,6 +655,17 @@ namespace Penumbra {
 		traced.CurrentGain = gain;
 		traced.Combined = std::move(grid);
 		return traced.Combined;
+	}
+
+	glm::vec3 BounceLight::From(UUID room, const glm::vec3& local, UUID lamp) const
+	{
+		const auto found = m_Rooms.find(room);
+		if (found == m_Rooms.end() || !found->second.Open)
+			return glm::vec3(0.0f);
+		const auto traced = found->second.Lamps.find(lamp);
+		if (traced == found->second.Lamps.end())
+			return glm::vec3(0.0f);
+		return AverageOf(SampleProbes(found->second.Count, traced->second.Shape, local, found->second.HalfExtents));
 	}
 
 }

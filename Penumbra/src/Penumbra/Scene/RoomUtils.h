@@ -32,6 +32,7 @@ namespace Penumbra {
 		float Grime = 0.0f;    // RoomComponent::Grime, 0..1
 		float GrimeReach = 0.6f;
 		float Bounce = 0.0f;   // RoomComponent::Bounce, 0..0.9
+		bool Open = false;     // RoomComponent::Open
 		// The bounce light's irradiance everywhere in the room (linear RGB, the lamps' units): the lamps standing in it
 		// (their resting strength, no flicker) send their whole flux at its sides, which give back Bounce of it, again
 		// and again: E = Bounce * flux / (area * (1 - Bounce)).
@@ -50,6 +51,9 @@ namespace Penumbra {
 
 	// The room a lamp at `point` belongs to: the smallest whose box holds it; none outside every room.
 	std::optional<RoomBox> FindRoom(const std::vector<RoomBox>& rooms, const glm::vec3& point);
+
+	// The room that bounds a lamp at `point`: FindRoom's, or none when that one is Open.
+	std::optional<RoomBox> BoundingRoom(const std::vector<RoomBox>& rooms, const glm::vec3& point);
 
 	// The share of the sky's ambient light reaching a point: the smallest room holding it says (SkyLight), 1 outside
 	// every room.

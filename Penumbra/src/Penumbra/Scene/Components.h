@@ -680,6 +680,10 @@ namespace Penumbra {
 		// bounce, 0.2 dark wood and stone, 0.5 whitewash). Its lamps' light comes back off them as a soft, even fill,
 		// darker in its creases (SSAO); the guards see it too.
 		float Bounce = 0.0f;
+		// The room's doorways are open: its lamps shine out through them (every one needs CastShadows, or it lights through
+		// the walls), and its bounce light is traced together with that of the other open rooms, so a lit room spills into
+		// the next one and a lamp put out takes that along. Off: the room keeps its light to itself.
+		bool Open = false;
 		bool Enabled = true;
 	};
 

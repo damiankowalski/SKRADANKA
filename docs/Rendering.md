@@ -179,6 +179,14 @@ Measured in the tavern on the M1 Pro (18 lamps, 960 probes): 0.1 ms of GPU, abou
 of it loading textures the picture needs anyway. With 18 lamps spread over the hall the bounced light varies about 3.5
 times from the darkest corner to the brightest wall: hard to see at a `Bounce` of 0.15, so the hall uses 0.3.
 
+### Open rooms
+
+A room normally keeps its lamps' light to itself (`RoomUtils.h`). With `RoomComponent::Open` it does not: its lamps light whatever they reach, held
+back by shadows only (give them `CastShadows`), and all open rooms with a `Bounce` are traced together, so that light goes out through doorways and
+comes back off the next room's walls. Differences from the above: probes 1 m apart, four bounces instead of two, and the amounts are the ones traced,
+not scaled to `RoomBox::Fill`, since the light no longer stays in one box. A lamp in an open room does not light closed ones. Off by default;
+the duel's map uses it (docs/Multiplayer.md): 9 rooms, 4455 probes and 12 lamps take 0.5 to 0.9 s at the start (M1 Pro, release).
+
 ## Wet surfaces
 
 A scene after rain: `EnvironmentComponent::Wetness` (0 dry .. 1 soaked) and `PuddleLevel` (0..1). In `GetSurface`

@@ -411,6 +411,11 @@ namespace Penumbra {
 		return PerceptionModel::SurfaceLuminance(NeutralAlbedo, m_Provider->Illuminance(point, glm::vec3(0.0f), ignore), 0.0f);
 	}
 
+	float PerceptionSystem::SampleLampLuminance(Entity lamp, const glm::vec3& point)
+	{
+		return PerceptionModel::SurfaceLuminance(NeutralAlbedo, m_Provider->LampLight(lamp, point), 0.0f);
+	}
+
 	VisibilityResult PerceptionSystem::ComputeVisibility(Entity observer, Entity target)
 	{
 		VisibilityResult result;

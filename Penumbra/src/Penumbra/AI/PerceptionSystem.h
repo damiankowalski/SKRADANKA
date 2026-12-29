@@ -132,6 +132,8 @@ namespace Penumbra {
 		bool IsTouching(Entity observer, Entity target);
 		// Brightness at a point as perceived by NPC eyes (omnidirectional). ignore: who casts no shadow on it.
 		float SampleLuminance(const glm::vec3& point, const std::vector<UUID>& ignore = {});
+		// The part of it that one point lamp brings when it burns (LuminanceProvider::LampLight).
+		float SampleLampLuminance(Entity lamp, const glm::vec3& point);
 		// Integrated extinction (fog + smoke) along a segment.
 		float OpticalDepth(const glm::vec3& from, const glm::vec3& to);
 		// Smoke's part of it (SmokeVolume).

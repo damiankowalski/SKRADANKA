@@ -451,6 +451,7 @@ namespace Penumbra {
 			v("Grime", c.Grime);
 			v("GrimeReach", c.GrimeReach, "m");
 			v("Bounce", c.Bounce);
+			v("Open", c.Open);
 			v("Enabled", c.Enabled);
 		}
 

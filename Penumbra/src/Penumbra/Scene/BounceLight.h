@@ -62,16 +62,22 @@ namespace Penumbra {
 		// traced. Kept until the lamps change.
 		std::shared_ptr<const BounceGrid> Combine(UUID room, const glm::vec3& halfExtents, const std::vector<BounceLamp>& lamps, float gain);
 
+		// What one lamp alone sends back at a point of an open room (RoomComponent::Open) when it burns: the average
+		// irradiance per unit of its flux. local: in the room's axes, from its centre. 0 for a lamp that was not traced.
+		glm::vec3 From(UUID room, const glm::vec3& local, UUID lamp) const;
+
 	private:
 		struct TracedLamp
 		{
 			glm::vec3 Position{ 0.0f };
-			std::vector<BounceFaces> Shape; // per probe; its mean luminance over the room is 1
+			// Per probe. Its mean luminance over the room is 1; in an open room: the irradiance per unit of the lamp's flux.
+			std::vector<BounceFaces> Shape;
 		};
 		struct TracedRoom
 		{
 			glm::ivec3 Count{ 0 };
 			glm::vec3 HalfExtents{ 0.0f };
+			bool Open = false;
 			std::unordered_map<UUID, TracedLamp> Lamps;
 			std::vector<BounceLamp> Current; // what Combined was made from
 			float CurrentGain = 0.0f;

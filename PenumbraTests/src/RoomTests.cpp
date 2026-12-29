@@ -190,4 +190,66 @@ TEST_SUITE("Scene")
 		scene.OnRuntimeStop();
 		CHECK_FALSE(GatherRooms(scene).front().Probes);
 	}
+
+	TEST_CASE("Open rooms: a lamp shines and bounces out through the doorway, not through the wall, and takes it along when it goes out")
+	{
+		// Two rooms of 6 x 3 x 6 m side by side, a doorway in the wall between them; the lamp in the west one.
+		Test::TemporaryProject project;
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		std::array<Entity, 2> rooms;
+		for (int i = 0; i < 2; i++)
+		{
+			rooms[static_cast<size_t>(i)] = scene.CreateEntity("Room");
+			rooms[static_cast<size_t>(i)].Transform().Translation = { i * 6.2f - 3.1f, 1.5f, 0.0f };
+			auto& bounds = rooms[static_cast<size_t>(i)].AddComponent<RoomComponent>();
+			bounds.HalfExtents = { 3.1f, 1.5f, 3.0f };
+			bounds.Bounce = 0.5f;
+			bounds.Open = true;
+		}
+		Test::CreateBox(scene, "Floor", { 0.0f, -0.25f, 0.0f }, { 7.0f, 0.25f, 3.5f });
+		Test::CreateBox(scene, "Ceiling", { 0.0f, 3.25f, 0.0f }, { 7.0f, 0.25f, 3.5f });
+		Test::CreateBox(scene, "West", { -6.45f, 1.5f, 0.0f }, { 0.25f, 1.5f, 3.5f });
+		Test::CreateBox(scene, "East", { 6.45f, 1.5f, 0.0f }, { 0.25f, 1.5f, 3.5f });
+		Test::CreateBox(scene, "North", { 0.0f, 1.5f, -3.25f }, { 7.0f, 1.5f, 0.25f });
+		Test::CreateBox(scene, "South", { 0.0f, 1.5f, 3.25f }, { 7.0f, 1.5f, 0.25f });
+		Test::CreateBox(scene, "Between", { 0.0f, 1.5f, 0.75f }, { 0.1f, 1.5f, 2.25f }); // the doorway: z -3 to -1.5
+		Entity lamp = scene.CreateEntity("Lamp");
+		lamp.Transform().Translation = { -3.0f, 1.8f, -2.2f };
+		auto& light = lamp.AddComponent<PointLightComponent>();
+		light.Color = glm::vec3(1.0f);
+		light.Intensity = 20.0f;
+		light.Range = 7.0f;
+		light.Flicker = 0.0f;
+		light.CastShadows = true;
+		scene.OnRuntimeStart();
+
+		const glm::vec3 beside(-3.0f, 1.5f, 1.0f), through(2.5f, 1.0f, -2.2f), hidden(3.0f, 1.0f, 2.0f);
+		AnalyticLuminanceProvider provider(scene);
+		provider.BeginFrame(0.0f);
+		// Straight through the doorway; not to where the wall is in the way, though light comes there off the others.
+		CHECK_FALSE(provider.GatherLighting(through, {}).Lights.empty());
+		CHECK(provider.GatherLighting(hidden, {}).Lights.empty());
+		const float near = Math::Luminance(BounceAt(GatherRooms(scene), beside).Average()), far = Math::Luminance(BounceAt(GatherRooms(scene), hidden).Average());
+		CHECK(far > 1e-4f);
+		CHECK(near > 4.0f * far);
+		// No more comes back than the lamp gives: the flux on the walls, over and over, at a half each time.
+		CHECK(near < 20.0f * 4.0f * glm::pi<float>() / (2.0f * (6.2f * 3.0f + 6.0f * 3.0f + 6.2f * 6.0f)));
+		// One lamp's part is all there is while it is the only one.
+		CHECK(provider.LampLight(lamp, hidden) == doctest::Approx(provider.Illuminance(hidden, glm::vec3(0.0f), {})).epsilon(0.01));
+		CHECK(provider.LampLight(lamp, through) == doctest::Approx(provider.Illuminance(through, glm::vec3(0.0f), {})).epsilon(0.01));
+
+		light.Enabled = false;
+		provider.BeginFrame(0.0f);
+		CHECK(provider.Illuminance(hidden, glm::vec3(0.0f), {}) == 0.0f);
+		CHECK(provider.LampLight(lamp, hidden) > 1e-4f); // what it would bring
+		light.Enabled = true;
+
+		// Shut (the default): the room keeps its light to itself.
+		for (Entity room : rooms)
+			room.GetComponent<RoomComponent>().Open = false;
+		provider.BeginFrame(0.0f);
+		CHECK(provider.GatherLighting(through, {}).Lights.empty());
+		scene.OnRuntimeStop();
+	}
 }

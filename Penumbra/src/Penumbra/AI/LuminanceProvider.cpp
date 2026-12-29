@@ -86,7 +86,7 @@ namespace Penumbra {
 			// never see through walls just because a light is not rendering shadow maps.
 			sample.CastsShadows = true;
 			sample.RenderShadows = light.CastShadows;
-			sample.Room = FindRoom(rooms, sample.Position);
+			sample.Room = BoundingRoom(rooms, sample.Position);
 			CollectRelated(entity, sample.Related);
 			m_Lights.push_back(std::move(sample));
 		}
@@ -107,7 +107,7 @@ namespace Penumbra {
 			sample.CosInner = std::cos(glm::radians(std::min(light.InnerAngle, light.OuterAngle)));
 			sample.CastsShadows = true;
 			sample.RenderShadows = light.CastShadows;
-			sample.Room = FindRoom(rooms, sample.Position);
+			sample.Room = BoundingRoom(rooms, sample.Position);
 			CollectRelated(entity, sample.Related);
 			m_Lights.push_back(std::move(sample));
 		}
@@ -283,6 +283,30 @@ namespace Penumbra {
 			lighting.Lights.push_back({ toLight, contribution });
 		}
 		return lighting;
+	}
+
+	float AnalyticLuminanceProvider::LampLight(Entity lamp, const glm::vec3& point) const
+	{
+		const PointLightComponent* light = lamp ? lamp.TryGetComponent<PointLightComponent>() : nullptr;
+		if (!light)
+			return 0.0f;
+		LightSample sample;
+		sample.Position = m_Scene.GetWorldPosition(lamp);
+		sample.Intensity = Math::Luminance(light->Color) * std::max(light->Intensity, 0.0f);
+		CollectRelated(lamp, sample.Related);
+		const std::optional<RoomBox> bounds = BoundingRoom(m_Rooms, sample.Position);
+		const float distance = glm::length(sample.Position - point);
+		float total = 0.0f;
+		if (distance < light->Range && distance >= Math::Epsilon && (!bounds || InsideRoom(*bounds, point, RoomMargin)))
+			total = sample.Intensity * LightUtils::DistanceAttenuation(distance, light->Range, LightUtils::ClampSourceRadius(light->SourceRadius)) *
+					Transmittance(point, sample, {});
+		if (const BounceLight* bounce = m_Scene.GetBounceLight())
+		{
+			if (const std::optional<RoomBox> room = FindRoom(m_Rooms, point))
+				total += Math::Luminance(bounce->From(room->Owner, room->ToLocal * (point - room->Center), lamp.GetUUID()) * light->Color) *
+						 std::max(light->Intensity, 0.0f) * 4.0f * glm::pi<float>();
+		}
+		return total;
 	}
 
 	// Keep in step with CSFogScatter in shaders/Fog.hlsl: the same lamps, falloff and phase; a lamp with a shadow

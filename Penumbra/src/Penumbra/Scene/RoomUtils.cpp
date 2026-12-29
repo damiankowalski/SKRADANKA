@@ -25,6 +25,7 @@ namespace Penumbra {
 			box.Grime = std::isfinite(room.Grime) ? std::clamp(room.Grime, 0.0f, 1.0f) : 0.0f;
 			box.GrimeReach = std::isfinite(room.GrimeReach) ? std::max(room.GrimeReach, 0.01f) : 0.6f;
 			box.Bounce = std::isfinite(room.Bounce) ? std::clamp(room.Bounce, 0.0f, 0.9f) : 0.0f;
+			box.Open = room.Open;
 			box.Owner = entity.GetUUID();
 			rooms.push_back(box);
 		}
@@ -33,8 +34,12 @@ namespace Penumbra {
 		// the room it stands in, the smallest holding it.
 		std::vector<glm::vec3> flux(rooms.size(), glm::vec3(0.0f));
 		std::vector<std::vector<BounceLamp>> lamps(rooms.size());
+		std::vector<BounceLamp> all; // in the world's axes: every lamp may light an open room
+		const bool anyOpen = std::any_of(rooms.begin(), rooms.end(), [](const RoomBox& room) { return room.Open; });
 		auto addLamp = [&](Entity lamp, const glm::vec3& power) {
 			const glm::vec3 position = scene.GetWorldPosition(lamp);
+			if (anyOpen)
+				all.push_back({ lamp.GetUUID(), position, power });
 			const RoomBox* best = nullptr;
 			float smallest = 0.0f;
 			for (const RoomBox& box : rooms)
@@ -77,7 +82,15 @@ namespace Penumbra {
 			const float gain = box.Bounce / (area * (1.0f - box.Bounce));
 			box.Fill = flux[i] * gain;
 			if (BounceLight* bounce = scene.GetBounceLight())
+			{
+				if (box.Open)
+				{
+					lamps[i] = all;
+					for (BounceLamp& lamp : lamps[i])
+						lamp.Position = box.ToLocal * (lamp.Position - box.Center);
+				}
 				box.Probes = bounce->Combine(box.Owner, box.HalfExtents, lamps[i], gain);
+			}
 		}
 		return rooms;
 	}
@@ -104,6 +117,12 @@ namespace Penumbra {
 			}
 		}
 		return found;
+	}
+
+	std::optional<RoomBox> BoundingRoom(const std::vector<RoomBox>& rooms, const glm::vec3& point)
+	{
+		std::optional<RoomBox> room = FindRoom(rooms, point);
+		return room && !room->Open ? room : std::nullopt;
 	}
 
 	float SkyLightAt(const std::vector<RoomBox>& rooms, const glm::vec3& point)

@@ -1878,7 +1878,7 @@ namespace Penumbra {
 		}
 		std::vector<bool> inRoom;
 		auto setRoom = [&](const GPU::Light& gpu) {
-			const std::optional<RoomBox> room = FindRoom(rooms, gpu.Position);
+			const std::optional<RoomBox> room = BoundingRoom(rooms, gpu.Position);
 			inRoom.push_back(room.has_value());
 			GPU::LightRoom& bound = LightRooms.emplace_back();
 			if (!room)
