@@ -23,7 +23,7 @@ fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
 in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone, street_stone, manor_stone,
-street_cloth: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
+manor_grounds, street_cloth: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
 ## What lives where
@@ -146,6 +146,7 @@ and their committed files checked.
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
 | manor_oak | dining_, drawing_, kitchen_, hall_ceiling (single boards, hewn beams, the kitchen's joists), dining_panels, drawing_panels (raised oak panelling round the doors and windows), dining_floor: the manor's ground-floor joinery over `manor`'s plan, whose shells leave these surfaces out (`BOARDED`) | 2092-5124 / 428-3172 / 50-244 |
 | manor_stone (Blender) | hall_*, kitchen_* (each room's four walls with real relief, the plan's doors and windows cut out; `manor`'s `RELIEF`) | 5390-7487 / 2156-2994 / 645-898 |
+| manor_grounds (Blender) | front_* (the ground storey of the four fronts in relief stone, the plinth's course and the corner stones, over `manor`'s plan), wall_a, wall_b, wall_c (5.2 m of garden wall, a pier at the joint), gate_pier, low_wall, well_side, well_end | 576-12258 / 160-4499 / 52-1090 |
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chamber_fireplace (burnt down to embers), chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |
 | library | case_a, case_b, case_c (bookcases full of books), ladder, wing_chair, globe, reading_desk, desk_lamp, screen (a draught screen, chest high) | 120-1770 / 84-464 / 12-60 |
 | chamber | four_poster (the mayor's bed), dressing_table, washstand, clothes_horse (washing hung to dry, chest high) | 1092-4896 / 232-1312 / 24-128 |
@@ -208,7 +209,7 @@ along every joint, and the soft shapes of beds and cloth, modelled in their rest
   which builds every variant with bmesh and hands the faces back as JSON; PropGen's own writer, provenance and checks
   do the rest, so a Blender prop is made, named and checked like every other. The provenance records Blender's
   version; the output is the same bytes on every run.
-* **Relief** (`propgen/relief.py`, the families `masonry`, `taproom_stone`, `street_stone` and `manor_stone`; walls with openings and leaded windows: `propgen/stonework.py`): a surface sampled every 2-3 cm is pushed into the wall by its
+* **Relief** (`propgen/relief.py`, the families `masonry`, `taproom_stone`, `street_stone`, `manor_stone` and `manor_grounds`; walls with openings and leaded windows: `propgen/stonework.py`): a surface sampled every 2-3 cm is pushed into the wall by its
   texture's own height map (the metallic-roughness sheet's red channel), then thinned by Blender's Decimate, which keeps
   the triangles at the stones' edges. Only for a place the player stands in: about 10 times the plain piece's triangles.
   `SHARED = True` stores equal corners once, a third of the vertices.

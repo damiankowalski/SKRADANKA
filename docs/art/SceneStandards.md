@@ -88,6 +88,10 @@ the owner's first look found each of these. The world's look is [`World.md`](Wor
 * **Night outdoors is cold, its lamps are orange.** Fog that takes much lamplight (`FogScattering` above about 0.15) turns the
   whole lane the lamps' brown; keep it low, give the fog and the shadows the cold colour, and put the moon behind what the
   thief looks towards: wet cobbles then glitter at him.
+* **A big building needs the moon on the side the thief comes from.** Unlit, a front is a black cut-out however good its stone.
+  A weak moon that rakes it (0.2 over the manor's grounds) shows the relief and gives every hedge a shadow to use; check the
+  light gem on a grid, since it lifts the whole open ground at once. Its shadow maps are dear (1.4 ms on Medium at the manor):
+  what throws its shadow outside the level casts none.
 * **Shadows from a few lights only**: the strongest per wall and the hearth; the rest without shadows, so the frame
   stays in budget.
 * **Ambient occlusion is part of the lighting.** Lamp-lit interiors set `SSAORadius` to the room's scale (about

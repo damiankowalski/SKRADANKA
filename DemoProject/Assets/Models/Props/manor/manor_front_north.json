@@ -7,12 +7,12 @@
     "part": "front",
     "name": "north"
   },
-  "source_hash": "c0a68af8ed2ccbff",
+  "source_hash": "e4d52abb3651a38a",
   "budget": "hero",
   "triangles": [
-    3998,
-    1838,
-    230
+    3520,
+    1360,
+    256
   ],
   "bounds": {
     "min": [

@@ -507,7 +507,7 @@ TEST_SUITE("MissionOne")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
-	TEST_CASE("The slice's manor by candlelight: every ground-floor room keeps its dark corners, the pools of light stay lit")
+	TEST_CASE("The slice's manor by candlelight and moonlight: the rooms and the grounds keep their dark places, the pools of light stay lit")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
 		for (const std::string name : { "TerraceWatch", "HallGuard", "UpperGuard", "YardGuard", "Scullion", "Maid" })
@@ -525,6 +525,13 @@ TEST_SUITE("MissionOne")
 		CHECK(lightGem(74.6f, 7.2f) < 0.1f);   // the cloakroom
 		CHECK(lightGem(66.0f, 5.0f) > 0.4f);   // the hall's carpet under the ring of candles
 		CHECK(lightGem(55.4f, -6.2f) > 0.4f);  // at the feast table
+		// Outside the moon rakes the garden: he can cross it, and the vines and the house lay darker shadows.
+		const float moonlit = lightGem(47.8f, 5.0f);
+		CHECK(moonlit > 0.08f);
+		CHECK(moonlit < 0.22f);
+		CHECK(lightGem(45.3f, 2.5f) < moonlit - 0.03f); // behind a row of vines
+		CHECK(lightGem(85.0f, 13.5f) < 0.05f);          // in the house's shadow
+		CHECK(lightGem(66.0f, 12.0f) > 0.4f);           // before the front door, under its lanterns
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 

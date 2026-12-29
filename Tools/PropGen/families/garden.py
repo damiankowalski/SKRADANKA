@@ -36,8 +36,16 @@ def leaves(prop, rng, count, place, size, lods):
         points = [tuple((x, y, z)[i] + a[i] * u * s + b[i] * v * s for i in range(3)) for u, v in ((-0.5, 0.0), (0.0, -0.6), (0.5, 0.0), (0.0, 0.7))]
         if min(p[1] for p in points) < 0.01:
             continue
-        shape.face(parts["ivy_light" if rng.random() < 0.3 else "ivy"], points, n, [(0, 0), (1, 0), (1, 1), (0, 1)],
-                   [shape.normalize(tuple(n[i] + out[i] * lean for i in range(3)))] * 4)
+        # Folded along its middle, so its halves catch the light differently.
+        part = parts["ivy_light" if rng.random() < 0.3 else "ivy"]
+        fold = rng.uniform(0.12, 0.3) * s
+        left, tail, right, tip = points
+        for edge, side, uv in ((left, -1, (0, 0)), (right, 1, (1, 0))):
+            raised = tuple(edge[i] + n[i] * fold for i in range(3))
+            flat = shape.normalize(tuple(n[i] - side * a[i] * 2 * fold / s for i in range(3)))
+            corners = [raised, tail, tip] if side < 0 else [tail, raised, tip]
+            shape.face(part, corners, flat, [uv, (0.5, 0), (0.5, 1)] if side < 0 else [(0.5, 0), uv, (0.5, 1)],
+                       [shape.normalize(tuple(flat[i] + out[i] * lean for i in range(3)))] * 3)
 
 
 def hedge(prop, size, seed):
@@ -59,8 +67,8 @@ def hedge(prop, size, seed):
             p[1] = h + reach
         return tuple(p), out
 
-    leaves(prop, rng, 1900, place, 0.11, (0,))
-    leaves(prop, rng, 420, place, 0.2, (1,))
+    leaves(prop, rng, 2300, place, 0.09, (0,))
+    leaves(prop, rng, 700, place, 0.16, (1,))
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 
@@ -77,16 +85,18 @@ def vines(prop, size, seed):
         path = [(x + rng.uniform(-0.05, 0.05) * k, 0.14 * k, rng.uniform(-0.03, 0.03) * k) for k in range(6)]
         path[0] = (path[0][0], 0.012, path[0][2])
         shape.rod(prop, path, [0.035, 0.03, 0.028, 0.026, 0.024, 0.02], 5, "wood_dark", (0,), "stock")
-    prop.box((0, h * 0.62, 0), (w - 0.1, h * 0.66, d * 0.34), "ivy", lods=(0, 1), name="body")
+    prop.box((0, h * 0.56, 0), (w - 0.1, h * 0.6, d * 0.26), "ivy", lods=(0, 1), name="body")
     prop.box((0, h / 2, 0), (w, h, d), "ivy", lods=(2,), name="body")
 
     def place():
         side = rng.choice((-1, 1))
+        if rng.random() < 0.22:  # over the top wire
+            return (rng.uniform(-w / 2, w / 2), rng.uniform(h * 0.88, h + 0.04), side * rng.uniform(0.0, d * 0.35)), (0, 1.0, side * 0.5)
         y = min(h, rng.triangular(0.12, h + 0.02, h * 0.72))
         return (rng.uniform(-w / 2, w / 2), y, side * rng.uniform(0.05, d / 2)), (0, 0.25, side)
 
-    leaves(prop, rng, 1100, place, 0.15, (0,))
-    leaves(prop, rng, 330, place, 0.27, (1,))
+    leaves(prop, rng, 1900, place, 0.115, (0,))
+    leaves(prop, rng, 620, place, 0.2, (1,))
     prop.collide((0, h / 2, 0), (w / 2, h / 2, d / 2))
 
 
