@@ -1559,6 +1559,46 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");
 	}
 
+	TEST_CASE("A touchpad will do: a tap shorter than a frame is a blow, and the view turns by parts of a pixel while E is held")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local Client, P = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol')
+			local d = scene.find('Duel'):script()
+			local tapped, taken = false, {}
+			local source = {
+				mouse_delta = function() return 0.3, 0.1 end, -- a finger that hardly moves
+				key = function(name) return name == 'E' end,
+				key_pressed = function() return false end,
+				mouse_pressed = function(button) return tapped and button == 'Left' end,
+			}
+			local c = Client.new(d.world, source, 'guard')
+			c.role, c.status, c.poll = 'guard', 'playing', function() end
+			local take = c.controls.take
+			c.controls.take = function(self) local buttons = take(self) taken[#taken + 1] = buttons return buttons end
+			c:on_snapshot(P.decode_snapshot(P.snapshot({ tick = 100, role = 'guard', phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0,
+				lights = 5, broken = 0, working = 9, ack = 0, margin = 2, pause = 0, blows = 0,
+				effects = { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 },
+				own = { position = vec3(0, 0, 4), fall = 0, height = 1.8, yaw = 0, pitch = 0 } })))
+			c:update(1 / 60)
+			local yaw, pitch = c.yaw, c.pitch
+			for i = 1, 60 do
+				tapped = i == 30 -- down and up again within the one frame
+				c:update(1 / 60)
+			end
+			local way = (c.yaw - yaw) / (c.pitch - pitch)
+			assert(math.abs(way - 3) < 0.01 and yaw - c.yaw > 1, 'turned ' .. yaw - c.yaw .. ' and ' .. pitch - c.pitch)
+			local blows, held = 0, 0
+			for _, buttons in ipairs(taken) do
+				if buttons & P.STRIKE ~= 0 then blows = blows + 1 end
+				if buttons & P.USE ~= 0 then held = held + 1 end
+			end
+			assert(blows == 1, blows .. ' blows of one tap')
+			assert(held == #taken and held > 50, held .. ' of ' .. #taken)
+			return 'fine')") == "\"fine\"");
+	}
+
 	TEST_CASE("On the screen the rival goes when the server says so, and comes back where he is")
 	{
 		DemoProjectLoaded project;
