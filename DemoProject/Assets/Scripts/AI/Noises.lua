@@ -121,11 +121,17 @@ function Noises.footstep(entity, gait)
     return loudness, material
 end
 
--- Landing with the given downward speed (m/s); returns the loudness (0 for soft landings).
-function Noises.landing(entity, fall_speed)
+-- How loud a landing with the given downward speed (m/s) is, 0 for a soft one, and the floor's material.
+function Noises.landing_loudness(entity, fall_speed)
     if fall_speed < Noises.fall.minimum_speed then return 0 end
     local material, modifier = Noises.surface_under(entity)
-    local loudness = clamp(fall_speed * Noises.fall.per_speed + modifier, 0, 10)
+    return clamp(fall_speed * Noises.fall.per_speed + modifier, 0, 10), material
+end
+
+-- Landing with the given downward speed (m/s); returns the loudness (0 for soft landings).
+function Noises.landing(entity, fall_speed)
+    local loudness, material = Noises.landing_loudness(entity, fall_speed)
+    if not material then return 0 end
     local feet = entity:get_position()
     ai.emit_noise(feet, loudness, entity, "Landing." .. material)
     audio.play_at(Noises.clip(Noises.footstep_clips[material] or Noises.footstep_clips.Stone), feet, Noises.fall.volume)
