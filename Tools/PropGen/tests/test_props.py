@@ -395,6 +395,31 @@ class FamilyTests(unittest.TestCase):
                 for centre, width, _ in doors:
                     self.assertGreater(abs(along - centre), (width + manor.WINDOW[0]) / 2, f"{side}: a window in a door")
 
+    def test_the_manors_joinery_keeps_off_its_doors_and_windows(self):
+        # The raised panels stand in front of the walls: none may cross a doorway or a window, none may stand out so far
+        # that a body, stopped by the wall's plain box, would sink into it.
+        manor, oak = FAMILIES["manor"], FAMILIES["manor_oak"]
+        w, h, sill = manor.WINDOW
+        for name in oak.PANELS:
+            prop = self.build("manor_oak", f"{name.lower()}_panels")
+            ox, oz = manor.origin(f"room_{name.lower()}")
+            base, runs = oak.PANELS[name][0][0], manor.runs(manor.GROUND[name])
+            for face in (face for part in prop.parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / len(face.points) for i in range(3))
+                x, y, z = x + ox, y + base, z + oz
+                near = []
+                for axis, line, facing, a, b in runs:
+                    off, along = (x, z) if axis == "x" else (z, x)
+                    if -0.001 <= (off - line) * facing - manor.INNER <= 0.036 and a < along < b:
+                        near.append((axis, line, along))
+                self.assertTrue(near, f"{name}: a panel at {x:.2f}, {y:.2f}, {z:.2f} is on no wall")
+                for axis, line, along in near:
+                    for centre, width, top in manor.holes_on(axis, line, manor.GROUND_OPENINGS):
+                        self.assertFalse(abs(along - centre) < width / 2 and y < top, f"{name}: a panel in a doorway")
+                    side = manor.side_of(axis, line)
+                    for centre in manor.WINDOWS[side][0] if side else ():
+                        self.assertFalse(abs(along - centre) < w / 2 and sill < y < sill + h, f"{name}: a panel in a window")
+
 
 @functools.cache
 def blender_props():
@@ -425,6 +450,21 @@ class BlenderFamilyTests(unittest.TestCase):
                 for part in prop.parts:
                     for face in part.faces:
                         self.assertTrue(winds_with(face), f"{name}_{variant}: {part.name}")
+
+    def test_the_manors_stones_stay_in_the_wall_and_leave_the_doorways_open(self):
+        manor, stone = FAMILIES["manor"], FAMILIES["manor_stone"]
+        for variant, prop in self.built["manor_stone"].items():
+            spec = stone.VARIANTS[variant]
+            axis, line, facing, a, b = stone.run_of(manor, **spec)
+            ox, oz = stone.origin(manor, **spec)
+            doors = manor.holes_on(axis, line, manor.GROUND_OPENINGS)
+            # Thinning the relief out may lift a face by a millimetre or two.
+            for face in (face for part in prop.parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / 3 for i in range(3))
+                off, along = (x + ox, z + oz) if axis == "x" else (z + oz, x + ox)
+                self.assertLess((off - line) * facing - manor.INNER, 0.005, f"{variant}: a stone stands out of the wall")
+                for centre, width, top in doors:
+                    self.assertFalse(abs(along - centre) < width / 2 - 0.03 and y < top - 0.03, f"{variant}: a stone in a doorway")
 
     def test_an_arch_leaves_its_opening_free_up_to_the_springing(self):
         for variant, prop in self.built["arch"].items():

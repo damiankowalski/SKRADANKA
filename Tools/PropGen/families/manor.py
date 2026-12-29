@@ -52,13 +52,13 @@ UPPER_GLAZED = {("west", -7.5), ("west", -2.5), ("north", 53),
 # wall, floor, ceiling, trim: materials; dado: a rail at that height; beams: every so many metres, along an axis.
 # wainscot: another material from the floor up to the dado, whose rail covers the join.
 STYLES = {
-    "Dining": {"wall": "panel_oak", "floor": "wood", "trim": "wood_ebony", "dado": 1.03, "beams": ("z", 2.0)},
-    "Drawing": {"wall": "wallpaper", "floor": "carpet_red", "trim": "wood_ebony", "beams": ("z", 3.0)},
-    "Kitchen": {"wall": "whitewash", "floor": "tiles", "trim": "wood_dark", "beams": ("x", 1.6)},
-    "BackStairs": {"wall": "whitewash", "floor": "tiles", "trim": "wood_dark"},
-    "Hall": {"wall": "ashlar", "floor": "flags_hall", "trim": "wood_ebony", "beams": ("z", 2.0)},
-    "Bath": {"wall": "whitewash", "floor": "tiles_blue", "trim": "wood_dark"},
-    "Cloak": {"wall": "whitewash", "floor": "flags_hall", "trim": "wood_dark"},
+    "Dining": {"wall": "panel_ground", "floor": "wood", "trim": "wood_ebony", "dado": 1.03, "beams": ("z", 2.0)},
+    "Drawing": {"wall": "wallpaper", "wainscot": "panel_ground", "dado": 1.05, "floor": "carpet_red", "trim": "wood_ebony", "beams": ("z", 3.0)},
+    "Kitchen": {"wall": "kitchen_stone", "floor": "tiles", "trim": "wood_dark", "beams": ("x", 1.6)},
+    "BackStairs": {"wall": "plaster_manor", "floor": "tiles", "trim": "wood_dark"},
+    "Hall": {"wall": "hall_stone", "floor": "flags_hall", "trim": "wood_ebony", "beams": ("z", 2.0)},
+    "Bath": {"wall": "plaster_manor", "wainscot": "tiles_blue", "floor": "tiles_blue", "trim": "wood_dark", "dado": 1.4},
+    "Cloak": {"wall": "plaster_manor", "floor": "flags_hall", "trim": "wood_dark"},
     "Library": {"wall": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "beams": ("z", 2.0)},
     "Corridor": {"wall": "wallpaper_ochre", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02},
     "Bedroom": {"wall": "wallpaper_green", "wainscot": "panel_library", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 1.02, "beams": ("z", 2.0)},
@@ -66,6 +66,9 @@ STYLES = {
     "Guest": {"wall": "wallpaper", "floor": "boards_waxed", "trim": "wood_ebony", "dado": 0.9},
     "UpperBath": {"wall": "whitewash", "wainscot": "tiles_blue", "floor": "tiles_blue", "trim": "wood_dark", "dado": 1.4},
 }
+# Ground-floor surfaces modelled on their own: the walls in relief stone (manor_stone), the ceilings and the dining hall's floor
+# in single boards (manor_oak); the shells leave them out.
+RELIEF, BOARDED = ("Hall", "Kitchen"), {"Dining": ("ceiling", "floor"), "Drawing": ("ceiling",), "Kitchen": ("ceiling",), "Hall": ("ceiling",)}
 PLAIN = {"wall": "whitewash", "floor": "wood_dark", "trim": "wood_dark"}
 
 VARIANTS = {**{f"room_{name.lower()}": {"part": "room", "name": name, "storey": 0} for name in GROUND},
@@ -255,7 +258,8 @@ def room(shell, name, storey, lod):
         foot = style["dado"] if style.get("wainscot") else 0.0
         if foot:
             shell.pierced(style["wainscot"], lods, axis, at, facing, a, b, 0.0, foot, holes + panes)
-        shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, height, holes + panes)
+        if name not in RELIEF:
+            shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, height, holes + panes)
         for s in glazed:
             shell.window(axis, at, facing, s, 0.0, trim, False, lod)
         for s0, s1, _, top in holes:
@@ -289,7 +293,10 @@ def room(shell, name, storey, lod):
             return value if any(r[0] < x < r[2] and r[1] < z < r[3] for r in rects) else value - outwards * INNER
 
         inner = (edge(x0, -1, "x"), edge(z0, -1, "z"), edge(x1, 1, "x"), edge(z1, 1, "z"))
-        shell.level(style["floor"], lods, inner, FLOOR, True, wells if storey else ())
+        if "floor" not in BOARDED.get(name, ()):
+            shell.level(style["floor"], lods, inner, FLOOR, True, wells if storey else ())
+        if "ceiling" in BOARDED.get(name, ()):
+            continue
         shell.level("wood_dark", lods, inner, height, False, () if storey else wells, "ceiling", turn=style.get("beams", ("x",))[0] == "x")
         if style.get("beams") and lod < 2:
             axis, step = style["beams"]

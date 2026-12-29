@@ -255,3 +255,26 @@ washstand, a clothes horse with washing) and a small fireplace burnt down to emb
   and the jewel box in reach).
 * **Cost**: up to about 1900 draws of 2100 on High, looking west along the corridor; the other views 590-1800. Only the
   embers cast new shadows, from High up. The frame times are in the package's pull request.
+
+## The ground floor again: the crypt's look (roadmap, "The crypt's look everywhere", step 5)
+
+Rooms, doors, patrols, loot and collision stay; what is drawn over them is new. Two new families: `manor_stone` (walls with
+real relief, built in Blender) and `manor_oak` (joinery), both on `manor.py`'s plan.
+
+* **The hall**: dressed stone in relief, darker than before; beams and single boards overhead; moonlight before the
+  great stairs. **The kitchen**: smoked rubble, joists, a wet floor that catches the fire.
+  **The dining hall**: raised oak panels, wide floorboards, and on the table a linen cloth that hangs in folds over the
+  table's own boarded body (the white block is gone; what is solid has not changed).
+  **The drawing room**: wainscot, candles on the cabinet. **The bathroom, the cloakroom, the servants' stairs**: old damp plaster, tiles
+  to the shoulder round the bath, moonlight in the two that had none.
+* **Light**: warmer candles whose light reaches less far, one window of moonlight a room, and a look of its own for the ground floor
+  (`GroundFloorLook`). The guards see by the same lights and the new surfaces' mean colours (`MANOR_ALBEDO`).
+* **Hiding.** The floor under a light gem of 0.25, before and after: the dining hall 4 % and 10 %, the hall 12 % and 15 %, the kitchen
+  16 % and 16 %, the drawing room 29 % and 21 %, the cloakroom 100 % and 57 % (it was black). `MissionOneTests` holds
+  the darkest corners dark.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the watch at the garden
+  door 0.92 (1.02 before), the maid at the library 1.11 (1.19), the hall guard on the servants' stairs 0.99 (1.22). The dining hall's moonlight stands
+  at the far window for the first: beside the door it raised his to 1.22.
+* **Not drawn from below**: the ground floor's furniture hides like the first floor's (`GroundFurniture`).
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU, over 18 views): Medium 8.3-12.6 ms before, 7.8-12.4 after; High 10.6-19.7
+  before, 10.7-18.8 after; up to 1807 draws of the 2100 (1790 before).

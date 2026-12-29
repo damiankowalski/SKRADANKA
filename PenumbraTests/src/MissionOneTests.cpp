@@ -484,13 +484,15 @@ TEST_SUITE("MissionOne")
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
-	TEST_CASE("The slice's manor from below: the first floor's furniture is not drawn while the thief is underground, but stays solid")
+	TEST_CASE("The slice's manor from below: the house's furniture is not drawn while the thief is underground, but stays solid")
 	{
 		MissionOne manor("", "Scenes/MayorsManor.pscene");
 		const auto drawn = [&manor]
 		{
-			return manor.Lua("local n, all = 0, scene.find('UpperFurniture'):children(); for _, e in ipairs(all) do if e:get('Mesh').Visible then n = n + 1 end end "
-							 "return #all > 90 and (n == #all and 'all' or n == 0 and 'none' or 'some')");
+			return manor.Lua("local n, all = 0, 0; for floor, least in pairs({ GroundFurniture = 60, UpperFurniture = 90 }) do local things = scene.find(floor):children(); "
+							 "if #things <= least then return 'too few on ' .. floor end all = all + #things "
+							 "for _, e in ipairs(things) do if e:get('Mesh').Visible then n = n + 1 end end end "
+							 "return n == all and 'all' or n == 0 and 'none' or 'some'");
 		};
 		const std::string bedIsSolid = "local h = physics.raycast(vec3(75, 5.6, -8.5), vec3(0, -1, 0), 1.4); return h ~= nil and h.point.y > 4.2";
 		manor.Lua("scene.find('Player'):set_position(vec3(22, -3.95, -4)) return true");
@@ -502,6 +504,27 @@ TEST_SUITE("MissionOne")
 		manor.Run(0.1f);
 		CHECK(drawn() == "\"all\"");
 		CHECK(manor.Lua(bedIsSolid) == "true");
+		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("The slice's manor by candlelight: every ground-floor room keeps its dark corners, the pools of light stay lit")
+	{
+		MissionOne manor("", "Scenes/MayorsManor.pscene");
+		for (const std::string name : { "TerraceWatch", "HallGuard", "UpperGuard", "YardGuard", "Scullion", "Maid" })
+			manor.Lua(std::format("ai.knock_out(scene.find('{}')) return true", name)); // the place, not its people
+		manor.Entity("Player").GetComponent<PerceptionTargetComponent>().SilhouettePoints = PerceptionTargetComponent{}.SilhouettePoints;
+		const auto lightGem = [&](float x, float z) {
+			manor.Lua(std::format("scene.find('Player'):set_position(vec3({}, 0.05, {})); return true", x, z));
+			manor.Run(0.3f);
+			return manor.Entity("Player").GetComponent<PerceptionTargetComponent>().RuntimeLightGem;
+		};
+		CHECK(lightGem(63.4f, -1.8f) < 0.1f);  // the drawing room, behind its door
+		CHECK(lightGem(79.4f, -1.0f) < 0.15f); // and its far corner
+		CHECK(lightGem(73.0f, 4.6f) < 0.1f);   // the hall, under the great stairs
+		CHECK(lightGem(57.2f, 0.6f) < 0.15f);  // the kitchen, away from the hearth
+		CHECK(lightGem(74.6f, 7.2f) < 0.1f);   // the cloakroom
+		CHECK(lightGem(66.0f, 5.0f) > 0.4f);   // the hall's carpet under the ring of candles
+		CHECK(lightGem(55.4f, -6.2f) > 0.4f);  // at the feast table
 		CHECK(manor.SceneInstance.GetScriptEngine()->GetErrors().empty());
 	}
 
