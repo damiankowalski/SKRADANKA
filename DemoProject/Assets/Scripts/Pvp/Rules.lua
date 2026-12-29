@@ -11,6 +11,7 @@ local Rules = {
     guard_factor = 1.15,      -- the guard is this much faster at everything
     pitch_min = -70, pitch_max = 45, -- degrees the view goes down and up (the same as Scripts/Player.lua)
 
+    jump_speed = 4.5,         -- m/s upwards, for both (the same as Scripts/Player.lua): about a metre high
     stand_height = 1.8,
     crouch_height = 1.1,
 
@@ -42,9 +43,9 @@ local Rules = {
     loot = { { value = 10, count = 8 }, { value = 20, count = 6 }, { value = 30, count = 4 }, { value = 40, count = 2 } }, -- 400
     use_reach = 1.6,          -- metres to a thing, a stash or an exit
     stashes_open = 2,         -- of the four, each good for one use
-    stash_time = 3,           -- seconds of standing with E held
+    stash_time = 3,           -- seconds of standing with F held
 
-    -- Light. How long E is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
+    -- Light. How long F is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
     noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3 },

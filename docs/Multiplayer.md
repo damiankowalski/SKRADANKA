@@ -23,7 +23,7 @@ trip (there and back, not one way), up to so many more each way, percent of data
 `--round-time 120` makes the rounds shorter than eight minutes. `--role` is the role of the first round. Close a window to end.
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
-thief's blackjack; the thief: 1 2 3 and Enter for his order, E takes a thing or leaves by an exit, E held uses a stash. Esc lets
+thief's blackjack; the thief: 1 2 3 and Enter for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
@@ -59,8 +59,8 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
-* **Light.** Seven torches and five electric lamps; what they do not reach, straight or off the walls, is black. E held for 2 s beside a torch: the thief puts it out
-  (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. E at a wall switch turns its lamp off or on, for
+* **Light.** Seven torches and five electric lamps; what they do not reach, straight or off the walls, is black. F held for 2 s beside a torch: the thief puts it out
+  (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. F at a wall switch turns its lamp off or on, for
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
 * **The gauge** (thief): a coil in a glass box, dim red in the half-dark, then orange, then yellow-white with a glow that lights the brass and
@@ -68,9 +68,9 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   screen. It never says whether anybody looks. Each player sees a faint edge around his own character, on his own screen only.
 * **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
   **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
-* **Stashes.** Two of the four are open, each for one use. E held for 3 s, standing, hands in everything he carries; let go or
+* **Stashes.** Two of the four are open, each for one use. F held for 3 s, standing, hands in everything he carries; let go or
   wounded **(t)**, he starts again. The guard sees the four places and is told nothing.
-* **Leaving** (E at one of the two exits) banks what he carries, and 200 more when at least one ordered target is out or stashed. Dead
+* **Leaving** (F at one of the two exits) banks what he carries, and 200 more when at least one ordered target is out or stashed. Dead
   or late he loses what he carries; what is stashed counts, without the 200.
 * **The scores** of both rounds are shown when the match is over, not before. A tie goes to more ordered targets, then to the shorter
   time as the thief, else it is a draw. The next match begins after 20 s **(t)** in the roles then held **(t)**.
@@ -79,7 +79,14 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **Provisional, waiting for the owner's decision:** a blow is judged by where the other one was on the striker's screen when he
   pressed, at most 0.2 s back (`blow_rewind`). `--no-rewind` in every mode of `duel.py` (`--set blow_rewind=0` for the server)
   judges by where he is when the blow reaches the server. See "Blows and the delay".
-* The players walk through each other **(t)**, and nobody jumps **(t)**.
+* **Leaning** (Q / E held, for both): standing still on the ground, as in the game for one. The server knows the lean: his eyes are where his
+  head is, and what he shows is seen there, lit there and struck there (at 0.7 of the head's way out **(t)**). His own blows still come
+  from where he stands, so leaning never lengthens an arm.
+* **Jumping** (Space, for both): 4.5 m/s up, about a metre, from the ground only; as in the game for one. Not while he stands after a hit,
+  is without his senses, or has F held at something; slowed, he goes half as far. In the air F does nothing, a sword reaches him, and he bleeds
+  only once down. A landing makes 1 of noise for every m/s he fell and never less than the step he would have made (the guard 1 more), so
+  hopping is no quieter than running. Tables (0.8 m) can be jumped on; the covers are 2.2 m, higher than a jump from a table.
+* The players walk through each other **(t)**.
 
 ## The mouse
 

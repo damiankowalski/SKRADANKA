@@ -72,7 +72,7 @@ local function nearest(position, places, accepts)
     return best, least
 end
 
--- What he goes for next: a place, and whether E is held there.
+-- What he goes for next: a place, and whether F is held there.
 local function errand(view)
     local own, world, private = view.own, view.world, view.private
     local wanted = 0
@@ -175,7 +175,7 @@ function Burglar.new(keys)
             if kind == "torch" and i == number then
                 skipped.since = skipped.since or view.tick
                 if view.tick - skipped.since > 300 then skipped[number], skipped.since = true, nil end
-                keys.held = { E = true }
+                keys.held = { F = true }
             else
                 keys.walk(view, Keys.floor(torch.position), "run")
             end
@@ -185,9 +185,9 @@ function Burglar.new(keys)
         if view.world:reaches(position, place) then
             keys.stand()
             if hold then
-                if not keys.key("E") then keys.held = { E = true } end
+                if not keys.key("F") then keys.held = { F = true } end
             elseif view.tick % 12 == 0 then
-                keys.press("E")
+                keys.press("F")
             end
             think_in = math.min(think_in, 2)
             return

@@ -2,12 +2,13 @@
 -- PenumbraRuntime --server it runs the match (Server.lua), with --connect it is one player (Client.lua): his camera, over
 -- the shoulder from behind, his HUD, and either the keyboard or a bot (--bot) at the controls.
 --
--- Controls: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, mouse look, left mouse the guard's sword or the thief's
--- blackjack, E take, leave by an exit, a lamp's switch, held: stash, put a torch out or light it; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it
--- back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
+-- Controls, the keys of the game for one: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, Space jump, Q / E held lean
+-- (standing still), mouse look, left mouse the guard's sword or the thief's blackjack, F take, leave by an exit, a lamp's switch, held:
+-- stash, put a torch out or light it; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
 local Hud = require("Scripts/Pvp/Hud")
+local Lean = require("Scripts/Shared/Lean")
 local Rules = require("Scripts/Pvp/Rules")
 local Server = require("Scripts/Pvp/Server")
 local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
@@ -89,7 +90,9 @@ function Duel:update_client(dt)
         self.stage:update(client)
         self.stage:walk(client)
         self:read_light(dt, shown)
-        self.view:update(dt, self.world.entities[client.role], shown.position, shown.height, shown.yaw, shown.pitch, 0)
+        local own_entity = self.world.entities[client.role]
+        self.view:update(dt, own_entity, shown.position, shown.height, shown.yaw, shown.pitch, shown.lean)
+        own_entity:set("FogOfWar", { Lean = shown.lean }) -- the eye he sees with leans out too
     end
     Hud.draw(client, shown)
 end
@@ -104,7 +107,7 @@ function Duel:read_light(dt, shown)
     self.gauge_in = (self.gauge_in or 0) - dt
     if self.gauge_in <= 0 then
         self.gauge_in = GAUGE_EVERY
-        self.falls = self.world.light:falls_on(shown.position, shown.height, self.world.entities.thief)
+        self.falls = self.world.light:falls_on(shown.position, shown.height, self.world.entities.thief, Lean.right(shown.yaw) * shown.lean)
     end
     local glow = client.glow or self.falls
     glow = glow + (self.falls - glow) * math.min(1, dt * 16)

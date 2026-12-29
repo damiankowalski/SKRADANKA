@@ -366,8 +366,8 @@ TEST_SUITE("Net")
 			local P = require('Scripts/Pvp/Protocol')
 			local s = { tick = 100000, role = 'thief', phase = 'playing', round = 2, time_left = 12.5, frozen_until = 0xFFFFFFFF, gone = 0x7FFFFF,
 				ack = 99, margin = -4, pause = 0.5, blows = 7, effects = { stop_until = 1, slow_until = 2, slow = 50, pace = 85, stun_until = 3 },
-				own = { position = vec3(1.25, 0, -3), fall = -0.5, height = 1.5, yaw = 65535, pitch = -12743 },
-				rival = { position = vec3(4, 5, 6), height = 1, yaw = 65537, pose = 'stunned', blows = 9 },
+				own = { position = vec3(1.25, 0, -3), fall = -0.5, grounded = false, height = 1.5, lean = -0.25, yaw = 65535, pitch = -12743 },
+				rival = { position = vec3(4, 5, 6), height = 1, lean = 0.5, grounded = true, yaw = 65537, pose = 'stunned', blows = 9 },
 				private = { wounds = 2, order = 5, open = 9, used = 1, carried = 3, stashed = 1, loot = 390, stashing = 200 } }
 			local d = P.decode_snapshot(P.snapshot(s))
 			assert(d.tick == 100000 and d.role == 'thief' and d.phase == 'playing' and d.round == 2 and d.time_left == 12.5)
@@ -375,6 +375,7 @@ TEST_SUITE("Net")
 			for key, value in pairs(s.effects) do assert(d.effects[key] == value, key) end
 			for key, value in pairs(s.private) do assert(d.private[key] == value, key) end
 			assert(d.own.position == vec3(1.25, 0, -3) and d.own.fall == -0.5 and d.own.height == 1.5 and d.own.yaw == 65535 and d.own.pitch == -12743)
+			assert(d.own.lean == -0.25 and d.own.grounded == false and d.rival.lean == 0.5 and d.rival.grounded == true)
 			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1 and d.rival.pose == 'stunned' and d.rival.blows == 9)
 			-- The guard's has no room for the thief's own part, and one that comes with it is not a message of ours.
 			local private = #P.snapshot(s)
@@ -911,6 +912,199 @@ TEST_SUITE("Net")
 		CHECK(duel.Errors() == "");
 	}
 
+	TEST_CASE("A jump: as high as in the game for one, only from the ground and with free hands, heard, and no way out or over a wall")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Move, Steps = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Steps')
+			match()
+			-- How high, for how long, and whether a second press in the air does anything.
+			local function top(role, buttons, n)
+				local most, air = 0, 0
+				for i = 1, n or 90 do
+					local held = i == 1 and buttons | P.JUMP or buttons
+					ticks(1, role == 'guard' and held or 0, role == 'thief' and held or 0)
+					local state = s.players[role].state
+					most = math.max(most, state.position.y)
+					if not state.grounded then air = air + 1 end
+				end
+				return most, air
+			end
+			face(3) ticks(20)
+			local high, air = top('thief', 0)
+			assert(high > 0.9 and high < 1.1 and air > 45 and air < 65, high .. ' m, ' .. air .. ' ticks')
+			assert(math.abs(top('guard', 0) - high) < 0.01, 'the guard jumps alike')
+			local most = 0
+			for i = 1, 50 do ticks(1, 0, i < 40 and P.JUMP or 0) most = math.max(most, s.players.thief.state.position.y) end
+			assert(math.abs(most - high) < 0.01, 'twice in the air')
+			ticks(30)
+
+			-- Landing is heard, louder than a walk, and told to the other one; whoever hops makes no less noise than whoever runs.
+			sent = {}
+			top('thief', 0)
+			assert(#kinds('sound', 1) == 1 and P.decode_sound(kinds('sound', 1)[1]).name:sub(1, 4) == 'step', 'landing: ' .. #kinds('sound', 1))
+			local function loudest(buttons)
+				local steps, most = Steps.new(d.world.entities.thief, 'thief'), 0
+				put('thief', -5, 4.6, 270) ticks(10)
+				for i = 1, 90 do
+					ticks(1, 0, buttons | (i % 50 == 20 and P.JUMP or 0))
+					local _, loudness = steps:update(s.players.thief.state, 1 / 60)
+					most = math.max(most, loudness or 0)
+				end
+				return most
+			end
+			local hopping, landing = loudest(P.FORWARD | P.RUN | P.SPRINT), loudest(0)
+			assert(hopping >= 6 and landing >= 4 and landing < 5, 'as loud as ' .. hopping .. ' and ' .. landing)
+
+			-- Not without his senses, not while he stands after a hit, not with his hands busy.
+			face(3) ticks(20)
+			s.players.guard.effects.stun_until = s.tick + 60
+			assert(top('guard', 0, 40) < 0.05, 'jumped in his sleep')
+			s.players.guard.effects.stun_until, s.players.guard.effects.stop_until = 0, s.tick + 60
+			assert(top('guard', 0, 40) < 0.05, 'jumped while he stands')
+			ticks(60)
+			local light = d.world.light
+			local at = light.list[3].position
+			put('thief', at.x + 0.9, at.z, 0) ticks(20)
+			ticks(20, 0, P.USE)
+			assert(top('thief', P.USE, 30) < 0.05 and s.players.thief.working > 40, 'jumped with his hands at a torch')
+			-- And in the air he can do nothing with F held.
+			ticks(20)
+			ticks(1, 0, P.JUMP) ticks(20, 0, P.USE)
+			assert(s.players.thief.state.position.y > 0.5 and s.players.thief.working == 0, 'at a torch in the air')
+			ticks(60)
+
+			-- Slowed, he gets half as far; asleep in the air he comes straight down.
+			local function far(slow)
+				put('guard', 0, 4.6, 0) ticks(20)
+				s.players.guard.effects.slow, s.players.guard.effects.slow_until = 50, slow and s.tick + 200 or 0
+				local from = s.players.guard.state.position
+				for i = 1, 40 do ticks(1, P.FORWARD | (i == 1 and P.JUMP or 0)) end
+				s.players.guard.effects.slow_until = 0
+				return (s.players.guard.state.position - from):length()
+			end
+			local slowed, free = far(true), far(false)
+			assert(math.abs(slowed / free - 0.5) < 0.2, slowed .. ' m slowed, ' .. free .. ' m free')
+
+			-- A sword finds him in the air as on the ground, and a wounded one bleeds on the floor.
+			face(1.0) ticks(20)
+			ticks(20, 0, P.JUMP)
+			assert(s.players.thief.state.position.y > 0.5)
+			ticks(1, P.STRIKE)
+			assert(s.thief.wounds == 1, 'jumped over the blade')
+			put('thief', -5, 4.6, 270) -- with room to run
+			for i = 1, 200 do ticks(1, 0, P.FORWARD | P.RUN | (i % 55 == 0 and P.JUMP or 0)) end
+			assert(#s.marks >= 3, #s.marks .. ' marks')
+			for i = 2, #s.marks do assert(s.marks[i].y < 0.3, 'blood in the air: ' .. s.marks[i].y) end
+
+			-- Hundreds of hops all over the map at a sprint: never out of it, through a wall, or higher than its furniture.
+			local random, highest = Move and require('Scripts/Pvp/Bots/Keys').random(5), 0
+			local entity = d.world.entities.thief
+			for start = 1, 250 do
+				local spot = d.world.spots[1 + start % #d.world.spots].position
+				local from = nav.closest_point(vec3(spot.x, 0, spot.z), 3)
+				local state = Move.spawn(from, random() * 360)
+				local yaw = state.yaw
+				for i = 1, 240 do
+					if i % 50 == 0 then yaw = R.units(random() * 360) % R.UNITS end
+					local last = state.position
+					state = Move.step(entity, 'thief', state, { buttons = P.FORWARD | P.RUN | P.SPRINT | P.JUMP | (start % 3 == 0 and P.CROUCH or 0), yaw = yaw, pitch = 0 }, { speed = 1 })
+					local p = state.position
+					highest = math.max(highest, p.y)
+					assert(math.abs(p.x) < 21.6 and math.abs(p.z) < 15.6 and p.y > -0.05, 'out of the map: ' .. tostring(p))
+					assert(d.world:clear(last + vec3(0, 0.6, 0), p + vec3(0, 0.6, 0)), 'through a wall at ' .. tostring(p))
+				end
+			end
+			assert(highest > 1.5 and highest < 2.15, 'the highest he got: ' .. highest) -- a hop from a table; the covers are 2.2
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Leaning: as in the game for one, and whoever looks round a corner can be seen and struck there")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Move, Sight = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Sight')
+			match()
+			local function lean(role) return s.players[role].state.lean end
+			put('guard', 0, 4, 0) put('thief', 0, -4, 0)
+			ticks(40, P.LEAN_LEFT, P.LEAN_RIGHT)
+			assert(math.abs(lean('thief') - 0.45) < 0.01 and math.abs(lean('guard') + 0.45) < 0.01, lean('thief') .. ' ' .. lean('guard'))
+			assert(math.abs(last(1).own.lean - lean('guard')) < 0.01 and (Move.eye(s.players.thief.state) - s.players.thief.state.position).x > 0.4)
+			ticks(40, P.LEAN_LEFT | P.LEAN_RIGHT, P.LEAN_RIGHT | P.CROUCH)
+			assert(lean('guard') == 0 and math.abs(lean('thief') - 0.45 * 1.1 / 1.8) < 0.01)
+			ticks(40, P.LEAN_LEFT | P.FORWARD, P.LEAN_RIGHT)
+			assert(lean('guard') == 0, 'leans as he walks')
+			ticks(20, 0, P.LEAN_RIGHT) ticks(20, 0, P.LEAN_RIGHT | P.JUMP)
+			assert(math.abs(lean('thief')) < 0.02, 'leans in the air')
+			-- A wall at the side stops his head before it.
+			put('thief', 21.4, -2, 0) ticks(40, 0, P.LEAN_RIGHT) -- the wall's face is at 21.8
+			assert(lean('thief') > 0.1 and lean('thief') < 0.27, 'into the wall: ' .. lean('thief'))
+
+			-- Behind the pillar in the hall (1.2 m square at 3, -11) he is not to be seen; his head out at its side is, and only then
+			-- can the sword find him there.
+			local function behind(buttons)
+				put('guard', 3.9, -13.7, 180) put('thief', 3.0, -10.0, 0)
+				ticks(40, 0, buttons)
+				s.sight:forget()
+				return s.sight:line(s.players.guard, s.players.thief), s.sight:line(s.players.thief, s.players.guard)
+			end
+			local seen, sees = behind(0)
+			assert(not seen, 'seen through the pillar')
+			seen, sees = behind(P.LEAN_RIGHT)
+			assert(seen and sees, 'not seen with his head out')
+			local outline = d.world.entities.thief:get('PerceptionTarget').SilhouettePoints
+			assert(math.abs(outline[1].x - 0.45) < 0.02 and outline[7].x < 0.15, 'the engine sees him upright')
+			local function strike(buttons, guard_leans)
+				s.thief.wounds, s.thief.safe_until = 0, 0
+				s.players.guard.pause, s.players.guard.effects.stop_until, s.players.guard.effects.slow_until = 0, 0, 0
+				if guard_leans then put('guard', 3.0, -10.0, 0) put('thief', 4.0, -10.9, 180) else put('guard', 4.0, -10.9, 132) put('thief', 3.0, -10.0, 0) end
+				ticks(40, guard_leans and P.LEAN_RIGHT or 0, buttons)
+				ticks(1, P.STRIKE | (guard_leans and P.LEAN_RIGHT or 0), buttons)
+				return s.thief.wounds
+			end
+			assert(strike(0) == 0, 'struck through the pillar')
+			assert(strike(P.LEAN_RIGHT) == 1, 'he leans out unharmed')
+			assert(strike(0, true) == 0, 'his own lean brings the sword round the corner')
+
+			-- The light on him is reckoned where his head is: somewhere on the map the lean alone puts him in the light.
+			local L, most = d.world.light, 0
+			assert(L.floor == 0)
+			L.floor = 0.004 -- some black floor: only the ratio matters
+			for _, spot in ipairs(d.world.spots) do
+				for x = -2, 2 do for z = -2, 2 do
+					local p = vec3(spot.position.x + x, 0, spot.position.z + z)
+					local before, out = L:brightness(p, 1.8), L:brightness(p, 1.8, nil, vec3(0.45, 0, 0))
+					if before > 0.2 then most = math.max(most, out / before) end
+				end end
+			end
+			L.floor = 0
+			assert(most > 1.5, 'the light does not follow him: ' .. most)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The server judges a crouching thief by a crouching man's outline")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local function top() return d.world.entities.thief:get('PerceptionTarget').SilhouettePoints[1].y end
+			face(5) ticks(10)
+			assert(math.abs(top() - 1.7) < 0.01)
+			ticks(30, 0, P.CROUCH)
+			assert(math.abs(top() - 1.7 * 1.1 / 1.8) < 0.01, 'as tall as ever: ' .. top())
+			ticks(30)
+			assert(math.abs(top() - 1.7) < 0.01)
+			return 'fine')") == "\"fine\"");
+	}
+
 	TEST_CASE("Loot, stashes and exits: what is taken, handed in, and counted")
 	{
 		DemoProjectLoaded project;
@@ -982,7 +1176,7 @@ TEST_SUITE("Net")
 			stand_by(s.world.targets[2]) use()
 			stand_by(open_stash(1)) use(200)
 			assert(s.thief.carried == 2, 'a stash used twice')
-			-- Nothing carried: nothing to hand in, so E does not hold him.
+			-- Nothing carried: nothing to hand in, so F does not hold him.
 			stand_by(open_stash(2)) use(200)
 			assert(s.thief.stashed == 3 and s.thief.bank_targets == 2)
 			stand_by(s.world.targets[3]) use()
@@ -1000,7 +1194,7 @@ TEST_SUITE("Net")
 				s.loot = { { spot = 1, value = loot } }
 				if target then stand_by(s.world.targets[target]) use() end
 				if loot > 0 then stand_by(s.world.spots[1]) use() end
-				if stash then stand_by(open_stash(1)) use(182) end
+				if stash then stand_by(open_stash(1)) use(195) end -- three seconds, once his feet are down
 				if ending == 'escaped' then
 					stand_by(s.world.exits[2]) use()
 				elseif ending == 'time' then
@@ -1559,7 +1753,7 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");
 	}
 
-	TEST_CASE("A touchpad will do: a tap shorter than a frame is a blow, and the view turns by parts of a pixel while E is held")
+	TEST_CASE("A touchpad will do: a tap shorter than a frame is a blow, and the view turns by parts of a pixel while F is held")
 	{
 		DemoProjectLoaded project;
 		DuelScene duel;
@@ -1569,7 +1763,7 @@ TEST_SUITE("Net")
 			local tapped, taken = false, {}
 			local source = {
 				mouse_delta = function() return 0.3, 0.1 end, -- a finger that hardly moves
-				key = function(name) return name == 'E' end,
+				key = function(name) return name == 'F' end,
 				key_pressed = function() return false end,
 				mouse_pressed = function(button) return tapped and button == 'Left' end,
 			}

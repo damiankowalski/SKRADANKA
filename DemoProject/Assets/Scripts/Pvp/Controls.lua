@@ -7,7 +7,7 @@ local Controls = {}
 Controls.__index = Controls
 
 function Controls.new(source)
-    return setmetatable({ source = source, crouch = false, strike = false, use = false }, Controls)
+    return setmetatable({ source = source, crouch = false, strike = false, use = false, jump = false }, Controls)
 end
 
 -- Every frame.
@@ -19,7 +19,8 @@ end
 function Controls:read()
     if self.source.key_pressed("C") then self.crouch = not self.crouch end -- down, and again up
     if self.source.mouse_pressed("Left") then self.strike = true end
-    if self.source.key_pressed("E") then self.use = true end
+    if self.source.key_pressed("F") then self.use = true end
+    if self.source.key_pressed("Space") then self.jump = true end
 end
 
 -- Every tick: the buttons held or pressed since the last one.
@@ -38,8 +39,11 @@ function Controls:take()
     add(running and key("LeftAlt"), Protocol.SPRINT)
     add(self.crouch, Protocol.CROUCH)
     add(self.strike, Protocol.STRIKE)
-    add(self.use or key("E"), Protocol.USE)
-    self.strike, self.use = false, false
+    add(self.use or key("F"), Protocol.USE)
+    add(key("Q"), Protocol.LEAN_LEFT)
+    add(key("E"), Protocol.LEAN_RIGHT)
+    add(self.jump, Protocol.JUMP)
+    self.strike, self.use, self.jump = false, false, false
     return buttons
 end
 

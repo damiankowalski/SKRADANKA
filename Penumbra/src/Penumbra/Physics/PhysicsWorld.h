@@ -99,9 +99,10 @@ namespace Penumbra {
 		// state and input give the same result however often they are played, so a client can predict its own character and
 		// replay its inputs over the server's answer (docs/Multiplayer.md). From the first call on, the physics step no
 		// longer moves this character and other simulated ones walk through it. The entity's transform is not touched.
-		// height: the capsule asked for; it only grows when there is room. nullopt without a CharacterController.
+		// height: the capsule asked for; it only grows when there is room. jumpSpeed: upwards, and only from the ground: in the
+		// air it does nothing. nullopt without a CharacterController.
 		std::optional<CharacterState> SimulateCharacter(Entity entity, const CharacterState& from, const glm::vec3& horizontalVelocity,
-			float height);
+			float height, float jumpSpeed = 0.0f);
 
 		// The first body along the ray that the filter accepts. Sensors (triggers) are skipped unless includeSensors:
 		// perception's sight and light rays meet a walk-through bush (RigidBodyComponent::SightDensity) that way.

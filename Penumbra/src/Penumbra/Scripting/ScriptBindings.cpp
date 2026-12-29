@@ -540,13 +540,14 @@ namespace Penumbra {
 
 		// One 60 Hz step from an explicit state, for networked players (PhysicsWorld::SimulateCharacter).
 		character.set_function("simulate", [requireController, requirePhysics](const ScriptEntity& e, const glm::vec3& position,
-											   float verticalVelocity, float height, const glm::vec3& velocity, float wantedHeight) {
+											   float verticalVelocity, float height, const glm::vec3& velocity, float wantedHeight,
+											   sol::optional<float> jumpSpeed) {
 			requireController(e);
 			CharacterState from;
 			from.Position = position;
 			from.VerticalVelocity = verticalVelocity;
 			from.Height = height;
-			const std::optional<CharacterState> to = requirePhysics().SimulateCharacter(e.Resolve(), from, velocity, wantedHeight);
+			const std::optional<CharacterState> to = requirePhysics().SimulateCharacter(e.Resolve(), from, velocity, wantedHeight, jumpSpeed.value_or(0.0f));
 			if (!to)
 				throw std::runtime_error("character.simulate: no character");
 			return std::make_tuple(to->Position, to->VerticalVelocity, to->Height, to->Grounded);

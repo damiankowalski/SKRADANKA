@@ -71,12 +71,12 @@ function Light:smash(broken)
 end
 
 -- How bright the brightest part of somebody at a position can be on a screen, in times the black floor: below 1 he is black.
--- who: his entity, which does not stand in its own light.
-function Light:brightness(position, height, who)
+-- who: his entity, which does not stand in its own light; aside: where his head leans to (Move.aside).
+function Light:brightness(position, height, who, aside)
     if self.floor <= 0 then return math.huge end
     local most = 0
     for _, share in ipairs({ 0.1, 0.5, 0.95 }) do
-        most = math.max(most, ai.luminance(position + vec3(0, height * share, 0), who))
+        most = math.max(most, ai.luminance(position + vec3(0, height * share, 0) + (aside and aside * share or vec3(0, 0, 0)), who))
     end
     return most * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / self.floor
 end
@@ -124,8 +124,8 @@ function Light:prepare()
 end
 
 -- The same for the gauge: 0 where he is black, up to 1, as the eye counts (each step so many times more light).
-function Light:falls_on(position, height, who)
-    local times = self:brightness(position, height, who)
+function Light:falls_on(position, height, who, aside)
+    local times = self:brightness(position, height, who, aside)
     if times <= 1 then return 0 end
     return math.min(1, 0.08 + 0.92 * math.log(times) / math.log(FULL))
 end

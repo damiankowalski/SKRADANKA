@@ -94,7 +94,7 @@ function World:stash_for(position, private)
     return nil
 end
 
--- What E does to a light where he stands, by the lights as he knows them: "torch" and which (held: the thief puts a burning one
+-- What F does to a light where he stands, by the lights as he knows them: "torch" and which (held: the thief puts a burning one
 -- out, the guard lights one that is out) or "switch" and which (pressed: a lamp off or on). Nil: nothing.
 function World:light_for(position, role, lights, broken)
     local best, kind, nearest = nil, nil, math.huge
@@ -113,7 +113,7 @@ function World:light_for(position, role, lights, broken)
     return kind, best
 end
 
--- What he does with E held, standing still: "stash" or "torch", and which. Both ends ask, and must agree (Move.how).
+-- What he does with F held, standing still: "stash" or "torch", and which. Both ends ask, and must agree (Move.how).
 function World:held_for(position, role, lights, broken, private)
     local stash = role == "thief" and self:stash_for(position, private)
     if stash then return "stash", stash end

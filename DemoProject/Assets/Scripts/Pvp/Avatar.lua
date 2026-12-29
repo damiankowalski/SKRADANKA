@@ -1,6 +1,7 @@
 -- How a duellist looks on a client's screen: his model turned and animated after a shown state (Client.lua). Nothing here
 -- is a part of the rules, and the server has no use for it.
-local Clips = require("Scripts/AI/Clips")
+local Lean = require("Scripts/Shared/Lean")
+local Locomotion = require("Scripts/Shared/Locomotion")
 local Props = require("Scripts/AI/Props")
 local Rules = require("Scripts/Pvp/Rules")
 
@@ -9,6 +10,7 @@ Avatar.__index = Avatar
 
 local BODY_TURN = 720    -- degrees a second the model turns at most; a picture only, the view and the blows do not wait for it
 local MAX_RATE = 1.9     -- the fastest a clip plays (the guard's sprint is faster than the thief's)
+local RUNS, SPRINTS = 2.3, 4.2 -- m/s from which it is a run and a sprint: nobody tells the client which keys the other one holds
 local STRIKES = { guard = { clip = "Sword_Attack", rate = 1.8, time = 0.8 }, thief = { clip = "Takedown", rate = 1.2, time = 0.7 } }
 local POSES = { -- what he does instead of standing and walking; dead and stunned are played once and held
     dead = { clip = "Death", rate = 1.3, loop = false },
@@ -20,6 +22,10 @@ function Avatar.new(entity, role)
     local self = setmetatable({ entity = entity, role = role, speed = 0, busy = 0, pose = "normal" }, Avatar)
     for _, child in ipairs(entity:children()) do
         if child:get_name() == "Model" then self.model = child end
+    end
+    if self.model then -- the model's own yaw under the entity, for the lean's tilt on top of it (as Scripts/Player.lua)
+        local f, e = self.model:forward(), entity:forward()
+        self.model_yaw = math.deg(math.atan(-f.x, -f.z)) - math.deg(math.atan(-e.x, -e.z))
     end
     if self.model and role == "guard" then
         local sheathed = Props.find(self.model, "Sword")
@@ -77,7 +83,7 @@ function Avatar:update(dt, shown, yaw, pose)
     -- The feet point where he goes, or where he looks when he stands.
     if pose ~= "dead" then
         local wanted = yaw
-        if speed > 0.3 and self.busy <= 0 then wanted = math.deg(math.atan(-step.x, -step.z)) end
+        if speed > 0.3 and self.busy <= 0 and (shown.lean or 0) == 0 then wanted = math.deg(math.atan(-step.x, -step.z)) end
         self.yaw = self.yaw or wanted
         local off, most = (wanted - self.yaw + 180) % 360 - 180, BODY_TURN * dt
         self.yaw = self.yaw + math.max(-most, math.min(most, off))
@@ -85,6 +91,11 @@ function Avatar:update(dt, shown, yaw, pose)
     end
 
     if not self.model then return end
+    local lean = pose == "normal" and shown.lean or 0
+    if lean ~= self.lean then
+        self.lean = lean
+        self.model:set_rotation(vec3(0, self.model_yaw, -Lean.tilt(lean, shown.height)))
+    end
     local held = POSES[pose]
     if held then
         if self.pose ~= pose then
@@ -97,19 +108,9 @@ function Avatar:update(dt, shown, yaw, pose)
     self.pose = "normal"
     self.busy = math.max(self.busy - dt, 0)
     if self.busy > 0 then return end
-    local clip = "Idle"
-    if shown.height < (Rules.stand_height + Rules.crouch_height) / 2 then
-        clip = self.speed > 0.2 and "Crouch_Walk" or "Crouch_Idle"
-    elseif self.speed > 4.2 then
-        clip = "Jog"
-    elseif self.speed > 2.3 then
-        clip = "Run"
-    elseif self.speed > 0.2 then
-        clip = "Walk"
-    end
-    anim.play(self.model, clip, 0.2, true)
-    local ground = Clips[clip].ground_speed
-    anim.set_speed(self.model, ground > 0 and math.max(0.5, math.min(self.speed / ground, MAX_RATE)) or 1)
+    Locomotion.play(self.model, { speed = self.speed, grounded = shown.grounded ~= false,
+        crouched = shown.height < (Rules.stand_height + Rules.crouch_height) / 2,
+        gait = self.speed > SPRINTS and "sprint" or self.speed > RUNS and "run" or "walk", max_rate = MAX_RATE })
 end
 
 return Avatar

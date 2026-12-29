@@ -1,7 +1,9 @@
 -- What a player's character could see, for the server to decide what he is told (docs/Multiplayer.md, "Who sees whom"). From
 -- the character, not from the camera behind him, and all round, since a mouse turns the view faster than the network answers.
 -- Where in doubt he is told: a rival whom a person could see must never be missing from the picture.
+local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
+local Silhouette = require("Scripts/Shared/Silhouette")
 
 local Sight = {}
 Sight.__index = Sight
@@ -28,7 +30,7 @@ function Sight.new(world)
     return self
 end
 
-local function eye_of(state) return state.position + vec3(0, state.height - 0.15, 0) end
+local eye_of = Move.eye
 
 local function ahead_of(player)
     local v = player.velocity
@@ -44,7 +46,7 @@ function Sight:line(from, to)
     for _, way in ipairs({ ahead_of(from), side * ASIDE, side * -ASIDE }) do
         if way:length() > 0.05 and world:clear(eye, eye + way) then eyes[#eyes + 1] = eye + way end
     end
-    local height, there = to.state.height, { to.state.position }
+    local height, there, lean = to.state.height, { to.state.position }, Move.aside(to.state)
     local ahead = ahead_of(to)
     if ahead:length() > 0.05 and world:clear(to.state.position + vec3(0, 1, 0), to.state.position + ahead + vec3(0, 1, 0)) then
         there[2] = to.state.position + ahead
@@ -53,7 +55,7 @@ function Sight:line(from, to)
         for _, at in ipairs(there) do
             for _, up in ipairs({ height * 0.6, height - 0.1, 0.3 }) do
                 for _, aside in ipairs({ 0, BROAD, -BROAD }) do
-                    if world:clear(from_eye, at + vec3(0, up, 0) + side * aside) then return true end
+                    if world:clear(from_eye, at + vec3(0, up, 0) + lean * (up / height) + side * aside) then return true end
                 end
             end
         end
@@ -64,7 +66,7 @@ end
 -- Does he stand between the eye and a flame or a bulb that burns? The engine's check knows only the wall behind it.
 function Sight:before_a_light(from, to)
     local eye = eye_of(from.state)
-    local middle = to.state.position + vec3(0, to.state.height / 2, 0)
+    local middle = to.state.position + vec3(0, to.state.height / 2, 0) + Move.aside(to.state) / 2
     for i, light in ipairs(self.light.list) do
         if self.light:lit(i) then
             local way = light.position + vec3(0, 1.5, 0) - eye
@@ -76,13 +78,24 @@ function Sight:before_a_light(from, to)
     return false
 end
 
+-- The thief's outline for the engine's contrast check: lower when he crouches, aside when he leans.
+function Sight:outline(state)
+    local thief = self.world.entities.thief
+    thief:set_rotation(vec3(0, Rules.degrees(state.yaw), 0)) -- its points are in his own axes
+    local key = string.format("%.3f %.3f", state.height, state.lean or 0)
+    if key == self.outlined then return end
+    self.outlined = key
+    thief:set("PerceptionTarget", { SilhouettePoints = Silhouette.points(state.height, Rules.stand_height, state.lean or 0) })
+end
+
 -- May he be told where the rival is? The thief also has to stand out: lit himself, or dark before something lit.
 function Sight:sees(role, from, to, tick)
     local distance = from.state.position:distance(to.state.position)
     local seen = distance <= CLOSE
+    if role == "guard" then self:outline(to.state) end
     if not seen and self:line(from, to) then
         seen = role == "thief" or distance <= NEAR
-            or self.light:brightness(to.state.position, to.state.height, self.world.entities.thief) > 1
+            or self.light:brightness(to.state.position, to.state.height, self.world.entities.thief, Move.aside(to.state)) > 1
             or self:before_a_light(from, to)
             or ai.visibility(self.world.entities.guard, self.world.entities.thief).contrast > CONTRAST
     end

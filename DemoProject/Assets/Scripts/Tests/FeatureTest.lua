@@ -492,6 +492,8 @@ local function run(self)
     local p2 = character.simulate(walker, walker_at, 0, 1.8, vec3(3, 0, 0), 1.8)
     test.near(p1.x, 15.05, 0.005, "character.simulate walks")
     test.check(p1 == p2 and type(fall) == "number" and height > 1.7 and type(grounded) == "boolean", "character.simulate again")
+    local _, up = character.simulate(walker, p1, fall, 1.8, vec3(0, 0, 0), 1.8, 4.5)
+    test.check(up > 4 and character.simulate(walker, p1, fall, 1.8, vec3(0, 0, 0), 1.8).y < 0.1, "character.simulate jumps when asked to")
     walker:destroy()
 
     -- ---------------------------------------------------------------- lifecycle, collisions

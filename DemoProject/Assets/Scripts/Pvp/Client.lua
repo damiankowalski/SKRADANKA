@@ -46,7 +46,7 @@ function Client:seen() return Protocol.seen(self.rival and self.rival.tick or se
 function Client:how(seq, state, input)
     local s = self.snapshot
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
-    local busy = s.phase == "playing" and not frozen and input.buttons & Protocol.USE ~= 0
+    local busy = s.phase == "playing" and not frozen and state.grounded ~= false and input.buttons & Protocol.USE ~= 0
         and self.world:held_for(state.position, self.role, s.lights, s.broken, s.private) ~= nil
     return Move.how(tick, s.effects, frozen, busy)
 end
@@ -123,6 +123,7 @@ end
 
 local function differs(a, b)
     return a.position:distance(b.position) > SAME or math.abs(a.fall - b.fall) > SAME or math.abs(a.height - b.height) > SAME
+        or math.abs((a.lean or 0) - (b.lean or 0)) > SAME or a.grounded ~= b.grounded
         or a.yaw ~= b.yaw or a.pitch ~= b.pitch
 end
 
@@ -299,6 +300,7 @@ function Client:interpolate_rival()
     self.rival = {
         position = a.state.position:lerp(b.state.position, t),
         height = a.state.height + (b.state.height - a.state.height) * t,
+        lean = a.state.lean + (b.state.lean - a.state.lean) * t, grounded = b.state.grounded,
         yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
         pose = b.state.pose, blows = b.state.blows,
         tick = (a.time + (b.time - a.time) * t) / Rules.TICK,
@@ -357,6 +359,7 @@ function Client:shown()
     return {
         position = a.position:lerp(b.position, t) + self.smooth,
         height = a.height + (b.height - a.height) * t,
+        lean = (a.lean or 0) + ((b.lean or 0) - (a.lean or 0)) * t, grounded = b.grounded,
         yaw = self.yaw, pitch = self.pitch, -- degrees
     }
 end

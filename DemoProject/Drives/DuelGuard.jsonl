@@ -55,7 +55,7 @@
 {"until": "return there", "seconds": 15, "message": "straight to the exit"}
 {"expect": "return hands()"}
 {"screenshot": "out/duel/drive/guard-7-exit.png"}
-{"press": "E"}
+{"press": "F"}
 {"until": "return client.snapshot.phase == 'final' and client.result ~= nil", "seconds": 12, "message": "he leaves with nothing, and the match is over"}
 {"expect": "return client.result.rounds[1].score == 0 and client.result.rounds[2].score == 0 and client.result.rounds[2].seat == 1", "message": "nobody stole a thing"}
 {"wait": 0.3}

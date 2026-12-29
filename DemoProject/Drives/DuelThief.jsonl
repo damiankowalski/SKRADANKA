@@ -56,8 +56,8 @@
 {"wait": 0.6}
 {"expect": "glow = client.glow return glow > 0.4 and client.world.light:lit(7) or 'glow ' .. tostring(glow)", "message": "beside a torch the gauge glows"}
 {"screenshot": "out/duel/drive/thief-6-torch.png"}
-{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
-{"until": "return not client.world.light:lit(7)", "seconds": 6, "message": "E held puts it out"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { F = true } end client.controls.source = k return true"}
+{"until": "return not client.world.light:lit(7)", "seconds": 6, "message": "F held puts it out"}
 {"expect": "return hands()"}
 {"expect": "return walk(18.6, 13.5)"}
 {"until": "return there", "seconds": 15, "message": "to the ledger"}
@@ -65,21 +65,21 @@
 {"wait": 0.8}
 {"expect": "return client.glow == 0 or 'glow ' .. client.glow", "message": "in the dark the gauge is out"}
 {"screenshot": "out/duel/drive/thief-7-target.png"}
-{"press": "E"}
+{"press": "F"}
 {"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "E takes it"}
 {"expect": "stash = nil for i, place in ipairs(client.world.stashes) do if client.snapshot.private.open & 1 << (i - 1) ~= 0 and (not stash or nav.distance(client.state.position, nav.closest_point(place.position, 2)) < nav.distance(client.state.position, nav.closest_point(stash, 2))) then stash = place.position end end local at = nav.closest_point(stash, 2) return walk(at.x, at.z)", "message": "the nearer open stash"}
 {"until": "return there", "seconds": 25, "message": "he is there"}
 {"expect": "return hands()"}
-{"hold": "E", "seconds": 1.5}
+{"hold": "F", "seconds": 1.5}
 {"expect": "return client.snapshot.private.carried == 3", "message": "a second and a half is too short"}
 {"wait": 0.3}
-{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true, W = true } end client.controls.source = k return true"}
-{"until": "return client.snapshot.private.stashing > 60", "seconds": 8, "message": "E held beside the stash"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { F = true, W = true } end client.controls.source = k return true"}
+{"until": "return client.snapshot.private.stashing > 60", "seconds": 8, "message": "F held beside the stash"}
 {"expect": "at = at and client.state.position local p = client.snapshot.private return p.stashing > 60 and p.stashed == 0 or 'stashing ' .. p.stashing .. ' stashed ' .. p.stashed .. ' carried ' .. p.carried", "message": "he is at it"}
 {"expect": "return hands()"}
 {"wait": 0.3}
-{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { E = true } end client.controls.source = k return true"}
-{"until": "return client.snapshot.private.stashed ~= 0", "seconds": 12, "message": "E held to the end"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { F = true } end client.controls.source = k return true"}
+{"until": "return client.snapshot.private.stashed ~= 0", "seconds": 12, "message": "F held to the end"}
 {"expect": "return hands()"}
 {"expect": "local p = client.snapshot.private return p.stashed == 4 and p.carried == 0 or 'stashing ' .. p.stashing .. ' stashed ' .. p.stashed .. ' carried ' .. p.carried", "message": "three seconds: the ledger is safe"}
 {"screenshot": "out/duel/drive/thief-8-stashed.png"}
@@ -94,7 +94,7 @@
 {"expect": "return walk(20.4, -3)"}
 {"until": "return there", "seconds": 20, "message": "to the exit"}
 {"expect": "return hands()"}
-{"press": "E"}
+{"press": "F"}
 {"until": "return client.snapshot.phase == 'over'", "seconds": 3, "message": "E at the exit ends the round"}
 {"wait": 0.5}
 {"screenshot": "out/duel/drive/thief-A-over.png"}

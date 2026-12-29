@@ -37,6 +37,7 @@ local LOOK_EVERY = 6          -- ticks between looks at what the guard sees is g
 local LOOK_FAR, LOOK_WIDE = 25, 50 -- metres, and degrees either side: about what his screen shows
 local LIGHTS_EVERY = 12       -- ticks between looks at whether he can see that a light has changed
 local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
+local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
 local OTHER = { guard = "thief", thief = "guard" }
 
@@ -206,7 +207,7 @@ end
 -- An input that will not be played (his computer or the line stuttered): where he went is lost, but what he pressed goes
 -- with the next one.
 function Server:keep_press(player, input)
-    player.late = player.late | input.buttons & (Protocol.STRIKE | Protocol.USE)
+    player.late = player.late | input.buttons & (Protocol.STRIKE | Protocol.USE | Protocol.JUMP)
 end
 
 function Server:take_inputs(player, first, inputs)
@@ -286,7 +287,7 @@ function Server:next_input(player)
         player.starved = player.starved + 1
         input = player.last
         -- A press is not repeated, and after a while he lets go of the keys.
-        input = { buttons = player.silent > REPEAT_TICKS and 0 or input.buttons, yaw = input.yaw, pitch = input.pitch,
+        input = { buttons = player.silent > REPEAT_TICKS and 0 or input.buttons & ~Protocol.JUMP, yaw = input.yaw, pitch = input.pitch,
             seen = input.seen }
     end
     if player.late ~= 0 then
@@ -317,13 +318,13 @@ function Server:seen(who, input)
     local a, b = was[before], was[before + 1] or now
     if age == 0 or not a then return now, 0, said end
     local t = self.tick - age - before
-    return { position = a.position:lerp(b.position, t), height = a.height + (b.height - a.height) * t,
+    return { position = a.position:lerp(b.position, t), height = a.height + (b.height - a.height) * t, lean = a.lean + (b.lean - a.lean) * t,
         yaw = math.floor(a.yaw + Rules.turn(a.yaw, b.yaw) * t) % Rules.UNITS }, age, said
 end
 
 function Server:remember(player)
     local s, was = player.state, self.was[player.role]
-    was[self.tick] = { position = s.position, height = s.height, yaw = s.yaw }
+    was[self.tick] = { position = s.position, height = s.height, lean = s.lean or 0, yaw = s.yaw }
     was[self.tick - Rules.ticks(Rules.blow_rewind) - 3] = nil
 end
 
@@ -333,15 +334,25 @@ local function off_view(state, point)
     return math.abs(Rules.degrees(Rules.turn(state.yaw, yaw)))
 end
 
--- Why a blow does not reach the other one, as he is given; nil when it does. And how far away he is.
+-- Why a blow does not reach the other one, as he is given; nil when it does. And how far away he is. One who leans is within
+-- reach where his chest is too. The striker's own lean brings him no nearer: his blow comes from where he stands.
 function Server:misses(striker, other, reach, angle)
-    local from = striker.state
-    local offset = other.position - from.position
+    local why, distance = self:misses_at(striker.state, other, vec3(0, 0, 0), reach, angle)
+    if why and (other.lean or 0) ~= 0 then
+        local out, nearer = self:misses_at(striker.state, other, Move.aside(other) * LEANING_CHEST, reach, angle)
+        if not out then return nil, nearer end
+    end
+    return why, distance
+end
+
+function Server:misses_at(from, other, aside, reach, angle)
+    local at = other.position + aside
+    local offset = at - from.position
     local distance = vec3(offset.x, 0, offset.z):length()
     if distance > reach or math.abs(offset.y) > 1.5 then return "far", distance end
     if distance > 0.1 then
-        if off_view(from, other.position) > angle then return "aside", distance end
-        if not self.world:clear(from.position + vec3(0, 1, 0), other.position + vec3(0, math.min(1, other.height * 0.6), 0)) then
+        if off_view(from, at) > angle then return "aside", distance end
+        if not self.world:clear(from.position + vec3(0, 1, 0), at + vec3(0, math.min(1, other.height * 0.6), 0)) then
             return "wall", distance
         end
     end
@@ -447,7 +458,7 @@ end
 -- Blood where a wounded thief goes, for a while after each wound.
 function Server:bleed(thief)
     local t, at = self.thief, thief.state.position
-    if self.tick < t.bleed_until and at:distance(t.marked_at) >= Rules.bleed_every then self:mark(at) end
+    if self.tick < t.bleed_until and thief.state.grounded ~= false and at:distance(t.marked_at) >= Rules.bleed_every then self:mark(at) end
 end
 
 -- ---------------------------------------------------------------------------------------------- light
@@ -478,7 +489,7 @@ function Server:smash(thief)
     end
 end
 
--- E at a light: pressed at a switch, held at a torch.
+-- F at a light: pressed at a switch, held at a torch.
 function Server:use_light(player, pressed, held, i)
     if pressed then
         local kind, switch = self.world:light_for(player.state.position, player.role, player.lights, player.broken)
@@ -524,7 +535,7 @@ function Server:take(i)
     playtest.record({ type = "take", round = self.round, tick = self.tick, thing = i })
 end
 
--- E pressed: a thing, else an exit. Held at a stash: everything he carries is handed in after stash_time.
+-- F pressed: a thing, else an exit. Held at a stash: everything he carries is handed in after stash_time.
 function Server:use(thief, pressed, busy, at_light)
     local t, position = self.thief, thief.state.position
     if pressed then
@@ -551,7 +562,7 @@ end
 function Server:see_what_is_gone(guard)
     if self.tick % LOOK_EVERY ~= 0 or self.tick < guard.effects.stun_until then return end
     local unseen = self.gone & ~self.gone_seen
-    local eyes = guard.state.position + vec3(0, guard.state.height - 0.1, 0)
+    local eyes = Move.eye(guard.state)
     for i = 1, Protocol.TARGETS + #self.loot do
         if unseen & 1 << (i - 1) ~= 0 then
             local at = self:place_of(i).position
@@ -576,7 +587,7 @@ function Server:step()
             local input = self:view_of(player, self:next_input(player))
             local use = input.buttons & Protocol.USE ~= 0
             local awake = self.tick >= player.effects.stun_until
-            if use and playing and awake then
+            if use and playing and awake and player.state.grounded ~= false then -- not in the air
                 held[role], held_at[role] = self.world:held_for(player.state.position, role, player.lights, player.broken, role == "thief" and self.thief or nil)
             end
             local before = player.state.position
@@ -693,7 +704,7 @@ function Server:send_snapshots()
             frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
             lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(Rules.torch_time))),
             ack = player.ack, margin = player.margin, own = player.state, pause = player.pause, blows = player.blows, effects = player.effects,
-            rival = seen and { position = rival.state.position, height = rival.state.height, yaw = rival.state.yaw,
+            rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
                 pose = self:pose(OTHER[role]), blows = rival.blows } or nil,
             private = role == "thief" and self:private(player) or nil,
         }), false)

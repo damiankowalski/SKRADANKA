@@ -1,6 +1,5 @@
--- What a player reads on his screen: the time, what he himself carries, knows and suffers, and what E or the left mouse
+-- What a player reads on his screen: the time, what he himself carries, knows and suffers, and what F or the left mouse
 -- button would do where he stands. Nothing about the other one, and no word of a theft.
-local Controls = require("Scripts/Pvp/Controls")
 local LightGem = require("Scripts/LightGem")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -12,9 +11,10 @@ local WHITE, GREY, GOLD, RED = { 1, 1, 1, 0.95 }, { 0.75, 0.75, 0.75, 0.9 }, { 1
 local BLUE, SHADE = { 0.6, 0.8, 1.0, 1 }, { 0, 0, 0, 0.6 }
 local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
+local MOVES = "WASD move   Shift run   Alt+Shift sprint   C crouch   Space jump   Q / E lean, standing still   "
 local KEYS = {
-    guard = "WASD move   Shift run   Alt+Shift sprint   C crouch   E switch   hold E: light a torch   Left mouse: sword   Esc: free the mouse",
-    thief = "WASD move   Shift run   Alt+Shift sprint   C crouch   E take, leave, switch   hold E: stash, put out   Left mouse: blackjack, from behind   Esc: free the mouse",
+    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword   F: switch   hold F: light a torch" },
+    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   F: take, leave, switch   hold F: stash, put out" },
 }
 
 -- Text with a dark edge, to be read over a wall in full light as over the dark.
@@ -53,7 +53,7 @@ local function progress(part)
     ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w * part, 10, GOLD)
 end
 
--- What E does to a light here.
+-- What F does to a light here.
 local function light_prompt(client, position)
     local s = client.snapshot
     if s.working > 0 then
@@ -61,8 +61,8 @@ local function light_prompt(client, position)
         return client.role == "thief" and "Putting it out" or "Lighting it"
     end
     local kind, i = client.world:light_for(position, client.role, s.lights, s.broken)
-    if kind == "torch" then return client.role == "thief" and "[hold E] put the torch out" or "[hold E] light the torch" end
-    if kind == "switch" then return s.lights & 1 << (i - 1) ~= 0 and "[E] lamp off" or "[E] lamp on" end
+    if kind == "torch" then return client.role == "thief" and "[hold F] put the torch out" or "[hold F] light the torch" end
+    if kind == "switch" then return s.lights & 1 << (i - 1) ~= 0 and "[F] lamp off" or "[F] lamp on" end
     return nil
 end
 
@@ -98,13 +98,13 @@ local function draw_thief(client, shown)
         progress(private.stashing / 255)
         prompt = "Hiding it all"
     elseif thing then
-        prompt = "[E] take " .. (thing <= Protocol.TARGETS and world.TARGETS[thing] or "loot worth " .. client.loot[thing - Protocol.TARGETS].value)
+        prompt = "[F] take " .. (thing <= Protocol.TARGETS and world.TARGETS[thing] or "loot worth " .. client.loot[thing - Protocol.TARGETS].value)
     elseif world:stash_for(position, private) then
-        prompt = "[hold E] stash all you carry"
+        prompt = "[hold F] stash all you carry"
     elseif light then
         prompt = light
     elseif world:exit_for(position) then
-        prompt = "[E] leave: the round ends"
+        prompt = "[F] leave: the round ends"
     end
     if prompt then say(prompt, GOLD, ui.height() / 2 + 40) end
 end
@@ -117,7 +117,7 @@ local function draw_guard(client, shown)
     if client.rival and not client.hidden and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
         local offset = client.rival.position - shown.position
         -- Never for a thief who is black in the dark: the words would find him.
-        local seen = client.world.light:brightness(client.rival.position, client.rival.height, client.world.entities.thief) > 1
+        local seen = client.world.light:brightness(client.rival.position, client.rival.height, client.world.entities.thief, Move.aside(client.rival)) > 1
         if seen and vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 100) end
     end
 end
@@ -208,10 +208,8 @@ function Hud.draw(client, shown)
     end
     if client.glow and s.phase == "playing" then LightGem.draw(client.glow, w / 2, h - 30 - LightGem.BRIGHT.height / 2, LightGem.BRIGHT) end
     if Move.is_crouched(shown) then write(w / 2 + 96, h - 80, "crouching", 2, GREY) end
-    if person then
-        draw_turning(client, camera, told)
-        write(20, h - 36, KEYS[client.role], 1.8, GREY)
-    end
+    if math.abs(shown.lean) > 0.02 then write(w / 2 + 96, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end
+    for i, line in ipairs(KEYS[client.role]) do write(20, h - 60 + i * 20, line, 1.5, GREY) end
 end
 
 return Hud

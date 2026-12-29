@@ -1290,15 +1290,16 @@ def build_duel_lab():
                                                ("Carpet", 15.4, 13.5, 8.2, 2.5), ("Moss", 5.2, 9.0, 2.5, 4.0))):
         floor_patch(doc, f"Floor{i + 1}", surface, (x, z), (w, d))
 
-    # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot.
+    # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot and can be
+    # jumped on; the others are higher than a jump from one of them, so nobody stands above a sword.
     tables = ((-15.0, -8.0, 2.4, 0.8, 1.0), (-4.0, -9.5, 1.0, 0.8, 2.4), (13.0, -11.5, 2.4, 0.8, 1.0), (-14.0, -1.5, 2.6, 0.8, 1.2),
               (17.0, 0.5, 1.2, 0.8, 2.4), (-17.5, 10.0, 1.0, 0.8, 2.4), (-3.5, 10.0, 2.4, 0.8, 1.0), (13.5, 11.0, 1.0, 0.8, 2.0))
     for i, (x, z, w, h, d) in enumerate(tables):
         box(doc, f"Table{i + 1}", (x, h / 2, z), (w, h, d), wood)
     for i, (x, z, w, h, d) in enumerate(((-11.0, -11.0, 0.8, 2.2, 3.0), (3.0, -11.0, 1.2, 2.6, 1.2), (17.5, -9.0, 0.8, 2.2, 3.0),
-                                         (-18.0, 3.0, 2.6, 1.8, 0.8), (-3.0, -1.0, 1.2, 2.6, 1.2), (3.0, 1.2, 1.2, 2.6, 1.2),
-                                         (11.5, -2.5, 2.6, 1.8, 0.8), (-12.5, 13.0, 2.6, 1.8, 0.8), (1.5, 9.0, 1.2, 2.6, 1.2),
-                                         (17.0, 8.5, 2.6, 1.8, 0.8))):
+                                         (-18.0, 3.0, 2.6, 2.2, 0.8), (-3.0, -1.0, 1.2, 2.6, 1.2), (3.0, 1.2, 1.2, 2.6, 1.2),
+                                         (11.5, -2.5, 2.6, 2.2, 0.8), (-12.5, 13.0, 2.6, 2.2, 0.8), (1.5, 9.0, 1.2, 2.6, 1.2),
+                                         (17.0, 8.5, 2.6, 2.2, 0.8))):
         box(doc, f"Cover{i + 1}", (x, h / 2, z), (w, h, d), stone)
 
     # Light: Torch1.. (a flame the thief can put out and the guard can light again), Lamp1.. (electric; Switch1.. on the wall of the

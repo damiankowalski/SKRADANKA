@@ -513,7 +513,7 @@ namespace Penumbra {
 			}
 		}
 
-		CharacterState SimulateCharacter(Entity entity, const CharacterState& from, const glm::vec3& horizontalVelocity, float height)
+		CharacterState SimulateCharacter(Entity entity, const CharacterState& from, const glm::vec3& horizontalVelocity, float height, float jumpSpeed)
 		{
 			CreateCharacter(entity);
 			const UUID uuid = entity.GetUUID();
@@ -554,7 +554,7 @@ namespace Penumbra {
 
 			controller.Height = height;
 			ApplyHeight(uuid, character, controller, bodies);
-			MoveCharacter(character, controller, horizontalVelocity, 0.0f, FixedTimestep, bodies);
+			MoveCharacter(character, controller, horizontalVelocity, jumpSpeed, FixedTimestep, bodies);
 
 			controller.RuntimeVelocity = FromJolt(character.GetLinearVelocity());
 			controller.RuntimeGrounded = character.GetGroundState() == JPH::CharacterVirtual::EGroundState::OnGround;
@@ -694,11 +694,11 @@ namespace Penumbra {
 	}
 
 	std::optional<CharacterState> PhysicsWorld::SimulateCharacter(Entity entity, const CharacterState& from,
-		const glm::vec3& horizontalVelocity, float height)
+		const glm::vec3& horizontalVelocity, float height, float jumpSpeed)
 	{
 		if (!entity.IsValid() || !entity.HasComponent<CharacterControllerComponent>())
 			return std::nullopt;
-		return m_Impl->SimulateCharacter(entity, from, horizontalVelocity, height);
+		return m_Impl->SimulateCharacter(entity, from, horizontalVelocity, height, jumpSpeed);
 	}
 
 	bool PhysicsWorld::HasCharacter(UUID entity) const { return m_Impl->Characters.contains(entity); }

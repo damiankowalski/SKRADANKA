@@ -1,8 +1,10 @@
 -- One tick of a duellist's movement: the same function runs on the server, which decides, and on his own client, which
 -- predicts and replays. So it takes everything from its arguments and keeps nothing.
 --
--- A state: { position (vec3, the feet), fall (vertical speed), height (of the capsule), yaw, pitch (units, Rules.lua) }.
+-- A state: { position (vec3, the feet), fall (vertical speed), grounded, height (of the capsule), lean (metres his head is out to
+-- the right), yaw, pitch (units, Rules.lua) }.
 -- An input: { buttons (Protocol.lua), yaw, pitch }: where he looks, which is the player's own business.
+local Lean = require("Scripts/Shared/Lean")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
 
@@ -11,10 +13,18 @@ local Move = {}
 local PITCH_MIN, PITCH_MAX = Rules.units(Rules.pitch_min), Rules.units(Rules.pitch_max)
 
 function Move.spawn(position, yaw_degrees)
-    return { position = position, fall = 0, height = Rules.stand_height, yaw = Rules.units(yaw_degrees) % Rules.UNITS, pitch = Rules.units(-10) }
+    return { position = position, fall = 0, grounded = true, height = Rules.stand_height, lean = 0, yaw = Rules.units(yaw_degrees) % Rules.UNITS, pitch = Rules.units(-10) }
 end
 
 function Move.is_crouched(state) return state.height < (Rules.stand_height + Rules.crouch_height) / 2 end
+
+-- How far the top of his head is out to the side, as a vector; what is lower leans less (Shared/Silhouette.lua).
+function Move.aside(state)
+    if (state.lean or 0) == 0 then return vec3(0, 0, 0) end
+    return Lean.right(Rules.degrees(state.yaw)) * state.lean
+end
+
+function Move.eye(state) return state.position + vec3(0, state.height - Lean.EYE, 0) + Move.aside(state) end
 
 function Move.speed(role, buttons, crouched)
     local speed = Rules.walk_speed
@@ -49,8 +59,18 @@ function Move.step(entity, role, state, input, how)
     if buttons & Protocol.LEFT ~= 0 then move = move - right end
     if move:length() > 0.01 then move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) * how.speed end
     local wanted = buttons & Protocol.CROUCH ~= 0 and Rules.crouch_height or Rules.stand_height
-    local position, fall, height = character.simulate(entity, state.position, state.fall, state.height, move, wanted)
-    return { position = position, fall = fall, height = height, yaw = yaw, pitch = pitch }
+    -- Up from the ground only (character.simulate): in the air a jump does nothing.
+    local jump = buttons & Protocol.JUMP ~= 0 and Rules.jump_speed or 0
+    local position, fall, height, grounded = character.simulate(entity, state.position, state.fall, state.height, move, wanted, jump)
+    grounded = grounded and fall <= 0.1 -- a jump's first step still touches the floor
+    -- As in the game for one: only on the ground, and only while no key moves him.
+    local want = 0
+    if grounded and move:length() <= 0.01 then
+        if buttons & Protocol.LEAN_LEFT ~= 0 then want = want - 1 end
+        if buttons & Protocol.LEAN_RIGHT ~= 0 then want = want + 1 end
+    end
+    local lean = Lean.update(state.lean or 0, Rules.TICK, want, entity, position, height, Rules.stand_height, Rules.degrees(yaw))
+    return { position = position, fall = fall, grounded = grounded, height = height, lean = lean, yaw = yaw, pitch = pitch }
 end
 
 return Move

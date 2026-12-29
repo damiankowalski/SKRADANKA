@@ -1,6 +1,7 @@
 -- A bot's virtual keyboard and mouse: the functions of the input table that Scripts/Pvp/Controls.lua reads, and the two
 -- things every bot does with them, turning the view and walking a path, and what it can see. A bot sets keys, never positions, so it is bound
 -- by the same speeds and the same network as a person; it turns no faster than TURN (a person's mouse has no such limit).
+local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
 
 local Keys = {}
@@ -31,7 +32,7 @@ end
 function Keys.shows(view)
     local rival, light = view.rival, view.world.light
     if not rival then return false end
-    if light:brightness(rival.position, rival.height, view.world.entities[view.role == "guard" and "thief" or "guard"]) > 1 then return true end
+    if light:brightness(rival.position, rival.height, view.world.entities[view.role == "guard" and "thief" or "guard"], Move.aside(rival)) > 1 then return true end
     return view.role == "guard" and rival.position:distance(view.own.position) > 4.5
 end
 

@@ -74,7 +74,7 @@ function Patrol.new(keys)
         if dark then
             local kind = view.world:light_for(position, "guard", view.lights, view.broken)
             if kind == "torch" then
-                keys.held = { E = true }
+                keys.held = { F = true }
             else
                 keys.walk(view, Keys.floor(dark.position), false)
             end
