@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, manor, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
+from families import catacomb, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -2667,7 +2667,8 @@ MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.19
                 "panel_library": (0.155, 0.094, 0.059), "wallpaper_ochre": (0.103, 0.095, 0.054), "wallpaper_green": (0.053, 0.089, 0.054),
                 "books": (0.11, 0.055, 0.03), "hall_stone": (0.224, 0.191, 0.136), "kitchen_stone": (0.105, 0.096, 0.065),
                 "panel_ground": (0.128, 0.07, 0.032), "floor_manor": (0.139, 0.079, 0.038),
-                "plaster_manor": (0.274, 0.243, 0.178)}
+                "plaster_manor": (0.274, 0.243, 0.178), "front_rubble": (0.084, 0.082, 0.065), "garden_rubble": (0.069, 0.073, 0.053),
+                "grounds_dressed": (0.249, 0.212, 0.147)}
 # Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
 MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
                "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5),
@@ -2685,16 +2686,16 @@ def tagged(doc, name):
     return next(e for e in doc.entities if e["Components"]["Tag"]["Tag"] == name)
 
 
-def mesh_only(doc, name, model, position, yaw=0.0, parent=None, shadows=True, variation=0.0):
-    """A generated model without its collision boxes: something else stops bodies and eyes there."""
+def mesh_only(doc, name, model, position, yaw=0.0, parent=None, shadows=True, variation=0.0, stretch=1):
+    """A generated model without its collision boxes: something else stops bodies and eyes there. `stretch`: along its X."""
     family, variant = model
     mesh = {"Mesh": f"{PROPS}/{family}/{prop_provenance(family, variant)['files']['lod0']}", "CastShadows": shadows}
     if variation:
         mesh["Variation"] = variation
-    return doc.add(name, parent, Transform=transform(position, (0, yaw, 0)), Mesh=mesh)
+    return doc.add(name, parent, Transform=transform(position, (0, yaw, 0), scale=(stretch, 1, 1)), Mesh=mesh)
 
 
-def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variation=0.0):
+def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variation=0.0, stretch=1):
     """One of the blockout's boxes drawn by a model of its size: the box stays as the collision. `at`: moves both."""
     entity = tagged(doc, name)
     place = entity["Components"]["Transform"]
@@ -2702,7 +2703,7 @@ def dressed_box(doc, name, model, albedo, yaw=0.0, at=None, shadows=True, variat
         place["Translation"][0], place["Translation"][2] = at
     x, y, z = place["Translation"]
     drawn_elsewhere(entity, MANOR_ALBEDO[albedo])
-    return mesh_only(doc, f"{name}Look", model, (x, round(y - place["Scale"][1] / 2, 4), z), yaw, shadows=shadows, variation=variation)
+    return mesh_only(doc, f"{name}Look", model, (x, round(y - place["Scale"][1] / 2, 4), z), yaw, shadows=shadows, variation=variation, stretch=stretch)
 
 
 def manor_wall_halves(entity, storey):
@@ -2720,7 +2721,7 @@ def manor_wall_halves(entity, storey):
             for name, rects in rooms.items():
                 if any(x0 < px < x1 and z0 < pz < z1 for x0, z0, x1, z1 in rects):
                     return manor.STYLES.get(name, manor.PLAIN)["wall"]
-            return "render"
+            return "render" if storey else "front_rubble"
 
         cuts = [low] + [float(s) for s in range(math.floor(low) + 1, math.ceil(high)) if low < s < high] + [high]
         pieces = []
@@ -2779,6 +2780,9 @@ def slice_manor(doc):
     for variant, spec in manor_stone.VARIANTS.items():
         x, z = manor_stone.origin(manor, **spec)
         mesh_only(doc, f"ManorStone_{variant}", ("manor_stone", variant), (round(x, 4), 0, round(z, 4)), shadows=False)
+    for side in manor.SIDES:
+        x, z = manor_grounds.origin(manor, side)
+        mesh_only(doc, f"ManorFrontStone_{side}", ("manor_grounds", f"front_{side}"), (round(x, 4), 0, round(z, 4)), shadows=False)
     for variant, spec in manor_oak.VARIANTS.items():
         x, z = manor.origin(f"room_{spec['name'].lower()}")
         # The dining hall's boards lie 2 cm up, on its floor's own box (floor_patch).
@@ -3322,14 +3326,21 @@ def manor_fronts(doc):
 
 
 def grounds_wall(doc, name, centre, size):
-    """A garden wall: rubble at its real size under a coping of dressed stone."""
+    """A garden wall in modules of mossy rubble (manor_grounds), a pier at each joint, a coping of single stones; the box
+    stays as what stops bodies and eyes."""
     along_x = size[0] > size[2]
     length = max(size[0], size[2])
-    entity = tagged(doc, name)["Components"]
-    entity["Material"] = tiled_material("Textures/StoneWall/stone_wall_1000", 1.4, (length / 1.8, size[1] / 1.8), TAVERN_PARALLAX_STONE)
-    coping = (length, 0.14, 0.62) if along_x else (0.62, 0.14, length)
-    box(doc, f"{name}Coping", (centre[0], centre[1] + size[1] / 2 + 0.07, centre[2]), coping, (0.3, 0.3, 0.3), collider=False,
-        mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.5, (length / 1.6, 0.4)))
+    drawn_elsewhere(tagged(doc, name), MANOR_ALBEDO["garden_rubble"])
+    count = max(1, round(length / manor_grounds.MODULE))
+    step = length / count
+    # Its face towards the house.
+    yaw = (0.0 if centre[2] > 0 else 180.0) if along_x else (90.0 if centre[0] > 65 else -90.0)
+    for n in range(count):
+        along = (centre[0] if along_x else centre[2]) - length / 2 + step * (n + 0.5)
+        at = (along, 0, centre[2]) if along_x else (centre[0], 0, along)
+        mesh_only(doc, f"{name}_{n + 1}", ("manor_grounds", f"wall_{'abc'[(n + len(name)) % 3]}"), tuple(round(c, 4) for c in at), yaw, variation=0.5,
+                  shadows=name in ("GroundsWallWest", "GroundsWallNorth"),  # the others' moon shadows fall outside the grounds
+                  stretch=round(step / manor_grounds.MODULE, 4))
 
 
 MANOR_LOOT = {"SilverPlate": ("plate", 0), "FeastGoblet": ("goblet", 0), "Snuffbox": ("snuffbox", 180), "Candelabrum": ("candelabrum", 90),
@@ -3379,10 +3390,14 @@ def slice_grounds(doc):
             entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.6, (size[2] / 2.4, size[0] / 2.4), 0.02)
         elif re.match(r"GardenSoil\d+$", name):
             entity["Components"]["Material"] = tiled_material("Textures/Grass/grass_1001", 0.9, (size[2] / 2.5, size[0] / 2.5))
-        elif re.match(r"WellHouse(North|South|West)$", name):
-            entity["Components"]["Material"] = tiled_material("Textures/MossyStone/mossy_stone_1002", 1.3, (max(size[0], size[2]) / 1.4, size[1] / 1.4))
         elif name == "LaneOutside":
             entity["Components"]["Material"] = tiled_material("Textures/MuddyCobbles/muddy_cobbles_1002", 1.1, (size[2] / 2.4, size[0] / 2.4))
+    # The ruined well house over the tunnel's mouth.
+    for name, variant, yaw in (("WellHouseNorth", "well_side", 0.0), ("WellHouseSouth", "well_side", 180.0), ("WellHouseWest", "well_end", 90.0)):
+        wall = tagged(doc, name)
+        x, _, z = wall["Components"]["Transform"]["Translation"]
+        drawn_elsewhere(wall, MANOR_ALBEDO["garden_rubble"])
+        mesh_only(doc, f"{name}Look", ("manor_grounds", variant), (x, 0, z), yaw)
     for wall in ("GroundsWallWest", "GroundsWallNorth", "GroundsWallEast", "GroundsWallSouthA", "GroundsWallSouthB"):
         place = tagged(doc, wall)["Components"]["Transform"]
         grounds_wall(doc, wall, place["Translation"], place["Scale"])
@@ -3406,10 +3421,9 @@ def slice_grounds(doc):
         leaf["BoxCollider"] = {"HalfExtents": [0.99, 1.75, 0.06], "Offset": [0, 1.75, 0]}
         del leaf["Material"]
     p = prop_provenance("bracket", "lantern")["parameters"]
-    stone = tiled_material("Textures/DressedStone/dressed_stone_1000", 0.36, (0.45, 2.6))
     for index, x in enumerate((73.6, 78.4)):
-        box(doc, f"GatePier{index + 1}", (x, 2.25, 30.2), (0.7, 4.5, 0.7), (0.3, 0.3, 0.3), surface="Stone", mat=stone)
-        box(doc, f"GatePierCap{index + 1}", (x, 4.57, 30.2), (0.9, 0.16, 0.9), (0.3, 0.3, 0.3), collider=False, mat=stone)
+        box(doc, f"GatePier{index + 1}", (x, 2.25, 30.2), (0.7, 4.5, 0.7), (0.3, 0.3, 0.3), surface="Stone")
+        dressed_box(doc, f"GatePier{index + 1}", ("manor_grounds", "gate_pier"), "grounds_dressed")
         light = f"GateLamp{index + 1}"
         doc.entities[:] = [e for e in doc.entities if not (e.get("Parent") == tagged(doc, light)["ID"] and e["Components"]["Tag"]["Tag"] == "Glow")]
         place = tagged(doc, light)["Components"]["Transform"]["Translation"]
@@ -3430,6 +3444,11 @@ def slice_grounds(doc):
     for index, (x, z, hx, hz, yaw) in enumerate(((58.2, 13.2, 3.4, 1.5, 0), (66.5, 17.5, 4.0, 1.1, -32), (73.0, 22.5, 3.2, 1.1, -52), (76.0, 27.5, 1.3, 2.4, 0),
                                                  (54, 12.4, 1.2, 1.2, 0), (48.0, -5, 1.0, 2.6, 0), (47.5, 6, 0.9, 4.0, 0), (47.5, -11.5, 0.9, 3.0, 0))):
         doc.add(f"YardMud{index + 1}", Transform=transform((x, 0, z), (0, yaw, 0)), Decal={**mud, "HalfExtents": [hx, 0.08, hz]})
+    # Rain standing in the hollows: round the fountain, under the rain pipes, on the way to the gate and before the garden door.
+    wet = {"Color": [0.03, 0.03, 0.032], "Strength": 0.35, "Softness": 0.5, "Breakup": 0.5, "NoiseScale": 0.7, "Wetness": 0.7, "Puddles": 0.8}
+    for index, (x, z, hx, hz) in enumerate(((78.0, 20.0, 3.4, 3.4), (61.8, 12.2, 1.8, 1.6), (73.2, 13.4, 2.4, 2.6), (70.0, 24.5, 3.4, 2.2), (52.5, 17.5, 2.6, 3.0),
+                                            (47.6, 1.5, 1.3, 2.6), (47.4, -8.2, 1.3, 2.0))):
+        doc.add(f"YardWet{index + 1}", Transform=transform((x, 0, z)), Decal={**wet, "HalfExtents": [hx, 0.07, hz]})
 
 
 # What a crouching thief hides behind on the way from the tunnel to the garden door while the garden's guard comes up his
@@ -3441,10 +3460,11 @@ GARDEN_WALL_HEIGHT = 1.25
 def garden_cover(doc):
     """Low garden walls on both sides of the guard's beat by the garden door, a rain barrel at the vines' end."""
     for name, (x, z), length in GARDEN_WALLS:
-        box(doc, name, (x, GARDEN_WALL_HEIGHT / 2, z), (length, GARDEN_WALL_HEIGHT, 0.3), (0.3, 0.3, 0.3), surface="Stone",
-            mat=tiled_material("Textures/MossyStone/mossy_stone_1002", 1.3, (length / 1.4, GARDEN_WALL_HEIGHT / 1.4)))
-        box(doc, f"{name}Coping", (x, GARDEN_WALL_HEIGHT + 0.05, z), (length + 0.08, 0.1, 0.42), (0.3, 0.3, 0.3), surface="Stone",
-            mat=tiled_material("Textures/DressedStone/dressed_stone_1000", 0.5, (length / 1.6, 0.3)))
+        box(doc, name, (x, GARDEN_WALL_HEIGHT / 2, z), (length, GARDEN_WALL_HEIGHT, 0.3), (0.3, 0.3, 0.3), surface="Stone")
+        dressed_box(doc, name, ("manor_grounds", "low_wall"), "garden_rubble", stretch=round(length / 1.45, 4))
+        # The coping, 10 cm more to hide behind.
+        box(doc, f"{name}Coping", (x, GARDEN_WALL_HEIGHT + 0.05, z), (length + 0.08, 0.1, 0.42), (0.3, 0.3, 0.3), surface="Stone")
+        drawn_elsewhere(tagged(doc, f"{name}Coping"), MANOR_ALBEDO["grounds_dressed"])
     add_prop(doc, "barrel", "water", (45.5, 0, -1.5), yaw=40, name="GardenRainBarrel")
 
 
@@ -3526,9 +3546,13 @@ def slice_checkpoints(doc):
             Script={"Script": "Scripts/World/Checkpoint.lua", "Properties": {"label": "the ledger", "item": "Ledger"}})
 
 
+GROUNDS_MOON = 0.2
+
+
 def build_mayors_manor():
     doc = Document("PenumbraScene")
-    add_environment(doc)
+    # The moon stands over the vineyard: it rakes the garden front and the north one, and lays a shadow behind every row of vines.
+    add_environment(doc, moon=GROUNDS_MOON, moon_rotation=(-34, -128, 0))
     start = (-16.8 + SLICE_CATACOMBS_X, -3.95, -4.75)  # at the foot of the way down from the street
     doc.add("Camera", Transform=transform((start[0], -2.4, start[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     slab(doc, "Ground", (-6, -34, 91, 31), 0.0, 1.0, M1_COLOURS["street"], holes=((32, -4.85, 38, -3.15),))

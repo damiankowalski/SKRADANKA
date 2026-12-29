@@ -278,3 +278,22 @@ real relief, built in Blender) and `manor_oak` (joinery), both on `manor.py`'s p
 * **Not drawn from below**: the ground floor's furniture hides like the first floor's (`GroundFurniture`).
 * **Cost** (M1 Pro, windowed at 1600 x 900, GPU, over 18 views): Medium 8.3-12.6 ms before, 7.8-12.4 after; High 10.6-19.7
   before, 10.7-18.8 after; up to 1807 draws of the 2100 (1790 before).
+
+## The garden and the yard again: the crypt's look (roadmap, "The crypt's look everywhere", step 5)
+
+Paths, patrols, cover and collision stay; what is drawn over them is new. One new family, `manor_grounds` (Blender, on
+`manor.py`'s plan).
+
+* **The house**: the ground storey in relief stone under the old plaster, a plinth course, corner stones laid one by one.
+  **The grounds' walls**: mossy rubble in relief, a pier every five metres, a coping of single stones; the gate's piers, the
+  low walls by the garden door and the ruined well house match.
+* **The vines and hedges**: smaller, folded leaves that grow over the top wire (it was a bare green plank from above).
+* **Light**: the moon stands over the vineyard (0.2; 0.08 from the other side before), so the front the thief comes towards is no
+  longer black and every row of vines throws a shadow. Rainwater stands round the fountain, by the pipes and before the garden door.
+* **Hiding.** Under a light gem of 0.25, before and after: the garden 99 % and 98 %, the yard 77 % and 73 %. The open garden is
+  no longer pitch dark, though (mean 0.02 and 0.14): under 0.1 lie 18 % of it (97 % before) and 16 % of the yard (65 %).
+  `MissionOneTests` holds the shadows darker than the open ground.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the watch at the garden
+  door 1.01 (0.92 before, 1.02 before the ground floor's pass), the others unchanged.
+* **Cost** (M1 Pro, windowed at 1600 x 900, GPU, five views, before and after): Medium 7.8-12.2 and 9.0-13.0 ms (limit 14), High
+  10.7-18.0 and 12.4-19.7 (limit 23); up to 1890 draws of the 2100. The fronts' relief is thinned to 300 triangles a metre.

@@ -7,12 +7,12 @@
     "part": "front",
     "name": "south"
   },
-  "source_hash": "c0a68af8ed2ccbff",
+  "source_hash": "e4d52abb3651a38a",
   "budget": "hero",
   "triangles": [
-    4674,
-    2226,
-    306
+    4152,
+    1704,
+    336
   ],
   "bounds": {
     "min": [

@@ -466,6 +466,25 @@ class BlenderFamilyTests(unittest.TestCase):
                 for centre, width, top in doors:
                     self.assertFalse(abs(along - centre) < width / 2 - 0.03 and y < top - 0.03, f"{variant}: a stone in a doorway")
 
+    def test_the_manors_fronts_keep_off_doors_and_windows_and_the_grounds_stones_stay_in_the_walls(self):
+        manor, grounds = FAMILIES["manor"], FAMILIES["manor_grounds"]
+        w, h, sill = manor.WINDOW
+        for side, (axis, line, out) in manor.SIDES.items():
+            ox, oz = grounds.origin(manor, side)
+            doors = manor.holes_on(axis, line, manor.GROUND_OPENINGS)
+            for face in (face for part in self.built["manor_grounds"][f"front_{side}"].parts for face in part.faces):
+                x, y, z = (sum(p[i] for p in face.points) / len(face.points) for i in range(3))
+                off, along = (x + ox, z + oz) if axis == "x" else (z + oz, x + ox)
+                self.assertLess((off - line) * out - manor.INNER, 0.065, f"{side}: a stone stands far out of the wall")
+                for centre, width, top in doors:
+                    self.assertFalse(abs(along - centre) < width / 2 - 0.03 and y < top - 0.03, f"{side}: a stone in a doorway")
+                for centre in manor.WINDOWS[side][0]:
+                    self.assertFalse(abs(along - centre) < w / 2 - 0.03 and sill + 0.03 < y < sill + h - 0.03, f"{side}: a stone before a window")
+        for variant in ("wall_a", "wall_b", "wall_c"):
+            for part in self.built["manor_grounds"][variant].parts:
+                for z in (p[2] for face in part.faces for p in face.points if p[1] < 3.9):
+                    self.assertGreater(z, -grounds.WALL[1] / 2 - grounds.PROUD - 0.005, f"{variant}: {part.name} reaches into the garden")
+
     def test_an_arch_leaves_its_opening_free_up_to_the_springing(self):
         for variant, prop in self.built["arch"].items():
             parameters = FAMILIES["arch"].VARIANTS[variant]

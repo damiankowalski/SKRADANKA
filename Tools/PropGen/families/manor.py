@@ -322,7 +322,9 @@ def front(shell, side, lod):
     doors = [(s - w / 2, s + w / 2, 0.0, top) for s, w, top in holes_on(axis, line, GROUND_OPENINGS)]
     windows = [(s, storey * STOREY, (side, storey, s) in LIT) for storey in (0, 1) for s in WINDOWS[side][storey]]
     panes = [(s - WINDOW[0] / 2, s + WINDOW[0] / 2, base + WINDOW[2], base + WINDOW[2] + WINDOW[1]) for s, base, _ in windows]
-    shell.pierced("render", lods, axis, at, out, a, b, 0.0, 2 * STOREY + 0.1, doors + panes)
+    # The ground storey is relief stone, the corner stones and the plinth single blocks (manor_grounds); a dark wall behind.
+    shell.pierced("stone_dark", lods, axis, at - out * 0.08, out, a + 0.1, b - 0.1, 0.0, BAND[0], doors + [p for p in panes if p[2] < BAND[0]])
+    shell.pierced("render", lods, axis, at, out, a, b, BAND[0], 2 * STOREY + 0.1, [p for p in panes if p[2] > BAND[0]])
     for s, base, lit in windows:
         shell.window(axis, at, out, s, base, "ashlar", lit, lod)
     for s0, s1, _, top in doors:
@@ -341,21 +343,9 @@ def front(shell, side, lod):
     if lod == 2:
         shell.bar("ashlar", lods, axis, at, out, a, b, *CORNICE, 0.2, "cornice")
         return
-    gaps = [(s0 - 0.3 - 0.02 * (s1 - s0 > 2), s1 + 0.3 + 0.02 * (s1 - s0 > 2)) for s0, s1, *_ in doors]
-    for low, high in spans(a, b, gaps):
-        shell.bar("stone_dark", lods, axis, at, out, low, high, 0.0, PLINTH, 0.05, "plinth")
-        shell.bar("ashlar", lods, axis, at, out, low, high, PLINTH, PLINTH + 0.08, 0.07, "plinth")
     shell.bar("ashlar", lods, axis, at, out, a, b, *BAND, 0.05, "string course")
     shell.bar("ashlar", lods, axis, at, out, a, b, CORNICE[0], CORNICE[0] + 0.15, 0.1, "cornice")
     shell.bar("ashlar", lods, axis, at, out, a - 0.05, b + 0.05, CORNICE[0] + 0.15, CORNICE[1], 0.22, "cornice")
-    # Dressed stones up the house's corners, long and short.
-    y, n = PLINTH + 0.08, 0
-    while y < CORNICE[0] - 0.05:
-        top = min(y + 0.36, CORNICE[0])
-        long = QUOIN if (n + (axis == "x")) % 2 else QUOIN * 0.62
-        for low, high in ((a - 0.03, a + long), (b - long, b + 0.03)):
-            shell.bar("ashlar", lods, axis, at, out, low, high, y, top - (0.012 if lod == 0 else 0.0), 0.035, "quoin")
-        y, n = top, n + 1
 
 
 def roof(shell, lod):

@@ -439,6 +439,30 @@
 			"base_color": [0.35, 0.33, 0.31],
 			"note": "a firebox's stones under years of soot"
 		},
+		"front_rubble": {
+			"albedo": "Textures/StoneWall/stone_wall_1000_albedo.png",
+			"normal": "Textures/StoneWall/stone_wall_1000_normal.png",
+			"metallic_roughness": "Textures/StoneWall/stone_wall_1000_mr.png",
+			"metres_per_repeat": 1.4,
+			"base_color": [0.8, 0.79, 0.78],
+			"note": "the manor's ground storey from outside: damp rubble"
+		},
+		"garden_rubble": {
+			"albedo": "Textures/MossyStone/mossy_stone_1002_albedo.png",
+			"normal": "Textures/MossyStone/mossy_stone_1002_normal.png",
+			"metallic_roughness": "Textures/MossyStone/mossy_stone_1002_mr.png",
+			"metres_per_repeat": 1.5,
+			"base_color": [0.72, 0.72, 0.7],
+			"note": "the grounds' walls: mossy rubble"
+		},
+		"grounds_dressed": {
+			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
+			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
+			"metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png",
+			"metres_per_repeat": 1.6,
+			"base_color": [0.4, 0.4, 0.41],
+			"note": "the manor's corner stones and plinth, the grounds' copings and piers, weathered"
+		},
 		"hall_stone": {
 			"albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
 			"normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
