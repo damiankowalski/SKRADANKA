@@ -134,6 +134,7 @@ the scripts of that commit and with today's, and compares every frame to the las
   and when it is played again.
 * **Prediction** (`Scripts/Pvp/Client.lua`). A client moves its own character at once. When a snapshot shows the server got
   somewhere else, the client takes the server's state, plays the inputs sent since over it, and eases the picture there.
+  Places are kept on a grid of 1/4096 m (`Move.lua`): a millionth of a metre between the two ends became centimetres at a wall's corner.
 * **Interpolation.** The rival is drawn 0.1 s in the past, between two snapshots that have arrived.
 * **Blows** (`Server:judge`). Every input says which moment of the rival was on the screen when it was made. The server keeps
   both players' last places itself and looks that moment up, never further back than the rule; a client can pick the moment
@@ -260,8 +261,6 @@ snapshots.
 
 ## Known limits
 
-* Sliding round a wall's corner the two ends can differ by 2 to 6 cm for a moment, without any input late: the engine meets the corner's two faces
-  in another order. It was so before the doors; narrower doorways make it more frequent. The picture eases over it.
 * A door moves on the screen now, the rival is shown 0.1 s back: walking through right behind a leaf he can seem to touch it.
 * The rival is sent whichever way the character looks, since a mouse turns the view faster than the network answers: a modified client
   could show somebody behind its player's back, and a thief in the dark within 4 m. Both are told where the small loot lies.

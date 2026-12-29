@@ -45,6 +45,13 @@ function Move.how(tick, effects, frozen, busy)
     return { frozen = frozen or busy or tick < effects.stop_until, asleep = tick < effects.stun_until, speed = percent / 100 }
 end
 
+-- Onto a grid of a quarter of a millimetre. Server and client may stand a millionth of a metre apart, which neither would notice,
+-- and at the corner of a wall the engine makes centimetres of it in one step; from the grid both start from the same place.
+local GRID = 4096
+local function on_grid(v)
+    return vec3(math.floor(v.x * GRID + 0.5) / GRID, math.floor(v.y * GRID + 0.5) / GRID, math.floor(v.z * GRID + 0.5) / GRID)
+end
+
 -- The state a tick later. how: { frozen (he stands but looks about), asleep (he does not even that), speed (a part of his own) }.
 function Move.step(entity, role, state, input, how)
     local yaw, pitch = state.yaw, state.pitch
@@ -61,7 +68,8 @@ function Move.step(entity, role, state, input, how)
     local wanted = buttons & Protocol.CROUCH ~= 0 and Rules.crouch_height or Rules.stand_height
     -- Up from the ground only (character.simulate): in the air a jump does nothing.
     local jump = buttons & Protocol.JUMP ~= 0 and Rules.jump_speed or 0
-    local position, fall, height, grounded = character.simulate(entity, state.position, state.fall, state.height, move, wanted, jump)
+    local position, fall, height, grounded = character.simulate(entity, on_grid(state.position), state.fall, state.height, move, wanted, jump)
+    position = on_grid(position)
     grounded = grounded and fall <= 0.1 -- a jump's first step still touches the floor
     -- As in the game for one: only on the ground, and only while no key moves him.
     local want = 0

@@ -1407,6 +1407,33 @@ TEST_SUITE("Net")
 			return 'fine')") == "\"fine\"");
 	}
 
+	TEST_CASE("Server and client a hair apart take the same step, also round a wall's corner")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(R"(
+			local d = scene.find('Duel'):script()
+			local Move, P, R = require('Scripts/Pvp/Move'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
+			local body, how = d.world.entities.guard, { speed = 1 }
+			-- Taken from a match: a guard slides round a corner; the last figures of his height made 2 to 4 cm of difference.
+			local places = {
+				{ vec3(13.0887861, 4.84288876e-08, 6.04128695), vec3(13.0887861, 7.823121e-08, 6.04128695), 51, 32272 },
+				{ vec3(13.3566055, -9.84512738e-09, 6.28053284), vec3(13.3566055, -1.29054413e-07, 6.28053284), 49, 34457 },
+				{ vec3(14.3160019, 4.75272621e-08, -6.5786562), vec3(14.3160019, 9.15902163e-08, -6.5786562), 49, 16938 },
+			}
+			for i, place in ipairs(places) do
+				local ends = {}
+				for side = 1, 2 do
+					local state = { position = place[side], fall = -0.163500011, grounded = true, height = R.stand_height, lean = 0, yaw = place[4], pitch = 0 }
+					for _ = 1, 20 do state = Move.step(body, 'guard', state, { buttons = place[3], yaw = place[4], pitch = 0 }, how) end
+					ends[side] = state.position
+				end
+				assert(ends[1] == ends[2], i .. ': ' .. tostring(ends[1]) .. ' and ' .. tostring(ends[2]))
+			end
+			return 'fine')") == "\"fine\"");
+	}
+
 	TEST_CASE("The server judges a crouching thief by a crouching man's outline")
 	{
 		DemoProjectLoaded project;
