@@ -7,25 +7,25 @@
     "room": "Courtyard",
     "wall": "south"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
     9052,
-    3620,
-    1086
+    3619,
+    1085
   ],
   "bounds": {
     "min": [
-      -7.4006,
+      -7.4013,
       -0.0503,
       -0.0236
     ],
     "max": [
       7.4004,
-      3.0554,
-      0.0227
+      3.7501,
+      0.0229
     ]
   },
   "collision": [

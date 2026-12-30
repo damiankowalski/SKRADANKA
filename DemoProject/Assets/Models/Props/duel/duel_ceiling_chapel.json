@@ -7,22 +7,22 @@
     "kind": "ceiling",
     "name": "Chapel"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
-    870,
-    422,
-    86
+    622,
+    302,
+    62
   ],
   "bounds": {
     "min": [
       -7.1082,
-      -0.0024,
+      -0.0023,
       -5.07
     ],
     "max": [
-      7.108,
+      7.103,
       0.2029,
       5.07
     ]

@@ -7,24 +7,24 @@
     "kind": "ceiling",
     "name": "Entry"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
-    870,
-    422,
-    86
+    746,
+    362,
+    74
   ],
   "bounds": {
     "min": [
-      -7.3527,
+      -7.32,
       -0.0031,
-      -5.07
+      -5.1099
     ],
     "max": [
-      7.3577,
-      0.2022,
-      5.07
+      7.32,
+      0.2,
+      5.1075
     ]
   },
   "collision": [

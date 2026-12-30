@@ -7,25 +7,25 @@
     "room": "Hall",
     "wall": "south"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    9051,
-    3620,
+    9052,
+    3619,
     1085
   ],
   "bounds": {
     "min": [
       -7.4005,
-      -0.0502,
-      -0.0229
+      -0.0503,
+      -0.0227
     ],
     "max": [
-      7.4001,
-      3.0509,
-      0.023
+      7.4002,
+      3.7502,
+      0.0241
     ]
   },
   "collision": [

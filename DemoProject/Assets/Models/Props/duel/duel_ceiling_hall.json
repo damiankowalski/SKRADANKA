@@ -7,23 +7,23 @@
     "kind": "ceiling",
     "name": "Hall"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
-    870,
-    422,
-    86
+    3716,
+    1060,
+    150
   ],
   "bounds": {
     "min": [
-      -7.3574,
-      -0.0025,
+      -7.3546,
+      -0.0029,
       -5.07
     ],
     "max": [
-      7.3571,
-      0.2008,
+      7.3549,
+      0.2274,
       5.07
     ]
   },
@@ -46,11 +46,6 @@
       "albedo": "Textures/Planks/planks_1000_albedo.png",
       "normal": "Textures/Planks/planks_1000_normal.png",
       "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
-    },
-    "plaster_manor": {
-      "albedo": "Textures/Plaster/plaster_1000_albedo.png",
-      "normal": "Textures/Plaster/plaster_1000_normal.png",
-      "metallic_roughness": "Textures/Plaster/plaster_1000_mr.png"
     }
   },
   "files": {

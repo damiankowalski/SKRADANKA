@@ -7,22 +7,22 @@
     "kind": "ceiling",
     "name": "Courtyard"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
-    3528,
-    952,
-    128
+    3404,
+    892,
+    116
   ],
   "bounds": {
     "min": [
       -7.3551,
-      -0.0017,
+      0.0006,
       -5.32
     ],
     "max": [
-      7.3566,
+      7.3595,
       0.2277,
       5.32
     ]

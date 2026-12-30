@@ -7,25 +7,25 @@
     "room": "Cellar",
     "wall": "north"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    8742,
-    3495,
-    1048
+    8741,
+    3496,
+    1049
   ],
   "bounds": {
     "min": [
       -7.1567,
-      -0.0522,
-      -0.0256
+      -0.0511,
+      -0.0268
     ],
     "max": [
-      7.1538,
-      3.0515,
-      0.0257
+      7.153,
+      2.8519,
+      0.0269
     ]
   },
   "collision": [

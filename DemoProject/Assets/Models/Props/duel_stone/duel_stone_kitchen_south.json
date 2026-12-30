@@ -7,25 +7,25 @@
     "room": "Kitchen",
     "wall": "south"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
-    8741,
-    3495,
+    8742,
+    3494,
     1048
   ],
   "bounds": {
     "min": [
       -7.1513,
       -0.0506,
-      -0.0259
+      -0.0262
     ],
     "max": [
-      7.1511,
-      3.0531,
-      0.0262
+      7.1514,
+      3.2523,
+      0.0252
     ]
   },
   "collision": [

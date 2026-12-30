@@ -7,7 +7,7 @@
     "room": "Hall",
     "wall": "east"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
@@ -23,9 +23,9 @@
       -5.1505
     ],
     "max": [
-      0.0212,
-      3.0506,
-      5.1504
+      0.0241,
+      3.7501,
+      5.1502
     ]
   },
   "collision": [

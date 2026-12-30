@@ -7,7 +7,7 @@
     "kind": "room",
     "name": "Treasury"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -58,7 +58,7 @@
       "normal": "Textures/Planks/planks_1000_normal.png",
       "metallic_roughness": "Textures/Planks/planks_1000_mr.png"
     },
-    "wallpaper": {
+    "wallpaper_green": {
       "albedo": "Textures/Wallpaper/wallpaper_2002_albedo.png",
       "normal": "Textures/Wallpaper/wallpaper_2002_normal.png",
       "metallic_roughness": "Textures/Wallpaper/wallpaper_2002_mr.png"

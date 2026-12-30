@@ -7,7 +7,7 @@
     "kind": "room",
     "name": "Hall"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -23,7 +23,7 @@
     ],
     "max": [
       7.5,
-      3.0,
+      3.7,
       5.25
     ]
   },

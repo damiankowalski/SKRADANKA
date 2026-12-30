@@ -43,7 +43,7 @@ def build(kit, room, wall):
 
     stones = relief.Relief(kit, duel.STYLES[room]["wall"], DEPTH)
     # Each wall starts elsewhere in the sheet, so no two show the same stones across the room.
-    stonework.pierced(stones, (a - LAP, b + LAP), (-0.05, duel.CLEAR + 0.05), holes, STEP, place,
+    stonework.pierced(stones, (a - LAP, b + LAP), (-0.05, duel.HEIGHTS[room] + 0.05), holes, STEP, place,
                       [facing, 0.0, 0.0] if axis == "x" else [0.0, 0.0, facing], WALLS.index(wall) * 0.55 + ROOMS.index(room) * 0.31)
     full = int((b - a) * SHARE)
     stones.cut([full, int(full * 0.4), int(full * 0.12)], "wall")

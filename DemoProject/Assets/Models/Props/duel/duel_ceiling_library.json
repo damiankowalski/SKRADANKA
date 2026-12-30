@@ -7,7 +7,7 @@
     "kind": "ceiling",
     "name": "Library"
   },
-  "source_hash": "571ea67c103baac5",
+  "source_hash": "7c2fd123309b9463",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -17,14 +17,14 @@
   ],
   "bounds": {
     "min": [
-      -7.1075,
+      -7.07,
       -0.0033,
-      -5.07
+      -5.1092
     ],
     "max": [
-      7.1082,
+      7.07,
       0.2023,
-      5.07
+      5.1064
     ]
   },
   "collision": [

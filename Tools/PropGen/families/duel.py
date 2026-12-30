@@ -20,7 +20,7 @@ PIVOT = "floor"
 # The plan: metres, rooms in three rows of three from the north-west, walls centred on the lines.
 COLUMNS, ROWS = (-22.0, -7.5, 7.5, 22.0), (-16.0, -5.5, 5.5, 16.0)
 NAMES = ("Library", "Hall", "Treasury", "Kitchen", "Courtyard", "Guardroom", "Cellar", "Entry", "Chapel")
-WALL, CLEAR = 0.4, 3.0
+WALL = 0.4
 INNER = WALL / 2
 # Where a wall is open: (x, z). Six of them have a door, Door1 to Door6 in this order; every room keeps an open way in.
 DOORS = ((-7.5, 3.0), (4.4, -5.5), (17.0, -5.5), (-12.0, 5.5), (7.5, 8.6), (-17.0, -5.5))
@@ -36,19 +36,21 @@ WINDOWS = (("z", -16.0, -17.0), ("z", -16.0, -0.5), ("z", -16.0, 13.5), ("x", -2
 # As manor.STYLES; `ceiling`: its material between the beams ("boards": oak); beams: the axis they run along, how many metres apart.
 STYLES = {
     "Library": {"wall": "wallpaper_ochre", "wainscot": "panel_library", "dado": 1.02, "floor": "boards_waxed", "trim": "wood_ebony",
-                "ceiling": "plaster_manor", "beams": ("z", 2.4)},
-    "Hall": {"wall": "hall_stone", "floor": "flags_hall", "trim": "wood_ebony", "ceiling": "plaster_manor", "beams": ("z", 2.5)},
-    "Treasury": {"wall": "wallpaper", "wainscot": "panel_ground", "dado": 1.02, "floor": "flags_hall", "trim": "wood_ebony",
+                "ceiling": "plaster_manor", "beams": ("x", 1.75)},
+    "Hall": {"wall": "hall_stone", "floor": "flags_hall", "trim": "wood_ebony", "ceiling": "boards", "beams": ("z", 1.8)},
+    "Treasury": {"wall": "wallpaper_green", "wainscot": "panel_ground", "dado": 1.02, "floor": "flags_hall", "trim": "wood_ebony",
                  "ceiling": "plaster_manor", "beams": ("z", 2.4)},
     "Kitchen": {"wall": "kitchen_stone", "floor": "tiles", "trim": "wood_dark", "ceiling": "boards", "beams": ("z", 2.4)},
-    "Courtyard": {"wall": "grounds_dressed", "floor": "flags_hall", "trim": "wood_dark", "ceiling": "boards", "beams": ("z", 2.5)},
-    "Guardroom": {"wall": "plaster_manor", "wainscot": "panel_ground", "dado": 1.02, "floor": "flags_hall", "trim": "wood_dark",
+    "Courtyard": {"wall": "grounds_dressed", "floor": "flags_hall", "trim": "wood_dark", "ceiling": "boards", "beams": ("z", 3.0)},
+    "Guardroom": {"wall": "whitewash", "wainscot": "panel_ground", "dado": 1.02, "floor": "flags_hall", "trim": "wood_dark",
                   "ceiling": "boards", "beams": ("z", 2.4)},
     "Cellar": {"wall": "front_rubble", "floor": "flags_hall", "trim": "wood_dark", "ceiling": "boards", "beams": ("z", 2.0)},
     "Entry": {"wall": "plaster_manor", "wainscot": "panel_library", "dado": 1.02, "floor": "tiles", "trim": "wood_ebony",
-              "ceiling": "plaster_manor", "beams": ("z", 2.5)},
-    "Chapel": {"wall": "hall_stone", "floor": "tiles_blue", "trim": "wood_ebony", "ceiling": "plaster_manor", "beams": ("z", 2.4)},
+              "ceiling": "plaster_manor", "beams": ("x", 2.1)},
+    "Chapel": {"wall": "ashlar", "floor": "tiles_blue", "trim": "wood_ebony", "ceiling": "plaster_manor", "beams": ("z", 3.6)},
 }
+# How high each room is: low cellar, tall chapel. Each has room for a window (2.6) under its cornice.
+HEIGHTS = {"Library": 3.4, "Hall": 3.7, "Treasury": 3.0, "Kitchen": 3.2, "Courtyard": 3.7, "Guardroom": 2.9, "Cellar": 2.8, "Entry": 3.2, "Chapel": 4.2}
 RELIEF = ("Hall", "Kitchen", "Courtyard", "Cellar", "Chapel")
 PANELLED = ("Library", "Treasury", "Guardroom", "Entry")  # raised panels under their rail
 DROP, BEAM = 0.2, 0.22   # a beam's height under the ceiling and its width: over the camera's highest place
@@ -56,7 +58,7 @@ DROP, BEAM = 0.2, 0.22   # a beam's height under the ceiling and its width: over
 VARIANTS = {**{f"room_{name.lower()}": {"kind": "room", "name": name} for name in NAMES},
             **{f"ceiling_{name.lower()}": {"kind": "ceiling", "name": name} for name in NAMES},
             **{f"panels_{name.lower()}": {"kind": "panels", "name": name} for name in PANELLED},
-            "torch_stand": {"kind": "torch_stand"}, "lamp_stand": {"kind": "lamp_stand"}, "pedestal": {"kind": "pedestal"}}
+            "case": {"kind": "case"}, "torch_stand": {"kind": "torch_stand"}, "lamp_stand": {"kind": "lamp_stand"}, "pedestal": {"kind": "pedestal"}}
 
 
 def rect(name):
@@ -97,12 +99,12 @@ def build(prop, kind, name=None):
         {"room": room, "ceiling": ceiling, "panels": panels}[kind](prop, shell, name)
         prop.collide((0, 0, 0), (0.1, 0.01, 0.1))
     else:
-        {"torch_stand": torch_stand, "lamp_stand": lamp_stand, "pedestal": pedestal}[kind](prop)
+        {"torch_stand": torch_stand, "lamp_stand": lamp_stand, "pedestal": pedestal, "case": case}[kind](prop)
 
 
 def room(prop, shell, name):
     style = STYLES[name]
-    trim = style["trim"]
+    trim, ceil = style["trim"], HEIGHTS[name]
     x0, z0, x1, z1 = rect(name)
     for lod in range(3):
         lods = (lod,)
@@ -114,7 +116,7 @@ def room(prop, shell, name):
             if foot:
                 shell.pierced(style["wainscot"], lods, axis, at, facing, a, b, 0.0, foot, holes + glass)
             if name not in RELIEF:
-                shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, CLEAR, holes + glass)
+                shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, HEIGHTS[name], holes + glass)
             for s in glazed:
                 shell.window(axis, at, facing, s, 0.0, trim, False, lod, glass="night_pane")
             for s0, s1, _, top in holes:
@@ -137,7 +139,7 @@ def room(prop, shell, name):
                     shell.bar(trim, lods, axis, at, facing, low, high, y, y + 0.07, 0.03, "dado")
                     if lod == 0:
                         shell.bar(trim, lods, axis, at, facing, low, high, y - 0.04, y, 0.015, "dado")
-            for y0, y1, depth in ((CLEAR - 0.08, CLEAR, 0.1), (CLEAR - 0.16, CLEAR - 0.08, 0.05))[:2 - lod]:
+            for y0, y1, depth in ((ceil - 0.08, ceil, 0.1), (ceil - 0.16, ceil - 0.08, 0.05))[:2 - lod]:
                 shell.bar(trim, lods, axis, at, facing, a, b, y0, y1, depth, "cornice")
         shell.level(style["floor"], lods, (x0 + INNER, z0 + INNER, x1 - INNER, z1 - INNER), manor.FLOOR, True)
 
@@ -232,3 +234,21 @@ def pedestal(prop):
                      rotate=(0, -90 * face, 0), lods=(0,), name="field")
         for y in (0.21, 0.71):
             prop.box((math.cos(a) * 0.253, y, math.sin(a) * 0.253), (0.012, 0.03, 0.37), "ashlar", rotate=(0, -90 * face, 0), lods=(0,), name="field")
+
+
+def case(prop):
+    """A display case, 1.5 x 0.7 m and 0.95 high: ebony legs, a panelled chest, red velvet in a brass rim; what lies on it is the level's."""
+    wide, deep, top = 1.5, 0.7, 0.95
+    for x in (-1, 1):
+        for z in (-1, 1):
+            prop.box((x * (wide / 2 - 0.045), 0.2, z * (deep / 2 - 0.045)), (0.07, 0.4, 0.07), "wood_ebony", grain="y", lods=(0, 1), name="leg")
+    prop.box((0, 0.63, 0), (wide - 0.04, 0.5, deep - 0.04), "wood_dark", name="chest")
+    prop.box((0, 0.4, 0), (wide, 0.05, deep), "wood_ebony", lods=(0, 1), name="foot")
+    prop.box((0, 0.9, 0), (wide, 0.06, deep), "wood_ebony", name="lid")
+    prop.box((0, 0.932, 0), (wide - 0.12, 0.012, deep - 0.12), "velvet_red", lods=(0, 1), name="velvet")
+    for z in (-1, 1):
+        prop.box((0, 0.94, z * (deep / 2 - 0.05)), (wide - 0.08, 0.02, 0.02), "brass", lods=(0, 1), name="rim")
+        for k in (-1, 0, 1):
+            prop.box((k * 0.46, 0.64, z * (deep / 2 - 0.018)), (0.38, 0.34, 0.012), "wood_ebony", lods=(0,), name="panel")
+    for x in (-1, 1):
+        prop.box((x * (wide / 2 - 0.05), 0.94, 0), (0.02, 0.02, deep - 0.08), "brass", lods=(0, 1), name="rim")

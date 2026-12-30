@@ -7,25 +7,25 @@
     "room": "Chapel",
     "wall": "east"
   },
-  "source_hash": "51b13f207335e977",
+  "source_hash": "ae1910d0da2eaf2e",
   "blender": "Blender 4.5.17 LTS",
   "budget": "masonry",
   "pivot": "floor",
   "triangles": [
     6261,
     2503,
-    751
+    750
   ],
   "bounds": {
     "min": [
       -0.024,
-      -0.0503,
-      -5.1516
+      -0.0504,
+      -5.151
     ],
     "max": [
       0.0233,
-      3.0506,
-      5.1503
+      4.2517,
+      5.1505
     ]
   },
   "collision": [
@@ -43,7 +43,7 @@
     }
   ],
   "materials": {
-    "hall_stone": {
+    "ashlar": {
       "albedo": "Textures/DressedStone/dressed_stone_1000_albedo.png",
       "normal": "Textures/DressedStone/dressed_stone_1000_normal.png",
       "metallic_roughness": "Textures/DressedStone/dressed_stone_1000_mr.png"
