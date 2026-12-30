@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
+from families import catacomb, duel, duel_stone, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -1215,139 +1215,235 @@ def build_ai_lab():
     doc.save("Scenes/AILab.pscene")
 
 
-# The duel's lights: x, z and how far each reaches; a lamp also has its switch: x, z and which way it faces.
-DUEL_TORCHES = ((3.6, -15.2, 7.0), (-19.0, -4.9, 6.0), (-6.6, 0.3, 6.0), (6.9, -2.6, 5.0), (-14.0, 6.4, 5.5), (-10.9, 15.2, 5.0), (13.0, 6.4, 7.5))
-DUEL_LAMPS = ((-13.5, -15.0, 6.5, -7.72, -11.3, 90), (14.0, -6.4, 6.5, 7.72, -10.3, -90), (12.5, 4.6, 6.5, 7.72, 3.8, -90),
-              (-2.5, 6.4, 7.5, 1.3, 5.72, 180), (-9.4, 2.9, 5.5, -7.72, 0.2, 90))
-# The doorways that have a door (x, z), Door1 to Door6 in this order; the others stand open. Every room keeps an open way in.
-DUEL_DOORS = ((-7.5, 3.0), (4.4, -5.5), (17.0, -5.5), (-12.0, 5.5), (7.5, 8.6), (-17.0, -5.5))
-DUEL_DOOR_WIDTH, DUEL_DOOR_HEIGHT = 1.4, 2.2
-DUEL_BOUNCE = 0.6  # the share of light the walls and floors give back: pale plaster
-DUEL_REACH, DUEL_TORCH, DUEL_LAMP = 1.1, 32.0, 28.0  # the ranges above times this; how strong they burn
-DUEL_FLOOR = (0.42, 0.4, 0.36)
-DUEL_BLACK = 0.05  # darker than this is black (Environment.BlackFloor)
+def duel_fitted(doc, name, model, centre, size, yaw=0.0, floor=0.0):
+    """A model made to fill a box of the level: `size` in the level's axes, the model turned by a right angle."""
+    bounds = prop_provenance(*model)["bounds"]
+    turned = round(yaw / 90) % 2 == 1
+    wide, deep = (size[2], size[0]) if turned else (size[0], size[2])
+    low, high = bounds["min"], bounds["max"]
+    scale = [wide / (high[0] - low[0]), size[1] / (high[1] - low[1]), deep / (high[2] - low[2])]
+    turn = math.radians(yaw)
+    mx, mz = (low[0] + high[0]) / 2 * scale[0], (low[2] + high[2]) / 2 * scale[2]  # its middle, off its pivot
+    entity = mesh_only(doc, name, model, (round(centre[0] - mx * math.cos(turn) - mz * math.sin(turn), 4), floor,
+                                          round(centre[1] + mx * math.sin(turn) - mz * math.cos(turn), 4)), yaw, variation=PROP_VARIATION.get(model[0], 0.0))
+    doc.entities[-1]["Components"]["Transform"]["Scale"] = [round(v, 4) for v in scale]
+    return entity
+
+
+def duel_furniture(doc, name, place, look):
+    """A box of the level, (x, z, width, height, depth), that stops bodies, light and eyes, drawn by furniture. `look`: the model, how
+    many of it stand side by side along the box, whether a second row stands back to back with the first (else its front looks
+    along `yaw`), the colour it gives back."""
+    x, z, w, h, d = place
+    model, count, double, yaw, albedo = look
+    doc.add(name, Transform=transform((x, h / 2, z), scale=(w, h, d)), Material=material(DUEL_ALBEDO[albedo], roughness=0.9),
+            BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+    along_x = w >= d
+    long, deep = (w, d) if along_x else (d, w)
+    if double:  # nothing shows through between the two
+        core = (long - 0.06, h - 0.1, 0.05)
+        doc.add(f"{name}Core", Transform=transform((x, h / 2 - 0.03, z), scale=core if along_x else core[::-1]), Mesh={"Mesh": "builtin:cube"},
+                Material=material(MANOR_ALBEDO["wood_ebony"], roughness=0.9))
+    for row in range(2 if double else 1):
+        for k in range(count):
+            along = -long / 2 + long * (k + 0.5) / count
+            across = (deep / 4 if row else -deep / 4) if double else 0.0
+            turn = yaw + 180.0 * row
+            size = (long / count - 0.004, h, deep / 2 - 0.01 if double else deep)
+            duel_fitted(doc, f"{name}Look{row * count + k + 1}", model, (x + along, z + across) if along_x else (x + across, z + along),
+                        size if along_x else size[::-1], turn)
+
+
+def duel_picture(doc, picture, position, yaw):
+    """A picture on the wall that nothing bumps into."""
+    first = len(doc.entities)
+    add_picture(doc, picture, position, yaw, name=f"Picture_{picture}_{first}")
+    doc.entities[first:] = [e for e in doc.entities[first:] if "BoxCollider" not in e["Components"]]
 
 
 def build_duel_lab():
     """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
     neighbours joined by a doorway that does not face the next one, six of them with a door. Only the torches and the lamps give light, straight and
     off the walls (Room, Open), and what they do not reach is black (BlackFloor). Not the game's map: the place to play the rules.
+    Plain boxes are what bodies, light and eyes meet; Tools/PropGen's `duel` rooms and the manor's furniture draw them.
     Scripts/Pvp/World.lua finds its places by their names."""
     doc = Document("PenumbraScene")
     doc.add("Environment", Transform=transform(), Environment={
         "EnvironmentIntensity": 0.0, "SkyboxIntensity": 0.0, "AmbientColor": [0.0, 0.0, 0.0], "Exposure": 1.4, "FogDensity": 0.0,
         "SSAOEnabled": True, "BloomIntensity": 0.05, "BlackFloor": DUEL_BLACK})
-    doc.add("Camera", Transform=transform((0, 30, 24), (-55, 0, 0)), Camera={"VerticalFOV": 65.0})
+    doc.add("Camera", Transform=transform((0, 30, 24), (-55, 0, 0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     doc.add("NavMesh", Transform=transform(), NavMesh={})
+    height, thick = duel.CLEAR, duel.WALL
 
-    stone, wood = (0.42, 0.4, 0.37), (0.36, 0.25, 0.15)
-    height, thick, door = 3.0, 0.4, 2.2
-    west, east, north, south = -22.0, 22.0, -16.0, 16.0
-    columns, rows = (west, -7.5, 7.5, east), (north, -5.5, 5.5, south)
-    box(doc, "Ground", (0, -0.5, 0), (46, 1, 34), DUEL_FLOOR)
-    box(doc, "Ceiling", (0, height + 0.1, 0), (46, 0.2, 34), (0.62, 0.59, 0.53))  # whitewash: most of the bounced light
-    # A wall of each row and column in its own shade, so that one room does not look like the next.
-    shades = ((0.42, 0.33, 0.27), (0.46, 0.44, 0.4), (0.33, 0.38, 0.44), (0.5, 0.42, 0.28), (0.36, 0.41, 0.33), (0.45, 0.32, 0.31),
-              (0.33, 0.32, 0.31), (0.48, 0.45, 0.38), (0.4, 0.36, 0.46))
-    count, doorways = 0, []
+    def solid(name, position, size, albedo):
+        """What bodies, light and eyes meet; something else draws it."""
+        doc.add(name, Transform=transform(tuple(round(c, 4) for c in position), scale=tuple(round(c, 4) for c in size)),
+                Material=material(albedo, roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
 
-    def wall(x0, z0, x1, z1, colour, tall=height):
-        nonlocal count
-        count += 1
-        box(doc, f"Wall{count}", ((x0 + x1) / 2, tall / 2, (z0 + z1) / 2), (max(x1 - x0, thick), tall, max(z1 - z0, thick)), colour)
+    def wall_colour(room):
+        style = duel.STYLES[room]
+        wall, foot = DUEL_ALBEDO[style["wall"]], DUEL_ALBEDO[style.get("wainscot", style["wall"])]
+        share = style.get("dado", 0.0) / height
+        return tuple(round(a * (1 - share) + b * share, 3) for a, b in zip(wall, foot))
 
-    def wall_with_doors(fixed, start, end, doors, along_x, colour):
-        at = start
-        for middle in list(doors) + [None]:
-            place = (middle, fixed) if along_x else (fixed, middle)
-            shut = place in DUEL_DOORS
-            wide, above = (DUEL_DOOR_WIDTH, height - DUEL_DOOR_HEIGHT) if shut else (door, 0.5)
-            stop = end if middle is None else middle - wide / 2
-            wall(*((at, fixed, stop, fixed) if along_x else (fixed, at, fixed, stop)), colour)
-            if middle is not None:
-                box(doc, f"Lintel{count}", (middle, height - above / 2, fixed) if along_x else (fixed, height - above / 2, middle),
-                    (wide, above, thick) if along_x else (thick, above, wide), colour)
-                at = middle + wide / 2
-                doorways.append((*place, along_x, wide))
-                if shut:
-                    add_door(doc, f"Door{DUEL_DOORS.index(place) + 1}", (stop, 0, fixed) if along_x else (fixed, 0, stop), 0 if along_x else -90,
-                             width=DUEL_DOOR_WIDTH, height=DUEL_DOOR_HEIGHT, script=False)
+    # Every room: its floor and ceiling, its light, its look.
+    for number, room in enumerate(duel.NAMES, 1):
+        x0, z0, x1, z1 = duel.rect(room)
+        x, z = duel.origin(room)
+        low = (x0 - (1.0 if x0 == duel.COLUMNS[0] else 0.0), z0 - (1.0 if z0 == duel.ROWS[0] else 0.0))
+        high = (x1 + (1.0 if x1 == duel.COLUMNS[-1] else 0.0), z1 + (1.0 if z1 == duel.ROWS[-1] else 0.0))
+        middle, size = [(a + b) / 2 for a, b in zip(low, high)], [b - a for a, b in zip(low, high)]
+        style = duel.STYLES[room]
+        solid(f"Ground{number}", (middle[0], -0.5, middle[1]), (size[0], 1, size[1]), DUEL_ALBEDO[style["floor"]])
+        solid(f"Ceiling{number}", (middle[0], height + 0.1, middle[1]), (size[0], 0.2, size[1]), DUEL_ALBEDO[style["ceiling"]])
+        doc.add(f"Room{number}", Transform=transform((x, 0, z)))
+        # Its walls give the lamps' light back, out through the doorways too (docs/Rendering.md, "Open rooms").
+        doc.add(f"Bounds{number}", Transform=transform((x, height / 2, z)), Room={
+            "HalfExtents": [(x1 - x0) / 2, height / 2, (z1 - z0) / 2], "SkyLight": 0.0, "Bounce": DUEL_BOUNCE, "Open": True,
+            "Grime": 0.45, "GrimeReach": 0.7})
+        key = room.lower()
+        mesh_only(doc, f"{room}Look", ("duel", f"room_{key}"), (x, 0, z), shadows=False)
+        mesh_only(doc, f"{room}Ceiling", ("duel", f"ceiling_{key}"), (x, height - duel.DROP, z), shadows=False)
+        if room in duel.PANELLED:
+            mesh_only(doc, f"{room}Panels", ("duel", f"panels_{key}"), (x, 0.2, z), shadows=False)
+    for variant, spec in duel_stone.VARIANTS.items():
+        x, z = duel_stone.origin(duel, **spec)
+        mesh_only(doc, f"Stone_{variant}", ("duel_stone", variant), (round(x, 4), 0, round(z, 4)), shadows=False)
 
-    for z in (north, south):
-        wall(west, z, east, z, stone)
-    for x in (west, east):
-        wall(x, north, x, south, stone)
-    for i, (x, doors) in enumerate(((-7.5, ((-13.0,), (-2.6, 3.0), (12.6,))), (7.5, ((-8.6,), (2.0,), (8.6,))))):
-        for row in range(3):
-            wall_with_doors(x, rows[row], rows[row + 1], doors[row], False, shades[row * 3 + i])
-    for i, (z, doors) in enumerate(((-5.5, ((-17.0,), (-3.2, 4.4), (17.0,))), (5.5, ((-12.0,), (3.0,), (12.5,))))):
-        for column in range(3):
-            wall_with_doors(z, columns[column], columns[column + 1], doors[column], True, shades[(i + 1) * 3 + column])
+    # The walls: between the doorways from the floor up, over each a lintel; as two leaves, each the colour of the room it faces.
+    count = 0
+    lines = [("x", line, duel.ROWS) for line in duel.COLUMNS] + [("z", line, duel.COLUMNS) for line in duel.ROWS]
+    doorways = []
 
-    for row in range(3):
-        for column in range(3):
-            x, z = (columns[column] + columns[column + 1]) / 2, (rows[row] + rows[row + 1]) / 2
-            number = row * 3 + column + 1
-            doc.add(f"Room{number}", Transform=transform((x, 0, z)))
-            # Its walls give the lamps' light back, out through the doorways too (docs/Rendering.md, "Open rooms").
-            doc.add(f"Bounds{number}", Transform=transform((x, height / 2, z)), Room={
-                "HalfExtents": [(columns[column + 1] - columns[column]) / 2, height / 2, (rows[row + 1] - rows[row]) / 2],
-                "SkyLight": 0.0, "Bounce": DUEL_BOUNCE, "Open": True})
+    def leaves(name, axis, line, a, b, low, top):
+        for side in (-1, 1):
+            at, along = line + side * thick / 4, (a + b) / 2
+            inside = (line + side, along) if axis == "x" else (along, line + side)
+            room = next((n for n in duel.NAMES if duel.rect(n)[0] < inside[0] < duel.rect(n)[2] and duel.rect(n)[1] < inside[1] < duel.rect(n)[3]), None)
+            position = (at, (low + top) / 2, along) if axis == "x" else (along, (low + top) / 2, at)
+            size = (thick / 2, top - low, b - a) if axis == "x" else (b - a, top - low, thick / 2)
+            solid(f"{name}_{'ab'[side > 0]}", position, size, wall_colour(room) if room else MANOR_ALBEDO["front_rubble"])
+        # What casts the wall's shadow: the drawn rooms are seen from inside only. A hair inside its faces.
+        wide, tall, a, b = thick - 0.1, top - low - 0.02, a + 0.01, b - 0.01
+        doc.add(f"{name}Shade", Transform=transform((line, (low + top) / 2, (a + b) / 2) if axis == "x" else ((a + b) / 2, (low + top) / 2, line),
+                                                       scale=(wide, tall, round(b - a, 4)) if axis == "x" else (round(b - a, 4), tall, wide)),
+                Mesh={"Mesh": "builtin:cube"}, Material=material((0.02, 0.018, 0.016), roughness=1.0))
+
+    for axis, line, cuts in lines:
+        for start, end in zip(cuts, cuts[1:]):
+            at = start
+            for low, high, _, top in sorted(duel.doorways(axis, line, start, end)) + [(end, end, 0.0, 0.0)]:
+                count += 1
+                leaves(f"Wall{count}", axis, line, at, low, 0.0, height)
+                if high > low:
+                    leaves(f"Lintel{count}", axis, line, low, high, top, height)
+                    place = (line, (low + high) / 2) if axis == "x" else ((low + high) / 2, line)
+                    place = min(duel.DOORS + tuple((ox, oz) for ox, oz, *_ in duel.OPENINGS), key=lambda p: math.dist(p, place))
+                    doorways.append((*place, axis == "z", round(high - low, 4)))
+                    if place in duel.DOORS:
+                        hinge = (round(low, 4), 0, line) if axis == "z" else (line, 0, round(low, 4))
+                        add_door(doc, f"Door{duel.DOORS.index(place) + 1}", hinge, 0 if axis == "z" else -90, width=duel.DOOR[0], height=duel.DOOR[1], script=False)
+                    at = high
 
     # Floors that sound different, with the quiet way seldom the short one. The rest is stone.
     for i, (surface, x, z, w, d) in enumerate((("Carpet", -15.0, -12.8, 9.0, 3.0), ("Wood", 14.5, -9.0, 9.0, 4.5), ("Gravel", -14.5, 0.5, 5.0, 8.5),
                                                ("Grass", 3.0, -2.5, 5.0, 3.5), ("Metal", 13.0, 0.0, 3.0, 7.5), ("Wood", -14.5, 10.5, 4.0, 8.0),
                                                ("Carpet", 15.4, 13.5, 8.2, 2.5), ("Moss", 5.2, 9.0, 2.5, 4.0))):
         floor_patch(doc, f"Floor{i + 1}", surface, (x, z), (w, d))
+        texture, tint, metres = DUEL_FLOORS[surface]
+        doc.entities[-1]["Components"]["Material"] = tiled_material(texture, tint, (d / metres, w / metres) if metres else (d / 2.2, w / 3.0))
+        doc.entities[-1]["Components"]["Mesh"]["CastShadows"] = False
 
     # Things to go round and to hide behind: (x, z, width, height, depth). The low ones carry loot and can be
     # jumped on; the others are higher than a jump from one of them, so nobody stands above a sword.
     tables = ((-15.0, -8.0, 2.4, 0.8, 1.0), (-4.0, -9.5, 1.0, 0.8, 2.4), (13.0, -11.5, 2.4, 0.8, 1.0), (-14.0, -1.5, 2.6, 0.8, 1.2),
               (17.0, 0.5, 1.2, 0.8, 2.4), (-17.5, 10.0, 1.0, 0.8, 2.4), (-3.5, 10.0, 2.4, 0.8, 1.0), (13.5, 11.0, 1.0, 0.8, 2.0))
-    for i, (x, z, w, h, d) in enumerate(tables):
-        box(doc, f"Table{i + 1}", (x, h / 2, z), (w, h, d), wood)
-    for i, (x, z, w, h, d) in enumerate(((-11.0, -11.0, 0.8, 2.2, 3.0), (3.0, -11.0, 1.2, 2.6, 1.2), (17.5, -9.0, 0.8, 2.2, 3.0),
-                                         (-18.0, 3.0, 2.6, 2.2, 0.8), (-3.0, -1.0, 1.2, 2.6, 1.2), (3.0, 1.2, 1.2, 2.6, 1.2),
-                                         (11.5, -2.5, 2.6, 2.2, 0.8), (-12.5, 13.0, 2.6, 2.2, 0.8), (1.5, 9.0, 1.2, 2.6, 1.2),
-                                         (17.0, 8.5, 2.6, 2.2, 0.8))):
-        box(doc, f"Cover{i + 1}", (x, h / 2, z), (w, h, d), stone)
+    looks = ((("furnishing", "desk"), 1, False, 0.0, "wood_ebony"), (("bar", "counter"), 1, False, 90.0, "wood"),
+             (("furnishing", "desk"), 1, False, 180.0, "wood_ebony"), (("furnishing", "work_table"), 1, False, 0.0, "wood"),
+             (("furnishing", "work_table"), 1, False, 90.0, "wood"), (("crate", "large"), 3, False, 90.0, "wood"),
+             (("furnishing", "desk"), 1, False, 0.0, "wood_ebony"), (("masonry", "sarcophagus"), 1, False, 0.0, "ashlar"))
+    for i, (place, look) in enumerate(zip(tables, looks)):
+        duel_furniture(doc, f"Table{i + 1}", place, look)
+    covers = (((-11.0, -11.0, 0.8, 2.2, 3.0), (("library", "case_a"), 2, True, 90.0, "books")),
+              ((17.5, -9.0, 0.8, 2.2, 3.0), (("library", "case_b"), 2, True, 90.0, "books")),
+              ((-18.0, 3.0, 2.6, 2.2, 0.8), (("taproom", "dresser"), 2, True, 0.0, "wood")),
+              ((11.5, -2.5, 2.6, 2.2, 0.8), (("furnishing", "cabinet"), 1, True, 0.0, "wood_ebony")),
+              ((-12.5, 13.0, 2.6, 2.2, 0.8), (("wine_rack", "wall"), 2, True, 0.0, "wood")),
+              ((17.0, 8.5, 2.6, 2.2, 0.8), (("library", "case_c"), 2, True, 0.0, "books")))
+    for i, (place, look) in enumerate(covers):
+        duel_furniture(doc, f"Cover{i + 1}", place, look)
+    for i, (x, z) in enumerate(((3.0, -11.0), (-3.0, -1.0), (3.0, 1.2), (1.5, 9.0))):
+        solid(f"Pillar{i + 1}", (x, 1.3, z), (1.2, 2.6, 1.2), MANOR_ALBEDO["ashlar"])
+        duel_fitted(doc, f"Pillar{i + 1}Look", ("column", "pier"), (x, z), (1.2, height, 1.2))
 
     # Light: Torch1.. (a flame the thief can put out and the guard can light again), Lamp1.. (electric; Switch1.. on the wall of the
     # same number turns it off and on, and it can be smashed). The rest of the map is dark.
     for i, (x, z, reach) in enumerate(DUEL_TORCHES):
-        torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}", light={"Range": reach * DUEL_REACH, "Intensity": DUEL_TORCH})
+        post = torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}",
+                                     light={"Range": reach * DUEL_REACH, "Intensity": DUEL_TORCH, "Flicker": 0.12, "SourceRadius": DUEL_SOURCE})
+        parts = {e["Components"]["Tag"]["Tag"]: e for e in doc.entities if e.get("Parent") == post}
+        drawn_elsewhere(parts["Pole"], (0.05, 0.05, 0.05))
+        doc.entities.remove(parts["Wrap"])
+        mesh_only(doc, "Stand", ("duel", "torch_stand"), (0, 0, 0), parent=post, shadows=False)
     for i, (x, z, reach, sx, sz, yaw) in enumerate(DUEL_LAMPS):
         lamp = doc.add(f"Lamp{i + 1}", Transform=transform((x, 0, z)))
-        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Mesh={"Mesh": "builtin:cylinder", "CastShadows": False},
-                Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
-        doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.26, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
-                Material=material((1.0, 0.9, 0.7), emissive=6.0),
-                PointLight={"Color": [1.0, 0.86, 0.62], "Intensity": DUEL_LAMP, "Range": reach * DUEL_REACH, "CastShadows": True})
+        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
+        mesh_only(doc, "Stand", ("duel", "lamp_stand"), (0, 0, 0), parent=lamp, shadows=False)
+        doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.24, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                Material=material((1.0, 0.9, 0.7), emissive=6.0, emissive_color=(1.0, 0.8, 0.5)),
+                PointLight={"Color": [1.0, 0.8, 0.52], "Intensity": DUEL_LAMP, "Range": reach * DUEL_REACH, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
         plate = doc.add(f"Switch{i + 1}", Transform=transform((sx, 1.25, sz), rotation=(0, yaw, 0)))
-        doc.add("Plate", plate, Transform=transform(scale=(0.16, 0.22, 0.04)), Mesh={"Mesh": "builtin:cube"}, Material=material((0.5, 0.36, 0.14)))
+        doc.add("Plate", plate, Transform=transform(scale=(0.16, 0.22, 0.04)), Mesh={"Mesh": "builtin:cube"},
+                Material=material((0.55, 0.45, 0.3), roughness=0.4, metallic=0.6))
+        doc.add("Handle", plate, Transform=transform((0, 0, -0.05), scale=(0.035, 0.035, 0.1)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=material((0.15, 0.12, 0.1)))
         # A spark behind glass, so that it can be found in the dark: too small to light anything.
-        doc.add("Spark", plate, Transform=transform((0, 0.06, -0.025), scale=(0.03, 0.03, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
-                Material=material((1.0, 0.5, 0.2), emissive=0.4))
+        doc.add("Spark", plate, Transform=transform((0, 0.075, -0.025), scale=(0.02, 0.02, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=material((1.0, 0.5, 0.2), emissive=0.2, emissive_color=(1.0, 0.5, 0.2)))
 
-    # Faint landmarks, so that the dark can be walked: a stud of dim glass low on either side of every doorway, on both faces of
-    # the wall. They light nothing.
+    # Faint landmarks, so that the dark can be walked: a small brass stud low on either side of every doorway, on both faces of the
+    # wall, that catches a little light of its own. They light nothing.
     for i, (x, z, along_x, wide) in enumerate(doorways):
         doc.add(f"Doorway{i + 1}", Transform=transform((x, height - 0.25, z), rotation=(0, 0 if along_x else 90, 0)))
         for side in (-1, 1):
             for face in (-1, 1):
-                along, across = side * (wide / 2 + 0.12), face * (thick / 2 + 0.01)
+                along, across = side * (wide / 2 + 0.06), face * (thick / 2 + 0.036)
                 at = (x + along, 0.3, z + across) if along_x else (x + across, 0.3, z + along)
-                doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.06, 0.06, 0.03) if along_x else (0.03, 0.06, 0.06)),
-                        Mesh={"Mesh": "builtin:cube", "CastShadows": False}, Material=material((0.1, 0.1, 0.1), emissive=0.2, emissive_color=(0.55, 0.75, 1.0)))
+                doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.035, 0.035, 0.02) if along_x else (0.02, 0.035, 0.035)),
+                        Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                        Material=material((0.3, 0.2, 0.1), roughness=0.5, emissive=0.03, emissive_color=(1.0, 0.62, 0.3)))
 
     for i, (prop, x, z) in enumerate((("candelabrum", -20.0, -14.0), ("jewel_box", 19.5, -13.5), ("ledger", 19.5, 13.5))):
-        box(doc, f"Pedestal{i + 1}", (x, 0.45, z), (0.6, 0.9, 0.6), (0.6, 0.56, 0.45))
+        solid(f"Pedestal{i + 1}", (x, 0.45, z), (0.6, 0.9, 0.6), MANOR_ALBEDO["ashlar"])
+        mesh_only(doc, f"Pedestal{i + 1}Look", ("duel", "pedestal"), (x, 0, z))
         mesh_only(doc, f"Target{i + 1}", ("loot", prop), (x, 0.9, z))  # no collider: it is gone once taken
     for i, (x, z, yaw) in enumerate(((-21.3, 0.0, 90), (21.3, 4.0, -90), (-21.3, 14.4, 90), (6.0, -15.4, 0))):
         add_prop(doc, "chest", "strongbox", (x, 0, z), yaw, name=f"Stash{i + 1}", variation=0.0)
-    for i, (x, z, w, d) in enumerate(((-5.0, 15.7, 1.6, 0.3), (21.7, -3.0, 0.3, 1.6))):
-        box(doc, f"ExitDoor{i + 1}", (x, 1.1, z), (w, 2.2, d), (0.1, 0.16, 0.3), collider=False)
-        doc.add(f"Exit{i + 1}", Transform=transform((x - (0.7 if w < d else 0), 0, z - (0.7 if d < w else 0))))
+    for i, (x, z, yaw) in enumerate(((-5.0, 15.76, 0), (21.76, -3.0, 90))):
+        duel_fitted(doc, f"ExitDoor{i + 1}", ("door", "house"), (x, z), (1.4, 2.2, 0.08) if yaw == 0 else (0.08, 2.2, 1.4), yaw)
+        for side in (-1, 1):  # its frame, blue as an exit's is
+            along = side * 0.77
+            box(doc, f"ExitFrame{i + 1}", (x + along, 1.12, z) if yaw == 0 else (x, 1.12, z + along), (0.14, 2.24, 0.12) if yaw == 0 else (0.12, 2.24, 0.14), (0.06, 0.1, 0.2), collider=False)
+        box(doc, f"ExitFrame{i + 1}", (x, 2.31, z), (1.68, 0.14, 0.12) if yaw == 0 else (0.12, 0.14, 1.68), (0.06, 0.1, 0.2), collider=False)
+        doc.add(f"Exit{i + 1}", Transform=transform((21.0, 0, z) if yaw else (x, 0, 15.0)))
+
+    # On the walls and the floors: what tells one room from another. Nothing to bump into.
+    for picture, position, yaw in (("ancestor_founder", (-17.0, 1.4, -5.7), 0.0), ("town_map", (-7.7, 1.4, -8.4), 90.0), ("mayor_portrait", (7.7, 1.45, -13.0), -90.0),
+                                   ("heron_river", (11.0, 1.4, -5.7), 0.0), ("ancestor_lady", (21.8, 1.4, -6.8), 90.0), ("manor_vineyard", (-7.3, 1.45, 8.0), -90.0),
+                                   ("feast_still_life", (7.3, 1.45, 12.5), 90.0), ("town_map", (7.7, 1.4, -1.5), -90.0)):
+        duel_picture(doc, picture, position, yaw)
+    soot = {**TAVERN_SOOT, "Strength": 0.75}
+    for i, (x, y, z, half) in enumerate(((3.6, 2.3, -15.75, (0.5, 0.7, 0.15)), (-19.0, 2.3, -5.25, (0.5, 0.7, 0.15)), (-7.25, 2.3, 0.3, (0.15, 0.7, 0.5)),
+                                         (7.25, 2.3, -2.6, (0.15, 0.7, 0.5)), (-14.0, 2.3, 5.75, (0.5, 0.7, 0.15)), (-10.9, 2.3, 15.75, (0.5, 0.7, 0.15)),
+                                         (13.0, 2.3, 5.75, (0.5, 0.7, 0.15)))):
+        doc.add(f"TorchSoot{i + 1}", Transform=transform((x, y, z)), Decal={**soot, "HalfExtents": list(half)})
+    damp = {"Color": [0.02, 0.03, 0.016], "Strength": 0.7, "Softness": 0.6, "Breakup": 0.75, "NoiseScale": 0.3, "Wetness": 0.6}
+    for i, (x, z, hx, hy, hz) in enumerate(((-21.8, 8.6, 0.3, 0.7, 1.6), (-16.5, 15.8, 1.8, 0.6, 0.3), (-7.7, 9.8, 0.3, 0.7, 1.5), (-1.0, -5.3, 1.2, 0.6, 0.3),
+                                             (0.6, 5.3, 1.3, 0.6, 0.3), (-21.8, -2.4, 0.3, 0.5, 1.2))):
+        doc.add(f"Damp{i + 1}", Transform=transform((x, hy * 0.7, z)), Decal={**damp, "HalfExtents": [hx, hy, hz]})
+    wear = {"Color": [0.04, 0.032, 0.025], "Strength": 0.4, "Softness": 0.8, "Breakup": 0.6, "NoiseScale": 0.25}
+    for i, (x, z, along_x, wide) in enumerate(doorways):
+        doc.add(f"Wear{i + 1}", Transform=transform((x, 0, z)), Decal={**wear, "HalfExtents": [wide / 2, 0.05, 1.3] if along_x else [1.3, 0.05, wide / 2]})
 
     # Where small loot may lie: on every table, twice, and in corners. A round draws twenty of them.
     spots = [(x + side * (w / 2 - 0.35 if w > d else 0), h, z + side * (d / 2 - 0.35 if d >= w else 0))
@@ -2822,6 +2918,19 @@ MANOR_ALBEDO = {"render": (0.336, 0.31, 0.242), "whitewash": (0.281, 0.259, 0.19
                 "plaster_manor": (0.274, 0.243, 0.178), "front_rubble": (0.084, 0.082, 0.065), "garden_rubble": (0.069, 0.073, 0.053),
                 "grounds_dressed": (0.249, 0.212, 0.147)}
 # Per room: the share of the sky's light, the bounce off its walls (docs/art/SceneStandards.md) and the dirt in its creases.
+# The duel's lights: x, z and how far each reaches; a lamp also has its switch: x, z and which way it faces.
+DUEL_TORCHES = ((3.6, -15.2, 7.0), (-19.0, -4.9, 6.0), (-6.6, 0.3, 6.0), (6.9, -2.6, 5.0), (-14.0, 6.4, 5.5), (-10.9, 15.2, 5.0), (13.0, 6.4, 7.5))
+DUEL_LAMPS = ((-13.5, -15.0, 6.5, -7.72, -11.3, 90), (14.0, -6.4, 6.5, 7.72, -10.3, -90), (12.5, 4.6, 6.5, 7.72, 3.8, -90),
+              (-2.5, 6.4, 7.5, 1.3, 5.72, 180), (-9.4, 2.9, 5.5, -7.72, 0.2, 90))
+DUEL_BOUNCE = 0.6  # the share of light the walls and floors give back
+DUEL_REACH, DUEL_TORCH, DUEL_LAMP, DUEL_SOURCE = 1.1, 45.0, 38.0, 0.7  # the ranges above times this; how strong they burn; how wide a flame counts: no glare beside it
+DUEL_BLACK = 0.004  # the picture's black (Environment.BlackFloor): what a screen hardly shows anyway
+# The mean colours of what is drawn, for the light the boxes give back (MANOR_ALBEDO has the others).
+DUEL_ALBEDO = {**MANOR_ALBEDO, "boards_waxed": (0.104, 0.063, 0.033), "boards": (0.057, 0.032, 0.015)}
+# The floors that sound different: the sheet, its tint, metres a repeat.
+DUEL_FLOORS = {"Carpet": ("Textures/Rug/rug_2000", 1.0, None), "Wood": ("Textures/Planks/planks_1000", 0.75, 1.9),
+               "Gravel": ("Textures/Riverbank/riverbank_1000", 1.6, 1.5), "Grass": ("Textures/Grass/grass_1000", 1.6, 2.0),
+               "Metal": ("Textures/Metal/metal_1000", 1.6, 1.5), "Moss": ("Textures/MossyStone/mossy_stone_1002", 1.4, 2.0)}
 MANOR_ROOMS = {"Dining": (0.15, 0.35, 0.5), "Drawing": (0.15, 0.35, 0.5), "Kitchen": (0.12, 0.33, 0.6), "BackStairs": (0.12, 0.25, 0.6),
                "Hall": (0.15, 0.4, 0.45), "Bath": (0.12, 0.3, 0.5), "Cloak": (0.12, 0.3, 0.5), "Library": (0.12, 0.14, 0.45), "Corridor": (0.12, 0.2, 0.5),
                "Bedroom": (0.12, 0.2, 0.45), "MaidRoom": (0.12, 0.33, 0.55), "Guest": (0.15, 0.3, 0.5), "UpperBath": (0.12, 0.33, 0.5)}

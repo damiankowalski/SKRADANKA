@@ -348,10 +348,11 @@ needed no retuning: the playtester's Stealth and Mission 1 series came out the s
 **Two players over the network, a prototype** (branch `feature/pvp-network`, not merged; `docs/Multiplayer.md`). Steps 1 and 2: the
 server that decides, moving, the mouse as in the game for one; the round's rules (sword and wounds, blackjack, ordered targets, small loot, stashes,
 exits, two rounds with the roles swapped) on a test map of nine rooms; bots that play whole matches; a window for either role.
-Step 3: a dark map with torches and lamps to put out, a floor of true black, the thief's light gauge, and a rival who is
+Step 3: a dark map with torches and lamps to put out, characters who go truly black in the dark, the thief's light gauge, and a rival who is
 in the messages only when the character could see him; the fog of war of the game for one, for both roles; light off the walls and through the doorways (`RoomComponent::Open`); sound by the guards' own hearing, told by direction and loudness and never by place.
 Step 4: doors, leaning and jumping as in the game for one, from code both games use (`Scripts/Shared`, `docs/Multiplayer.md`, "Shared code";
-`Tools/Playtest/same.py` shows the game for one unchanged). Next: locks and keys. Waiting for the owner: whether the shared code goes to main, how it plays, and whether a blow is judged by what
+`Tools/Playtest/same.py` shows the game for one unchanged). Then the picture, level with the game for one: the map dressed in the manor's walls, joinery and
+furniture, softer and wider light, no outline round one's own character. Next: locks and keys. Waiting for the owner: whether the shared code goes to main, how it plays, and whether a blow is judged by what
 the striker saw (provisionally yes, 0.2 s at most). Then a lobby and people playing over
 the internet.
 

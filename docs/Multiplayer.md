@@ -64,8 +64,8 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
 * **The gauge** (thief): a coil in a glass box, dim red in the half-dark, then orange, then yellow-white with a glow that lights the brass and
-  the screen around it. Its scale is logarithmic, from the black to 60 times it (one place in twenty has more). Out, he is exactly black on any
-  screen. It never says whether anybody looks. Each player sees a faint edge around his own character, on his own screen only.
+  the screen around it. Its scale is logarithmic, from the black to 60 times it (one place in twenty has more). Out, he is drawn exactly
+  black on any screen: a dark shape at most, against something lighter. It never says whether anybody looks.
 * **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
   **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
 * **Stashes.** Two of the four are open, each for one use. F held for 3 s, standing, hands in everything he carries; let go or
@@ -171,12 +171,17 @@ the scripts of that commit and with today's, and compares every frame to the las
   swings, on both ends. Light that needs two doors open one behind the other comes only straight, not off the walls.
 * **What changed shows when he sees it**: a thing gone or lying about, blood, a light put out, lit or smashed stays as he last saw it till his
   character's eye falls on it, though the message came before.
+* **The rooms** wear the manor's and the tavern's walls, floors, beams, doors and furniture (PropGen's `duel` and `duel_stone`). What is drawn collides
+  with nothing: plain boxes do, as on the bare test map before, so routes and lines of sight are the same.
 * **Light comes off the walls.** The nine rooms are `Room`s with `Bounce` 0.6 and `Open` (docs/Rendering.md, "Open rooms"): a lamp
   lights the next room through the doorway, straight and bounced, and takes all of it along when it goes out. The server reckons with the same
   light the clients draw.
-* **Black is black.** `Environment.BlackFloor` (0.05 here, off elsewhere) turns everything darker into exact 0,0,0 with a short ramp above
-  it, whatever bloom, grain or grading add, so a brighter monitor shows nothing more. The gauge (`Light.lua`) uses the same number, for
-  the brightest thing on the thief (his eyes and skin) and a flame at its highest.
+* **A character in the dark is black.** Where even the brightest thing on him (his eyes and skin), with a flame at its highest, would be
+  darker than 0.06 in the picture (`UNSEEN` in `Light.lua`), all his meshes are drawn as exact 0 (`Mesh.Blackness`), fading in up to twice
+  that light; the gauge and who sees whom use the same number. The rooms keep the dim light they have in the game for one:
+  `Environment.BlackFloor` is 0.004 here, which only makes unlit places exactly 0. Until 2026-12-30 it was 0.05 for the whole picture: that hid
+  a thief from a brightened monitor altogether, but cut the rooms into hard black patches. The price: with the monitor turned up, a black
+  shape can be made out against a dim wall. The server takes that into account (the contrast below), the gauge does not.
 * **The lights** have one true state, on the server. A player's client is told of a change once his character could see the light or floor
   it falls on, up to 2.5 m before, so where both can see a light they see the same; a torch put out at the other end of the map
   is not in the messages, since it would say where the thief has been.
@@ -187,8 +192,8 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **Blood** is told of when it lies in light, in view and within 25 m. **Sounds**: below.
 * **Blows** do not depend on any of this: the server keeps both players' places itself.
 
-The map's ways from the starts and exits to the targets and on to the stashes are 17% in the black on average, 3 to 55% each (47% before light came
-off the walls, at the owner's wish for more of it), and 48% in the black or the half-dark, where the gauge is at most dim red.
+The map's ways from the starts and exits to the targets and on to the stashes are 23% in the black on average, 4 to 70% each (47% before light came
+off the walls, at the owner's wish for more of it), and 47% in the black or the half-dark, where the gauge is at most dim red.
 
 ## Blows and the delay
 

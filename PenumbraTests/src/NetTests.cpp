@@ -2156,6 +2156,8 @@ TEST_SUITE("Net")
 			for _, p in ipairs(all) do
 				local g, times = L:falls_on(p, 1.8, W.entities.thief), L:brightness(p, 1.8, W.entities.thief)
 				assert((g == 0) == (times <= 1), 'out, and yet to be seen')
+				local b = L:blackness(p, 1.8, W.entities.thief)
+				assert((b == 1) == (times <= 1) and (b == 0) == (times >= 2), 'drawn as black as he is taken to be')
 				if g == 0 then black = black + 1 elseif g < 0.5 then half = half + 1 else bright = bright + 1 end
 			end
 			-- A part of each, so that a walk through the map turns the gauge up and down.
@@ -2175,7 +2177,7 @@ TEST_SUITE("Net")
 		for (int i = 0; i < 3; i++)
 			duel.Step();
 		{
-			const std::string more = duel.Lua("local n = 0 for i, p in ipairs(all) do if L:brightness(p, 1.8) > 1.3 * math.max(shut_all[i], 1) then n = n + 1 end end return n >= 5 and lit() > shut_lit and 'more' or n");
+			const std::string more = duel.Lua("local n = 0 for i, p in ipairs(all) do if L:brightness(p, 1.8) > 1.3 * math.max(shut_all[i], 1) then n = n + 1 end end return n >= 4 and lit() > shut_lit and 'more' or n");
 			MESSAGE("places not black, all doors shut: " << duel.Lua("return shut_lit .. ' of ' .. #all") << ", all open: " << duel.Lua("return lit()"));
 			CHECK(more == "\"more\"");
 		}
@@ -2188,11 +2190,31 @@ TEST_SUITE("Net")
 				local now, alone = L:brightness(p, 1.8), L:alone(9, p + vec3(0, 0.9, 0))
 				if before[i] > now * 1.2 and before[i] > 1 and W:room_at(p) ~= 'Treasury' then other = other + 1 assert(alone > 0) end
 			end
-			return other > 5 or other)") == "true");
+			return other >= 4 or other)") == "true");
 		CHECK(duel.Lua("L:set(0) return 0") == "0");
 		for (int i = 0; i < 3; i++)
 			duel.Step();
 		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");
+	}
+
+	TEST_CASE("The dark takes all of a character alike, what is in his hands too, and gives him back in the light")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(R"(
+			local Avatar = require('Scripts/Pvp/Avatar')
+			local thief = scene.find('Duel'):script().world.entities.thief
+			local avatar = Avatar.new(thief, 'thief')
+			local function meshes(entity, blackness)
+				local n = 0
+				if entity:has('Mesh') then n = 1 assert(math.abs(entity:get('Mesh').Blackness - blackness) < 0.011) end
+				for _, child in ipairs(entity:children()) do n = n + meshes(child, blackness) end
+				return n
+			end
+			for _, blackness in ipairs({ 1, 0.5, 0 }) do avatar:darken(blackness) assert(meshes(thief, blackness) > 1) end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
 	}
 
 	TEST_CASE("A touchpad will do: a tap shorter than a frame is a blow, and the view turns by parts of a pixel while F is held")

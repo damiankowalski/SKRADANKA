@@ -18,7 +18,6 @@ local World = require("Scripts/Pvp/World")
 local Duel = { Properties = { camera_distance = 3.2 } }
 
 local LONGEST_FRAME = 0.0999 -- seconds
-local OUTLINE = vec3(0.13, 0.18, 0.26) -- one's own, on one's own screen only
 local GAUGE_EVERY = 0.05   -- seconds between readings of the light that falls on him
 
 function Duel:on_create()
@@ -85,14 +84,14 @@ function Duel:update_client(dt)
         shown.blows = client.snapshot.blows
         own:show(true)
         own:update(dt, shown, shown.yaw, client:own_pose())
-        own:outline(OUTLINE)
-        rival:outline(nil)
         rival:show(client.rival ~= nil)
         if not client.rival then rival.last = nil end -- he comes back where he is, not from where he went
         if client.rival then rival:update(dt, client.rival, Rules.degrees(client.rival.yaw), client.rival.pose) end
         local doors = self.world.doors
         if client.previous.doors then doors:pose(client.previous.doors, client.state.doors, math.min(client.pending / Rules.TICK, 1)) end
         doors:light()
+        self:darken(own, client.role, shown, shown.yaw)
+        if client.rival then self:darken(rival, self.rival_role, client.rival, Rules.degrees(client.rival.yaw)) end
         self.stage:update(client)
         self.stage:walk(client)
         self:read_light(dt, shown)
@@ -101,6 +100,11 @@ function Duel:update_client(dt)
         own_entity:set("FogOfWar", { Lean = shown.lean }) -- the eye he sees with leans out too
     end
     Hud.draw(client, shown)
+end
+
+-- Draws somebody as black as the server takes him to be where he stands (Sight.lua), by the lights as this one sees them.
+function Duel:darken(avatar, role, shown, yaw)
+    avatar:darken(self.world.light:blackness(shown.position, shown.height, self.world.entities[role], Lean.right(yaw) * (shown.lean or 0)))
 end
 
 -- The thief's gauge: how much light falls on him, by the lights as he sees them. Never whether anybody looks.

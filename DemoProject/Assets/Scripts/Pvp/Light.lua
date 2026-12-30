@@ -5,13 +5,16 @@ Light.__index = Light
 
 Light.MOST = 16 -- as many fit in the masks of a snapshot
 
--- What counts as black is what the screen shows as black: Environment.BlackFloor, for the brightest thing on the thief (his
--- skin is 0.3, the whites of his eyes 0.45) and a flame at its highest. So whoever stands where Light:on is 0 is drawn as exactly 0, whoever looks.
+-- Somebody is black where even the brightest thing on him (his skin is 0.3, the whites of his eyes 0.45), with a flame at its
+-- highest, would be darker than this in the picture (after Exposure). There every screen draws him as exactly black
+-- (Light:blackness), the gauge is out, and he can only be made out against something lighter. The rooms keep their dim light.
+local UNSEEN = 0.06
 local BRIGHTEST = 0.45  -- albedo
 local NEUTRAL = 0.5     -- the albedo ai.luminance reckons with (PerceptionSystem)
 local FLICKER = 1.2
 local SPILL = 11        -- metres: how far from a light it is looked for
-local SHOWS = 2         -- times the floor: less nobody can tell from black
+local SHOWN = 0.035     -- of the picture's brightness: less light than that on the floor or a wall nobody misses
+local SHOWS = 2         -- times that
 local SAMPLES = 28      -- places that show whether a light burns
 local FULL = 60         -- times the floor: as much light as the gauge shows. One place in twenty on the map has more; half have under 3
 
@@ -42,7 +45,7 @@ function Light.new(doors)
     self.on = self.all
     local environment = scene.find("Environment")
     local look = environment and environment:get("Environment") or {}
-    self.floor = look.BlackFloor or 0
+    self.floor = UNSEEN
     self.exposure = look.Exposure or 1
     return self
 end
@@ -82,10 +85,10 @@ function Light:brightness(position, height, who, aside)
     return most * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / self.floor
 end
 
--- How bright one light alone, burning, can make something at a point, in times the black floor: below 1 nobody sees it there.
+-- How bright one light alone, burning, can make something at a point, in times SHOWN: below 1 nobody sees it there.
 function Light:alone(i, position)
     if self.floor <= 0 then return math.huge end
-    return ai.lamp_luminance(self.list[i].source, position) * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / self.floor
+    return ai.lamp_luminance(self.list[i].source, position) * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / SHOWN
 end
 
 -- Places that show whether a light burns, spread over all it reaches, straight or off the walls: a hand above the floor and at
@@ -128,6 +131,12 @@ function Light:prepare()
         self.prepared = self.prepared + 1
         self:places(self.prepared)
     end
+end
+
+-- How black he is drawn (Mesh.Blackness): 1 where he is black, 0 from twice that light on.
+function Light:blackness(position, height, who, aside)
+    local t = math.min(math.max(self:brightness(position, height, who, aside) - 1, 0), 1)
+    return 1 - t * t * (3 - 2 * t)
 end
 
 -- The same for the gauge: 0 where he is black, up to 1, as the eye counts (each step so many times more light).

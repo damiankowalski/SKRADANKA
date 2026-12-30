@@ -38,23 +38,24 @@ function Avatar.new(entity, role)
     return self
 end
 
+-- How far the dark takes him (Light:blackness), all of him alike.
+function Avatar:darken(blackness)
+    blackness = math.floor(blackness * 50 + 0.5) / 50
+    if self.blackness == blackness then return end
+    self.blackness = blackness
+    local function set(entity)
+        if entity:has("Mesh") then entity:set("Mesh", { Blackness = blackness }) end
+        for _, child in ipairs(entity:children()) do set(child) end
+    end
+    set(self.entity)
+end
+
 function Avatar:show(visible)
     if self.visible == visible then return end
     self.visible = visible
     local function set(entity)
         -- The scabbard stays hidden while the sword is drawn.
         if entity:has("Mesh") then entity:set("Mesh", { Visible = visible and not (self.role == "guard" and entity:get_name() == "Sword") }) end
-        for _, child in ipairs(entity:children()) do set(child) end
-    end
-    set(self.entity)
-end
-
--- A thin glow along his edges, which only this screen draws (Mesh.RimGlow): so that one sees oneself in the dark.
-function Avatar:outline(color)
-    if self.outlined == color then return end
-    self.outlined = color
-    local function set(entity)
-        if entity:has("Mesh") then entity:set("Mesh", { RimGlow = color or vec3(0, 0, 0) }) end
         for _, child in ipairs(entity:children()) do set(child) end
     end
     set(self.entity)
