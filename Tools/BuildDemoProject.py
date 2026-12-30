@@ -1432,6 +1432,36 @@ def build_duel_lab():
                                    ("heron_river", (11.0, 1.4, -5.7), 0.0), ("ancestor_lady", (21.8, 1.4, -6.8), 90.0), ("manor_vineyard", (-7.3, 1.45, 8.0), -90.0),
                                    ("feast_still_life", (7.3, 1.45, 12.5), 90.0), ("town_map", (7.7, 1.4, -1.5), -90.0)):
         duel_picture(doc, picture, position, yaw)
+    # Curtains at the windows of the rooms with panelling; ivy, straw and herbs where they belong.
+    reach = thick / 2 + 0.09
+    for i, (axis, line, along) in enumerate(duel.WINDOWS):
+        inward = -math.copysign(reach, line)
+        at = (line + inward, along) if axis == "x" else (along, line + inward)
+        room = min(duel.NAMES, key=lambda name: math.dist(at, duel.origin(name)))
+        if "wainscot" in duel.STYLES[room]:
+            yaw = (90.0 if line > 0 else -90.0) if axis == "x" else (0.0 if line > 0 else 180.0)
+            mesh_only(doc, f"Curtain{i + 1}", ("curtain", "tied"), (at[0], 0.42, at[1]), yaw, shadows=False)
+    # The ivy covers no way through, or it would hide somebody whom the server takes to be in sight.
+    for i, (variant, x, z, yaw) in enumerate((("tall", 0.6, -5.21, 180.0), ("patch", 7.21, 4.2, 90.0), ("patch", -2.6, 5.21, 0.0), ("corner", -6.2, -5.21, 180.0))):
+        assert all(math.dist((x, z), way[:2]) > way[3] / 2 + 1.1 for way in doorways), f"ivy {i + 1} hangs in a doorway"
+        mesh_only(doc, f"Ivy{i + 1}", ("ivy", variant), (x, -0.95 if variant == "tall" else -0.5 if variant == "patch" else 0.0, z), yaw, shadows=False)
+    for i, (variant, x, z, yaw) in enumerate((("tuft", 1.3, -4.0, 20.0), ("tuft_dry", 5.0, -1.2, 75.0), ("tuft", 4.6, -3.7, 130.0), ("tuft", 2.0, -1.4, 200.0), ("tuft_dry", 3.3, -3.0, 310.0),
+                                              ("straw", -16.5, 7.0, 15.0), ("straw", -19.8, 11.8, 80.0), ("straw", -12.0, 11.2, 140.0), ("straw", -18.5, -3.0, 40.0), ("straw", 18.6, 2.4, 100.0))):
+        mesh_only(doc, f"Strewn{i + 1}", ("weeds", variant), (x, 0.0, z), yaw, shadows=False)
+    # In the middle of the tables, between the places for loot and nothing like it, and on top of what is too high to climb.
+    clutter = ((("book", "open"), -15.0, 0.8, -8.05, 170.0), (("book", "stack"), -14.6, 0.8, -7.8, 25.0), (("candle", "chamberstick"), -15.4, 0.8, -7.85, 60.0),
+               (("tankard", "wood"), -4.15, 0.8, -9.3, 40.0), (("bottle", "squat"), -3.85, 0.8, -9.6, 0.0), (("tankard", "wood"), -4.0, 0.8, -9.8, 190.0),
+               (("book", "stack"), 13.35, 0.8, -11.65, 70.0), (("candle", "cluster"), 12.7, 0.8, -11.6, 0.0), (("book", "open"), 13.0, 0.8, -11.35, 5.0),
+               (("food", "loaf"), -14.2, 0.8, -1.4, 20.0), (("food", "cheese"), -13.75, 0.8, -1.65, 0.0), (("pottery", "bowl"), -14.0, 0.8, -1.2, 0.0), (("cutlery", "knife"), -14.15, 0.8, -1.7, 35.0),
+               (("tankard", "wood"), 17.15, 0.8, 0.3, 80.0), (("bottle", "wine"), 16.85, 0.8, 0.6, 0.0), (("food", "ham"), 17.05, 0.8, 0.75, 110.0),
+               (("sack", "flour"), -17.5, 0.8, 10.0, 80.0), (("book", "lying"), -3.6, 0.8, 9.85, 30.0), (("candle", "chamberstick"), -3.25, 0.8, 10.1, 0.0), (("bottle", "squat"), -3.9, 0.8, 10.2, 0.0),
+               (("candle", "cluster"), 13.5, 0.8, 11.0, 30.0),
+               (("basket", "round"), -18.6, 2.2, 3.0, 0.0), (("pottery", "storage_jar"), -17.4, 2.2, 3.0, 0.0), (("basket", "laundry"), 11.9, 2.2, -2.5, 0.0),
+               (("pottery", "jug"), -13.3, 2.2, 13.0, 0.0), (("pottery", "storage_jar"), -11.8, 2.2, 13.0, 40.0), (("book", "stack"), 17.7, 2.2, 8.5, 60.0), (("book", "stack"), -11.0, 2.2, -11.8, 15.0))
+    for i, (model, x, y, z, yaw) in enumerate(clutter):
+        mesh_only(doc, f"Clutter{i + 1}", model, (x, y, z), yaw, shadows=y > 1.0)
+    for i, (x, z) in enumerate(((-17.0, -1.2), (-15.0, 1.6), (-12.0, -2.6))):
+        mesh_only(doc, f"Herbs{i + 1}", ("taproom", "herbs"), (x, round(height - 0.21 - 0.8, 3), z), 90.0, shadows=False)
     soot = {**TAVERN_SOOT, "Strength": 0.75}
     for i, (x, y, z, half) in enumerate(((3.6, 2.3, -15.75, (0.5, 0.7, 0.15)), (-19.0, 2.3, -5.25, (0.5, 0.7, 0.15)), (-7.25, 2.3, 0.3, (0.15, 0.7, 0.5)),
                                          (7.25, 2.3, -2.6, (0.15, 0.7, 0.5)), (-14.0, 2.3, 5.75, (0.5, 0.7, 0.15)), (-10.9, 2.3, 15.75, (0.5, 0.7, 0.15)),

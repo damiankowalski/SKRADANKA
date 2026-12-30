@@ -21243,6 +21243,1485 @@
       "ID": "1525",
       "Components": {
         "Tag": {
+          "Tag": "Curtain1"
+        },
+        "Transform": {
+          "Translation": [
+            -17.0,
+            0.42,
+            -15.71
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1526",
+      "Components": {
+        "Tag": {
+          "Tag": "Curtain3"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0.42,
+            -15.71
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1527",
+      "Components": {
+        "Tag": {
+          "Tag": "Curtain4"
+        },
+        "Transform": {
+          "Translation": [
+            -21.71,
+            0.42,
+            -10.5
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1528",
+      "Components": {
+        "Tag": {
+          "Tag": "Curtain6"
+        },
+        "Transform": {
+          "Translation": [
+            21.71,
+            0.42,
+            -9.5
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1529",
+      "Components": {
+        "Tag": {
+          "Tag": "Curtain7"
+        },
+        "Transform": {
+          "Translation": [
+            21.71,
+            0.42,
+            1.0
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1530",
+      "Components": {
+        "Tag": {
+          "Tag": "Curtain9"
+        },
+        "Transform": {
+          "Translation": [
+            2.5,
+            0.42,
+            15.71
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/curtain/curtain_tied.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1531",
+      "Components": {
+        "Tag": {
+          "Tag": "Ivy1"
+        },
+        "Transform": {
+          "Translation": [
+            0.6,
+            -0.95,
+            -5.21
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/ivy/ivy_tall.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1532",
+      "Components": {
+        "Tag": {
+          "Tag": "Ivy2"
+        },
+        "Transform": {
+          "Translation": [
+            7.21,
+            -0.5,
+            4.2
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/ivy/ivy_patch.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1533",
+      "Components": {
+        "Tag": {
+          "Tag": "Ivy3"
+        },
+        "Transform": {
+          "Translation": [
+            -2.6,
+            -0.5,
+            5.21
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/ivy/ivy_patch.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1534",
+      "Components": {
+        "Tag": {
+          "Tag": "Ivy4"
+        },
+        "Transform": {
+          "Translation": [
+            -6.2,
+            0.0,
+            -5.21
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/ivy/ivy_corner.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1535",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn1"
+        },
+        "Transform": {
+          "Translation": [
+            1.3,
+            0.0,
+            -4.0
+          ],
+          "Rotation": [
+            0,
+            20.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_tuft.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1536",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn2"
+        },
+        "Transform": {
+          "Translation": [
+            5.0,
+            0.0,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            75.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1537",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn3"
+        },
+        "Transform": {
+          "Translation": [
+            4.6,
+            0.0,
+            -3.7
+          ],
+          "Rotation": [
+            0,
+            130.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_tuft.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1538",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn4"
+        },
+        "Transform": {
+          "Translation": [
+            2.0,
+            0.0,
+            -1.4
+          ],
+          "Rotation": [
+            0,
+            200.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_tuft.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1539",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn5"
+        },
+        "Transform": {
+          "Translation": [
+            3.3,
+            0.0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            310.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_tuft_dry.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1540",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn6"
+        },
+        "Transform": {
+          "Translation": [
+            -16.5,
+            0.0,
+            7.0
+          ],
+          "Rotation": [
+            0,
+            15.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_straw.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1541",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn7"
+        },
+        "Transform": {
+          "Translation": [
+            -19.8,
+            0.0,
+            11.8
+          ],
+          "Rotation": [
+            0,
+            80.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_straw.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1542",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn8"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            0.0,
+            11.2
+          ],
+          "Rotation": [
+            0,
+            140.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_straw.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1543",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn9"
+        },
+        "Transform": {
+          "Translation": [
+            -18.5,
+            0.0,
+            -3.0
+          ],
+          "Rotation": [
+            0,
+            40.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_straw.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1544",
+      "Components": {
+        "Tag": {
+          "Tag": "Strewn10"
+        },
+        "Transform": {
+          "Translation": [
+            18.6,
+            0.0,
+            2.4
+          ],
+          "Rotation": [
+            0,
+            100.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/weeds/weeds_straw.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1545",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter1"
+        },
+        "Transform": {
+          "Translation": [
+            -15.0,
+            0.8,
+            -8.05
+          ],
+          "Rotation": [
+            0,
+            170.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_open.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1546",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter2"
+        },
+        "Transform": {
+          "Translation": [
+            -14.6,
+            0.8,
+            -7.8
+          ],
+          "Rotation": [
+            0,
+            25.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_stack.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1547",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter3"
+        },
+        "Transform": {
+          "Translation": [
+            -15.4,
+            0.8,
+            -7.85
+          ],
+          "Rotation": [
+            0,
+            60.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_chamberstick.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1548",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter4"
+        },
+        "Transform": {
+          "Translation": [
+            -4.15,
+            0.8,
+            -9.3
+          ],
+          "Rotation": [
+            0,
+            40.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1549",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter5"
+        },
+        "Transform": {
+          "Translation": [
+            -3.85,
+            0.8,
+            -9.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1550",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter6"
+        },
+        "Transform": {
+          "Translation": [
+            -4.0,
+            0.8,
+            -9.8
+          ],
+          "Rotation": [
+            0,
+            190.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1551",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter7"
+        },
+        "Transform": {
+          "Translation": [
+            13.35,
+            0.8,
+            -11.65
+          ],
+          "Rotation": [
+            0,
+            70.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_stack.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1552",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter8"
+        },
+        "Transform": {
+          "Translation": [
+            12.7,
+            0.8,
+            -11.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_cluster.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1553",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter9"
+        },
+        "Transform": {
+          "Translation": [
+            13.0,
+            0.8,
+            -11.35
+          ],
+          "Rotation": [
+            0,
+            5.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_open.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1554",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter10"
+        },
+        "Transform": {
+          "Translation": [
+            -14.2,
+            0.8,
+            -1.4
+          ],
+          "Rotation": [
+            0,
+            20.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/food/food_loaf.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1555",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter11"
+        },
+        "Transform": {
+          "Translation": [
+            -13.75,
+            0.8,
+            -1.65
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/food/food_cheese.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1556",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter12"
+        },
+        "Transform": {
+          "Translation": [
+            -14.0,
+            0.8,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_bowl.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1557",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter13"
+        },
+        "Transform": {
+          "Translation": [
+            -14.15,
+            0.8,
+            -1.7
+          ],
+          "Rotation": [
+            0,
+            35.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/cutlery/cutlery_knife.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1558",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter14"
+        },
+        "Transform": {
+          "Translation": [
+            17.15,
+            0.8,
+            0.3
+          ],
+          "Rotation": [
+            0,
+            80.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/tankard/tankard_wood.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1559",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter15"
+        },
+        "Transform": {
+          "Translation": [
+            16.85,
+            0.8,
+            0.6
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_wine.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1560",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter16"
+        },
+        "Transform": {
+          "Translation": [
+            17.05,
+            0.8,
+            0.75
+          ],
+          "Rotation": [
+            0,
+            110.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/food/food_ham.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1561",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter17"
+        },
+        "Transform": {
+          "Translation": [
+            -17.5,
+            0.8,
+            10.0
+          ],
+          "Rotation": [
+            0,
+            80.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/sack/sack_flour.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1562",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter18"
+        },
+        "Transform": {
+          "Translation": [
+            -3.6,
+            0.8,
+            9.85
+          ],
+          "Rotation": [
+            0,
+            30.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_lying.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1563",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter19"
+        },
+        "Transform": {
+          "Translation": [
+            -3.25,
+            0.8,
+            10.1
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_chamberstick.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1564",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter20"
+        },
+        "Transform": {
+          "Translation": [
+            -3.9,
+            0.8,
+            10.2
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bottle/bottle_squat.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1565",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter21"
+        },
+        "Transform": {
+          "Translation": [
+            13.5,
+            0.8,
+            11.0
+          ],
+          "Rotation": [
+            0,
+            30.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/candle/candle_cluster.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1566",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter22"
+        },
+        "Transform": {
+          "Translation": [
+            -18.6,
+            2.2,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/basket/basket_round.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1567",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter23"
+        },
+        "Transform": {
+          "Translation": [
+            -17.4,
+            2.2,
+            3.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_storage_jar.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1568",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter24"
+        },
+        "Transform": {
+          "Translation": [
+            11.9,
+            2.2,
+            -2.5
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/basket/basket_laundry.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1569",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter25"
+        },
+        "Transform": {
+          "Translation": [
+            -13.3,
+            2.2,
+            13.0
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_jug.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1570",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter26"
+        },
+        "Transform": {
+          "Translation": [
+            -11.8,
+            2.2,
+            13.0
+          ],
+          "Rotation": [
+            0,
+            40.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/pottery/pottery_storage_jar.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1571",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter27"
+        },
+        "Transform": {
+          "Translation": [
+            17.7,
+            2.2,
+            8.5
+          ],
+          "Rotation": [
+            0,
+            60.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_stack.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1572",
+      "Components": {
+        "Tag": {
+          "Tag": "Clutter28"
+        },
+        "Transform": {
+          "Translation": [
+            -11.0,
+            2.2,
+            -11.8
+          ],
+          "Rotation": [
+            0,
+            15.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/book/book_stack.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1573",
+      "Components": {
+        "Tag": {
+          "Tag": "Herbs1"
+        },
+        "Transform": {
+          "Translation": [
+            -17.0,
+            1.99,
+            -1.2
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/taproom/taproom_herbs.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1574",
+      "Components": {
+        "Tag": {
+          "Tag": "Herbs2"
+        },
+        "Transform": {
+          "Translation": [
+            -15.0,
+            1.99,
+            1.6
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/taproom/taproom_herbs.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1575",
+      "Components": {
+        "Tag": {
+          "Tag": "Herbs3"
+        },
+        "Transform": {
+          "Translation": [
+            -12.0,
+            1.99,
+            -2.6
+          ],
+          "Rotation": [
+            0,
+            90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/taproom/taproom_herbs.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1576",
+      "Components": {
+        "Tag": {
           "Tag": "TorchSoot1"
         },
         "Transform": {
@@ -21281,7 +22760,7 @@
       }
     },
     {
-      "ID": "1526",
+      "ID": "1577",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot2"
@@ -21322,7 +22801,7 @@
       }
     },
     {
-      "ID": "1527",
+      "ID": "1578",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot3"
@@ -21363,7 +22842,7 @@
       }
     },
     {
-      "ID": "1528",
+      "ID": "1579",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot4"
@@ -21404,7 +22883,7 @@
       }
     },
     {
-      "ID": "1529",
+      "ID": "1580",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot5"
@@ -21445,7 +22924,7 @@
       }
     },
     {
-      "ID": "1530",
+      "ID": "1581",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot6"
@@ -21486,7 +22965,7 @@
       }
     },
     {
-      "ID": "1531",
+      "ID": "1582",
       "Components": {
         "Tag": {
           "Tag": "TorchSoot7"
@@ -21527,7 +23006,7 @@
       }
     },
     {
-      "ID": "1532",
+      "ID": "1583",
       "Components": {
         "Tag": {
           "Tag": "Damp1"
@@ -21569,7 +23048,7 @@
       }
     },
     {
-      "ID": "1533",
+      "ID": "1584",
       "Components": {
         "Tag": {
           "Tag": "Damp2"
@@ -21611,7 +23090,7 @@
       }
     },
     {
-      "ID": "1534",
+      "ID": "1585",
       "Components": {
         "Tag": {
           "Tag": "Damp3"
@@ -21653,7 +23132,7 @@
       }
     },
     {
-      "ID": "1535",
+      "ID": "1586",
       "Components": {
         "Tag": {
           "Tag": "Damp4"
@@ -21695,7 +23174,7 @@
       }
     },
     {
-      "ID": "1536",
+      "ID": "1587",
       "Components": {
         "Tag": {
           "Tag": "Damp5"
@@ -21737,7 +23216,7 @@
       }
     },
     {
-      "ID": "1537",
+      "ID": "1588",
       "Components": {
         "Tag": {
           "Tag": "Damp6"
@@ -21779,7 +23258,7 @@
       }
     },
     {
-      "ID": "1538",
+      "ID": "1589",
       "Components": {
         "Tag": {
           "Tag": "Wear1"
@@ -21820,7 +23299,7 @@
       }
     },
     {
-      "ID": "1539",
+      "ID": "1590",
       "Components": {
         "Tag": {
           "Tag": "Wear2"
@@ -21861,7 +23340,7 @@
       }
     },
     {
-      "ID": "1540",
+      "ID": "1591",
       "Components": {
         "Tag": {
           "Tag": "Wear3"
@@ -21902,7 +23381,7 @@
       }
     },
     {
-      "ID": "1541",
+      "ID": "1592",
       "Components": {
         "Tag": {
           "Tag": "Wear4"
@@ -21943,7 +23422,7 @@
       }
     },
     {
-      "ID": "1542",
+      "ID": "1593",
       "Components": {
         "Tag": {
           "Tag": "Wear5"
@@ -21984,7 +23463,7 @@
       }
     },
     {
-      "ID": "1543",
+      "ID": "1594",
       "Components": {
         "Tag": {
           "Tag": "Wear6"
@@ -22025,7 +23504,7 @@
       }
     },
     {
-      "ID": "1544",
+      "ID": "1595",
       "Components": {
         "Tag": {
           "Tag": "Wear7"
@@ -22066,7 +23545,7 @@
       }
     },
     {
-      "ID": "1545",
+      "ID": "1596",
       "Components": {
         "Tag": {
           "Tag": "Wear8"
@@ -22107,7 +23586,7 @@
       }
     },
     {
-      "ID": "1546",
+      "ID": "1597",
       "Components": {
         "Tag": {
           "Tag": "Wear9"
@@ -22148,7 +23627,7 @@
       }
     },
     {
-      "ID": "1547",
+      "ID": "1598",
       "Components": {
         "Tag": {
           "Tag": "Wear10"
@@ -22189,7 +23668,7 @@
       }
     },
     {
-      "ID": "1548",
+      "ID": "1599",
       "Components": {
         "Tag": {
           "Tag": "Wear11"
@@ -22230,7 +23709,7 @@
       }
     },
     {
-      "ID": "1549",
+      "ID": "1600",
       "Components": {
         "Tag": {
           "Tag": "Wear12"
@@ -22271,7 +23750,7 @@
       }
     },
     {
-      "ID": "1550",
+      "ID": "1601",
       "Components": {
         "Tag": {
           "Tag": "Wear13"
@@ -22312,7 +23791,7 @@
       }
     },
     {
-      "ID": "1551",
+      "ID": "1602",
       "Components": {
         "Tag": {
           "Tag": "Wear14"
@@ -22353,7 +23832,7 @@
       }
     },
     {
-      "ID": "1552",
+      "ID": "1603",
       "Components": {
         "Tag": {
           "Tag": "LootSpot1"
@@ -22378,7 +23857,7 @@
       }
     },
     {
-      "ID": "1553",
+      "ID": "1604",
       "Components": {
         "Tag": {
           "Tag": "LootSpot2"
@@ -22403,7 +23882,7 @@
       }
     },
     {
-      "ID": "1554",
+      "ID": "1605",
       "Components": {
         "Tag": {
           "Tag": "LootSpot3"
@@ -22428,7 +23907,7 @@
       }
     },
     {
-      "ID": "1555",
+      "ID": "1606",
       "Components": {
         "Tag": {
           "Tag": "LootSpot4"
@@ -22453,7 +23932,7 @@
       }
     },
     {
-      "ID": "1556",
+      "ID": "1607",
       "Components": {
         "Tag": {
           "Tag": "LootSpot5"
@@ -22478,7 +23957,7 @@
       }
     },
     {
-      "ID": "1557",
+      "ID": "1608",
       "Components": {
         "Tag": {
           "Tag": "LootSpot6"
@@ -22503,7 +23982,7 @@
       }
     },
     {
-      "ID": "1558",
+      "ID": "1609",
       "Components": {
         "Tag": {
           "Tag": "LootSpot7"
@@ -22528,7 +24007,7 @@
       }
     },
     {
-      "ID": "1559",
+      "ID": "1610",
       "Components": {
         "Tag": {
           "Tag": "LootSpot8"
@@ -22553,7 +24032,7 @@
       }
     },
     {
-      "ID": "1560",
+      "ID": "1611",
       "Components": {
         "Tag": {
           "Tag": "LootSpot9"
@@ -22578,7 +24057,7 @@
       }
     },
     {
-      "ID": "1561",
+      "ID": "1612",
       "Components": {
         "Tag": {
           "Tag": "LootSpot10"
@@ -22603,7 +24082,7 @@
       }
     },
     {
-      "ID": "1562",
+      "ID": "1613",
       "Components": {
         "Tag": {
           "Tag": "LootSpot11"
@@ -22628,7 +24107,7 @@
       }
     },
     {
-      "ID": "1563",
+      "ID": "1614",
       "Components": {
         "Tag": {
           "Tag": "LootSpot12"
@@ -22653,7 +24132,7 @@
       }
     },
     {
-      "ID": "1564",
+      "ID": "1615",
       "Components": {
         "Tag": {
           "Tag": "LootSpot13"
@@ -22678,7 +24157,7 @@
       }
     },
     {
-      "ID": "1565",
+      "ID": "1616",
       "Components": {
         "Tag": {
           "Tag": "LootSpot14"
@@ -22703,7 +24182,7 @@
       }
     },
     {
-      "ID": "1566",
+      "ID": "1617",
       "Components": {
         "Tag": {
           "Tag": "LootSpot15"
@@ -22728,7 +24207,7 @@
       }
     },
     {
-      "ID": "1567",
+      "ID": "1618",
       "Components": {
         "Tag": {
           "Tag": "LootSpot16"
@@ -22753,7 +24232,7 @@
       }
     },
     {
-      "ID": "1568",
+      "ID": "1619",
       "Components": {
         "Tag": {
           "Tag": "LootSpot17"
@@ -22778,7 +24257,7 @@
       }
     },
     {
-      "ID": "1569",
+      "ID": "1620",
       "Components": {
         "Tag": {
           "Tag": "LootSpot18"
@@ -22803,7 +24282,7 @@
       }
     },
     {
-      "ID": "1570",
+      "ID": "1621",
       "Components": {
         "Tag": {
           "Tag": "LootSpot19"
@@ -22828,7 +24307,7 @@
       }
     },
     {
-      "ID": "1571",
+      "ID": "1622",
       "Components": {
         "Tag": {
           "Tag": "LootSpot20"
@@ -22853,7 +24332,7 @@
       }
     },
     {
-      "ID": "1572",
+      "ID": "1623",
       "Components": {
         "Tag": {
           "Tag": "LootSpot21"
@@ -22878,7 +24357,7 @@
       }
     },
     {
-      "ID": "1573",
+      "ID": "1624",
       "Components": {
         "Tag": {
           "Tag": "LootSpot22"
@@ -22903,7 +24382,7 @@
       }
     },
     {
-      "ID": "1574",
+      "ID": "1625",
       "Components": {
         "Tag": {
           "Tag": "LootSpot23"
@@ -22928,7 +24407,7 @@
       }
     },
     {
-      "ID": "1575",
+      "ID": "1626",
       "Components": {
         "Tag": {
           "Tag": "LootSpot24"
@@ -22953,7 +24432,7 @@
       }
     },
     {
-      "ID": "1576",
+      "ID": "1627",
       "Components": {
         "Tag": {
           "Tag": "LootSpot25"
@@ -22978,7 +24457,7 @@
       }
     },
     {
-      "ID": "1577",
+      "ID": "1628",
       "Components": {
         "Tag": {
           "Tag": "LootSpot26"
@@ -23003,7 +24482,7 @@
       }
     },
     {
-      "ID": "1578",
+      "ID": "1629",
       "Components": {
         "Tag": {
           "Tag": "LootSpot27"
@@ -23028,7 +24507,7 @@
       }
     },
     {
-      "ID": "1579",
+      "ID": "1630",
       "Components": {
         "Tag": {
           "Tag": "LootSpot28"
@@ -23053,7 +24532,7 @@
       }
     },
     {
-      "ID": "1580",
+      "ID": "1631",
       "Components": {
         "Tag": {
           "Tag": "LootSpot29"
@@ -23078,7 +24557,7 @@
       }
     },
     {
-      "ID": "1581",
+      "ID": "1632",
       "Components": {
         "Tag": {
           "Tag": "LootSpot30"
@@ -23103,7 +24582,7 @@
       }
     },
     {
-      "ID": "1582",
+      "ID": "1633",
       "Components": {
         "Tag": {
           "Tag": "LootSpot31"
@@ -23128,7 +24607,7 @@
       }
     },
     {
-      "ID": "1583",
+      "ID": "1634",
       "Components": {
         "Tag": {
           "Tag": "LootSpot32"
@@ -23153,7 +24632,7 @@
       }
     },
     {
-      "ID": "1584",
+      "ID": "1635",
       "Components": {
         "Tag": {
           "Tag": "LootSpot33"
@@ -23178,7 +24657,7 @@
       }
     },
     {
-      "ID": "1585",
+      "ID": "1636",
       "Components": {
         "Tag": {
           "Tag": "LootSpot34"
@@ -23203,7 +24682,7 @@
       }
     },
     {
-      "ID": "1586",
+      "ID": "1637",
       "Components": {
         "Tag": {
           "Tag": "SpawnGuard"
@@ -23228,7 +24707,7 @@
       }
     },
     {
-      "ID": "1587",
+      "ID": "1638",
       "Components": {
         "Tag": {
           "Tag": "Guard"
@@ -23257,7 +24736,7 @@
       }
     },
     {
-      "ID": "1588",
+      "ID": "1639",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -23321,10 +24800,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1587"
+      "Parent": "1638"
     },
     {
-      "ID": "1589",
+      "ID": "1640",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -23355,10 +24834,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1588"
+      "Parent": "1639"
     },
     {
-      "ID": "1590",
+      "ID": "1641",
       "Components": {
         "Tag": {
           "Tag": "SpawnThief"
@@ -23383,7 +24862,7 @@
       }
     },
     {
-      "ID": "1591",
+      "ID": "1642",
       "Components": {
         "Tag": {
           "Tag": "Thief"
@@ -23412,7 +24891,7 @@
       }
     },
     {
-      "ID": "1592",
+      "ID": "1643",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -23443,10 +24922,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1591"
+      "Parent": "1642"
     },
     {
-      "ID": "1593",
+      "ID": "1644",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -23477,10 +24956,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1592"
+      "Parent": "1643"
     },
     {
-      "ID": "1594",
+      "ID": "1645",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -23511,10 +24990,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1592"
+      "Parent": "1643"
     },
     {
-      "ID": "1595",
+      "ID": "1646",
       "Components": {
         "Tag": {
           "Tag": "Duel"
