@@ -1652,7 +1652,7 @@ def build_duel_lab():
         doc.add("Flame", fire, Transform=transform((0, 0.24, out)), Flame={"Height": 0.5, "Radius": 0.26, "Intensity": 6.0})
         doc.add("Light", fire, Transform=transform((0, 0.6, 0)),
                 PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": strength, "Range": reach, "Flicker": 0.2, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
-        doc.add("Glow", fire, Transform=transform((0, 0.5, out - 0.1)),
+        doc.add("Glow", fire, Transform=transform((0, 0.45, 0.08)),  # in front of the hearth: its box is solid
                 PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
 
     for name, x, z, yaw, character in (("Guard", 0, -13.5, 180, WATCHMAN), ("Thief", 4.5, 13.5, 0, THIEF)):
