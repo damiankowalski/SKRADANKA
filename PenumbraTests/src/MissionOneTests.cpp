@@ -5,6 +5,7 @@
 #include "Penumbra/Navigation/NavigationSystem.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Project/Project.h"
+#include "Penumbra/Scene/LookUtils.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 
@@ -470,6 +471,21 @@ TEST_SUITE("MissionOne")
 		CHECK(lightGem(8.0f, -10.0f) < 0.15f); // the passage before the grating's moonlight
 		CHECK(lightGem(8.0f, -16.5f) > 0.4f);
 		CHECK(lightGem(10.0f, -6.0f) > 0.4f);
+		// The long passage back to the tunnel stays dark between its two candles (the owner's word), which light their own ends;
+		// the watchman and his lantern wait in the crypt.
+		manor.Lua("local w = scene.find('CryptWatch'); w:script().on_update = function() end; w:set_position(vec3(8, -3.95, -4)) return true");
+		for (const float z : { -21.0f, -17.0f, -13.0f })
+		{
+			INFO(z);
+			CHECK(lightGem(23.0f, z) < 0.1f);
+		}
+		CHECK(lightGem(23.0f, -6.0f) > 0.4f);
+		CHECK(lightGem(18.0f, -28.0f) > 0.4f);
+		// Down here the moon and its shadow maps are not drawn; they are again before the camera sees what the moon lights over the steps out.
+		for (const glm::vec3 eye : { glm::vec3(8.0f, -2.3f, -4.0f), glm::vec3(9.0f, -2.3f, -28.0f), glm::vec3(23.0f, -2.3f, -17.0f), glm::vec3(26.5f, -2.3f, -4.0f) })
+			CHECK(IsSunless(manor.SceneInstance, eye));
+		for (const glm::vec3 eye : { glm::vec3(27.5f, -2.3f, -4.0f), glm::vec3(35.0f, 0.0f, -4.0f), glm::vec3(20.0f, 1.7f, -4.0f) })
+			CHECK_FALSE(IsSunless(manor.SceneInstance, eye));
 		// The key and the ring can be taken without a needle's aim, and lie on something.
 		for (const std::string small : { "GardenKey", "GraveRing" })
 		{

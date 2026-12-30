@@ -42,6 +42,25 @@ TEST_SUITE("Look")
 		CHECK(LookFrom(scene, { 0.0f, 0.0f, 0.0f }, base).Contrast == doctest::Approx(1.2f));
 	}
 
+	TEST_CASE("Sunless volumes: the camera's place says whether the sun or the moon is drawn")
+	{
+		Scene scene;
+		CHECK_FALSE(IsSunless(scene, glm::vec3(0.0f)));
+		Entity cellar = scene.CreateEntity("Cellar");
+		cellar.Transform().Translation = { 10.0f, -3.0f, 0.0f };
+		cellar.Transform().Rotation = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f)); // its long side along the world's Z
+		auto& volume = cellar.AddComponent<SunlessVolumeComponent>();
+		volume.HalfExtents = { 6.0f, 1.5f, 2.0f };
+		CHECK(IsSunless(scene, { 10.0f, -3.0f, 5.0f }));
+		CHECK_FALSE(IsSunless(scene, { 15.0f, -3.0f, 0.0f }));
+		CHECK_FALSE(IsSunless(scene, { 10.0f, -1.0f, 5.0f })); // above its ceiling
+		volume.HalfExtents.x = std::numeric_limits<float>::quiet_NaN();
+		CHECK_FALSE(IsSunless(scene, { 10.0f, -3.0f, 5.0f }));
+		volume.HalfExtents.x = 6.0f;
+		volume.Enabled = false;
+		CHECK_FALSE(IsSunless(scene, { 10.0f, -3.0f, 5.0f }));
+	}
+
 	TEST_CASE("A small light source climbs near the lamp and leaves the far light alone, for the guards too")
 	{
 		using LightUtils::DistanceAttenuation;

@@ -19,4 +19,7 @@ namespace Penumbra {
 	// volumes first, so the smallest has the last word. Values that are not numbers leave the environment's.
 	EnvironmentComponent LookFrom(Scene& scene, const glm::vec3& eye, EnvironmentComponent environment);
 
+	// Whether a camera at `eye` stands in an enabled SunlessVolumeComponent: nothing it sees is lit by the sun or the moon.
+	bool IsSunless(Scene& scene, const glm::vec3& eye);
+
 }

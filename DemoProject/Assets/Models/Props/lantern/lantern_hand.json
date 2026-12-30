@@ -7,13 +7,13 @@
     "width": 0.12,
     "body": 0.17
   },
-  "source_hash": "eaec2c45cbc8dc71",
+  "source_hash": "51707c5decd20963",
   "budget": "clutter",
   "pivot": "grip",
   "triangles": [
-    184,
-    88,
-    36
+    328,
+    172,
+    40
   ],
   "bounds": {
     "min": [
@@ -42,7 +42,9 @@
     }
   ],
   "materials": {
-    "horn": {},
+    "horn_lit": {
+      "emissive_map": "Textures/Wax/wax_glow.png"
+    },
     "iron": {
       "albedo": "Textures/Metal/metal_1000_albedo.png",
       "normal": "Textures/Metal/metal_1000_normal.png",
