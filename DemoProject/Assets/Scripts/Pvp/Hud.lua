@@ -189,7 +189,8 @@ function Hud.draw(client, shown)
             local across = door.entity:forward()
             local side = (shown.position - door.position):dot(across) > 0 and 1 or -1
             if client.world:room_at(door.position + across * side) == here and door.position:distance(shown.position) > 3.5 then
-                ui.world_text(door.position + across * (side * 0.26), client.world:room_at(door.position - across * side), 0.22, { 0.9, 0.85, 0.7, 0.5 })
+                ui.world_text(door.position + across * (side * 0.45) - vec3(0, 0.06, 0), -- clear of the moulding under the ceiling
+                     client.world:room_at(door.position - across * side), 0.22, { 0.9, 0.85, 0.7, 0.5 })
             end
         end
     end
