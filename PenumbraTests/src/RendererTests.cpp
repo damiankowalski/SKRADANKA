@@ -2586,7 +2586,7 @@ TEST_SUITE("Renderer")
 		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
 		Entity roof = Test::CreateBox(scene, "Roof", { 0.0f, 12.0f, 0.0f }, { 60.0f, 0.5f, 60.0f }, glm::vec4(1.0f));
 		Entity moon = scene.CreateEntity("Moon");
-		moon.Transform().Rotation.x = glm::radians(-90.0f);
+		moon.Transform().Rotation = glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 		auto& light = moon.AddComponent<DirectionalLightComponent>();
 		light.Intensity = 3.0f;
 		light.CastShadows = true;

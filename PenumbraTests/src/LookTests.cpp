@@ -48,7 +48,7 @@ TEST_SUITE("Look")
 		CHECK_FALSE(IsSunless(scene, glm::vec3(0.0f)));
 		Entity cellar = scene.CreateEntity("Cellar");
 		cellar.Transform().Translation = { 10.0f, -3.0f, 0.0f };
-		cellar.Transform().Rotation.y = glm::radians(90.0f); // its long side along the world's Z
+		cellar.Transform().Rotation = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f)); // its long side along the world's Z
 		auto& volume = cellar.AddComponent<SunlessVolumeComponent>();
 		volume.HalfExtents = { 6.0f, 1.5f, 2.0f };
 		CHECK(IsSunless(scene, { 10.0f, -3.0f, 5.0f }));
