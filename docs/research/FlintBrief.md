@@ -56,6 +56,19 @@ how far. The trial above had the light beside him; in the game he holds it befor
 From behind he is a dark figure, and the walls shining all round him count for nothing: the same gap as round the
 corner, and PR 2 closes both.
 
+**The picture's time.** GPU ms on the owner's M1 Pro, windowed at 1600 x 900, the flame held at its flare. Other programs
+drew at times, so these are the level the undisturbed readings agree on:
+
+| | no flint | with its shadow map | without |
+|---|---|---|---|
+| Medium (limit 12), the crypt | 9.6 | 10.7 | 9.9 |
+| Medium, the tunnel | 10.2 | 11.6 | 10.4 |
+| High (limit 23), the crypt | 12.9 | 14.3 | 13.2 |
+
+It fits, so the shadow map stays: the light keeps to the passage and his body throws a shadow. On High the tunnel was never
+undisturbed; its best readings with the shadow were 20. The last 5 m before the tunnel's mouth take about 13 on Medium
+without the flint (PR 144), so a strike there goes further over, for a second and a half.
+
 ## PR 2: guards notice a glow (M)
 
 * A light can be marked as **out of place** (a new component on the light). Only those are looked for: the lamps, the
