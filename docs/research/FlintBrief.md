@@ -1,6 +1,6 @@
 # Flint and steel, and guards who notice a glow
 
-Status: **waiting for the owner's word**. The idea is approved (the owner, 2026-12-25), step 6 of "The crypt's look
+Status: **approved by the owner** (2026-12-30; the idea 2026-12-25). Step 6 of "The crypt's look
 everywhere" in the Roadmap. Estimate: two PRs, S-M then M.
 
 ## The idea
@@ -28,13 +28,33 @@ the guard sees them, at 4 m a tenth, at 6 m hardly any: the light itself says ho
 
 * **R** strikes. The light flares at once and dies away over 1.5 s; the next strike 2.5 s after the last. Unlimited.
   Not while aiming, carrying a body, busy with a lock or hidden.
-* A warm `PointLight` at his left hand, intensity 4, range 5 m, no shadow map at Medium if the measurement below says so.
+* A warm `PointLight` in his hand, intensity 4, range 5 m, no shadow map at Medium if the measurement below says so.
   The guards see by the same light, so nothing new is needed for one who has the thief in view.
 * A quiet click, loudness 2 (as a light switch, about 3 m).
-* The left hand comes up with a layer over his legs, from a clip he has; the flint and the steel are a small PropGen prop.
+* The hand comes up with a layer over his legs, from a clip he has; the flint and the steel are a small PropGen prop.
 * The sound: the switch's click first; a real flint from AudioGen for the owner to choose in package 7.
 * Tests: the gem rises and falls with it, a guard in view notices, the pause holds, no strike with full hands. A drive
   through the dark link passage.
+
+### As built (PR 1, 2026-12-30)
+
+`Scripts/Flint.lua` holds the numbers. He holds the flint up in the **right** hand (the watchmen's lantern arm over
+whatever his legs do), so aiming, a swing of the blackjack, a body or a lock puts it out. The
+prop is one brass striker for one hand (`Tools/PropGen/families/flint.py`: a flint on a steel wheel, a wick), made at the
+first strike. Striking turns him towards the view: with his back to where the player looks, his own body kept the light
+off it. The noise is `Flint` (2).
+
+In the real passage of the catacombs, the watchman's lantern out, his back to a candle, how he stands matters more than
+how far. The trial above had the light beside him; in the game he holds it before him:
+
+| He strikes with | 4 m | 10 m | 14 m |
+|---|---|---|---|
+| his face to the guard | alarm | alarm | alarm |
+| his side | alarm | alarm | alarm |
+| his back (his body hides the flame) | nothing | suspicious (3) | nothing |
+
+From behind he is a dark figure, and the walls shining all round him count for nothing: the same gap as round the
+corner, and PR 2 closes both.
 
 ## PR 2: guards notice a glow (M)
 
@@ -47,7 +67,7 @@ the guard sees them, at 4 m a tenth, at 6 m hardly any: the light itself says ho
   round, and does not raise the alarm. In a hall lit by lamps a spark hardly shows, and he takes no notice.
 * Servants run for the bell from anything that makes them look. For a glow they only stop and stare.
 * A bark of its own ("Was that a light?"), an entry in the debug overlays, the playtester's log.
-* Tests: the four rows of the table above, a lit room, a lamp that belongs there, a wall and leaves between, a guard
+* Tests: the four rows of the first table, his back to the guard, a lit room, a lamp that belongs there, a wall and leaves between, a guard
   facing away, the same answer for the same seed.
 
 ## Risks and what is measured
@@ -58,9 +78,9 @@ the guard sees them, at 4 m a tenth, at 6 m hardly any: the light itself says ho
 * **Hiding**: nothing changes until R is pressed. The playtester's 20 seeds a route before and after, both PRs.
 * **Too strong or too weak**: how long, how far and how often are numbers in the player's script, for the owner to tune.
 
-## For the owner
+## For the owner (all four agreed, 2026-12-30)
 
 1. R as the key.
-2. In a guard's view one spark is a full alarm, at 14 m too. Proposed: keep it. The flint is for places nobody looks at.
+2. In a guard's view one spark is a full alarm, at 14 m too (as built: unless his back hides the flame). Proposed: keep it. The flint is for places nobody looks at.
 3. Round the corner he comes to look (4-5) and does not raise the alarm.
 4. The flint first, then the guards' sense, so the light can be tried early.

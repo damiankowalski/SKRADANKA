@@ -13,6 +13,7 @@ return {
     meshes = {
         blackjack = "Models/Props/weapon/weapon_blackjack.glb",
         crossbow = "Models/Props/weapon/weapon_crossbow.glb",
+        flint = "Models/Props/flint/flint_striker.glb",
         lantern = "Models/Props/lantern/lantern_hand.glb",
         staff = "Models/Props/staff/staff_witch.glb",
         sword = "Models/Props/weapon/weapon_sword.glb",

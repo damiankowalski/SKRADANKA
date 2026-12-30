@@ -208,6 +208,7 @@ function SightLab:on_update(dt)
     if input.key_pressed("R") then self:set_guard_view(not self.guard_view) end
     if self.guard_view and not self.current then self:set_guard_view(false) end
     local thief = self.player:script()
+    if thief then thief.has_flint = false end -- R is the guard's eyes here, and his own light would spoil the readings
     if self.guard_view and thief then
         -- Player.lua holds still while the camera is the guard's: the lab keeps his stance (C) going meanwhile.
         if input.key_pressed("C") then self:stance(not self.crouched) end

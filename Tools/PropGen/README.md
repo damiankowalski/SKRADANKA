@@ -123,6 +123,7 @@ and their committed files checked.
 | fence | picket, rail, railing (iron, spiked) (2 m), trellis (the vineyard's posts and wires, 3 m) | 60-360 / 60-204 / 24-60 |
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
 | lantern (held) | hand (horn panes that glow, brightest before the flame: `horn_lit`, `emissive_map`, `KHR_materials_emissive_strength`) | 328 / 172 / 40 |
+| flint (held) | striker (a brass case in a leather wrap, a flint on a steel wheel, a wick; the flame is `Scripts/Flint.lua`'s) | 189 / 96 / 28 |
 | staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
 | bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
 | cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |

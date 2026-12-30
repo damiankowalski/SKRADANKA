@@ -58,6 +58,7 @@ Noises.sounds = {
     Bow = { loudness = 3, clip = "Audio/Generated/Crossbow_Shot_01.wav", volume = 0.6 },             -- a crossbow shot, the same for every bolt
     Reload = { loudness = 1, clip = "Audio/Generated/Crossbow_Reload_01.wav", volume = 0.4 },       -- the crossbow's string caught again
     Switch = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },        -- a light switch flipped
+    Flint = { loudness = 2, clip = "Audio/Click.wav", volume = 0.5 },         -- the thief's flint and steel struck (about 3 m)
     Moss = { loudness = 1, clip = "Audio/Generated/Impact_Moss_01.wav", volume = 0.7 }, -- a moss arrow bursting (the owner: 40% louder)
     DoorOpen = { loudness = 3, volume = 0.6, clip = {                          -- hinges creaking
         "Audio/Generated/Door_01.wav", "Audio/Generated/Door_02.wav", "Audio/Generated/Door_03.wav" } },

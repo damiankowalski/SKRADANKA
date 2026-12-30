@@ -594,6 +594,12 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/fence_trellis.png", "width": 256, "height": 256, "camera": {"position": [201.908, 3.353, 195.366], "target": [200.0, 0.9, 200.0], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.682, 0.543, 199.637]}, "PointLight": {"Intensity": 3.223, "Range": 2.046}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.476, 0.226, 199.743]}, "PointLight": {"Intensity": 0.793, "Range": 1.703}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0485, 200.0]}, "Mesh": {"Mesh": "Models/Props/flint/flint_striker.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/flint_striker.png", "width": 256, "height": 256, "camera": {"position": [200.185, 0.305, 199.558], "target": [200.0, 0.067, 200.007], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.699, 6.472, 194.982]}, "PointLight": {"Intensity": 189.877, "Range": 27.709}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.452, 2.171, 196.416]}, "PointLight": {"Intensity": 36.059, "Range": 23.063}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/floor/floor_boards.glb", "CastShadows": true}}}

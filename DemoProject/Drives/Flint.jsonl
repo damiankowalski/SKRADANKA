@@ -1,0 +1,33 @@
+# A drive through the thief's flint and steel as the owner tries it (docs/research/FlintBrief.md): the long dark passage of
+# the catacombs, R, the few metres it shows, the dark again, a strike on the move and one crouched. The watchman is struck
+# down first: this drive is about the light. Windowed it takes the screenshots:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Flint.jsonl
+{"wait": 0.5}
+{"press": "F1"}
+{"expect": "ai.knock_out(scene.find('CryptWatch')); p = scene.find('Player'); thief = p:script(); p:set_position(vec3(23, -3.95, -21)); thief.yaw = 0; thief.pitch = -6; function gem() return p:get('PerceptionTarget').LightGem end return true", "message": "he stands in the dark passage"}
+{"wait": 1.0}
+{"expect": "return gem() < 0.1 and scene.find('FlintLight') == nil", "message": "it is dark"}
+{"screenshot": "build/drive/Flint/1_dark.png"}
+{"press": "R"}
+{"wait": 0.3}
+{"expect": "return gem() > 0.5 and scene.find('FlintLight'):get('PointLight').Enabled", "message": "R: the flint lights him and the walls"}
+{"screenshot": "build/drive/Flint/2_struck.png"}
+{"wait": 0.8}
+{"screenshot": "build/drive/Flint/3_dying.png"}
+{"wait": 0.6}
+{"expect": "return gem() < 0.1 and not scene.find('FlintLight'):get('PointLight').Enabled and not scene.find('Flint'):get('Mesh').Visible", "message": "dark again after a second and a half"}
+{"press": "R"}
+{"wait": 0.1}
+{"expect": "return not scene.find('FlintLight'):get('PointLight').Enabled", "message": "too soon for another"}
+{"wait": 1.0}
+{"press": "R"}
+{"hold": "W", "seconds": 0.5}
+{"expect": "return gem() > 0.5 and p:get_position().z < -21.3", "message": "it burns while he walks on"}
+{"screenshot": "build/drive/Flint/4_walking.png"}
+{"wait": 2.2}
+{"press": "C"}
+{"wait": 0.5}
+{"press": "R"}
+{"wait": 0.3}
+{"expect": "return thief.crouched and gem() > 0.5", "message": "crouched too"}
+{"screenshot": "build/drive/Flint/5_crouched.png"}
