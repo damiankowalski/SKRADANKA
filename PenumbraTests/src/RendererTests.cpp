@@ -2631,34 +2631,50 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
-	TEST_CASE("RimGlow draws a shape's edges in the dark, not its middle nor anything beside it")
+	TEST_CASE("Blackness takes a mesh and nothing around it: 1 is exactly black, half is half the light, 0 and nonsense change nothing")
 	{
 		RendererFixture fixture;
 		Scene& scene = fixture.SceneInstance;
 		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
-		environment.AmbientColor = glm::vec3(0.0f);
+		environment.AmbientColor = glm::vec3(0.1f);
 		environment.EnvironmentIntensity = environment.SkyboxIntensity = environment.BloomIntensity = 0.0f;
+		environment.SSAOEnabled = false;
 		environment.VolumetricFog = false;
-		environment.BlackFloor = 0.01f;
+		environment.BlackFloor = 0.0001f; // no dithering on what is black
 		Entity ball = scene.CreateEntity("Ball");
 		ball.AddComponent<MeshComponent>().Mesh = "builtin:sphere";
 		ball.GetComponent<TransformComponent>().Translation = glm::vec3(0.0f, 1.0f, 0.0f);
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 60.0f, 0.5f, 60.0f }, glm::vec4(0.6f, 0.6f, 0.6f, 1.0f));
 		const RenderCamera camera = fixture.Camera();
-		auto drawn = [](const std::vector<uint8_t>& pixels) {
-			size_t count = 0;
-			for (size_t i = 0; i < pixels.size(); i += 4)
-				count += pixels[i] != 0 || pixels[i + 1] != 0 || pixels[i + 2] != 0;
-			return count;
+
+		const std::vector<uint8_t> plain = fixture.RenderFrame(camera);
+		ball.GetComponent<MeshComponent>().Blackness = 1.0f;
+		const std::vector<uint8_t> dark = fixture.RenderFrame(camera);
+		size_t black = 0, lighter = 0;
+		for (size_t i = 0; i < dark.size(); i += 4)
+		{
+			if (dark[i] == plain[i] && dark[i + 1] == plain[i + 1] && dark[i + 2] == plain[i + 2])
+				continue;
+			black += dark[i] == 0 && dark[i + 1] == 0 && dark[i + 2] == 0;
+			lighter += dark[i] > plain[i] + 1; // its edge is smoothed with what is behind it: darker or the same
+		}
+		CHECK(black > 100);
+		CHECK(lighter < black / 10);
+
+		auto sum = [](const std::vector<uint8_t>& pixels) {
+			uint64_t total = 0;
+			for (size_t i = 0; i < pixels.size(); i++)
+				total += i % 4 != 3 ? pixels[i] : 0;
+			return total;
 		};
-		CHECK(drawn(fixture.RenderFrame(camera)) == 0);
-		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(1000.0f);
-		const size_t whole = drawn(fixture.RenderFrame(camera)); // so strong that hardly a pixel of it stays black
-		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(0.05f);
-		const size_t edge = drawn(fixture.RenderFrame(camera));
-		CHECK(edge > 0);
-		CHECK(edge < whole * 3 / 4);
-		ball.GetComponent<MeshComponent>().RimGlow = glm::vec3(std::numeric_limits<float>::quiet_NaN());
-		CHECK(drawn(fixture.RenderFrame(camera)) == 0);
+		ball.GetComponent<MeshComponent>().Blackness = 0.5f;
+		const uint64_t half = sum(fixture.RenderFrame(camera));
+		CHECK(half > sum(dark));
+		CHECK(half < sum(plain));
+		ball.GetComponent<MeshComponent>().Blackness = 7.0f;
+		CHECK(fixture.RenderFrame(camera) == dark);
+		ball.GetComponent<MeshComponent>().Blackness = std::numeric_limits<float>::quiet_NaN();
+		CHECK(fixture.RenderFrame(camera) == plain);
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 

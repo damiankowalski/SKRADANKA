@@ -157,7 +157,7 @@ struct DrawConstants
 	float4 PrevWorldRow0;    // the world matrix last frame (motion vectors, TemporalAA.hlsl)
 	float4 PrevWorldRow1;
 	float4 PrevWorldRow2;
-	float4 RimGlow;          // rgb a glow along the shape's edges (MeshComponent::RimGlow)
+	float4 Blackness;        // x MeshComponent::Blackness
 };
 
 // Per-draw push constants: where the draw's instances start in g_Instances.

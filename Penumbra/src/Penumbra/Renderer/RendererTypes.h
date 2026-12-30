@@ -180,7 +180,7 @@ namespace Penumbra::GPU {
 		glm::vec4 PrevWorldRow0;
 		glm::vec4 PrevWorldRow1;
 		glm::vec4 PrevWorldRow2;
-		glm::vec4 RimGlow{ 0.0f }; // rgb MeshComponent::RimGlow
+		glm::vec4 Blackness{ 0.0f }; // x MeshComponent::Blackness
 	};
 	static_assert(sizeof(DrawConstants) == 192, "DrawConstants must match Common.hlsli");
 

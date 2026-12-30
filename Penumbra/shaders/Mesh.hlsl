@@ -252,9 +252,8 @@ float4 PSForward(VertexOutput input, bool frontFace : SV_IsFrontFace) : SV_Targe
 	// The room's bounce light (RoomComponent::Bounce): diffuse, darkened in creases as bounce light is.
 	color += (1.0 - surface.Metallic) * surface.Albedo * FillAt(input.WorldPosition, surface.Normal) * (ao / PI);
 	color += surface.Emissive;
+	// Somebody whom the dark takes (MeshComponent::Blackness): all of him alike; only the fog in front of him is not his.
+	color *= 1.0 - g_Instances[input.Instance].Blackness.x;
 	color = ApplyFog(color, input.WorldPosition, input.Position.xy * g_View.InvViewportSize, viewDepth, g_FogVolume, g_LinearClamp);
-	float3 rimGlow = g_Instances[input.Instance].RimGlow.rgb;
-	if (any(rimGlow > 0.0))
-		color += rimGlow * pow(1.0 - saturate(dot(surface.Normal, V)), 3.0);
 	return float4(color, surface.Alpha);
 }

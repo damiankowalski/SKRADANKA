@@ -67,7 +67,7 @@ namespace Penumbra {
 			v("Variant", c.Variant);
 			v("Shapes", c.Shapes);
 			v("Variation", c.Variation);
-			v("RimGlow", c.RimGlow);
+			v("Blackness", c.Blackness);
 		}
 
 		template<typename V>
