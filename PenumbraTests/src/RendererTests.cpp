@@ -2576,6 +2576,42 @@ TEST_SUITE("Renderer")
 		CHECK(fixture.Device->GetErrorCount() == 0);
 	}
 
+	TEST_CASE("In a sunless volume the moon is not drawn: under a roof the picture is the same without its shadow maps")
+	{
+		RendererFixture fixture;
+		Scene& scene = fixture.SceneInstance;
+		auto& environment = scene.CreateEntity("Environment").AddComponent<EnvironmentComponent>();
+		environment.AmbientColor = glm::vec3(0.2f);
+		environment.VolumetricFog = false;
+		Test::CreateBox(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 30.0f, 0.5f, 30.0f }, glm::vec4(0.8f, 0.8f, 0.8f, 1.0f));
+		Entity roof = Test::CreateBox(scene, "Roof", { 0.0f, 12.0f, 0.0f }, { 60.0f, 0.5f, 60.0f }, glm::vec4(1.0f));
+		Entity moon = scene.CreateEntity("Moon");
+		moon.Transform().Rotation.x = glm::radians(-90.0f);
+		auto& light = moon.AddComponent<DirectionalLightComponent>();
+		light.Intensity = 3.0f;
+		light.CastShadows = true;
+		Entity cellar = scene.CreateEntity("Cellar");
+		const RenderCamera camera = fixture.Camera();
+		cellar.Transform().Translation = camera.Position;
+		auto& volume = cellar.AddComponent<SunlessVolumeComponent>();
+
+		volume.Enabled = false;
+		const std::vector<uint8_t> shaded = fixture.RenderFrame(camera);
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 4);
+		volume.Enabled = true;
+		CHECK(fixture.RenderFrame(camera) == shaded);
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 0);
+		CHECK(fixture.Renderer->GetStatistics().Lights == 0);
+
+		// Without the roof the moon shines, and only the camera's place decides.
+		scene.DestroyEntity(roof);
+		CHECK(fixture.RenderFrame(camera) == shaded);
+		cellar.Transform().Translation = camera.Position + glm::vec3(0.0f, 10.0f, 0.0f);
+		CHECK(fixture.RenderFrame(camera) != shaded);
+		CHECK(fixture.Renderer->GetStatistics().ShadowViews == 4);
+		CHECK(fixture.Device->GetErrorCount() == 0);
+	}
+
 	TEST_CASE("A room's bounce light fills its corners its lamp does not reach, on screen as for the guards")
 	{
 		// A lamp of short range in a room: without Bounce the far end of its floor is black; with Bounce 0.4 the room's

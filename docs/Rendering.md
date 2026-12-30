@@ -209,6 +209,11 @@ guards, the fog, the contact shadows and the bounced light use the same `r`.
 occlusion while the camera is in its box, fading in from its sides: a scene has one `Environment`, and the crypt under the
 manor should not look like its garden. Chosen once a frame on the CPU: it costs nothing by itself.
 
+`SunlessVolumeComponent` marks where no sun or moon shines (`IsSunless`): while the camera is in its box the directional
+lights and their cascades are left out of the frame. There is no occlusion culling, so the cascades of a cellar's frame hold
+the whole house above it: under the manor they cost 2.5-3 ms of the M1 Pro's GPU on Medium and light nothing. Guards are not
+asked; the ground stops the moon for them.
+
 ## Per-copy variation
 
 `MeshComponent::Variation` (0..1): copies of one prop differ a little by where they stand. The renderer seeds each

@@ -1779,9 +1779,11 @@ namespace Penumbra {
 		// One directional shadow map: the brightest shadow-casting light gets it (Scene::GetShadowedDirectionalLight);
 		// the other shadow casters are left out meanwhile (as perception does), not drawn through walls.
 		const Entity shadowed = scene.GetShadowedDirectionalLight();
+		// Under the ground none of them shows (SunlessVolumeComponent): not even their shadow maps are drawn.
+		const bool sunless = IsSunless(scene, camera.Position);
 		for (auto [handle, light] : registry.view<DirectionalLightComponent>().each())
 		{
-			if (!light.Enabled || Lights.size() >= GPU::MaxLights)
+			if (!light.Enabled || sunless || Lights.size() >= GPU::MaxLights)
 				continue;
 			Entity entity(handle, &scene);
 			if (light.CastShadows && entity != shadowed)

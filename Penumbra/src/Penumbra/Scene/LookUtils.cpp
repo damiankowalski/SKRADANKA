@@ -55,4 +55,19 @@ namespace Penumbra {
 		return environment;
 	}
 
+	bool IsSunless(Scene& scene, const glm::vec3& eye)
+	{
+		for (auto [handle, volume] : scene.GetRegistry().view<SunlessVolumeComponent>().each())
+		{
+			if (!volume.Enabled)
+				continue;
+			Entity entity(handle, &scene);
+			const glm::quat toLocal = glm::inverse(glm::normalize(scene.GetWorldRotation(entity)));
+			const glm::vec3 local = glm::abs(toLocal * (eye - scene.GetWorldPosition(entity)));
+			if (glm::all(glm::lessThan(local, Math::Finite(volume.HalfExtents, glm::vec3(0.0f)))))
+				return true;
+		}
+		return false;
+	}
+
 }

@@ -812,6 +812,15 @@ namespace Penumbra {
 		bool Enabled = true;
 	};
 
+	// Where no sun or moon can be seen shining (Scene/LookUtils.h): a cellar, a cave. While the camera is inside the box the
+	// directional lights are not drawn, nor their shadow maps. The picture only (guards trace the light itself), so the box
+	// must end before the camera could see a place they do light.
+	struct SunlessVolumeComponent
+	{
+		glm::vec3 HalfExtents{ 4.0f, 1.5f, 4.0f };
+		bool Enabled = true;
+	};
+
 	// Lets the navigation system walk a character (CharacterController) along navmesh paths:
 	// nav.move_to(entity, position) from Lua. Added automatically by nav.move_to when missing.
 	struct NavAgentComponent
@@ -848,6 +857,7 @@ namespace Penumbra {
 		SphereColliderComponent, CapsuleColliderComponent, MeshColliderComponent, CharacterControllerComponent, ScriptComponent,
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
-		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent, LookVolumeComponent>;
+		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent, LookVolumeComponent,
+		SunlessVolumeComponent>;
 
 }

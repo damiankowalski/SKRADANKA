@@ -2570,6 +2570,10 @@ def slice_catacombs(doc):
     # The moon on the steps out: what falls through the well house's open top, seen from down the tunnel.
     doc.add("MoonOnSteps", Transform=transform((17.0, 0.5, -4.0)),
             PointLight={"Color": [0.55, 0.66, 1.0], "Intensity": 6.0, "Range": 10.0, "Flicker": 0.0, "CastShadows": True})
+    # No moon either: under a metre of ground its shadow maps (the whole manor above drawn into them every frame) cost 3 ms of
+    # the owner's GPU for nothing. The box ends 5 m before the tunnel's mouth: from there on
+    # the camera sees the manor's moonlit wall over the steps, and it would be seen to switch on.
+    doc.add("CatacombsSunless", Transform=transform((-4.5, y + 1.5, -16.0)), SunlessVolume={"HalfExtents": [15.5, 1.9, 16.2]})
     catacomb_decals(doc)
 
 

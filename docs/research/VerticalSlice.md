@@ -316,4 +316,9 @@ Ways, the watchman, loot, collision and the dark between the candles stay; what 
   long passage 78 % and 78 %, the east passage 50 % and 50 %, the tunnel 0 % and 0 %. `MissionOneTests` holds the long passage dark.
 * **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the crypt's watchman at the way
   down into the tunnel 1.10 (1.16 before), the others unchanged.
-* **Cost**: draws are the same (within 15 in every view). The GPU times before and after are not measured yet: the Mac's GPU was busy with other work.
+* **Cost** (M1 Pro, windowed at 1600 x 900, the drive's three places, GPU before and after): Medium the crypt 12.1-12.3 and 9.9 ms,
+  the ossuary 10.2 and 9.3, the tunnel 12.3 and 10.3 (limit 12); High 13.5, 12.7 and 14.4 after (limit 23). Draws: the crypt 975
+  and 784, the ossuary 304 and 159, the tunnel 1006 and 784. The relief itself added 0.3-1.5 ms; what pays for it is
+  `CatacombsSunless` (a `SunlessVolume`): the moon's shadow maps, with the whole manor drawn into them, are left out under the ground.
+  It ends 5 m before the tunnel's mouth, where the manor's moonlit wall comes into view: those last metres cost about 13 ms on Medium
+  (the garden they lead to may cost 14).

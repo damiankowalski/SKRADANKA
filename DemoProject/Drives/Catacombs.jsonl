@@ -6,6 +6,8 @@
 # (the grey blockout: 8.3-8.7), 200-285 draws; High (the target card's 23 ms of this GPU) 13.0-13.8 (10.9-12.6), 210-305.
 # Since the manor above is furnished (package 5) the crypt draws 890 and the tunnel 1015: what stands behind the ceiling is
 # drawn too (there is no occlusion culling, roadmap 17e), so those two may draw 1300. The times they must keep are the same.
+# Since the stone's relief and CatacombsSunless (no moon's shadow maps down here): Medium 9.3-10.3 ms of the GPU, High 12.7-14.4;
+# the crypt and the tunnel 784 draws, the ossuary 159.
 {"wait": 0.5}
 {"press": "F1"}
 {"expect": "ai.knock_out(scene.find('CryptWatch')); return true", "message": "the watchman is struck down"}
