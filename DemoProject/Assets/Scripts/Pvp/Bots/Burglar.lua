@@ -58,7 +58,7 @@ end
 local function torch_by(view, place)
     for i, light in ipairs(view.world.light.list) do
         if not light.switch and view.world.light:lit(i, view.lights) and light.position:distance(place.position) < TORCH_NEAR
-            and view.world:clear(light.position + vec3(0, 1.6, 0), place.position + vec3(0, 1.2, 0), light.entity) then return light, i end
+            and view.world:clear(view.world.light:flame(i, 1.6), place.position + vec3(0, 1.2, 0), light.entity) then return light, i end
     end
     return nil
 end

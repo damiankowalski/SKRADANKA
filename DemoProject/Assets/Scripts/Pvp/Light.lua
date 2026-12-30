@@ -1,9 +1,11 @@
--- The duel's lights as both ends know them: the torches and the electric lamps with their switches, by the names the scene
--- gives them (Tools/BuildDemoProject.py, build_duel_lab), and how much of their light falls on somebody.
+-- The duel's lights as both ends know them: the torches, the electric lamps with their switches, the fires in the hearths and
+-- the candles, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab), and how much of their light falls on somebody.
+local Rules = require("Scripts/Pvp/Rules")
+
 local Light = {}
 Light.__index = Light
 
-Light.MOST = 16 -- as many fit in the masks of a snapshot
+Light.MOST = 24 -- as many fit in the mask of a snapshot; the lamps, which can be smashed, are among the first 16
 
 -- Somebody is black where even the brightest thing on him (his skin is 0.3, the whites of his eyes 0.45), with a flame at its
 -- highest, would be darker than this in the picture (after Exposure). There every screen draws him as exactly black
@@ -31,13 +33,21 @@ end
 -- doors: Doors.lua's, which let light through or not.
 function Light.new(doors)
     local self = setmetatable({ list = {}, on = 0, broken = 0, doors = doors }, Light)
-    for _, kind in ipairs({ "Torch", "Lamp" }) do
+    for _, kind in ipairs({ "Torch", "Lamp", "Fire", "Candle" }) do
         for i = 1, Light.MOST do
             local entity = scene.find(kind .. i)
             if not entity then break end
             local switch = kind == "Lamp" and (scene.find("Switch" .. i) or error("the scene needs an entity called Switch" .. i)) or nil
-            self.list[#self.list + 1] = { kind = kind:lower(), entity = entity, position = entity:get_position(),
-                switch = switch, switch_position = switch and switch:get_position(), source = Light.source(entity) or error(kind .. i .. " has no light") }
+            local source = Light.source(entity) or error(kind .. i .. " has no light")
+            local hearth = kind == "Fire" or kind == "Candle"
+            if hearth and not Rules.fires then -- the one switch for them all: cold, and no light of the game's
+                stim.set_lights(entity, false)
+                if entity:has("AudioSource") then audio.stop(entity) end
+            else
+                self.list[#self.list + 1] = { kind = kind:lower(), entity = entity, position = entity:get_position(), source = source,
+                    switch = switch, switch_position = switch and switch:get_position(), glow = hearth and source:get_position() or nil,
+                    sound = entity:has("AudioSource") }
+            end
         end
     end
     if #self.list > Light.MOST then error("the scene has more than " .. Light.MOST .. " lights") end
@@ -52,13 +62,20 @@ end
 
 function Light.flat(v) return vec3(v.x, 0, v.z) end
 
+-- Where it burns: a hearth's and a candle's own height; a torch's or a lamp's by how far up it is asked for.
+function Light:flame(i, up) return self.list[i].glow or self.list[i].position + vec3(0, up, 0) end
+
 function Light:lit(i, mask) return (mask or self.on) & 1 << (i - 1) ~= 0 end
 
 -- Makes the scene's lights what the mask says.
 function Light:set(mask)
     mask = mask & self.all
     for i, light in ipairs(self.list) do
-        if self:lit(i, mask) ~= self:lit(i) then stim.set_lights(light.entity, self:lit(i, mask)) end
+        local lit = self:lit(i, mask)
+        if lit ~= self:lit(i) then
+            stim.set_lights(light.entity, lit)
+            if light.sound then audio[lit and "play" or "stop"](light.entity) end
+        end
     end
     self.on = mask
 end

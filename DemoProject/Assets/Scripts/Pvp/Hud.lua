@@ -71,7 +71,11 @@ local function light_prompt(client, position)
         return client.role == "thief" and "Putting it out" or "Lighting it"
     end
     local kind, i = client.world:light_for(position, client.role, s.lights, s.broken)
-    if kind == "torch" then return client.role == "thief" and "[hold F] put the torch out" or "[hold F] light the torch" end
+    if kind == "torch" then
+        local names = { torch = "the torch", fire = "the fire", candle = "the candles" }
+        local name = names[client.world.light.list[i].kind]
+        return client.role == "thief" and "[hold F] put " .. name .. " out" or "[hold F] light " .. name
+    end
     if kind == "switch" then return s.lights & 1 << (i - 1) ~= 0 and "[F] lamp off" or "[F] lamp on" end
     return nil
 end

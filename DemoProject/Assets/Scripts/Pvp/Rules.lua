@@ -46,6 +46,8 @@ local Rules = {
     stashes_open = 2,         -- of the four, each good for one use
     stash_time = 3,           -- seconds of standing with F held
 
+    -- The fires in the hearths and the candles; false: all of them cold and out of the game (provisional, the owner has yet to decide).
+    fires = true,
     -- Light. How long F is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp

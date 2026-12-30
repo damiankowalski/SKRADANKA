@@ -477,7 +477,7 @@ function Server:change_light(i, player, name)
     local light, bit = self.world.light, 1 << (i - 1)
     light:set(light.on ~ bit)
     player.lights = player.lights & ~bit | light.on & bit
-    self:sound(name, name == "switch" and light.list[i].switch_position or light.list[i].position + vec3(0, 1.2, 0), player.role)
+    self:sound(name, name == "switch" and light.list[i].switch_position or light:flame(i, 1.2), player.role)
     playtest.record({ type = "light", round = self.round, tick = self.tick, by = player.role, light = i, how = name, lit = light:lit(i) })
 end
 

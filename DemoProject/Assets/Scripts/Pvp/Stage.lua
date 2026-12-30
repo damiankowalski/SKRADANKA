@@ -100,7 +100,7 @@ end
 -- Does his eye fall on a light, or on something it lights, himself too?
 function Stage:sees_light(client, i)
     local light = self.world.light
-    if fog.can_see(light.list[i].position + vec3(0, 1.7, 0)) then return true end
+    if fog.can_see(light:flame(i, 1.7)) then return true end
     if client.state and light:alone(i, client.state.position + vec3(0, 1, 0)) > 1 then return true end
     for _, at in ipairs(light:places(i)) do
         if fog.can_see(at) then return true end

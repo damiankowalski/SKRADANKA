@@ -59,7 +59,8 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
-* **Light.** Seven torches and five electric lamps; what they do not reach, straight or off the walls, is black. F held for 2 s beside a torch: the thief puts it out
+* **Light.** Seven torches, five electric lamps, three fires in hearths and four candle clusters; what they do not reach, straight or off the walls, is black.
+  The fires and the candles are provisional: `fires = false` in `Rules.lua` turns them all off, on both ends. F held for 2 s beside a torch, a fire or a candle: the thief puts it out
   (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. F at a wall switch turns its lamp off or on, for
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
@@ -173,8 +174,11 @@ the scripts of that commit and with today's, and compares every frame to the las
   character's eye falls on it, though the message came before.
 * **The rooms** wear the manor's and the tavern's walls, floors, beams, doors and furniture (PropGen's `duel` and `duel_stone`). What is drawn collides
   with nothing: plain boxes do. What stands along the walls (`DUEL_ALONG` in `Tools/BuildDemoProject.py`: a hearth, bookcases, a wardrobe, casks,
-  benches) has a box of its own; the generator refuses a piece that stands in a doorway, before a target, a stash, an exit, a switch or a
+  benches) and in the middle (`DUEL_ISLANDS`: a feast table, display cases, a fountain, a still, pews) has a box of its own; the generator refuses a piece that stands in a doorway, before a target, a stash, an exit, a switch or a
   lamp, or leaves less than 0.95 m between it and a table or a cover.
+* **Every room is its own**: from 2.8 m high (cellar) to 4.2 m (chapel; `HEIGHTS` in PropGen's `duel`), with its own walls and beams and one thing
+  to know it by: the globe, the laid table under the chandelier, the display cases, the kitchen's hearth, the fountain, the swords on the wall, the
+  still, the fireplace by the entry, the sarcophagus.
 * **The moon** comes in at seven of the eleven windows (`DUEL_MOON`), a cold spot light with a shadow map, as over the manor's floors. It is
   light like any other to the gauge, the blackness, the bots and the server, and nobody can put it out: with every flame and bulb out, 93% of the
   floor is black. The library's is the weakest, since it stands by a target. Every pane shows the night sky, so whoever passes one stands out
@@ -198,8 +202,10 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **Blood** is told of when it lies in light, in view and within 25 m. **Sounds**: below.
 * **Blows** do not depend on any of this: the server keeps both players' places itself.
 
-The map's ways from the starts and exits to the targets and on to the stashes are 22% in the black on average, 4 to 74% each (47% before light came
-off the walls, at the owner's wish for more of it), and 43% in the black or the half-dark, where the gauge is at most dim red.
+The map's shortest ways from the starts and exits to the targets and on to the stashes are 21% in the black on average, 5 to 74% each (47% before light came
+off the walls, at the owner's wish for more of it), and 44% in the black or the half-dark, where the gauge is at most dim red. On the darkest sensible
+ways (a lit metre counting as four) he is in the light for 629 m of 983 m, all 21 together: as much as before the fires and candles were lit (637 of 1018).
+Around each target 13 to 17 of 22 places are black.
 
 ## Blows and the delay
 

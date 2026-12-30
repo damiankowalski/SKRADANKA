@@ -10,7 +10,7 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 11, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 12, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -43,7 +43,7 @@ local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (w
 -- ack, margin, x y z, fall speed, height, lean, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
 -- to %, pace %, without senses until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows
-local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I2I2Bc" .. Protocol.DOORS .. "I4i1ffffffI2i2fBI4I4BBI4" .. "BfffffI2BB"
+local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I2Bc" .. Protocol.DOORS .. "I4i1ffffffI2i2fBI4I4BBI4" .. "BfffffI2BB"
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255).
 local PRIVATE_FORMAT = "<BBBBBBI2B"

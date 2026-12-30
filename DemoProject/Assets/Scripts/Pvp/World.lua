@@ -144,7 +144,7 @@ function World:light_for(position, role, lights, broken)
         local bit = 1 << (i - 1)
         local usable = light.switch and broken & bit == 0 or not light.switch and (lights & bit ~= 0) == (role == "thief")
         if usable then
-            local place = { position = light.switch and light.switch_position - vec3(0, 0.35, 0) or light.position + vec3(0, 0.6, 0),
+            local place = { position = light.switch and light.switch_position - vec3(0, 0.35, 0) or self.light:flame(i, 0.95) - vec3(0, 0.35, 0),
                 entity = light.switch or light.entity }
             local distance = Light.flat(place.position - position):length()
             if distance < nearest and distance <= Rules.use_reach and self:reaches(position, place) then

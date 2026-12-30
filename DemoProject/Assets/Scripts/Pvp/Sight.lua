@@ -84,8 +84,8 @@ function Sight:before_a_light(from, to)
         local along = length > 0.01 and (middle - eye):dot(way) / length or 0
         return along > 0 and along < length and (eye + way * (along / length)):distance(middle) < wide
     end
-    for i, light in ipairs(self.light.list) do
-        if self.light:lit(i) and before(light.position + vec3(0, 1.5, 0), 1.2) then return true end
+    for i = 1, #self.light.list do
+        if self.light:lit(i) and before(self.light:flame(i, 1.5), 1.2) then return true end
     end
     for _, window in ipairs(self.world.windows) do
         if before(window.position, 1.2 + PANE) and self:pane(eye, window) then return true end
@@ -135,7 +135,7 @@ end
 function Sight:notices(player, i)
     local light = self.light.list[i]
     for _, from in ipairs(self:steps_from(eye_of(player.state))) do
-        if self.world:clear(from, light.position + vec3(0, 1.7, 0), light.entity) then return true end
+        if self.world:clear(from, self.light:flame(i, 1.7), light.entity) then return true end
         for _, at in ipairs(self.light:places(i)) do
             if self.world:clear(from, at) then return true end
         end

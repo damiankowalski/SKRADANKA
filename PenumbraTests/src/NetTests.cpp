@@ -1649,7 +1649,7 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
 			match() night() -- what a light shows is judged against the black
 			local light = d.world.light
-			assert(#light.list == 12 and light.on == light.all and s.players.guard.lights == light.all)
+			assert(#light.list == 19 and light.on == light.all and s.players.guard.lights == light.all)
 			local torch, lamp = 3, 7 + 4 -- by the hall's west wall; the entry's lamp, its switch across the wall's end
 			assert(light.list[torch].kind == 'torch' and light.list[lamp].kind == 'lamp')
 			local at, plate = light.list[torch].position, light.list[lamp].switch_position
@@ -1694,6 +1694,62 @@ TEST_SUITE("Net")
 			-- A new round: all as it was.
 			s:start_round()
 			assert(light.on == light.all and s.broken == 0 and s.players.guard.lights == light.all and s.players.guard.broken == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The fires in the hearths and the candles are lights like the torches, and one rule turns them all off")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step(); // the navmesh is there from the first frame
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match() night()
+			local light, kinds_of = d.world.light, {}
+			for i, one in ipairs(light.list) do
+				kinds_of[one.kind] = (kinds_of[one.kind] or 0) + 1
+				if one.glow then
+					-- From somewhere on the floor beside it both ends reach it, each in his way, and nobody is told before he could see it.
+					local spot = nil
+					for a = 0, 330, 30 do
+						for _, far in ipairs({ 0.5, 0.9, 1.2, 1.5 }) do
+							local p = one.glow + vec3(math.cos(math.rad(a)) * far, 0, math.sin(math.rad(a)) * far)
+							local c = nav.closest_point(vec3(p.x, 0, p.z), 0.1)
+							local kind, which = d.world:light_for(vec3(p.x, 0, p.z), 'thief', light.all, 0)
+							if c and c.y < 0.3 and kind == 'torch' and which == i then spot = spot or p end
+						end
+					end
+					assert(spot, one.kind .. ' ' .. i .. ' is out of reach')
+					local far = spot.x < 0 and 20 or -20
+					put('guard', far, spot.z > 0 and -7 or 7) put('thief', spot.x, spot.z)
+					ticks(125, 0, P.USE)
+					assert(not light:lit(i) and not light:lit(i, last(2).lights), one.kind .. ' ' .. i .. ' still burns')
+					assert(light:lit(i, last(1).lights), 'the guard knows of it from the other end of the map')
+					put('thief', far, -7) put('guard', spot.x, spot.z) ticks(14)
+					assert(not light:lit(i, last(1).lights))
+					ticks(125, P.USE) assert(light:lit(i) and light:lit(i, last(1).lights), 'the guard lights it again')
+				end
+			end
+			assert(kinds_of.torch == 7 and kinds_of.lamp == 5 and kinds_of.fire == 3 and kinds_of.candle == 4)
+			beside = {} -- and how light it is before each hearth and by each candle, seen from the next frame on
+			for _, one in ipairs(light.list) do if one.glow then beside[#beside + 1] = one.glow + one.entity:forward() * 0.6 end end
+			function around() local sum = {} for i, p in ipairs(beside) do sum[i] = ai.luminance(p) end return sum end
+			return 'fine')") == "\"fine\"");
+		duel.Step();
+		CHECK(duel.Lua("burning = around() local light = scene.find('Duel'):script().world.light light:set(light.all & 0xfff) return 0") == "0");
+		duel.Step();
+		CHECK(duel.Lua("for i, now in ipairs(around()) do assert(now < burning[i] * 0.7, i .. ': ' .. now .. ' of ' .. burning[i]) end return 'darker'") == "\"darker\"");
+		CHECK(duel.Lua(R"(
+			local d = scene.find('Duel'):script()
+			local light = d.world.light
+			light:set(light.all)
+			-- Off: they are cold and no lights of the game's.
+			local Rules, Light = require('Scripts/Pvp/Rules'), require('Scripts/Pvp/Light')
+			Rules.fires = false
+			local without = Light.new(d.world.doors)
+			Rules.fires = true
+			assert(#without.list == 12)
+			for _, one in ipairs(light.list) do assert(one.source:get('PointLight').Enabled == (one.glow == nil), one.kind) end
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
@@ -1851,11 +1907,11 @@ TEST_SUITE("Net")
 			end
 			local often, seldom = walk('thief', R.run_speed, tall, 1 / 60, -1, 5), walk('thief', R.run_speed, tall, 1 / 20, -1, 5)
 			assert(math.abs(often - seldom) <= 1, often .. ' ' .. seldom)
-			local _, carpet, soft = walk('thief', R.walk_speed, tall, 1 / 60, -17, -12.8)
+			local _, carpet, soft = walk('thief', R.walk_speed, tall, 1 / 60, -13.2, -13.8)
 			local _, metal, grate = walk('thief', R.walk_speed, tall, 1 / 60, 11.8, 0)
 			assert(soft == 'Carpet' and carpet == 1 and grate == 'Metal' and metal == 5.5, tostring(carpet) .. ' ' .. tostring(metal))
 			-- On a carpet a crouched thief makes no sound at all; and somebody put elsewhere has not walked there.
-			assert(walk('thief', R.crouch_speed, low, 1 / 60, -17, -12.8) == 0)
+			assert(walk('thief', R.crouch_speed, low, 1 / 60, -13.2, -13.8) == 0)
 			local steps = Steps.new(d.world.entities.thief, 'thief')
 			steps:update({ position = vec3(0, 0, 5), height = tall }, 1 / 60)
 			assert(steps:update({ position = vec3(5, 0, 5), height = tall }, 1 / 60) == nil)
@@ -2181,25 +2237,34 @@ TEST_SUITE("Net")
 			end
 			-- A part of each, so that a walk through the map turns the gauge up and down.
 			return black > #all * 0.1 and black < #all * 0.4 and half > #all * 0.25 and bright > #all * 0.2 or black .. ' ' .. half .. ' ' .. bright .. ' of ' .. #all)") == "true");
-		// The treasury's lamp shows in the guardroom beyond the open door, more of it than when that is shut; put out, it takes that light along.
+		// The treasury's lamp alone shows in the guardroom beyond the open door, more of it than when that is shut.
 		CHECK(duel.Lua(R"(
 			D = W.doors
 			while not D:prepare() do end
-			lit = function() local n = 0 for _, p in ipairs(all) do if L:brightness(p, 1.8) > 1 then n = n + 1 end end return n end
-			shut_lit, shut_all = lit(), {}
-			for i, p in ipairs(all) do shut_all[i] = L:brightness(p, 1.8) end
+			L:set(1 << 8)
+			beyond = {} -- the guardroom's floor before the treasury's door
+			for x = 14, 20, 0.5 do for z = -4.5, -1, 0.5 do beyond[#beyond + 1] = vec3(x, 0, z) end end
+			return #D.list)") == "6");
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		CHECK(duel.Lua(R"(
+			shut = {}
+			for i, p in ipairs(beyond) do shut[i] = L:brightness(p, 1.8) end
 			local open = D.all_shut
 			for i = 1, #D.list do open = D:work(open, i, D.list[i].centre - D.list[i].facing) end
 			for i = 1, 40 do open = D:step(open, {}) end
 			D:pose(open) D:light()
-			return #D.list)") == "6");
+			return 0)") == "0");
 		for (int i = 0; i < 3; i++)
 			duel.Step();
 		{
-			const std::string more = duel.Lua("local n = 0 for i, p in ipairs(all) do if L:brightness(p, 1.8) > 1.3 * math.max(shut_all[i], 1) then n = n + 1 end end return n >= 4 and lit() > shut_lit and 'more' or n");
-			MESSAGE("places not black, all doors shut: " << duel.Lua("return shut_lit .. ' of ' .. #all") << ", all open: " << duel.Lua("return lit()"));
+			const std::string more = duel.Lua("local n = 0 for i, p in ipairs(beyond) do if L:brightness(p, 1.8) > 1.2 * shut[i] then n = n + 1 end end return n >= 10 and 'more' or n");
 			CHECK(more == "\"more\"");
 		}
+		CHECK(duel.Lua("L:set(L.all) return 0") == "0");
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		// Put out, it takes that light along.
 		CHECK(duel.Lua("before = {} for i, p in ipairs(all) do before[i] = L:brightness(p, 1.8) end L:set(L.all & ~(1 << 8)) return L.list[9].kind") == "\"lamp\"");
 		for (int i = 0; i < 3; i++)
 			duel.Step();
