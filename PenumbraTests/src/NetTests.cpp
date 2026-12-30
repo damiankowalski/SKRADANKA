@@ -952,7 +952,7 @@ TEST_SUITE("Net")
 			assert(#kinds('sound', 1) == 1 and P.decode_sound(kinds('sound', 1)[1]).name:sub(1, 4) == 'step', 'landing: ' .. #kinds('sound', 1))
 			local function loudest(buttons)
 				local steps, most = Steps.new(d.world.entities.thief, 'thief'), 0
-				put('thief', -5, 4.6, 270) ticks(10)
+				put('thief', -5, 3.9, 270) ticks(10)
 				for i = 1, 90 do
 					ticks(1, 0, buttons | (i % 50 == 20 and P.JUMP or 0))
 					local _, loudness = steps:update(s.players.thief.state, 1 / 60)
@@ -999,7 +999,7 @@ TEST_SUITE("Net")
 			assert(s.players.thief.state.position.y > 0.5)
 			ticks(1, P.STRIKE)
 			assert(s.thief.wounds == 1, 'jumped over the blade')
-			put('thief', -5, 4.6, 270) -- with room to run
+			put('thief', -5, 3.9, 270) -- with room to run
 			for i = 1, 200 do ticks(1, 0, P.FORWARD | P.RUN | (i % 55 == 0 and P.JUMP or 0)) end
 			assert(#s.marks >= 3, #s.marks .. ' marks')
 			for i = 2, #s.marks do assert(s.marks[i].y < 0.3, 'blood in the air: ' .. s.marks[i].y) end
@@ -1753,6 +1753,25 @@ TEST_SUITE("Net")
 			assert(T.last(2).rival ~= nil, 'the guard is told of by a free line alone')
 			T.put('thief', 0, 1.5) T.ticks(4)
 			assert(T.last(1).rival ~= nil, 'three metres away he is always told of')
+			-- Before a pane with the night in it he stands out, however black he is; a window behind a wall gives nobody away.
+			local eye, before, behind = s.players.guard, 0, 0
+			for _, window in ipairs(W.windows) do
+				local inward = vec3(-window.along.z, 0, window.along.x)
+				if (window.position + inward * 3 - window.position):dot(window.position) > 0 then inward = -inward end
+				local function floor(far) local p = window.position + inward * far return vec3(p.x, 0, p.z) end
+				local at, from = floor(1), floor(6)
+				if W:clear(from + vec3(0, 1.65, 0), window.position) then
+					T.put('thief', at.x, at.z) T.put('guard', from.x, from.z)
+					assert(s.sight:before_a_light(eye, s.players.thief), 'not before the window at ' .. tostring(window.position))
+					before = before + 1
+				end
+				assert(not s.sight:pane(floor(-3) + vec3(0, 1.65, 0), window), 'a pane seen from out of doors')
+				for _, other in ipairs(T.dark) do
+					local seen = other + vec3(0, 1.65, 0)
+					if not W:clear(seen, window.position) and not s.sight:pane(seen, window) then behind = behind + 1 end
+				end
+			end
+			assert(before >= 6 and behind > 0, before .. ' windows, ' .. behind .. ' places behind walls')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
@@ -2192,6 +2211,26 @@ TEST_SUITE("Net")
 			end
 			return other >= 4 or other)") == "true");
 		CHECK(duel.Lua("L:set(0) return 0") == "0");
+		for (int i = 0; i < 3; i++)
+			duel.Step();
+		// Every flame and bulb out: only the moon is left, in the rooms whose windows it comes through, and it leaves most of them black.
+		CHECK(duel.Lua(R"(
+			local rooms, lit = {}, 0
+			for i = 1, 99 do
+				local moon = scene.find('Moon' .. i)
+				if not moon then break end
+				rooms[W:room_at(moon:get_position())] = 0
+			end
+			for _, p in ipairs(all) do
+				if L:brightness(p, 1.8) > 1 then
+					local room = W:room_at(p)
+					assert(rooms[room], 'the moon shines in at no window here: ' .. tostring(p))
+					rooms[room], lit = rooms[room] + 1, lit + 1
+				end
+			end
+			for room, n in pairs(rooms) do assert(n > 0, 'no moonlight in the ' .. room) end
+			return lit < #all * 0.2 or lit .. ' of ' .. #all)") == "true");
+		CHECK(duel.Lua("for i = 1, 99 do local moon = scene.find('Moon' .. i) if not moon then break end moon:set('SpotLight', { Enabled = false }) end return 0") == "0");
 		for (int i = 0; i < 3; i++)
 			duel.Step();
 		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");

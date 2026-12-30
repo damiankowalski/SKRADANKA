@@ -1261,6 +1261,83 @@ def duel_picture(doc, picture, position, yaw):
     doc.entities[first:] = [e for e in doc.entities[first:] if "BoxCollider" not in e["Components"]]
 
 
+# The duel's moon: which window, how strong. As over the manor's floors (GROUND_MOON), but with shadows: nobody can put it out.
+DUEL_MOON = (("x", -22.0, -10.5, 36.0), ("z", -16.0, -0.5, 72.0), ("z", -16.0, 13.5, 64.0), ("x", -22.0, 3.4, 64.0), ("x", 22.0, 1.0, 68.0),
+             ("z", 16.0, 2.5, 48.0), ("z", 16.0, 11.5, 68.0))
+# What stands along the duel's walls: room, wall, the middle along it, model, the colour it gives back, and whether its long side
+# runs along the wall though the model's front is a short one. Bodies, light and eyes meet a box of its size.
+DUEL_ALONG = (
+    ("Library", "west", -13.0, ("library", "case_c"), "books"), ("Library", "north", -11.4, ("library", "case_a"), "books"),
+    ("Library", "south", -12.0, ("furnishing", "chamber_fireplace"), "ashlar"), ("Library", "south", -9.4, ("library", "globe"), "wood"),
+    ("Library", "west", -8.5, ("library", "reading_desk"), "wood"), ("Library", "south", -14.3, ("library", "wing_chair"), "carpet_red"),
+    ("Library", "north", -15.4, ("chest", "dowry"), "wood"),
+    ("Hall", "north", -3.7, ("furnishing", "sideboard"), "wood_ebony"), ("Hall", "west", -8.9, ("furnishing", "settee"), "carpet_red"),
+    ("Hall", "east", -12.6, ("furnishing", "fireplace"), "ashlar"), ("Hall", "south", 0.8, ("bench", "long"), "wood"),
+    ("Hall", "south", -5.6, ("planter", "tub"), "leaves"), ("Hall", "north", 1.4, ("chair", "library"), "wood"),
+    ("Treasury", "north", 17.3, ("library", "case_b"), "books"), ("Treasury", "north", 11.1, ("furnishing", "cabinet"), "wood_ebony"),
+    ("Treasury", "east", -11.8, ("furnishing", "wardrobe"), "wood_dark"), ("Treasury", "south", 9.6, ("chest", "dowry"), "wood"),
+    ("Treasury", "south", 11.9, ("library", "wing_chair"), "carpet_red"), ("Treasury", "south", 19.3, ("chest", "travel"), "wood"),
+    ("Treasury", "west", -12.9, ("furnishing", "nightstand"), "wood_ebony"),
+    ("Kitchen", "north", -12.0, ("furnishing", "hearth"), "wood_dark"), ("Kitchen", "north", -9.3, ("shelf", "kitchen"), "wood"),
+    ("Kitchen", "west", -2.9, ("barrel", "wine"), "wood"), ("Kitchen", "west", -2.1, ("barrel", "wine"), "wood"),
+    ("Kitchen", "south", -15.6, ("shelf", "cellar"), "wood"), ("Kitchen", "south", -17.3, ("barrel", "water"), "wood"),
+    ("Kitchen", "south", -18.1, ("sack", "grain"), "linen"), ("Kitchen", "north", -14.4, ("basket", "laundry"), "wood"),
+    ("Courtyard", "north", 0.5, ("bench", "long"), "wood"), ("Courtyard", "north", -1.3, ("planter", "tub"), "leaves"),
+    ("Courtyard", "north", 2.3, ("planter", "tub"), "leaves"), ("Courtyard", "south", -2.4, ("bench", "long"), "wood"),
+    ("Courtyard", "south", -4.3, ("planter", "tub"), "leaves"), ("Courtyard", "east", 4.4, ("barrel", "water"), "wood"),
+    ("Courtyard", "south", 0.3, ("planter", "tub"), "leaves"), ("Courtyard", "west", -4.9, ("planter", "pot"), "leaves"),
+    ("Guardroom", "north", 13.3, ("stove", "box"), "wood_dark"), ("Guardroom", "north", 11.2, ("bench", "long"), "wood"),
+    ("Guardroom", "north", 19.5, ("bed", "plain"), "linen", True), ("Guardroom", "south", 17.0, ("furnishing", "wardrobe"), "wood_dark"),
+    ("Guardroom", "south", 19.2, ("chest", "travel"), "wood"), ("Guardroom", "south", 9.6, ("shelf", "cellar"), "wood"),
+    ("Guardroom", "south", 15.2, ("chair", "plain"), "wood"),
+    ("Cellar", "west", 7.0, ("barrel", "wine"), "wood"), ("Cellar", "west", 7.8, ("barrel", "wine"), "wood"), ("Cellar", "west", 8.6, ("barrel", "wine"), "wood"),
+    ("Cellar", "south", -17.4, ("cask", "great"), "wood"), ("Cellar", "south", -15.7, ("cask", "great"), "wood"),
+    ("Cellar", "north", -17.6, ("wine_rack", "wall"), "wood"), ("Cellar", "north", -16.0, ("wine_rack", "wall"), "wood"),
+    ("Cellar", "east", 9.2, ("shelf", "cellar"), "wood"), ("Cellar", "west", 11.6, ("crate", "large"), "wood"), ("Cellar", "west", 12.5, ("crate", "banded"), "wood"),
+    ("Entry", "north", -0.6, ("furnishing", "fireplace"), "ashlar"), ("Entry", "west", 9.4, ("furnishing", "settee"), "carpet_red"),
+    ("Entry", "east", 12.5, ("chest", "dowry"), "wood"), ("Entry", "south", -0.6, ("bench", "long"), "wood"),
+    ("Entry", "south", -2.6, ("furnishing", "coat_stand"), "wood_dark"), ("Entry", "north", -5.0, ("planter", "tub"), "leaves"),
+    ("Chapel", "south", 14.6, ("masonry", "sarcophagus"), "ashlar", True), ("Chapel", "west", 11.6, ("bench", "long"), "wood"),
+    ("Chapel", "west", 14.0, ("bench", "short"), "wood"), ("Chapel", "north", 17.6, ("bench", "long"), "wood"),
+    ("Chapel", "east", 8.8, ("library", "reading_desk"), "wood"), ("Chapel", "north", 9.6, ("furnishing", "cabinet"), "wood_ebony"),
+    ("Chapel", "east", 12.6, ("planter", "pot"), "leaves"))
+
+
+def duel_along(doc, keep, blocks):
+    """Stands DUEL_ALONG's furniture against the walls. `keep`: ((x, z), metres) that stay free; `blocks`: what
+    stands in the rooms, (x, z, width, depth), to be walked round. Returns the tops by number."""
+    tops, taken = [], []
+    for i, (room, wall, along, model, albedo, *turned) in enumerate(DUEL_ALONG, 1):
+        low, high = (prop_provenance(*model)["bounds"][k] for k in ("min", "max"))
+        wide, tall, deep = (high[k] - low[k] for k in range(3))
+        yaw = {"south": 0.0, "north": 180.0, "west": -90.0, "east": 90.0}[wall]
+        if turned:
+            wide, deep, yaw = deep, wide, yaw + 90.0
+        x0, z0, x1, z1 = duel.rect(room)
+        out = 0.2 + 0.055 + deep / 2  # clear of the skirting and the stones
+        x, z = {"south": (along, z1 - out), "north": (along, z0 + out), "west": (x0 + out, along), "east": (x1 - out, along)}[wall]
+        across_x = wall in ("south", "north")
+        w, d = (wide, deep) if across_x else (deep, wide)
+        for (px, pz), free in keep:
+            gap = math.hypot(max(abs(px - x) - w / 2, 0.0), max(abs(pz - z) - d / 2, 0.0))
+            assert gap >= free, f"{model} in the {room} stands {gap:.2f} m from ({px}, {pz}), not {free}"
+        for ox, oz, ow, od in taken:
+            assert abs(ox - x) >= (ow + w) / 2 - 0.01 or abs(oz - z) >= (od + d) / 2 - 0.01, f"{model} in the {room} stands in another piece"
+        for bx, bz, bw, bd in blocks:
+            gap = math.hypot(max(abs(bx - x) - (bw + w) / 2, 0.0), max(abs(bz - z) - (bd + d) / 2, 0.0))
+            assert gap >= 0.95, f"only {gap:.2f} m between {model} in the {room} and what stands at ({bx}, {bz})"
+        taken.append((x, z, w, d))
+        stop = min(tall, duel.CLEAR) if tall < 1.3 else max(min(tall, duel.CLEAR), 2.3)  # what is not low cannot be jumped on from what is
+        doc.add(f"Along{i}", Transform=transform((round(x, 3), round(stop / 2, 3), round(z, 3)), scale=(round(w, 3), round(stop, 3), round(d, 3))),
+                Material=material({**DUEL_ALBEDO, "wood_dark": (0.05, 0.045, 0.04)}.get(albedo, (0.1, 0.07, 0.04)), roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+        centre = [(low[k] + high[k]) / 2 for k in range(3)]
+        a = math.radians(yaw)
+        mesh_only(doc, f"Along{i}Look", model, (round(x - centre[0] * math.cos(a) - centre[2] * math.sin(a), 3), round(-low[1], 3),
+                                                round(z + centre[0] * math.sin(a) - centre[2] * math.cos(a), 3)), yaw)
+        tops.append((room, model, x, z, tall, yaw))
+    return tops
+
+
 def build_duel_lab():
     """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
     neighbours joined by a doorway that does not face the next one, six of them with a door. Only the torches and the lamps give light, straight and
@@ -1323,8 +1400,9 @@ def build_duel_lab():
             position = (at, (low + top) / 2, along) if axis == "x" else (along, (low + top) / 2, at)
             size = (thick / 2, top - low, b - a) if axis == "x" else (b - a, top - low, thick / 2)
             solid(f"{name}_{'ab'[side > 0]}", position, size, wall_colour(room) if room else MANOR_ALBEDO["front_rubble"])
-        # What casts the wall's shadow: the drawn rooms are seen from inside only. A hair inside its faces.
-        wide, tall, a, b = thick - 0.1, top - low - 0.02, a + 0.01, b - 0.01
+        # What casts the wall's shadow: the drawn rooms are seen from inside only. Behind
+        # the windows' panes.
+        wide, tall, a, b = thick - 0.24, top - low - 0.02, a + 0.01, b - 0.01
         doc.add(f"{name}Shade", Transform=transform((line, (low + top) / 2, (a + b) / 2) if axis == "x" else ((a + b) / 2, (low + top) / 2, line),
                                                        scale=(wide, tall, round(b - a, 4)) if axis == "x" else (round(b - a, 4), tall, wide)),
                 Mesh={"Mesh": "builtin:cube"}, Material=material((0.02, 0.018, 0.016), roughness=1.0))
@@ -1401,6 +1479,19 @@ def build_duel_lab():
         doc.add("Spark", plate, Transform=transform((0, 0.075, -0.025), scale=(0.02, 0.02, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
                 Material=material((1.0, 0.5, 0.2), emissive=0.2, emissive_color=(1.0, 0.5, 0.2)))
 
+    # The moon through some of the windows; every pane shows the night, and stands out behind whoever passes it (Sight.lua: Window1..).
+    top = manor.WINDOW[2] + manor.WINDOW[1]
+    for i, (axis, line, along) in enumerate(duel.WINDOWS, 1):
+        at = round(line - math.copysign(thick / 2 + 0.05, line), 3)  # just inside: the wall's collider is solid behind the pane
+        doc.add(f"Window{i}", Transform=transform((at, manor.WINDOW[2] + manor.WINDOW[1] / 2, along) if axis == "x" else (along, manor.WINDOW[2] + manor.WINDOW[1] / 2, at),
+                                                   (0, 90.0 if axis == "x" else 0.0, 0)))
+    for i, (axis, line, along, strength) in enumerate(DUEL_MOON, 1):
+        assert (axis, line, along) in duel.WINDOWS, f"no window for moon {i}"
+        at = round(line - math.copysign(thick / 2 + 0.06, line), 3)
+        yaw = (90.0 if line > 0 else -90.0) if axis == "x" else (0.0 if line > 0 else 180.0)
+        doc.add(f"Moon{i}", Transform=transform((at, top - 0.1, along) if axis == "x" else (along, top - 0.1, at), (-52, yaw, 0)),
+                SpotLight={"Color": UPPER_MOON["Color"], "Intensity": strength, "Range": 6.0, "InnerAngle": 12.0, "OuterAngle": 34.0, "CastShadows": True})
+
     # Faint landmarks, so that the dark can be walked: a small brass stud low on either side of every doorway, on both faces of the
     # wall, that catches a little light of its own. They light nothing.
     for i, (x, z, along_x, wide) in enumerate(doorways):
@@ -1428,9 +1519,10 @@ def build_duel_lab():
         doc.add(f"Exit{i + 1}", Transform=transform((21.0, 0, z) if yaw else (x, 0, 15.0)))
 
     # On the walls and the floors: what tells one room from another. Nothing to bump into.
-    for picture, position, yaw in (("ancestor_founder", (-17.0, 1.4, -5.7), 0.0), ("town_map", (-7.7, 1.4, -8.4), 90.0), ("mayor_portrait", (7.7, 1.45, -13.0), -90.0),
+    for picture, position, yaw in (("ancestor_founder", (-20.2, 1.4, -5.7), 0.0), ("town_map", (-7.7, 1.4, -8.4), 90.0), ("mayor_portrait", (7.7, 1.45, -13.0), -90.0),
                                    ("heron_river", (11.0, 1.4, -5.7), 0.0), ("ancestor_lady", (21.8, 1.4, -6.8), 90.0), ("manor_vineyard", (-7.3, 1.45, 8.0), -90.0),
                                    ("feast_still_life", (7.3, 1.45, 12.5), 90.0), ("town_map", (7.7, 1.4, -1.5), -90.0)):
+        assert all(math.dist(position[::2], way[:2]) > way[3] / 2 + 0.6 for way in doorways), f"{picture} hangs in a doorway"
         duel_picture(doc, picture, position, yaw)
     # Curtains at the windows of the rooms with panelling; ivy, straw and herbs where they belong.
     reach = thick / 2 + 0.09
@@ -1483,6 +1575,20 @@ def build_duel_lab():
                                        (6.5, 15.0), (-6.5, 7.0), (9.0, 15.0), (21.0, 7.0))]
     for i, position in enumerate(spots):
         doc.add(f"LootSpot{i + 1}", Transform=transform(position))
+
+    # Furniture along the walls, out of the way of everything that is used or walked through.
+    keep = [((x, z), wide / 2 + 0.35) for x, z, _, wide in doorways] + [(spot[::2], 0.45) for spot in spots if spot[1] == 0.0]
+    keep += [((x, z), 0.45) for x, z, _ in DUEL_TORCHES] + [((x, z), 0.45) for x, z, *_ in DUEL_LAMPS] + [((sx, sz), 0.5) for *_, sx, sz, _ in DUEL_LAMPS]
+    keep += [((-21.3, 0.0), 0.9), ((21.3, 4.0), 0.9), ((-21.3, 14.4), 0.9), ((6.0, -15.4), 0.9), ((-5.0, 15.0), 1.1), ((21.0, -3.0), 0.8),
+             ((-20.0, -14.0), 0.9), ((19.5, -13.5), 0.9), ((19.5, 13.5), 0.9), ((0.0, -13.5), 0.8), ((4.5, 13.5), 0.8)]
+    blocks = [(x, z, w, d) for x, z, w, _, d in tables + tuple(place for place, _ in covers)] + [(x, z, 1.2, 1.2) for x, z in ((3.0, -11.0), (-3.0, -1.0), (3.0, 1.2), (1.5, 9.0))]
+    dressed = {"sideboard": (("candlestick", "table", -1.6, 0), ("pottery", "jug", -0.9, 40), ("bottle", "wine", -0.2, 0), ("bottle", "wine", 0.0, 90), ("food", "ham", 0.7, 20), ("candlestick", "table", 1.6, 0)),
+               "cabinet": (("pottery", "storage_jar", -0.5, 0), ("book", "stack", 0.4, 20)), "hearth": (), "barrel": (), "dowry": (("cloth", "blanket_folded", 0.2, 5),),
+               "nightstand": (("candle", "chamberstick", 0.0, 0),), "sarcophagus": (("candle", "cluster", 0.0, 0),), "great": (), "travel": (("sack", "flour", 0.0, 90),)}
+    for i, (room, (family, variant), x, z, tall, yaw) in enumerate(duel_along(doc, keep, blocks)):
+        for k, (what, kind, aside, turn) in enumerate(dressed.get(variant, ())):
+            a = math.radians(yaw)
+            mesh_only(doc, f"Along{i + 1}Top{k + 1}", (what, kind), (round(x + aside * math.cos(a), 3), round(tall, 3), round(z - aside * math.sin(a), 3)), yaw + turn, shadows=False)
 
     for name, x, z, yaw, character in (("Guard", 0, -13.5, 180, WATCHMAN), ("Thief", 4.5, 13.5, 0, THIEF)):
         doc.add(f"Spawn{name}", Transform=transform((x, 0, z), (0, yaw, 0)))

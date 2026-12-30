@@ -16,6 +16,7 @@ local ASIDE, BROAD = 0.5, 0.35 -- metres: the eyes' way to either side (the came
 local CONTRAST = 0.04      -- of the engine's model; its own guards need 0.1 at the least
 local HOLD = 0.3           -- seconds he is told of after he was last to be seen
 local STEP_IN = 2.5        -- metres: a light's change is told this far before it can be seen
+local PANE = 0.95          -- metres from a window's middle to its corner
 local FAST = 12            -- m/s: nobody walks that; he was put somewhere else
 
 function Sight.new(world)
@@ -64,17 +65,30 @@ function Sight:line(from, to)
     return false
 end
 
--- Does he stand between the eye and a flame or a bulb that burns? The engine's check knows only the wall behind it.
+-- Is any of a window's pane to be seen from there, its middle or its sides? The wall is solid behind it.
+function Sight:pane(eye, window)
+    for _, aside in ipairs({ 0, 0.5, -0.5 }) do
+        if self.world:clear(eye, window.position + window.along * aside) then return true end
+    end
+    return false
+end
+
+-- Does he stand between the eye and a flame or a bulb that burns, or a window with the night sky in it? The engine's check
+-- knows only the wall behind him.
 function Sight:before_a_light(from, to)
     local eye = eye_of(from.state)
     local middle = to.state.position + vec3(0, to.state.height / 2, 0) + Move.aside(to.state) / 2
+    local function before(at, wide)
+        local way = at - eye
+        local length = way:length()
+        local along = length > 0.01 and (middle - eye):dot(way) / length or 0
+        return along > 0 and along < length and (eye + way * (along / length)):distance(middle) < wide
+    end
     for i, light in ipairs(self.light.list) do
-        if self.light:lit(i) then
-            local way = light.position + vec3(0, 1.5, 0) - eye
-            local length = way:length()
-            local along = length > 0.01 and (middle - eye):dot(way) / length or 0
-            if along > 0 and along < length and (eye + way * (along / length)):distance(middle) < 1.2 then return true end
-        end
+        if self.light:lit(i) and before(light.position + vec3(0, 1.5, 0), 1.2) then return true end
+    end
+    for _, window in ipairs(self.world.windows) do
+        if before(window.position, 1.2 + PANE) and self:pane(eye, window) then return true end
     end
     return false
 end

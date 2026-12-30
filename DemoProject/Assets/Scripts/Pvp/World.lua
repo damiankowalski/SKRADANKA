@@ -54,6 +54,8 @@ function World.new()
     world.rooms = places("Room", #World.ROOMS)
     for i, room in ipairs(world.rooms) do room.name = World.ROOMS[i] end
     world.doorways = places("Doorway")
+    world.windows = {} -- the middles of the panes, which show the night, and the way along them
+    for i, window in ipairs(places("Window")) do world.windows[i] = { position = window.position, along = window.entity:right() } end
     if #world.exits == 0 or #world.spots < Protocol.LOOT or #world.spots > 255 then
         error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
     end

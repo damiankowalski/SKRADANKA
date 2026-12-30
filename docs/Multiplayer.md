@@ -172,7 +172,13 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **What changed shows when he sees it**: a thing gone or lying about, blood, a light put out, lit or smashed stays as he last saw it till his
   character's eye falls on it, though the message came before.
 * **The rooms** wear the manor's and the tavern's walls, floors, beams, doors and furniture (PropGen's `duel` and `duel_stone`). What is drawn collides
-  with nothing: plain boxes do, as on the bare test map before, so routes and lines of sight are the same.
+  with nothing: plain boxes do. What stands along the walls (`DUEL_ALONG` in `Tools/BuildDemoProject.py`: a hearth, bookcases, a wardrobe, casks,
+  benches) has a box of its own; the generator refuses a piece that stands in a doorway, before a target, a stash, an exit, a switch or a
+  lamp, or leaves less than 0.95 m between it and a table or a cover.
+* **The moon** comes in at seven of the eleven windows (`DUEL_MOON`), a cold spot light with a shadow map, as over the manor's floors. It is
+  light like any other to the gauge, the blackness, the bots and the server, and nobody can put it out: with every flame and bulb out, 93% of the
+  floor is black. The library's is the weakest, since it stands by a target. Every pane shows the night sky, so whoever passes one stands out
+  before it, and the server sends him then (`Sight:before_a_light`), if the pane itself can be seen from there.
 * **Light comes off the walls.** The nine rooms are `Room`s with `Bounce` 0.6 and `Open` (docs/Rendering.md, "Open rooms"): a lamp
   lights the next room through the doorway, straight and bounced, and takes all of it along when it goes out. The server reckons with the same
   light the clients draw.
@@ -192,8 +198,8 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **Blood** is told of when it lies in light, in view and within 25 m. **Sounds**: below.
 * **Blows** do not depend on any of this: the server keeps both players' places itself.
 
-The map's ways from the starts and exits to the targets and on to the stashes are 23% in the black on average, 4 to 70% each (47% before light came
-off the walls, at the owner's wish for more of it), and 47% in the black or the half-dark, where the gauge is at most dim red.
+The map's ways from the starts and exits to the targets and on to the stashes are 22% in the black on average, 4 to 74% each (47% before light came
+off the walls, at the owner's wish for more of it), and 43% in the black or the half-dark, where the gauge is at most dim red.
 
 ## Blows and the delay
 
