@@ -7,7 +7,7 @@
     "kind": "room",
     "name": "Guardroom"
   },
-  "source_hash": "e8a3981ccec5b4d2",
+  "source_hash": "571ea67c103baac5",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -47,12 +47,12 @@
       "normal": "Textures/StoneFloor/stone_floor_1000_normal.png",
       "metallic_roughness": "Textures/StoneFloor/stone_floor_1000_mr.png"
     },
-    "glass": {},
     "iron": {
       "albedo": "Textures/Metal/metal_1000_albedo.png",
       "normal": "Textures/Metal/metal_1000_normal.png",
       "metallic_roughness": "Textures/Metal/metal_1000_mr.png"
     },
+    "night_pane": {},
     "panel_ground": {
       "albedo": "Textures/Planks/planks_1000_albedo.png",
       "normal": "Textures/Planks/planks_1000_normal.png",

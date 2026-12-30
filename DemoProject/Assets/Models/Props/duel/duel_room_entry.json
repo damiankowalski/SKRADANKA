@@ -7,7 +7,7 @@
     "kind": "room",
     "name": "Entry"
   },
-  "source_hash": "e8a3981ccec5b4d2",
+  "source_hash": "571ea67c103baac5",
   "budget": "hero",
   "pivot": "floor",
   "triangles": [
@@ -42,12 +42,12 @@
     }
   ],
   "materials": {
-    "glass": {},
     "iron": {
       "albedo": "Textures/Metal/metal_1000_albedo.png",
       "normal": "Textures/Metal/metal_1000_normal.png",
       "metallic_roughness": "Textures/Metal/metal_1000_mr.png"
     },
+    "night_pane": {},
     "panel_library": {
       "albedo": "Textures/WoodPanel/wood_panel_1001_albedo.png",
       "normal": "Textures/WoodPanel/wood_panel_1001_normal.png",

@@ -116,7 +116,7 @@ def room(prop, shell, name):
             if name not in RELIEF:
                 shell.pierced(style["wall"], lods, axis, at, facing, a, b, foot, CLEAR, holes + glass)
             for s in glazed:
-                shell.window(axis, at, facing, s, 0.0, trim, False, lod)
+                shell.window(axis, at, facing, s, 0.0, trim, False, lod, glass="night_pane")
             for s0, s1, _, top in holes:
                 shell.reveal(trim, lods, axis, at, -facing, s0, s1, 0.0, top, INNER)
                 points = [(at, s0), (line, s0), (line, s1), (at, s1)]
