@@ -2439,7 +2439,6 @@ def shifted_east(doc, distance, build):
 CATACOMB_ALBEDO = {"stone": (0.105, 0.104, 0.083), "dark": (0.048, 0.058, 0.057), "mossy": (0.078, 0.082, 0.061),
                    "ossuary": (0.119, 0.09, 0.051), "rock": (0.061, 0.062, 0.048), "flags": (0.099, 0.101, 0.088)}
 CATACOMB_Y = -4.0
-DENSE_MASONRY = ("crypt", "north")  # places drawn by PropGen's masonry family
 
 
 def catacomb_stone(x, z):
@@ -2493,8 +2492,8 @@ def slice_catacombs(doc):
         drawn_elsewhere(entity, CATACOMB_ALBEDO[catacomb_stone(x, z) if "Wall" in name else "flags"])
     for place in catacomb.VARIANTS:
         x, z = catacomb.origin(place)
-        # The crypt and the passage seen from it are drawn from the dense masonry; what is solid is the same.
-        shell = stone_prop(doc, "masonry" if place in DENSE_MASONRY else "catacomb", place, (x, y, z), name=f"Catacomb_{place}")
+        # Drawn from the dense masonry, its stones and skulls in relief; what is solid is catacomb's plain shape.
+        shell = stone_prop(doc, "masonry", place, (x, y, z), name=f"Catacomb_{place}")
         doc.entities[:] = [e for e in doc.entities if e.get("Parent") != shell]  # its floor and walls are the boxes above
         # The vaults, arches and niches hang inside those boxes: their middle level of detail, not drawn, stops the camera,
         # bolts and eyes. A centimetre low, so feet and the light's rays meet the boxes' floor and never two at once.
@@ -2517,21 +2516,22 @@ def slice_catacombs(doc):
     for index, (x0, z0, x1, z1) in enumerate(CATACOMB_NICHES):
         west = x0 < 0
         x = x0 + catacomb.INNER + 0.165 if west else x1 - catacomb.INNER - 0.165
-        stone_prop(doc, "bones", "niche", (round(x, 3), y, (z0 + z1) / 2), yaw=-90 if west else 90, name=f"Bones{index + 1}",
+        # The ring's, by the candle and under the grating, is looked at from a step away.
+        stone_prop(doc, "ossuary" if west and z0 == -17 else "bones", "niche", (round(x, 3), y, (z0 + z1) / 2), yaw=-90 if west else 90, name=f"Bones{index + 1}",
                    shadows=False)
 
     # The ossuary: walls of bones, shelves of skulls, the reliquary on one of them between two votive lights.
     for index, x in enumerate((-11, -9, -5, -3)):
-        stone_prop(doc, "bones", "shelf", (x, y, -31.54), yaw=180, name=f"OssuaryShelf{index + 1}", variation=0.5)
+        stone_prop(doc, "ossuary", "shelf", (x, y, -31.54), yaw=180, name=f"OssuaryShelf{index + 1}", variation=0.5)
     ossuary = add_prop(doc, "candlestick", "pricket", (-6.2, y, -24.55), name="OssuaryStand", shadows=False)
-    catacomb_flame(doc, "OssuaryCandle", ossuary, stand, 6.5, 9.0)
+    catacomb_flame(doc, "OssuaryCandle", ossuary, stand, 8.2, 9.0, color=CRYPT_FLAME, source=CRYPT_SOURCE)
     stub = prop_provenance("candle", "stub")["bounds"]["max"][1]
     for index, x in enumerate((-9.42, -8.58)):
         votive = add_prop(doc, "candle", "stub", (x, y + 2.0, -31.42), name=f"Votive{index + 1}", shadows=False)
-        catacomb_flame(doc, f"VotiveLight{index + 1}", votive, stub, 1.1, 3.0, size=0.06, shadows=False)
-    for index, (kind, x, z, yaw) in enumerate((("heap", -11.35, -24.7, 30), ("heap", -2.75, -30.9, -70), ("skull", -7.05, -31.55, 160),
-                                               ("skull_side", -6.75, -31.4, 200), ("long", -7.2, -31.2, 25),
-                                               ("skull", 7.62, -28.6, 60), ("long", 6.4, -19.6, 80), ("skull_side", -7.35, -10.2, 100))):
+        catacomb_flame(doc, f"VotiveLight{index + 1}", votive, stub, 1.4, 3.0, size=0.06, shadows=False, color=CRYPT_FLAME, source=CRYPT_SOURCE)
+    for index, (kind, x, z, yaw) in enumerate((("heap", -11.35, -24.7, 30), ("heap", -2.75, -30.9, -70), ("skull_old", -7.05, -31.55, 160),
+                                               ("skull_side", -6.75, -31.4, 200), ("long_old", -7.2, -31.2, 25),
+                                               ("skull_old", 7.62, -28.6, 60), ("long", 6.4, -19.6, 80), ("skull_side", -7.35, -10.2, 100))):
         bone = stone_prop(doc, "bones", kind, (x, y, z), yaw=yaw, name=f"LooseBones{index + 1}", variation=0.6)
         if kind != "heap":  # too small to stop a boot
             doc.entities[:] = [e for e in doc.entities if e.get("Parent") != bone]
@@ -2539,11 +2539,11 @@ def slice_catacombs(doc):
     # Candles on stone corbels: where the passages meet, across from the ring's niche, half way round the loop. Between
     # them the passages stay dark.
     top = prop_provenance("candle", "cluster")["bounds"]["max"][1]
-    for name, x, z, yaw, intensity, light_range in (("Junction", 7.72, -5.6, 90, 5.0, 7.5), ("North", -7.28, -16.5, 90, 3.0, 5.5),
-                                                    ("Link", 2.0, -27.28, 0, 3.0, 5.5)):
+    for name, x, z, yaw, intensity, light_range in (("Junction", 7.72, -5.6, 90, 6.3, 7.5), ("North", -7.28, -16.5, 90, 3.8, 5.5),
+                                                    ("Link", 2.0, -27.28, 0, 3.8, 5.5)):
         stone_prop(doc, "tomb", "corbel", (x, y + 1.1, z), yaw=yaw, name=f"{name}Corbel", shadows=False)
         cluster = add_prop(doc, "candle", "cluster", (x, y + 1.4, z), name=f"{name}Candles", shadows=False)
-        catacomb_flame(doc, f"{name}Candle", cluster, top, intensity, light_range)
+        catacomb_flame(doc, f"{name}Candle", cluster, top, intensity, light_range, color=CRYPT_FLAME, source=CRYPT_SOURCE)
 
     # The collapsed tunnel: pit props, one of them broken, fallen rock along its sides, roots through its roof.
     for index, (kind, x) in enumerate((("frame", 10.75), ("frame_broken", 13.0), ("frame", 15.75))):
@@ -2562,7 +2562,7 @@ def slice_catacombs(doc):
     lantern = add_prop(doc, "lantern", "hand", (12.86, y + 2.1, -4.3), yaw=20, name="TunnelLantern", shadows=False)
     doc.entities[:] = [e for e in doc.entities if e.get("Parent") != lantern]
     doc.add("TunnelLanternLight", lantern, Transform=transform((0, -0.16, 0)),
-            PointLight={"Color": [1.0, 0.7, 0.4], "Intensity": 3.5, "Range": 6.5, "Flicker": 0.05, "CastShadows": True})
+            PointLight={"Color": CRYPT_LANTERN["Color"], "Intensity": 3.9, "Range": 6.5, "Flicker": 0.05, "CastShadows": True})
 
     # The air and the light: no sky down here up to the tunnel's steps, a thin damp haze, light off the stone.
     doc.add("CatacombsRoom", Transform=transform((2.0, y + 1.5, -16.0)),
@@ -2577,6 +2577,8 @@ def slice_catacombs(doc):
 # lantern there is warmer than the watch's (LANTERN_LIGHT) and a little brighter.
 CRYPT_FLAME, CRYPT_MOON = (1.0, 0.5, 0.17), (0.39, 0.54, 1.0)
 CRYPT_LANTERN = {"Color": [1.0, 0.61, 0.27], "Intensity": 44.0}
+WET_JOINTS = {"Color": [0.03, 0.03, 0.028], "Strength": 0.25, "Softness": 0.12, "Breakup": 0.25, "NoiseScale": 0.9, "Wetness": 0.6,
+              "Puddles": 0.82}
 CRYPT_SOURCE = 0.35  # metres: these flames' light climbs right up to them (PointLight SourceRadius)
 
 
@@ -2619,10 +2621,8 @@ def crypt_light(doc):
                                               ("PassageMist", (-8, y + 1.2, -13.5), (1.0, 1.6, 6.5), 0.009, 0.8)):
         doc.add(name, Transform=transform(center), FogVolume={"HalfExtents": list(half), "Density": density, "EdgeFade": fade})
     # Water in the joints between the flags, more here and less there: it is what gives the candles back.
-    joints = {"Color": [0.03, 0.03, 0.028], "Strength": 0.25, "Softness": 0.12, "Breakup": 0.25, "NoiseScale": 0.9, "Wetness": 0.6,
-              "Puddles": 0.82}
     for name, z, hx, hz in (("CryptJoints", -4.0, 4.0, 4.0), ("PassageJoints", -12.5, 1.0, 4.5)):
-        doc.add(name, Transform=transform((-8, y, z)), Decal={**joints, "HalfExtents": [hx, 0.15, hz]})
+        doc.add(name, Transform=transform((-8, y, z)), Decal={**WET_JOINTS, "HalfExtents": [hx, 0.15, hz]})
     # The picture's look down here, not the garden's: deeper creases, more contrast, a glow round the flames. Whole inside
     # the crypt and the passage, coming in over the three metres before them (over 0.8 m the owner saw it switch on).
     doc.add("CryptLook", Transform=transform((-8, y - 0.4, -12.0)),
@@ -2637,8 +2637,12 @@ CATACOMB_SKY, CATACOMB_BOUNCE = 0.5, 0.3
 
 
 def catacomb_decals(doc):
-    """Soot over the candles; damp and moss at the walls' feet, more of it towards the tunnel; the way worn by feet."""
+    """Soot over the candles; damp and moss at the walls' feet, more of it towards the tunnel; the way worn by feet. By the
+    lights outside the crypt, water in the floor's joints that gives them back."""
     y = CATACOMB_Y
+    for name, x, z, hx, hz in (("JunctionJoints", 7.0, -6.0, 0.85, 2.8), ("LinkJoints", 2.0, -28.0, 3.6, 0.85), ("OssuaryJoints", -7.0, -26.6, 3.0, 2.4),
+                               ("TunnelJoints", 13.2, -4.0, 2.6, 0.85)):
+        doc.add(name, Transform=transform((x, y, z)), Decal={**WET_JOINTS, "HalfExtents": [hx, 0.15, hz]})
     for name, x, z, half in (("CryptSoot", -4.6, -7.4, (0.5, 0.35, 0.5)), ("OssuarySoot", -6.2, -24.55, (0.5, 0.35, 0.5)),
                              ("JunctionSoot", 7.72, -5.6, (0.5, 0.45, 0.6)),
                              ("NorthSoot", -7.28, -16.5, (0.5, 0.45, 0.6)), ("LinkSoot", 2.0, -27.28, (0.6, 0.45, 0.5))):

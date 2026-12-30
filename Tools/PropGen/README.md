@@ -122,7 +122,7 @@ and their committed files checked.
 | column (Blender) | round (3.6 m), crypt (2.4 m, stout), pier (square, chamfered) | 220-344 / 60-184 / 36 |
 | fence | picket, rail, railing (iron, spiked) (2 m), trellis (the vineyard's posts and wires, 3 m) | 60-360 / 60-204 / 24-60 |
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
-| lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
+| lantern (held) | hand (horn panes that glow, brightest before the flame: `horn_lit`, `emissive_map`, `KHR_materials_emissive_strength`) | 328 / 172 / 40 |
 | staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
 | bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
 | cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |
@@ -141,7 +141,8 @@ and their committed files checked.
 | tomb | sarcophagus (carved panels, a lid pushed aside), corbel (a stone bracket for candles), reliquary (a silver house-shaped casket) | 48-576 / 48-144 / 36-48 |
 | tunnel | frame, frame_broken (pit props), rubble_long, rubble_short, rubble_scatter, roots (through a roof) | 432-1080 / 120-396 / 42-100 |
 | catacomb | entry, crypt, east, north, ossuary, link, far, tunnel: the slice's catacombs as one continuous masonry (vaults, arches, niches) over the level's plan (`PLAN`, the same metres as `CATACOMB_PASSAGES`); LOD1, not drawn, is also the vaults' collision | 364-3604 / 236-1192 / 14-158 |
-| masonry (Blender) | crypt, north, column, sarcophagus: the crypt's stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes | 2112-23306 / 144-8580 / 48-4066 |
+| masonry (Blender) | crypt, north, entry, east, link, far, ossuary, tunnel, column, sarcophagus: the catacombs' stonework with real relief ("Relief" below), over `catacomb`'s plan and `tomb`'s shapes; the ossuary's walls are skulls in relief, the tunnel cracked rock | 2112-24399 / 144-9758 / 48-4066 |
+| ossuary | shelf, niche: `bones`' two pieces for where candles light them, rounder skulls of stained bone, none set the same way | 5208-16788 / 2170-6906 / 302-906 |
 | grating | vault: a barred opening with the night behind it, the visible source of moonlight underground | 144 / 108 / 60 |
 | manor | room_* (each room's walls, floor, ceiling, trim), front_* (the four faces with their windows and doorways), roof, stairs_back, stairs_grand: the slice's manor over the level's plan (`GROUND`, `UPPER`, their openings; the same tables the level's collision boxes are made from) | 160-4674 / 52-2226 / 30-306 |
 | manor_oak | dining_, drawing_, kitchen_, hall_ceiling (single boards, hewn beams, the kitchen's joists), dining_panels, drawing_panels (raised oak panelling round the doors and windows), dining_floor: the manor's ground-floor joinery over `manor`'s plan, whose shells leave these surfaces out (`BOARDED`) | 2092-5124 / 428-3172 / 50-244 |

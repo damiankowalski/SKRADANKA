@@ -297,3 +297,23 @@ Paths, patrols, cover and collision stay; what is drawn over them is new. One ne
   door 1.01 (0.92 before, 1.02 before the ground floor's pass), the others unchanged.
 * **Cost** (M1 Pro, windowed at 1600 x 900, GPU, five views, before and after): Medium 7.8-12.2 and 9.0-13.0 ms (limit 14), High
   10.7-18.0 and 12.4-19.7 (limit 23); up to 1890 draws of the 2100. The fronts' relief is thinned to 300 triangles a metre.
+
+## The rest of the catacombs again: the crypt's look (roadmap, "The crypt's look everywhere", step 5)
+
+Ways, the watchman, loot, collision and the dark between the candles stay; what is drawn is new.
+
+* **Stone**: every passage, the way in, the ossuary and the tunnel are drawn by `masonry` with real relief, as the crypt was.
+  What is solid is still `catacomb`'s plain shape. The vaults now start from the walls with the walls' own stones: a thin dark line ran
+  along the springing before, in the north passage too.
+* **The ossuary**: its walls are skulls and bones standing up to 7 cm out of the dark between them; the shelves and the ring's niche hold
+  rounder, stained skulls, none set the same way (family `ossuary`).
+* **The tunnel**: cracked rock instead of a stretched picture on a coarse mesh, single worn steps.
+* **The lantern** was a flat white rectangle. Its horn panes are brightest before the flame and duller towards the frame, with
+  bars across them. It is the one lantern model of the game, so the watch carries it too.
+* **Light**: the candles and the lantern have the crypt's warmer colour and near light, as bright to a guard as before; water
+  stands in the floor's joints by them. The crypt's `LookVolume` stays the crypt's: more contrast would blacken the passages.
+* **Hiding.** Under a light gem of 0.25, before and after: the north passage 38 % and 38 %, the ossuary 7 % and 7 %, the link 5 % and 5 %, the
+  long passage 78 % and 78 %, the east passage 50 % and 50 %, the tunnel 0 % and 0 %. `MissionOneTests` holds the long passage dark.
+* **The playtester**, 20 seeds a route: 20/20 on both, nobody detected, the same times. Closest calls: the crypt's watchman at the way
+  down into the tunnel 1.10 (1.16 before), the others unchanged.
+* **Cost**: draws are the same (within 15 in every view). The GPU times before and after are not measured yet: the Mac's GPU was busy with other work.

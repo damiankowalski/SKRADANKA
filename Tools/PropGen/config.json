@@ -799,6 +799,15 @@
 			"emissive_strength": 2.0,
 			"note": "a lantern's horn panes, lit from inside (emissive; the light itself is the lantern's own entity)"
 		},
+		"horn_lit": {
+			"base_color": [0.6, 0.42, 0.2],
+			"roughness": 0.6,
+			"metallic": 0.0,
+			"emissive": [1.0, 0.6, 0.26],
+			"emissive_strength": 1.6,
+			"emissive_map": "Textures/Wax/wax_glow.png",
+			"note": "a lantern's horn pane with the flame behind its middle (wax_glow.py's picture; families/lantern.py lays it)"
+		},
 		"copper": {
 			"base_color": [0.72, 0.38, 0.22],
 			"roughness": 0.4,

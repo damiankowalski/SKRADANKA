@@ -374,6 +374,21 @@ class FamilyTests(unittest.TestCase):
             if place != "tunnel":  # its floor climbs the steps
                 self.assertLess(max(p[1] for p in floor), 1e-6, place)
 
+    def test_a_lanterns_pane_glows_brightest_before_its_flame(self):
+        # Evenly lit panes were a flat white rectangle in the dark (the tunnel's lantern).
+        prop = self.build("lantern", "hand")
+        for lod in range(3):
+            panes = [face for part in prop.parts if part.name == "pane" and lod in part.lods for face in part.faces]
+            self.assertTrue(panes, lod)
+            low, high = (pick(p[1] for face in panes for p in face.points) for pick in (min, max))
+            for face in panes:
+                for point, (_, v) in zip(face.points, face.uvs):  # V runs down wax_glow.png, from white-hot to nothing
+                    middle = max(abs(point[0]), abs(point[2])) > 0 and min(abs(point[0]), abs(point[2])) < 1e-6 and low + 0.01 < point[1] < high - 0.01
+                    if v < 0.2:
+                        self.assertTrue(middle, f"LOD{lod}: the hot spot at a pane's rim")
+                    if point[1] < low + 1e-6 or point[1] > high - 1e-6:
+                        self.assertGreater(v, 0.6, f"LOD{lod}: a rim as bright as the flame")
+
     def test_the_manor_is_drawn_to_its_plan(self):
         # The rooms' shells stand on the level's plan: a floor to walk on, a ceiling over a man's head, no window in a
         # doorway, the doorways themselves open.
@@ -450,6 +465,22 @@ class BlenderFamilyTests(unittest.TestCase):
                 for part in prop.parts:
                     for face in part.faces:
                         self.assertTrue(winds_with(face), f"{name}_{variant}: {part.name}")
+
+    def test_the_catacombs_stones_leave_the_ways_open(self):
+        # What is solid is the plan's boxes and `catacomb`'s vaults: a stone drawn inside them would be walked through.
+        catacomb = FAMILIES["catacomb"]
+        for place, spec in catacomb.PLAN.items():
+            x0, z0, x1, z1 = spec["rect"]
+            ox, oz = catacomb.origin(place)
+            for part in self.built["masonry"][place].parts:
+                # The arches stand 9 cm proud on their pilasters, the tunnel's rough rock a few; the steps climb.
+                keep = {"rib": 0.13, "post": 0.13, "rock": 0.05}.get(part.name, 0.02)  # thinning lifts a face by up to a centimetre
+                if part.name in ("floor", "step", "steps"):
+                    continue
+                for x, y, z in (p for face in part.faces for p in face.points):
+                    if 0.05 < y < 1.4:
+                        inside = min(x + ox - x0, x1 - x - ox, z + oz - z0, z1 - z - oz) - catacomb.INNER
+                        self.assertLess(inside, keep, f"{place}: {part.name} stands in the way")
 
     def test_the_manors_stones_stay_in_the_wall_and_leave_the_doorways_open(self):
         manor, stone = FAMILIES["manor"], FAMILIES["manor_stone"]

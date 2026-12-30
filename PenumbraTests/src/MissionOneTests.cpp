@@ -470,6 +470,16 @@ TEST_SUITE("MissionOne")
 		CHECK(lightGem(8.0f, -10.0f) < 0.15f); // the passage before the grating's moonlight
 		CHECK(lightGem(8.0f, -16.5f) > 0.4f);
 		CHECK(lightGem(10.0f, -6.0f) > 0.4f);
+		// The long passage back to the tunnel stays dark between its two candles (the owner's word), which light their own ends;
+		// the watchman and his lantern wait in the crypt.
+		manor.Lua("local w = scene.find('CryptWatch'); w:script().on_update = function() end; w:set_position(vec3(8, -3.95, -4)) return true");
+		for (const float z : { -21.0f, -17.0f, -13.0f })
+		{
+			INFO(z);
+			CHECK(lightGem(23.0f, z) < 0.1f);
+		}
+		CHECK(lightGem(23.0f, -6.0f) > 0.4f);
+		CHECK(lightGem(18.0f, -28.0f) > 0.4f);
 		// The key and the ring can be taken without a needle's aim, and lie on something.
 		for (const std::string small : { "GardenKey", "GraveRing" })
 		{

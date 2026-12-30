@@ -758,8 +758,8 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
 4. **The tavern** (S-M; done: `art/SceneStandards.md` has what it taught, `research/TavernBrief.md` "Package 4" what
    changed), then **the street** (M; done: `research/StreetBrief.md` "Package 4").
 5. **The manor's ground floor** (M; the riskiest for hiding; done: `research/VerticalSlice.md`, "The ground floor again"),
-   **the garden and the yard** (S-M; done: the same, "The garden and the yard again"), then **the rest of the catacombs** (M; Medium is nearly full there). The dark passages
-   stay dark for now.
+   **the garden and the yard** (S-M; done: the same, "The garden and the yard again"), then **the rest of the catacombs** (M; done: the same,
+   "The rest of the catacombs again"). The dark passages stay dark for now.
 6. **Flint and steel, and guards who notice a glow** ("Later: the thief's own light" below): before the sound, because it
    changes how the thief hides.
 7. **Package 7**, sound and music, then **package 8**, the polish.
