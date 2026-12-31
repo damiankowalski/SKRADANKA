@@ -9,6 +9,7 @@ local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
 local Hud = require("Scripts/Pvp/Hud")
 local Lean = require("Scripts/Shared/Lean")
+local LightGem = require("Scripts/LightGem")
 local Rules = require("Scripts/Pvp/Rules")
 local Server = require("Scripts/Pvp/Server")
 local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
@@ -119,10 +120,7 @@ function Duel:read_light(dt, shown)
         self.gauge_in = GAUGE_EVERY
         self.falls = self.world.light:falls_on(shown.position, shown.height, self.world.entities.thief, Lean.right(shown.yaw) * shown.lean)
     end
-    local glow = client.glow or self.falls
-    glow = glow + (self.falls - glow) * math.min(1, dt * 16)
-    if self.falls == 0 and glow < 0.02 then glow = 0 end
-    client.glow = glow
+    client.glow = LightGem.follow(client.glow or self.falls, self.falls, dt)
 end
 
 -- He plays this one from now on. The rival is only a picture here: nothing on this side moves him but the snapshots.
