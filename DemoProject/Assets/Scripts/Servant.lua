@@ -3,6 +3,7 @@
 -- running to the alarm bell, shouting. Ringing it tells every guard where the trouble is
 -- (a strong report, as if each of them had heard it), or in a big level every guard within
 -- `bell_reach` of the bell. Knock him out before he gets there.
+-- A light that does not belong there (cause "Glow") only makes him stop and stare.
 -- Calm, he lights lamps the thief put out (Scripts/AI/Lamps.lua).
 
 local Actor = require("Scripts/AI/Actor")
@@ -17,6 +18,7 @@ local Servant = {
         wait_time = 4.0,
         bell = "Bell",        -- entity he runs to when alarmed
         bell_strength = 9.0,  -- strength of the report every guard gets when he rings
+        glow_alarm = 3.0,     -- how strongly a strange glow takes him (0-10): below 4 he stares, from 4 he runs for the bell
         bell_reach = 0.0,     -- metres from the bell within which guards get it (0: every guard in the level)
     }
 }
@@ -24,6 +26,7 @@ local Servant = {
 local LINES = {
     Alarm = { "Guards! Guards!", "Help! Intruder!", "Somebody help!" },
     Calm = { "Phew...", "Must have been nothing." },
+    Glow = { "Was that a light?", "Hello? Is someone there?" },
 }
 
 function Servant:on_create()
@@ -38,6 +41,7 @@ function Servant:on_create()
     self.bell_entity = scene.find(self.bell)
     self.fleeing = nil -- position of the trouble while running to the bell
     self.rang = 0
+    self.entity:set("Perception", { GlowAlarm = self.glow_alarm })
 end
 
 function Servant:ring()
@@ -80,7 +84,7 @@ function Servant:on_update(dt)
         ai.shout(self.entity, 7)
     end
 
-    if self.fleeing or reaction.state ~= "Unaware" then Lamps.release(self) end
+    if self.fleeing or reaction.state ~= "Unaware" then Lamps.release(self) else self.stared = nil end
     if self.fleeing then
         if Actor.go(self, self.bell_entity:get_position(), self.run_speed, "Sprint") then
             self:ring()
@@ -90,6 +94,8 @@ function Servant:on_update(dt)
             Actor.bark(self, LINES.Calm)
         end
     elseif reaction.state == "Suspicious" and reaction.position then
+        if reaction.cause == "Glow" and not self.stared then Actor.bark(self, LINES.Glow, "Audio/Mumble.wav") end
+        self.stared = reaction.cause == "Glow"
         Actor.stand(self, "Look_Around")
         self.entity:look_at(reaction.position, true)
     elseif reaction.state ~= "Unaware" or not Lamps.chore(self, dt, self.walk_speed) then

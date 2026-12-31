@@ -454,6 +454,10 @@ namespace Penumbra {
 		float BodyAlarm = 8.0f;
 		// Strength of the reaction to an arrow seen flying by (searched for where it came from).
 		float ProjectileAlarm = 8.0f;
+		// Strength of the reaction to a glow that does not belong there (StrayLightComponent), seen on the walls and floor
+		// round it: from InvestigateLevel for a faint one up to this for a plain one. Below InvestigateLevel he only
+		// stops and stares (a servant); 0: he takes no notice.
+		float GlowAlarm = 5.0f;
 		// Touch beats shadow. An intruder within TouchRange of his capsule (bumping into him or
 		// bumped into) is a stimulus of strength TouchAlarm whatever the light. One closer than
 		// CloseRange in his view is made out even in the dark, though not at once: the sight is
@@ -694,6 +698,14 @@ namespace Penumbra {
 		bool Enabled = true;
 	};
 
+	// Marks the point or spot light on the same entity as out of place (the thief's flint, not a lamp of the house): while
+	// it burns, an NPC who sees the surfaces it lights stand out goes to look at the lit place
+	// (PerceptionComponent::GlowAlarm, docs/Perception.md, "A glow round the corner").
+	struct StrayLightComponent
+	{
+		bool Enabled = true;
+	};
+
 	// Smoke / fog volume that flattens contrast along sight lines passing through it.
 	struct SmokeVolumeComponent
 	{
@@ -858,6 +870,6 @@ namespace Penumbra {
 		AudioSourceComponent, AudioListenerComponent, PerceptionComponent, PerceptionTargetComponent, VitalityComponent, SmokeVolumeComponent, FlameComponent,
 		StimSourceComponent, StimResponseComponent, NavMeshComponent, NavAgentComponent, SurfaceComponent, PrefabComponent, RagdollComponent,
 		FogOfWarComponent, FogVolumeComponent, RoomComponent, BoneAttachmentComponent, DecalComponent, LookVolumeComponent,
-		SunlessVolumeComponent>;
+		SunlessVolumeComponent, StrayLightComponent>;
 
 }

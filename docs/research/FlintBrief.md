@@ -83,6 +83,24 @@ without the flint (PR 144), so a strike there goes further over, for a second an
 * Tests: the four rows of the first table, his back to the guard, a lit room, a lamp that belongs there, a wall and leaves between, a guard
   facing away, the same answer for the same seed.
 
+### As built (PR 2, 2026-12-31)
+
+`StrayLight` marks the light, `Perception.GlowAlarm` (5; servants 3, from `Servant.lua`) is how strongly an NPC takes it;
+the rules are in `docs/Perception.md`, "A glow round the corner".
+
+* **The trial corridor**, struck round the corner: 2.5 m in strength 5, 4 m in 4.3, 6 m in nothing. In an evenly bright one
+  (its walls about as bright as the flint makes them) 4 m in is nothing.
+* **The catacombs' passage, his back to the guard**: he comes to look, where he saw nothing or was only suspicious before.
+* **The catacombs' crossing**, a real corner lit by candles: 2 m in shows, 3 m in is lost in their light. The live watchman
+  says "Who's got a light there?", walks to the lit wall, looks round for some 15 s and goes on with his round.
+* **The hall**: the lamps leave dim corners, and a spark there does stand out. Of 77 places tried in and round the hall
+  with the light itself out of sight, 7 were noticed; in the catacombs 3 of 62.
+* **512 rays, not 48 or 128**: few rays missed small bright corners, and with them a guard who should have noticed.
+* **The playtester**, 20 seeds a route on both manor routes (the bot never strikes): 20/20 and 0 detected, the same times and
+  margins as before.
+* **The cost**: none until a stray light burns; then up to about 1.7 ms of the processor in one frame every 0.1 s (M1 Pro,
+  the manor), for the second and a half it burns. Working out the light only where somebody can see halved it.
+
 ## Risks and what is measured
 
 * **The picture's time**: one more light in the crypt, where Medium's limit is 12 ms and the crypt takes 9.9, the tunnel

@@ -188,6 +188,33 @@ Shadow hides the player from eyes, not from hands.
   is a Seen stimulus of strength `ProjectileAlarm` (8: a search) at where it was shot from
   (`PerceptionTarget.RuntimeOrigin`).
 
+## A glow round the corner
+
+A guard weighs figures: the thief, bodies, arrows. A wall lighting up in front of him used to change only what his eyes
+were used to. A light marked as **out of place** (`StrayLight` on the entity of a `PointLight` or `SpotLight`; the thief's
+flint, `Scripts/Flint.lua`) is noticed by what it lights:
+
+* While it burns, 512 rays go out from it, the same directions every time, and find the surfaces it reaches (at most every
+  0.1 s, shared by every guard). Whoever holds it is no surface.
+* Of those a guard judges the ones he sees: in his cone, facing him, no wall between, leaves thinning them. Each place is
+  compared with **itself without the light**: contrast `(L_with - L_without) / L_with`, through fog and smoke, dimmed
+  towards the edge of his view, against the contrast threshold his eyes have at that moment. The places at or over it
+  stand out; their mean ratio times the size factor of the solid angle they fill together is his `B`.
+* From `B` 1 he has a Seen stimulus of cause `Glow` and strength `InvestigateLevel` (4) for a faint one up to `GlowAlarm` (5)
+  from `B` 3. It lies on the floor under the plainest **lit place, not at the thief**. A guard walks over and looks round;
+  he raises no alarm. A `GlowAlarm` below 4 makes an NPC stop and stare (servants: 3, they would run for the bell from 4
+  up); 0 turns it off.
+* One light is news once while it burns, and again when it has moved 3 m, or is struck anew. A guard who has the thief in
+  sight does not look at walls. The lamps, candles and watchmen's lanterns carry no mark, so they cannot raise it.
+* In a well lit place a spark hardly changes the walls and nobody minds it; in the dim corner of a lit hall it still does.
+
+How far it gives him away is the light's own doing. The flint in a bare dark corridor, struck round a corner: 2.5 m in
+strength 5, 4 m in 4.3, 6 m in nothing. In the catacombs the crossing is lit by candles: 2 m in from the corner shows, 3 m
+in is lost in their light.
+
+`ai.glow(guard, light)` tells what he makes of any light; the debug panel's view cones (F4) mark the places that stand
+out in amber. Tests: `GlowTests.cpp`, `FlintTests.cpp`, `Drives/Glow.jsonl`.
+
 ## Events and distractions
 
 Things happen without the player and compete with him for the guards' attention (`Scripts/World/`, odds
@@ -350,6 +377,9 @@ Guards evaluate vision at 10 Hz each, on staggered phases (no frame-time spikes)
 torches and lit fog with the glow on and off) are part of the test sources; physics rays (Jolt) dominate. On an M1
 Pro the 10 guards cost 0.035 ms a frame with the fog's glow, 0.026 ms with fog only dimming, 0.031 ms without fog.
 
+A glow (`StrayLight`) costs nothing until such a light burns. Then a guard near it costs up to about 1.7 ms in one frame of
+ten a second, on the M1 Pro in the manor, most of it the 512 rays, which other guards share.
+
 `Scenes/PerceptionLab.pscene` (one guard, a campfire, the player; F1 shows every factor live) is the
 place to tune vision by feel; `Scenes/AILab.pscene` (a patrolling guard, two rooms, floors of every
 material, a bucket to knock off a table) is the place for hearing and behaviour. In both the player's
@@ -394,6 +424,7 @@ of what it looks at (view probes plus the visible target samples).
 | `Diligence` | levels added to his reaction against distractions | 0 |
 | `BodyAlarm` | strength of the reaction to finding a body | 8 |
 | `ProjectileAlarm` | strength of the reaction to an arrow seen flying by | 8 |
+| `GlowAlarm` | strength of the reaction to a plain glow of a light out of place (`StrayLight`); below `InvestigateLevel` he only stares, 0 off | 5 |
 | `TouchRange` / `TouchAlarm` | gap between capsules that counts as contact (m), strength of the reaction | 0.15 / 10 |
 | `SelfShading` | weight of the target's own shading (lit side against shadowed side) next to its contrast with the background; 0 off | 0.5 |
 | `CloseRange` / `CloseRangeStimulus` | distance (m) within which a figure in view is made out in the dark, minimum sight | 1.2 / 2 |

@@ -280,7 +280,7 @@ namespace Penumbra {
 			contribution *= Transmittance(point, light, ignore);
 			if (contribution <= 1e-6f)
 				continue;
-			lighting.Lights.push_back({ toLight, contribution });
+			lighting.Lights.push_back({ toLight, contribution, light.Owner });
 		}
 		return lighting;
 	}

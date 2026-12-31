@@ -50,6 +50,18 @@ namespace Penumbra {
 		uint32_t TotalPoints = 0;
 	};
 
+	// What an observer makes of a light that does not belong there (StrayLightComponent): the places it lights that he can
+	// see and that stand out from what was there without it.
+	struct GlowResult
+	{
+		float Stimulus = 0.0f;   // B, as VisibilityResult's: >= 1 he notices
+		float Contrast = 0.0f;   // mean over the places that stand out, after fog and smoke
+		float SolidAngle = 0.0f; // steradians they fill in his eye
+		glm::vec3 Position{ 0.0f }; // the floor below the plainest of them
+		uint32_t LitPoints = 0;  // places the light reaches
+		std::vector<glm::vec3> Seen; // those that stand out to him
+	};
+
 	struct NoiseEvent
 	{
 		glm::vec3 Position{ 0.0f };
@@ -113,6 +125,8 @@ namespace Penumbra {
 
 		// Full evaluation of what observer sees of target right now (changes no state but the target's RuntimeReflectance).
 		VisibilityResult ComputeVisibility(Entity observer, Entity target);
+		// What the observer makes of the glow of a light, marked as out of place or not (changes no state).
+		GlowResult ComputeGlow(Entity observer, Entity light);
 		// The clothing albedo vision weighs a target by: its Reflectance, or with ReflectanceFromModel the mean albedo
 		// of the model it wears (Reflectance when it wears none). Also kept in PerceptionTarget.RuntimeReflectance.
 		float VisionReflectance(Entity target);
@@ -141,6 +155,22 @@ namespace Penumbra {
 			float Time = -1.0f; // perception time of the last refresh
 		};
 		const TargetLighting& GetTargetLighting(Entity target);
+
+		// A place a stray light falls on: rays from the light, the same directions every time.
+		// 512 agree with 2048 to a few percent; 128 lost small bright corners.
+		static constexpr int GlowRays = 512;
+		struct GlowPoint
+		{
+			glm::vec3 Point{ 0.0f }; // a hair off the surface
+			glm::vec3 Normal{ 0.0f, 1.0f, 0.0f };
+			UUID Surface = UUID::Invalid;
+			float Area = 0.0f;    // square metres of surface it stands for
+			// Luminance with the light and without it. Shadow rays to every lamp are the expensive part, so it is worked
+			// out for a place only once somebody can see it (LightGlowPoint).
+			bool Measured = false;
+			float With = 0.0f;
+			float Without = 0.0f;
+		};
 		LuminanceProvider& GetLuminanceProvider() { return *m_Provider; }
 
 		const std::vector<NoiseEvent>& GetRecentNoises() const { return m_RecentNoises; }
@@ -158,6 +188,12 @@ namespace Penumbra {
 		void ProcessNoises();
 		// visionElapsed > 0 re-evaluates vision and adaptation over that much time.
 		void UpdateObserver(Entity observer, float dt, float visionElapsed);
+		// Refreshed once per VisionInterval; shared by every observer.
+		std::vector<GlowPoint>& GetGlowPoints(Entity light);
+		void LightGlowPoint(Entity light, GlowPoint& point);
+		void NoticeGlows(Entity observer);
+		// Whether the light hangs on an intruder (the testing switches hide his glow with him).
+		bool IsIntrudersLight(Entity light) const;
 		float EnvironmentLuminanceFor(Entity observer, float extraLuminanceSum, uint32_t extraSamples);
 		// The share of a sight line the entity stops (RigidBodyComponent::SightStop): 0 not in the way, 1 a wall.
 		float SightStop(UUID entity, const std::vector<UUID>& ignore);
@@ -191,6 +227,13 @@ namespace Penumbra {
 		std::unordered_map<UUID, ObserverFocus> m_Focus; // last evaluation of each observer
 		std::unordered_map<UUID, UUID> m_Seeing;         // target each observer currently sees clearly (B >= 1)
 		std::unordered_map<UUID, std::unordered_set<UUID>> m_Noticed; // bodies and arrows each observer has already noticed
+		struct GlowLighting
+		{
+			std::vector<GlowPoint> Points;
+			float Time = -1.0f;
+		};
+		std::unordered_map<UUID, GlowLighting> m_Glows; // per stray light
+		std::unordered_map<UUID, std::unordered_map<UUID, glm::vec3>> m_NoticedGlows; // per observer: burning lights he noticed, and where they were
 		float m_Time = 0.0f;
 	};
 
