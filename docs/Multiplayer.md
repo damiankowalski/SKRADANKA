@@ -121,7 +121,8 @@ of the balance and the network stay apart.
 
 * `ShoulderCamera.lua`: the camera behind the shoulder.
 * `Lean.lua`: how far a head gets out round a corner; `Silhouette.lua`: the outline others see, lower when he crouches, aside when he leans.
-* `Locomotion.lua`: which clip the legs play, and how fast.
+* `Locomotion.lua`: which clip the legs play, in what rhythm and with how long a stride, feet planted, and how the trunk leans (the watch
+  of the game for one walks by it too, `AI/Actor.lua`). A picture only: the server has no figure, blows are judged by positions.
 * `Scripts/LightGem.lua` draws the light gauge of both, each in its own style; how much light means how much glow stays apart.
 * `DoorLeaf.lua`: how a door's leaf swings. `Scripts/World/Door.lua` keeps the game for one's locks, keys and household.
 

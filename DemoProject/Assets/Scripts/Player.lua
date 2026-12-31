@@ -67,8 +67,6 @@ local CONTROLS = {
     { "Esc", "release the mouse" }, { "F1", "show / hide this" },
 }
 
-local MAX_RATE = 1.7       -- the fastest a clip plays
-
 local REACH = 2.2          -- metres: how far use (F) and the blackjack (V) reach
 
 local CARRY_SLOWDOWN = 0.6 -- speed multiplier with a body on the shoulders
@@ -90,6 +88,7 @@ function Player:on_create()
     for _, child in ipairs(self.entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
+    self.legs = self.model and Locomotion.new(self.model)
     self.crossbow = Props.find(self.model, "Crossbow")
     self.blackjack_prop = Props.find(self.model, "Blackjack")
     self.held = {}          -- socket each prop is in now (update_props moves them only on a change)
@@ -258,9 +257,8 @@ function Player:update_animation(dt, gait)
     if not self.model then return end
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
     if self.shoot_timer > 0 then return end -- let the shot play out
-    local velocity = character.get_velocity(self.entity)
-    Locomotion.play(self.model, { speed = vec3(velocity.x, 0, velocity.z):length(), grounded = character.is_grounded(self.entity),
-        crouched = self.crouched, gait = gait, max_rate = MAX_RATE })
+    self.legs:play({ velocity = character.get_velocity(self.entity), forward = self.entity:forward(),
+        grounded = character.is_grounded(self.entity), crouched = self.crouched, gait = gait })
 end
 
 -- Behind him and over his shoulder (Scripts/Shared/ShoulderCamera.lua); he aims along its view.

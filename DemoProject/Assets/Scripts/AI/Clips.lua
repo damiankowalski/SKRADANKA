@@ -1,12 +1,13 @@
 -- Written by Tools/ImportCharacters.py: do not edit. The characters' clips (Models/Characters/*.glb) and
--- each one's ground speed in m/s (how fast the feet move over the ground at playback rate 1; 0: in place).
--- Scripts scale playback by speed / ground_speed (Actor.animate, Player:update_animation).
+-- each one's ground speed in m/s (how fast a foot on the ground moves back at playback rate 1; 0: in place) and
+-- contact (the part of the cycle each foot is down: the left from the clip's start, the right from its middle).
+-- Scripts/Shared/Locomotion.lua plays the moving ones.
 return {
     Catch = { duration = 1.000, ground_speed = 0.00 },
     Chest_Open = { duration = 1.375, ground_speed = 0.00 },
     ClimbUp = { duration = 0.667, ground_speed = 0.00 },
     Crouch_Idle = { duration = 2.917, ground_speed = 0.00 },
-    Crouch_Walk = { duration = 2.000, ground_speed = 0.65 },
+    Crouch_Walk = { duration = 2.000, ground_speed = 0.74, contact = 0.56 },
     Death = { duration = 2.417, ground_speed = 0.00 },
     Death_Pose = { duration = 0.042, ground_speed = 0.00 },
     Fixing_Kneeling = { duration = 5.208, ground_speed = 0.00 },
@@ -18,24 +19,24 @@ return {
     Idle_Talking = { duration = 2.917, ground_speed = 0.00 },
     Idle_Torch = { duration = 1.250, ground_speed = 0.00 },
     Interact = { duration = 2.000, ground_speed = 0.00 },
-    Jog = { duration = 0.917, ground_speed = 2.38 },
+    Jog = { duration = 0.708, ground_speed = 5.00, contact = 0.28 },
     Jump = { duration = 2.500, ground_speed = 0.00 },
     Jump_Land = { duration = 1.250, ground_speed = 0.00 },
     Jump_Start = { duration = 1.333, ground_speed = 0.00 },
     Look_Around = { duration = 10.000, ground_speed = 0.00 },
     PickUp = { duration = 0.833, ground_speed = 0.00 },
     Roll = { duration = 1.458, ground_speed = 0.00 },
-    Run = { duration = 0.917, ground_speed = 1.80 },
+    Run = { duration = 0.792, ground_speed = 3.00, contact = 0.34 },
     Shoot = { duration = 0.625, ground_speed = 0.00 },
     Sitting_Enter = { duration = 1.292, ground_speed = 0.00 },
     Sitting_Exit = { duration = 1.042, ground_speed = 0.00 },
     Sitting_Idle = { duration = 1.667, ground_speed = 0.00 },
-    Sprint = { duration = 0.667, ground_speed = 3.34 },
+    Sprint = { duration = 0.750, ground_speed = 3.80, contact = 0.31 },
     Sword_Attack = { duration = 1.542, ground_speed = 0.00 },
     Sword_Idle = { duration = 1.667, ground_speed = 0.00 },
     Takedown = { duration = 0.875, ground_speed = 0.00 },
     Throw = { duration = 1.333, ground_speed = 0.00 },
-    Walk = { duration = 1.333, ground_speed = 0.97 },
-    Walk_Carry = { duration = 2.000, ground_speed = 0.65 },
-    Walk_Formal = { duration = 1.333, ground_speed = 0.98 },
+    Walk = { duration = 1.333, ground_speed = 1.02, contact = 0.50 },
+    Walk_Carry = { duration = 2.000, ground_speed = 0.68, contact = 0.58 },
+    Walk_Formal = { duration = 1.333, ground_speed = 1.02, contact = 0.50 },
 }

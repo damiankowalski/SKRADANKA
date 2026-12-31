@@ -9,7 +9,6 @@ local Avatar = {}
 Avatar.__index = Avatar
 
 local BODY_TURN = 720    -- degrees a second the model turns at most; a picture only, the view and the blows do not wait for it
-local MAX_RATE = 1.9     -- the fastest a clip plays (the guard's sprint is faster than the thief's)
 local RUNS, SPRINTS = 2.3, 4.2 -- m/s from which it is a run and a sprint: nobody tells the client which keys the other one holds
 local STRIKES = { guard = { clip = "Sword_Attack", rate = 1.8, time = 0.8 }, thief = { clip = "Takedown", rate = 1.2, time = 0.7 } }
 local POSES = { -- what he does instead of standing and walking; dead and stunned are played once and held
@@ -19,10 +18,11 @@ local POSES = { -- what he does instead of standing and walking; dead and stunne
 }
 
 function Avatar.new(entity, role)
-    local self = setmetatable({ entity = entity, role = role, speed = 0, busy = 0, pose = "normal" }, Avatar)
+    local self = setmetatable({ entity = entity, role = role, speed = 0, velocity = vec3(0, 0, 0), busy = 0, pose = "normal" }, Avatar)
     for _, child in ipairs(entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
+    self.legs = self.model and Locomotion.new(self.model)
     if self.model then -- the model's own yaw under the entity, for the lean's tilt on top of it (as Scripts/Player.lua)
         local f, e = self.model:forward(), entity:forward()
         self.model_yaw = math.deg(math.atan(-f.x, -f.z)) - math.deg(math.atan(-e.x, -e.z))
@@ -79,6 +79,8 @@ function Avatar:update(dt, shown, yaw, pose)
     local speed = dt > 0 and step:length() / dt or 0
     if speed > 12 then speed = 0 end -- put somewhere else, not walked there
     self.speed = self.speed + (speed - self.speed) * math.min(dt * 15, 1)
+    local velocity = speed > 0 and step * (1 / dt) or vec3(0, 0, 0)
+    self.velocity = self.velocity + (velocity - self.velocity) * math.min(dt * 15, 1)
     self.entity:set_position(shown.position)
 
     -- The feet point where he goes, or where he looks when he stands.
@@ -109,9 +111,9 @@ function Avatar:update(dt, shown, yaw, pose)
     self.pose = "normal"
     self.busy = math.max(self.busy - dt, 0)
     if self.busy > 0 then return end
-    Locomotion.play(self.model, { speed = self.speed, grounded = shown.grounded ~= false,
+    self.legs:play({ velocity = self.velocity, forward = self.entity:forward(), grounded = shown.grounded ~= false,
         crouched = shown.height < (Rules.stand_height + Rules.crouch_height) / 2,
-        gait = self.speed > SPRINTS and "sprint" or self.speed > RUNS and "run" or "walk", max_rate = MAX_RATE })
+        gait = self.speed > SPRINTS and "sprint" or self.speed > RUNS and "run" or "walk" })
 end
 
 return Avatar

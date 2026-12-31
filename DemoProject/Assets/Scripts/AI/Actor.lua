@@ -4,7 +4,7 @@
 -- Every call takes the script instance; the state lives in it.
 -- Actor.save / Actor.restore: his part of a checkpoint (Scripts/Mission/Checkpoint.lua).
 
-local Clips = require("Scripts/AI/Clips")
+local Locomotion = require("Scripts/Shared/Locomotion")
 local Props = require("Scripts/AI/Props")
 
 local Actor = {}
@@ -17,20 +17,14 @@ function Actor.init(self)
     for _, child in ipairs(self.entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
+    self.legs = self.model and Locomotion.new(self.model)
     self.lantern = Props.find(self.model, "Lantern") -- held up in the right hand (the arm's layer), or nil
 end
 
--- Plays a looping clip; moving clips run at a rate matching the ground speed (their own in Scripts/AI/Clips.lua).
+-- Plays a looping clip; the moving ones in step with his speed over the ground (Scripts/Shared/Locomotion.lua).
 function Actor.animate(self, clip)
     if not self.model then return end
-    anim.play(self.model, clip, 0.25, true)
-    local rate = 1.0
-    local ground = Clips[clip] and Clips[clip].ground_speed or 0
-    if ground > 0 then
-        local velocity = character.get_velocity(self.entity)
-        rate = math.max(0.6, math.min(vec3(velocity.x, 0, velocity.z):length() / ground, 1.8))
-    end
-    anim.set_speed(self.model, rate)
+    self.legs:move(clip, character.get_velocity(self.entity), self.entity:forward(), 0.25)
 end
 
 -- Walks to the target along the navmesh; a new path is only requested when the goal moves, so
