@@ -8,7 +8,7 @@ ENGINE = "blender": its build(kit, **parameters) runs inside Blender (propgen/bl
 """
 
 from . import (arch, bar, barrel, basket, beam, bed, bracket, bench, book, bookcase, bottle, bucket, candle, candlestick, cart, cask, chair, chest,
-               cloth, column, crate, curtain, cutlery, door, fence, floor, frame, lantern, pottery, roof, sack, shelf, staff,
+               cloth, column, crate, curtain, cutlery, door, fence, flint, floor, frame, lantern, pottery, roof, sack, shelf, staff,
                sconce, stairs, still, stool, stove, table, tableware, tankard, timber, tool, vault, wall, weapon, weeds, wine_rack, ivy, planter,
                shutter, bones, burning, catacomb, grating, masonry, ossuary, tomb, tunnel, manor, furnishing, garden, food, loot, library, chamber, taproom, taproom_stone, street_stone, street_cloth, manor_oak, manor_stone, manor_grounds)
 
@@ -16,6 +16,6 @@ FAMILIES = {module.FAMILY: module for module in (crate, barrel, chest, table, ch
                                                           candlestick, book, bookcase, tableware, bottle, candle, cutlery, basket, tool, frame,
                                                           bed, cloth, sack, curtain,
                                                           wall, timber, beam, stairs, floor, roof, arch, vault, column, fence, bracket,
-                                                          weapon, lantern, staff,
+                                                          weapon, lantern, staff, flint,
                                                           bar, cask, tankard, sconce, still, stove, weeds, ivy, planter, shutter, cart,
                                                           bones, burning, tomb, tunnel, catacomb, grating, masonry, ossuary, manor, furnishing, garden, food, loot, library, chamber, taproom, taproom_stone, street_stone, street_cloth, manor_oak, manor_stone, manor_grounds)}

@@ -143,7 +143,7 @@ and the reaction that starts. The reference table (click a row to pick it) is th
 | L | example |
 |---|---|
 | 1 | sneaking on stone, a lock pin set, a moss arrow |
-| 2 | a light switch, a key turning in a lock |
+| 2 | a light switch, a key turning in a lock, the thief's flint struck |
 | 3 | walking, a twig, a door creaking open, a blackjack, a bowstring |
 | 4 | a door falling shut |
 | 5 | running on stone, a knife dropped on stone |

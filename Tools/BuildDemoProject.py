@@ -632,6 +632,7 @@ CARRIED = {
     "sword_sheathed": "Models/Props/weapon/weapon_sword_sheathed.glb",
     "lantern": "Models/Props/lantern/lantern_hand.glb",
     "staff": "Models/Props/staff/staff_witch.glb",
+    "flint": "Models/Props/flint/flint_striker.glb",
 }
 # The lantern's light: a spot from the middle of its panes, the way the carrier faces (the model's +Z) and a little
 # down; the watch's beam, as it was when it hung from the guard himself.

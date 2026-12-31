@@ -7,6 +7,7 @@
 --           Q / E (held) = lean left / right round a corner, standing or crouching still (a movement key ends it),
 --           F = use (take loot, pick a pocket from behind, pick up / drop a body, or whatever the
 --               object offers: on_use / use_prompt), Tab = objectives,
+--           R = strike the flint and steel: a small light of his own for a moment (Scripts/Flint.lua),
 --           V = blackjack (knocks out an NPC from behind who is not on alert), Esc = release the mouse.
 -- What he carries (Scripts/AI/Props.lua): the crossbow on his back comes into his right hand while he aims (his upper
 -- body holds the aim, a layer over whatever his legs do); the blackjack at his hip comes into it for a swing.
@@ -22,6 +23,7 @@
 
 local Clips = require("Scripts/AI/Clips")
 local Compass = require("Scripts/Compass")
+local Flint = require("Scripts/Flint")
 local LightGem = require("Scripts/LightGem")
 local Mission = require("Scripts/Mission/Mission")
 local Noises = require("Scripts/AI/Noises")
@@ -60,7 +62,7 @@ local CONTROLS = {
     { "W A S D", "move" }, { "Shift", "run" }, { "Alt + Shift", "sprint" }, { "C", "crouch / stand up" }, { "Space", "jump" },
     { "Right mouse", "aim the crossbow" }, { "Left mouse", "shoot (while aiming)" }, { "1 - 5", "plain / water / fire / gas / moss bolt" },
     { "Q / E", "lean left / right (standing still)" },
-    { "F", "use, take, open, pick up a body" }, { "V", "blackjack (from behind)" }, { "Tab", "objectives" },
+    { "F", "use, take, open, pick up a body" }, { "V", "blackjack (from behind)" }, { "R", "strike a light" }, { "Tab", "objectives" },
     { "Esc", "release the mouse" }, { "F1", "show / hide this" },
 }
 
@@ -92,6 +94,8 @@ function Player:on_create()
     self.crouched = false
     self.want_crouch = false -- what the player asked for (the capsule follows when there is room)
     self.gem = LightGem.new()
+    self.flint = Flint.new()
+    self.has_flint = true -- a lab with another use for R takes it from him (Scripts/Lab/SightLab.lua)
     self.visual_height = self.stand_height
     self.shoot_timer = 0
     for _, child in ipairs(self.entity:children()) do
@@ -442,6 +446,7 @@ end
 
 function Player:on_update(dt)
     if self.controls.tick then self.controls.tick(dt) end -- the playtester decides what to press this frame
+    Flint.update(self.flint, dt) -- it burns down whatever else holds him up
     if Mission.over() then -- escaped or failed: the summary is up
         if not self.hidden_in then character.move(self.entity, vec3(0, 0, 0)) end
         return
@@ -490,9 +495,24 @@ function Player:update_props(dt)
     end
     put(self.crossbow, aiming and "hand_r" or "back")
     put(self.blackjack_prop, swinging and "hand_r" or "hip_r")
-    if aiming ~= self.aim_layer then
-        self.aim_layer = aiming
-        if aiming then anim.set_layer(self.model, AIM_LAYER.clip, AIM_LAYER.bone, 1.0, 0) else anim.clear_layer(self.model) end
+    -- The flint in his raised hand while it burns; whatever else takes the hand puts it out.
+    if aiming or swinging or self.carrying or self.busy then Flint.douse(self.flint) end
+    local lighting = Flint.burning(self.flint)
+    if self.flint.prop and lighting ~= self.flint_shown then
+        self.flint_shown = lighting
+        Props.show(self.flint.prop, lighting)
+    end
+    local layer = aiming and "aim" or lighting and "flint" or nil
+    if layer ~= self.arm_layer then
+        self.arm_layer = layer
+        if layer == "aim" then
+            anim.set_layer(self.model, AIM_LAYER.clip, AIM_LAYER.bone, 1.0, 0)
+        elseif layer == "flint" then
+            local arm = Props.lantern_arm
+            anim.set_layer(self.model, arm.LayerClip, arm.LayerBone, arm.LayerWeight, arm.LayerSpeed)
+        else
+            anim.clear_layer(self.model)
+        end
     end
 end
 
@@ -612,6 +632,7 @@ function Player:hide(place)
     self.entity:remove("CharacterController")
     self.lean, self.aiming, self.busy = 0, false, nil
     self.want_crouch = false
+    Flint.douse(self.flint)
     self:update_props(0)
     self:show_model(false)
     Noises.emit("Rustle", place.entity:get_position(), self.entity)
@@ -724,10 +745,19 @@ function Player:blackjack()
     return "blocked"
 end
 
+-- R: strikes the flint. His right hand has to be free, and what it lights is what the guards see.
+function Player:strike_flint()
+    if self.aiming or self.carrying or self.busy or self.hidden_in or self.swing_timer > 0 then return false end
+    if not Flint.strike(self.flint, self.model, self.entity) then return false end
+    self.entity:set_rotation(vec3(0, self.yaw, 0)) -- towards the view: his own body would keep the light off it
+    return true
+end
+
 function Player:update_hands(dt)
     self.swing_cooldown = math.max(self.swing_cooldown - dt, 0)
     if self.controls.key_pressed("F") then self:use() end
     if self.controls.key_pressed("V") then self:blackjack() end
+    if self.has_flint and self.controls.key_pressed("R") then self:strike_flint() end
 end
 
 -- The thief's part of a checkpoint (Scripts/Mission/Checkpoint.lua).

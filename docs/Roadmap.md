@@ -904,9 +904,10 @@ Added at the owner's request; each package still gets its brief and estimate app
 
 From his walk through the catacombs: he lost his way in a dark passage and had to turn back to a lamp to see where he was
 going. He finds that realistic, so the passages stay dark for now; the thief gets a short light of his own instead, which
-gives him away while it lasts. The idea is approved (2026-12-25); its brief comes first. After the crypt's picture, a PR for each part.
+gives him away while it lasts. The idea is approved (2026-12-25); its brief comes first
+([`research/FlintBrief.md`](research/FlintBrief.md), approved 2026-12-30). After the crypt's picture, a PR for each part.
 
-1. **Flint and steel** (S-M): a key strikes a spark that lights a few metres for a second or two, with a quiet click guards can
+1. **Flint and steel** (S-M; done: R, `Scripts/Flint.lua`, the brief's "As built"): a key strikes a spark that lights a few metres for a second or two, with a quiet click guards can
    hear (Noises). The guards see it by the light they already share with the picture. It needs a light in his hand (as the
    watchman's lantern hangs from its bone), a hand clip, a sound and a pause between strikes. Tests: the light gem rises and
    falls with it, a guard in view notices, one behind a wall does not.
