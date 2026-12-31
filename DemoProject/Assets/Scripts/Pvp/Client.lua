@@ -134,7 +134,8 @@ function Client:step()
     self.history[self.seq] = { input = input, state = self.state }
     if playtest.enabled() then
         local p = self.state.position
-        playtest.record({ type = "own", seq = self.seq, at = { p.x, p.y, p.z }, yaw = self.state.yaw, clock = net.clock() })
+        playtest.record({ type = "own", seq = self.seq, at = { p.x, p.y, p.z }, yaw = self.state.yaw, clock = net.clock(),
+            round = self.snapshot.round, phase = self.snapshot.phase })
     end
 end
 

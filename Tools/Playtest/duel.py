@@ -267,8 +267,10 @@ def measure(server, clients):
         other = ROLES[1 - ROLES.index(role)]
         ticks = [dict(tick, **{role: tick[other], other: tick[role]}) if tick["tick"] >= swap else tick for tick in played]
         # His own character: where his screen had it for an input against where the server put it for the same input.
+        # Not what he sent before he had heard that a round had begun: he was still where the last one had left him.
+        own = [line for line in lines if line["type"] == "own" and line.get("phase", "playing") == "playing"]
         truth = {tick[role][0]: tick[role][1:4] for tick in ticks}
-        errors = [math.dist(line["at"], truth[line["seq"]]) for line in lines if line["type"] == "own" and line["seq"] in truth]
+        errors = [math.dist(line["at"], truth[line["seq"]]) for line in own if line["seq"] in truth]
         # The rival: against where he was at the moment shown (interpolation) and where he is now on the server (age).
         times = [tick["tick"] * TICK for tick in ticks]
         clocks = [tick["clock"] for tick in ticks]
@@ -288,7 +290,7 @@ def measure(server, clients):
                   if b["tick"] == a["tick"] + SECOND]
         steps = [turned(a[role][4], b[role][4]) if b["tick"] == a["tick"] + 1 else 0 for a, b in zip(ticks, ticks[1:])]
         looked = {tick[role][0]: tick[role][4] for tick in ticks}
-        views = [turned(line["yaw"], looked[line["seq"]]) for line in lines if line["type"] == "own" and "yaw" in line and line["seq"] in looked]
+        views = [turned(line["yaw"], looked[line["seq"]]) for line in own if "yaw" in line and line["seq"] in looked]
         # Standing still at the end of a round, and the walk back to the start, are no corrections of a mistake.
         corrections = [line["size"] for line in lines if line["type"] == "correction" and line["phase"] == "playing"
                        and SAME < line["size"] <= 1.5]

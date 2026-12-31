@@ -25,6 +25,8 @@ def records(own_error=0.0, seen=1, swap=None):
                {"type": "result", "winner": 1}, {"type": "end"}]
     guard = [{"type": "joined"}] + [{"type": "own", "seq": n + 5, "at": [n * 0.05 + own_error, 0, 0], "yaw": n * 10 + (91 if n == 7 else 0)} for n in range(1, 61)]
     thief = [{"type": "joined"}] + [{"type": "own", "seq": n + 9, "at": [4, 0, 0]} for n in range(1, 61)]
+    # Sent before he had heard of the round: from where the last one had left him. It counts for nothing.
+    guard.append({"type": "own", "seq": 8, "at": [40, 0, 0], "yaw": 5000, "phase": "over"})
     # The thief sees the guard as he was 6 ticks (100 ms) ago.
     thief += [{"type": "rival", "time": n / 60, "at": [n * 0.05, 0, 0], "clock": 100 + (n + 6) / 60} for n in range(1, 50)]
     for lines in (guard, thief):
