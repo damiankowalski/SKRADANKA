@@ -140,9 +140,10 @@ end
 
 local function draw_choice(client)
     local s, h = client.snapshot, ui.height()
+    local left = s.time_left > 0 and clock(s.time_left) or "" -- none: he takes as long as he likes (Rules.quick_over_time)
     if client.role == "guard" then
         say("You are the guard. The thief is choosing what to steal", WHITE, h * 0.3, 3)
-        return say(clock(s.time_left), GREY, h * 0.3 + 40)
+        return say(left, GREY, h * 0.3 + 40)
     end
     say("You are the thief. Choose two of the three: only those are worth points", WHITE, h * 0.28, 2.6)
     for i = 1, Protocol.TARGETS do
@@ -150,7 +151,7 @@ local function draw_choice(client)
         say(string.format("[%d]  %s%s", i, target_name(client.world, i), marked and "   - chosen" or ""), marked and GOLD or GREY, h * 0.28 + 20 + i * 32)
     end
     local ready = Protocol.count(client.order, Protocol.TARGETS) == Rules.order_size
-    say((ready and "[Enter] begin   " or "") .. clock(s.time_left), ready and GOLD or GREY, h * 0.28 + 160)
+    say((ready and "[Enter] begin   " or "") .. left, ready and GOLD or GREY, h * 0.28 + 160)
 end
 
 local function draw_result(client)

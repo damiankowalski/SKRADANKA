@@ -74,6 +74,8 @@ def line_options(args, seed):
 
 def server_command(args, port, matches, seed=1, values=""):
     rewind = "" if args.rewind else ",blow_rewind=0"
+    if not args.timed:
+        rewind += ",timed=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
                                  "--set", f"matches={matches},round_time={args.round_time}{rewind}{values}"]
 
@@ -450,6 +452,7 @@ def drive(args):
             processes.append(subprocess.Popen(command, stdout=output, stderr=output, cwd=ROOT))
         return processes[-1], log
 
+    args.timed = True  # the drives try the countdown too
     try:
         server, log = start("server", server_command(args, port, 0, values=f",choose_time=60{DRIVE_PLACES[args.role]}"))
         if not wait_for_server(server, log):
@@ -483,6 +486,8 @@ def main():
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
     line.add_argument("--no-rewind", dest="rewind", action="store_false",
                       help="judge a blow by where the other one is when it reaches the server, not by what the striker saw")
+    line.add_argument("--timed", action="store_true",
+                      help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else nobody waits)")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")

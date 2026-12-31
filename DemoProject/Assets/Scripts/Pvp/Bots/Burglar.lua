@@ -57,7 +57,7 @@ end
 -- A burning torch beside a place, near enough to put out first.
 local function torch_by(view, place)
     for i, light in ipairs(view.world.light.list) do
-        if not light.switch and view.world.light:lit(i, view.lights) and light.position:distance(place.position) < TORCH_NEAR
+        if not light.switch and not light.high and view.world.light:lit(i, view.lights) and light.position:distance(place.position) < TORCH_NEAR
             and view.world:clear(view.world.light:flame(i, 1.6), place.position + vec3(0, 1.2, 0), light.entity) then return light, i end
     end
     return nil
@@ -103,17 +103,16 @@ local function errand(view)
 end
 
 function Burglar.new(keys)
-    local round, flee_to, think_in, place, hold, struck, stunned_at = nil, nil, 0, nil, false, 0, nil
+    local round, flee_to, think_in, place, hold, stunned_at = nil, nil, 0, nil, false, nil
     local heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
     return function(view)
         if view.phase == "choosing" then
             if round ~= view.round then
-                round, struck = view.round, 40 + math.floor(keys.random() * 60)
+                round = view.round
                 local left_out = 1 + math.floor(keys.random() * Protocol.TARGETS)
                 for i = 1, Protocol.TARGETS do if i ~= left_out then keys.press(tostring(i)) end end
+                keys.press("Enter") -- at once: who plays against him does not wait
             end
-            struck = struck - 1
-            if struck == 0 then keys.press("Enter") end
         end
         if view.phase ~= "playing" or view.frozen then
             keys.path, flee_to, place, stunned_at = nil, nil, nil, nil

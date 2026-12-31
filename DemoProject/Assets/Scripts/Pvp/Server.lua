@@ -14,8 +14,8 @@
 -- What a player may not know is not sent to him (send_snapshots, see_what_is_gone, end_round): the guard's messages are the
 -- same whatever the thief chose and carries, and nobody's tell the first round's score.
 --
--- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, blow_rewind (0: judge by
--- the present), spawn_guard and spawn_thief ("x z yaw", for tests).
+-- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, timed (0: no countdown and no
+-- limit on the thief's choice), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
 local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -53,7 +53,7 @@ function Server.new(world, send)
         phase_time = 0, time_left = 0, frozen_until = 0, waited = 0, finished = false, scores = {}, was = { guard = {}, thief = {} },
         rewind = Rules.rewind(),
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
-        choose_time = game.get("choose_time", Rules.choose_time),
+        choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
         loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
@@ -92,7 +92,7 @@ function Server:start_round()
         self.players.guard, self.players.thief = self.players.thief, self.players.guard
         for role, player in pairs(self.players) do player.role = role end
     end
-    self.phase, self.phase_time, self.time_left = "choosing", 0, self.choose_time
+    self.phase, self.phase_time, self.time_left = "choosing", 0, self.timed and self.choose_time or 0
     self.frozen_until, self.was = NEVER, { guard = {}, thief = {} }
     self.marks, self.gone, self.gone_seen, self.loot, self.broken = {}, 0, 0, {}, 0
     self.world.light:set(self.world.light.all)
@@ -117,7 +117,7 @@ end
 function Server:choose(order)
     self.thief.order = order
     self.phase, self.time_left = "playing", self.round_time
-    self.frozen_until = self.tick + Rules.ticks(Rules.countdown)
+    self.frozen_until = self.timed and self.tick + Rules.ticks(Rules.countdown) or 0
     playtest.record({ type = "round", round = self.round, tick = self.tick, round_time = self.round_time, rewind = self.rewind, order = order })
     log.info("round", self.round, "starts")
 end
@@ -688,7 +688,7 @@ function Server:step()
         self.waited = self.waited + Rules.TICK
         if guard and thief and guard.next and thief.next then self:start_match() end
         if self.matches > 0 and self.waited > WAIT_TIME then self:finish(3, "the players did not come") end
-    elseif self.phase == "choosing" then
+    elseif self.phase == "choosing" and self.timed then
         self.time_left = math.max(0, self.choose_time - self.phase_time)
         if self.time_left <= 0 then -- he did not: chance does
             local order = 0
@@ -703,7 +703,7 @@ function Server:step()
         self:walk_noise(thief)
         self:blows_and_loot(guard, thief, blows, used, held, held_at)
     elseif self.phase == "over" then
-        if self.phase_time > Rules.over_time then
+        if self.phase_time > (self.timed and Rules.over_time or Rules.quick_over_time) then
             if self.round < Rules.match_rounds then self:start_round() else self:end_match() end
         end
     elseif self.phase == "final" then
