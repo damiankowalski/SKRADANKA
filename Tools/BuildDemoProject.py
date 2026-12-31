@@ -3558,6 +3558,35 @@ def slice_checkpoints(doc):
 GROUNDS_MOON = 0.2
 
 
+def ambience(doc, name, clip, volume, places=(), pitch=1.0):
+    """The sound of a place, everywhere at `volume` but in `places`: ((middle, half size), volume) boxes. Blended by
+    Scripts/World/Ambience.lua as the player walks; starts from silence."""
+    boxes = "; ".join(",".join(f"{value:g}" for value in (*middle, *half)) + f"={level:g}" for (middle, half), level in places)
+    return doc.add(name, Transform=transform(),
+                   AudioSource={"Clip": clip, "Loop": True, "Spatial": False, "Volume": 0.0, "Pitch": pitch, "Group": "Ambience"},
+                   Script={"Script": "Scripts/World/Ambience.lua", "Properties": {"volume": volume, "places": boxes}})
+
+
+def hearth_sound(doc, name, clip, position, volume=0.8, reach=16.0):
+    return doc.add(name, Transform=transform(position),
+                   AudioSource={"Clip": clip, "Loop": True, "PlayOnStart": True, "Spatial": True, "Volume": volume,
+                                "MinDistance": 1.5, "MaxDistance": reach, "Group": "Ambience"})
+
+
+# The manor's house and the catacombs as boxes: what is heard there (the clear air of their fog volumes, the same places).
+MANOR_INDOORS = ((65, 4, 0), (15.5, 5, 10.5))
+CATACOMBS_INDOORS = ((18, -2.5, -17), (21, 2.5, 16))
+
+
+def slice_sounds(doc):
+    """What each place sounds like (docs/research/SoundBrief.md): the night wind in the garden and the yard, little of it
+    in the house, a low draught in the catacombs, the two hearths."""
+    ambience(doc, "Ambience", "Audio/Generated/Wind_01.wav", 0.3, [(MANOR_INDOORS, 0.05), (CATACOMBS_INDOORS, 0.0)])
+    ambience(doc, "CatacombsDraught", "Audio/Generated/Wind_03.wav", 0.0, [(CATACOMBS_INDOORS, 0.16)], pitch=0.6)
+    hearth_sound(doc, "FireplaceSound", "Audio/Generated/Fire_01.wav", (71, 0.8, -8.8))
+    hearth_sound(doc, "KitchenHearthSound", "Audio/Generated/Fire_03.wav", (51.4, 0.8, 5))
+
+
 def build_mayors_manor():
     doc = Document("PenumbraScene")
     # The moon stands over the vineyard: it rakes the garden front and the north one, and lays a shadow behind every row of vines.
@@ -3617,8 +3646,7 @@ def build_mayors_manor():
     slice_checkpoints(doc)
     dress_loot(doc)
     slice_story(doc)
-    doc.add("Ambience", Transform=transform((40, 3, 0)),
-            AudioSource={"Clip": "Audio/Wind.wav", "Loop": True, "PlayOnStart": True, "Spatial": False, "Volume": 0.2})
+    slice_sounds(doc)
     doc.save(SLICE_MANOR)
 
 
@@ -4584,7 +4612,7 @@ def tavern_hearth(doc):
             Flame={"Height": 0.58, "Radius": 0.3, "Intensity": 6.0},
             StimSource={"Stim": "Fire", "Delivery": "Continuous", "Radius": 0.5, "Intensity": 1.0},
             AudioSource={"Clip": "Audio/Generated/Fire_02.wav", "Loop": True, "PlayOnStart": True, "Spatial": True,
-                         "Volume": 0.8, "MinDistance": 1.5, "MaxDistance": 14.0})
+                         "Volume": 0.8, "MinDistance": 1.5, "MaxDistance": 14.0, "Group": "Ambience"})
     # The fire's light stands at the firebox's mouth: from inside it would only burn the firebox's walls white.
     doc.add("Light", fire, Transform=transform((0, 0.3, 0.95)),
             PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": 13.0, "Range": 9.0, "Flicker": 0.22, "CastShadows": True})
@@ -4808,11 +4836,11 @@ def build_tavern():
     music = sorted(f"Audio/Generated/{path.name}" for path in (ASSETS / "Audio/Generated").glob("TavernMusic_*.wav"))
     if music:
         doc.add("Tavern_Music", Transform=transform((-1.0, 2.0, 0.0)),
-                AudioSource={"Clip": music[0], "Loop": False, "PlayOnStart": False, "Spatial": False, "Volume": 0.45},
+                AudioSource={"Clip": music[0], "Loop": False, "PlayOnStart": False, "Spatial": False, "Volume": 0.45, "Group": "Music"},
                 Script={"Script": "Scripts/World/Playlist.lua", "Properties": {"clips": ",".join(music)}})
     doc.add("Tavern_Murmur", Transform=transform((-1.0, 1.4, 0.0)),
             AudioSource={"Clip": "Audio/Generated/TavernMurmur_01.wav", "Loop": True, "PlayOnStart": True, "Spatial": False,
-                         "Volume": 0.5})
+                         "Volume": 0.5, "Group": "Ambience"})
     door_x = TAVERN_DOOR[0]
     # Coming in from the street (Scripts/World/Arrival.lua): just inside the door, facing the hall.
     doc.add("FromStreet", Transform=transform((door_x, 0.05, hz - 1.0)), Script={"Script": "Scripts/World/Arrival.lua"})
@@ -5268,6 +5296,11 @@ def build_street():
     add_player(doc, arrival, yaw=0)  # up the lane, north, as the concept looks
     doc.add("Camera", Transform=transform((arrival[0], 1.6, arrival[2])), Camera={"VerticalFOV": 65.0, "NearClip": 0.05,
                                                                                  "FarClip": 150.0})
+    ambience(doc, "Ambience", "Audio/Generated/Wind_02.wav", 0.25)
+    # The tavern behind its door: the guests' murmur, muffled by the front (the engine's walls).
+    doc.add("TavernThroughDoor", Transform=transform((-(STREET_HALF + STREET_SETBACK) - 1.5, 1.5, door_z)),
+            AudioSource={"Clip": "Audio/Generated/TavernMurmur_01.wav", "Loop": True, "PlayOnStart": True, "Spatial": True,
+                         "Volume": 1.0, "MinDistance": 3.0, "MaxDistance": 16.0, "Group": "Ambience"})
     add_slice_mission(doc)
     doc.save("Scenes/Street.pscene")
 

@@ -75,6 +75,10 @@ within 1.4 m). What reaches the guard:
   without authoring rooms. Doors are kinematic, so the navmesh runs through them: each closed door on the
   way costs its `SoundLoss` too. The louder wins.
 
+The player's ears follow the same three ways (`ListenerSoundLoss`): a sound that loses levels on its way is played
+quieter and duller. The steps of guards and servants (`Noises.others_step`) are for him alone: they are no noise to the
+household.
+
 Closed doors block sight and light like walls; open, they swing out of the way (`Scripts/World/Door.lua`). A
 door's creak and thud are noises for the guards only when the thief works it: one of the household (an NPC with
 `Perception`) opening or shutting it makes the sound alone (`Noises.sound`), so a manor's own comings and goings

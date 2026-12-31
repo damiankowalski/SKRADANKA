@@ -1,0 +1,30 @@
+# What each place sounds like and the steps of the household (docs/research/SoundBrief.md). Run it windowed with the sound on
+# before handing it over:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Sound.jsonl
+{"wait": 0.5}
+{"press": "F1"}
+{"expect": "function bed(name) for _, v in ipairs(audio.voices()) do if v.entity and v.entity:get_name() == name then return v.gain end end return -1 end return true", "message": "what plays is asked by name"}
+{"expect": "for _, n in ipairs({'TerraceWatch', 'HallGuard', 'UpperGuard', 'YardGuard', 'Scullion', 'Maid'}) do ai.knock_out(scene.find(n)) end return true", "message": "the household is struck down, the crypt's watchman walks on"}
+{"wait": 2.0}
+{"expect": "return bed('CatacombsDraught') > 0.1 and bed('Ambience') == 0", "message": "the catacombs: a low draught, no wind"}
+{"expect": "w = scene.find('CryptWatch'); W = w:script(); before = W.steps.count; return true", "message": "the watchman's steps are counted"}
+{"wait": 4.0}
+{"expect": "return W.steps.count >= before + 3", "message": "he is heard walking"}
+{"expect": "scene.find('Player'):set_position(vec3(40, 0.05, -5)); return true", "message": "in the garden"}
+{"wait": 2.2}
+{"expect": "return bed('Ambience') > 0.25 and bed('CatacombsDraught') == 0", "message": "the garden: the night wind"}
+{"expect": "scene.find('Player'):set_position(vec3(51.8, 0.05, -5)); return true", "message": "through the garden door, into the dining hall"}
+{"wait": 0.5}
+{"expect": "local v = bed('Ambience'); return v > 0.06 and v < 0.29", "message": "the wind sinks slowly"}
+{"wait": 1.7}
+{"expect": "return bed('Ambience') < 0.06", "message": "indoors little of it is left"}
+{"expect": "scene.find('Player'):set_position(vec3(56.9, 0.05, 9)); return true", "message": "in the kitchen"}
+{"wait": 1.5}
+{"expect": "return bed('KitchenHearthSound') > 0.7", "message": "the kitchen's hearth, nothing in between"}
+{"expect": "scene.find('Player'):set_position(vec3(63.4, 0.05, 8.7)); return true", "message": "in the hall next door"}
+{"wait": 1.5}
+{"expect": "local v = bed('KitchenHearthSound'); return v > 0.05 and v < 0.35", "message": "the same fire behind the wall"}
+{"expect": "scene.find('Player'):set_position(vec3(71, 0.05, -5)); return true", "message": "in the drawing room"}
+{"wait": 1.5}
+{"expect": "return bed('FireplaceSound') > 0.7 and bed('KitchenHearthSound') < 0.01", "message": "the fireplace; the kitchen's is out of reach"}
+{"wait": 2.0}

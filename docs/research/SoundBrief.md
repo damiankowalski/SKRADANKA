@@ -1,7 +1,8 @@
-# Package 7: sound, and music that follows the danger
+# Package 7: sound
 
-Status: **a proposal, waiting for the owner's word** (2026-12-31). Step 7 of "The crypt's look everywhere" in the
-Roadmap. Estimate: three PRs, M then S-M then S-M. Nothing in the game has changed for this brief.
+Status: **approved by the owner without the music** (2026-12-31: "no music for now; music that changes with the guards'
+state I do not like"). Step 7 of "The crypt's look everywhere" in the
+Roadmap. Two PRs, M then S-M.
 
 ## What is heard today (checked in the scenes and scripts, 2026-12-31)
 
@@ -30,8 +31,8 @@ Roadmap. Estimate: three PRs, M then S-M then S-M. Nothing in the game has chang
 
 | Lack | Why it matters | Size |
 |---|---|---|
-| Fades, and a volume that can change while a sound plays | places and music cannot blend | S |
-| Groups (effects, ambience, music, speech) with a volume each | the player's settings; music that steps back | S |
+| Fades, and a volume that can change while a sound plays | places cannot blend | S |
+| Groups (effects, ambience, music, speech) with a volume each | the player's settings | S |
 | Loading off the frame | a one-minute track stops the game for about 45 ms (measured, M1 Pro), three frames | S |
 | Muffling through walls | a guard next door sounds as if in the room | S-M |
 | Echo by place (crypt against library) | nice, not needed now | M, not in this package |
@@ -42,7 +43,23 @@ Roadmap. Estimate: three PRs, M then S-M then S-M. Nothing in the game has chang
 * **Steps of guards and servants**, by the floor, from the accepted clips; walking and running differ.
 * Ambience for each place, blended at the doors: the accepted winds, the hall's and the kitchen's hearths.
 * Volumes for music, effects and ambience in the menu, remembered.
-* Long loops stored as FLAC (lossless, about half the size; the engine reads it).
+* Long loops stay in WAV: rewriting them as FLAC would halve them and add the halves to the repository's history. New
+  ones may be FLAC (the engine reads it).
+
+### As built (PR 1, 2026-12-31)
+
+* **Walls**: the player's ears use the guards' path (`PerceptionSystem::ListenerSoundLoss`): straight, through doors, or
+  round by the navmesh. A wall takes three quarters of the volume and everything above some 500 Hz; round an open corner
+  a little of both. Characters are never in the way, nor is what the sound is made on.
+* **Steps** of guards, servants and the street's watchman, by the distance they cover (0.75 m walking, 1.15 m running)
+  and the floor. They tell the guards nothing and never touch the scene's random numbers.
+* **Places** (`Scripts/World/Ambience.lua`, `slice_sounds`): the wind in the garden and the yard 0.3, indoors 0.05; a low
+  draught in the catacombs; the fireplace and the kitchen's hearth, heard next door through the wall; in the street the
+  wind and the tavern's murmur behind its front.
+* **Volumes**: [S] on the title screen, kept in the user's settings; headless runs neither read nor write them.
+* **Loading**: files above 1 MB are read as they play (the start of a one-minute track: 4 ms, 45 before); short ones are
+  decoded once a scene.
+* **The playtester**, 20 seeds a route on both manor routes: 20/20 and 0 detected, the same times and margins as before.
 
 ## PR 2: new effects (S-M), each after the owner's ear
 
@@ -54,23 +71,14 @@ Roadmap. Estimate: three PRs, M then S-M then S-M. Nothing in the game has chang
 * A trial of short wordless voices (a "hm?", a startled breath) for the hum. If they are poor, the hum stays until
   voices (AudioGen C), which are not in this package.
 
-## PR 3: music that follows the danger (S-M)
+## Music: not now
 
-| State | When | Music |
-|---|---|---|
-| Calm | nobody searches | none or hardly any: the place itself is heard |
-| Tension | a guard searches | a low, slow bed |
-| Hunt | a guard is alarmed and after the thief | drums, faster |
-
-* It rises within about 2 s and falls slowly, over about 10 s, so it does not flicker.
-* **It never tells what the thief could not know**: a guard who only stops to look changes nothing in the music.
-* Two or three tracks for each of the two states, from Stable Audio 3 Medium, in the tavern music's dark folk manner.
-  ACE-Step 1.5 (a new install) only if the owner rejects these, and only with the owner's word.
-* The tavern keeps its own music, now with fades.
+Proposed was music that follows the danger (silent when calm, rising when a guard searches). **The owner turned it down**
+(2026-12-31): do not propose it again. The tavern keeps the music it has, as it is.
 
 ## What does not change
 
-* No loudness the guards hear changes. Guards' steps, ambience and music are silent to them. So the playtester's 20 seeds
+* No loudness the guards hear changes. Guards' steps and ambience are silent to them. So the playtester's 20 seeds
   on both routes must come out the same, and that is the test.
 * The frame limits stay. Sound's own time is measured (`systems_ms`).
 
@@ -80,9 +88,9 @@ Tests for fades, groups, muffling and steps; a drive through every place that ch
 before and after; the owner listens to the clips in the listening room and then in the game. The agent cannot hear, so
 the balance of volumes is the owner's to judge.
 
-## Decisions for the owner
+## Decided by the owner (2026-12-31)
 
-1. **Steps of guards heard by the player**: proposed yes. It makes the game easier to read, so it is a change of rules.
-2. **Music**: proposed as above, silent when calm and reacting from a search upwards.
-3. **The crossbow**: proposed own clips first, CC0 recordings where they fail; no paid plan.
-4. **Voices**: proposed only the wordless trial now, words later as a package of its own.
+1. **The player hears the steps of guards**: yes. It makes the game easier to read, so it is a change of rules.
+2. **Music**: none for now (above).
+3. **The crossbow**: own clips first, CC0 recordings where they fail; no paid plan.
+4. **Voices**: only the wordless trial now, words later as a package of its own.

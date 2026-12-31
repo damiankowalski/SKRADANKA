@@ -2,6 +2,7 @@
 
 #include "RuntimeDebugPanel.h"
 
+#include "Penumbra/Audio/AudioScene.h"
 #include "Penumbra/Core/Application.h"
 #include "Penumbra/Project/Project.h"
 #include "Penumbra/Renderer/RenderDevice.h"
@@ -28,6 +29,9 @@ namespace Penumbra {
 			if (app.GetWindow())
 			{
 				m_Settings = UserSettings::LoadDefault();
+				AudioVolumes& volumes = AudioVolumes::Get();
+				volumes.Master = m_Settings.Volumes[0];
+				std::copy(m_Settings.Volumes.begin() + 1, m_Settings.Volumes.end(), volumes.Groups.begin());
 				UpdateViewportSize();
 			}
 			else
@@ -168,6 +172,7 @@ namespace Penumbra {
 			m_Drive->Update(ts, *m_Scene, DriveView());
 		}
 		m_Scene->OnUpdateRuntime(m_DebugPanel ? m_DebugPanel->ScaleTimestep(ts) : ts);
+		KeepVolumes();
 
 		if (std::optional<bool> locked = m_Scene->ConsumeCursorLockRequest())
 			m_GameCursorLocked = *locked;
@@ -246,6 +251,19 @@ namespace Penumbra {
 		m_Renderer->Present(device.GetBackBufferFramebuffer());
 		const float renderMs = std::chrono::duration<float, std::milli>(Clock::now() - start).count();
 		m_DebugPanel->EndFrame(*m_Scene, *m_Renderer, device, camera, device.GetBackBufferFramebuffer(), renderMs);
+	}
+
+	void RuntimeLayer::KeepVolumes()
+	{
+		if (!m_Renderer || !Application::Get().GetWindow())
+			return; // headless runs never write the user's settings
+		const AudioVolumes& volumes = AudioVolumes::Get();
+		std::array<float, UserSettings::VolumeCount> chosen{ volumes.Master };
+		std::copy(volumes.Groups.begin(), volumes.Groups.end(), chosen.begin() + 1);
+		if (chosen == m_Settings.Volumes)
+			return;
+		m_Settings.Volumes = chosen;
+		m_Settings.SaveDefault();
 	}
 
 	void RuntimeLayer::UpdateViewportSize()

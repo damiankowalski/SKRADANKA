@@ -5,6 +5,7 @@
 -- Actor.save / Actor.restore: his part of a checkpoint (Scripts/Mission/Checkpoint.lua).
 
 local Clips = require("Scripts/AI/Clips")
+local Noises = require("Scripts/AI/Noises")
 local Props = require("Scripts/AI/Props")
 
 local Actor = {}
@@ -14,6 +15,7 @@ function Actor.init(self)
     self.bark_text = nil
     self.bark_timer = 0
     self.fallen = nil
+    self.steps = { walked = 0, count = 0, state = 1 }
     for _, child in ipairs(self.entity:children()) do
         if child:get_name() == "Model" then self.model = child end
     end
@@ -52,6 +54,24 @@ function Actor.stand(self, clip)
     if nav.status(self.entity) == "Moving" then nav.stop(self.entity) end
     self.goal = nil
     Actor.animate(self, clip or "Idle")
+end
+
+-- His steps as the player hears them: one each stride he covers on the ground. Call it every frame he is up.
+function Actor.footsteps(self, dt)
+    local velocity = character.get_velocity(self.entity)
+    local speed = vec3(velocity.x, 0, velocity.z):length()
+    local steps = self.steps
+    if speed < 0.2 or not character.is_grounded(self.entity) then
+        steps.walked = 0
+        return
+    end
+    local running = speed >= Noises.others_steps.run.speed
+    steps.walked = steps.walked + speed * dt
+    if steps.walked >= (running and Noises.others_steps.run or Noises.others_steps.walk).stride then
+        steps.walked = 0
+        steps.count = steps.count + 1
+        Noises.others_step(self.entity, running, steps)
+    end
 end
 
 -- True while the NPC is down (knocked out or dead); plays the fall once, then holds the pose.
@@ -170,7 +190,7 @@ function Actor.bark(self, lines, sound)
     local line = type(lines) == "table" and lines[math.random(#lines)] or lines
     self.bark_text = line
     self.bark_timer = 2.5
-    audio.play_at(sound or "Audio/Mumble.wav", self.entity:get_position() + vec3(0, 1.7, 0), 0.6)
+    audio.play_at(sound or "Audio/Mumble.wav", self.entity:get_position() + vec3(0, 1.7, 0), 0.6, 0, "Speech")
 end
 
 function Actor.draw_bark(self, dt)

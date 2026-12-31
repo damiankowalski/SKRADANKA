@@ -1,0 +1,27 @@
+# The title screen's sound page: the volumes, as the player sets them. They are put back at the end.
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/Menu.pscene --drive DemoProject/Drives/MenuSound.jsonl
+{"wait": 0.5}
+{"expect": "M = scene.find('Menu'):script(); was = audio.get_volume('Ambience'); audio.set_volume('Ambience', 1.0); return not M.sound_page", "message": "the title screen"}
+{"press": "S"}
+{"wait": 0.2}
+{"expect": "return M.sound_page", "message": "S: the sound page"}
+{"press": "Down"}
+{"wait": 0.1}
+{"press": "Down"}
+{"wait": 0.1}
+{"press": "Left"}
+{"wait": 0.1}
+{"press": "Left"}
+{"wait": 0.1}
+{"press": "Left"}
+{"wait": 0.2}
+{"expect": "return math.abs(audio.get_volume('Ambience') - 0.7) < 0.001", "message": "the ambience turned down by three steps"}
+{"screenshot": "build/drive/MenuSound/1_sound.png"}
+{"press": "Right"}
+{"wait": 0.1}
+{"expect": "return math.abs(audio.get_volume('Ambience') - 0.8) < 0.001", "message": "and up by one"}
+{"press": "S"}
+{"wait": 0.2}
+{"expect": "return not M.sound_page", "message": "S: back"}
+{"screenshot": "build/drive/MenuSound/2_menu.png"}
+{"expect": "audio.set_volume('Ambience', was); return true", "message": "as it was"}

@@ -102,6 +102,7 @@ function Servant:on_update(dt)
         self:chores(dt)
     end
     Actor.draw_bark(self, dt)
+    Actor.footsteps(self, dt)
 end
 
 -- His part of a checkpoint (Scripts/Mission/Checkpoint.lua): he goes on with his round, calm, or lies where he fell.

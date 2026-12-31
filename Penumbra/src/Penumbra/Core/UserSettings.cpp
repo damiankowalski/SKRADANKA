@@ -60,6 +60,13 @@ namespace Penumbra {
 			}
 			loaded.Quality = quality->get<std::string>();
 		}
+		for (size_t i = 0; i < VolumeCount; i++)
+		{
+			const std::string name = std::string("Volume") + VolumeNames[i];
+			if (!number(name.c_str(), loaded.Volumes[i]))
+				return false;
+			loaded.Volumes[i] = std::clamp(loaded.Volumes[i], 0.0f, 1.0f);
+		}
 		loaded.UiScale = ClampUiScale(loaded.UiScale);
 		loaded.RenderScale = ClampRenderScale(loaded.RenderScale);
 		settings = loaded;
@@ -71,7 +78,9 @@ namespace Penumbra {
 		std::error_code ignored;
 		if (path.has_parent_path())
 			std::filesystem::create_directories(path.parent_path(), ignored);
-		const nlohmann::json root = { { "UiScale", ClampUiScale(UiScale) }, { "RenderScale", ClampRenderScale(RenderScale) }, { "Quality", Quality } };
+		nlohmann::json root = { { "UiScale", ClampUiScale(UiScale) }, { "RenderScale", ClampRenderScale(RenderScale) }, { "Quality", Quality } };
+		for (size_t i = 0; i < VolumeCount; i++)
+			root[std::string("Volume") + VolumeNames[i]] = std::clamp(Volumes[i], 0.0f, 1.0f);
 		if (!FileSystem::WriteTextFile(path, root.dump(2) + "\n"))
 		{
 			error = std::format("cannot write {}", path.string());

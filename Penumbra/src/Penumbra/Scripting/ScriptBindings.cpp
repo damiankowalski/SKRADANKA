@@ -546,11 +546,53 @@ namespace Penumbra {
 		};
 		sol::table audio = lua.create_named_table("audio");
 		audio.set_function("play", [requireAudio](const ScriptEntity& e) { return requireAudio().Play(e.Resolve()); });
-		audio.set_function("stop", [requireAudio](const ScriptEntity& e) { requireAudio().StopSource(e.Resolve()); });
+		audio.set_function("stop", [requireAudio](const ScriptEntity& e, sol::optional<float> seconds) { requireAudio().StopSource(e.Resolve(), seconds.value_or(0.0f)); });
 		audio.set_function("is_playing", [requireAudio](const ScriptEntity& e) { return requireAudio().IsPlaying(e.Resolve()); });
 		audio.set_function("play_at", [requireAudio](const std::string& clip, const glm::vec3& position, sol::optional<float> volume,
-										  sol::optional<float> noiseLoudness) {
-			return requireAudio().PlayOneShot(clip, position, volume.value_or(1.0f), noiseLoudness.value_or(0.0f));
+										  sol::optional<float> noiseLoudness, sol::optional<std::string> group) {
+			AudioGroup played = AudioGroup::Effects;
+			if (group)
+			{
+				const std::optional<AudioGroup> named = EnumFromString<AudioGroup>(*group);
+				if (!named)
+					throw std::runtime_error(std::format("audio.play_at: no group '{}' (Effects, Ambience, Music, Speech)", *group));
+				played = *named;
+			}
+			return requireAudio().PlayOneShot(clip, position, volume.value_or(1.0f), noiseLoudness.value_or(0.0f), played);
+		});
+		audio.set_function("fade", [requireAudio](const ScriptEntity& e, float volume, float seconds) {
+			return requireAudio().Fade(e.Resolve(), volume, seconds);
+		});
+		// The player's own volumes, 0-1: "Master" or a group.
+		auto volumeOf = [](const std::string& name) -> float& {
+			AudioVolumes& volumes = AudioVolumes::Get();
+			if (name == "Master")
+				return volumes.Master;
+			const std::optional<AudioGroup> group = EnumFromString<AudioGroup>(name);
+			if (!group)
+				throw std::runtime_error(std::format("audio: no volume '{}' (Master, Effects, Ambience, Music, Speech)", name));
+			return volumes.Groups[static_cast<size_t>(*group)];
+		};
+		audio.set_function("get_volume", [volumeOf](const std::string& name) { return volumeOf(name); });
+		audio.set_function("set_volume", [volumeOf](const std::string& name, float volume) { volumeOf(name) = std::clamp(volume, 0.0f, 1.0f); });
+		// What plays now: { clip, group, entity? (its source), position, volume, loss, gain }.
+		audio.set_function("voices", [requireAudio, scene](sol::this_state state) {
+			sol::state_view view(state);
+			sol::table list = view.create_table();
+			for (const AudioScene::VoiceInfo& voice : requireAudio().GetVoices())
+			{
+				sol::table entry = view.create_table();
+				entry["clip"] = voice.Clip;
+				entry["group"] = std::string(EnumToString(voice.Group));
+				if (voice.Owner.IsValid())
+					entry["entity"] = ScriptEntity{ voice.Owner, scene };
+				entry["position"] = voice.Position;
+				entry["volume"] = voice.Volume;
+				entry["loss"] = voice.Loss;
+				entry["gain"] = voice.Gain;
+				list.add(entry);
+			}
+			return list;
 		});
 
 		// --- ai ---------------------------------------------------------------------------

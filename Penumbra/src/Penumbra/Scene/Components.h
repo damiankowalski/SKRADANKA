@@ -367,6 +367,15 @@ namespace Penumbra {
 	// Audio
 	// ------------------------------------------------------------------------
 
+	// What a sound belongs to: each has a volume of its own in the player's settings (AudioScene.h, AudioVolumes).
+	enum class AudioGroup : uint8_t
+	{
+		Effects = 0,
+		Ambience,
+		Music,
+		Speech
+	};
+
 	struct AudioSourceComponent
 	{
 		std::string Clip; // .wav / .mp3 / .flac path relative to the asset directory
@@ -376,7 +385,8 @@ namespace Penumbra {
 		bool PlayOnStart = false;
 		bool Spatial = true;
 		float MinDistance = 1.0f;
-		float MaxDistance = 30.0f;
+		float MaxDistance = 30.0f; // it dies away over the last quarter and is silent from here
+		AudioGroup Group = AudioGroup::Effects;
 		// Loudness (0-10, see docs/Perception.md) NPCs hear while it plays. 0 = inaudible to AI.
 		float NoiseLoudness = 0.0f;
 	};

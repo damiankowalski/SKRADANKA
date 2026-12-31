@@ -17,7 +17,7 @@ other rooms) follows it.
 | 4 | The catacombs' final look | M | done |
 | 5 | The manor's kitchen, dining hall, hall and yard | M | done |
 | 6 | The library, the first floor's corridor and the story's end (6a, M); the first floor's other rooms (6b, S-M) | M+S-M | done |
-| 7 | Sound, and music that follows the danger (the owner judges it) | S-M | |
+| 7 | Sound (`SoundBrief.md`; no music for now: the owner) | S-M | |
 | 8 | Polish: playtester series, the frame budget on Windows, the menu, the debugging HUD hidden | S-M | |
 
 * **Story**: the last entry in the mayor's ledger is the thief's own client (package 6a, below).

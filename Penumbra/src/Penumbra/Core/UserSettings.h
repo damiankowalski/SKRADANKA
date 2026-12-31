@@ -2,6 +2,7 @@
 
 #include "Penumbra/Core/Base.h"
 
+#include <array>
 #include <filesystem>
 #include <string>
 
@@ -24,6 +25,10 @@ namespace Penumbra {
 		// The picture's quality level by name (Renderer/RenderQuality.h: "low", "medium", "high", "ultra"); the runtime
 		// reads it, and an unknown name is Medium.
 		std::string Quality = "medium";
+		// The game's volumes, 0-1: everything, effects, ambience, music, speech (Audio/AudioScene.h, AudioVolumes).
+		static constexpr size_t VolumeCount = 5;
+		static constexpr std::array<const char*, VolumeCount> VolumeNames = { "Master", "Effects", "Ambience", "Music", "Speech" };
+		std::array<float, VolumeCount> Volumes{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 		// Missing file: defaults, true. Unreadable or invalid file: defaults, false and `error`.
 		// Values out of range are clamped.
