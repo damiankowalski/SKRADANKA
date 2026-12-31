@@ -26,11 +26,23 @@ namespace Penumbra {
 		// Advances the layer alone: its clip, time and weight fading towards LayerWeight.
 		static void UpdateLayer(AnimatorComponent& animator, const MeshData* mesh, float deltaTime);
 
+		// Eases the stride and the lean and keeps the feet that are down where they stand; world: the model's transform.
+		static void UpdateStride(AnimatorComponent& animator, const MeshData* mesh, const glm::mat4& world, float deltaTime);
+
+		// Where a clip begins: at a part of its length (0-1), or in step with the clip it follows (the same part of its cycle, and
+		// so through the crossfade: from a walk into a run the same foot stays in front).
+		struct Start
+		{
+			float Phase = 0.0f;
+			bool InStep = false;
+		};
+
 		// Starts a clip. fade < 0 uses the animator's BlendDuration. Replaying the clip that is
 		// already playing does nothing unless it finished (non-looping), then it restarts.
+		// Another clip puts the stride and the lean back to none.
 		// Returns false with an error when the mesh has no clip with that name.
 		static bool Play(AnimatorComponent& animator, const MeshData* mesh, const std::string& clip, float fade, std::optional<bool> loop,
-			std::string& error);
+			std::string& error, std::optional<Start> start = std::nullopt);
 
 		// True while the animator plays (optionally: plays this clip) and has not finished.
 		static bool IsPlaying(const AnimatorComponent& animator, const std::string* clip = nullptr);

@@ -6,6 +6,7 @@
 #include <entt/entt.hpp>
 #include <glm/glm.hpp>
 
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
@@ -48,7 +49,10 @@ namespace Penumbra {
 			float Time = 0.0f, PreviousTime = 0.0f, Blend = 1.0f;
 			std::string LayerClip, LayerBone;
 			float LayerTime = 0.0f, LayerWeight = 0.0f;
-			std::shared_ptr<const Pose> Override;
+			std::shared_ptr<const Pose> PreviousPose, Override;
+			float Stride = 1.0f;
+			glm::vec2 Lean{ 0.0f };
+			std::array<glm::vec3, 2> Feet{ glm::vec3(0.0f), glm::vec3(0.0f) };
 
 			bool operator==(const Key& other) const = default;
 		};
