@@ -46,8 +46,11 @@ local Rules = {
     stashes_open = 2,         -- of the four, each good for one use
     stash_time = 3,           -- seconds of standing with F held
 
-    -- The fires in the hearths and the candles; false: all of them cold and out of the game (provisional, the owner has yet to decide).
+    -- The fires in the hearths and the candles; false: all of them cold and out of the game (the owner, 2026-12-31: they stay).
     fires = true,
+    -- How bright the picture is as a whole: the camera's exposure (1.4 in the game for one, whose lamps are weaker). The picture,
+    -- the thief's gauge, who counts as black, what the server tells and what the bots see all follow this one value.
+    exposure = 0.8,
     -- Light. How long F is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
@@ -61,6 +64,9 @@ local Rules = {
     choose_time = 20,         -- seconds to choose the order; after it the server chooses
     countdown = 3,            -- seconds both stand still before a round
     over_time = 6,            -- seconds between rounds
+    -- Test play (game value timed = 0; Tools/Playtest/duel.py unless told --timed): nobody waits. A round begins the moment the
+    -- thief has sent his order, however long that takes him, and the next one follows the last this soon.
+    quick_over_time = 2,
     final_time = 20,          -- seconds the scores stay up before the next match
     match_rounds = 2,         -- the roles swap after each
 }

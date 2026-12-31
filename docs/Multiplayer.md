@@ -52,6 +52,9 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 
 * **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
   chooses **(t)**); both stand for 3 s **(t)**; then he has 8 minutes. A round ends when he dies, leaves by an exit, or the time is up.
+  In test play nobody waits (the owner, 2026-12-31): the round starts the moment the thief has confirmed, a bot confirms at once, nothing
+  chooses for him, and the result stays for 2 s. `duel.py` starts its servers so; `--timed` gives the waits back (`timed` on the server, on
+  unless told otherwise: for matches online).
 * **The sword** (guard, left mouse): 1.2 m, within 60 degrees of where he looks **(t)**, nothing solid between. A touch does
   nothing. The first wound: a cry, the blade, 20 s of bleeding. The second: the same, and the thief is 15% slower to the end of the
   round. The third kills him. After a hit the guard stands for 1 s and the thief cannot be wounded. A miss is heard and halves
@@ -59,14 +62,17 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
-* **Light.** Seven torches, five electric lamps, three fires in hearths and four candle clusters; what they do not reach, straight or off the walls, is black.
-  The fires and the candles are provisional: `fires = false` in `Rules.lua` turns them all off, on both ends. F held for 2 s beside a torch, a fire or a candle: the thief puts it out
+* **Light.** Seven torches, five electric lamps, three fires in hearths, six candles or clusters of them and the hall's chandelier; what they do not reach,
+  straight or off the walls, is black. The fires and the candles stay (the owner, 2026-12-31); `fires = false` in `Rules.lua` still turns them
+  all off, on both ends. The chandelier hangs too high for anybody to put out. F held for 2 s beside a torch, a fire or a candle: the thief puts it out
   (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. F at a wall switch turns its lamp off or on, for
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
-* **The gauge** (thief): a coil in a glass box, dim red in the half-dark, then orange, then yellow-white with a glow that lights the brass and
-  the screen around it. Its scale is logarithmic, from the black to 60 times it (one place in twenty has more). Out, he is drawn exactly
-  black on any screen: a dark shape at most, against something lighter. It never says whether anybody looks.
+* **The gauge** (thief): a coil in a glass bulb in a brass case, dim red in the half-dark, then orange, then yellow-white, and the light fills the
+  glass and the whole inside of the case. It warms up in a twentieth of a second and cools in a tenth. Its scale is logarithmic, from the black to
+  40 times it (one place in twenty has more). Out, he is drawn exactly black on any screen: a dark shape at most, against something lighter. It
+  never says whether anybody looks. The number is the server's own (`Light:falls_on`), reckoned where his screen has him; the one thing it
+  leaves out is the shadow of a guard he may not know of. Its 16 pictures are drawn in Blender by `Tools/HudGen/light_gauge.py`, all our own work.
 * **Loot.** An ordered main target is worth 200, the third nothing; he carries one main target at a time and cannot put it down
   **(t)**. Small loot is always 400 together: 8 of 10, 6 of 20, 4 of 30, 2 of 40, on 20 places drawn from 34.
 * **Stashes.** Two of the four are open, each for one use. F held for 3 s, standing, hands in everything he carries; let go or
@@ -175,12 +181,13 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **The rooms** wear the manor's and the tavern's walls, floors, beams, doors and furniture (PropGen's `duel` and `duel_stone`). What is drawn collides
   with nothing: plain boxes do. What stands along the walls (`DUEL_ALONG` in `Tools/BuildDemoProject.py`: a hearth, bookcases, a wardrobe, casks,
   benches) and in the middle (`DUEL_ISLANDS`: a feast table, display cases, a fountain, a still, pews) has a box of its own; the generator refuses a piece that stands in a doorway, before a target, a stash, an exit, a switch or a
-  lamp, or leaves less than 0.95 m between it and a table or a cover.
+  lamp, or leaves less than 0.95 m between it and a table or a cover. Chairs and stools (`DUEL_CHAIRS`) stop a player too; what lies on the laid
+  table does not, and looks like none of the loot.
 * **Every room is its own**: from 2.8 m high (cellar) to 4.2 m (chapel; `HEIGHTS` in PropGen's `duel`), with its own walls and beams and one thing
   to know it by: the globe, the laid table under the chandelier, the display cases, the kitchen's hearth, the fountain, the swords on the wall, the
   still, the fireplace by the entry, the sarcophagus.
 * **The moon** comes in at seven of the eleven windows (`DUEL_MOON`), a cold spot light with a shadow map, as over the manor's floors. It is
-  light like any other to the gauge, the blackness, the bots and the server, and nobody can put it out: with every flame and bulb out, 93% of the
+  light like any other to the gauge, the blackness, the bots and the server, and nobody can put it out: with every flame and bulb out, 94% of the
   floor is black. The library's is the weakest, since it stands by a target. Every pane shows the night sky, so whoever passes one stands out
   before it, and the server sends him then (`Sight:before_a_light`), if the pane itself can be seen from there.
 * **Light comes off the walls.** The nine rooms are `Room`s with `Bounce` 0.6 and `Open` (docs/Rendering.md, "Open rooms"): a lamp
@@ -189,7 +196,7 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **A character in the dark is black.** Where even the brightest thing on him (his eyes and skin), with a flame at its highest, would be
   darker than 0.06 in the picture (`UNSEEN` in `Light.lua`), all his meshes are drawn as exact 0 (`Mesh.Blackness`), fading in up to twice
   that light; the gauge and who sees whom use the same number. The rooms keep the dim light they have in the game for one:
-  `Environment.BlackFloor` is 0.004 here, which only makes unlit places exactly 0. Until 2026-12-30 it was 0.05 for the whole picture: that hid
+  `Environment.BlackFloor` is 0.004 here, which only makes unlit places exactly 0. The owner keeps it so (2026-12-31). Until 2026-12-30 it was 0.05 for the whole picture: that hid
   a thief from a brightened monitor altogether, but cut the rooms into hard black patches. The price: with the monitor turned up, a black
   shape can be made out against a dim wall. The server takes that into account (the contrast below), the gauge does not.
 * **The lights** have one true state, on the server. A player's client is told of a change once his character could see the light or floor
@@ -202,10 +209,23 @@ the scripts of that commit and with today's, and compares every frame to the las
 * **Blood** is told of when it lies in light, in view and within 25 m. **Sounds**: below.
 * **Blows** do not depend on any of this: the server keeps both players' places itself.
 
-The map's shortest ways from the starts and exits to the targets and on to the stashes are 21% in the black on average, 5 to 74% each (47% before light came
-off the walls, at the owner's wish for more of it), and 44% in the black or the half-dark, where the gauge is at most dim red. On the darkest sensible
-ways (a lit metre counting as four) he is in the light for 629 m of 983 m, all 21 together: as much as before the fires and candles were lit (637 of 1018).
-Around each target 13 to 17 of 22 places are black.
+**How bright it all is** is one number: `exposure` in `Rules.lua`, 0.8 since 2026-12-31 (1.4 before; the owner wanted it somewhat darker, towards the
+game for one, and tunes it for balance once people play online). It is the camera's exposure on both ends, and the picture, the blackness, the gauge,
+the server and the bots all go by it. The table (`python3` measurements over 21 ways and the whole floor):
+
+| `exposure` | the shortest ways in the black | floor in the black | black or half-dark ways |
+|---|---|---|---|
+| 1.4 | 24% | 20% | 45% |
+| **0.8** | **32%** (5 to 79% each) | **32%** | **56%** |
+| 0.65 | 38% | 39% | 63% |
+
+(1.4 and 0.65 measured without the last six lights of the list.) On the darkest sensible ways (a lit metre counting as four) he is in the light for 371 m of 1001 m,
+all 21 together; it was 629 of 983. Around each target 18 to 20 of 22 places are black.
+
+**Haze**: a thin fog everywhere, a little more of it in the moon's shafts and before the hearths (`DUEL_HAZE`, `DUEL_SHAFTS`, `DUEL_SMOKE` in
+`Tools/BuildDemoProject.py`). It has no light of its own, so black stays black; it only shows where a lamp lights it. The server's contrast
+model looks through the same fog (docs/Fog.md). Checked in pictures on 2026-12-31: 40 pairs of places with a free line where the guard is not
+sent the thief; drawn anyway, he does not stand out in any of them beyond a faint shape at the threshold in one.
 
 ## Blows and the delay
 

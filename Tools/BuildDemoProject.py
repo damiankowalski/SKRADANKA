@@ -1270,8 +1270,14 @@ DUEL_ISLANDS = (
     ((-17.0, -12.5, 0.8, 2.2, 2.2), (("library", "case_b"), 1, True, 90.0, "books"), ((("book", "stack"), 0.0, 0.3, 20),)),
     ((-14.2, -12.5, 0.7, 1.1, 0.7), (("library", "globe"), 1, False, 0.0, "wood"), ()),
     ((0.2, -8.2, 4.4, 0.8, 1.0), (("table", "feast"), 2, False, 0.0, "wood"),
-     ((("tableware", "platter"), -1.2, 0.0, 0), (("food", "roast"), -1.2, 0.0, 30), (("candlestick", "table"), 0.0, 0.0, 0), (("bottle", "wine"), 0.35, 0.2, 0),
-      (("tableware", "platter"), 1.3, 0.05, 40), (("food", "cheese"), 1.3, 0.05, 0), (("pottery", "jug"), -0.5, -0.2, 70), (("tankard", "pewter"), 0.7, -0.25, 200))),
+     ((("tableware", "platter"), -1.0, 0.0, 0), (("food", "roast"), -1.0, 0.0, 30), (("bottle", "wine"), 0.42, 0.06, 0),
+      (("tableware", "platter"), 1.15, 0.0, 40), (("food", "cheese"), 1.15, 0.0, 0), (("pottery", "jug"), -0.42, 0.04, 70), (("food", "apples"), 1.75, 0.02, 0), (("bottle", "tall"), -1.65, 0.05, 0),
+      # a place laid before each chair, two of them left in a hurry
+      (("tableware", "trencher"), -1.4, -0.33, 5), (("cutlery", "knife"), -1.2, -0.32, 85), (("tankard", "pewter"), -1.62, -0.22, 200),
+      (("tableware", "trencher"), 0.0, -0.33, -4), (("cutlery", "spoon"), 0.2, -0.33, 95), (("pottery", "mug"), 0.24, -0.16, 30), (("food", "loaf"), -0.02, -0.33, 40),
+      (("tableware", "trencher"), 1.4, -0.33, 8), (("cutlery", "knife"), 1.6, -0.31, 100), (("tankard", "pewter"), 1.62, -0.18, 60),
+      (("tableware", "trencher"), -0.7, 0.33, 2), (("cutlery", "knife"), -0.9, 0.32, 80), (("pottery", "mug"), -0.94, 0.17, 120),
+      (("tableware", "trencher"), 0.8, 0.33, -6), (("cutlery", "spoon"), 0.6, 0.33, 92), (("tankard", "pewter"), 0.57, 0.16, 310))),
     ((15.0, -14.0, 1.5, 0.95, 0.7), (("duel", "case"), 1, False, 0.0, "wood_dark"), ((("weapon", "sword"), -0.05, 0.0, "flat"),)),
     ((12.2, -8.8, 0.7, 0.95, 1.5), (("duel", "case"), 1, False, 90.0, "wood_dark"), ((("tomb", "reliquary"), 0.0, -0.4, 90), (("bones", "skull"), 0.0, 0.35, 60))),
     ((-14.6, 2.1, 1.6, 0.8, 0.8), (("table", "kitchen"), 1, False, 0.0, "wood"), ((("basket", "bread"), -0.4, 0.0, 0), (("pottery", "bowl"), 0.3, 0.1, 0))),
@@ -1281,6 +1287,13 @@ DUEL_ISLANDS = (
     ((4.3, 11.05, 3.0, 0.95, 0.86), (("furnishing", "settee"), 1, False, 180.0, "carpet_red"), ()),
     ((10.8, 11.2, 0.4, 0.46, 2.4), (("bench", "long"), 1, False, 90.0, "wood"), ()),
     ((17.2, 11.3, 2.4, 0.46, 0.4), (("bench", "long"), 1, False, 0.0, "wood"), ()))
+# The chairs at the duel's tables: model, (x, z), the way its back looks (0: south). Low enough to see over, nobody's cover.
+DUEL_CHAIRS = (
+    (("chair", "slatted"), (-1.2, -8.93), 184.0), (("chair", "slatted"), (0.2, -8.95), 176.0), (("chair", "slatted"), (1.6, -8.93), 181.0),
+    (("chair", "slatted"), (-0.5, -7.47), 3.0), (("chair", "slatted"), (1.0, -7.42), -12.0),
+    (("chair", "library"), (-15.0, -7.25), 6.0), (("chair", "library"), (13.0, -12.25), 180.0), (("chair", "library"), (-3.5, 10.75), -8.0),
+    (("stool", "tavern"), (-14.6, -0.7), 10.0), (("stool", "tavern"), (-13.5, -0.68), 40.0), (("stool", "tavern"), (-15.0, 2.75), 25.0), (("stool", "tavern"), (12.1, 1.65), 60.0),
+    (("chair", "plain"), (16.2, 0.1), -84.0), (("chair", "plain"), (17.8, 0.95), 92.0))
 # What stands along the duel's walls: room, wall, the middle along it, model, the colour it gives back, and whether its long side
 # runs along the wall though the model's front is a short one. Bodies, light and eyes meet a box of its size.
 DUEL_ALONG = (
@@ -1357,14 +1370,14 @@ def duel_along(doc, keep, blocks):
 
 def build_duel_lab():
     """Two players, a guard and a thief, over the network (docs/Multiplayer.md): nine rooms in three rows, every two
-    neighbours joined by a doorway that does not face the next one, six of them with a door. Only the torches and the lamps give light, straight and
+    neighbours joined by a doorway that does not face the next one, six of them with a door. Only the torches, the lamps, the fires, the candles and the moon give light, straight and
     off the walls (Room, Open), and what they do not reach is black (BlackFloor). Not the game's map: the place to play the rules.
     Plain boxes are what bodies, light and eyes meet; Tools/PropGen's `duel` rooms and the manor's furniture draw them.
     Scripts/Pvp/World.lua finds its places by their names."""
     doc = Document("PenumbraScene")
     doc.add("Environment", Transform=transform(), Environment={
-        "EnvironmentIntensity": 0.0, "SkyboxIntensity": 0.0, "AmbientColor": [0.0, 0.0, 0.0], "Exposure": 1.4, "FogDensity": 0.0,
-        "SSAOEnabled": True, "BloomIntensity": 0.05, "BlackFloor": DUEL_BLACK})
+        "EnvironmentIntensity": 0.0, "SkyboxIntensity": 0.0, "AmbientColor": [0.0, 0.0, 0.0], "Exposure": 1.4, "FogDensity": DUEL_HAZE,
+        "FogColor": [0.0, 0.0, 0.0], "SSAOEnabled": True, "BloomIntensity": 0.05, "BlackFloor": DUEL_BLACK})  # Exposure: Scripts/Pvp/Rules.lua sets it
     doc.add("Camera", Transform=transform((0, 30, 24), (-55, 0, 0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
     doc.add("NavMesh", Transform=transform(), NavMesh={})
     thick = duel.WALL
@@ -1479,7 +1492,12 @@ def build_duel_lab():
             if flat:
                 doc.entities[-1]["Components"]["Transform"]["Rotation"] = [90.0, 90.0, 0.0]
     ring = prop_provenance("furnishing", "chandelier")["bounds"]["max"][1]
-    mesh_only(doc, "Chandelier", ("furnishing", "chandelier"), (0.2, round(duel.HEIGHTS["Hall"] - duel.DROP - ring, 3), -8.2), shadows=False)
+    chandelier = mesh_only(doc, "Chandelier", ("furnishing", "chandelier"), (0.2, round(duel.HEIGHTS["Hall"] - duel.DROP - ring, 3), -8.2), shadows=False)
+    crown = prop_provenance("furnishing", "chandelier")["parameters"]
+    for index in range(crown["candles"]):
+        a = 2 * math.pi * (index + 0.5) / crown["candles"]
+        doc.add("Flame", chandelier, Transform=transform((round(crown["radius"] * math.cos(a), 3), 0.195, round(crown["radius"] * math.sin(a), 3))),
+                Flame={"Height": 0.075, "Radius": 0.015, "Intensity": 4.0})
     for i, yaw in enumerate((-35.0, 0.0, 35.0)):  # over the guardroom's stove
         mesh_only(doc, f"WallSword{i + 1}", ("weapon", "sword"), (11.2 + 0.3 * (i - 1), 1.6, -5.24), 180.0, shadows=False)
         doc.entities[-1]["Components"]["Transform"]["Rotation"] = [0.0, 180.0, yaw]
@@ -1513,11 +1531,15 @@ def build_duel_lab():
                 Material=material((1.0, 0.5, 0.2), emissive=0.2, emissive_color=(1.0, 0.5, 0.2)))
 
     # The candles that burn: Candle1.., their holders on a table, their place on the floor beside it.
-    for i, (x, y, z, strength, reach) in enumerate(DUEL_CANDLES, 1):
+    for i, (x, y, z, strength, reach, holder) in enumerate(DUEL_CANDLES, 1):
         candle = doc.add(f"Candle{i}", Transform=transform((x, 0, z)))
-        tall = prop_provenance("candle", "cluster")["bounds"]["max"][1]
-        mesh_only(doc, "Holder", ("candle", "cluster"), (0, y, 0), parent=candle, shadows=False)
-        doc.add("Flame", candle, Transform=transform((0, y + tall + 0.005, 0)), Flame={"Height": 0.08, "Radius": 0.016, "Intensity": 4.0})
+        if holder == "chandelier":  # it has its own flames
+            tall = 0.0
+        else:
+            model = ("candlestick" if holder == "table" else "candle", holder)
+            tall = prop_provenance(*model)["bounds"]["max"][1]
+            mesh_only(doc, "Holder", model, (0, y, 0), parent=candle, shadows=False)
+            doc.add("Flame", candle, Transform=transform((0, y + tall + 0.005, 0)), Flame={"Height": 0.08, "Radius": 0.016, "Intensity": 4.0})
         doc.add("Light", candle, Transform=transform((0, y + tall + 0.12, 0)),
                 PointLight={"Color": [1.0, 0.68, 0.36], "Intensity": strength, "Range": reach, "Flicker": 0.12, "CastShadows": True, "SourceRadius": 0.4})
 
@@ -1533,6 +1555,12 @@ def build_duel_lab():
         yaw = (90.0 if line > 0 else -90.0) if axis == "x" else (0.0 if line > 0 else 180.0)
         doc.add(f"Moon{i}", Transform=transform((at, top - 0.1, along) if axis == "x" else (along, top - 0.1, at), (-52, yaw, 0)),
                 SpotLight={"Color": UPPER_MOON["Color"], "Intensity": strength, "Range": 6.0, "InnerAngle": 12.0, "OuterAngle": 34.0, "CastShadows": True})
+
+    # Mist where the moon comes in, smoke before the hearths' mouths (docs/Fog.md; the server's eyes see through and against it too).
+    for i, (axis, line, along, _) in enumerate(DUEL_MOON, 1):
+        inward = -math.copysign(1.5, line)
+        at = (line + inward, 1.3, along) if axis == "x" else (along, 1.3, line + inward)
+        doc.add(f"Mist{i}", Transform=transform(at), FogVolume={"HalfExtents": [1.4, 1.3, 1.1] if axis == "x" else [1.1, 1.3, 1.4], "Density": DUEL_SHAFTS, "EdgeFade": 0.6})
 
     # Faint landmarks, so that the dark can be walked: a small brass stud low on either side of every doorway, on both faces of the
     # wall, that catches a little light of its own. They light nothing.
@@ -1588,7 +1616,7 @@ def build_duel_lab():
                (("book", "stack"), 13.35, 0.8, -11.65, 70.0), (("book", "open"), 13.0, 0.8, -11.35, 5.0),
                (("food", "loaf"), -14.2, 0.8, -1.4, 20.0), (("food", "cheese"), -13.75, 0.8, -1.65, 0.0), (("pottery", "bowl"), -14.0, 0.8, -1.2, 0.0), (("cutlery", "knife"), -14.15, 0.8, -1.7, 35.0),
                (("tankard", "wood"), 17.15, 0.8, 0.3, 80.0), (("bottle", "wine"), 16.85, 0.8, 0.6, 0.0), (("food", "ham"), 17.05, 0.8, 0.75, 110.0),
-               (("sack", "flour"), -17.5, 0.8, 10.0, 80.0), (("book", "lying"), -3.6, 0.8, 9.85, 30.0), (("candle", "chamberstick"), -3.25, 0.8, 10.1, 0.0), (("bottle", "squat"), -3.9, 0.8, 10.2, 0.0),
+               (("sack", "flour"), -17.5, 0.8, 10.0, 80.0), (("book", "lying"), -3.6, 0.8, 9.85, 30.0), (("bottle", "squat"), -3.9, 0.8, 10.2, 0.0),
                (("basket", "round"), -18.6, 2.2, 3.0, 0.0), (("pottery", "storage_jar"), -17.4, 2.2, 3.0, 0.0), (("basket", "laundry"), 11.9, 2.2, -2.5, 0.0),
                (("pottery", "jug"), -13.3, 2.2, 13.0, 0.0), (("basket", "round"), -11.8, 2.2, 13.0, 40.0), (("book", "stack"), 17.7, 2.2, 8.5, 60.0), (("book", "stack"), -11.0, 2.2, -11.8, 15.0))
     for i, (model, x, y, z, yaw) in enumerate(clutter):
@@ -1630,6 +1658,16 @@ def build_duel_lab():
         for bx, bz, bw, bd in rest:
             gap = math.hypot(max(abs(bx - x) - (bw + w) / 2, 0.0), max(abs(bz - z) - (bd + d) / 2, 0.0))
             assert gap >= 0.95, f"only {gap:.2f} m between island {i + 1} and what stands at ({bx}, {bz})"
+    for i, (model, (x, z), yaw) in enumerate(DUEL_CHAIRS, 1):
+        low, high = (prop_provenance(*model)["bounds"][k] for k in ("min", "max"))
+        for (px, pz), free in keep:
+            assert math.dist((x, z), (px, pz)) >= free + 0.25, f"chair {i} stands by ({px}, {pz})"
+        gaps = sorted(math.hypot(max(abs(bx - x) - bw / 2, 0.0), max(abs(bz - z) - bd / 2, 0.0)) for bx, bz, bw, bd in blocks)
+        assert gaps[0] >= 0.15 and gaps[1] >= 1.1, f"chair {i} stands in the way: {gaps[:2]}"
+        seat = 0.46 if model[0] == "chair" else high[1]
+        doc.add(f"Chair{i}", Transform=transform((x, seat / 2, z), (0, yaw, 0), (0.42, seat, 0.42) if model[0] == "chair" else (0.34, seat, 0.34)),
+                Material=material(DUEL_ALBEDO["wood"], roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+        mesh_only(doc, f"Chair{i}Look", model, (x, 0, z), yaw)
     along = duel_along(doc, keep, blocks)
     dressed = {"sideboard": (("candlestick", "table", -1.6, 0), ("pottery", "jug", -0.9, 40), ("bottle", "wine", -0.2, 0), ("bottle", "wine", 0.0, 90), ("food", "ham", 0.7, 20), ("candlestick", "table", 1.6, 0)),
                "cabinet": (("pottery", "storage_jar", -0.5, 0), ("book", "stack", 0.4, 20)), "hearth": (), "barrel": (), "dowry": (("cloth", "blanket_folded", 0.2, 5),),
@@ -1652,6 +1690,8 @@ def build_duel_lab():
         doc.add("Flame", fire, Transform=transform((0, 0.24, out)), Flame={"Height": 0.5, "Radius": 0.26, "Intensity": 6.0})
         doc.add("Light", fire, Transform=transform((0, 0.6, 0)),
                 PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": strength, "Range": reach, "Flicker": 0.2, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
+        doc.add(f"Smoke{i}", Transform=transform((round(x + ahead[0] * (out + 1.0), 3), round(duel.HEIGHTS[room] - 0.9, 3), round(z + ahead[1] * (out + 1.0), 3))),
+                FogVolume={"HalfExtents": [2.6, 0.8, 1.6] if abs(ahead[1]) > 0.5 else [1.6, 0.8, 2.6], "Density": DUEL_SMOKE, "EdgeFade": 0.5, "Color": [1.0, 0.9, 0.8]})
         doc.add("Glow", fire, Transform=transform((0, 0.45, 0.08)),  # in front of the hearth: its box is solid
                 PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
 
@@ -3126,7 +3166,11 @@ DUEL_LAMPS = ((-9.3, -9.9, 6.5, -7.72, -11.3, 90), (14.0, -6.4, 6.5, 7.72, -10.3
 # The fires in the hearths, by the room whose fireplace burns: how strong, how far. And the candles: where the holder stands, the top it
 # stands on, how strong, how far, and where the floor beside it is free. Scripts/Pvp/Rules.lua `fires` turns them all off.
 DUEL_FIRES = {"Hall": (13.0, 5.6), "Kitchen": (15.0, 6.5), "Entry": (9.0, 4.6)}
-DUEL_CANDLES = ((-15.4, 0.8, -7.85, 3.0, 3.2), (12.7, 0.8, -11.6, 3.0, 3.2), (17.0, 0.8, 0.5, 3.0, 3.2), (13.5, 0.8, 11.0, 3.0, 3.2))
+DUEL_CANDLES = ((-15.4, 0.8, -7.85, 3.0, 3.2, "cluster"), (12.7, 0.8, -11.6, 3.0, 3.2, "cluster"), (17.0, 0.8, 0.5, 3.0, 3.2, "cluster"), (13.5, 0.8, 11.0, 3.0, 3.2, "cluster"),
+                (0.2, 0.8, -8.2, 2.6, 3.2, "table"), (-3.25, 0.8, 10.1, 2.2, 2.8, "chamberstick"),
+                (0.2, 2.75, -8.2, 5.0, 4.6, "chandelier"))  # the last hangs too high to reach: nobody puts it out
+# The haze in the duel's rooms, thin everywhere (per metre), thicker where the hearths smoke and the moon comes in; it lights nothing by itself.
+DUEL_HAZE, DUEL_SMOKE, DUEL_SHAFTS = 0.002, 0.01, 0.01
 DUEL_BOUNCE = 0.6  # the share of light the walls and floors give back
 DUEL_REACH, DUEL_TORCH, DUEL_LAMP, DUEL_SOURCE = 1.1, 45.0, 38.0, 0.7  # the ranges above times this; how strong they burn; how wide a flame counts: no glare beside it
 DUEL_BLACK = 0.004  # the picture's black (Environment.BlackFloor): what a screen hardly shows anyway

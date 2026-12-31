@@ -18,7 +18,8 @@ local SPILL = 11        -- metres: how far from a light it is looked for
 local SHOWN = 0.035     -- of the picture's brightness: less light than that on the floor or a wall nobody misses
 local SHOWS = 2         -- times that
 local SAMPLES = 28      -- places that show whether a light burns
-local FULL = 60         -- times the floor: as much light as the gauge shows. One place in twenty on the map has more; half have under 3
+local REACH = 2.2       -- metres: a flame higher than that (the hall's chandelier) nobody puts out or lights
+local FULL = 40         -- times the floor: as much light as the gauge shows. One place in twenty on the map has more; half have under 3
 
 -- The point light somewhere below it.
 function Light.source(entity)
@@ -40,12 +41,13 @@ function Light.new(doors)
             local switch = kind == "Lamp" and (scene.find("Switch" .. i) or error("the scene needs an entity called Switch" .. i)) or nil
             local source = Light.source(entity) or error(kind .. i .. " has no light")
             local hearth = kind == "Fire" or kind == "Candle"
+            local glow = hearth and source:get_position() or nil
             if hearth and not Rules.fires then -- the one switch for them all: cold, and no light of the game's
                 stim.set_lights(entity, false)
                 if entity:has("AudioSource") then audio.stop(entity) end
             else
                 self.list[#self.list + 1] = { kind = kind:lower(), entity = entity, position = entity:get_position(), source = source,
-                    switch = switch, switch_position = switch and switch:get_position(), glow = hearth and source:get_position() or nil,
+                    switch = switch, switch_position = switch and switch:get_position(), glow = glow, high = glow and glow.y > REACH or false,
                     sound = entity:has("AudioSource") }
             end
         end
@@ -54,9 +56,9 @@ function Light.new(doors)
     self.all = (1 << #self.list) - 1
     self.on = self.all
     local environment = scene.find("Environment")
-    local look = environment and environment:get("Environment") or {}
+    if environment then environment:set("Environment", { Exposure = Rules.exposure }) end
     self.floor = UNSEEN
-    self.exposure = look.Exposure or 1
+    self.exposure = Rules.exposure
     return self
 end
 

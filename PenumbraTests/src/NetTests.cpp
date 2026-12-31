@@ -1,10 +1,12 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/Net/NetSession.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
+#include "Penumbra/UI/Overlay.h"
 
 #include <chrono>
 #include <random>
@@ -1649,7 +1651,7 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
 			match() night() -- what a light shows is judged against the black
 			local light = d.world.light
-			assert(#light.list == 19 and light.on == light.all and s.players.guard.lights == light.all)
+			assert(#light.list == 22 and light.on == light.all and s.players.guard.lights == light.all)
 			local torch, lamp = 3, 7 + 4 -- by the hall's west wall; the entry's lamp, its switch across the wall's end
 			assert(light.list[torch].kind == 'torch' and light.list[lamp].kind == 'lamp')
 			local at, plate = light.list[torch].position, light.list[lamp].switch_position
@@ -1708,7 +1710,7 @@ TEST_SUITE("Net")
 			local light, kinds_of = d.world.light, {}
 			for i, one in ipairs(light.list) do
 				kinds_of[one.kind] = (kinds_of[one.kind] or 0) + 1
-				if one.glow then
+				if one.glow and not one.high then
 					-- From somewhere on the floor beside it both ends reach it, each in his way, and nobody is told before he could see it.
 					local spot = nil
 					for a = 0, 330, 30 do
@@ -1730,7 +1732,7 @@ TEST_SUITE("Net")
 					ticks(125, P.USE) assert(light:lit(i) and light:lit(i, last(1).lights), 'the guard lights it again')
 				end
 			end
-			assert(kinds_of.torch == 7 and kinds_of.lamp == 5 and kinds_of.fire == 3 and kinds_of.candle == 4)
+			assert(kinds_of.torch == 7 and kinds_of.lamp == 5 and kinds_of.fire == 3 and kinds_of.candle == 7)
 			beside = {} -- and how light it is before each hearth and by each candle, seen from the next frame on
 			for _, one in ipairs(light.list) do if one.glow then beside[#beside + 1] = one.glow + one.entity:forward() * 0.6 end end
 			function around() local sum = {} for i, p in ipairs(beside) do sum[i] = ai.luminance(p) end return sum end
@@ -2272,7 +2274,7 @@ TEST_SUITE("Net")
 			local other, least = 0, 0
 			for i, p in ipairs(all) do
 				local now, alone = L:brightness(p, 1.8), L:alone(9, p + vec3(0, 0.9, 0))
-				if before[i] > now * 1.2 and before[i] > 1 and W:room_at(p) ~= 'Treasury' then other = other + 1 assert(alone > 0) end
+				if before[i] > now * 1.2 and before[i] > 0.5 and W:room_at(p) ~= 'Treasury' then other = other + 1 assert(alone > 0) end
 			end
 			return other >= 4 or other)") == "true");
 		CHECK(duel.Lua("L:set(0) return 0") == "0");
@@ -2425,6 +2427,18 @@ TEST_SUITE("Net")
 			assert(first_guard.state.position:distance(at) < 0.01 and s.time_left == 480)
 			ticks(30, 0, P.FORWARD)
 			assert(first_guard.state.position:distance(at) > 0.3 and s.time_left < 480)
+			-- Test play: he chooses as long as he likes, and the round runs from the moment his order is there.
+			s.timed = false
+			s.round = 1
+			s:end_round('time')
+			ticks(R.ticks(R.quick_over_time) + 2)
+			assert(s.round == 2 and s.phase == 'choosing' and s.time_left == 0)
+			ticks(R.ticks(R.choose_time) + 60)
+			assert(s.phase == 'choosing', 'nobody chooses for him')
+			at = s.players.guard.state.position
+			s:on_message(s.peers[s.players.thief.peer], P.choose(3))
+			ticks(30, P.FORWARD, P.FORWARD)
+			assert(s.phase == 'playing' and s.players.guard.state.position:distance(at) > 0.3, 'and nobody waits')
 			-- One leaves: the other waits, in the role he came for.
 			s:leave(s.peers[1])
 			assert(s.phase == 'waiting' and s.players.guard == nil and s.players.thief == first_thief and first_thief.role == 'thief')
@@ -2440,6 +2454,168 @@ TEST_SUITE("Net")
 			assert(winner({ 0, 0, 480 }, { 0, 0, 480 }) == 0, 'then nobody')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The thief's gauge shows what the server reckons with: walking, crouching, leaning, and when a torch goes out")
+	{
+		DemoProjectLoaded project;
+		std::string error;
+		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
+		REQUIRE_MESSAGE(session, error);
+		DuelScene server(session, { { "timed", 0.0 }, { "spawn_thief", std::string("-3.4 -13.6 90") },
+			{ "spawn_guard", std::string("20 -4 0") } }); // far off: his shadow is the one thing the gauge does not know of
+		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), {}, error), BotValues("guard", "Dummy", 1.0));
+		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), {}, error), BotValues("thief", "Dummy", 2.0));
+		const std::string start = std::string(DuelLua) + R"(
+			C, W = d.client, d.world
+			local Keys = require('Scripts/Pvp/Bots/Keys')
+			local k, n, stage = Keys.new(1), 0, 1
+			local ways = { vec3(-1.5, 0, -11), vec3(3.4, 0, -13.9) }
+			seen = {}
+			k.think = function(view)
+				if view.phase == 'choosing' then k.press('1') k.press('2') k.press('Enter') return end
+				if view.phase ~= 'playing' then return end
+				n = n + 1
+				k.held = {}
+				if stage == 1 then if k.walk(view, ways[1]) then stage, n = 2, 0 end
+				elseif stage == 2 then k.stand() if n == 1 then k.press('C') elseif n == 40 then stage, n = 3, 0 end
+				elseif stage == 3 then k.stand() k.held = { E = true } if n == 60 then stage, n = 4, 0 k.press('C') end
+				elseif stage == 4 then if k.walk(view, ways[2]) then stage, n = 5, 0 end
+				elseif stage == 5 then k.stand() if n > 20 then k.held = { F = true } end if n > 170 then stage, n = 6, 0 end
+				else k.stand() end
+				at_stage = stage
+			end
+			C.controls.source = k
+			return 'ready')";
+		bool ready = false;
+		// What the server reckons of him on every tick, by the lights as they are.
+		server.Lua(std::string(DuelLua) + "S, L, T, told = d.server, d.world.light, d.world.entities.thief, {}");
+		const char* reckon = R"(
+			local p = S.players.thief
+			if p and S.phase == 'playing' then
+				table.insert(told, L:falls_on(p.state.position, p.state.height, T, require('Scripts/Pvp/Move').aside(p.state)))
+				if #told > 20 then table.remove(told, 1) end
+				return string.format('%.4f %.4f', math.min(table.unpack(told)), math.max(table.unpack(told)))
+			end
+			return '')";
+		float low = 1.0f, high = 0.0f, worst = 0.0f, last = 1.0f;
+		int compared = 0, stages = 0;
+		std::vector<float> earlier; // his own screen is ahead of the server
+		for (int frame = 0; frame < 60 * 40 && stages < 6; frame++)
+		{
+			server.Step();
+			guard.Step();
+			thief.Step();
+			std::this_thread::sleep_for(std::chrono::microseconds(500));
+			if (!ready)
+				ready = thief.Lua("local d = scene.find('Duel'):script() return d.client ~= nil and d.client.snapshot ~= nil") == "true" && thief.Lua(start) == "\"ready\"";
+			const std::string span = server.Lua(reckon);
+			const std::string shown = thief.Lua("local d = scene.find('Duel'):script() return d.client and d.client.snapshot and d.client.snapshot.phase == 'playing' and d.falls and string.format('%.4f %d', d.falls, at_stage or 0) or ''");
+			if (span.size() < 5 || shown.size() < 5)
+				continue;
+			float least = 0.0f, most = 0.0f, falls = 0.0f;
+			REQUIRE(std::sscanf(span.c_str(), "\"%f %f", &least, &most) == 2);
+			REQUIRE(std::sscanf(shown.c_str(), "\"%f %d", &falls, &stages) == 2);
+			earlier.push_back(falls);
+			if (++compared < 30)
+				continue;
+			const float then = earlier[earlier.size() - 10];
+			if (std::max(least - then, then - most) > worst)
+			{
+				worst = std::max(least - then, then - most);
+				MESSAGE("tick " << compared << ", stage " << stages << ": " << then << " against " << least << " to " << most);
+			}
+			low = std::min(low, falls);
+			high = std::max(high, falls);
+			last = falls;
+		}
+		CHECK(stages == 6);
+		for (int i = 0; i < 40; i++)
+		{
+			server.Step();
+			guard.Step();
+			thief.Step();
+			std::this_thread::sleep_for(std::chrono::microseconds(500));
+		}
+		// The torch is out for both, and the gauge has come down with it.
+		CHECK(server.Lua("return L:lit(1)") == "false");
+		const std::string end = thief.Lua("local d = scene.find('Duel'):script() return string.format('%.4f %.4f', d.falls, d.client.glow)");
+		float falls = 0.0f, glow = 0.0f;
+		REQUIRE(std::sscanf(end.c_str(), "\"%f %f", &falls, &glow) == 2);
+		MESSAGE("compared " << compared << ", gauge from " << low << " to " << high << ", at most " << worst << " off; by the torch " << last << ", out: " << falls);
+		CHECK(compared > 300);
+		CHECK(worst < 0.03f);
+		CHECK(high > low + 0.3f);
+		CHECK(falls < high - 0.3f);
+		CHECK(std::abs(glow - falls) < 0.03f);
+		CHECK(server.Errors() == "");
+		CHECK(thief.Errors() == "");
+	}
+
+	TEST_CASE("The gauge's pictures: out is out, every one after it is brighter, and all of its inside takes part")
+	{
+		DemoProjectLoaded project;
+		const std::shared_ptr<const TextureData> sheet = AssetManager::GetTexture("Hud/LightGauge.png");
+		REQUIRE(sheet);
+		REQUIRE(AssetManager::GetTexture("Hud/LightGaugeGlow.png"));
+		DuelScene duel;
+		const std::string layout = duel.Lua("local B = require('Scripts/LightGem').BRIGHT return B.frames .. ' ' .. B.columns");
+		int frames = 0, columns = 0;
+		REQUIRE(std::sscanf(layout.c_str(), "\"%d %d", &frames, &columns) == 2);
+		const int wide = static_cast<int>(sheet->Width) / columns, high = static_cast<int>(sheet->Height) / (frames / columns);
+		// The mean of a part of a picture (shares of its size), red and blue.
+		const auto mean = [&](int frame, float x0, float y0, float x1, float y1) {
+			glm::vec2 sum(0.0f);
+			int count = 0;
+			for (int y = int(y0 * high); y < int(y1 * high); y++)
+				for (int x = int(x0 * wide); x < int(x1 * wide); x++, count++)
+				{
+					const uint8_t* pixel = sheet->Pixels.data() + ((frame / columns * high + y) * int(sheet->Width) + frame % columns * wide + x) * 4;
+					sum += glm::vec2(pixel[0], pixel[2]) / 255.0f;
+				}
+			return sum / float(count);
+		};
+		glm::vec2 coil(0.0f), corner(0.0f);
+		for (int frame = 0; frame < frames; frame++)
+		{
+			CAPTURE(frame);
+			const glm::vec2 middle = mean(frame, 0.3f, 0.35f, 0.7f, 0.65f), inside = mean(frame, 0.1f, 0.14f, 0.2f, 0.26f);
+			if (frame == 0)
+			{
+				CHECK(middle.r < 0.2f);
+				CHECK(middle.r < middle.g + 0.06f); // no red in it
+			}
+			else
+			{
+				CHECK(middle.r > coil.r);
+				CHECK(inside.r > corner.r); // the case's far corner too
+			}
+			coil = middle, corner = inside;
+		}
+		CHECK(corner.r > 0.8f);
+		// Drawn: the two pictures either side of the value, the second as strong as it is near; at nought only the first and no glow.
+		const auto drawn = [&](const char* value) {
+			const OverlayList& overlay = duel.SceneInstance.GetOverlay();
+			const size_t before = overlay.GetImages().size();
+			duel.Lua(std::string("local G = require('Scripts/LightGem') G.draw(") + value + ", 400, 300, G.BRIGHT)");
+			return std::vector<OverlayImage>(overlay.GetImages().begin() + before, overlay.GetImages().end());
+		};
+		CHECK(drawn("0").size() == 1);
+		CHECK(drawn("0")[0].UvMin == glm::vec2(0.0f));
+		const std::vector<OverlayImage> half = drawn("0.5");
+		REQUIRE(half.size() == 3);
+		CHECK(half[1].UvMin == glm::vec2(0.75f, 0.25f));
+		CHECK(half[2].UvMin == glm::vec2(0.0f, 0.5f));
+		CHECK(half[2].Color.a == doctest::Approx(0.5f));
+		CHECK(drawn("1").back().UvMax == glm::vec2(1.0f));
+		// It warms up fast, cools more slowly, and then is out.
+		CHECK(duel.Lua(R"(
+			local G = require('Scripts/LightGem')
+			local up, down, n = 0, 1, 0
+			for i = 1, 6 do up, down = G.follow(up, 1, 1 / 60), G.follow(down, 0, 1 / 60) end
+			assert(up > 0.8 and down > 0.3 and down < 0.5, up .. ' ' .. down)
+			while down > 0 do down, n = G.follow(down, 0, 1 / 60), n + 1 end
+			return n < 30)") == "true");
 	}
 
 	TEST_CASE("Two bots play a whole match over the network, and both see what the server decides")
