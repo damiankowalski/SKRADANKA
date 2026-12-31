@@ -62,6 +62,20 @@ def free_port():
         return probe.getsockname()[1]
 
 
+def usable_port(wanted):
+    """The port asked for, or a free one when none was asked for or somebody (an old server left running) holds it."""
+    if not wanted:
+        return free_port()
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.bind(("127.0.0.1", wanted))
+            return wanted
+        except OSError:
+            port = free_port()
+            print(f"Port {wanted} is taken, perhaps by a game left running: using {port} instead")
+            return port
+
+
 def base_command(args):
     return [str(args.runtime or runtime_path(args.config)), "--project", str(ROOT / "DemoProject"), "--scene", SCENE]
 
@@ -75,7 +89,7 @@ def line_options(args, seed):
 def server_command(args, port, matches, seed=1, values=""):
     rewind = "" if args.rewind else ",blow_rewind=0"
     if not args.timed:
-        rewind += ",timed=0"
+        rewind += ",timed=0,choose=1" if args.choose else ",timed=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
                                  "--set", f"matches={matches},round_time={args.round_time}{rewind}{values}"]
 
@@ -411,10 +425,10 @@ def write_report(out):
 
 def play(args, roles):
     """A server, a window for each role in `roles`, a bot for the rest; over when a window is closed."""
-    port = args.port or free_port()
+    port = usable_port(args.port)
     folder = ROOT / "out" / "duel" / "play"
     folder.mkdir(parents=True, exist_ok=True)
-    processes, windows = [], []
+    processes, windows, bots = [], [], []
 
     def start(name, command):
         with open(folder / f"{name}.log", "wb") as output:
@@ -430,10 +444,13 @@ def play(args, roles):
             windows.append(start(role, window_command(args, port, role, *layout)))
         for role in ROLES:
             if role not in roles:
-                start(role, bot_command(args, port, role, int(time.time()) % 100000, quits=False))
+                bots.append(start(role, bot_command(args, port, role, int(time.time()) % 100000, quits=False)))
         print(f"Playing on 127.0.0.1:{port}. Close {'a' if len(roles) > 1 else 'the'} window to end. Logs: {folder}")
         while all(window.poll() is None for window in windows) and server.poll() is None:
             time.sleep(0.2)
+            for bot in [bot for bot in bots if bot.poll() is not None]:
+                print(f"The other player ended by himself (exit code {bot.returncode}): close the window and start again. Logs: {folder}")
+                bots.remove(bot)
     except KeyboardInterrupt:
         pass
     finally:
@@ -489,7 +506,8 @@ def main():
     line.add_argument("--no-rewind", dest="rewind", action="store_false",
                       help="judge a blow by where the other one is when it reaches the server, not by what the striker saw")
     line.add_argument("--timed", action="store_true",
-                      help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else nobody waits)")
+                      help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else chance draws them and nobody waits)")
+    line.add_argument("--choose", action="store_true", help="the thief chooses what to steal, within 20 s (else chance draws it)")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")

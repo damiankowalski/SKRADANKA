@@ -3,6 +3,7 @@
 import json
 import sys
 import tempfile
+import socket
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,13 @@ def records(own_error=0.0, seen=1, swap=None):
 
 
 class Duel(unittest.TestCase):
+    def test_a_taken_port_is_left_alone(self):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as old:
+            old.bind(("127.0.0.1", 0))
+            taken = old.getsockname()[1]
+            self.assertNotIn(duel.usable_port(taken), (0, taken))
+        self.assertEqual(duel.usable_port(taken), taken)
+
     def test_measures(self):
         for swap in (None, 30):  # the numbers follow the player, whatever role he has
             match = duel.measure(*records(own_error=0.03, swap=swap))

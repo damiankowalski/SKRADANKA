@@ -15,7 +15,7 @@
 -- same whatever the thief chose and carries, and nobody's tell the first round's score.
 --
 -- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, timed (0: no countdown and no
--- limit on the thief's choice), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
+-- choice: chance draws the order and the round runs at once), choose (1: the thief chooses even so, within choose_time), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
 local Doors = require("Scripts/Pvp/Doors")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -54,6 +54,7 @@ function Server.new(world, send)
         rewind = Rules.rewind(),
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
+        chooses = game.get("timed", 1) ~= 0 or game.get("choose", 0) ~= 0,
         loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
@@ -92,7 +93,7 @@ function Server:start_round()
         self.players.guard, self.players.thief = self.players.thief, self.players.guard
         for role, player in pairs(self.players) do player.role = role end
     end
-    self.phase, self.phase_time, self.time_left = "choosing", 0, self.timed and self.choose_time or 0
+    self.phase, self.phase_time, self.time_left = "choosing", 0, self.choose_time
     self.frozen_until, self.was = NEVER, { guard = {}, thief = {} }
     self.marks, self.gone, self.gone_seen, self.loot, self.broken = {}, 0, 0, {}, 0
     self.world.light:set(self.world.light.all)
@@ -111,7 +112,14 @@ function Server:start_round()
         self.send(player.peer, Protocol.layout(self.round, self.loot), true)
     end
     playtest.record({ type = "choosing", round = self.round, tick = self.tick, thief_seat = self.players.thief.seat, open = open })
-    log.info("round", self.round, ": the thief chooses")
+    if self.chooses then log.info("round", self.round, ": the thief chooses") else self:draw_order() end
+end
+
+-- Chance chooses: he took too long, or nobody is asked.
+function Server:draw_order()
+    local order = 0
+    for _, i in ipairs(draw(Rules.order_size, Protocol.TARGETS)) do order = order | 1 << (i - 1) end
+    self:choose(order)
 end
 
 function Server:choose(order)
@@ -688,13 +696,9 @@ function Server:step()
         self.waited = self.waited + Rules.TICK
         if guard and thief and guard.next and thief.next then self:start_match() end
         if self.matches > 0 and self.waited > WAIT_TIME then self:finish(3, "the players did not come") end
-    elseif self.phase == "choosing" and self.timed then
+    elseif self.phase == "choosing" then
         self.time_left = math.max(0, self.choose_time - self.phase_time)
-        if self.time_left <= 0 then -- he did not: chance does
-            local order = 0
-            for _, i in ipairs(draw(Rules.order_size, Protocol.TARGETS)) do order = order | 1 << (i - 1) end
-            self:choose(order)
-        end
+        if self.time_left <= 0 then self:draw_order() end
     elseif playing then
         self:record_tick(guard, thief)
         self:remember(guard)

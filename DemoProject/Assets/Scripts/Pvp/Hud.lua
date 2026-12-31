@@ -140,7 +140,7 @@ end
 
 local function draw_choice(client)
     local s, h = client.snapshot, ui.height()
-    local left = s.time_left > 0 and clock(s.time_left) or "" -- none: he takes as long as he likes (Rules.quick_over_time)
+    local left = clock(s.time_left)
     if client.role == "guard" then
         say("You are the guard. The thief is choosing what to steal", WHITE, h * 0.3, 3)
         return say(left, GREY, h * 0.3 + 40)
@@ -151,7 +151,30 @@ local function draw_choice(client)
         say(string.format("[%d]  %s%s", i, target_name(client.world, i), marked and "   - chosen" or ""), marked and GOLD or GREY, h * 0.28 + 20 + i * 32)
     end
     local ready = Protocol.count(client.order, Protocol.TARGETS) == Rules.order_size
-    say((ready and "[Enter] begin   " or "") .. left, ready and GOLD or GREY, h * 0.28 + 160)
+    say(ready and "Press [Enter] to begin" or "Press [1], [2] or [3] to mark two of them, then [Enter]", ready and GOLD or WHITE, h * 0.28 + 160)
+    say("The round begins by itself in " .. left, GREY, h * 0.28 + 196, 1.8)
+end
+
+-- Nobody was asked what to steal: what it is, large, while the round is young.
+local TOLD, OVERDUE = 6, 10 -- seconds
+local function draw_task(client)
+    local h = ui.height()
+    if client.role == "guard" then return say("You are the guard. Find the thief and stop him", WHITE, h * 0.24, 2.6) end
+    local names = {}
+    for i = 1, Protocol.TARGETS do
+        if client.snapshot.private.order & 1 << (i - 1) ~= 0 then names[#names + 1] = target_name(client.world, i) end
+    end
+    say("You are the thief. Steal:", WHITE, h * 0.24, 2.6)
+    for i, name in ipairs(names) do say(name, GOLD, h * 0.24 + 6 + i * 34, 2.6) end
+end
+
+-- Why there is no round yet.
+local function draw_waiting(client)
+    local h, other = ui.height(), client.role == "guard" and "thief" or "guard"
+    say("Waiting for the " .. other .. " to join", WHITE, h * 0.3)
+    if client.clock - client.phase_since > OVERDUE then
+        say("The " .. other .. " has not come. Close this window and start the game again", RED, h * 0.3 + 46, 2.2)
+    end
 end
 
 local function draw_result(client)
@@ -204,7 +227,7 @@ function Hud.draw(client, shown)
         write(20, 74, string.format("Wounds: %d of %d%s", wounds, Rules.deadly_wounds, wounds == Rules.hurt_wounds and " - you are slower, the next one kills" or ""), 2, RED)
     end
     if s.phase == "waiting" then
-        say("Waiting for the other player", WHITE, h * 0.3)
+        draw_waiting(client)
     elseif s.phase == "choosing" then
         draw_choice(client)
     elseif s.phase == "over" then
@@ -213,6 +236,7 @@ function Hud.draw(client, shown)
     elseif s.phase == "final" then
         draw_result(client)
     elseif not asleep then
+        if client.clock - client.phase_since < TOLD and not client:is_frozen(client.seq) then draw_task(client) end
         ui.rect(w / 2 - 3, h / 2 - 3, 6, 6, { 0, 0, 0, 0.4 })
         ui.rect(w / 2 - 2, h / 2 - 2, 4, 4, { 1, 1, 1, 0.6 })
         if client.role == "thief" then draw_thief(client, shown) else draw_guard(client, shown) end

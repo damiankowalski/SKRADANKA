@@ -19,6 +19,9 @@ namespace Penumbra {
 			{ "RightShift", Key::RightShift }, { "RightControl", Key::RightControl }, { "RightAlt", Key::RightAlt },
 			{ "Minus", Key::Minus }, { "Equal", Key::Equal }, { "Comma", Key::Comma }, { "Period", Key::Period },
 			{ "Slash", Key::Slash }, { "Semicolon", Key::Semicolon }, { "GraveAccent", Key::GraveAccent },
+			{ "Keypad0", Key::Keypad0 }, { "Keypad1", Key::Keypad1 }, { "Keypad2", Key::Keypad2 }, { "Keypad3", Key::Keypad3 },
+			{ "Keypad4", Key::Keypad4 }, { "Keypad5", Key::Keypad5 }, { "Keypad6", Key::Keypad6 }, { "Keypad7", Key::Keypad7 },
+			{ "Keypad8", Key::Keypad8 }, { "Keypad9", Key::Keypad9 }, { "KeypadEnter", Key::KeypadEnter },
 		};
 	}
 

@@ -21,6 +21,7 @@ what happens and saves pictures to `out/duel/drive/`; CTest runs both without a 
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
 trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way.
 `--round-time 120` makes the rounds shorter than eight minutes. `--role` is the role of the first round. Close a window to end.
+`--port` asks for a port; when an old server still holds it, a free one is taken and named.
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the thief: 1 2 3 and Enter for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
@@ -52,9 +53,9 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 
 * **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
   chooses **(t)**); both stand for 3 s **(t)**; then he has 8 minutes. A round ends when he dies, leaves by an exit, or the time is up.
-  In test play nobody waits (the owner, 2026-12-31): the round starts the moment the thief has confirmed, a bot confirms at once, nothing
-  chooses for him, and the result stays for 2 s. `duel.py` starts its servers so; `--timed` gives the waits back (`timed` on the server, on
-  unless told otherwise: for matches online).
+  In test play nobody waits (the owner, 2026-12-31): chance draws the two targets, the screen names them, and both play at once, in both
+  rounds; the result stays for 2 s. `duel.py` starts its servers so; `--choose` lets the thief choose, within the 20 s, and `--timed` gives
+  all the waits back (`choose` and `timed` on the server, `timed` on unless told otherwise: for matches online).
 * **The sword** (guard, left mouse): 1.2 m, within 60 degrees of where he looks **(t)**, nothing solid between. A touch does
   nothing. The first wound: a cry, the blade, 20 s of bleeding. The second: the same, and the thief is 15% slower to the end of the
   round. The third kills him. After a hit the guard stands for 1 s and the thief cannot be wounded. A miss is heard and halves

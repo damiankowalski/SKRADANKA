@@ -22,6 +22,7 @@ namespace Penumbra {
 			Right = 262, Left = 263, Down = 264, Up = 265,
 			PageUp = 266, PageDown = 267, Home = 268, End = 269,
 			F1 = 290, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
+			Keypad0 = 320, Keypad1, Keypad2, Keypad3, Keypad4, Keypad5, Keypad6, Keypad7, Keypad8, Keypad9, KeypadEnter = 335,
 			LeftShift = 340, LeftControl = 341, LeftAlt = 342, LeftSuper = 343,
 			RightShift = 344, RightControl = 345, RightAlt = 346, RightSuper = 347,
 			MaxKey = 348

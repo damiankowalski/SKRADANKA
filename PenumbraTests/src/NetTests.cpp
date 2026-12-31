@@ -2427,18 +2427,19 @@ TEST_SUITE("Net")
 			assert(first_guard.state.position:distance(at) < 0.01 and s.time_left == 480)
 			ticks(30, 0, P.FORWARD)
 			assert(first_guard.state.position:distance(at) > 0.3 and s.time_left < 480)
-			-- Test play: he chooses as long as he likes, and the round runs from the moment his order is there.
+			-- Without the countdown he may still choose: the round runs from the moment his order is there, or by itself.
 			s.timed = false
 			s.round = 1
 			s:end_round('time')
 			ticks(R.ticks(R.quick_over_time) + 2)
-			assert(s.round == 2 and s.phase == 'choosing' and s.time_left == 0)
-			ticks(R.ticks(R.choose_time) + 60)
-			assert(s.phase == 'choosing', 'nobody chooses for him')
+			assert(s.round == 2 and s.phase == 'choosing' and s.time_left > 0)
 			at = s.players.guard.state.position
 			s:on_message(s.peers[s.players.thief.peer], P.choose(3))
 			ticks(30, P.FORWARD, P.FORWARD)
 			assert(s.phase == 'playing' and s.players.guard.state.position:distance(at) > 0.3, 'and nobody waits')
+			s:start_round()
+			ticks(R.ticks(R.choose_time) + 2)
+			assert(s.phase == 'playing' and P.count(s.thief.order, 3) == 2, 'he never answers, and is not left standing')
 			-- One leaves: the other waits, in the role he came for.
 			s:leave(s.peers[1])
 			assert(s.phase == 'waiting' and s.players.guard == nil and s.players.thief == first_thief and first_thief.role == 'thief')
@@ -2454,6 +2455,32 @@ TEST_SUITE("Net")
 			assert(winner({ 0, 0, 480 }, { 0, 0, 480 }) == 0, 'then nobody')
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Test play: both rounds begin by themselves, with nobody pressing a key")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, { { "timed", 0.0 } });
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			s = Server.new(d.world, function(peer, data) sent[#sent + 1] = { peer = peer, data = data } end)
+			for id, role in ipairs({ 'guard', 'thief' }) do
+				s.peers[id] = { id = id, bad = 0, age = 0 }
+				s:join(s.peers[id], { version = P.VERSION, role = role })
+			end
+			for round = 1, 2 do
+				ticks(3)
+				assert(s.phase == 'playing' and s.round == round, s.phase .. ' ' .. s.round)
+				assert(P.count(s.thief.order, 3) == 2 and s.time_left > 479)
+				local guard, thief = s.players.guard.state.position, s.players.thief.state.position
+				ticks(30, P.FORWARD, P.FORWARD)
+				assert(s.players.guard.state.position:distance(guard) > 0.3 and s.players.thief.state.position:distance(thief) > 0.3, 'both move')
+				s:end_round('time')
+				ticks(R.ticks(R.quick_over_time) - 1)
+			end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+		CHECK(KeyCodeFromName("KeypadEnter") == Key::KeypadEnter);
+		CHECK(KeyCodeFromName("Keypad3") == Key::Keypad3);
 	}
 
 	TEST_CASE("The thief's gauge shows what the server reckons with: walking, crouching, leaning, and when a torch goes out")

@@ -64,8 +64,8 @@ local Rules = {
     choose_time = 20,         -- seconds to choose the order; after it the server chooses
     countdown = 3,            -- seconds both stand still before a round
     over_time = 6,            -- seconds between rounds
-    -- Test play (game value timed = 0; Tools/Playtest/duel.py unless told --timed): nobody waits. A round begins the moment the
-    -- thief has sent his order, however long that takes him, and the next one follows the last this soon.
+    -- Test play (game value timed = 0; Tools/Playtest/duel.py unless told --timed): nobody waits. Chance draws the
+    -- order, both play at once, and the next round follows the last this soon.
     quick_over_time = 2,
     final_time = 20,          -- seconds the scores stay up before the next match
     match_rounds = 2,         -- the roles swap after each

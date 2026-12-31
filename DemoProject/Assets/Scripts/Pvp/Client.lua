@@ -98,11 +98,12 @@ function Client:choose_keys()
     if self.role ~= "thief" or self.snapshot.phase ~= "choosing" then return end
     for i = 1, Protocol.TARGETS do
         local bit = 1 << (i - 1)
-        if self.controls.source.key_pressed(tostring(i)) and (self.order & bit ~= 0 or Protocol.count(self.order, Protocol.TARGETS) < Rules.order_size) then
+        local pressed = self.controls.source.key_pressed
+        if (pressed(tostring(i)) or pressed("Keypad" .. i)) and (self.order & bit ~= 0 or Protocol.count(self.order, Protocol.TARGETS) < Rules.order_size) then
             self.order = self.order ~ bit
         end
     end
-    if self.controls.source.key_pressed("Enter") and Protocol.count(self.order, Protocol.TARGETS) == Rules.order_size then
+    if (self.controls.source.key_pressed("Enter") or self.controls.source.key_pressed("KeypadEnter")) and Protocol.count(self.order, Protocol.TARGETS) == Rules.order_size then
         net.send(SERVER, Protocol.choose(self.order), true)
     end
 end
@@ -249,6 +250,7 @@ function Client:on_snapshot(s)
     self:reconcile(s)
     self.newest_snapshot = s
     if s.phase == "choosing" and (not last or last.phase ~= "choosing") then self.order = 0 end
+    if not last or last.phase ~= s.phase or last.round ~= s.round then self.phase_since = self.clock end
 
     local arrived = s.tick * Rules.TICK - self.clock
     if not self.offset or math.abs(arrived - self.offset) > 0.25 then self.offset = arrived end
