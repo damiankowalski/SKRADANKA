@@ -605,6 +605,254 @@ namespace Penumbra {
 		return result;
 	}
 
+	namespace {
+
+		// The light on an entity, if it burns: its range (0: none).
+		float BurningRange(Entity light)
+		{
+			if (const auto* point = light.TryGetComponent<PointLightComponent>(); point && point->Enabled && point->Intensity > 0.0f)
+				return point->Range;
+			if (const auto* spot = light.TryGetComponent<SpotLightComponent>(); spot && spot->Enabled && spot->Intensity > 0.0f)
+				return spot->Range;
+			return 0.0f;
+		}
+
+		// A burning light that has moved this far since he noticed it is news again.
+		constexpr float GlowNewsDistance = 3.0f;
+		constexpr float GlowSurfaceOffset = 0.03f;
+
+	}
+
+	std::vector<PerceptionSystem::GlowPoint>& PerceptionSystem::GetGlowPoints(Entity light)
+	{
+		GlowLighting& glow = m_Glows[light.GetUUID()];
+		if (glow.Time >= 0.0f && m_Time - glow.Time < VisionInterval)
+			return glow.Points;
+		glow.Time = m_Time;
+		glow.Points.clear();
+		const PhysicsWorld* physics = m_Scene.GetPhysicsWorld();
+		const float range = BurningRange(light);
+		if (!physics || range <= 0.0f)
+			return glow.Points;
+
+		// Neither the lamp's own body nor whoever holds it is a place it lights.
+		Entity root = light;
+		while (Entity parent = root.GetParent())
+			root = parent;
+		std::vector<UUID> ignore;
+		CollectHierarchy(root, ignore);
+		auto filter = [&](UUID entity) { return IsSightBlocker(entity, ignore); };
+		const glm::vec3 origin = m_Scene.GetWorldPosition(light);
+		const float goldenAngle = glm::pi<float>() * (3.0f - std::sqrt(5.0f));
+		for (int ray = 0; ray < GlowRays; ray++)
+		{
+			const float y = 1.0f - 2.0f * (static_cast<float>(ray) + 0.5f) / static_cast<float>(GlowRays);
+			const float radius = std::sqrt(std::max(1.0f - y * y, 0.0f));
+			const float around = goldenAngle * static_cast<float>(ray);
+			const glm::vec3 direction(std::cos(around) * radius, y, std::sin(around) * radius);
+			const std::optional<RaycastHit> hit = physics->Raycast(origin, direction, range, filter);
+			if (!hit)
+				continue;
+			GlowPoint point;
+			point.Point = hit->Point + hit->Normal * GlowSurfaceOffset;
+			point.Normal = hit->Normal;
+			point.Surface = hit->Entity;
+			// Its share of the sphere of rays, on the surface (a grazing ray stands for no more than ten times the area).
+			const float facing = std::max(-glm::dot(direction, hit->Normal), 0.1f);
+			point.Area = 4.0f * glm::pi<float>() / static_cast<float>(GlowRays) * hit->Distance * hit->Distance / facing;
+			glow.Points.push_back(point);
+		}
+		return glow.Points;
+	}
+
+	void PerceptionSystem::LightGlowPoint(Entity light, GlowPoint& point)
+	{
+		if (point.Measured)
+			return;
+		point.Measured = true;
+		const PointLighting lighting = m_Provider->GatherLighting(point.Point, { point.Surface });
+		float own = 0.0f;
+		for (const IncomingLight& incoming : lighting.Lights)
+			if (incoming.Light == light.GetUUID())
+				own += incoming.Illuminance * std::max(glm::dot(point.Normal, incoming.Direction), 0.0f);
+		SurfaceSample surface = m_Provider->GetSurface(point.Surface);
+		surface.Albedo = m_Provider->MarkedAlbedo(point.Surface, point.Point, surface.Albedo);
+		const float all = lighting.Facing(point.Normal);
+		point.With = PerceptionModel::SurfaceLuminance(surface.Albedo, all, surface.Emissive);
+		point.Without = PerceptionModel::SurfaceLuminance(surface.Albedo, std::max(all - own, 0.0f), surface.Emissive);
+	}
+
+	GlowResult PerceptionSystem::ComputeGlow(Entity observer, Entity light)
+	{
+		GlowResult result;
+		if (!observer.HasComponent<PerceptionComponent>())
+			return result;
+		const auto& perception = observer.GetComponent<PerceptionComponent>();
+		const glm::vec3 eye = m_Scene.GetWorldPosition(observer) + glm::vec3(0.0f, perception.EyeHeight, 0.0f);
+		// Too far for any place it lights: no ray is cast.
+		const float range = BurningRange(light);
+		if (range <= 0.0f || glm::distance(eye, m_Scene.GetWorldPosition(light)) > perception.ViewDistance + range)
+			return result;
+		std::vector<GlowPoint>& points = GetGlowPoints(light);
+		result.LitPoints = static_cast<uint32_t>(points.size());
+
+		std::vector<UUID> self;
+		CollectHierarchy(observer, self);
+		const glm::vec3 forward = glm::normalize(Math::Forward(m_Scene.GetWorldRotation(observer)));
+		const float halfFov = glm::radians(std::clamp(perception.FieldOfView, 1.0f, 359.0f) * 0.5f);
+		const float focusHalfFov = std::min(glm::radians(std::max(perception.FocusFieldOfView, 0.0f) * 0.5f), halfFov);
+
+		struct SeenPoint
+		{
+			const GlowPoint* Lit = nullptr;
+			float SolidAngle = 0.0f;
+			float Side = 1.0f; // what being off to the side leaves of its contrast
+		};
+		std::vector<SeenPoint> seen;
+		glm::vec3 middle(0.0f);
+		float weight = 0.0f;
+		for (GlowPoint& point : points)
+		{
+			glm::vec3 toPoint = point.Point - eye;
+			const float distance = glm::length(toPoint);
+			if (distance < Math::Epsilon || distance > perception.ViewDistance || Contains(self, point.Surface))
+				continue;
+			toPoint /= distance;
+			const float facing = -glm::dot(toPoint, point.Normal);
+			const float angle = std::acos(std::clamp(glm::dot(forward, toPoint), -1.0f, 1.0f));
+			if (facing <= 0.0f || angle > halfFov)
+				continue;
+			const float share = SightTransmittance(eye, point.Point, self);
+			if (share <= 0.0f)
+				continue;
+			LightGlowPoint(light, point);
+			SeenPoint& entry = seen.emplace_back();
+			entry.Lit = &point;
+			entry.SolidAngle = share * point.Area * facing / (distance * distance);
+			entry.Side = PerceptionModel::ZoneContrastFactor(angle, focusHalfFov, perception.PeripheralContrast) *
+				PerceptionModel::PeripheralFactor(angle / halfFov, perception.PeripheralFactor);
+			middle += point.Point * entry.SolidAngle;
+			weight += entry.SolidAngle;
+		}
+		if (seen.empty() || weight <= 0.0f)
+			return result;
+		middle /= weight;
+
+		// The fog in front of it dims the glow and adds its own light, as for a figure (docs/Perception.md, "Fog").
+		const FogMedium fog = FogMedium::FromScene(m_Scene);
+		const bool fogGlow = m_FogGlow && !fog.IsEmpty();
+		FogPath front;
+		if (fogGlow)
+			front = fog.Integrate(eye, middle, [&](const glm::vec3& point) {
+				const glm::vec3 towardEye = eye - point;
+				const float length = glm::length(towardEye);
+				return length > Math::Epsilon ? m_Provider->FogLight(point, towardEye / length, fog.Anisotropy) : 0.0f;
+			});
+
+		float ratioSum = 0.0f, contrastSum = 0.0f, best = 0.0f;
+		const GlowPoint* plainest = nullptr;
+		for (const SeenPoint& entry : seen)
+		{
+			const GlowPoint& point = *entry.Lit;
+			const float fogShare = fog.IsEmpty() ? 1.0f : std::exp(-fog.OpticalDepth(eye, point.Point));
+			float clear = PerceptionModel::AtmosphereFactor(SmokeOpticalDepth(eye, point.Point));
+			float with = point.With, without = point.Without;
+			if (fogGlow)
+			{
+				const float fogged = 1.0f - front.Transmittance;
+				const float added = fogged > 1e-4f ? front.InScattered * (1.0f - fogShare) / fogged : front.InScattered;
+				with = with * fogShare + added;
+				without = without * fogShare + added;
+			}
+			else
+				clear *= fogShare;
+			const float contrast = PerceptionModel::WeberContrast(without, with, perception.LuminanceFloor) * clear * entry.Side;
+			const float ratio = contrast / PerceptionModel::ContrastThreshold(perception.RuntimeAdaptation, with, perception.ContrastMin,
+				perception.DarkSensitivity, perception.GlareSensitivity);
+			if (ratio < 1.0f)
+				continue; // this place looks as it did
+			result.SolidAngle += entry.SolidAngle;
+			ratioSum += ratio * entry.SolidAngle;
+			contrastSum += contrast * entry.SolidAngle;
+			result.Seen.push_back(point.Point);
+			if (ratio * entry.SolidAngle > best)
+			{
+				best = ratio * entry.SolidAngle;
+				plainest = &point;
+			}
+		}
+		if (!plainest)
+			return result;
+		result.Contrast = contrastSum / result.SolidAngle;
+		result.Stimulus = ratioSum / result.SolidAngle * PerceptionModel::GlowSizeFactor(result.SolidAngle, perception.ReferenceAngularSize);
+		// Where he would go to look: the floor under it.
+		result.Position = plainest->Point;
+		if (const PhysicsWorld* physics = m_Scene.GetPhysicsWorld())
+		{
+			auto filter = [&](UUID entity) { return IsSightBlocker(entity, self); };
+			const glm::vec3 start = plainest->Point + plainest->Normal * 0.3f;
+			if (const std::optional<RaycastHit> floor = physics->Raycast(start, glm::vec3(0.0f, -1.0f, 0.0f), 10.0f, filter))
+				result.Position = floor->Point;
+		}
+		return result;
+	}
+
+	bool PerceptionSystem::IsIntrudersLight(Entity light) const
+	{
+		for (Entity holder = light; holder; holder = holder.GetParent())
+			if (const auto* target = holder.TryGetComponent<PerceptionTargetComponent>(); target && target->Kind == TargetKind::Intruder)
+				return true;
+		return false;
+	}
+
+	void PerceptionSystem::NoticeGlows(Entity observer)
+	{
+		const auto view = m_Scene.GetRegistry().view<StrayLightComponent>();
+		const auto known = m_NoticedGlows.find(observer.GetUUID());
+		if (view.empty())
+		{
+			if (known != m_NoticedGlows.end())
+				m_NoticedGlows.erase(known);
+			return;
+		}
+		std::unordered_map<UUID, glm::vec3>& noticed = m_NoticedGlows[observer.GetUUID()];
+		std::erase_if(noticed, [&](const auto& entry) {
+			std::optional<Entity> light = m_Scene.TryGetEntityByUUID(entry.first);
+			return !light || BurningRange(*light) <= 0.0f; // out: the next time it burns is news
+		});
+		const auto& perception = observer.GetComponent<PerceptionComponent>();
+		const auto seeing = m_Seeing.find(observer.GetUUID());
+		// Whoever has the intruder in sight has no eyes for the walls.
+		if (perception.GlowAlarm <= 0.0f || (seeing != m_Seeing.end() && seeing->second != UUID(UUID::Invalid)))
+			return;
+
+		std::vector<UUID> self;
+		CollectHierarchy(observer, self);
+		Entity strongest;
+		GlowResult glow;
+		for (auto [handle, stray] : view.each())
+		{
+			Entity light(handle, &m_Scene);
+			// Nor does he wonder at a light he carries himself.
+			if (!stray.Enabled || BurningRange(light) <= 0.0f || Contains(self, light.GetUUID()) || (IgnoresIntruders(observer) && IsIntrudersLight(light)))
+				continue;
+			const auto before = noticed.find(light.GetUUID());
+			if (before != noticed.end() && glm::distance(before->second, m_Scene.GetWorldPosition(light)) < GlowNewsDistance)
+				continue;
+			GlowResult result = ComputeGlow(observer, light);
+			if (result.Stimulus >= 1.0f && result.Stimulus > glow.Stimulus)
+			{
+				strongest = light;
+				glow = std::move(result);
+			}
+		}
+		if (!strongest)
+			return;
+		noticed[strongest.GetUUID()] = m_Scene.GetWorldPosition(strongest);
+		Notify(observer, glow.Position, PerceptionModel::GlowStrength(glow.Stimulus, perception.InvestigateLevel, perception.GlowAlarm),
+			StimulusKind::Seen, "Glow");
+	}
+
 	float PerceptionSystem::VisionReflectance(Entity target)
 	{
 		PerceptionTargetComponent* component = target ? target.TryGetComponent<PerceptionTargetComponent>() : nullptr;
@@ -835,6 +1083,7 @@ namespace Penumbra {
 				Notify(observer, m_Scene.GetWorldPosition(body), perception.BodyAlarm, StimulusKind::Seen, "Body");
 			}
 			m_Seeing[observer.GetUUID()] = bestTarget && best.Stimulus >= 1.0f ? bestTarget.GetUUID() : UUID(UUID::Invalid);
+			NoticeGlows(observer);
 		}
 
 		// Arrows cross a view cone between two vision updates: they are judged every frame. Seen
@@ -943,6 +1192,8 @@ namespace Penumbra {
 		std::erase_if(m_Seeing, destroyed);
 		std::erase_if(m_Noticed, destroyed);
 		std::erase_if(m_TargetLighting, destroyed);
+		std::erase_if(m_Glows, destroyed);
+		std::erase_if(m_NoticedGlows, destroyed);
 	}
 
 }

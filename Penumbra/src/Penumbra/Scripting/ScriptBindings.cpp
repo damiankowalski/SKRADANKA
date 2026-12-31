@@ -685,6 +685,21 @@ namespace Penumbra {
 			return table;
 		});
 
+		// What a guard makes of a light's glow on the walls and floor round it (docs/Perception.md, "A glow round the corner").
+		ai.set_function("glow", [requirePerception](const ScriptEntity& observer, const ScriptEntity& light, sol::this_state state) {
+			const GlowResult result = requirePerception().ComputeGlow(observer.Resolve(), light.Resolve());
+			sol::state_view view(state);
+			sol::table table = view.create_table();
+			table["stimulus"] = result.Stimulus;
+			table["contrast"] = result.Contrast;
+			table["solid_angle"] = result.SolidAngle;
+			table["lit_points"] = result.LitPoints;
+			table["seen_points"] = result.Seen.size();
+			if (!result.Seen.empty())
+				table["position"] = result.Position;
+			return table;
+		});
+
 		// --- fog (fog of war: what the player sees) -------------------------------------------
 		// Answers come from the last finished frame (the fog is worked out after everything moved).
 		auto requireFog = [scene]() -> FogOfWarSystem& {

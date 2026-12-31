@@ -1,0 +1,32 @@
+# A glow round the corner (docs/Perception.md): the watchman of the catacombs walks along the crossing, the thief strikes his
+# flint in the dark passage round the corner and walks off into the dark. The watchman sees only the lit wall: he comes to
+# look at it, finds nobody and goes on with his round. Windowed, with the guards' view on (F4), it shows what he saw:
+#   build/release/bin/PenumbraRuntime --project DemoProject --scene Scenes/MayorsManor.pscene --drive DemoProject/Drives/Glow.jsonl
+{"wait": 0.5}
+{"press": "F1"}
+{"expect": "w = scene.find('CryptWatch'); W = w:script(); p = scene.find('Player'); start = p:get_position(); nav.stop(w); w:set_position(vec3(13, -3.95, -4)); w:set_rotation(vec3(0, -90, 0)); W.index = 5; W.wait = 0; W.goal = nil; p:set_position(vec3(23, -3.95, -5.4)); p:script().yaw = 0; return W.points[5]:distance(vec3(23, -4, -4)) < 1", "message": "the watchman walks towards the corner, the thief stands round it"}
+{"wait": 1.5}
+{"expect": "return ai.state(w) == 'Unaware'", "message": "he knows of nobody"}
+{"press": "R"}
+{"wait": 0.4}
+{"screenshot": "build/drive/Glow/1_struck.png"}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); place = r.position; return r.cause == 'Glow' and r.state == 'Investigating' and place:distance(vec3(23, -4, -4)) < 2", "message": "he saw the wall light up: he comes to look at the lit place"}
+{"expect": "return W.bark_text ~= nil and W.bark_text:lower():find('light') ~= nil and ai.suspicion(w) == 0", "message": "he wonders about the light; he has not seen anybody"}
+{"hold": "W", "seconds": 2.0}
+{"expect": "p:set_position(vec3(23, -3.95, -15)); p:script().yaw = 180; p:script().pitch = 0; return true", "message": "gone into the dark, he looks back"}
+{"wait": 6.0}
+{"expect": "p:script().yaw = 180; p:script().pitch = 0; return true", "message": "still looking back"}
+{"wait": 0.3}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); return w:get_position():distance(place) < 2.5", "message": "he stands where it was lit"}
+{"screenshot": "build/drive/Glow/2_looking.png"}
+{"expect": "p:set_position(start); return true", "message": "and out of the catacombs, off his round"}
+{"wait": 3.5}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); return worst < 5.01", "message": "no search, no alarm"}
+{"wait": 3.5}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); return worst < 5.01", "message": "no search, no alarm"}
+{"wait": 3.5}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); return worst < 5.01", "message": "no search, no alarm"}
+{"wait": 3.5}
+{"expect": "local r = ai.reaction(w); worst = math.max(worst or 0, r.strength); return worst < 5.01", "message": "no search, no alarm"}
+{"wait": 2.0}
+{"expect": "return ai.state(w) == 'Unaware' and scene.find('Player'):valid()", "message": "he goes back to his round"}

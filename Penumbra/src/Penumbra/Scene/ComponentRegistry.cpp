@@ -311,6 +311,7 @@ namespace Penumbra {
 			v("Diligence", c.Diligence);
 			v("BodyAlarm", c.BodyAlarm, "0-10");
 			v("ProjectileAlarm", c.ProjectileAlarm, "0-10");
+			v("GlowAlarm", c.GlowAlarm, "0-10");
 			v("Touch and close range", Group);
 			v("TouchRange", c.TouchRange, "m");
 			v("TouchAlarm", c.TouchAlarm, "0-10");
@@ -484,6 +485,12 @@ namespace Penumbra {
 		void VisitFields(SunlessVolumeComponent& c, V&& v)
 		{
 			v("HalfExtents", c.HalfExtents, "m");
+			v("Enabled", c.Enabled);
+		}
+
+		template<typename V>
+		void VisitFields(StrayLightComponent& c, V&& v)
+		{
 			v("Enabled", c.Enabled);
 		}
 
@@ -704,6 +711,7 @@ namespace Penumbra {
 			registry.push_back(MakeInfo<RagdollComponent>("Ragdoll"));
 			registry.push_back(MakeInfo<FogOfWarComponent>("FogOfWar"));
 			registry.push_back(MakeInfo<SmokeVolumeComponent>("SmokeVolume"));
+			registry.push_back(MakeInfo<StrayLightComponent>("StrayLight"));
 			registry.push_back(MakeInfo<FogVolumeComponent>("FogVolume"));
 			registry.push_back(MakeInfo<RoomComponent>("Room"));
 			registry.push_back(MakeInfo<DecalComponent>("Decal"));

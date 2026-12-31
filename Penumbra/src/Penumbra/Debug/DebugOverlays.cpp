@@ -186,6 +186,20 @@ namespace Penumbra::DebugOverlays {
 				debug.Sphere(perception.RuntimeLastStimulusPosition, 0.2f, color);
 			}
 
+			// Where a light that does not belong there gives itself away to him (StrayLightComponent).
+			if (PerceptionSystem* senses = scene.GetPerceptionSystem())
+			{
+				for (entt::entity stray : scene.GetRegistry().view<StrayLightComponent>())
+				{
+					const GlowResult glow = senses->ComputeGlow(observer, Entity(stray, &scene));
+					const glm::vec4 amber(1.0f, 0.65f, 0.1f, glow.Stimulus >= 1.0f ? 1.0f : 0.4f);
+					for (const glm::vec3& point : glow.Seen)
+						debug.Sphere(point, 0.05f, amber);
+					if (glow.Stimulus >= 1.0f)
+						debug.Line(eye, glow.Position, amber);
+				}
+			}
+
 			// The thief's silhouette points this guard has a line of sight to.
 			for (Entity intruder : intruders)
 			{

@@ -202,6 +202,17 @@ namespace Penumbra::PerceptionModel {
 		return distraction + std::max(spread, 0.0f) * std::clamp(roll, -1.0f, 1.0f) > reaction + diligence;
 	}
 
+	float GlowSizeFactor(float solidAngle, float referenceAngularSize)
+	{
+		return SizeFactor(std::sqrt(std::max(solidAngle, 0.0f) / glm::pi<float>()), 1.0f, referenceAngularSize);
+	}
+
+	float GlowStrength(float stimulus, float investigateLevel, float glowAlarm)
+	{
+		const float plain = std::clamp((stimulus - 1.0f) / (GlowPlain - 1.0f), 0.0f, 1.0f);
+		return std::max(glm::mix(std::min(investigateLevel, glowAlarm), glowAlarm, plain), 0.0f);
+	}
+
 	float LightGem(float luminance)
 	{
 		constexpr float Dark = 0.002f;  // below: pitch black

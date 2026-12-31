@@ -130,6 +130,32 @@ TEST_SUITE("World")
 		CHECK(passage.Perception().RuntimeStimulusCause == "Seen");
 	}
 
+	TEST_CASE("Flint: with his back to the guard he is no more than a glow on the walls: the guard comes to look, without an alarm")
+	{
+		Passage passage(DownThePassage);
+		passage.Lua("scene.find('CryptWatch'):script().on_update = nil"); // his own mind again (the class's)
+		REQUIRE(passage.Perception().RuntimeState == AwarenessState::Unaware);
+		REQUIRE(passage.Strike());
+		passage.Run(0.5f);
+		CHECK(passage.Perception().RuntimeState == AwarenessState::Investigating);
+		CHECK(passage.Perception().RuntimeStimulusCause == "Glow");
+		CHECK(passage.Lua("return scene.find('CryptWatch'):script().bark_text or ''").find("ight") != std::string::npos); // "Was that a light?"
+		CHECK(passage.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
+	TEST_CASE("Flint: a servant who sees its glow stops and stares; he does not run for the bell")
+	{
+		Passage passage(InTheCrypt);
+		// The scullion in the dark passage instead of the watchman, the thief's back to him.
+		passage.Lua("local s = scene.find('Scullion'); nav.stop(s); s:set_position(vec3(23, -3.95, -7)); s:set_rotation(vec3(0, 0, 0)); s:script().points = {}");
+		passage.Run(4.0f);
+		REQUIRE(passage.Strike());
+		passage.Run(1.0f);
+		CHECK(passage.Lua("local s = scene.find('Scullion'); local r = ai.reaction(s); return r.cause == 'Glow' and r.state == 'Suspicious'") == "true");
+		CHECK(passage.Lua("local s = scene.find('Scullion'):script(); return s.fleeing == nil and s.rang == 0") == "true");
+		CHECK(passage.SceneInstance.GetScriptEngine()->GetErrors().empty());
+	}
+
 	TEST_CASE("Flint: a guard behind the walls neither sees nor hears it")
 	{
 		Passage passage(InTheCrypt);

@@ -760,7 +760,7 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
 5. **The manor's ground floor** (M; the riskiest for hiding; done: `research/VerticalSlice.md`, "The ground floor again"),
    **the garden and the yard** (S-M; done: the same, "The garden and the yard again"), then **the rest of the catacombs** (M; done: the same,
    "The rest of the catacombs again"). The dark passages stay dark for now.
-6. **Flint and steel, and guards who notice a glow** ("Later: the thief's own light" below): before the sound, because it
+6. **Flint and steel, and guards who notice a glow** (done; "Later: the thief's own light" below): before the sound, because it
    changes how the thief hides.
 7. **Package 7**, sound and music, then **package 8**, the polish.
 
@@ -911,9 +911,9 @@ gives him away while it lasts. The idea is approved (2026-12-25); its brief come
    hear (Noises). The guards see it by the light they already share with the picture. It needs a light in his hand (as the
    watchman's lantern hangs from its bone), a hand clip, a sound and a pause between strikes. Tests: the light gem rises and
    falls with it, a guard in view notices, one behind a wall does not.
-2. **Guards notice a glow round the corner** (M; decided with part 1, which is too safe without it): today a lit thief is seen,
-   but probably not a wall lighting up while he himself is out of sight (to be checked first). A calm guard
-   comes to look; he must not chase the lamps and the watchmen's lanterns that belong there.
+2. **Guards notice a glow round the corner** (M; done: `StrayLight`, `docs/Perception.md` "A glow round the corner"; decided with part 1, which is too safe without it): before it a lit thief was seen,
+   but not a wall lighting up while he himself was out of sight. A calm guard
+   comes to look, a servant stares; he must not chase the lamps and the watchmen's lanterns that belong there.
 
 * **Risks**: more light means more ways to be seen, so the playtester's series before and after on every level; the guards' new
   sense must not raise false alarms; one more shadowed light where Medium is nearly full (the crypt, 11.1 of 12 ms).

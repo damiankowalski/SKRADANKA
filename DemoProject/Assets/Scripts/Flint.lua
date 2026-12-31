@@ -1,6 +1,7 @@
 -- The thief's own light, a flint and steel (docs/research/FlintBrief.md): R strikes, a small flame shows the few metres
 -- round him and dies away in a second and a half. For the dark passages, where nobody looks: the guards see him by the
--- same light the player does (his light gem jumps with it), and hear the click close by.
+-- same light the player does (his light gem jumps with it), and hear the click close by. One who sees only the walls it
+-- lights, round a corner or past his back, comes to look at the lit place (StrayLight: docs/Perception.md).
 --
 -- He holds it up in his right hand (the watchmen's lantern arm, over whatever his legs do), so not while the hand is
 -- taken: aiming, a blackjack's swing, a body on his shoulders, a lock. Scripts/Player.lua owns it:
@@ -54,6 +55,7 @@ local function make(flint, model)
     flint.light:set_local_position(vec3(0, Flint.wick, -0.011))
     flint.light:add("PointLight", { Color = Flint.color, Intensity = 0, Range = Flint.range, Flicker = 0.15,
         SourceRadius = 0.35, CastShadows = true, Enabled = false })
+    flint.light:add("StrayLight")
     flint.light:add("Flame", { Height = Flint.flame, Radius = 0.012, Intensity = 5.0, Enabled = false })
 end
 

@@ -9,7 +9,8 @@
 --   Searching     hurry there, then search the area, darkest spots first
 --   Alarmed       run at the intruder; catching him fails the mission (without one: the level restarts). Lost him: search.
 --
--- Bumping into the player (or being bumped into) alarms him whatever the light (cause "Touch").
+-- Bumping into the player (or being bumped into) alarms him whatever the light (cause "Touch"). A light that does not
+-- belong there, seen only on the walls it lights (cause "Glow"), brings him over to look, without an alarm.
 --
 -- He talks: a line for every change of mind (subtitles above his head), and when he starts a
 -- search or raises the alarm he shouts, which sends guards within earshot to the same place
@@ -53,6 +54,7 @@ local LINES = {
     Body = { "A body! Sound the alarm!", "Someone's been attacked!" },
     Shout = { "What's going on?", "Coming!", "On my way!" },
     Touch = { "Who's that?!", "Got you!", "What the-" },
+    Glow = { "Was that a light?", "Who's got a light there?", "A light? Over there?" },
 }
 
 local function parse_waypoints(list)
@@ -175,6 +177,8 @@ function Guard:on_state_change(previous, state, reaction)
             Actor.bark(self, LINES.Shout, "Audio/Alert.wav")
         elseif reaction.cause == "Touch" then
             Actor.bark(self, LINES.Touch, "Audio/Alert.wav")
+        elseif reaction.cause == "Glow" then
+            Actor.bark(self, LINES.Glow, "Audio/Mumble.wav")
         else
             Actor.bark(self, LINES[state], RANK[state] >= 3 and "Audio/Alert.wav" or "Audio/Mumble.wav")
         end

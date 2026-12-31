@@ -18,6 +18,7 @@ namespace Penumbra {
 	{
 		glm::vec3 Direction{ 0.0f, 1.0f, 0.0f }; // towards the light
 		float Illuminance = 0.0f;                // on a surface facing the light, shadows applied
+		UUID Light = UUID::Invalid;              // the entity it comes from
 	};
 
 	// Unshadowed light arriving at a point, independent of any surface orientation, so one

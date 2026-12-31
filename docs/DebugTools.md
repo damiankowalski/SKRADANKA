@@ -123,6 +123,8 @@ each flash up to 5 s to look at what it lights (0: the level's own, 0.15 s).
   contrast (the label).
 * **magenta lines** to the thief's silhouette points this guard has a line of sight to (bright in focus, pale
   in the bands);
+* **amber dots** on the places a light out of place (the thief's flint, `StrayLight`) lights up for him, with a line to where
+  he would go to look; bright when he notices, pale when it is too faint;
 * a **suspicion bar** over his head and a line to what he is reacting to;
 * a **label**: state, reaction strength and time left with its cause, suspicion, and the thief as this guard
   sees him right now: stimulus `B` (>= 1 is seen), visible points, contrast against the threshold

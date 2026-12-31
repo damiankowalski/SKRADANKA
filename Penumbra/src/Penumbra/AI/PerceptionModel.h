@@ -122,6 +122,16 @@ namespace Penumbra::PerceptionModel {
 	// the NPC's diligence; roll in [-1, 1] times spread adds luck either way.
 	bool DistractionWins(float distraction, float reaction, float diligence, float spread, float roll);
 
+	// --- A glow (docs/Perception.md, "A glow round the corner") --------------------------------
+
+	// The size factor of a lit patch by the solid angle it fills in the eye (steradians): SizeFactor of a disc as large.
+	float GlowSizeFactor(float solidAngle, float referenceAngularSize);
+
+	// Strength of the reaction to a glow seen with stimulus B >= 1: investigateLevel for one just made out, glowAlarm from
+	// B = GlowPlain up. A glowAlarm below investigateLevel is taken as it is.
+	constexpr float GlowPlain = 3.0f;
+	float GlowStrength(float stimulus, float investigateLevel, float glowAlarm);
+
 	// Maps the luminance of the player's body to the 0..1 HUD light gem on a logarithmic scale
 	// (the eye's response): ~0.15 in near darkness, ~0.5 in dim torchlight, 1 in strong light.
 	float LightGem(float luminance);
