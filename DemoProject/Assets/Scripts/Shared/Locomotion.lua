@@ -86,8 +86,8 @@ function Locomotion:hurry(rate, gait)
 end
 
 -- One clip for this frame, called every frame he moves by himself. velocity: his (vec3, m/s); forward: the way he faces.
--- blend: seconds from the clip before (default BLEND).
-function Locomotion:move(clip, velocity, forward, blend)
+-- blend: seconds from the clip before (default BLEND); planted: his feet stand, or step over, while the rest of him moves.
+function Locomotion:move(clip, velocity, forward, blend, planted)
     local flat = vec3(velocity.x, 0, velocity.z)
     local speed = flat:length()
     local gait = Clips[clip] and Clips[clip].ground_speed > 0 and Clips[clip]
@@ -99,7 +99,7 @@ function Locomotion:move(clip, velocity, forward, blend)
             local going = before and before.ground_speed > 0 and anim.is_playing(self.model, self.clip)
             from = going and "in_step" or gait.contact / 2
         end
-        anim.play(self.model, clip, blend or BLEND, true, from)
+        if planted then anim.play(self.model, clip, blend or BLEND, true, from, true) else anim.play(self.model, clip, blend or BLEND, true, from) end
         self.clip = clip
         if not (from == "in_step") then self.ahead = nil end
     end
@@ -125,7 +125,8 @@ function Locomotion:move(clip, velocity, forward, blend)
         math.max(-SIDE, math.min(SIDE, degrees(change:dot(right)))))
 end
 
--- From his stance and gait. how: { velocity, forward, grounded, crouched, gait ("walk", "run", "sprint") }.
+-- From his stance and gait. how: { velocity, forward, grounded, crouched (he is, or is on his way down), gait ("walk", "run",
+-- "sprint"), stance (seconds until he is down or up: his body takes as long) }.
 function Locomotion:play(how)
     local moving = vec3(how.velocity.x, 0, how.velocity.z):length() > STILL
     local clip = "Idle"
@@ -136,7 +137,9 @@ function Locomotion:play(how)
     elseif moving then
         clip = GAITS[how.gait] or "Walk"
     end
-    self:move(clip, how.velocity, how.forward)
+    local changes = how.grounded and how.crouched ~= self.crouched
+    self.crouched = how.crouched
+    self:move(clip, how.velocity, how.forward, math.max(BLEND, how.stance or 0), changes and not moving)
     return clip
 end
 

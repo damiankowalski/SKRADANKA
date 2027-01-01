@@ -35,15 +35,26 @@ namespace Penumbra {
 			// Smoothstep weight: eases in and out of the transition.
 			const float t = std::clamp(animator.RuntimeBlend, 0.0f, 1.0f);
 			const float weight = t * t * (3.0f - 2.0f * t);
+			const auto blend = [&](const Pose& from) {
+				if (!animator.RuntimeFadePlanted)
+				{
+					Animation::BlendPoses(from, pose, weight, pose);
+					return;
+				}
+				const Pose to = pose;
+				Animation::BlendPoses(from, to, weight, pose);
+				if (const std::optional<Animation::StrideRig> rig = Animation::StrideRig::Find(mesh.Skeleton))
+					Animation::PlantBlend(mesh.Skeleton, *rig, from, to, t, pose);
+			};
 			if (animator.RuntimePreviousPose && animator.RuntimePreviousPose->size() == pose.size())
 			{
-				Animation::BlendPoses(*animator.RuntimePreviousPose, pose, weight, pose);
+				blend(*animator.RuntimePreviousPose);
 			}
 			else if (const AnimationClip* previous = mesh.FindAnimation(animator.RuntimePreviousClip))
 			{
 				Pose from = Animation::RestPose(mesh.Skeleton);
 				Animation::SampleClip(*previous, animator.RuntimePreviousTime, from);
-				Animation::BlendPoses(from, pose, weight, pose);
+				blend(from);
 			}
 		}
 
@@ -131,6 +142,7 @@ namespace Penumbra {
 				animator.RuntimePreviousTime = animator.RuntimeTime;
 				animator.RuntimeBlend = 0.0f;
 				animator.RuntimeFadeDuration = fade;
+				animator.RuntimeFadePlanted = animator.RuntimeRequestedPlanted;
 			}
 			const float duration = ClipDuration(mesh, animator.Clip);
 			const float before = ClipDuration(mesh, animator.RuntimeClip);
@@ -144,6 +156,7 @@ namespace Penumbra {
 				animator.RuntimeTime = animator.Speed < 0.0f ? duration : 0.0f;
 			animator.RuntimeRequestedPhase = -1.0f;
 			animator.RuntimeRequestedInStep = false;
+			animator.RuntimeRequestedPlanted = false;
 			animator.RuntimeFinished = false;
 			// The first frame of the new clip is shown as is; time starts advancing next update.
 			animator.RuntimeRequestedFade = -1.0f;
@@ -186,7 +199,7 @@ namespace Penumbra {
 	}
 
 	bool AnimationSystem::Play(AnimatorComponent& animator, const MeshData* mesh, const std::string& clip, float fade, std::optional<bool> loop,
-		std::string& error, std::optional<Start> start)
+		std::string& error, std::optional<Start> start, bool planted)
 	{
 		if (mesh && !clip.empty() && !mesh->FindAnimation(clip))
 		{
@@ -209,6 +222,7 @@ namespace Penumbra {
 		animator.RuntimeRequestedFade = fade;
 		animator.RuntimeRequestedPhase = start && !start->InStep ? std::clamp(start->Phase, 0.0f, 1.0f) : -1.0f;
 		animator.RuntimeRequestedInStep = start && start->InStep;
+		animator.RuntimeRequestedPlanted = planted;
 		animator.Stride = 1.0f;
 		animator.StrideContact = 0.0f;
 		animator.LeanForward = animator.LeanSide = 0.0f;

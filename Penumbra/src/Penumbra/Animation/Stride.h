@@ -43,6 +43,10 @@ namespace Penumbra::Animation {
 	// keeping its angle, and the hips come down where a leg would not reach. Neutral adjustments leave the pose alone.
 	void ApplyStride(const Skeleton& skeleton, const StrideRig& rig, const StrideAdjustment& adjustment, Pose& pose);
 
+	// Two poses blended joint by joint let the feet slide and sink. This puts them right, t (0-1) of the way from one to the other:
+	// each foot stands where it stood, then steps over to where it will stand, the one with the longer way first.
+	void PlantBlend(const Skeleton& skeleton, const StrideRig& rig, const Pose& from, const Pose& to, float t, Pose& pose);
+
 	// Whether a foot (0 left, 1 right) is on the ground: each is for `contact` of the cycle, the left one from phase 0, the
 	// right one from 0.5 (how Tools/ImportCharacters.py lays out every gait).
 	bool IsFootDown(float phase, float contact, int foot);

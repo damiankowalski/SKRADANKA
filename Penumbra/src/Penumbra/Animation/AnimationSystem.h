@@ -40,9 +40,10 @@ namespace Penumbra {
 		// Starts a clip. fade < 0 uses the animator's BlendDuration. Replaying the clip that is
 		// already playing does nothing unless it finished (non-looping), then it restarts.
 		// Another clip puts the stride and the lean back to none.
+		// planted: while it fades in the feet do not slide as the joints blend, each stays and then steps over (Animation/Stride.h).
 		// Returns false with an error when the mesh has no clip with that name.
 		static bool Play(AnimatorComponent& animator, const MeshData* mesh, const std::string& clip, float fade, std::optional<bool> loop,
-			std::string& error, std::optional<Start> start = std::nullopt);
+			std::string& error, std::optional<Start> start = std::nullopt, bool planted = false);
 
 		// True while the animator plays (optionally: plays this clip) and has not finished.
 		static bool IsPlaying(const AnimatorComponent& animator, const std::string* clip = nullptr);

@@ -907,7 +907,7 @@ namespace Penumbra {
 		};
 		sol::table anim = lua.create_named_table("anim");
 		anim.set_function("play", [requireAnimator](const ScriptEntity& e, const std::string& clip, sol::optional<float> fade, sol::optional<bool> loop,
-									  sol::optional<sol::object> from) {
+									  sol::optional<sol::object> from, sol::optional<bool> planted) {
 			auto [animator, mesh] = requireAnimator(e);
 			std::string error;
 			const std::optional<bool> loopValue = loop ? std::optional<bool>(*loop) : std::nullopt;
@@ -919,7 +919,7 @@ namespace Penumbra {
 				start = AnimationSystem::Start{ .InStep = true };
 			else if (from && from->get_type() != sol::type::lua_nil)
 				throw std::runtime_error("anim.play: from is a number (0-1) or \"in_step\"");
-			if (!AnimationSystem::Play(animator, mesh.get(), clip, fade.value_or(-1.0f), loopValue, error, start))
+			if (!AnimationSystem::Play(animator, mesh.get(), clip, fade.value_or(-1.0f), loopValue, error, start, planted.value_or(false)))
 				throw std::runtime_error(error);
 		});
 		anim.set_function("set_speed", [requireAnimator](const ScriptEntity& e, float speed) { requireAnimator(e).first.Speed = speed; });

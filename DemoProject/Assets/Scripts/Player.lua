@@ -29,6 +29,7 @@ local Noises = require("Scripts/AI/Noises")
 local Props = require("Scripts/AI/Props")
 local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
 local Silhouette = require("Scripts/Shared/Silhouette")
+local Stance = require("Scripts/Shared/Stance")
 
 local Player = {
     Properties = {
@@ -131,9 +132,8 @@ function Player:update_stance(dt, want_crouch)
     self.entity:set("CharacterController", { Height = want_crouch and self.crouch_height or self.stand_height })
     self.crouched = height < (self.stand_height + self.crouch_height) * 0.5
 
-    -- The camera and the silhouette ease towards the capsule height.
-    local previous = self.visual_height
-    self.visual_height = previous + (height - previous) * math.min(dt * 12, 1)
+    -- The camera, the silhouette and his body follow one soft movement (Scripts/Shared/Stance.lua).
+    self.visual_height = Stance.next(self.visual_height, self.crouched, dt, self.stand_height, self.crouch_height)
 end
 
 -- What guards see of him: the silhouette points follow his height (crouched: fewer, lower points, harder
@@ -258,7 +258,8 @@ function Player:update_animation(dt, gait)
     self.shoot_timer = math.max(self.shoot_timer - dt, 0)
     if self.shoot_timer > 0 then return end -- let the shot play out
     self.legs:play({ velocity = character.get_velocity(self.entity), forward = self.entity:forward(),
-        grounded = character.is_grounded(self.entity), crouched = self.crouched, gait = gait })
+        grounded = character.is_grounded(self.entity), crouched = self.crouched, gait = gait,
+        stance = Stance.left(self.visual_height, self.crouched, self.stand_height, self.crouch_height) })
 end
 
 -- Behind him and over his shoulder (Scripts/Shared/ShoulderCamera.lua); he aims along its view.

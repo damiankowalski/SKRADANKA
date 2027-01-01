@@ -45,6 +45,7 @@ namespace Penumbra {
 		{
 			std::shared_ptr<const MeshData> Mesh;
 			bool HasAnimator = false;
+			bool FadePlanted = false;
 			std::string Clip, RuntimeClip, PreviousClip;
 			float Time = 0.0f, PreviousTime = 0.0f, Blend = 1.0f;
 			std::string LayerClip, LayerBone;

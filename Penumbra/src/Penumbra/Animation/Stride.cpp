@@ -12,6 +12,8 @@ namespace Penumbra::Animation {
 
 		constexpr float s_Reach = 0.985f;   // of the leg's length: a planted leg stretches no further than this or its clip
 		constexpr float s_MaxDrop = 0.10f;  // metres the hips come down at most for it
+		constexpr float s_StepLift = 0.25f; // of its way: how high a foot is lifted that steps over
+		constexpr float s_MaxLift = 0.05f;  // metres at most
 		constexpr float s_Straight = 0.999f; // of the leg's length: never quite straight, so the knee keeps its side
 
 		glm::quat RotationOf(const glm::mat4& matrix)
@@ -174,6 +176,32 @@ namespace Penumbra::Animation {
 			pose[static_cast<size_t>(leg.Calf)].Rotation = glm::normalize(glm::inverse(thigh) * calf);
 			pose[static_cast<size_t>(leg.Foot)].Rotation = glm::normalize(glm::inverse(calf) * goal.Foot);
 		}
+	}
+
+	void PlantBlend(const Skeleton& skeleton, const StrideRig& rig, const Pose& from, const Pose& to, float t, Pose& pose)
+	{
+		if (from.size() != skeleton.Nodes.size() || to.size() != from.size() || pose.size() != from.size())
+			return;
+		std::vector<glm::mat4> before, after, now;
+		ComputeGlobalTransforms(skeleton, from, before);
+		ComputeGlobalTransforms(skeleton, to, after);
+		ComputeGlobalTransforms(skeleton, pose, now);
+		const auto ankle = [&](const std::vector<glm::mat4>& globals, size_t leg) { return glm::vec3(globals[static_cast<size_t>(rig.Legs[leg].Foot)][3]); };
+		const auto across = [&](size_t leg) {
+			const glm::vec3 way = ankle(after, leg) - ankle(before, leg);
+			return std::sqrt(way.x * way.x + way.z * way.z);
+		};
+		const size_t first = across(1) > across(0) ? 1 : 0;
+		const auto soft = [](float x) { x = std::clamp(x, 0.0f, 1.0f); return x * x * (3.0f - 2.0f * x); };
+		StrideAdjustment adjustment;
+		for (size_t leg = 0; leg < 2; leg++)
+		{
+			const float step = soft(leg == first ? t * 2.0f : t * 2.0f - 1.0f);
+			glm::vec3 place = glm::mix(ankle(before, leg), ankle(after, leg), step);
+			place.y += std::min(across(leg) * s_StepLift, s_MaxLift) * 4.0f * step * (1.0f - step);
+			adjustment.FootOffsets[leg] = place - ankle(now, leg);
+		}
+		ApplyStride(skeleton, rig, adjustment, pose);
 	}
 
 	bool IsFootDown(float phase, float contact, int foot)

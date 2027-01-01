@@ -853,6 +853,50 @@ TEST_SUITE("Animation")
 		CHECK(glm::length(animator.RuntimeFeet[0].Offset) == 0.0f);
 	}
 
+	TEST_CASE("A planted crossfade: the feet stay on the floor, step over one after the other and do not slide")
+	{
+		const Skeleton skeleton = MakeFigure();
+		const std::optional<Animation::StrideRig> rig = Animation::StrideRig::Find(skeleton);
+		REQUIRE(rig);
+		// From upright to a squat with the left foot ahead and the right one behind.
+		const Pose from = Animation::RestPose(skeleton);
+		Pose to = from;
+		to[static_cast<size_t>(rig->Pelvis)].Translation.y -= 0.35f;
+		Animation::StrideAdjustment feet;
+		feet.FootOffsets = { glm::vec3(0.0f, 0.35f, 0.1f), glm::vec3(0.0f, 0.35f, -0.2f) };
+		Animation::ApplyStride(skeleton, *rig, feet, to);
+
+		const auto ankles = [&](const Pose& pose) {
+			const std::vector<glm::mat4> globals = GlobalsOf(skeleton, pose);
+			return std::array<glm::vec3, 2>{ glm::vec3(globals[static_cast<size_t>(rig->Legs[0].Foot)][3]), glm::vec3(globals[static_cast<size_t>(rig->Legs[1].Foot)][3]) };
+		};
+		const std::array<glm::vec3, 2> start = ankles(from), end = ankles(to);
+		std::array<glm::vec3, 2> last = start;
+		float hips = 1e9f;
+		for (int i = 0; i <= 100; i++)
+		{
+			const float t = static_cast<float>(i) / 100.0f;
+			Pose pose;
+			Animation::BlendPoses(from, to, t * t * (3.0f - 2.0f * t), pose);
+			Animation::PlantBlend(skeleton, *rig, from, to, t, pose);
+			const std::array<glm::vec3, 2> now = ankles(pose);
+			CAPTURE(t);
+			CHECK(glm::distance(now[0], t <= 0.5f ? start[0] : now[0]) < 2e-3f); // the nearer one waits
+			CHECK(glm::distance(now[1], t >= 0.5f ? end[1] : now[1]) < 2e-3f);   // for the farther one
+			for (size_t leg = 0; leg < 2; leg++)
+			{
+				CHECK(now[leg].y > std::min(start[leg].y, end[leg].y) - 2e-3f);
+				CHECK(now[leg].y < std::max(start[leg].y, end[leg].y) + 0.055f);
+				CHECK(glm::distance(now[leg], last[leg]) < 0.015f);
+			}
+			const float height = GlobalsOf(skeleton, pose)[static_cast<size_t>(rig->Pelvis)][3].y;
+			CHECK(height <= hips + 1e-4f); // down all the way, never up again
+			hips = height;
+			last = now;
+		}
+		CHECK(glm::distance(last[0], end[0]) < 2e-3f);
+	}
+
 	TEST_CASE("A crossfade broken off by another clip goes on from the pose it was in")
 	{
 		Test::TemporaryProject project;

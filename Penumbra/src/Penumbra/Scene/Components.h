@@ -128,6 +128,8 @@ namespace Penumbra {
 		float RuntimeRequestedFade = -1.0f; // one-shot crossfade override for the next clip change (anim.play)
 		float RuntimeRequestedPhase = -1.0f; // one-shot start of the next clip, 0-1 of its length (anim.play)
 		bool RuntimeRequestedInStep = false; // one-shot: the next clip goes on from the same part of its cycle
+		bool RuntimeRequestedPlanted = false; // one-shot: the feet do not slide through the next crossfade
+		bool RuntimeFadePlanted = false;  // they do not in this one
 		bool RuntimeInStep = false;       // the crossfade's two clips keep the same part of their cycles
 		bool RuntimeFinished = false;     // a non-looping clip reached its end
 		std::string RuntimeLayerClip;     // layer clip playing (lags LayerClip by one update)

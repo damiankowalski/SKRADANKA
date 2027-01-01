@@ -165,6 +165,8 @@ local function run(self)
     local animator = model:get("Animator")
     test.equal(animator.CurrentClip, "Crouch_Walk", "animator switched clips")
     test.check(animator.Speed == 2 and animator.Time > 0.3, "anim.set_speed")
+    anim.play(model, "Crouch_Idle", 0.1, true, 0, true) -- the feet planted while it fades
+    test.check(anim.is_playing(model, "Crouch_Idle"), "anim.play planted")
     anim.play(model, "Walk", 0.1, true, 0.5)
     anim.set_stride(model, 1.2, 0.4)
     anim.set_lean(model, 8, -3)

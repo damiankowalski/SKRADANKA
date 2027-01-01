@@ -25,6 +25,7 @@ namespace Penumbra {
 			key.PreviousClip = animator->RuntimePreviousClip;
 			key.PreviousTime = animator->RuntimePreviousTime;
 			key.PreviousPose = animator->RuntimePreviousPose;
+			key.FadePlanted = animator->RuntimeFadePlanted;
 		}
 		key.Override = animator->RuntimePoseOverride;
 		key.Stride = animator->RuntimeStride;
