@@ -73,8 +73,8 @@
 {"expect": "return swing() == 0", "message": "and it has not moved"}
 {"wait": 0.3}
 {"hold": "F", "seconds": 2.5}
-{"screenshot": "out/duel/drive/thief-5a1-picking.png"}
 {"expect": "return client.snapshot.working > 120 and swing() == 0 or 'working ' .. client.snapshot.working", "message": "F held picks it"}
+{"screenshot": "out/duel/drive/thief-5a1-picking.png"}
 {"wait": 0.5}
 {"expect": "return client.snapshot.working == 0 and client.state.locks == 16", "message": "let go of, it is for nothing"}
 {"hold": "F", "seconds": 4.3}

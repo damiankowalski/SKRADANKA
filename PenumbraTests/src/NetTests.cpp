@@ -2264,6 +2264,27 @@ TEST_SUITE("Net")
 		CHECK(thief.Errors() == "");
 	}
 
+	TEST_CASE("Controls: a click while aiming shoots, even when both buttons are up again before the tick")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(R"(
+			local P, left, right = require('Scripts/Pvp/Protocol'), false, false
+			local function up() return false end
+			local controls = require('Scripts/Pvp/Controls').new({ key = up, key_pressed = up, mouse_pressed = function() return left end, mouse_button = function() return right end })
+			left, right = true, true controls:frame()
+			left, right = false, false controls:frame()
+			assert(controls:take() == P.STRIKE | P.AIM, 'the aim is lost')
+			assert(controls:take() == 0, 'it stays')
+			left = true controls:frame()
+			left = false controls:frame()
+			assert(controls:take() == P.STRIKE, 'a blow is not a shot')
+			right = true controls:frame()
+			assert(controls:take() == P.AIM)
+			return true)") == "true");
+	}
+
 	TEST_CASE("Locks: the bots unlock, pick, go round and lock again")
 	{
 		DemoProjectLoaded project;
