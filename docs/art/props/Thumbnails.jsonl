@@ -1082,6 +1082,12 @@
 {"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.551, 0.804, 199.476]}, "PointLight": {"Intensity": 4.244, "Range": 2.892}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.673, 0.355, 199.626]}, "PointLight": {"Intensity": 0.986, "Range": 2.407}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.261, 200.0]}, "Mesh": {"Mesh": "Models/Props/lantern/lantern_cold.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/lantern_cold.png", "width": 256, "height": 256, "camera": {"position": [200.262, 0.467, 199.364], "target": [200.0, 0.131, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [199.551, 0.804, 199.476]}, "PointLight": {"Intensity": 4.244, "Range": 2.892}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [200.673, 0.355, 199.626]}, "PointLight": {"Intensity": 0.986, "Range": 2.407}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.261, 200.0]}, "Mesh": {"Mesh": "Models/Props/lantern/lantern_hand.glb", "CastShadows": true}}}
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/lantern_hand.png", "width": 256, "height": 256, "camera": {"position": [200.262, 0.467, 199.364], "target": [200.0, 0.131, 200.0], "fov": 40.0}}

@@ -122,7 +122,7 @@ and their committed files checked.
 | column (Blender) | round (3.6 m), crypt (2.4 m, stout), pier (square, chamfered) | 220-344 / 60-184 / 36 |
 | fence | picket, rail, railing (iron, spiked) (2 m), trellis (the vineyard's posts and wires, 3 m) | 60-360 / 60-204 / 24-60 |
 | weapon (held) | blackjack, crossbow, sword, sword_sheathed | 96-140 / 48-92 / 12-36 |
-| lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`) | 184 / 88 / 36 |
+| lantern (held) | hand (horn panes that glow: `emissive`, `KHR_materials_emissive_strength`), cold (the same, out) | 184 / 88 / 36 |
 | staff (held) | witch (a knotted dark shaft, a brass lantern on top, its horn orb glowing; the grip 0.86 m above the foot) | 472 / 309 / 64 |
 | bar | counter (3 m), short (1.4 m): dark boards on top, a planked front, a brass foot rail, a shelf behind | 292-448 / 84 / 24 |
 | cask | great (lying on its cradle, 1.65 m tall, a brass tap in its front head), bar (on the counter) | 494-818 / 248-480 / 56 |

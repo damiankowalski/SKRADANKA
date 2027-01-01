@@ -1312,6 +1312,8 @@ DUEL_ALONG = (
     ("Kitchen", "west", -2.9, ("barrel", "wine"), "wood"), ("Kitchen", "west", -2.1, ("barrel", "wine"), "wood"),
     ("Kitchen", "south", -15.6, ("shelf", "cellar"), "wood"), ("Kitchen", "south", -17.3, ("barrel", "water"), "wood"),
     ("Kitchen", "south", -18.1, ("sack", "grain"), "linen"), ("Kitchen", "north", -14.4, ("basket", "laundry"), "wood"),
+    # Oil for the guard's lamp, far from what the thief is after (duel_oil): a keg with a lantern on it.
+    ("Kitchen", "south", -14.3, ("barrel", "keg"), "wood"), ("Guardroom", "south", 14.2, ("barrel", "keg"), "wood"), ("Entry", "west", 7.7, ("barrel", "keg"), "wood"),
     ("Courtyard", "north", 0.5, ("bench", "long"), "wood"), ("Courtyard", "north", -1.3, ("planter", "tub"), "leaves"),
     ("Courtyard", "north", 2.3, ("planter", "tub"), "leaves"), ("Courtyard", "south", -2.4, ("bench", "long"), "wood"),
     ("Courtyard", "south", -4.3, ("planter", "tub"), "leaves"), ("Courtyard", "east", 4.4, ("barrel", "water"), "wood"),
@@ -1671,11 +1673,24 @@ def build_duel_lab():
     along = duel_along(doc, keep, blocks)
     dressed = {"sideboard": (("candlestick", "table", -1.6, 0), ("pottery", "jug", -0.9, 40), ("bottle", "wine", -0.2, 0), ("bottle", "wine", 0.0, 90), ("food", "ham", 0.7, 20), ("candlestick", "table", 1.6, 0)),
                "cabinet": (("pottery", "storage_jar", -0.5, 0), ("book", "stack", 0.4, 20)), "hearth": (), "barrel": (), "dowry": (("cloth", "blanket_folded", 0.2, 5),),
-               "nightstand": (("candle", "chamberstick", 0.0, 0),), "sarcophagus": (("candle", "cluster", 0.0, 0),), "great": (), "travel": (("sack", "flour", 0.0, 90),)}
+               "nightstand": (("candle", "chamberstick", 0.0, 0),), "sarcophagus": (("candle", "cluster", 0.0, 0),), "great": (), "travel": (("sack", "flour", 0.0, 90),), "keg": ()}
     for i, (room, (family, variant), x, z, tall, yaw) in enumerate(along):
         for k, (what, kind, aside, turn) in enumerate(dressed.get(variant, ())):
             a = math.radians(yaw)
             mesh_only(doc, f"Along{i + 1}Top{k + 1}", (what, kind), (round(x + aside * math.cos(a), 3), round(tall, 3), round(z - aside * math.sin(a), 3)), yaw + turn, shadows=False)
+
+    # The oil: Fuel1.. on the floor before a keg; a cold lantern on it says what it is for.
+    oil = 0
+    for room, (family, variant), x, z, tall, yaw in along:
+        if (family, variant) != ("barrel", "keg"):
+            continue
+        oil += 1
+        ahead = (-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))
+        doc.add(f"Fuel{oil}", Transform=transform((round(x + ahead[0] * 0.55, 3), 0, round(z + ahead[1] * 0.55, 3))))
+        mesh_only(doc, f"Fuel{oil}Lantern", ("lantern", "cold"), (x, round(tall + 0.262, 3), z), yaw + 20, shadows=False)
+        for target in ((-20.0, -14.0), (19.5, -13.5), (19.5, 13.5)):
+            assert math.dist((x, z), target) > 8.0, f"oil in the {room} beside what the thief is after"
+    assert oil == 3, "the guard needs his oil"
 
     # The fires: Fire1.. on the floor before a hearth, the flame in it, the light at its mouth (from inside it would only burn the firebox white).
     hearths = [(room, DUEL_FIRES[room], x, z, yaw, prop_provenance(*model)["bounds"]) for room, model, x, z, _, yaw in along

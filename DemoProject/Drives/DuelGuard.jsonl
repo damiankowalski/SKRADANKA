@@ -5,6 +5,23 @@
 {"screenshot": "out/duel/drive/guard-1-start.png"}
 {"until": "return client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 20, "message": "the round begins"}
 {"expect": "R = require('Scripts/Pvp/Rules') function gap() if not client.rival then return math.huge end local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function decals() local n = 0 for _, e in ipairs(scene.entities_with('Decal')) do n = n + 1 end return n end worn = decals() function blood() return decals() - worn end return gap() > 6 and client.snapshot.private == nil", "message": "the thief starts far away, and nothing of his is known here"}
+{"expect": "return client.state.hands.lamp and client.snapshot.lamp.held and client.snapshot.lamp.fuel > 0.9 and client.snapshot.lamp.level > 0", "message": "a lit lamp in his hand, full"}
+{"screenshot": "out/duel/drive/guard-1a-lamp.png"}
+{"press": "MouseLeft"}
+{"until": "return client.state.hands.at ~= nil and client.snapshot.own.hands.at ~= nil", "seconds": 2, "message": "left mouse sets the lamp down"}
+{"expect": "return client.snapshot.blows == 0", "message": "which is no blow"}
+{"wait": 0.3}
+{"screenshot": "out/duel/drive/guard-1b-stands.png"}
+{"press": "F"}
+{"until": "return client.snapshot.own.hands.lamp", "seconds": 2, "message": "F takes it up"}
+{"press": "G"}
+{"until": "return client.snapshot.lamp.level == 0", "seconds": 2, "message": "G puts it out"}
+{"expect": "oil = client.snapshot.lamp.fuel return true"}
+{"hold": "G", "seconds": 2.2}
+{"until": "return client.snapshot.lamp.level > 0", "seconds": 2, "message": "G held for two seconds lights it"}
+{"expect": "return oil - client.snapshot.lamp.fuel < 0.02", "message": "out, it burnt no oil"}
+{"press": "MouseLeft"}
+{"until": "return client.snapshot.own.hands.at ~= nil", "seconds": 2, "message": "down again: he wants his sword"}
 {"until": "return gap() < 3.3 and client.rival.position.z < 1.4", "seconds": 40, "message": "the thief comes, past him"}
 {"wait": 0.6}
 {"expect": "blows = client.snapshot.blows return gap() > 2.6", "message": "he stands three metres off"}

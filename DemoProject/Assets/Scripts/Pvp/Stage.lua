@@ -1,6 +1,7 @@
 -- What a client shows of the map beside the two players: the things still there to be taken, blood on the ground, and
 -- the sounds of what happens. It knows only what the server told this player, and shows him a change (a thing gone, blood, a light
 -- out) when his character's eye falls on it (Scripts/Pvp/Duel.lua, the fog of war), not the moment it is told.
+local Bolt = require("Scripts/Pvp/Bolt")
 local Noises = require("Scripts/AI/Noises")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -23,7 +24,16 @@ local SOUNDS = {
     smash = { { "Audio/Generated/Impact_Water_01.wav", 1.0 } },        -- the vial's glass, no lamp yet
     take = { { "Audio/Footstep_Soft.wav", 0.8 } },
     stash = { { "Audio/Coins.wav", 0.8 } },
+    lampDown = { { "Audio/Footstep_Metal.wav", 0.9 } },                -- a tin foot on stone
+    lampUp = { { "Audio/Footstep_Metal.wav", 0.5 } },
+    lampOut = { { "Audio/Hiss.wav", 0.5 } },
+    flint = { { "Audio/Click.wav", 0.8 } },
+    pour = { { "Audio/Generated/Impact_Water_01.wav", 0.35 } },        -- no oil pouring yet
+    shot = { { Noises.sounds.Bow.clip, 1.0 } },
+    splash = { { Noises.bursts.Water, 1.0 } },
+    reload = { { Noises.sounds.Reload.clip, 1.0 } },
 }
+local DROPS, DROPS_LAST = 9, 0.45 -- of a bolt's water: how many, seconds
 for name, noise in pairs({ doorOpen = Noises.sounds.DoorOpen, doorShut = Noises.sounds.DoorShut }) do SOUNDS[name] = { { noise.clip, 1.0 } } end
 for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material] = { { clips, 1.0 } } end
 
@@ -31,7 +41,7 @@ for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material
 local function volume(level) return math.min(1, 2 ^ ((level - 8) / 2.2)) end
 local function low_pass(muffling) return muffling > 0.1 and 8000 * 2 ^ -muffling or 0 end
 
-function Stage.new(world) return setmetatable({ world = world, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
+function Stage.new(world) return setmetatable({ world = world, flights = {}, drops = {}, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
 
 local function clear(list)
     for _, entity in ipairs(list) do scene.destroy(entity) end
@@ -53,6 +63,9 @@ end
 
 function Stage:event(event, client)
     if event.name == "layout" then return self:layout(client.loot) end
+    if event.name == "splash" and event.position then return self:splash(event.position) end
+    if event.bolt then self:fly(event.bolt, event.name == "shot") end
+    if event.name == "bolt" then return end
     if event.name == "blood" then
         self.unseen[#self.unseen + 1] = event.position
         return
@@ -87,6 +100,63 @@ function Stage:walk(client)
     if not material then return end
     self:stepped(client.role)
     if not client:is_asleep() then self:play("step" .. material, loudness - 1, vec3(0, -1, 0), 0) end
+end
+
+-- A bolt in the air; own: he shot it himself, and sees and hears it burst without waiting for the server.
+function Stage:fly(bolt, own)
+    local entity = scene.create("Bolt")
+    entity:set_scale(vec3(0.022, 0.022, 0.5))
+    entity:add("Mesh", { Mesh = "builtin:cube", CastShadows = false })
+    entity:add("Material", { BaseColor = { 0.3, 0.3, 0.3, 1 }, Roughness = 0.7 })
+    entity:set_position(bolt.at)
+    self.flights[#self.flights + 1] = { bolt = bolt, entity = entity, own = own, pending = 0 }
+end
+
+function Stage:splash(at)
+    for k = 1, DROPS do
+        local entity = scene.create("Drop")
+        entity:set_position(at)
+        entity:set_scale(vec3(0.035))
+        entity:add("Mesh", { Mesh = "builtin:sphere", CastShadows = false })
+        entity:add("Material", { BaseColor = { 0.45, 0.6, 0.75, 1 }, Roughness = 0.1 })
+        local angle = k * 2.4
+        self.drops[#self.drops + 1] = { entity = entity, at = at, age = 0, way = vec3(math.sin(angle) * 1.3, 0.6 + k % 3 * 0.7, math.cos(angle) * 1.3) }
+    end
+end
+
+function Stage:move_bolts(dt)
+    for k = #self.flights, 1, -1 do
+        local flight = self.flights[k]
+        flight.pending = flight.pending + dt
+        while flight and flight.pending >= Rules.TICK do
+            flight.pending = flight.pending - Rules.TICK
+            local burst = Bolt.step(flight.bolt, function(from, to) return self.world:flame_on_way(from, to) end)
+            if burst then
+                scene.destroy(flight.entity)
+                table.remove(self.flights, k)
+                if flight.own then
+                    self:splash(burst)
+                    local ears = scene.find("Camera"):get_position()
+                    local way = burst - ears
+                    self:play("splash", Rules.noise.splash - math.max(0, math.log(math.max(way:length(), 1)) * 0.8), way:normalized(), 0)
+                end
+                flight = nil
+            else
+                flight.entity:set_position(flight.bolt.at)
+                flight.entity:look_at(flight.bolt.at + flight.bolt.velocity)
+            end
+        end
+    end
+    for k = #self.drops, 1, -1 do
+        local drop = self.drops[k]
+        drop.age = drop.age + dt
+        if drop.age > DROPS_LAST then
+            scene.destroy(drop.entity)
+            table.remove(self.drops, k)
+        else
+            drop.entity:set_position(drop.at + drop.way * drop.age - vec3(0, 4.9 * drop.age * drop.age, 0))
+        end
+    end
 end
 
 -- The blood he has come to see.
@@ -145,6 +215,8 @@ end
 function Stage:update(client)
     for _, event in ipairs(client.events) do self:event(event, client) end
     if not client.snapshot then return end
+    self:move_bolts(client.clock - (self.moved_at or client.clock))
+    self.moved_at = client.clock
     self:show_lights(client)
     self:show_loot(client)
     self:mark_blood(client)

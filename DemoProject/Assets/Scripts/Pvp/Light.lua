@@ -110,6 +110,25 @@ function Light:alone(i, position)
     return ai.lamp_luminance(self.list[i].source, position) * BRIGHTEST / NEUTRAL * FLICKER * self.exposure / SHOWN
 end
 
+-- The same for the guard's lamp as it burns now (Lamp.lua), which is none of the list.
+function Light:lamp_alone(lamp, position)
+    if self.floor <= 0 then return math.huge end
+    return ai.lamp_luminance(lamp, position) * BRIGHTEST / NEUTRAL * self.exposure / SHOWN
+end
+
+-- The flames that water can put out, burning now, within `near` of a point, with nothing solid between: { which, ... }. Not the
+-- electric lamps, and not the chandelier: all its candles are one light, and nobody could light them again.
+function Light:flames_by(point, near, world)
+    local found = {}
+    for i, light in ipairs(self.list) do
+        if not light.switch and not light.high and self:lit(i) then
+            local at = light.source:get_position()
+            if at:distance(point) <= near and world:clear(point, at, light.entity) then found[#found + 1] = i end
+        end
+    end
+    return found
+end
+
 -- Places that show whether a light burns, spread over all it reaches, straight or off the walls: a hand above the floor and at
 -- a man's chest. With every door open: what a shut one keeps from him now, he cannot see from here either.
 function Light:places(i)

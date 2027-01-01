@@ -77,14 +77,16 @@ function Keys.random(seed)
 end
 
 function Keys.new(seed)
-    local keys = { held = {}, pressed = {}, dx = 0, dy = 0, clicked = false, random = Keys.random(seed) }
+    local keys = { held = {}, pressed = {}, dx = 0, dy = 0, clicked = false, aims = false, random = Keys.random(seed) }
     function keys.key(name) return keys.held[name] == true end
     function keys.key_pressed(name)
         local was = keys.pressed[name] == true
         keys.pressed[name] = nil
         return was
     end
-    function keys.mouse_pressed()
+    function keys.mouse_button(name) return name == "Right" and keys.aims end
+    function keys.mouse_pressed(name)
+        if name ~= "Left" then return false end
         local was = keys.clicked
         keys.clicked = false
         return was
@@ -100,6 +102,14 @@ function Keys.new(seed)
         local off = Rules.degrees(Rules.turn(view.own.yaw, Rules.units(yaw) % Rules.UNITS))
         local most = TURN * Rules.TICK
         keys.dx = -math.max(-most, math.min(most, off)) / SENSITIVITY
+        return math.abs(off)
+    end
+
+    -- The same up and down, towards a pitch in degrees.
+    function keys.tilt(view, pitch)
+        local off = pitch - Rules.degrees(view.own.pitch)
+        local most = TURN * Rules.TICK
+        keys.dy = -math.max(-most, math.min(most, off)) / SENSITIVITY
         return math.abs(off)
     end
 

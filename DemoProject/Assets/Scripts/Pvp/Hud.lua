@@ -1,6 +1,7 @@
 -- What a player reads on his screen: the time, what he himself carries, knows and suffers, and what F or the left mouse
 -- button would do where he stands. Nothing about the other one, and no word of a theft.
 local Doors = require("Scripts/Pvp/Doors")
+local Hands = require("Scripts/Pvp/Hands")
 local LightGem = require("Scripts/LightGem")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -14,8 +15,8 @@ local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local MOVES = "WASD move   Shift run   Alt+Shift sprint   C crouch   Space jump   Q / E lean, standing still   "
 local KEYS = {
-    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword   F: door, switch   hold F: light a torch" },
-    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   F: door, take, leave, switch   hold F: stash, put out" },
+    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword, or sets the lamp down   F: door, switch, lamp up   hold F: light a torch, fill the lamp   G: lamp out, held: lit" },
+    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   right mouse: crossbow, left shoots   F: door, take, leave, switch   hold F: stash, put out" },
 }
 
 -- Text with a dark edge, to be read over a wall in full light as over the dark.
@@ -68,9 +69,13 @@ local function light_prompt(client, position)
     local s = client.snapshot
     if s.working > 0 then
         progress(s.working / 255)
-        return client.role == "thief" and "Putting it out" or "Lighting it"
+        if client.role == "thief" then return "Putting it out" end
+        local hands = client.state.hands
+        local fills = hands and hands.lamp and not client.lamp_key and s.lamp and s.lamp.fuel < 0.98 and client.world:fuel_for(position)
+        return fills and "Filling the lamp" or "Lighting it"
     end
-    local kind, i = client.world:light_for(position, client.role, s.lights, s.broken)
+    local kind, i = client.world:light_for(position, client.role, s.lights, s.broken, client:knows(client.state.doors).lamp)
+    if kind == "lamp" then return "[hold F] put the lamp out" end
     if kind == "torch" then
         local names = { torch = "the torch", fire = "the fire", candle = "the candles" }
         local name = names[client.world.light.list[i].kind]
@@ -125,16 +130,64 @@ local function draw_thief(client, shown)
     if prompt then say(prompt, GOLD, ui.height() / 2 + 40) end
 end
 
+-- The bolts he has left, a stroke each; the one on the crossbow fills as it is loaded.
+local BOLT, SPENT = { 0.55, 0.75, 0.95, 0.95 }, { 0.5, 0.5, 0.5, 0.35 }
+local function draw_bolts(client)
+    local hands = client.state.hands
+    local x, y, most = ui.width() / 2 + LightGem.BRIGHT.width / 2 + 24, ui.height() - 48 - LightGem.BRIGHT.height / 2 - 17, Hands.full("thief").bolts
+    ui.mark("bolts", x, y, most * 12, 34)
+    for i = 1, most do
+        local part = i > hands.bolts and 0 or i == hands.bolts and hands.reload > 0 and 1 - hands.reload / Rules.ticks(Rules.reload_time) or 1
+        ui.rect(x + (i - 1) * 12, y, 4, 34, SPENT)
+        ui.rect(x + (i - 1) * 12, y + 34 * (1 - part), 4, 34 * part, BOLT)
+    end
+    if Hands.aims("thief", client.controls.source.mouse_button("Right") and Protocol.AIM or 0) then
+        ui.rect(ui.width() / 2 - 2, ui.height() / 2 - 2, 4, 4, WHITE)
+    end
+end
+
+-- The oil in the lamp: a glass in a brass frame, where the thief has his gauge. Only he sees it.
+local BRASS, GLASS = { 0.45, 0.33, 0.14, 0.95 }, { 0.03, 0.035, 0.04, 0.9 }
+local LOW = Rules.lamp_low / Rules.lamp_fuel
+local function draw_oil(client)
+    local lamp, w, h = client.snapshot.lamp, 120, 16
+    if not lamp then return end
+    local x, y, burns = ui.width() / 2 - w / 2, ui.height() - 70, lamp.level > 0
+    ui.mark("oil", x, y, w, h)
+    ui.rect(x - 3, y - 3, w + 6, h + 6, BRASS)
+    ui.rect(x, y, w, h, GLASS)
+    local color = not burns and { 0.5, 0.42, 0.3, 0.8 } or { 1.0, 0.62 * (0.5 + 0.5 * lamp.level), 0.18, 0.95 }
+    ui.rect(x, y, w * lamp.fuel, h, color)
+    ui.rect(x + w * LOW, y, 1, h, BRASS)
+end
+
+local function oil_prompt(client, position)
+    local s, hands = client.snapshot, client.state.hands
+    if s.working > 0 or not s.lamp or not hands then return nil end
+    if client.world:lamp_first(position, client:knows(client.state.doors)) then return "[F] take the lamp" end
+    if hands.lamp and s.lamp.fuel < 0.9 and client.world:fuel_for(position) then return "[hold F] fill the lamp" end
+    return nil
+end
+
 local function draw_guard(client, shown)
     local s = client.snapshot
-    local light = s.phase == "playing" and not client:is_frozen(client.seq) and (door_prompt(client, shown.position) or light_prompt(client, shown.position))
+    client.lamp_key = client.controls.source.key("G")
+    local playing = s.phase == "playing" and not client:is_frozen(client.seq)
+    if s.phase == "playing" then draw_oil(client) end
+    local light = playing and (oil_prompt(client, shown.position) or door_prompt(client, shown.position) or light_prompt(client, shown.position))
+    if playing and not light and s.lamp and s.lamp.level <= 0 and s.lamp.fuel > 0 and Hands.has_lamp(client.world, client.state) then light = "[hold G] light the lamp" end
+    if s.lamp and s.lamp.fuel < 0.5 then
+        for _, place in ipairs(client.world.fuel) do sign(place, "Oil", GREY, shown.position) end
+    end
     if light then say(light, GOLD, ui.height() / 2 + 40) end
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
     if client.rival and not client.hidden and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
         local offset = client.rival.position - shown.position
         -- Never for a thief who is black in the dark: the words would find him.
         local seen = client.world.light:brightness(client.rival.position, client.rival.height, client.world.entities.thief, Move.aside(client.rival)) > 1
-        if seen and vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then say("[left mouse] strike", GOLD, ui.height() / 2 + 100) end
+        if seen and vec3(offset.x, 0, offset.z):length() <= Rules.sword_reach then
+            say(Hands.sword(client.state) and "[left mouse] strike" or "[left mouse] set the lamp down", GOLD, ui.height() / 2 + 100)
+        end
     end
 end
 
@@ -257,6 +310,7 @@ function Hud.draw(client, shown)
         end
     end
     if client.glow and s.phase == "playing" then LightGem.draw(client.glow, w / 2, h - 48 - LightGem.BRIGHT.height / 2, LightGem.BRIGHT) end
+    if client.role == "thief" and s.phase == "playing" and client.state.hands then draw_bolts(client) end
     if Move.is_crouched(shown) then write(w / 2 + 96, h - 80, "crouching", 2, GREY) end
     if math.abs(shown.lean) > 0.02 then write(w / 2 + 96, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end
     for i, line in ipairs(KEYS[client.role]) do write(20, h - 60 + i * 20, line, 1.5, GREY) end

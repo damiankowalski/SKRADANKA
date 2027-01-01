@@ -791,6 +791,12 @@
 			"metallic": 1.0,
 			"note": "dull, old brass: the witch's staff lantern (no texture yet)"
 		},
+		"horn_cold": {
+			"base_color": [0.3, 0.24, 0.15],
+			"roughness": 0.6,
+			"metallic": 0.0,
+			"note": "a lantern's horn panes with no flame behind them"
+		},
 		"horn": {
 			"base_color": [0.95, 0.78, 0.45],
 			"roughness": 0.6,

@@ -9,10 +9,11 @@ BUDGET = "clutter"
 PIVOT = "grip"
 VARIANTS = {
     "hand": {"width": 0.12, "body": 0.17},
+    "cold": {"width": 0.12, "body": 0.17, "pane": "horn_cold"},  # the same one, out
 }
 
 
-def build(prop, width, body):
+def build(prop, width, body, pane="horn"):
     half = width / 2
     cap_bottom = -0.07
     top = cap_bottom - 0.005           # the body's top
@@ -33,8 +34,8 @@ def build(prop, width, body):
         for sign in (-1, 1):
             centre = (sign * (half - 0.006), (top + bottom) / 2, 0) if axis == "x" else (0, (top + bottom) / 2, sign * (half - 0.006))
             size = (0.004, body - 0.012, width - 0.024) if axis == "x" else (width - 0.024, body - 0.012, 0.004)
-            prop.box(centre, size, "horn", lods=(0,), name="pane")
-    prop.box((0, (top + bottom) / 2, 0), (width - 0.006, body - 0.012, width - 0.006), "horn", lods=(1, 2), name="panes")
+            prop.box(centre, size, pane, lods=(0,), name="pane")
+    prop.box((0, (top + bottom) / 2, 0), (width - 0.006, body - 0.012, width - 0.006), pane, lods=(1, 2), name="panes")
     prop.box((0, bottom - 0.008, 0), (width + 0.012, 0.016, width + 0.012), "iron", lods=(0, 1), name="base")
     prop.box((0, bottom + 0.012, 0), (width - 0.024, 0.008, width - 0.024), "iron", lods=(0,), name="floor")
     # Far away: the cap and the base as boxes around the glowing body.

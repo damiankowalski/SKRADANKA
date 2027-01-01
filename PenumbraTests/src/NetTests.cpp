@@ -153,8 +153,11 @@ namespace {
 			end
 		end
 		-- The guard is peer 1, the thief peer 2; the first round has begun with targets 1 and 2 ordered.
-		local function match(order)
+		-- Hands are empty but where a test is about the guard's lamp or the thief's crossbow.
+		local function match(order, hands)
 			sent, seq = {}, 0
+			R.guard_lamp = hands ~= nil
+			game.set('bolts', hands and 4 or 0)
 			s = Server.new(d.world, function(peer, data) sent[#sent + 1] = { peer = peer, data = data } end)
 			for id, role in ipairs({ 'guard', 'thief' }) do
 				s.peers[id] = { id = id, bad = 0, age = 0 }
@@ -171,7 +174,11 @@ namespace {
 		local floor = d.world.light.floor
 		local function night() d.world.light.floor = floor end
 		local function last(peer) local told = kinds('snapshot', peer) return P.decode_snapshot(told[#told]) end
-		local function put(role, x, z, yaw) s.players[role].state = Move.spawn(vec3(x, 0, z), yaw or 0) end
+		local function put(role, x, z, yaw)
+			local hands = s.players[role].state.hands
+			s.players[role].state = Move.spawn(vec3(x, 0, z), yaw or 0)
+			s.players[role].state.hands = hands
+		end
 		-- In the open of the courtyard, the guard looking north; the thief so far in front of him (or behind).
 		local function face(gap, thief_yaw)
 			put('guard', 0, 4, 0)
@@ -373,7 +380,7 @@ TEST_SUITE("Net")
 			local P = require('Scripts/Pvp/Protocol')
 			local s = { tick = 100000, role = 'thief', phase = 'playing', round = 2, time_left = 12.5, frozen_until = 0xFFFFFFFF, gone = 0x7FFFFF,
 				ack = 99, margin = -4, pause = 0.5, blows = 7, effects = { stop_until = 1, slow_until = 2, slow = 50, pace = 85, stun_until = 3 },
-				own = { position = vec3(1.25, 0, -3), fall = -0.5, grounded = false, height = 1.5, lean = -0.25, yaw = 65535, pitch = -12743 },
+				own = { hands = { bolts = 3, reload = 150 }, position = vec3(1.25, 0, -3), fall = -0.5, grounded = false, height = 1.5, lean = -0.25, yaw = 65535, pitch = -12743 },
 				rival = { position = vec3(4, 5, 6), height = 1, lean = 0.5, grounded = true, yaw = 65537, pose = 'stunned', blows = 9 },
 				private = { wounds = 2, order = 5, open = 9, used = 1, carried = 3, stashed = 1, loot = 390, stashing = 200 } }
 			local d = P.decode_snapshot(P.snapshot(s))
@@ -386,7 +393,22 @@ TEST_SUITE("Net")
 			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1 and d.rival.pose == 'stunned' and d.rival.blows == 9)
 			-- The guard's has no room for the thief's own part, and one that comes with it is not a message of ours.
 			local private = #P.snapshot(s)
+			assert(d.own.hands.bolts == 3 and d.own.hands.reload == 150 and d.lamp == nil)
+			s.lamp = { at = vec3(1.5, 0.25, -2), held = true, level = 0.5, fuel = 0.75 }
+			local told = P.decode_snapshot(P.snapshot(s)).lamp
+			assert(told.at == s.lamp.at and told.held and math.abs(told.level - 0.5) < 0.01 and told.fuel == nil, 'the thief learns how much oil is left')
 			s.role, s.rival = 'guard', nil
+			s.own.hands = { lamp = false, lay = 0, at = vec3(1.5, 0.25, -2), spent = true }
+			s.lamp.held = false
+			local mine = P.decode_snapshot(P.snapshot(s))
+			assert(mine.own.hands.at == s.own.hands.at and not mine.own.hands.lamp and mine.own.hands.spent and mine.own.hands.bolts == nil)
+			assert(math.abs(mine.lamp.fuel - 0.75) < 0.001 and not mine.lamp.held)
+			s.own.hands = { lamp = true, lay = 17, spent = false }
+			s.lamp.held = true
+			mine = P.decode_snapshot(P.snapshot(s))
+			assert(mine.own.hands.lamp and mine.own.hands.lay == 17 and mine.own.hands.at == nil)
+			local bolt = P.decode_bolt(P.bolt(vec3(1, 2, 3), vec3(0, -1, 32)))
+			assert(bolt.at == vec3(1, 2, 3) and bolt.velocity == vec3(0, -1, 32) and P.decode_bolt(P.bolt(vec3(0 / 0, 0, 0), vec3(0, 0, 0))) == nil)
 			local guards = P.snapshot(s)
 			assert(#guards < private and P.decode_snapshot(guards).private == nil and P.decode_snapshot(guards).rival == nil)
 			assert(P.decode_snapshot(guards .. string.rep('\0', private - #guards)) == nil)
@@ -425,7 +447,7 @@ TEST_SUITE("Net")
 				for j = 1, math.random(1, 130) do bytes[j] = string.char(math.random(0, j == 1 and 12 or 255)) end
 				local data = table.concat(bytes)
 				P.kind(data) P.decode_hello(data) P.decode_inputs(data) P.decode_answer(data) P.decode_snapshot(data)
-				P.decode_choose(data, 2) P.decode_event(data) P.decode_sound(data) P.decode_layout(data) P.decode_result(data)
+				P.decode_choose(data, 2) P.decode_event(data) P.decode_sound(data) P.decode_layout(data) P.decode_result(data) P.decode_bolt(data)
 			end
 			return 'fine')") == "\"fine\"");
 	}
@@ -562,7 +584,7 @@ TEST_SUITE("Net")
 			local Client, P, R = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
 			local d = scene.find('Duel'):script()
 			local dx, dy, none = 0, 0, function() return false end
-			local c = Client.new(d.world, { mouse_delta = function() return dx, dy end, key = none, key_pressed = none, mouse_pressed = none }, 'guard')
+			local c = Client.new(d.world, { mouse_delta = function() return dx, dy end, key = none, key_pressed = none, mouse_pressed = none, mouse_button = none }, 'guard')
 			c.role, c.status, c.poll = 'guard', 'playing', function() end
 			local function told(tick, ack, more)
 				local s = { tick = tick, role = 'guard', phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0, ack = ack, margin = 2, pause = 0, blows = 0,
@@ -642,7 +664,7 @@ TEST_SUITE("Net")
 			local Client, P, R = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules')
 			local d = scene.find('Duel'):script()
 			local none = function() return false end
-			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, 'guard')
+			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none, mouse_button = none }, 'guard')
 			c.role, c.status, c.poll = 'guard', 'playing', function() end
 			local s = { tick = 100, role = 'guard', phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0, ack = 0, margin = 2, pause = 0, blows = 0,
 				effects = { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 },
@@ -1683,6 +1705,9 @@ TEST_SUITE("Net")
 			ticks(60, 0, P.USE) assert(not lit(lamp), 'held is one press')
 			put('thief', 20, -10) put('guard', plate.x, plate.z + 0.8) ticks(14)
 			ticks(1, P.USE) assert(lit(lamp), 'the guard turns it on again')
+			ticks(1) ticks(1, P.USE) assert(not lit(lamp), 'and off')
+			put('guard', -18, -14) put('thief', plate.x, plate.z + 0.8) ticks(14)
+			ticks(1, 0, P.USE) assert(lit(lamp), 'the thief turns it on')
 
 			-- Smashed: heard through the walls, though not at the other end of the map, and dark for good.
 			local bulb = light.list[lamp].position
@@ -1699,6 +1724,266 @@ TEST_SUITE("Net")
 			assert(light.on == light.all and s.broken == 0 and s.players.guard.lights == light.all and s.players.guard.broken == 0)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The guard's lamp takes a hand: no sword till it stands, half a second and heard; it stands burning, and F takes it up")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, true)
+			local guard, thief = s.players.guard, s.players.thief
+			assert(guard.state.hands.lamp and s.lamp.lit and s.lamp.fuel <= R.ticks(90) and s.lamp.fuel > R.ticks(90) - 10, 'full and lit at the start')
+			face(1.2) ticks(8)
+			-- A click with the lamp in his hand is no blow, and he stands while he sets it down.
+			ticks(1, P.STRIKE)
+			local from = guard.state.position
+			ticks(28, P.FORWARD) assert(guard.state.hands.lamp and guard.state.position:distance(from) < 0.02, 'half a second, standing')
+			ticks(3, P.FORWARD) assert(not guard.state.hands.lamp and guard.state.hands.at, 'it stands')
+			assert(guard.blows == 0 and s.thief.wounds == 0 and heard('lampDown', 1) == 1 and heard('lampDown', 2) == 1, 'set down is heard, and wounds nobody')
+			-- It goes on burning there, and lights the place.
+			local at, fuel = guard.state.hands.at, s.lamp.fuel
+			ticks(60)
+			assert(s.lamp.lit and s.lamp.fuel == fuel - 60 and d.world.lamp.foot == at and guard.state.hands.at == at)
+			-- The sword now, and no lamp from afar.
+			face(1.2) ticks(1, P.STRIKE) ticks(60)
+			assert(guard.blows == 1 and s.thief.wounds == 1)
+			put('guard', at.x + 4, at.z) ticks(1, P.USE) ticks(1) assert(guard.state.hands.at == at, 'out of reach')
+			put('guard', at.x + 0.6, at.z) ticks(1, P.USE)
+			assert(guard.state.hands.lamp and not guard.state.hands.at and heard('lampUp', 2) == 1)
+			ticks(20) face(1.2) ticks(1, P.STRIKE) ticks(20)
+			assert(guard.blows == 1, 'the sword is out of reach again')
+			-- Stunned with it in his hand: it comes to stand, burning, and he has to fetch it.
+			s:start_round() s.phase = 'playing' s.frozen_until = 0
+			guard, thief = s.players.guard, s.players.thief -- they have changed places
+			face(-1.1) ticks(4) ticks(1, 0, P.STRIKE) ticks(40)
+			assert(s:pose('guard') == 'stunned' and not guard.state.hands.lamp and guard.state.hands.at and s.lamp.lit)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The guard's lamp burns its oil and only that, is put out and lit again, and is filled where there is oil")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, true)
+			local guard, thief = s.players.guard, s.players.thief
+			put('guard', 0, 4) put('thief', 20, -10)
+			-- G is at once; to light it takes the flint and two seconds. Out it burns nothing.
+			ticks(1, P.LAMP) assert(not s.lamp.lit and heard('lampOut', 1) == 1)
+			local fuel = s.lamp.fuel
+			ticks(200, P.LAMP) assert(not s.lamp.lit and s.lamp.fuel == fuel, 'the press that put it out does not light it')
+			ticks(1) ticks(110, P.LAMP) assert(not s.lamp.lit and last(1).working > 0)
+			ticks(1) ticks(121, P.LAMP) assert(s.lamp.lit and heard('flint', 1) == 1, 'begun again, and two seconds')
+			-- The last quarter of a minute dims; empty it is out, and no flint helps.
+			s.lamp.fuel = R.ticks(R.lamp_low) ticks(1)
+			local bright, dim = d.world.lamp.level, 1
+			assert(bright > 0.5, bright)
+			s.lamp.fuel = R.ticks(2)
+			for i = 1, 60 do ticks(1) dim = math.min(dim, d.world.lamp.level) end
+			assert(dim < 0.4 and dim > 0, dim)
+			ticks(70) assert(not s.lamp.lit and s.lamp.fuel == 0 and d.world.lamp.level == 0 and heard('lampOut', 1) == 2)
+			ticks(200, P.LAMP) assert(not s.lamp.lit, 'without oil')
+			-- Oil: three places, none near what the thief is after; three seconds standing, heard, for him alone.
+			assert(#d.world.fuel == 3)
+			for _, place in ipairs(d.world.fuel) do
+				for _, target in ipairs(d.world.targets) do assert(target.position:distance(place.position) > 8) end
+				put('guard', place.position.x, place.position.z) ticks(1)
+				s.lamp.fuel = 0
+				ticks(170, P.USE) assert(s.lamp.fuel == 0 and guard.state.position:distance(vec3(place.position.x, 0, place.position.z)) < 0.15, 'he stood')
+				ticks(1) assert(last(1).working == 0) ticks(182, P.USE)
+				assert(s.lamp.fuel == R.ticks(90) and not s.lamp.lit, 'full, and still out')
+			end
+			assert(heard('pour', 1) >= 3)
+			local place = d.world.fuel[1].position
+			put('guard', 20, 10) put('thief', place.x, place.z) ticks(200, 0, P.USE)
+			assert(thief.working == 0 and last(2).working == 0, 'the thief has no use for it')
+			-- Nobody else is told how much is left.
+			assert(last(1).lamp.fuel > 0.99 and (last(2).lamp == nil or last(2).lamp.fuel == nil))
+			s:start_round() assert(s.lamp.lit and s.lamp.fuel == R.ticks(90) and s.players.guard.state.hands.lamp)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The thief puts a standing lamp out by hand, not one that is held; he is told of it when he can see it or its light")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, true) night()
+			local guard, thief = s.players.guard, s.players.thief
+			d.world.light:set(0)
+			face(0.9, 180) ticks(130, 0, P.USE) assert(s.lamp.lit, 'out of his hand')
+			face(3) ticks(1, P.STRIKE) ticks(31)
+			local at = guard.state.hands.at
+			put('guard', 20, -10) put('thief', at.x + 0.6, at.z) ticks(14)
+			assert(last(2).lamp and not last(2).lamp.held and last(2).lamp.at == at and last(2).lamp.level > 0.9)
+			ticks(110, 0, P.USE) assert(s.lamp.lit) ticks(14, 0, P.USE)
+			assert(not s.lamp.lit and heard('douse', 2) == 1)
+			-- The guard is not told that it is out till he sees it.
+			ticks(30) assert(last(1).lamp.level > 0, 'he knows it in the dark, four rooms away')
+			put('guard', at.x, at.z + 1.2) ticks(30) assert(last(1).lamp.level == 0)
+			ticks(122, P.LAMP) assert(s.lamp.lit, 'lit where it stands')
+			-- From behind walls the thief knows nothing of a lamp.
+			ticks(20) put('thief', 20, -10) ticks(60) assert(last(2).lamp == nil, 'a lamp four rooms away')
+			-- It shows him and it shows the guard.
+			put('guard', at.x + 0.7, at.z) ticks(1, P.USE) assert(guard.state.hands.lamp)
+			put('guard', 0, 4, 0) put('thief', 0, 2.2, 0) ticks(2)
+			keep()
+			return 'fine')") == "\"fine\"");
+		const std::string shine = "return T.d.world.light:brightness(T.s.players.thief.state.position, 1.8, T.d.world.entities.thief) ";
+		duel.Step();
+		CHECK(duel.Lua("T.ticks(1) " + shine + "> 2") == "true"); // the lamp lights him
+		duel.Lua("T.ticks(1, T.P.LAMP) T.ticks(1) return 1");
+		duel.Step();
+		CHECK(duel.Lua(shine + "< 1") == "true");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The crossbow: water for flames alone, four bolts, two and a half seconds between them, and no wound")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, true)
+			local guard, thief, light = s.players.guard, s.players.thief, d.world.light
+			local Aim = require('Scripts/Shared/ShoulderCamera')
+			local function aim(at)
+				for i = 1, 4 do
+					local t = thief.state
+					local from = Aim.aim(d.world.entities.thief, t.position, t.height, R.degrees(t.yaw), R.degrees(t.pitch), 0)
+					local to = at - from
+					t.yaw, t.pitch = R.units(math.deg(math.atan(-to.x, -to.z))), R.units(math.deg(math.asin(to.y / to:length())))
+				end
+			end
+			put('guard', 20, -10)
+			local torch = nil
+			for i, one in ipairs(light.list) do if one.kind == 'torch' and d.world:room_at(one.position) == 'Courtyard' then torch = i end end
+			local flame = light.list[torch].source:get_position()
+			local from = nil -- where nothing is in the way
+			for x = -8, 8 do
+				for z = -6, 6 do
+					local at = vec3(x, 1.6, z)
+					local far = at:distance(flame)
+					local hit = far > 4 and far < 6 and d.world:room_at(at) == 'Courtyard' and physics.raycast(at, (flame - at):normalized(), far - 0.3)
+					if hit == nil then from = from or at end
+				end
+			end
+			put('thief', from.x, from.z) ticks(1)
+			-- A click without the crossbow up is no shot.
+			aim(flame) ticks(1, 0, P.STRIKE) ticks(60) assert(thief.state.hands.bolts == 4)
+			aim(flame) ticks(1, 0, P.AIM) ticks(1, 0, P.AIM | P.STRIKE)
+			assert(thief.state.hands.bolts == 3 and light:lit(torch), 'it has yet to get there')
+			ticks(20, 0, P.AIM) assert(not light:lit(torch) and s:pose('guard') == 'normal', 'out')
+			assert(heard('shot', 2) == 0 and heard('splash', 2) == 0, 'his own he hears at once, by himself')
+			-- Loading: a click too soon is lost.
+			ticks(60, 0, P.AIM) ticks(1, 0, P.AIM | P.STRIKE) assert(thief.state.hands.bolts == 3)
+			ticks(90, 0, P.AIM) ticks(1, 0, P.AIM | P.STRIKE) assert(thief.state.hands.bolts == 2)
+			-- With it up he walks, whatever he presses, and has no blackjack.
+			ticks(40)
+			put('thief', 0, 4, 0) ticks(1)
+			from = thief.state.position ticks(30, 0, P.AIM | P.FORWARD | P.RUN)
+			local walked = thief.state.position:distance(from)
+			put('thief', 0, 4, 0) from = thief.state.position ticks(30, 0, P.FORWARD)
+			assert(math.abs(walked - thief.state.position:distance(from)) < 0.02, walked)
+			-- An electric lamp does not mind.
+			local bulb = nil
+			for i, one in ipairs(light.list) do if one.switch then bulb = i break end end
+			assert(bulb and #light:flames_by(light.list[bulb].source:get_position(), 0.5, d.world) == 0)
+			for _, data in ipairs(kinds('snapshot', 1)) do assert(P.decode_snapshot(data).own.hands.bolts == nil, 'the guard counts his bolts') end
+			-- On the guard it is wet and no more; his lamp goes out by it while the rule says so, and not otherwise.
+			for _, wet in ipairs({ true, false }) do
+				s:start_round() s.phase, s.frozen_until = 'playing', 0
+				guard, thief = s.players.guard, s.players.thief -- they have changed places
+				R.bolt_lamp = wet
+				put('guard', 0, 4, 0) put('thief', 0, 0, 180) ticks(4)
+				aim(d.world.lamp.at) ticks(1, 0, P.AIM) ticks(1, 0, P.AIM | P.STRIKE) ticks(20, 0, P.AIM)
+				assert(s.lamp.lit == not wet and s:pose('guard') == 'normal' and guard.blows == 0, 'lamp, ' .. tostring(wet))
+				ticks(150) aim(guard.state.position + vec3(-0.1, 1.2, 0)) ticks(1, 0, P.AIM) ticks(1, 0, P.AIM | P.STRIKE) ticks(20, 0, P.AIM)
+				assert(s:pose('guard') == 'normal' and guard.effects.slow_until <= s.tick and thief.state.hands.bolts == 2, 'wet, and nothing else')
+			end
+			R.bolt_lamp = true
+			-- The fourth is the last.
+			ticks(160) ticks(1, 0, P.AIM | P.STRIKE) ticks(160) ticks(1, 0, P.AIM | P.STRIKE) ticks(160) ticks(1, 0, P.AIM | P.STRIKE)
+			assert(thief.state.hands.bolts == 0)
+			s:start_round() assert(s.players.thief.state.hands.bolts == 4)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Hands are predicted: at 120 ms the lamp is set down and the bolt shot at once, nothing is put right, and the other one sees it")
+	{
+		DemoProjectLoaded project;
+		NetConditions conditions;
+		conditions.PingMs = 120.0f;
+		std::string error;
+		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
+		REQUIRE_MESSAGE(session, error);
+		DuelScene server(session, { { "round_time", 60.0 }, { "spawn_guard", std::string("0 4 0") }, { "spawn_thief", std::string("0 0 180") } });
+		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Dummy", 1.0));
+		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Dummy", 2.0));
+		const std::string client = std::string(DuelLua) + "local c = d.client ";
+		Clock::time_point next = Clock::now();
+		auto frames = [&](int count) {
+			for (int i = 0; i < count; i++)
+			{
+				server.Step();
+				guard.Step();
+				thief.Step();
+				next += std::chrono::microseconds(16667);
+				std::this_thread::sleep_until(next);
+			}
+		};
+		for (DuelScene* one : { &guard, &thief })
+			for (int i = 0; i < 900 && one->Lua(client + "return c.snapshot ~= nil and c.snapshot.phase == 'playing' and not c:is_frozen(c.seq)") != "true"; i++)
+				frames(1);
+		server.Lua(std::string(DuelLua) + "starved = d.server.players.guard.starved + d.server.players.thief.starved return true");
+		guard.Lua(client + R"(
+			local k, began, pressed, was = c.controls.source, c.seq, nil, c.state.hands
+			corrected, slowest, seen = c.stats.corrections, 0, {}
+			k.think = function(view)
+				local t = c.seq - began
+				k.held = {}
+				if t == 10 or t == 120 then k.clicked = true end        -- sets it down
+				if t == 70 then k.press('F') end                       -- takes it up
+				if t == 170 then k.press('G') end                      -- puts it out where it stands
+				if t == 10 or t == 120 or t == 70 or t == 170 then pressed, was = c.seq, c.state.hands end
+				if pressed and c.state.hands ~= was then slowest, pressed = math.max(slowest, c.seq - pressed), nil end
+				seen[#seen + 1] = c.state.hands.at and 'stands' or 'held'
+			end
+			return true)");
+		thief.Lua(client + R"(
+			local k, began, pressed = c.controls.source, c.seq, nil
+			corrected, slowest = c.stats.corrections, 0
+			k.think = function(view)
+				local t = c.seq - began
+				k.held, k.aims = {}, t > 20
+				if t == 40 or t == 215 then k.clicked, pressed = true, c.seq end
+				if pressed and c.state.hands.reload > 0 and c.seq - pressed < 30 then slowest, pressed = math.max(slowest, c.seq - pressed), nil end
+			end
+			return true)");
+		frames(60);
+		const std::string told = thief.Lua(client + "local l = c.snapshot.lamp return l and not l.held and l.level > 0.5 and l.fuel == nil and tostring(l.at) or 'not told'");
+		CHECK(told == server.Lua(std::string(DuelLua) + "return tostring(d.server.players.guard.state.hands.at)"));
+		CHECK(thief.Lua(std::string(DuelLua) + "return (d.falls or 0) > 0.2") == "true"); // his gauge glows by it
+		frames(190);
+		const int late = std::stoi(server.Lua(std::string(DuelLua) + "return d.server.players.guard.starved + d.server.players.thief.starved - starved"));
+		const int corrections = std::stoi(guard.Lua(client + "return c.stats.corrections - corrected")) + std::stoi(thief.Lua(client + "return c.stats.corrections - corrected"));
+		MESSAGE(late << " inputs late, " << corrections << " corrections; the hands answered in " << guard.Lua("return slowest") << " and " << thief.Lua("return slowest") << " ticks");
+		CHECK(corrections <= late);
+		CHECK(guard.Lua("return slowest <= 2") == "true");
+		CHECK(thief.Lua("return slowest <= 2") == "true");
+		CHECK(guard.Lua(client + "return c.state.hands.at ~= nil and c.snapshot.lamp.level == 0 and c.snapshot.lamp.fuel > 0.9") == "true");
+		CHECK(thief.Lua(client + "return c.state.hands.bolts == 2 and c.snapshot.private.bolts == nil and c.snapshot.own.hands.bolts == 2") == "true");
+		CHECK(thief.Lua(client + "return c.snapshot.lamp == nil or c.snapshot.lamp.level == 0") == "true");
+		CHECK(server.Errors() == "");
+		CHECK(guard.Errors() == "");
+		CHECK(thief.Errors() == "");
 	}
 
 	TEST_CASE("The fires in the hearths and the candles are lights like the torches, and one rule turns them all off")
@@ -1962,7 +2247,7 @@ TEST_SUITE("Net")
 				client = nil
 				if delayed then
 					local own = c.role == 'guard' and 'thief' or 'guard'
-					client = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, own)
+					client = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none, mouse_button = none }, own)
 					client.role, client.status, client.poll = own, 'playing', function() end
 				end
 			end
@@ -2291,7 +2576,7 @@ TEST_SUITE("Net")
 			local W, stage = T.d.world, T.stage
 			T.spots = {}
 			for i, spot in ipairs(W.spots) do T.spots[i] = { spot = i, value = 10 } end
-			T.client = { role = 'guard', events = { { name = 'layout' } }, loot = T.spots, snapshot = { lights = T.L.all, broken = 0, gone = 0 } }
+			T.client = { role = 'guard', clock = 0, events = { { name = 'layout' } }, loot = T.spots, snapshot = { lights = T.L.all, broken = 0, gone = 0 } }
 			stage:update(T.client)
 			return 'fine')") == "\"fine\"");
 		frames(5);
@@ -2479,6 +2764,7 @@ TEST_SUITE("Net")
 				key = function(name) return name == 'F' end,
 				key_pressed = function() return false end,
 				mouse_pressed = function(button) return tapped and button == 'Left' end,
+				mouse_button = function() return false end,
 			}
 			local c = Client.new(d.world, source, 'guard')
 			c.role, c.status, c.poll = 'guard', 'playing', function() end
@@ -2514,7 +2800,7 @@ TEST_SUITE("Net")
 			local Client, P = require('Scripts/Pvp/Client'), require('Scripts/Pvp/Protocol')
 			local d = scene.find('Duel'):script()
 			local none = function() return false end
-			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, 'guard')
+			local c = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none, mouse_button = none }, 'guard')
 			c.role, c.status, c.poll = 'guard', 'playing', function() end
 			local tick = 100
 			local function frames(n, x)

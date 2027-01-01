@@ -54,7 +54,24 @@ local Rules = {
     -- Light. How long F is held at a torch, and how loud things are (0 to 10, docs/Perception.md "Hearing").
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
-    noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3 },
+    noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3,
+        lampDown = 3, lampUp = 2, lampOut = 1, flint = 3, pour = 3, shot = 3, splash = 3.5, reload = 1 },
+    -- The guard's oil lamp (the owner, 2027-01-01): light takes a hand. While he holds it, burning or not, he cannot strike; set
+    -- down it stands where it is, burns on and lights the place, and F takes it up again.
+    guard_lamp = true,        -- false: he has none (game value lamp = 0)
+    lamp_fuel = 90,           -- seconds it burns, full at the start of a round
+    lamp_low = 15,            -- the last of them: it dims and flickers
+    lamp_down = 0.5,          -- seconds of standing to set it down
+    lamp_flint = 2,           -- seconds of standing to light it again, whoever or whatever put it out
+    lamp_refill = 3,          -- seconds of standing at one of the places with oil, lamp in hand
+    lamp_light = 11, lamp_range = 9, -- its light (a torch on the wall is 42)
+    -- The thief's crossbow: water bolts only, which wound nobody.
+    bolts = 4,                -- a round's (until there is a shop; game value bolts)
+    bolt_speed = 32, bolt_fall = 0.3, -- m/s, and the part of gravity that pulls it (Scripts/Player.lua, WaterArrow)
+    reload_time = 2.5,        -- seconds (Scripts/Player.lua)
+    bolt_touch = 0.2,         -- metres: a flame this near to its way bursts it
+    bolt_splash = 0.6,        -- metres from where it bursts: every flame there goes out
+    bolt_lamp = true,         -- a proposal: it puts out the guard's lamp too, held or standing
     door_wait = 0.3,          -- seconds after one player worked a door in which the other one's press does nothing
     guard_noise = 1,          -- his boots are this much louder than the thief's at the same gait (which: Scripts/AI/Noises.lua)
     masking = 0.3,            -- one's own step hides this part of its loudness from what comes from elsewhere...

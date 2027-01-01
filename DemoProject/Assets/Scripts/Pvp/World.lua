@@ -1,6 +1,8 @@
 -- The duel's map as both ends know it: who stands in for the players, where they start, the main targets, the stashes, the
 -- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab).
+local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
+local Lamp = require("Scripts/Pvp/Lamp")
 local Light = require("Scripts/Pvp/Light")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -62,6 +64,8 @@ function World.new()
     world.doors = Doors.new()
     if #world.doors.list ~= Protocol.DOORS then error("the scene needs Door1 to Door" .. Protocol.DOORS) end
     world.light = Light.new(world.doors)
+    world.fuel = places("Fuel") -- where the guard fills his lamp
+    world.lamp = Lamp.new(world.light)
     return world
 end
 
@@ -108,13 +112,15 @@ function World:door_for(position, state)
 end
 
 -- The door that F would work: one that is nearer than anything else F does there. know: { doors, lights, broken, gone, loot,
--- private (the thief's) }, as he knows them; both ends ask, and must agree.
+-- private (the thief's), lamp (the guard's lamp: { at (where it stands, its foot; nil: in his hand), lit, fuel (0 to 1, the guard's
+-- alone) }; nil: he knows of none) }, as he knows them; both ends ask, and must agree.
 function World:door_first(position, role, know)
     local i, distance = self:door_for(position, know.doors)
     if not i then return nil end
     local function nearer(place) return place and Light.flat(place.position - position):length() < distance end
-    local _, _, light = self:light_for(position, role, know.lights, know.broken)
+    local _, _, light = self:light_for(position, role, know.lights, know.broken, know.lamp)
     if light and light < distance then return nil end
+    if role == "guard" and nearer(self:lamp_near(position, know.lamp) and { position = know.lamp.at }) then return nil end
     if role == "thief" and know.private then
         local private = know.private
         local thing = self:thing_for(position, know.gone, know.loot, private.carried)
@@ -123,6 +129,43 @@ function World:door_first(position, role, know)
         if nearer(stash and self.stashes[stash]) or nearer(exit and self.exits[exit]) then return nil end
     end
     return i
+end
+
+-- How far the guard's lamp is that stands within reach; nil: none does.
+function World:lamp_near(position, lamp)
+    if not lamp or not lamp.at or not self:reaches(position, { position = lamp.at }) then return nil end
+    return Light.flat(lamp.at - position):length()
+end
+
+-- Would F take up the guard's standing lamp: it is nearer than a door or a light there?
+function World:lamp_first(position, know)
+    local distance = self:lamp_near(position, know.lamp)
+    if not distance then return false end
+    local _, _, light = self:light_for(position, "guard", know.lights, know.broken)
+    local _, door = self:door_for(position, know.doors)
+    return not (light and light < distance) and not (door and door <= distance)
+end
+
+-- Is there a flame that water can put out on a bolt's way, by the lights as the scene has them? Where the bolt meets it.
+function World:flame_on_way(from, to)
+    local best, nearest = nil, math.huge
+    local function try(flame)
+        local at = Bolt.nearest(from, to, flame)
+        if at:distance(flame) <= Rules.bolt_touch and at:distance(from) < nearest then best, nearest = at, at:distance(from) end
+    end
+    for i, one in ipairs(self.light.list) do
+        if not one.switch and not one.high and self.light:lit(i) then try(one.source:get_position()) end
+    end
+    if Rules.bolt_lamp and self.lamp.level > 0 then try(self.lamp.at) end
+    return best
+end
+
+-- The place with oil that he stands at; nil: none.
+function World:fuel_for(position)
+    for i, place in ipairs(self.fuel) do
+        if self:reaches(position, place) then return i end
+    end
+    return nil
 end
 
 -- The stash the thief may use where he stands; nil: none, or nothing to put there. Both ends ask, and must agree: he stands
@@ -137,8 +180,9 @@ function World:stash_for(position, private)
 end
 
 -- What F does to a light where he stands, by the lights as he knows them: "torch" and which (held: the thief puts a burning one
--- out, the guard lights one that is out) or "switch" and which (pressed: a lamp off or on). Nil: nothing.
-function World:light_for(position, role, lights, broken)
+-- out, the guard lights one that is out), "lamp" (held: the thief puts out the guard's, which stands there and burns) or "switch" and
+-- which (pressed: a lamp off or on). Nil: nothing. And how far away.
+function World:light_for(position, role, lights, broken, lamp)
     local best, kind, nearest = nil, nil, math.huge
     for i, light in ipairs(self.light.list) do
         local bit = 1 << (i - 1)
@@ -152,15 +196,26 @@ function World:light_for(position, role, lights, broken)
             end
         end
     end
+    local near = role == "thief" and lamp and lamp.lit and self:lamp_near(position, lamp)
+    if near and near < nearest then return "lamp", 0, near end
     return kind, best, nearest
 end
 
--- What he does with F held, standing still: "stash" or "torch", and which. Both ends ask, and must agree (Move.how).
-function World:held_for(position, role, lights, broken, private)
-    local stash = role == "thief" and self:stash_for(position, private)
-    if stash then return "stash", stash end
-    local kind, i = self:light_for(position, role, lights, broken)
-    if kind == "torch" then return kind, i end
+-- What he does with F or G held, standing still: "stash", "torch", "lamp", "fuel" (the guard fills his lamp) or "flint" (G: he lights
+-- it), and which. know: as for door_first; hands: his (Hands.lua). Both ends ask, and must agree (Move.how).
+local ENOUGH = 0.98 -- of the oil: no more goes in
+function World:held_for(position, role, buttons, know, hands)
+    local lamp = role == "guard" and know.lamp
+    if buttons & Protocol.USE ~= 0 then
+        local stash = role == "thief" and self:stash_for(position, know.private)
+        if stash then return "stash", stash end
+        local fuel = lamp and hands and hands.lamp and lamp.fuel < ENOUGH and self:fuel_for(position)
+        if fuel then return "fuel", fuel end
+        local kind, i = self:light_for(position, role, know.lights, know.broken, know.lamp)
+        if kind == "torch" or kind == "lamp" then return kind, i end
+    end
+    if lamp and buttons & Protocol.LAMP ~= 0 and not hands.spent and not lamp.lit and lamp.fuel > 0
+        and (hands.lamp or self:lamp_near(position, lamp)) then return "flint", 0 end
     return nil
 end
 

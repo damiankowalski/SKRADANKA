@@ -2,11 +2,13 @@
 -- runs from the guard, and stuns him when he comes upon his back. For testing whole matches (Bots/Patrol.lua).
 --
 -- He walks softly while he hears the guard near, waits crouched in the dark when the steps are close, and puts out torches beside
--- what he is after. More than a person: he judges the distance of a guard he sees and the way he faces exactly, sees all round
+-- what he is after: with a bolt from where he stands when he can, else by hand. The guard's lamp too. More than a person: he judges the distance of a guard he sees and the way he faces exactly, sees all round
 -- himself (never through walls, nor in the dark), and works out for every spot around him which of the two gets there first.
 local Keys = require("Scripts/Pvp/Bots/Keys")
+local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
+local ShoulderCamera = require("Scripts/Shared/ShoulderCamera")
 
 local Burglar = {}
 
@@ -18,6 +20,9 @@ local DIRECTIONS = 12
 local CLOSE_STEPS = 2.5    -- the level of a sound that makes him hide
 local QUIET = 240          -- ticks he goes softly after he last heard anything
 local WAIT = 420           -- ticks he waits in the dark at most, and then does not hide again for as long
+local SHOT_NEAR, SHOT_FAR = 2.5, 11 -- metres: from there he shoots at a flame
+local AIMING = 150         -- ticks he tries
+local AGAIN = 420          -- ticks between two shots at the guard's lamp
 local TORCH_NEAR = 5       -- metres from what he is after: a torch he puts out first
 
 -- The spot around him that he reaches the longest before the guard does.
@@ -63,6 +68,25 @@ local function torch_by(view, place)
     return nil
 end
 
+-- Aims at a flame, and shoots when he has it. False: not from here, or not now.
+local function shoot(keys, view, flame)
+    local own, hands = view.own, view.hands
+    if not hands or hands.bolts == 0 or hands.reload > 0 or own.grounded == false then return false end
+    local far = own.position:distance(flame)
+    if far < SHOT_NEAR or far > SHOT_FAR then return false end
+    local from = ShoulderCamera.aim(view.world.entities.thief, own.position, own.height, Rules.degrees(own.yaw), Rules.degrees(own.pitch), own.lean or 0)
+    local hit = physics.raycast(from, (flame - from):normalized(), from:distance(flame) - 0.35, view.world.entities.thief)
+    if hit then return false end
+    local time = from:distance(flame) / Rules.bolt_speed
+    local to = flame + vec3(0, 0.5 * 9.81 * Rules.bolt_fall * time * time, 0) - from
+    keys.stand()
+    keys.aims = true
+    local aside = keys.look(view, math.deg(math.atan(-to.x, -to.z)))
+    local up = keys.tilt(view, math.deg(math.asin(to.y / to:length())))
+    if aside < 0.4 and up < 0.4 then keys.clicked = true end
+    return true
+end
+
 local function nearest(position, places, accepts)
     local best, least = nil, math.huge
     for i, place in ipairs(places) do
@@ -102,10 +126,13 @@ local function errand(view)
     return nearest(own.position, world.exits, function() return true end), false
 end
 
-function Burglar.new(keys)
+-- snuffs: he first puts out every flame he can get at (Player.lua).
+function Burglar.new(keys, snuffs)
     local round, flee_to, think_in, place, hold, stunned_at = nil, nil, 0, nil, false, nil
     local heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
+    local aimed, lamp_shot = {}, -10000
     return function(view)
+        keys.aims = false
         if view.phase == "choosing" then
             if round ~= view.round then
                 round = view.round
@@ -117,6 +144,7 @@ function Burglar.new(keys)
         if view.phase ~= "playing" or view.frozen then
             keys.path, flee_to, place, stunned_at = nil, nil, nil, nil
             heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
+            aimed, lamp_shot = {}, -10000
             return keys.stand()
         end
         local position, rival = view.own.position, view.rival
@@ -124,6 +152,16 @@ function Burglar.new(keys)
         local stunned = rival and rival.pose == "stunned"
         if stunned then stunned_at = view.tick end
         think_in = think_in - 1
+        -- The guard's lamp, from the dark and from afar: one try, then he runs as ever.
+        local lamp = view.lamp
+        if Rules.bolt_lamp and lamp and lamp.level > 0 and lamp.held and rival and distance > 4.5 and not flee_to and view.tick - lamp_shot > AGAIN
+            and view.world.light:brightness(position, view.own.height, view.world.entities.thief, Move.aside(view.own)) < 2 then
+            aimed.lamp = (aimed.lamp or 0) + 1
+            if aimed.lamp < AIMING and shoot(keys, view, lamp.at) then
+                if keys.clicked then lamp_shot, aimed.lamp = view.tick, nil end
+                return
+            end
+        end
         if rival and distance < AFRAID and not stunned and Keys.sees(view, 180) and Keys.shows(view) then
             hide_at = nil
             local proof = stunned_at and view.tick - stunned_at < Rules.ticks(Rules.stun_immune)
@@ -169,10 +207,31 @@ function Burglar.new(keys)
         if not place then return keys.stand() end
         local torch, number = nil, nil
         if not softly and view.time_left > HURRY and place.position:distance(position) < 10 then torch, number = torch_by(view, place) end
+        if snuffs and not torch then
+            local least = math.huge
+            for i, light in ipairs(view.world.light.list) do
+                local far = not light.switch and not light.high and not skipped[i] and view.world.light:lit(i, view.lights) and nav.distance(position, Keys.floor(light.position))
+                if far and far < least then torch, number, least = light, i, far end
+            end
+        end
+        local standing = view.knows.lamp
+        if not torch and standing and standing.at and standing.lit and not rival and standing.at:distance(position) < TORCH_NEAR then
+            local kind = view.world:light_for(position, "thief", view.lights, view.broken, standing)
+            skipped.lamp = (skipped.lamp or 0) + 1
+            if skipped.lamp < 500 then
+                if kind == "lamp" and not keys.door_wins(view) then keys.held = { F = true } else keys.walk(view, Keys.floor(standing.at), "run") end
+                return
+            end
+        end
         if torch and not skipped[number] then
+            aimed[number] = (aimed[number] or 0) + 1
+            if aimed[number] < AIMING and shoot(keys, view, torch.source:get_position()) then
+                if keys.clicked then aimed[number] = AIMING end
+                return
+            end
             local kind, i = view.world:light_for(position, "thief", view.lights, view.broken)
             skipped.since = skipped.since or view.tick
-            if view.tick - skipped.since > 500 then skipped[number], skipped.since = true, nil end
+            if view.tick - skipped.since > (snuffs and 1500 or 500) then skipped[number], skipped.since = true, nil end
             if kind == "torch" and i == number and not keys.door_wins(view) then
                 keys.held = { F = true }
             else

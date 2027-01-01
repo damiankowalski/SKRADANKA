@@ -87,6 +87,8 @@ function Sight:before_a_light(from, to)
     for i = 1, #self.light.list do
         if self.light:lit(i) and before(self.light:flame(i, 1.5), 1.2) then return true end
     end
+    local lamp = self.world.lamp
+    if lamp.level > 0 and before(lamp.at, 0.9) then return true end
     for _, window in ipairs(self.world.windows) do
         if before(window.position, 1.2 + PANE) and self:pane(eye, window) then return true end
     end
@@ -137,6 +139,18 @@ function Sight:notices(player, i)
     for _, from in ipairs(self:steps_from(eye_of(player.state))) do
         if self.world:clear(from, self.light:flame(i, 1.7), light.entity) then return true end
         for _, at in ipairs(self.light:places(i)) do
+            if self.world:clear(from, at) then return true end
+        end
+    end
+    return false
+end
+
+-- The same for the guard's lamp, which goes about: its flame, or what it falls on now. One that is out: the thing itself.
+function Sight:notices_lamp(player)
+    local lamp = self.world.lamp
+    for _, from in ipairs(self:steps_from(eye_of(player.state))) do
+        if self.world:clear(from, lamp.at) then return true end
+        for _, at in ipairs(lamp:places(self.world)) do
             if self.world:clear(from, at) then return true end
         end
     end

@@ -3,8 +3,11 @@
 -- server's state and plays the inputs it has sent since over it again. Where he looks is never predicted nor corrected: his
 -- view follows his mouse every frame, as in the game for one, and the server takes it as it comes. The rival is shown where he was INTERPOLATION
 -- seconds ago, between two snapshots that have both arrived.
+local Bolt = require("Scripts/Pvp/Bolt")
 local Controls = require("Scripts/Pvp/Controls")
 local Doors = require("Scripts/Pvp/Doors")
+local Hands = require("Scripts/Pvp/Hands")
+local Lamp = require("Scripts/Pvp/Lamp")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -48,37 +51,52 @@ function Client:seen() return Protocol.seen(self.rival and self.rival.tick or se
 function Client:how(seq, state, input)
     local s = self.snapshot
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
-    local busy = s.phase == "playing" and not frozen and state.grounded ~= false and not state.spent and input.buttons & Protocol.USE ~= 0
-        and self.world:held_for(state.position, self.role, s.lights, s.broken, s.private) ~= nil
-    return Move.how(tick, s.effects, frozen, busy)
+    local busy = s.phase == "playing" and not frozen and state.grounded ~= false and tick >= s.effects.stun_until
+        and input.buttons & (Protocol.USE | Protocol.LAMP) ~= 0
+        and self.world:held_for(state.position, self.role, state.spent and input.buttons & ~Protocol.USE or input.buttons,
+            self:knows(state.doors, state.hands), state.hands) ~= nil
+    return Move.how(tick, s.effects, frozen, busy or Hands.busy(state))
 end
 
 -- What he knows of the things F is for (World:door_first).
-function Client:knows(doors)
-    local s = self.snapshot
-    return { doors = doors, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {} }
+function Client:knows(doors, hands)
+    local s, lamp = self.snapshot, nil
+    hands = hands or self.state.hands
+    if s.lamp and self.role == "thief" then
+        lamp = { at = not s.lamp.held and s.lamp.at or nil, lit = s.lamp.level > 0 }
+    elseif s.lamp then
+        lamp = { at = hands.at, lit = s.lamp.level > 0, fuel = s.lamp.fuel }
+    end
+    return { doors = doors, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {}, lamp = lamp }
 end
 
--- The state after an input's turn: the doors first, his hand on one among them, then he himself (as Server:step). Second: the
--- door he opened now.
+-- The state after an input's turn: the doors first, his hand on one among them, then what his hands hold, then he himself (as
+-- Server:step). Second: what he did now, "doorOpen" or Hands.step's.
 function Client:advance(seq, state, input)
     local s, world = self.snapshot, self.world
     local use, last = input.buttons & Protocol.USE ~= 0, self.history[seq - 1]
-    local held = { position = state.position, grounded = state.grounded, spent = use and state.spent }
-    local doors, opened = state.doors, nil
-    if use and not (last and last.input.buttons & Protocol.USE ~= 0) and s.phase == "playing" and not self:is_frozen(seq)
-        and state.grounded ~= false and s.tick + (seq - s.ack) >= s.effects.stun_until then
+    local before = last and last.input.buttons or 0
+    local pressed = { use = use and before & Protocol.USE == 0, strike = input.buttons & ~before & Protocol.STRIKE ~= 0,
+        lamp = input.buttons & ~before & Protocol.LAMP ~= 0 }
+    local held = { position = state.position, height = state.height, lean = state.lean, yaw = state.yaw, grounded = state.grounded, spent = use and state.spent }
+    local doors, did = state.doors, nil
+    local free = s.phase == "playing" and not self:is_frozen(seq) and state.grounded ~= false and s.tick + (seq - s.ack) >= s.effects.stun_until
+    if pressed.use and free then
         local door = world:door_first(state.position, self.role, self:knows(doors))
         if door then
-            if Doors.at(doors, door) == 0 then opened = door end
+            if Doors.at(doors, door) == 0 then did = "doorOpen" end
             doors, held.spent = world.doors:work(doors, door, state.position), true
+            pressed.use = false
         end
     end
     doors = world.doors:step(doors, { state.position, self.rival and self.rival.position })
     world.doors:pose(doors)
+    local hands, done = Hands.step(world, self.role, state, input.buttons, pressed, free, self:knows(state.doors, state.hands))
+    held.hands, held.doors = hands, doors
+    if done == "up" then held.spent = true end
     local after = Move.step(world.entities[self.role], self.role, state, input, self:how(seq, held, input))
-    after.doors, after.spent = doors, held.spent
-    return after, opened
+    after.doors, after.spent, after.hands = doors, held.spent, hands
+    return after, did or done
 end
 
 -- Without his senses, at the newest input's turn.
@@ -130,9 +148,13 @@ function Client:step()
     end
     local input = { buttons = self.controls:take(), yaw = Rules.units(self.yaw) % Rules.UNITS, pitch = Rules.units(self.pitch), seen = self:seen() }
     self.previous = state
-    local opened = nil
-    self.state, opened = self:advance(self.seq, state, input)
-    if opened then self.events[#self.events + 1] = { name = "doorOpen", level = Doors.OPEN_NOISE, direction = vec3(0, 0, 0), muffling = 0 } end
+    local did = nil
+    self.state, did = self:advance(self.seq, state, input)
+    if did == "doorOpen" or did == "shot" then
+        self.events[#self.events + 1] = { name = did, level = did == "shot" and Rules.noise.shot or Doors.OPEN_NOISE, direction = vec3(0, 0, 0), muffling = 0,
+            bolt = did == "shot" and Bolt.start(self.world.entities[self.role], { position = state.position, height = state.height, lean = state.lean,
+                yaw = input.yaw, pitch = input.pitch }) or nil }
+    end
     self.history[self.seq] = { input = input, state = self.state }
     if playtest.enabled() then
         local p = self.state.position
@@ -182,7 +204,7 @@ function Client:reconcile(s)
         return
     end
     local moved_only = entry and not differs(entry.state, s.own) -- only a door stands otherwise than he thought
-    if moved_only and entry.state.doors == s.own.doors and entry.state.spent == s.own.spent then return end
+    if moved_only and entry.state.doors == s.own.doors and entry.state.spent == s.own.spent and Hands.same(entry.state.hands, s.own.hands) then return end
     if s.ack == 0 then -- the server has not had an input yet
         self.state, self.previous = s.own, s.own
         return
@@ -258,7 +280,7 @@ function Client:on_snapshot(s)
     self.offset = self.offset + (arrived - self.offset) * 0.1
     if last and last.round ~= s.round then self.buffer = {} end -- back at the start: nobody walked there
     -- Also when he is not to be seen: the moment he went is shown when its turn comes, and where he comes back he has not slid to.
-    self.buffer[#self.buffer + 1] = { time = s.tick * Rules.TICK, state = s.rival }
+    self.buffer[#self.buffer + 1] = { time = s.tick * Rules.TICK, state = s.rival, lamp = s.lamp }
     while #self.buffer > 60 do table.remove(self.buffer, 1) end
 end
 
@@ -280,6 +302,9 @@ function Client:on_message(data)
     elseif kind == "event" then
         local event = Protocol.decode_event(data)
         self.events[#self.events + 1] = event
+    elseif kind == "bolt" then
+        local bolt = Protocol.decode_bolt(data)
+        if bolt then self.events[#self.events + 1] = { name = "bolt", bolt = { at = bolt.at, velocity = bolt.velocity, age = 0, who = self.world.entities.thief } } end
     elseif kind == "sound" then
         local sound = Protocol.decode_sound(data)
         local coming = sound and not sound.own and sound.name:sub(1, 4) == "step"
@@ -331,6 +356,7 @@ end
 -- The rival between the two snapshots around the moment shown.
 function Client:interpolate_rival()
     local buffer = self.buffer
+    self.rival_lamp = nil
     if #buffer == 0 or not self.offset then
         self.rival = nil
         return
@@ -339,6 +365,11 @@ function Client:interpolate_rival()
     while #buffer > 2 and buffer[2].time <= time do table.remove(buffer, 1) end
     local a, b = buffer[1], buffer[2] or buffer[1]
     if time >= b.time then a = b end
+    if a.lamp then -- the guard's, as the thief is told of it: seen also where the guard himself is not
+        local next_lamp = b.lamp and b.lamp.held and a.lamp.held and b.lamp or a.lamp
+        local part = b.time > a.time and math.max(0, math.min(1, (time - a.time) / (b.time - a.time))) or 0
+        self.rival_lamp = { at = a.lamp.at:lerp(next_lamp.at, part), held = a.lamp.held, level = a.lamp.level }
+    end
     if not a.state then
         self.rival = nil
         return
@@ -350,7 +381,7 @@ function Client:interpolate_rival()
         height = a.state.height + (b.state.height - a.state.height) * t,
         lean = a.state.lean + (b.state.lean - a.state.lean) * t, grounded = b.state.grounded,
         yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
-        pose = b.state.pose, blows = b.state.blows,
+        pose = b.state.pose, blows = b.state.blows, handling = b.state.handling,
         tick = (a.time + (b.time - a.time) * t) / Rules.TICK,
     }
     if playtest.enabled() and self.snapshot.phase == "playing" then
@@ -364,7 +395,7 @@ function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, doors = self.state.doors, knows = self:knows(self.state.doors), rival = not self.hidden and self.rival or nil, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
-        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
+        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, hands = self.state.hands, lamp = self.role == "thief" and self.rival_lamp or nil, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
 -- lost: seconds that passed beside dt, in a frame too long to be played. The server has gone on without him, so he does not
@@ -411,6 +442,19 @@ function Client:shown()
         lean = (a.lean or 0) + ((b.lean or 0) - (a.lean or 0)) * t, grounded = b.grounded,
         yaw = self.yaw, pitch = self.pitch, -- degrees
     }
+end
+
+-- The guard's lamp as it is drawn: its flame, how brightly it burns, and its foot where it stands. Nil: he knows of none.
+function Client:shown_lamp(shown)
+    if self.role == "thief" then
+        local lamp = self.rival_lamp
+        if not lamp then return nil end
+        return lamp.held and lamp.at or Lamp.flame(lamp.at), lamp.level, not lamp.held and lamp.at or nil
+    end
+    local hands, lamp = self.state.hands, self.snapshot.lamp
+    if not lamp or not hands or not hands.lamp and not hands.at then return nil end
+    if hands.at then return Lamp.flame(hands.at), lamp.level, hands.at end
+    return Lamp.held(self.world, { position = shown.position, height = shown.height, yaw = Rules.units(shown.yaw) }), lamp.level
 end
 
 function Client:record_end()

@@ -83,6 +83,11 @@
 {"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) k.think = function() k.held = { F = true } end client.controls.source = k return true"}
 {"until": "return not client.world.light:lit(7)", "seconds": 6, "message": "F held puts it out"}
 {"expect": "return hands()"}
+{"expect": "return client.state.hands.bolts == 4 and client.snapshot.own.hands.bolts == 4", "message": "four bolts"}
+{"hold": "MouseRight", "seconds": 0.5}
+{"screenshot": "out/duel/drive/thief-6a-aims.png"}
+{"press": "MouseRight+MouseLeft"}
+{"until": "return client.state.hands.bolts == 3 and client.snapshot.own.hands.bolts == 3", "seconds": 2, "message": "the right mouse button held and the left one pressed shoots"}
 {"expect": "return walk(18.6, 13.5)"}
 {"until": "return there", "seconds": 15, "message": "to the ledger"}
 {"expect": "return hands()"}
@@ -128,6 +133,8 @@
 {"expect": "return off(client.yaw, R.degrees(client.world.spawns.guard.yaw)) < 0.01 and off(camera_yaw(), client.yaw) < 0.1", "message": "looking as he was put, no jump"}
 {"expect": "function gap() if not client.rival then return math.huge end local d = client.rival.position - client.state.position return vec3(d.x, 0, d.z):length() end function wounded() return true end blows = client.snapshot.blows return true"}
 {"until": "return gap() < 3.3", "seconds": 40, "message": "the thief comes"}
+{"press": "MouseLeft"}
+{"until": "return client.snapshot.own.hands.at ~= nil", "seconds": 2, "message": "the lamp stands, the sword is out"}
 {"wait": 0.6}
 {"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false k.think = function() k.held = { W = gap() > 0.95 } there = gap() <= 0.95 end client.controls.source = k return true"}
 {"until": "return there", "seconds": 8, "message": "W, up to him"}

@@ -91,17 +91,18 @@ def server_command(args, port, matches, seed=1, values=""):
     if not args.timed:
         rewind += ",timed=0,choose=1" if args.choose else ",timed=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
-                                 "--set", f"matches={matches},round_time={args.round_time}{rewind}{values}"]
+                                 "--set", f"matches={matches},round_time={args.round_time}{rewind}{args.set and "," + args.set}{values}"]
 
 
 def bot_command(args, port, role, seed, quits, bot=BOT, places=""):
-    values = f"bot_seed={seed * 2 + ROLES.index(role)},net_quit={'true' if quits else 'false'}{places}"
+    values = f"bot_seed={seed * 2 + ROLES.index(role)},net_quit={'true' if quits else 'false'}{args.set and ',' + args.set}{places}"
     return base_command(args) + ["--headless", "--no-render", "--connect", f"127.0.0.1:{port}", "--role", role, "--bot", bot,
                                  "--seed", str(seed), "--set", values] + line_options(args, seed * 2 + ROLES.index(role))
 
 
 def window_command(args, port, role, position=None, size=None, values=""):
     command = base_command(args) + ["--connect", f"127.0.0.1:{port}", "--role", role] + line_options(args, 1 + ROLES.index(role))
+    values = ",".join(filter(None, (args.set, values.strip(","))))
     if values:
         command += ["--set", values]
     if position:
@@ -509,6 +510,8 @@ def main():
                       help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else chance draws them and nobody waits)")
     line.add_argument("--choose", action="store_true", help="the thief chooses what to steal, within 20 s (else chance draws it)")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
+    line.add_argument("--set", default="", help="values of the match for the server and the bots, a=1,b=2: lamp=0 (the guard has none), bolts=0, "
+                                                "bot_guard=camp, bot_thief=snuff (Scripts/Pvp/Bots/Player.lua)")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")
     one = commands.add_parser("play", parents=[line], help="you in a window against a bot")

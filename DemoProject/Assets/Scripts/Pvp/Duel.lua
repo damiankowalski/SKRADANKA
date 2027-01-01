@@ -4,9 +4,11 @@
 --
 -- Controls, the keys of the game for one: WASD move, Shift run, Alt + Shift sprint, C crouch / stand up, Space jump, Q / E held lean
 -- (standing still), mouse look, left mouse the guard's sword or the thief's blackjack, F take, leave by an exit, a lamp's switch, held:
--- stash, put a torch out or light it; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
+-- stash, put a torch out or light it, fill the lamp; the guard: left mouse with the lamp in his hand sets it down, F takes it up, G puts it
+-- out, held: lights it; the thief: right mouse held raises the crossbow, left mouse shoots; 1 2 3 and Enter the thief's order; Esc release the mouse (a click takes it back). The mouse turns the view exactly as in the game for one (Scripts/Player.lua).
 local Avatar = require("Scripts/Pvp/Avatar")
 local Client = require("Scripts/Pvp/Client")
+local Hands = require("Scripts/Pvp/Hands")
 local Hud = require("Scripts/Pvp/Hud")
 local Lean = require("Scripts/Shared/Lean")
 local LightGem = require("Scripts/LightGem")
@@ -92,6 +94,9 @@ function Duel:update_client(dt)
         local doors = self.world.doors
         if client.previous.doors then doors:pose(client.previous.doors, client.state.doors, math.min(client.pending / Rules.TICK, 1)) end
         doors:light()
+        local flame, level, foot = client:shown_lamp(shown)
+        self.world.lamp:set(flame, level, foot)
+        self:carry(client, own, rival)
         self:darken(own, client.role, shown, shown.yaw)
         if client.rival then self:darken(rival, self.rival_role, client.rival, Rules.degrees(client.rival.yaw)) end
         self.stage:update(client)
@@ -102,6 +107,19 @@ function Duel:update_client(dt)
         own_entity:set("FogOfWar", { Lean = shown.lean }) -- the eye he sees with leans out too
     end
     Hud.draw(client, shown)
+end
+
+-- What the two have in their hands.
+function Duel:carry(client, own, rival)
+    local hands, aims = client.state.hands, client.controls.source.mouse_button("Right") and not client:is_asleep()
+    if client.role == "guard" then
+        own:carry(hands and hands.lamp and "lamp" or "sword", client.snapshot.lamp and client.snapshot.lamp.level > 0, Hands.busy(client.state))
+        if client.rival then rival:carry(client.rival.handling and "crossbow" or "blackjack") end
+    else
+        own:carry(aims and "crossbow" or "blackjack")
+        local lamp = client.rival_lamp
+        if client.rival and lamp then rival:carry(lamp.held and "lamp" or "sword", lamp.level > 0, client.rival.handling) end
+    end
 end
 
 -- Draws somebody as black as the server takes him to be where he stands (Sight.lua), by the lights as this one sees them.

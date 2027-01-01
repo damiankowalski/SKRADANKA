@@ -31799,9 +31799,9 @@
         },
         "Transform": {
           "Translation": [
-            0.5,
-            0.23,
-            -5.065
+            -14.3,
+            0.25,
+            5.04
           ],
           "Rotation": [
             0,
@@ -31809,9 +31809,9 @@
             0
           ],
           "Scale": [
-            2.4,
-            0.46,
-            0.36
+            0.42,
+            0.5,
+            0.409
           ]
         },
         "Material": {
@@ -31848,13 +31848,13 @@
         },
         "Transform": {
           "Translation": [
-            0.5,
+            -14.3,
             -0.0,
-            -5.065
+            5.04
           ],
           "Rotation": [
             0,
-            180.0,
+            0.0,
             0
           ],
           "Scale": [
@@ -31864,7 +31864,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/bench/bench_long.glb",
+          "Mesh": "Models/Props/barrel/barrel_keg.glb",
           "CastShadows": true
         }
       }
@@ -31877,9 +31877,9 @@
         },
         "Transform": {
           "Translation": [
-            -1.3,
-            0.453,
-            -4.867
+            14.2,
+            0.25,
+            5.04
           ],
           "Rotation": [
             0,
@@ -31887,16 +31887,16 @@
             0
           ],
           "Scale": [
-            0.745,
-            0.906,
-            0.757
+            0.42,
+            0.5,
+            0.409
           ]
         },
         "Material": {
           "BaseColor": [
-            0.055,
-            0.095,
-            0.037,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -31926,13 +31926,13 @@
         },
         "Transform": {
           "Translation": [
-            -1.294,
+            14.2,
             -0.0,
-            -4.881
+            5.04
           ],
           "Rotation": [
             0,
-            180.0,
+            0.0,
             0
           ],
           "Scale": [
@@ -31942,7 +31942,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/planter/planter_tub.glb",
+          "Mesh": "Models/Props/barrel/barrel_keg.glb",
           "CastShadows": true
         }
       }
@@ -31955,9 +31955,9 @@
         },
         "Transform": {
           "Translation": [
-            2.3,
-            0.453,
-            -4.867
+            -7.04,
+            0.25,
+            7.7
           ],
           "Rotation": [
             0,
@@ -31965,16 +31965,16 @@
             0
           ],
           "Scale": [
-            0.745,
-            0.906,
-            0.757
+            0.409,
+            0.5,
+            0.42
           ]
         },
         "Material": {
           "BaseColor": [
-            0.055,
-            0.095,
-            0.037,
+            0.174,
+            0.11,
+            0.061,
             1.0
           ],
           "Roughness": 0.9,
@@ -32004,13 +32004,13 @@
         },
         "Transform": {
           "Translation": [
-            2.306,
+            -7.04,
             -0.0,
-            -4.881
+            7.7
           ],
           "Rotation": [
             0,
-            180.0,
+            -90.0,
             0
           ],
           "Scale": [
@@ -32020,7 +32020,7 @@
           ]
         },
         "Mesh": {
-          "Mesh": "Models/Props/planter/planter_tub.glb",
+          "Mesh": "Models/Props/barrel/barrel_keg.glb",
           "CastShadows": true
         }
       }
@@ -32033,9 +32033,9 @@
         },
         "Transform": {
           "Translation": [
-            -2.4,
+            0.5,
             0.23,
-            5.065
+            -5.065
           ],
           "Rotation": [
             0,
@@ -32082,13 +32082,13 @@
         },
         "Transform": {
           "Translation": [
-            -2.4,
+            0.5,
             -0.0,
-            5.065
+            -5.065
           ],
           "Rotation": [
             0,
-            0.0,
+            180.0,
             0
           ],
           "Scale": [
@@ -32111,9 +32111,9 @@
         },
         "Transform": {
           "Translation": [
-            -4.3,
+            -1.3,
             0.453,
-            4.867
+            -4.867
           ],
           "Rotation": [
             0,
@@ -32160,6 +32160,240 @@
         },
         "Transform": {
           "Translation": [
+            -1.294,
+            -0.0,
+            -4.881
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/planter/planter_tub.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1850",
+      "Components": {
+        "Tag": {
+          "Tag": "Along34"
+        },
+        "Transform": {
+          "Translation": [
+            2.3,
+            0.453,
+            -4.867
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.745,
+            0.906,
+            0.757
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.055,
+            0.095,
+            0.037,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1851",
+      "Components": {
+        "Tag": {
+          "Tag": "Along34Look"
+        },
+        "Transform": {
+          "Translation": [
+            2.306,
+            -0.0,
+            -4.881
+          ],
+          "Rotation": [
+            0,
+            180.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/planter/planter_tub.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1852",
+      "Components": {
+        "Tag": {
+          "Tag": "Along35"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            0.23,
+            5.065
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            2.4,
+            0.46,
+            0.36
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.174,
+            0.11,
+            0.061,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1853",
+      "Components": {
+        "Tag": {
+          "Tag": "Along35Look"
+        },
+        "Transform": {
+          "Translation": [
+            -2.4,
+            -0.0,
+            5.065
+          ],
+          "Rotation": [
+            0,
+            0.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/bench/bench_long.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1854",
+      "Components": {
+        "Tag": {
+          "Tag": "Along36"
+        },
+        "Transform": {
+          "Translation": [
+            -4.3,
+            0.453,
+            4.867
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.745,
+            0.906,
+            0.757
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.055,
+            0.095,
+            0.037,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1855",
+      "Components": {
+        "Tag": {
+          "Tag": "Along36Look"
+        },
+        "Transform": {
+          "Translation": [
             -4.306,
             -0.0,
             4.881
@@ -32182,10 +32416,10 @@
       }
     },
     {
-      "ID": "1850",
+      "ID": "1856",
       "Components": {
         "Tag": {
-          "Tag": "Along34"
+          "Tag": "Along37"
         },
         "Transform": {
           "Translation": [
@@ -32231,10 +32465,10 @@
       }
     },
     {
-      "ID": "1851",
+      "ID": "1857",
       "Components": {
         "Tag": {
-          "Tag": "Along34Look"
+          "Tag": "Along37Look"
         },
         "Transform": {
           "Translation": [
@@ -32260,10 +32494,10 @@
       }
     },
     {
-      "ID": "1852",
+      "ID": "1858",
       "Components": {
         "Tag": {
-          "Tag": "Along35"
+          "Tag": "Along38"
         },
         "Transform": {
           "Translation": [
@@ -32309,10 +32543,10 @@
       }
     },
     {
-      "ID": "1853",
+      "ID": "1859",
       "Components": {
         "Tag": {
-          "Tag": "Along35Look"
+          "Tag": "Along38Look"
         },
         "Transform": {
           "Translation": [
@@ -32338,10 +32572,10 @@
       }
     },
     {
-      "ID": "1854",
+      "ID": "1860",
       "Components": {
         "Tag": {
-          "Tag": "Along36"
+          "Tag": "Along39"
         },
         "Transform": {
           "Translation": [
@@ -32387,10 +32621,10 @@
       }
     },
     {
-      "ID": "1855",
+      "ID": "1861",
       "Components": {
         "Tag": {
-          "Tag": "Along36Look"
+          "Tag": "Along39Look"
         },
         "Transform": {
           "Translation": [
@@ -32416,10 +32650,10 @@
       }
     },
     {
-      "ID": "1856",
+      "ID": "1862",
       "Components": {
         "Tag": {
-          "Tag": "Along37"
+          "Tag": "Along40"
         },
         "Transform": {
           "Translation": [
@@ -32465,10 +32699,10 @@
       }
     },
     {
-      "ID": "1857",
+      "ID": "1863",
       "Components": {
         "Tag": {
-          "Tag": "Along37Look"
+          "Tag": "Along40Look"
         },
         "Transform": {
           "Translation": [
@@ -32494,10 +32728,10 @@
       }
     },
     {
-      "ID": "1858",
+      "ID": "1864",
       "Components": {
         "Tag": {
-          "Tag": "Along38"
+          "Tag": "Along41"
         },
         "Transform": {
           "Translation": [
@@ -32543,10 +32777,10 @@
       }
     },
     {
-      "ID": "1859",
+      "ID": "1865",
       "Components": {
         "Tag": {
-          "Tag": "Along38Look"
+          "Tag": "Along41Look"
         },
         "Transform": {
           "Translation": [
@@ -32572,10 +32806,10 @@
       }
     },
     {
-      "ID": "1860",
+      "ID": "1866",
       "Components": {
         "Tag": {
-          "Tag": "Along39"
+          "Tag": "Along42"
         },
         "Transform": {
           "Translation": [
@@ -32621,10 +32855,10 @@
       }
     },
     {
-      "ID": "1861",
+      "ID": "1867",
       "Components": {
         "Tag": {
-          "Tag": "Along39Look"
+          "Tag": "Along42Look"
         },
         "Transform": {
           "Translation": [
@@ -32650,10 +32884,10 @@
       }
     },
     {
-      "ID": "1862",
+      "ID": "1868",
       "Components": {
         "Tag": {
-          "Tag": "Along40"
+          "Tag": "Along43"
         },
         "Transform": {
           "Translation": [
@@ -32699,10 +32933,10 @@
       }
     },
     {
-      "ID": "1863",
+      "ID": "1869",
       "Components": {
         "Tag": {
-          "Tag": "Along40Look"
+          "Tag": "Along43Look"
         },
         "Transform": {
           "Translation": [
@@ -32728,10 +32962,10 @@
       }
     },
     {
-      "ID": "1864",
+      "ID": "1870",
       "Components": {
         "Tag": {
-          "Tag": "Along41"
+          "Tag": "Along44"
         },
         "Transform": {
           "Translation": [
@@ -32777,10 +33011,10 @@
       }
     },
     {
-      "ID": "1865",
+      "ID": "1871",
       "Components": {
         "Tag": {
-          "Tag": "Along41Look"
+          "Tag": "Along44Look"
         },
         "Transform": {
           "Translation": [
@@ -32806,10 +33040,10 @@
       }
     },
     {
-      "ID": "1866",
+      "ID": "1872",
       "Components": {
         "Tag": {
-          "Tag": "Along42"
+          "Tag": "Along45"
         },
         "Transform": {
           "Translation": [
@@ -32855,10 +33089,10 @@
       }
     },
     {
-      "ID": "1867",
+      "ID": "1873",
       "Components": {
         "Tag": {
-          "Tag": "Along42Look"
+          "Tag": "Along45Look"
         },
         "Transform": {
           "Translation": [
@@ -32884,10 +33118,10 @@
       }
     },
     {
-      "ID": "1868",
+      "ID": "1874",
       "Components": {
         "Tag": {
-          "Tag": "Along43"
+          "Tag": "Along46"
         },
         "Transform": {
           "Translation": [
@@ -32933,10 +33167,10 @@
       }
     },
     {
-      "ID": "1869",
+      "ID": "1875",
       "Components": {
         "Tag": {
-          "Tag": "Along43Look"
+          "Tag": "Along46Look"
         },
         "Transform": {
           "Translation": [
@@ -32962,240 +33196,6 @@
       }
     },
     {
-      "ID": "1870",
-      "Components": {
-        "Tag": {
-          "Tag": "Along44"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            0.475,
-            7.0
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.699,
-            0.95,
-            0.71
-          ]
-        },
-        "Material": {
-          "BaseColor": [
-            0.174,
-            0.11,
-            0.061,
-            1.0
-          ],
-          "Roughness": 0.9,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1871",
-      "Components": {
-        "Tag": {
-          "Tag": "Along44Look"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            -0.0,
-            7.0
-          ],
-          "Rotation": [
-            0,
-            -90.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/barrel/barrel_wine.glb",
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1872",
-      "Components": {
-        "Tag": {
-          "Tag": "Along45"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            0.475,
-            7.8
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.699,
-            0.95,
-            0.71
-          ]
-        },
-        "Material": {
-          "BaseColor": [
-            0.174,
-            0.11,
-            0.061,
-            1.0
-          ],
-          "Roughness": 0.9,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1873",
-      "Components": {
-        "Tag": {
-          "Tag": "Along45Look"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            -0.0,
-            7.8
-          ],
-          "Rotation": [
-            0,
-            -90.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/barrel/barrel_wine.glb",
-          "CastShadows": true
-        }
-      }
-    },
-    {
-      "ID": "1874",
-      "Components": {
-        "Tag": {
-          "Tag": "Along46"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            0.475,
-            8.6
-          ],
-          "Rotation": [
-            0,
-            0,
-            0
-          ],
-          "Scale": [
-            0.699,
-            0.95,
-            0.71
-          ]
-        },
-        "Material": {
-          "BaseColor": [
-            0.174,
-            0.11,
-            0.061,
-            1.0
-          ],
-          "Roughness": 0.9,
-          "Metallic": 0.0,
-          "EmissiveIntensity": 0.0,
-          "EmissiveColor": [
-            1,
-            1,
-            1
-          ],
-          "Translucent": false
-        },
-        "BoxCollider": {
-          "HalfExtents": [
-            0.5,
-            0.5,
-            0.5
-          ]
-        }
-      }
-    },
-    {
-      "ID": "1875",
-      "Components": {
-        "Tag": {
-          "Tag": "Along46Look"
-        },
-        "Transform": {
-          "Translation": [
-            -21.395,
-            -0.0,
-            8.6
-          ],
-          "Rotation": [
-            0,
-            -90.0,
-            0
-          ],
-          "Scale": [
-            1,
-            1,
-            1
-          ]
-        },
-        "Mesh": {
-          "Mesh": "Models/Props/barrel/barrel_wine.glb",
-          "CastShadows": true
-        }
-      }
-    },
-    {
       "ID": "1876",
       "Components": {
         "Tag": {
@@ -33203,9 +33203,9 @@
         },
         "Transform": {
           "Translation": [
-            -17.4,
-            1.15,
-            14.786
+            -21.395,
+            0.475,
+            7.0
           ],
           "Rotation": [
             0,
@@ -33213,9 +33213,9 @@
             0
           ],
           "Scale": [
-            1.48,
-            2.3,
-            1.918
+            0.699,
+            0.95,
+            0.71
           ]
         },
         "Material": {
@@ -33252,6 +33252,240 @@
         },
         "Transform": {
           "Translation": [
+            -21.395,
+            -0.0,
+            7.0
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_wine.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1878",
+      "Components": {
+        "Tag": {
+          "Tag": "Along48"
+        },
+        "Transform": {
+          "Translation": [
+            -21.395,
+            0.475,
+            7.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.699,
+            0.95,
+            0.71
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.174,
+            0.11,
+            0.061,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1879",
+      "Components": {
+        "Tag": {
+          "Tag": "Along48Look"
+        },
+        "Transform": {
+          "Translation": [
+            -21.395,
+            -0.0,
+            7.8
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_wine.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1880",
+      "Components": {
+        "Tag": {
+          "Tag": "Along49"
+        },
+        "Transform": {
+          "Translation": [
+            -21.395,
+            0.475,
+            8.6
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            0.699,
+            0.95,
+            0.71
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.174,
+            0.11,
+            0.061,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1881",
+      "Components": {
+        "Tag": {
+          "Tag": "Along49Look"
+        },
+        "Transform": {
+          "Translation": [
+            -21.395,
+            -0.0,
+            8.6
+          ],
+          "Rotation": [
+            0,
+            -90.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/barrel/barrel_wine.glb",
+          "CastShadows": true
+        }
+      }
+    },
+    {
+      "ID": "1882",
+      "Components": {
+        "Tag": {
+          "Tag": "Along50"
+        },
+        "Transform": {
+          "Translation": [
+            -17.4,
+            1.15,
+            14.786
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1.48,
+            2.3,
+            1.918
+          ]
+        },
+        "Material": {
+          "BaseColor": [
+            0.174,
+            0.11,
+            0.061,
+            1.0
+          ],
+          "Roughness": 0.9,
+          "Metallic": 0.0,
+          "EmissiveIntensity": 0.0,
+          "EmissiveColor": [
+            1,
+            1,
+            1
+          ],
+          "Translucent": false
+        },
+        "BoxCollider": {
+          "HalfExtents": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1883",
+      "Components": {
+        "Tag": {
+          "Tag": "Along50Look"
+        },
+        "Transform": {
+          "Translation": [
             -17.4,
             -0.0,
             14.845
@@ -33274,10 +33508,10 @@
       }
     },
     {
-      "ID": "1878",
+      "ID": "1884",
       "Components": {
         "Tag": {
-          "Tag": "Along48"
+          "Tag": "Along51"
         },
         "Transform": {
           "Translation": [
@@ -33323,10 +33557,10 @@
       }
     },
     {
-      "ID": "1879",
+      "ID": "1885",
       "Components": {
         "Tag": {
-          "Tag": "Along48Look"
+          "Tag": "Along51Look"
         },
         "Transform": {
           "Translation": [
@@ -33352,10 +33586,10 @@
       }
     },
     {
-      "ID": "1880",
+      "ID": "1886",
       "Components": {
         "Tag": {
-          "Tag": "Along49"
+          "Tag": "Along52"
         },
         "Transform": {
           "Translation": [
@@ -33401,10 +33635,10 @@
       }
     },
     {
-      "ID": "1881",
+      "ID": "1887",
       "Components": {
         "Tag": {
-          "Tag": "Along49Look"
+          "Tag": "Along52Look"
         },
         "Transform": {
           "Translation": [
@@ -33430,10 +33664,10 @@
       }
     },
     {
-      "ID": "1882",
+      "ID": "1888",
       "Components": {
         "Tag": {
-          "Tag": "Along50"
+          "Tag": "Along53"
         },
         "Transform": {
           "Translation": [
@@ -33479,10 +33713,10 @@
       }
     },
     {
-      "ID": "1883",
+      "ID": "1889",
       "Components": {
         "Tag": {
-          "Tag": "Along50Look"
+          "Tag": "Along53Look"
         },
         "Transform": {
           "Translation": [
@@ -33508,10 +33742,10 @@
       }
     },
     {
-      "ID": "1884",
+      "ID": "1890",
       "Components": {
         "Tag": {
-          "Tag": "Along51"
+          "Tag": "Along54"
         },
         "Transform": {
           "Translation": [
@@ -33557,10 +33791,10 @@
       }
     },
     {
-      "ID": "1885",
+      "ID": "1891",
       "Components": {
         "Tag": {
-          "Tag": "Along51Look"
+          "Tag": "Along54Look"
         },
         "Transform": {
           "Translation": [
@@ -33586,10 +33820,10 @@
       }
     },
     {
-      "ID": "1886",
+      "ID": "1892",
       "Components": {
         "Tag": {
-          "Tag": "Along52"
+          "Tag": "Along55"
         },
         "Transform": {
           "Translation": [
@@ -33635,10 +33869,10 @@
       }
     },
     {
-      "ID": "1887",
+      "ID": "1893",
       "Components": {
         "Tag": {
-          "Tag": "Along52Look"
+          "Tag": "Along55Look"
         },
         "Transform": {
           "Translation": [
@@ -33664,10 +33898,10 @@
       }
     },
     {
-      "ID": "1888",
+      "ID": "1894",
       "Components": {
         "Tag": {
-          "Tag": "Along53"
+          "Tag": "Along56"
         },
         "Transform": {
           "Translation": [
@@ -33713,10 +33947,10 @@
       }
     },
     {
-      "ID": "1889",
+      "ID": "1895",
       "Components": {
         "Tag": {
-          "Tag": "Along53Look"
+          "Tag": "Along56Look"
         },
         "Transform": {
           "Translation": [
@@ -33742,10 +33976,10 @@
       }
     },
     {
-      "ID": "1890",
+      "ID": "1896",
       "Components": {
         "Tag": {
-          "Tag": "Along54"
+          "Tag": "Along57"
         },
         "Transform": {
           "Translation": [
@@ -33791,10 +34025,10 @@
       }
     },
     {
-      "ID": "1891",
+      "ID": "1897",
       "Components": {
         "Tag": {
-          "Tag": "Along54Look"
+          "Tag": "Along57Look"
         },
         "Transform": {
           "Translation": [
@@ -33820,10 +34054,10 @@
       }
     },
     {
-      "ID": "1892",
+      "ID": "1898",
       "Components": {
         "Tag": {
-          "Tag": "Along55"
+          "Tag": "Along58"
         },
         "Transform": {
           "Translation": [
@@ -33869,10 +34103,10 @@
       }
     },
     {
-      "ID": "1893",
+      "ID": "1899",
       "Components": {
         "Tag": {
-          "Tag": "Along55Look"
+          "Tag": "Along58Look"
         },
         "Transform": {
           "Translation": [
@@ -33898,10 +34132,10 @@
       }
     },
     {
-      "ID": "1894",
+      "ID": "1900",
       "Components": {
         "Tag": {
-          "Tag": "Along56"
+          "Tag": "Along59"
         },
         "Transform": {
           "Translation": [
@@ -33947,10 +34181,10 @@
       }
     },
     {
-      "ID": "1895",
+      "ID": "1901",
       "Components": {
         "Tag": {
-          "Tag": "Along56Look"
+          "Tag": "Along59Look"
         },
         "Transform": {
           "Translation": [
@@ -33976,10 +34210,10 @@
       }
     },
     {
-      "ID": "1896",
+      "ID": "1902",
       "Components": {
         "Tag": {
-          "Tag": "Along57"
+          "Tag": "Along60"
         },
         "Transform": {
           "Translation": [
@@ -34025,10 +34259,10 @@
       }
     },
     {
-      "ID": "1897",
+      "ID": "1903",
       "Components": {
         "Tag": {
-          "Tag": "Along57Look"
+          "Tag": "Along60Look"
         },
         "Transform": {
           "Translation": [
@@ -34054,10 +34288,10 @@
       }
     },
     {
-      "ID": "1898",
+      "ID": "1904",
       "Components": {
         "Tag": {
-          "Tag": "Along58"
+          "Tag": "Along61"
         },
         "Transform": {
           "Translation": [
@@ -34103,10 +34337,10 @@
       }
     },
     {
-      "ID": "1899",
+      "ID": "1905",
       "Components": {
         "Tag": {
-          "Tag": "Along58Look"
+          "Tag": "Along61Look"
         },
         "Transform": {
           "Translation": [
@@ -34132,10 +34366,10 @@
       }
     },
     {
-      "ID": "1900",
+      "ID": "1906",
       "Components": {
         "Tag": {
-          "Tag": "Along59"
+          "Tag": "Along62"
         },
         "Transform": {
           "Translation": [
@@ -34181,10 +34415,10 @@
       }
     },
     {
-      "ID": "1901",
+      "ID": "1907",
       "Components": {
         "Tag": {
-          "Tag": "Along59Look"
+          "Tag": "Along62Look"
         },
         "Transform": {
           "Translation": [
@@ -34210,10 +34444,10 @@
       }
     },
     {
-      "ID": "1902",
+      "ID": "1908",
       "Components": {
         "Tag": {
-          "Tag": "Along60"
+          "Tag": "Along63"
         },
         "Transform": {
           "Translation": [
@@ -34259,10 +34493,10 @@
       }
     },
     {
-      "ID": "1903",
+      "ID": "1909",
       "Components": {
         "Tag": {
-          "Tag": "Along60Look"
+          "Tag": "Along63Look"
         },
         "Transform": {
           "Translation": [
@@ -34288,10 +34522,10 @@
       }
     },
     {
-      "ID": "1904",
+      "ID": "1910",
       "Components": {
         "Tag": {
-          "Tag": "Along61"
+          "Tag": "Along64"
         },
         "Transform": {
           "Translation": [
@@ -34337,10 +34571,10 @@
       }
     },
     {
-      "ID": "1905",
+      "ID": "1911",
       "Components": {
         "Tag": {
-          "Tag": "Along61Look"
+          "Tag": "Along64Look"
         },
         "Transform": {
           "Translation": [
@@ -34366,10 +34600,10 @@
       }
     },
     {
-      "ID": "1906",
+      "ID": "1912",
       "Components": {
         "Tag": {
-          "Tag": "Along62"
+          "Tag": "Along65"
         },
         "Transform": {
           "Translation": [
@@ -34415,10 +34649,10 @@
       }
     },
     {
-      "ID": "1907",
+      "ID": "1913",
       "Components": {
         "Tag": {
-          "Tag": "Along62Look"
+          "Tag": "Along65Look"
         },
         "Transform": {
           "Translation": [
@@ -34444,10 +34678,10 @@
       }
     },
     {
-      "ID": "1908",
+      "ID": "1914",
       "Components": {
         "Tag": {
-          "Tag": "Along63"
+          "Tag": "Along66"
         },
         "Transform": {
           "Translation": [
@@ -34493,10 +34727,10 @@
       }
     },
     {
-      "ID": "1909",
+      "ID": "1915",
       "Components": {
         "Tag": {
-          "Tag": "Along63Look"
+          "Tag": "Along66Look"
         },
         "Transform": {
           "Translation": [
@@ -34522,10 +34756,10 @@
       }
     },
     {
-      "ID": "1910",
+      "ID": "1916",
       "Components": {
         "Tag": {
-          "Tag": "Along64"
+          "Tag": "Along67"
         },
         "Transform": {
           "Translation": [
@@ -34571,10 +34805,10 @@
       }
     },
     {
-      "ID": "1911",
+      "ID": "1917",
       "Components": {
         "Tag": {
-          "Tag": "Along64Look"
+          "Tag": "Along67Look"
         },
         "Transform": {
           "Translation": [
@@ -34600,10 +34834,10 @@
       }
     },
     {
-      "ID": "1912",
+      "ID": "1918",
       "Components": {
         "Tag": {
-          "Tag": "Along65"
+          "Tag": "Along68"
         },
         "Transform": {
           "Translation": [
@@ -34649,10 +34883,10 @@
       }
     },
     {
-      "ID": "1913",
+      "ID": "1919",
       "Components": {
         "Tag": {
-          "Tag": "Along65Look"
+          "Tag": "Along68Look"
         },
         "Transform": {
           "Translation": [
@@ -34678,10 +34912,10 @@
       }
     },
     {
-      "ID": "1914",
+      "ID": "1920",
       "Components": {
         "Tag": {
-          "Tag": "Along66"
+          "Tag": "Along69"
         },
         "Transform": {
           "Translation": [
@@ -34727,10 +34961,10 @@
       }
     },
     {
-      "ID": "1915",
+      "ID": "1921",
       "Components": {
         "Tag": {
-          "Tag": "Along66Look"
+          "Tag": "Along69Look"
         },
         "Transform": {
           "Translation": [
@@ -34756,7 +34990,7 @@
       }
     },
     {
-      "ID": "1916",
+      "ID": "1922",
       "Components": {
         "Tag": {
           "Tag": "Along7Top1"
@@ -34785,7 +35019,7 @@
       }
     },
     {
-      "ID": "1917",
+      "ID": "1923",
       "Components": {
         "Tag": {
           "Tag": "Along8Top1"
@@ -34814,7 +35048,7 @@
       }
     },
     {
-      "ID": "1918",
+      "ID": "1924",
       "Components": {
         "Tag": {
           "Tag": "Along8Top2"
@@ -34843,7 +35077,7 @@
       }
     },
     {
-      "ID": "1919",
+      "ID": "1925",
       "Components": {
         "Tag": {
           "Tag": "Along8Top3"
@@ -34872,7 +35106,7 @@
       }
     },
     {
-      "ID": "1920",
+      "ID": "1926",
       "Components": {
         "Tag": {
           "Tag": "Along8Top4"
@@ -34901,7 +35135,7 @@
       }
     },
     {
-      "ID": "1921",
+      "ID": "1927",
       "Components": {
         "Tag": {
           "Tag": "Along8Top5"
@@ -34930,7 +35164,7 @@
       }
     },
     {
-      "ID": "1922",
+      "ID": "1928",
       "Components": {
         "Tag": {
           "Tag": "Along8Top6"
@@ -34959,7 +35193,7 @@
       }
     },
     {
-      "ID": "1923",
+      "ID": "1929",
       "Components": {
         "Tag": {
           "Tag": "Along15Top1"
@@ -34988,7 +35222,7 @@
       }
     },
     {
-      "ID": "1924",
+      "ID": "1930",
       "Components": {
         "Tag": {
           "Tag": "Along15Top2"
@@ -35017,7 +35251,7 @@
       }
     },
     {
-      "ID": "1925",
+      "ID": "1931",
       "Components": {
         "Tag": {
           "Tag": "Along17Top1"
@@ -35046,7 +35280,7 @@
       }
     },
     {
-      "ID": "1926",
+      "ID": "1932",
       "Components": {
         "Tag": {
           "Tag": "Along19Top1"
@@ -35075,7 +35309,7 @@
       }
     },
     {
-      "ID": "1927",
+      "ID": "1933",
       "Components": {
         "Tag": {
           "Tag": "Along20Top1"
@@ -35104,10 +35338,10 @@
       }
     },
     {
-      "ID": "1928",
+      "ID": "1934",
       "Components": {
         "Tag": {
-          "Tag": "Along41Top1"
+          "Tag": "Along44Top1"
         },
         "Transform": {
           "Translation": [
@@ -35133,10 +35367,10 @@
       }
     },
     {
-      "ID": "1929",
+      "ID": "1935",
       "Components": {
         "Tag": {
-          "Tag": "Along56Top1"
+          "Tag": "Along59Top1"
         },
         "Transform": {
           "Translation": [
@@ -35162,10 +35396,10 @@
       }
     },
     {
-      "ID": "1930",
+      "ID": "1936",
       "Components": {
         "Tag": {
-          "Tag": "Along60Top1"
+          "Tag": "Along63Top1"
         },
         "Transform": {
           "Translation": [
@@ -35191,10 +35425,10 @@
       }
     },
     {
-      "ID": "1931",
+      "ID": "1937",
       "Components": {
         "Tag": {
-          "Tag": "Along65Top1"
+          "Tag": "Along68Top1"
         },
         "Transform": {
           "Translation": [
@@ -35220,10 +35454,10 @@
       }
     },
     {
-      "ID": "1932",
+      "ID": "1938",
       "Components": {
         "Tag": {
-          "Tag": "Along65Top2"
+          "Tag": "Along68Top2"
         },
         "Transform": {
           "Translation": [
@@ -35249,7 +35483,169 @@
       }
     },
     {
-      "ID": "1933",
+      "ID": "1939",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel1"
+        },
+        "Transform": {
+          "Translation": [
+            -14.3,
+            0,
+            4.49
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1940",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel1Lantern"
+        },
+        "Transform": {
+          "Translation": [
+            -14.3,
+            0.762,
+            5.0403
+          ],
+          "Rotation": [
+            0,
+            20.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_cold.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1941",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel2"
+        },
+        "Transform": {
+          "Translation": [
+            14.2,
+            0,
+            4.49
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1942",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel2Lantern"
+        },
+        "Transform": {
+          "Translation": [
+            14.2,
+            0.762,
+            5.0403
+          ],
+          "Rotation": [
+            0,
+            20.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_cold.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1943",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel3"
+        },
+        "Transform": {
+          "Translation": [
+            -6.49,
+            0,
+            7.7
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "ID": "1944",
+      "Components": {
+        "Tag": {
+          "Tag": "Fuel3Lantern"
+        },
+        "Transform": {
+          "Translation": [
+            -7.0403,
+            0.762,
+            7.7
+          ],
+          "Rotation": [
+            0,
+            -70.0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "Mesh": {
+          "Mesh": "Models/Props/lantern/lantern_cold.glb",
+          "CastShadows": false
+        }
+      }
+    },
+    {
+      "ID": "1945",
       "Components": {
         "Tag": {
           "Tag": "Fire1"
@@ -35283,7 +35679,7 @@
       }
     },
     {
-      "ID": "1934",
+      "ID": "1946",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -35311,10 +35707,10 @@
           "Intensity": 6.0
         }
       },
-      "Parent": "1933"
+      "Parent": "1945"
     },
     {
-      "ID": "1935",
+      "ID": "1947",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -35349,10 +35745,10 @@
           "SourceRadius": 0.7
         }
       },
-      "Parent": "1933"
+      "Parent": "1945"
     },
     {
-      "ID": "1936",
+      "ID": "1948",
       "Components": {
         "Tag": {
           "Tag": "Smoke1"
@@ -35391,7 +35787,7 @@
       }
     },
     {
-      "ID": "1937",
+      "ID": "1949",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -35425,10 +35821,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1933"
+      "Parent": "1945"
     },
     {
-      "ID": "1938",
+      "ID": "1950",
       "Components": {
         "Tag": {
           "Tag": "Fire2"
@@ -35462,7 +35858,7 @@
       }
     },
     {
-      "ID": "1939",
+      "ID": "1951",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -35490,10 +35886,10 @@
           "Intensity": 6.0
         }
       },
-      "Parent": "1938"
+      "Parent": "1950"
     },
     {
-      "ID": "1940",
+      "ID": "1952",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -35528,10 +35924,10 @@
           "SourceRadius": 0.7
         }
       },
-      "Parent": "1938"
+      "Parent": "1950"
     },
     {
-      "ID": "1941",
+      "ID": "1953",
       "Components": {
         "Tag": {
           "Tag": "Smoke2"
@@ -35570,7 +35966,7 @@
       }
     },
     {
-      "ID": "1942",
+      "ID": "1954",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -35604,10 +36000,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1938"
+      "Parent": "1950"
     },
     {
-      "ID": "1943",
+      "ID": "1955",
       "Components": {
         "Tag": {
           "Tag": "Fire3"
@@ -35641,7 +36037,7 @@
       }
     },
     {
-      "ID": "1944",
+      "ID": "1956",
       "Components": {
         "Tag": {
           "Tag": "Flame"
@@ -35669,10 +36065,10 @@
           "Intensity": 6.0
         }
       },
-      "Parent": "1943"
+      "Parent": "1955"
     },
     {
-      "ID": "1945",
+      "ID": "1957",
       "Components": {
         "Tag": {
           "Tag": "Light"
@@ -35707,10 +36103,10 @@
           "SourceRadius": 0.7
         }
       },
-      "Parent": "1943"
+      "Parent": "1955"
     },
     {
-      "ID": "1946",
+      "ID": "1958",
       "Components": {
         "Tag": {
           "Tag": "Smoke3"
@@ -35749,7 +36145,7 @@
       }
     },
     {
-      "ID": "1947",
+      "ID": "1959",
       "Components": {
         "Tag": {
           "Tag": "Glow"
@@ -35783,10 +36179,10 @@
           "CastShadows": false
         }
       },
-      "Parent": "1943"
+      "Parent": "1955"
     },
     {
-      "ID": "1948",
+      "ID": "1960",
       "Components": {
         "Tag": {
           "Tag": "SpawnGuard"
@@ -35811,7 +36207,7 @@
       }
     },
     {
-      "ID": "1949",
+      "ID": "1961",
       "Components": {
         "Tag": {
           "Tag": "Guard"
@@ -35840,7 +36236,7 @@
       }
     },
     {
-      "ID": "1950",
+      "ID": "1962",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -35904,10 +36300,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1949"
+      "Parent": "1961"
     },
     {
-      "ID": "1951",
+      "ID": "1963",
       "Components": {
         "Tag": {
           "Tag": "Sword"
@@ -35938,10 +36334,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1950"
+      "Parent": "1962"
     },
     {
-      "ID": "1952",
+      "ID": "1964",
       "Components": {
         "Tag": {
           "Tag": "SpawnThief"
@@ -35966,7 +36362,7 @@
       }
     },
     {
-      "ID": "1953",
+      "ID": "1965",
       "Components": {
         "Tag": {
           "Tag": "Thief"
@@ -35995,7 +36391,7 @@
       }
     },
     {
-      "ID": "1954",
+      "ID": "1966",
       "Components": {
         "Tag": {
           "Tag": "Model"
@@ -36026,10 +36422,10 @@
           "BlendDuration": 0.2
         }
       },
-      "Parent": "1953"
+      "Parent": "1965"
     },
     {
-      "ID": "1955",
+      "ID": "1967",
       "Components": {
         "Tag": {
           "Tag": "Crossbow"
@@ -36060,10 +36456,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1954"
+      "Parent": "1966"
     },
     {
-      "ID": "1956",
+      "ID": "1968",
       "Components": {
         "Tag": {
           "Tag": "Blackjack"
@@ -36094,10 +36490,10 @@
           "FollowRotation": true
         }
       },
-      "Parent": "1954"
+      "Parent": "1966"
     },
     {
-      "ID": "1957",
+      "ID": "1969",
       "Components": {
         "Tag": {
           "Tag": "Duel"

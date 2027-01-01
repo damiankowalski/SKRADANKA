@@ -16,7 +16,10 @@
 --
 -- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, timed (0: no countdown and no
 -- choice: chance draws the order and the round runs at once), choose (1: the thief chooses even so, within choose_time), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
+local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
+local Hands = require("Scripts/Pvp/Hands")
+local Lamp = require("Scripts/Pvp/Lamp")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -39,6 +42,9 @@ local LOOK_FAR, LOOK_WIDE = 25, 50 -- metres, and degrees either side: about wha
 local LIGHTS_EVERY = 12       -- ticks between looks at whether he can see that a light has changed
 local DOORS_EVERY = 6         -- ticks between looks at whether he can see that a door has moved
 local DOOR_NEAR = 3           -- metres: and this near to a doorway he always knows, for he may walk into the leaf
+local LAMP_EVERY = 6          -- ticks between looks at whether he can see the guard's lamp, or what it lights
+local LAMP_HOLD = 18          -- ticks he is told of it after he last could
+local POUR_EVERY = 60         -- ticks between one gurgle of the oil and the next
 local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
 local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
@@ -55,14 +61,21 @@ function Server.new(world, send)
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
         chooses = game.get("timed", 1) ~= 0 or game.get("choose", 0) ~= 0,
-        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {},
+        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, lamp = { fuel = 0, lit = false }, bolts = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
 end
 
 function Server:reset(player)
     local spawn = self.world.spawns[player.role]
-    player.state = { position = spawn.position, fall = 0, height = spawn.height, yaw = spawn.yaw, pitch = spawn.pitch }
+    player.state = { position = spawn.position, fall = 0, height = spawn.height, yaw = spawn.yaw, pitch = spawn.pitch, hands = Hands.full(player.role) }
+    if player.role == "guard" then
+        local has = player.state.hands.lamp
+        self.lamp, self.bolts = { fuel = has and Rules.ticks(Rules.lamp_fuel) or 0, lit = has }, {}
+        player.lamp = { fuel = self.lamp.fuel, lit = has } -- as far as he knows
+    else
+        player.lamp, player.lamp_until = nil, 0
+    end
     player.placed = self.tick
     player.pause, player.blows, player.effects = 0, 0, fresh_effects()
     player.velocity, player.stashing, player.working, player.working_on = vec3(0, 0, 0), 0, 0, nil
@@ -405,12 +418,12 @@ end
 
 -- What somebody hears of a sound: the engine's hearing, the same for both, less what his own steps drown. He is told how it
 -- sounds and from which side it comes, round a corner from the opening, never where it was made. maker: the role of who made it.
+local OWN = { doorOpen = true, shot = true, splash = true } -- played by his own client the moment he does it, as his steps are
 function Server:sound(name, position, maker, loudness)
     loudness = loudness or Rules.noise[name] or name == "doorOpen" and Doors.OPEN_NOISE or name == "doorShut" and Doors.SHUT_NOISE
     for role, player in pairs(self.players) do
         local own = role == maker
-        -- His own steps and the creak of a door he opens are played by his own client the moment he does it.
-        if self.tick >= player.effects.stun_until and not (own and (name:sub(1, 4) == "step" or name == "doorOpen")) then
+        if self.tick >= player.effects.stun_until and not (own and (name:sub(1, 4) == "step" or OWN[name])) then
             local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
@@ -461,6 +474,11 @@ function Server:apply_blackjack(guard, thief, why)
     self:sound("stun", guard.state.position + vec3(0, 1.2, 0), "thief")
     guard.effects.stun_until = self.tick + Rules.ticks(Rules.stun_time) + 1
     guard.pause = 0
+    local hands = guard.state.hands
+    if hands and hands.lamp then -- out of his hand, and stands beside him
+        guard.state.hands = { lamp = false, lay = 0, spent = false, at = Lamp.down(self.world, guard.state) }
+        self:sound("lampDown", guard.state.hands.at, "guard")
+    end
     log.info("the guard is stunned")
 end
 
@@ -506,20 +524,145 @@ function Server:smash(thief)
     end
 end
 
--- F at a light: pressed at a switch, held at a torch.
+-- F at a light: pressed at a switch, held at a torch or at the guard's lamp; the guard's own: F held where there is oil, G held.
+local WORKS = { torch = Rules.torch_time, lamp = Rules.torch_time, flint = Rules.lamp_flint, fuel = Rules.lamp_refill }
 function Server:use_light(player, pressed, held, i)
     if pressed then
-        local kind, switch = self.world:light_for(player.state.position, player.role, player.lights, player.broken)
+        local kind, switch = self.world:light_for(player.state.position, player.role, player.lights, player.broken, self:knows(player).lamp)
         if kind == "switch" and self.broken & 1 << (switch - 1) == 0 then self:change_light(switch, player, "switch") end
     end
-    if held ~= "torch" or player.working_on ~= i then player.working = 0 end
-    player.working_on = held == "torch" and i or nil
-    if held ~= "torch" then return end
+    local work = WORKS[held]
+    if not work or player.working_on ~= i or player.working_at ~= held then player.working = 0 end
+    player.working_on, player.working_at, player.work_time = work and i, work and held, work
+    if not work then return end
     player.working = player.working + 1
-    if player.working < Rules.ticks(Rules.torch_time) then return end
+    local at = player.state.position + vec3(0, 0.8, 0)
+    if held == "fuel" and player.working % POUR_EVERY == 1 then self:sound("pour", at, "guard") end
+    if player.working < Rules.ticks(work) then return end
     player.working = 0
+    if held == "fuel" then
+        self.lamp.fuel = Rules.ticks(Rules.lamp_fuel)
+        return self:lamp_event("fuel", "guard")
+    elseif held == "flint" then
+        if self.lamp.fuel > 0 then
+            self.lamp.lit = true
+            self:sound("flint", self.world.lamp.at or at, "guard")
+            self:lamp_event("flint", "guard")
+        end
+        return
+    elseif held == "lamp" then
+        if self.lamp.lit then
+            self:sound("douse", self.world.lamp.at or at, "thief")
+            self:lamp_out("thief", "douse")
+        end
+        return
+    end
     if self.world.light:lit(i) == (player.role == "thief") then
         self:change_light(i, player, player.role == "thief" and "douse" or "light")
+    end
+end
+
+function Server:lamp_event(how, role)
+    playtest.record({ type = "lamp", round = self.round, tick = self.tick, by = role, how = how, fuel = self.lamp.fuel * Rules.TICK })
+end
+
+function Server:lamp_out(role, how)
+    self.lamp.lit = false
+    self:lamp_event(how, role)
+end
+
+-- What a player's hands did this tick (Hands.step). look: his state with the view of this input.
+function Server:handled(player, what, look)
+    local at, role = player.state.position + vec3(0, 0.8, 0), player.role
+    if what == "laid" then
+        self:sound("lampDown", player.state.hands.at, role)
+        self:lamp_event("down", role)
+    elseif what == "up" then
+        player.spent = true
+        self:sound("lampUp", at, role)
+        self:lamp_event("up", role)
+    elseif what == "out" and self.lamp.lit then
+        self:sound("lampOut", at, role)
+        self:lamp_out(role, "out")
+    elseif what == "loaded" then
+        self:sound("reload", at, role)
+    elseif what == "shot" then
+        local bolt = Bolt.start(self.world.entities[role], look)
+        self.bolts[#self.bolts + 1] = bolt
+        self:sound("shot", bolt.at, role)
+        playtest.record({ type = "shot", round = self.round, tick = self.tick, left = player.state.hands.bolts })
+    end
+end
+
+-- The guard's lamp: its oil, where it is, and what each of them knows of it.
+function Server:tend_lamp(guard, thief)
+    local lamp, hands, world = self.lamp, guard.state.hands, self.world
+    if not hands or not hands.lamp and not hands.at then return world.lamp:set(nil, 0) end
+    if lamp.lit and self.phase == "playing" then
+        lamp.fuel = lamp.fuel - 1
+        if lamp.fuel <= 0 then
+            lamp.fuel = 0
+            self:sound("lampOut", world.lamp.at or guard.state.position, "guard")
+            self:lamp_out("guard", "empty")
+        end
+    end
+    world.lamp:set(hands.lamp and Lamp.held(world, guard.state) or Lamp.flame(hands.at), lamp.lit and Lamp.burns(lamp.fuel, self.tick) or 0, hands.at)
+    local known = guard.lamp
+    if hands.lamp or self.tick % LAMP_EVERY == 0 and self.tick >= guard.effects.stun_until and self.sight:notices_lamp(guard) then
+        known.lit, known.fuel = lamp.lit, lamp.fuel
+    elseif known.lit then
+        known.fuel = math.max(1, known.fuel - 1)
+    end
+    if not thief then return end
+    if (self.tick + 3) % LAMP_EVERY == 0 and self.tick >= thief.effects.stun_until and self.sight:notices_lamp(thief) then
+        thief.lamp_until = self.tick + LAMP_HOLD
+    end
+    thief.lamp = self.tick < thief.lamp_until and { at = hands.at or world.lamp.at, held = hands.lamp, level = world.lamp.level } or nil
+end
+
+-- What a player is told of the lamp.
+function Server:lamp_for(player)
+    if player.role == "thief" then return player.lamp end
+    local hands, at = player.state.hands, self.world.lamp.at
+    if not at or not hands then return nil end
+    return { at = hands.at or at, held = hands.lamp, level = player.lamp.lit and Lamp.burns(math.max(1, player.lamp.fuel), self.tick) or 0,
+        fuel = player.lamp.fuel / Rules.ticks(Rules.lamp_fuel) }
+end
+
+-- ---------------------------------------------------------------------------------------------- bolts
+
+-- A bolt bursts: water on all that burns there. It wounds nobody.
+function Server:burst(bolt, at, struck)
+    local light, lamp, guard, out = self.world.light, self.world.lamp, self.players.guard, 0
+    for _, i in ipairs(light:flames_by(at, Rules.bolt_splash, self.world)) do
+        light:set(light.on & ~(1 << (i - 1)))
+        playtest.record({ type = "light", round = self.round, tick = self.tick, by = "thief", light = i, how = "bolt", lit = false })
+        out = out + 1
+    end
+    if Rules.bolt_lamp and self.lamp.lit and lamp.at and lamp.at:distance(at) <= Rules.bolt_splash and self.world:clear(at, lamp.at) then
+        self:lamp_out("thief", "bolt")
+        out = out + 1
+    end
+    self:sound("splash", at, "thief")
+    if self.tick >= guard.effects.stun_until and self.world:clear(Move.eye(guard.state), at) then self.send(guard.peer, Protocol.event("splash", at), true) end
+    playtest.record({ type = "burst", round = self.round, tick = self.tick, out = out, guard = struck == self.world.entities.guard, flew = bolt.age * Rules.bolt_speed })
+end
+
+-- The guard sees one only where there is light on it: out of the dark it comes from nowhere.
+function Server:step_bolts()
+    local guard = self.players.guard
+    for k = #self.bolts, 1, -1 do
+        local bolt = self.bolts[k]
+        if not bolt.told and self.tick >= guard.effects.stun_until and self.world:clear(Move.eye(guard.state), bolt.at)
+            and self.world.light:brightness(bolt.at, 0.1) > 1 then
+            bolt.told = true
+            self.send(guard.peer, Protocol.bolt(bolt.at, bolt.velocity), true)
+        end
+        local at, struck = Bolt.step(bolt, function(from, to) return self.world:flame_on_way(from, to) end)
+        if at then
+            table.remove(self.bolts, k)
+            self:burst(bolt, at, struck)
+        end
     end
 end
 
@@ -585,8 +728,14 @@ end
 
 -- What a player knows of the things F is for (World:door_first).
 function Server:knows(player)
+    local hands, known, lamp = player.state.hands, player.lamp, nil
+    if player.role == "guard" then
+        if hands and (hands.lamp or hands.at) then lamp = { at = hands.at, lit = known.lit, fuel = known.fuel / Rules.ticks(Rules.lamp_fuel) } end
+    elseif known then
+        lamp = { at = not known.held and known.at or nil, lit = known.level > 0 }
+    end
     return { doors = player.doors, lights = player.lights, broken = player.broken, gone = self.gone, loot = self.loot,
-        private = player.role == "thief" and self.thief or nil }
+        private = player.role == "thief" and self.thief or nil, lamp = lamp }
 end
 
 -- ---------------------------------------------------------------------------------------------- loot
@@ -656,9 +805,21 @@ function Server:step()
             inputs[role] = input
             local use = input.buttons & Protocol.USE ~= 0
             if not use and player.silent <= REPEAT_TICKS then player.spent = false end
-            if use and playing and not player.using and self.tick >= player.effects.stun_until and player.state.grounded ~= false then
+            local free = playing and self.tick >= player.effects.stun_until and player.state.grounded ~= false
+            local pressed = { use = use and not player.using, strike = input.buttons & Protocol.STRIKE ~= 0 and not player.striking,
+                lamp = input.buttons & Protocol.LAMP ~= 0 and not player.lamping }
+            if pressed.use and free then
                 local door = self.world:door_first(player.state.position, role, self:knows(player))
-                if door then self:use_door(player, door) end
+                if door then
+                    self:use_door(player, door)
+                    pressed.use = false
+                end
+            end
+            local did
+            player.state.hands, did = Hands.step(self.world, role, player.state, input.buttons, pressed, free, self:knows(player))
+            if did then
+                local s = player.state
+                self:handled(player, did, { position = s.position, height = s.height, lean = s.lean, yaw = input.yaw, pitch = input.pitch })
             end
         end
     end
@@ -669,17 +830,19 @@ function Server:step()
             local input = inputs[role]
             local use = input.buttons & Protocol.USE ~= 0
             local awake = self.tick >= player.effects.stun_until
-            if use and playing and awake and not player.spent and player.state.grounded ~= false then -- not in the air
-                held[role], held_at[role] = self.world:held_for(player.state.position, role, player.lights, player.broken, role == "thief" and self.thief or nil)
+            if playing and awake and player.state.grounded ~= false then -- not in the air
+                held[role], held_at[role] = self.world:held_for(player.state.position, role, player.spent and input.buttons & ~Protocol.USE or input.buttons,
+                    self:knows(player), player.state.hands)
             end
-            local before = player.state.position
+            local before, hands = player.state.position, player.state.hands
             player.state = Move.step(self.world.entities[role], role, player.state, input,
-                Move.how(self.tick, player.effects, frozen, held[role] ~= nil))
+                Move.how(self.tick, player.effects, frozen, held[role] ~= nil or Hands.busy(player.state)))
+            player.state.hands = hands
             player.velocity = (player.state.position - before) * (1 / Rules.TICK)
             player.pause = math.max(0, player.pause - Rules.TICK)
             local strike = input.buttons & Protocol.STRIKE ~= 0
             if playing and awake and strike and not player.striking and player.pause <= 0 and self.tick >= player.effects.stop_until
-                and not held[role] then
+                and not held[role] and not Hands.aims(role, input.buttons) and Hands.sword(player.state) then
                 blows[role] = input
             end
             used[role] = use and not player.using and awake and not player.spent
@@ -687,11 +850,13 @@ function Server:step()
             -- what he was at waits for him.
             local quiet = player.silent > REPEAT_TICKS
             player.striking, player.using = strike or quiet and player.striking, use or quiet and player.using
+            player.lamping = input.buttons & Protocol.LAMP ~= 0 or quiet and player.lamping
             player.waits = quiet and awake
             self.world.entities[role]:set_position(player.state.position)
         end
     end
     local guard, thief = self.players.guard, self.players.thief
+    if guard then self:tend_lamp(guard, thief) end
     if self.phase == "waiting" then
         self.waited = self.waited + Rules.TICK
         if guard and thief and guard.next and thief.next then self:start_match() end
@@ -705,6 +870,7 @@ function Server:step()
         self:remember(thief)
         self:walk_noise(guard)
         self:walk_noise(thief)
+        self:step_bolts()
         self:blows_and_loot(guard, thief, blows, used, held, held_at)
     elseif self.phase == "over" then
         if self.phase_time > (self.timed and Rules.over_time or Rules.quick_over_time) then
@@ -724,7 +890,7 @@ function Server:blows_and_loot(guard, thief, blows, used, held, held_at)
     if blows.guard or blows.thief then self:blows(guard, thief, blows.guard, blows.thief) end
     if self.phase ~= "playing" then return end -- he is dead
     self:bleed(thief)
-    if used.thief or not thief.waits then self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch") end
+    if used.thief or not thief.waits then self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch" or held.thief == "lamp") end
     if self.phase ~= "playing" then return end -- he is out
     if used.guard or not guard.waits then self:use_light(guard, used.guard, held.guard, held_at.guard) end
     if used.thief or not thief.waits then self:use_light(thief, used.thief, held.thief, held_at.thief) end
@@ -780,10 +946,11 @@ function Server:send_snapshots()
         self.send(player.peer, Protocol.snapshot({
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,
             frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
-            lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(Rules.torch_time))),
+            lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(player.work_time or 1))), lamp = self:lamp_for(player),
             doors = player.doors, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
-                pose = self:pose(OTHER[role]), blows = rival.blows } or nil,
+                pose = self:pose(OTHER[role]), blows = rival.blows,
+                handling = Hands.busy(rival.state) or self.phase == "playing" and Hands.aims(rival.role, (rival.last or { buttons = 0 }).buttons) } or nil,
             private = role == "thief" and self:private(player) or nil,
         }), false)
         if not asleep then self:find_marks(player) end

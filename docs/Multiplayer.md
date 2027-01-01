@@ -24,11 +24,14 @@ trip (there and back, not one way), up to so many more each way, percent of data
 `--port` asks for a port; when an old server still holds it, a free one is taken and named.
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
-thief's blackjack; the thief: 1 2 3 and Enter for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
+thief's blackjack; the guard: left mouse also sets his lamp down, F takes it up,
+F held fills it where there is oil, G puts it out and, held, lights it; the thief: right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
+for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
-`--jobs` runs several at once, three processes each. Records and the report go to `out/duel/<date-time>/`.
+`--jobs` runs several at once, three processes each. `--set` gives values to all of it, in every mode: `lamp=0` a guard without a lamp, `bolts=0`
+a thief without bolts, `bot_guard=camp` and `bot_thief=snuff` the one-sided tactics of "The bots". Records and the report go to `out/duel/<date-time>/`.
 
 By hand it is three programs:
 
@@ -69,6 +72,17 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   (noise 1 of 10), the guard lights it again (noise 3 **(t)**), as often as they like. F at a wall switch turns its lamp off or on, for
   both **(t)** (noise 2). The thief's blackjack smashes a lamp within 1.4 m **(t)** for the rest of the round (noise 9); the guard's
   sword does not **(t)**. A new round starts with everything lit.
+* **Hands** (the owner, 2027-01-01: light takes a hand; `Hands.lua`). The guard starts each round with a lit oil lamp in his hand, and while he holds it,
+  lit or not, he has no sword: left mouse sets it down at his feet, half a second in which he stands, heard (3 of 10); it stays there, burning
+  its oil and lighting the place, and F takes it up (2). Stunned, it comes to stand beside him. What each has in his hands is shown by the model, never by text.
+* **The guard's lamp** (`Lamp.lua`) burns for 90 s. G puts it out at once (1), and G held lights it with the flint in 2 s (3). Empty, it is filled in 3 s, standing
+  still, F held (3), at one of three kegs with a lantern on them: kitchen, guardroom and entry, none within 8 m of a target **(t)**. In the last 15 s it
+  dims and flickers. Only the guard sees how much is left, as a bar of oil; under half, signs show him the kegs **(t)**. Its light is the server's: it shows the thief, feeds
+  his gauge and gives the guard away. The thief puts out a standing lamp with F held for 2 s, never one in a hand. The guard learns of it when he sees it.
+* **The crossbow** (thief; `Bolt.lua`): right mouse holds it up, and then he walks at most and has no blackjack; left mouse shoots. Water bolts only, no weapon of his wounds.
+  Four a round until there is a shop, 2.5 s between two, 32 m/s and a slight fall as in the game for one; spent is spent. The water puts out flames within 0.6 m **(t)**: torches,
+  hearths, candles. Not electric lamps, and not the chandelier: it is one light, and the guard could never light it again **(t)**. On the guard it is a wet splash and nothing
+  else, but it puts his lamp out, in his hand or standing (`bolt_lamp`, a proposal behind one switch). Shot 3, splash 3.5, loading 1 **(t)**. The server decides the flight; the shooter sees his bolt at once.
 * **The gauge** (thief): a coil in a glass bulb in a brass case, dim red in the half-dark, then orange, then yellow-white, and the light fills the
   glass and the whole inside of the case. It warms up in a twentieth of a second and cools in a tenth. Its scale is logarithmic, from the black to
   40 times it (one place in twenty has more). Out, he is drawn exactly black on any screen: a dark shape at most, against something lighter. It
@@ -149,6 +163,9 @@ report: goes to single player: yes, no, or to be decided.
 | The soft dark, characters black in it | `Environment.BlackFloor`, `Mesh.Blackness`, `Pvp/Light.lua` | duel only (off) |
 | Haze, furniture, props of the nine rooms | `DUEL_*` in `Tools/BuildDemoProject.py`, PropGen's `duel` | duel only (its maps have their own) |
 | Putting out and lighting fires and candles by hand | `Pvp/Light.lua` | duel only |
+| Where a shot is aimed from, `ShoulderCamera.aim` | `Shared/ShoulderCamera.lua` | shared (the camera used it already) |
+| The guard's lamp that burns oil and takes a hand; kegs of oil | `Pvp/Hands.lua`, `Pvp/Lamp.lua` | **to be decided** (its guards' lanterns never run out) |
+| The thief's four water bolts and a walk while aiming | `Pvp/Hands.lua`, `Pvp/Bolt.lua` | duel only (it has its own crossbow and shop) |
 | Hearing over the network, the guard's louder boots, doors over the network, rules, bots | `Pvp/` | duel only |
 
 ## How it works
@@ -165,6 +182,9 @@ report: goes to single player: yes, no, or to be decided.
 * **Prediction** (`Scripts/Pvp/Client.lua`). A client moves its own character at once. When a snapshot shows the server got
   somewhere else, the client takes the server's state, plays the inputs sent since over it, and eases the picture there.
   Places are kept on a grid of 1/4096 m (`Move.lua`): a millionth of a metre between the two ends became centimetres at a wall's corner.
+* **Hands** are predicted and replayed like the movement (`Hands.step`, from a state and an input alone): a lamp set down or a bolt shot is on his own screen in
+  that frame. Oil and flames are the server's. The thief is told of the lamp only when he could see it or what it lights, and never how much oil is in it; the guard is never told of the bolts left.
+  A bolt in the air is sent to the guard when he could see it. His own shot and splash the thief hears from his own client.
 * **Interpolation.** The rival is drawn 0.1 s in the past, between two snapshots that have arrived.
 * **Blows** (`Server:judge`). Every input says which moment of the rival was on the screen when it was made. The server keeps
   both players' last places itself and looks that moment up, never further back than the rule; a client can pick the moment
@@ -306,6 +326,10 @@ snapshots.
   guard faces and who reaches a place first, and knows from the start where all the loot lies. He walks softly after a sound, crouches in
   the dark when steps are close, and puts out a torch beside what he is after. *Less:* he smashes no lamps, uses no switches, and chooses
   no route for its shade or floor.
+* With the lamp: he carries it lit, sets it down 3.2 m from the thief, fetches it when nothing calls him elsewhere, lights it when it is out and fills it under 30%.
+  With the crossbow: the thief shoots the flame beside what he is after when he has a line of 2.5 to 11 m, and from the dark the guard's lamp, at most every 7 s; a standing lamp near his way he puts out by hand.
+* Two tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, and `bot_thief=snuff`, a thief who
+  first puts out every flame he can get at.
 * Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard
   looks behind a door that stands otherwise than he knew. Neither leans nor jumps.
 * Neither uses a rival who is only sent: near by he must be lit (`Keys.shows`), as on a person's screen.

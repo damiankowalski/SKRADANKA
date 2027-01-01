@@ -27,6 +27,7 @@ end
 function Move.eye(state) return state.position + vec3(0, state.height - Lean.EYE, 0) + Move.aside(state) end
 
 function Move.speed(role, buttons, crouched)
+    if role == "thief" and buttons & Protocol.AIM ~= 0 then buttons = buttons & ~(Protocol.RUN | Protocol.SPRINT) end -- the crossbow up
     local speed = Rules.walk_speed
     if crouched or buttons & Protocol.CROUCH ~= 0 then
         speed = Rules.crouch_speed

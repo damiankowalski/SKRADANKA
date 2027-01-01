@@ -7,7 +7,7 @@ local Controls = {}
 Controls.__index = Controls
 
 function Controls.new(source)
-    return setmetatable({ source = source, crouch = false, strike = false, use = false, jump = false }, Controls)
+    return setmetatable({ source = source, crouch = false, strike = false, use = false, jump = false, lamp = false }, Controls)
 end
 
 -- Every frame.
@@ -20,6 +20,7 @@ function Controls:read()
     if self.source.key_pressed("C") then self.crouch = not self.crouch end -- down, and again up
     if self.source.mouse_pressed("Left") then self.strike = true end
     if self.source.key_pressed("F") then self.use = true end
+    if self.source.key_pressed("G") then self.lamp = true end
     if self.source.key_pressed("Space") then self.jump = true end
 end
 
@@ -43,7 +44,9 @@ function Controls:take()
     add(key("Q"), Protocol.LEAN_LEFT)
     add(key("E"), Protocol.LEAN_RIGHT)
     add(self.jump, Protocol.JUMP)
-    self.strike, self.use, self.jump = false, false, false
+    add(self.source.mouse_button("Right"), Protocol.AIM)
+    add(self.lamp or key("G"), Protocol.LAMP)
+    self.strike, self.use, self.jump, self.lamp = false, false, false, false
     return buttons
 end
 
