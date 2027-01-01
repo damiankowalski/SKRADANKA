@@ -13,6 +13,7 @@
 -- The "Lock" child marks where the lock is: the lockpicking bar stands there on the screen.
 
 local DoorLeaf = require("Scripts/Shared/DoorLeaf")
+local Lock = require("Scripts/Shared/Lock")
 local Noises = require("Scripts/AI/Noises")
 local Mission = require("Scripts/Mission/Mission")
 
@@ -37,7 +38,7 @@ local Door = {
         locked = false,
         key = "",             -- Mission item that unlocks it ("CellarKey"); empty: no key, only picking
         key_label = "key",
-        pins = 6,             -- letters to press when picking the lock
+        pins = Lock.PINS,     -- letters to press when picking the lock
         npc_reach = 1.7,      -- an NPC this close (and walking) gets the door opened
         close_delay = 1.5,    -- seconds with nobody near before an NPC's door swings shut
         jam_time = 6.0,       -- an NPC's door that someone stays by without passing is shut after this

@@ -96,6 +96,17 @@ def keys(*steps):
     return out
 
 
+# At the cellar's lock: the picking begun; the right letter pressed (of `n`, one after the other).
+AT_LOCK = """local p = scene.find('Player') p:set_position(vec3(-10.25, 0.1, -12.9)) return true"""
+PICK = """local p = scene.find('Player') lock = scene.find('CellarDoor'):script() lock:on_use(p) return lock.picking ~= nil"""
+RIGHT = "local k = lock.picking k:press(k:current()) return true"
+WRONG = "local k = lock.picking k:press(k:current() == 'W' and 'A' or 'W') return true"
+
+
+def lua(code):
+    return [{"expect": code, "message": "at the lock"}]
+
+
 # name: (scene, game values, steps, the most frames)
 RUNS = {
     "moves": ("Scenes/Stealth.pscene", "", keys(
@@ -108,6 +119,9 @@ RUNS = {
     "hands": ("Scenes/Stealth.pscene", "", keys(
         0.5, (800, 450), "V", 0.7, ("MouseRight", 0.5), "MouseRight+MouseLeft", 3.0, "2", ("MouseRight+W", 1.0), "MouseRight+MouseLeft", 0.3, "Space",
         2.0, "F1", "F", 0.5, ("W+LeftShift", 2.0), "F", 0.5, "G", 1.0), 2400),
+    "locks": ("Scenes/Stealth.pscene", "", keys(0.3) + lua(AT_LOCK) + keys(0.5) + lua(PICK) + keys(0.3, "W", 0.2, "A", 0.2, "S", 0.2, "D", 0.2, (1100, 420), 0.4)
+              + (lua(RIGHT) + keys(0.2)) * 2 + lua(WRONG) + keys(0.2, (200, 500), 0.4, "F", 0.5) + lua(PICK) + (keys(0.2) + lua(RIGHT)) * 6
+              + keys(1.5, ("W", 1.0)), 2400),
     "route": ("Scenes/Stealth.pscene", "playtest=Playtest/Stealth/DarkHall", [{"wait": 170}], 12000),
     "doors": ("Scenes/MayorsManor.pscene", "playtest=Playtest/MayorsManor/BackStairs", [{"wait": 100}], 6000),
 }

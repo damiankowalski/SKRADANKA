@@ -143,6 +143,7 @@ of the balance and the network stay apart.
   about 15 cm ahead), a stop or a turn (8 degrees: 10 cm) lasts a fraction of a second and is not in it.
 * `Scripts/LightGem.lua` draws the light gauge of both, each in its own style; how much light means how much glow stays apart.
 * `DoorLeaf.lua`: how a door's leaf swings. `Scripts/World/Door.lua` keeps the game for one's locks, keys and household.
+* `Lock.lua`: where on a door a lock is picked and the bar that stands there. `Scripts/World/Lockpick.lua` keeps the game for one's letters.
 
 Whoever moves code there, or changes it, runs `python3 Tools/Playtest/same.py --against <commit>`: it plays recorded input in the game for one with
 the scripts of that commit and with today's, and compares every frame to the last digit (the thief, the camera, doors, clips, sounds, the HUD).
