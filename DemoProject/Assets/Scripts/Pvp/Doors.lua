@@ -1,5 +1,5 @@
 -- The duel's doors as both ends know them (docs/Multiplayer.md, "Doors"). The leaf is the one of the game for one
--- (Scripts/Shared/DoorLeaf.lua); no locks yet, and nobody opens them but the two players.
+-- (Scripts/Shared/DoorLeaf.lua), the locks are Locks.lua's, and nobody opens them but the two players.
 --
 -- How all of them stand is one string, a byte for each: how far it has swung, in ticks (-FULL..FULL, 0 shut), and where it is
 -- going (-1, 0, 1). Whole numbers, so that the server and the client that replays its inputs come to the same. The functions
@@ -47,12 +47,15 @@ function Doors.new()
     for i = 1, Doors.MOST do
         local entity = scene.find("Door" .. i)
         if not entity then break end
-        local panel = nil
-        for _, child in ipairs(entity:children()) do if child:get_name() == "Panel" then panel = child end end
+        local panel, lock = nil, nil
+        for _, child in ipairs(entity:children()) do
+            if child:get_name() == "Panel" then panel = child end
+            if child:get_name() == "Lock" then lock = child:get_position() end
+        end
         if not panel then error("Door" .. i .. " has no panel") end
         local width = panel:get_scale().x + 0.02 -- as Tools/BuildDemoProject.py makes it
         local leaf = DoorLeaf.new(entity, width, DoorLeaf.OPEN_ANGLE, DoorLeaf.SWING_SPEED)
-        self.list[i] = { entity = entity, panel = panel, leaf = leaf, width = width, hinge = entity:get_position(), centre = leaf:center(),
+        self.list[i] = { entity = entity, panel = panel, leaf = leaf, lock = lock or leaf:center() + vec3(0, 1, 0), width = width, hinge = entity:get_position(), centre = leaf:center(),
             along = leaf:along(), facing = leaf:facing(), swing = 0 }
     end
     self.all_shut = Doors.shut(#self.list)

@@ -153,11 +153,12 @@ namespace {
 			end
 		end
 		-- The guard is peer 1, the thief peer 2; the first round has begun with targets 1 and 2 ordered.
-		-- Hands are empty but where a test is about the guard's lamp or the thief's crossbow.
-		local function match(order, hands)
+		-- Hands are empty but where a test is about the guard's lamp or the thief's crossbow, and no door is locked but where it is about that.
+		local function match(order, hands, locks)
 			sent, seq = {}, 0
 			R.guard_lamp = hands ~= nil
 			game.set('bolts', hands and 4 or 0)
+			game.set('locks', locks or 0)
 			s = Server.new(d.world, function(peer, data) sent[#sent + 1] = { peer = peer, data = data } end)
 			for id, role in ipairs({ 'guard', 'thief' }) do
 				s.peers[id] = { id = id, bad = 0, age = 0 }
@@ -403,6 +404,16 @@ TEST_SUITE("Net")
 			local mine = P.decode_snapshot(P.snapshot(s))
 			assert(mine.own.hands.at == s.own.hands.at and not mine.own.hands.lamp and mine.own.hands.spent and mine.own.hands.bolts == nil)
 			assert(math.abs(mine.lamp.fuel - 0.75) < 0.001 and not mine.lamp.held)
+			-- The doors he knows to be locked; the guard's key.
+			s.locks, s.own.turn = 41, { door = 6, left = 29, opens = true }
+			mine = P.decode_snapshot(P.snapshot(s)).own
+			assert(mine.locks == 41 and mine.turn.door == 6 and mine.turn.left == 29 and mine.turn.opens)
+			s.own.turn.opens = false
+			assert(not P.decode_snapshot(P.snapshot(s)).own.turn.opens)
+			s.own.turn = { door = 7, left = 1 }
+			assert(P.decode_snapshot(P.snapshot(s)) == nil, 'there is no seventh door')
+			s.own.turn = nil
+			assert(P.decode_snapshot(P.snapshot(s)).own.turn == nil)
 			s.own.hands = { lamp = true, lay = 17, spent = false }
 			s.lamp.held = true
 			mine = P.decode_snapshot(P.snapshot(s))
@@ -1150,7 +1161,7 @@ TEST_SUITE("Net")
 					assert((tip.z - c.z) * side < -1, 'it opens towards him')
 					use(34) assert(math.abs(swing()) == 35) use(1)
 					assert(math.abs(swing()) == 36 and s.players[role].spent, 'not open in 0.6 s')
-					assert(d.world:clear(from, beyond) and heard('doorOpen', role == 'guard' and 1 or 2) == 0, 'he is told of his own creak')
+					assert(d.world:clear(from, beyond) and heard('doorOpen', role == 'guard' and 1 or 2) == (role == 'guard' and 0 or 1), 'the guard made his own creak; the thief is told that it opens')
 					use(100)
 					assert(goes() ~= 0, 'F held works it again and again')
 					ticks(60, role == 'guard' and P.FORWARD or 0, role == 'thief' and P.FORWARD or 0)
@@ -1984,6 +1995,334 @@ TEST_SUITE("Net")
 		CHECK(server.Errors() == "");
 		CHECK(guard.Errors() == "");
 		CHECK(thief.Errors() == "");
+	}
+
+	TEST_CASE("Locks: a locked door is found by trying it, and four seconds of picking open it, begun again when he lets go, and heard near by")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Doors, D = require('Scripts/Pvp/Doors'), d.world.doors
+			match(3, nil, 6)
+			local guard, thief, door = s.players.guard, s.players.thief, D.list[2] -- between the hall and the courtyard
+			local function at(role, out) put(role, door.centre.x + door.facing.x * out, door.centre.z + door.facing.z * out) end
+			assert(s.locks == 63 and guard.locks == 63 and thief.locks == 0, 'only the guard knows')
+			at('thief', 1) put('guard', 20, 10) ticks(8)
+			assert(last(2).own.locks == 0, 'standing by it tells him nothing')
+			-- Tried: it stays shut, it is heard, and he knows. Held on, that press does no more.
+			ticks(300, 0, P.USE)
+			assert(s.doors == D.all_shut and s.locks == 63 and thief.locks == 2 and thief.working == 0 and heard('locked', 2) == 1 and heard('doorOpen', 2) == 0)
+			assert(last(2).own.locks == 2 and last(1).own.locks == 63)
+			-- Held again he picks it, standing, whatever else he presses; let go of, it is begun again.
+			ticks(1) local from = thief.state.position
+			ticks(230, 0, P.USE | P.FORWARD) assert(thief.working > 200 and thief.state.position:distance(from) < 0.02 and s.locks == 63 and last(2).working > 200)
+			assert(heard('pick', 2) == 5, heard('pick', 2))
+			ticks(1) ticks(1) assert(thief.working == 0)
+			ticks(230, 0, P.USE) assert(s.locks == 63)
+			assert(s:pose('thief') == 'stashing', 'whoever sees him sees him at it')
+			ticks(12, 0, P.USE)
+			assert(s.locks == 61 and thief.locks == 0 and heard('key', 2) == 1 and heard('doorOpen', 2) == 1, 'the last pin opens it')
+			local swing, target = Doors.at(s.doors, 2) assert(target == -1, 'away from him')
+			-- Nobody far away hears any of it, and the guard is not told: it is still locked for him.
+			assert(heard('pick', 1) == 0 and heard('locked', 1) == 0 and heard('key', 1) == 0 and guard.locks == 63 and last(1).own.locks == 63)
+			-- Shut, it is not locked again: that is the trace.
+			ticks(60) ticks(1, 0, P.USE) ticks(60) assert(s.doors == D.all_shut and s.locks == 61)
+			ticks(1, 0, P.USE) ticks(40) assert(Doors.at(s.doors, 2) ~= 0, 'and opens at once')
+
+			-- Near by the guard hears the pick through the door, and a wound or the guard's opening it ends the picking.
+			match(3, nil, 6) guard, thief = s.players.guard, s.players.thief
+			at('thief', 0.7) at('guard', -0.9) thief.locks = 2 ticks(1)
+			ticks(100, 0, P.USE) assert(heard('pick', 1) == 2, heard('pick', 1))
+			s:apply_sword(guard, thief, nil) assert(thief.working == 0) guard.effects.stop_until = 0 ticks(1, 0, P.USE) assert(thief.working == 1, 'a wound: from the beginning')
+			ticks(1, P.USE, P.USE) ticks(1, 0, P.USE) assert(guard.state.turn and heard('key', 2) == 1, 'he hears the key')
+			ticks(32, 0, P.USE) assert(Doors.at(s.doors, 2) ~= 0 and thief.working == 0 and s.locks == 61 and thief.locks == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Locks: the guard's key takes half a second either way, is heard, and finds no bolt where the thief has been")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Doors, D = require('Scripts/Pvp/Doors'), d.world.doors
+			match(3, true, 6)
+			local guard, thief, door = s.players.guard, s.players.thief, D.list[2]
+			local function at(role, out) put(role, door.centre.x + door.facing.x * out, door.centre.z + door.facing.z * out) end
+			at('guard', 1) put('thief', 20, 10) ticks(2)
+			-- F: unlocked and open, standing and without a blow meanwhile.
+			local from = guard.state.position
+			ticks(1, P.USE) assert(guard.state.turn and heard('key', 1) == 1 and last(1).own.turn)
+			ticks(28, P.USE | P.FORWARD | P.STRIKE) assert(guard.state.position:distance(from) < 0.02 and s.doors == D.all_shut and guard.state.hands.lay == 0)
+			ticks(4, P.USE) assert(s.locks == 61 and guard.locks == 61 and Doors.at(s.doors, 2) ~= 0 and not guard.state.turn and guard.state.hands.lamp, 'lamp in hand')
+			assert(heard('key', 2) == 0, 'far away nobody hears it')
+			-- R at an open door is nothing; shut, it locks it, and unlocks it again.
+			ticks(60) ticks(1, P.KEY) assert(not guard.state.turn)
+			ticks(1, P.USE) ticks(60) assert(s.doors == D.all_shut)
+			ticks(1, P.KEY) ticks(28, P.KEY) assert(s.locks == 61) ticks(3, P.KEY) assert(s.locks == 63 and guard.locks == 63 and s.doors == D.all_shut)
+			ticks(100, P.KEY) assert(s.locks == 63 and not guard.state.turn, 'a press is one turn')
+			ticks(1) ticks(1, P.KEY) ticks(40) assert(s.locks == 61)
+			ticks(1, P.USE) ticks(3) assert(Doors.at(s.doors, 2) ~= 0, 'an unlocked one opens at once')
+			ticks(60) ticks(1, P.USE) ticks(60)
+			-- Picked meanwhile: his key finds no bolt, it sounds so, and now he knows.
+			s.locks, guard.locks = 61, 63
+			ticks(1, P.KEY) assert(heard('keyLoose', 1) == 1) ticks(40) assert(s.locks == 61 and guard.locks == 61)
+			-- Out of his senses he lets the key be.
+			guard.locks, s.locks = 63, 63 ticks(1)
+			ticks(1, P.USE) ticks(5) guard.effects.stun_until = s.tick + 60 ticks(1) assert(not guard.state.turn) ticks(50) assert(s.locks == 63)
+			-- The thief has no key.
+			match(3, nil, 0) at('thief', 1) put('guard', 20, 10) ticks(2) ticks(60, 0, P.KEY) assert(s.locks == 0)
+			-- A door the thief knew to be locked, unlocked since: he finds that out with the next press. One he sees open is not locked.
+			s.players.thief.locks = 2 ticks(1, 0, P.USE) ticks(3) assert(Doors.at(s.doors, 2) ~= 0 and s.players.thief.locks == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Locks: as many as the rule says, drawn for the match and the same in both rounds, and the thief is told of none")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local drawn = {}
+			for i = 1, 40 do
+				match(3, nil, 3)
+				local first = s.locks
+				assert(P.count(first, 6) == 3)
+				drawn[first] = true
+				s.locks = 0
+				local seat = s.players.thief.seat
+				s:start_round()
+				assert(s.locks == first and s.players.guard.locks == first and s.players.thief.locks == 0 and s.players.thief.seat ~= seat)
+			end
+			local count = 0
+			for _ in pairs(drawn) do count = count + 1 end
+			assert(count > 8, 'always the same ones')
+			-- To the byte: the thief is told the same whichever doors are locked, wherever he stands.
+			match(3, nil, 3) put('guard', -20, -14) ticks(8)
+			for i, door in ipairs(d.world.doors.list) do
+				put('thief', door.centre.x + door.facing.x, door.centre.z + door.facing.z)
+				local told = {}
+				for _, locks in ipairs({ 0, 63, 21 }) do
+					s.locks = locks
+					s.players.thief.ack = 7
+					local was, tick = sent, s.tick
+					sent = {} s:send_snapshots()
+					told[#told + 1] = kinds('snapshot', 2)[1]
+					sent = was
+				end
+				assert(told[1] == told[2] and told[2] == told[3], 'door ' .. i)
+			end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Locks: whichever doors the guard locks, every target, stash and exit keeps a way without a door")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		const std::string ways = duel.Lua(std::string(BoutLua) + R"(
+			match()
+			local W, D = d.world, d.world.doors
+			-- The doorways between the rooms, by the scene: open ones have nothing in them with every leaf shut.
+			D:pose(D.all_shut)
+			local open, doors = {}, {}
+			for _, doorway in ipairs(W.doorways) do
+				local middle, across = vec3(doorway.position.x, 1.2, doorway.position.z), doorway.entity:forward()
+				local a, b = W:room_of(middle + across), W:room_of(middle - across)
+				assert(a ~= b, 'a doorway leads from a room to itself')
+				local number = nil
+				for i, door in ipairs(D.list) do if vec3(door.centre.x, 1.2, door.centre.z):distance(middle) < 0.5 then number = i end end
+				assert(W:clear(middle + across * 0.5, middle - across * 0.5) == (number == nil), 'a doorway is not what it seems: ' .. tostring(middle) .. ' door ' .. tostring(number))
+				if number then doors[number] = { a, b } else open[#open + 1] = { a, b } end
+			end
+			assert(#doors == P.DOORS, #doors)
+			local places = { W:room_of(W.spawns.thief.position), W:room_of(W.spawns.guard.position) }
+			for _, list in ipairs({ W.targets, W.stashes, W.exits, W.spots }) do for _, place in ipairs(list) do places[#places + 1] = W:room_of(place.position) end end
+			local function reached(from, ways)
+				local seen, again = { [from] = true }, true
+				while again do
+					again = false
+					for _, w in ipairs(ways) do
+						if (seen[w[1]] or seen[w[2]]) and not (seen[w[1]] and seen[w[2]]) then seen[w[1]], seen[w[2]], again = true, true, true end
+					end
+				end
+				return seen
+			end
+			local sets = 0
+			for locked = 0, 63 do
+				local ways = {}
+				for _, w in ipairs(open) do ways[#ways + 1] = w end
+				for i, w in ipairs(doors) do if locked & 1 << (i - 1) == 0 then ways[#ways + 1] = w end end
+				local seen = reached(places[1], ways)
+				for _, room in ipairs(places) do assert(seen[room], 'room ' .. room .. ' is cut off by the locks ' .. locked) end
+				sets = sets + 1
+			end
+			-- How many ways in each target's room has with everything locked, and with nothing.
+			local told = {}
+			for i, target in ipairs(W.targets) do
+				local room, without, with = W:room_of(target.position), 0, 0
+				for _, w in ipairs(open) do if w[1] == room or w[2] == room then without = without + 1 end end
+				for _, w in ipairs(doors) do if w[1] == room or w[2] == room then with = with + 1 end end
+				told[i] = string.format('target %d: %d open, %d with a door', i, without, with)
+			end
+			return sets .. ' sets; ' .. table.concat(told, '; '))");
+		MESSAGE(ways);
+		CHECK(ways.find("64 sets") != std::string::npos);
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Locks are predicted: the key turns at once at 60 and 120 ms, nothing is put right, and a locked door never moves on the thief's screen")
+	{
+		float ping = 60.0f;
+		SUBCASE("60 ms") {}
+		SUBCASE("120 ms") { ping = 120.0f; }
+		DemoProjectLoaded project;
+		NetConditions conditions;
+		conditions.PingMs = ping;
+		std::string error;
+		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 4, error);
+		REQUIRE_MESSAGE(session, error);
+		DuelScene server(session, { { "round_time", 120.0 }, { "locks", 6.0 } });
+		DuelScene guard(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("guard", "Dummy", 1.0));
+		DuelScene thief(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), conditions, error), BotValues("thief", "Dummy", 2.0));
+		const std::string client = std::string(DuelLua) + "local c = d.client ";
+		Clock::time_point next = Clock::now();
+		auto frame = [&] {
+			server.Step();
+			guard.Step();
+			thief.Step();
+			next += std::chrono::microseconds(16667);
+			std::this_thread::sleep_until(next);
+		};
+		for (int i = 0; i < 900 && guard.Lua(client + "return c.snapshot ~= nil and c.snapshot.phase == 'playing' and not c:is_frozen(c.seq)") != "true"; i++)
+			frame();
+		for (DuelScene* one : { &guard, &thief })
+			one->Lua(client + "local k = c.controls.source k.think = function() k.stand() end return true");
+		server.Lua(std::string(DuelLua) + R"(
+			local Move, D = require('Scripts/Pvp/Move'), d.world.doors.list
+			d.server.players.guard.state = Move.spawn(D[2].centre + vec3(0, 0, 1.2), 0)
+			d.server.players.thief.state = Move.spawn(D[4].centre + vec3(0, 0, 1.0), 0)
+			return true)");
+		for (int i = 0; i < 90; i++)
+			frame();
+		const char* begin = "c.yaw, c.pitch, corrected, began = 0, -10, c.stats.corrections, c.seq local k = c.controls.source local Doors = require('Scripts/Pvp/Doors') ";
+		// Unlocks and opens, goes through and back, shuts, locks, unlocks, locks; running into the leaf and pressing on all the while.
+		guard.Lua(client + begin + R"(
+			slowest, turns = 0, 0
+			k.think = function(view)
+				local t = c.seq - began
+				k.held = {}
+				if t == 5 or t == 190 then k.press('F') end
+				if t == 250 or t == 300 or t == 350 then k.press('R') end
+				if t == 5 or t == 250 or t == 300 or t == 350 then pressed = c.seq end
+				if pressed and view.own.turn then slowest, pressed, turns = math.max(slowest, c.seq - pressed), nil, turns + 1 end
+				if t > 8 and t < 95 then k.held.W = true elseif t > 110 and t < 175 then k.held.S = true elseif t > 252 and t < 270 then k.held.D = true end
+			end
+			return true)");
+		// Tries the door, picks it, runs at it meanwhile, goes through, comes back, shuts it and opens it again.
+		thief.Lua(client + begin + R"(
+			moved, opened, asked = 0, nil, nil
+			k.think = function(view)
+				local t = c.seq - began
+				k.held = {}
+				if t == 5 then k.press('F') end
+				if t > 30 and not opened then k.held.F, k.held.W = true, t > 60 end
+				if t < 200 and view.doors:byte(4) ~= d.world.doors.all_shut:byte(4) then moved = moved + 1 end
+				if t > 200 and not opened and view.doors:byte(4) ~= d.world.doors.all_shut:byte(4) then opened = t end
+				if opened then
+					local u = t - opened
+					if u > 45 and u < 100 then k.held.W = true elseif u > 110 and u < 180 then k.held.S = true end
+					if u == 190 then k.press('F') end
+					if u == 260 then k.press('F') asked = c.seq end
+					if asked and not waited and view.doors:byte(4) ~= d.world.doors.all_shut:byte(4) then waited = c.seq - asked end
+				end
+			end
+			return true)");
+		server.Lua(std::string(DuelLua) + "starved = { guard = d.server.players.guard.starved, thief = d.server.players.thief.starved } return true");
+		for (int i = 0; i < 660; i++)
+			frame();
+		const std::string guardWrong = guard.Lua(client + "return c.stats.corrections - corrected"), thiefWrong = thief.Lua(client + "return c.stats.corrections - corrected");
+		const int guardLate = std::stoi(server.Lua(std::string(DuelLua) + "return d.server.players.guard.starved - starved.guard"));
+		const int thiefLate = std::stoi(server.Lua(std::string(DuelLua) + "return d.server.players.thief.starved - starved.thief"));
+		MESSAGE(ping << " ms: the guard " << guardWrong << " corrections (" << guardLate << " inputs late), his key turns " << guard.Lua(client + "return slowest")
+					 << " ticks after the press; the thief " << thiefWrong << " corrections (" << thiefLate << " late), largest " << thief.Lua(client + "return c.stats.max_error")
+					 << " m, picked after " << thief.Lua(client + "return tostring(opened)") << " ticks, an unlocked door answers after "
+					 << thief.Lua(client + "return tostring(waited)") << " ticks");
+		CHECK(std::stoi(guardWrong) <= guardLate);
+		CHECK(guard.Lua(client + "return turns == 4 and slowest <= 1") == "true");
+		CHECK(std::stoi(thiefWrong) <= thiefLate + 3); // when the picking ends and when a door opens is the server's word
+		CHECK(thief.Lua(client + "return c.stats.max_error < 0.5") == "true");
+		CHECK(thief.Lua(client + "return moved == 0 and opened ~= nil and waited ~= nil and waited > 1 and waited <= 14") == "true");
+		CHECK(server.Lua(std::string(DuelLua) + "return d.server.locks & 2 ~= 0 and d.server.locks & 8 == 0") == "true");
+		CHECK(guard.Lua(client + "return c.state.locks == 63") == "true"); // he is not told that the thief has picked one
+		CHECK(server.Errors() == "");
+		CHECK(guard.Errors() == "");
+		CHECK(thief.Errors() == "");
+	}
+
+	TEST_CASE("Locks: the bots unlock, pick, go round and lock again")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Doors, Keys, D = require('Scripts/Pvp/Doors'), require('Scripts/Pvp/Bots/Keys'), d.world.doors
+			local Controls = require('Scripts/Pvp/Controls')
+			local function walk(role, keys, to, pace, most, done)
+				local controls = Controls.new(keys)
+				for i = 1, most do
+					local p = s.players[role]
+					local view = { role = role, own = p.state, doors = p.doors, knows = s:knows(p), phase = 'playing', tick = i, pause = p.pause, lights = p.lights, broken = p.broken,
+						heard = {}, world = d.world, private = role == 'thief' and s.thief or nil, gone = s.gone, loot = s.loot, time_left = s.time_left }
+					p.state.spent = p.spent -- as the client's state says it
+					keys.walk(view, to, pace)
+					controls:frame()
+					local dx = keys.mouse_delta()
+					p.state.yaw = R.units(R.degrees(p.state.yaw) - dx * 0.12) % R.UNITS
+					local buttons = controls:take()
+					ticks(1, role == 'guard' and buttons or 0, role == 'thief' and buttons or 0)
+					if p.state.position:distance(to) < 0.6 and (not done or done()) then return i end
+				end
+				return nil
+			end
+			for i, door in ipairs(D.list) do
+				for _, side in ipairs({ 1, -1 }) do
+					-- Each through every locked door, when that is the short way.
+					for _, role in ipairs({ 'guard', 'thief' }) do
+						match(3, nil, 6) s.loot = {}
+						put('guard', 0, -13.5, 0) put('thief', 0, 13.5, 0)
+						local from, to = Keys.floor(door.centre + door.facing * (side * 2)), Keys.floor(door.centre - door.facing * (side * 2))
+						put(role, from.x, from.z, 45 * i)
+						local keys = Keys.new(i)
+						local took = walk(role, keys, to, 'run', 1500)
+						assert(took, role .. ' does not get through the locked door ' .. i .. ' from side ' .. side .. ': ' .. tostring(s.players[role].state.position))
+						if role == 'guard' then assert(took < 300 and s.door_by[i].role == 'guard') end
+					end
+					-- A thief in a hurry goes round one he knows, and gets there.
+					match(3, nil, 6) s.loot = {}
+					local from, to = Keys.floor(door.centre + door.facing * (side * 2)), Keys.floor(door.centre - door.facing * (side * 2))
+					put('guard', 0, 0, 0) put('thief', from.x, from.z, 0)
+					s.players.thief.locks = 63
+					assert(walk('thief', Keys.new(i), to, true, 2400), 'he finds no way round door ' .. i)
+					assert(s.locks == 63 and s.doors == D.all_shut, 'he picked it after all')
+				end
+			end
+			-- The guard locks again what he unlocked, and only that; one who locks everything locks the rest too.
+			for _, case in ipairs({ { 6, nil, 63 }, { 0, nil, 0 }, { 0, 'all', 2 } }) do
+				match(3, nil, case[1]) s.loot = {}
+				local c = D.list[2].centre
+				put('guard', c.x, c.z + 2, 0) put('thief', 0, 13.5, 0)
+				local keys = Keys.new(3)
+				keys.locks = case[2]
+				assert(walk('guard', keys, Keys.floor(vec3(c.x, 0, c.z - 6)), false, 900), 'he does not get there')
+				assert(s.doors == D.all_shut and s.locks == case[3], 'locks ' .. s.locks .. ', not ' .. case[3])
+			end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
 	}
 
 	TEST_CASE("The fires in the hearths and the candles are lights like the torches, and one rule turns them all off")

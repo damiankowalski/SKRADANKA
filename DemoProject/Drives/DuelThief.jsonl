@@ -67,8 +67,18 @@
 {"expect": "hands() client.yaw = 90 return swing() == 0"}
 {"wait": 0.4}
 {"screenshot": "out/duel/drive/thief-5a-shut.png"}
+{"expect": "return client.state.locks == 0", "message": "nothing says that it is locked"}
 {"press": "F"}
-{"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "F opens it, away from him"}
+{"until": "return client.state.locks == 16 and client.snapshot.own.locks == 16", "seconds": 2, "message": "F tries it: locked"}
+{"expect": "return swing() == 0", "message": "and it has not moved"}
+{"wait": 0.3}
+{"hold": "F", "seconds": 2.5}
+{"screenshot": "out/duel/drive/thief-5a1-picking.png"}
+{"expect": "return client.snapshot.working > 120 and swing() == 0 or 'working ' .. client.snapshot.working", "message": "F held picks it"}
+{"wait": 0.5}
+{"expect": "return client.snapshot.working == 0 and client.state.locks == 16", "message": "let go of, it is for nothing"}
+{"hold": "F", "seconds": 4.3}
+{"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "four seconds open it, away from him"}
 {"wait": 0.4}
 {"screenshot": "out/duel/drive/thief-5b-open.png"}
 {"expect": "return Doors.at(client.snapshot.own.doors, 5) ~= 0", "message": "the server says so too"}

@@ -45,7 +45,7 @@ TICK = 1 / SECOND
 GAP = 0.25          # seconds without a record: the time between two rounds, not a movement
 SAME = 0.001        # metres: closer than this, client and server agree
 # Where they start in a drive, "x z yaw", so that a drive has little to walk.
-DRIVE_PLACES = {"guard": ",spawn_guard=-3.5 4 0", "thief": ",spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"}
+DRIVE_PLACES = {"guard": ",locks=6,spawn_guard=-3.5 4 0", "thief": ",locks=6,spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"}
 DRIVE_TIME = 180    # seconds a drive may take
 STARTUP_TIME = 60   # seconds a match may take on top of its round before it is given up
 
@@ -510,8 +510,8 @@ def main():
                       help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else chance draws them and nobody waits)")
     line.add_argument("--choose", action="store_true", help="the thief chooses what to steal, within 20 s (else chance draws it)")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
-    line.add_argument("--set", default="", help="values of the match for the server and the bots, a=1,b=2: lamp=0 (the guard has none), bolts=0, "
-                                                "bot_guard=camp, bot_thief=snuff (Scripts/Pvp/Bots/Player.lua)")
+    line.add_argument("--set", default="", help="values of the match for the server and the bots, a=1,b=2: lamp=0 (the guard has none), bolts=0, locks=0 (none at first), "
+                                                "bot_guard=camp, bot_guard=lock, bot_thief=snuff (Scripts/Pvp/Bots/Player.lua)")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")
     one = commands.add_parser("play", parents=[line], help="you in a window against a bot")

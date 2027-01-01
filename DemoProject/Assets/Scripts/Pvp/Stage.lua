@@ -32,6 +32,10 @@ local SOUNDS = {
     shot = { { Noises.sounds.Bow.clip, 1.0 } },
     splash = { { Noises.bursts.Water, 1.0 } },
     reload = { { Noises.sounds.Reload.clip, 1.0 } },
+    pick = { { Noises.sounds.Pick.clip, 0.8 } },
+    key = { { Noises.sounds.Unlock.clip, 1.0 } },
+    keyLoose = { { Noises.sounds.PickSlip.clip, 1.0 } },               -- no key without a bolt yet
+    locked = { { "Audio/Generated/Impact_Wood_01.wav", 0.35 } },       -- a leaf that gives a little and holds
 }
 local DROPS, DROPS_LAST = 9, 0.45 -- of a bolt's water: how many, seconds
 for name, noise in pairs({ doorOpen = Noises.sounds.DoorOpen, doorShut = Noises.sounds.DoorShut }) do SOUNDS[name] = { { noise.clip, 1.0 } } end

@@ -4,6 +4,7 @@ local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
 local Lamp = require("Scripts/Pvp/Lamp")
 local Light = require("Scripts/Pvp/Light")
+local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -111,7 +112,7 @@ function World:door_for(position, state)
     return best, nearest
 end
 
--- The door that F would work: one that is nearer than anything else F does there. know: { doors, lights, broken, gone, loot,
+-- The door that F would work: one that is nearer than anything else F does there. know: { doors, locks (Locks.lua), lights, broken, gone, loot,
 -- private (the thief's), lamp (the guard's lamp: { at (where it stands, its foot; nil: in his hand), lit, fuel (0 to 1, the guard's
 -- alone) }; nil: he knows of none) }, as he knows them; both ends ask, and must agree.
 function World:door_first(position, role, know)
@@ -201,12 +202,14 @@ function World:light_for(position, role, lights, broken, lamp)
     return kind, best, nearest
 end
 
--- What he does with F or G held, standing still: "stash", "torch", "lamp", "fuel" (the guard fills his lamp) or "flint" (G: he lights
+-- What he does with F or G held, standing still: "pick" (the thief at a door he knows to be locked), "stash", "torch", "lamp", "fuel" (the guard fills his lamp) or "flint" (G: he lights
 -- it), and which. know: as for door_first; hands: his (Hands.lua). Both ends ask, and must agree (Move.how).
 local ENOUGH = 0.98 -- of the oil: no more goes in
 function World:held_for(position, role, buttons, know, hands)
     local lamp = role == "guard" and know.lamp
     if buttons & Protocol.USE ~= 0 then
+        local door = role == "thief" and (know.locks or 0) ~= 0 and self:door_first(position, role, know)
+        if door and Locks.known(know, door) then return "pick", door end
         local stash = role == "thief" and self:stash_for(position, know.private)
         if stash then return "stash", stash end
         local fuel = lamp and hands and hands.lamp and lamp.fuel < ENOUGH and self:fuel_for(position)
@@ -229,6 +232,17 @@ function World:thing_for(position, gone, loot, carried)
             local distance = place.position:distance(position)
             if distance < nearest and self:reaches(position, place) then best, nearest = i, distance end
         end
+    end
+    return best
+end
+
+-- Which room a point is in: the one whose walls are round it (two of its edges meet at a doorway; then either).
+function World:room_of(position)
+    local best, nearest = nil, math.huge
+    for i, room in ipairs(self.rooms) do
+        local offset = room.position - position
+        local far = math.max(math.abs(offset.x) / 7.25, math.abs(offset.z) / 5.25)
+        if far < nearest then best, nearest = i, far end
     end
     return best
 end

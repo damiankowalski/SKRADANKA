@@ -2,6 +2,7 @@
 -- things every bot does with them, turning the view and walking a path, and what it can see. A bot sets keys, never positions, so it is bound
 -- by the same speeds and the same network as a person; it turns no faster than TURN (a person's mouse has no such limit).
 local Doors = require("Scripts/Pvp/Doors")
+local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Rules = require("Scripts/Pvp/Rules")
 
@@ -12,6 +13,9 @@ local SENSITIVITY = 0.12 -- degrees a count (Client.lua)
 local CORNER = 0.35   -- metres: a path's corner counts as reached this close
 local AT_DOOR = 1.5   -- metres: this near to a shut door on his way he opens it
 local ROUND = 0.5     -- metres: how far from an open leaf's edge he goes round it
+local CLEAR = 1.75    -- metres from a doorway: there its leaf passes him
+local LOCKING = 200   -- ticks he gives himself to lock a door behind him
+local PICKING = 15    -- metres of another way that are as good as picking a lock
 local STUCK = 45      -- ticks of walking without getting anywhere before he tries another way
 
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
@@ -62,6 +66,65 @@ end
 local function crosses(a, b, c, d)
     local function side(p, q, r) return (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x) end
     return side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0
+end
+
+-- The way from one place to another, round the doors he knows to be locked where that is at most `longer` metres farther; else the
+-- shortest. Points to walk to, one after the other.
+local function way(view, from, to, longer)
+    local world, path = view.world, nav.path(from, to)
+    local points = path and path.points or { to }
+    local know, barred = view.knows, {}
+    for i = 1, #world.doors.list do if Locks.known(know, i) then barred[#barred + 1] = world.doors.list[i] end end
+    if view.role == "guard" or #barred == 0 then return points end
+    local function length(list)
+        local sum, at = 0, from
+        for _, point in ipairs(list) do sum, at = sum + at:distance(point), point end
+        return sum
+    end
+    local function meets(list)
+        local at = from
+        for _, point in ipairs(list) do
+            for _, door in ipairs(barred) do if crosses(at, point, door.hinge, door.hinge + door.along * door.width) then return true end end
+            at = point
+        end
+        return false
+    end
+    if not meets(points) then return points end
+    -- From doorway to doorway through the rooms, the barred ones left out (Dijkstra's, over a dozen of them).
+    local nodes = { { at = from, rooms = { world:room_of(from) }, far = 0 }, { at = to, rooms = { world:room_of(to) }, far = math.huge } }
+    for _, doorway in ipairs(world.doorways) do
+        local shut, floor = false, vec3(doorway.position.x, 0, doorway.position.z)
+        for _, door in ipairs(barred) do shut = shut or Keys.flat(door.centre - floor):length() < 0.5 end
+        local across = Keys.flat(doorway.entity:forward())
+        if not shut then nodes[#nodes + 1] = { at = floor, rooms = { world:room_of(floor + across), world:room_of(floor - across) }, far = math.huge } end
+    end
+    local function joined(a, b)
+        for _, x in ipairs(a.rooms) do for _, y in ipairs(b.rooms) do if x == y then return true end end end
+        return false
+    end
+    while true do
+        local best = nil
+        for _, node in ipairs(nodes) do if not node.done and node.far < (best and best.far or math.huge) then best = node end end
+        if not best or best == nodes[2] then break end
+        best.done = true
+        for _, node in ipairs(nodes) do
+            local far = best.far + best.at:distance(node.at)
+            if not node.done and far < node.far and joined(best, node) then node.far, node.before = far, best end
+        end
+    end
+    if nodes[2].far == math.huge then return points end
+    local stops, node = {}, nodes[2]
+    while node ~= nodes[1] do
+        table.insert(stops, 1, node.at)
+        node = node.before
+    end
+    local round, at = {}, from
+    for _, stop in ipairs(stops) do
+        local leg = nav.path(at, stop)
+        for _, point in ipairs(leg and leg.points or { stop }) do round[#round + 1] = point end
+        at = stop
+    end
+    return length(round) - length(points) <= longer and round or points
 end
 
 -- The bot's own random numbers (xorshift32), apart from math.random.
@@ -130,7 +193,14 @@ function Keys.new(seed)
             keys.stand()
             return true
         end
+        if keys.at_lock(view) then return false end
+        keys.hurries = sprint == true -- no time for a lock
         local corner = keys.past_doors(view, keys.corner(view, point, 60))
+        if keys.picks then
+            keys.picks = nil
+            keys.held = { F = not view.own.spent } -- the press that found it locked is let go of first
+            return false
+        end
         corner = keys.unstick(view, corner)
         keys.look(view, Keys.yaw_to(view.own.position, corner))
         keys.go(view, corner, sprint)
@@ -138,7 +208,45 @@ function Keys.new(seed)
     end
     -- Would F work a door here, and not what he is after? Then he has to go nearer to that.
     function keys.door_wins(view) return view.world:door_first(view.own.position, view.role, view.knows) ~= nil end
-    -- The doors on his way to a corner: a shut one he opens (F), round the leaf of an open one he goes. Behind him he shuts the one he
+    -- The guard's key once he has shut a door behind him: he waits until it has fallen shut, and turns it. keys.locks: nil, he locks again
+    -- what he unlocked; "all", he locks every door he passes. True: he is at it.
+    function keys.at_lock(view)
+        if view.role ~= "guard" then return false end
+        local position, know = view.own.position, view.knows
+        keys.key_wait = (keys.key_wait or 0) - 1
+        if view.own.turn then
+            keys.stand()
+            return true
+        end
+        if keys.locks == "all" and not keys.to_lock and not keys.opened then
+            local i = view.world:door_for(position, know.doors)
+            local door = i and view.world.doors.list[i]
+            local next = keys.path and keys.path[keys.path_index]
+            if i and Locks.shut(know.doors, i) and not Locks.known(know, i)
+                and not (next and crosses(position, next + (next - position) * 0.05, door.hinge, door.hinge + door.along * door.width)) then
+                keys.to_lock, keys.lock_until = i, view.tick + LOCKING
+            end
+        end
+        local i = keys.to_lock
+        if not i then return false end
+        local door = view.world.doors.list[i]
+        local offset = Keys.flat(position - door.centre)
+        if view.tick > keys.lock_until or Locks.known(know, i) or offset:length() > 3 then
+            keys.to_lock = nil
+            return false
+        end
+        keys.stand()
+        if not Locks.shut(know.doors, i) then
+            if offset:length() < CLEAR then keys.go(view, position + door.facing * (offset:dot(door.facing) > 0 and 1 or -1), false) end -- out of the leaf's way
+        elseif view.world:door_for(position, know.doors) ~= i then
+            keys.go(view, door.centre, false)
+        elseif keys.key_wait <= 0 then
+            keys.press("R")
+            keys.key_wait = 60
+        end
+        return true
+    end
+    -- The doors on his way to a corner: a shut one he opens (F; the thief picks it once he knows it is locked: keys.picks), round the leaf of an open one he goes. Behind him he shuts the one he
     -- opened, unless somebody he would rather watch is in sight. Returns where to go now.
     function keys.past_doors(view, corner)
         local position, doors = view.own.position, view.world.doors
@@ -156,10 +264,19 @@ function Keys.new(seed)
                 local jamb = door.hinge + door.along * door.width
                 local through = crosses(position, corner + (corner - position) * 0.05, door.hinge, jamb)
                 if through and target == 0 and offset:length() < AT_DOOR then
-                    if press(i) then keys.opened, keys.opened_side = i, offset:dot(door.facing) > 0 end
+                    local locked = Locks.known(view.knows, i)
+                    if locked and view.role == "thief" then
+                        keys.picks = not keys.hurries and view.world:door_first(position, view.role, view.knows) == i
+                        keys.opened, keys.opened_side = i, offset:dot(door.facing) > 0
+                    elseif press(i) then
+                        keys.opened, keys.opened_side, keys.unlocked = i, offset:dot(door.facing) > 0, locked
+                    end
                 elseif keys.opened == i and not through and target ~= 0 and (offset:dot(door.facing) > 0) ~= keys.opened_side
                     and offset:length() > 1.0 and (view.role == "thief" or not Keys.sees(view, 180)) then
-                    if press(i) then keys.opened = nil end
+                    if press(i) then
+                        keys.opened = nil
+                        if view.role == "guard" and (keys.locks == "all" or keys.unlocked) then keys.to_lock, keys.lock_until = i, view.tick + LOCKING end
+                    end
                 elseif swing ~= 0 then
                     local tip = doors:tip(i, swing)
                     local out = (tip - door.hinge):normalized()
@@ -202,9 +319,9 @@ function Keys.new(seed)
     -- The next corner on the way to a point (looked up again only every so often).
     function keys.corner(view, point, refresh)
         local position = view.own.position
-        if not keys.path or keys.path_age >= refresh or keys.path_to:distance(point) > 3 then
-            local path = nav.path(position, point)
-            keys.path = path and path.points or { point }
+        local locks = view.knows and view.knows.locks or 0
+        if not keys.path or keys.path_age >= refresh or keys.path_to:distance(point) > 3 or keys.path_locks ~= locks then
+            keys.path, keys.path_locks = way(view, position, point, keys.hurries and math.huge or PICKING), locks
             keys.path_age, keys.path_to, keys.path_index = 0, point, 1
         end
         keys.path_age = keys.path_age + 1

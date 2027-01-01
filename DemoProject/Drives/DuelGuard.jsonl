@@ -44,14 +44,20 @@
 {"until": "return there", "seconds": 20, "message": "to the courtyard's door"}
 {"expect": "hands() client.yaw = 0 return swing() == 0"}
 {"wait": 0.4}
+{"expect": "return client.state.locks == 63", "message": "he knows which are locked"}
 {"screenshot": "out/duel/drive/guard-2b-shut.png"}
 {"press": "F"}
+{"frames": 4}
+{"expect": "return client.state.turn ~= nil and swing() == 0", "message": "the key turns first"}
 {"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "F opens it, away from him"}
 {"wait": 0.4}
 {"screenshot": "out/duel/drive/guard-2c-open.png"}
 {"expect": "return Doors.at(client.snapshot.own.doors, 2) ~= 0", "message": "the server says so too"}
 {"press": "F"}
 {"until": "return swing() == 0", "seconds": 2, "message": "and shuts it"}
+{"expect": "return client.snapshot.own.locks == 61", "message": "unlocked as he left it"}
+{"press": "R"}
+{"until": "return client.state.locks == 63 and client.snapshot.own.locks == 63", "seconds": 2, "message": "R locks it"}
 {"expect": "return walk(start.x, start.z)"}
 {"until": "return there", "seconds": 20, "message": "back"}
 {"expect": "hands() local d = client.rival.position - client.state.position client.yaw = math.deg(math.atan(-d.x, -d.z)) return gap() > 2.3 and gap() < 3.7 or 'gap ' .. gap()"}

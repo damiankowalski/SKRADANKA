@@ -353,7 +353,7 @@ in the messages only when the character could see him; the fog of war of the gam
 Step 4: doors, leaning and jumping as in the game for one, from code both games use (`Scripts/Shared`, `docs/Multiplayer.md`, "Shared code";
 `Tools/Playtest/same.py` shows the game for one unchanged). Then the picture, level with the game for one: the map dressed in the manor's walls, joinery and
 furniture, softer and wider light, the moon at the windows, fires and candles to put out, laid tables, a lit chandelier and a thin haze, one number for how bright it is (`exposure` in `Rules.lua`), a light gauge that glows like a bulb, no waiting at a round's start in test play, rooms of different heights, no outline round one's own character. Then light as something to fight over (the owner, 2027-01-01): the guard's oil lamp, which takes the hand his sword needs
-and has to be filled, and the thief's crossbow with four water bolts. Next: locks and keys. Waiting for the owner: whether a bolt puts out the guard's lamp, whether the shared code goes to main, how it plays, and whether a blow is judged by what
+and has to be filled, and the thief's crossbow with four water bolts; then locks, which the guard turns with his keys and the thief picks. Waiting for the owner: whether a bolt puts out the guard's lamp, whether the shared code goes to main, how it plays, and whether a blow is judged by what
 the striker saw (provisionally yes, 0.2 s at most). Then a lobby and people playing over
 the internet.
 

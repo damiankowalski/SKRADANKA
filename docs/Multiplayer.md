@@ -25,13 +25,13 @@ trip (there and back, not one way), up to so many more each way, percent of data
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the guard: left mouse also sets his lamp down, F takes it up,
-F held fills it where there is oil, G puts it out and, held, lights it; the thief: right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
+F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
 for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
 `--jobs` runs several at once, three processes each. `--set` gives values to all of it, in every mode: `lamp=0` a guard without a lamp, `bolts=0`
-a thief without bolts, `bot_guard=camp` and `bot_thief=snuff` the one-sided tactics of "The bots". Records and the report go to `out/duel/<date-time>/`.
+a thief without bolts, `locks=0` no door locked at first (or any number to 6), `bot_guard=camp`, `bot_guard=lock` and `bot_thief=snuff` the one-sided tactics of "The bots". Records and the report go to `out/duel/<date-time>/`.
 
 By hand it is three programs:
 
@@ -109,10 +109,18 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   only once down. A landing makes 1 of noise for every m/s he fell and never less than the step he would have made (the guard 1 more), so
   hopping is no quieter than running. Tables (0.8 m) can be jumped on; the covers are 2.2 m, higher than a jump from a table.
 * **Doors** (F, for both; `Doors.lua`): six of the twelve doorways have one, every room keeps an open way in, all are shut when a round begins, and
-  none has a lock yet. The leaf is the main game's: it opens away from whoever opens it, in 0.6 s, and creaks (3) and falls shut (4) as there.
+  some are locked (below). The leaf is the main game's: it opens away from whoever opens it, in 0.6 s, and creaks (3) and falls shut (4) as there.
   Shut, it stops bodies, blows, eyes and light, and muffles sound. It pushes nobody: it waits while somebody stands in its way, so a door
   can be held shut, or open, with one's body **(t)**. For 0.3 s after one player worked it the other one's press does nothing **(t)**.
   F works a door when that is nearer than anything else F does there; F held on after it does nothing more.
+* **Locks** (`Locks.lua`; numbers in `Rules.lua`, all **(t)**): three of the six doors are locked when a round begins, drawn for the match and the same in both
+  rounds. The guard has the keys: F at a locked door turns the key for 0.5 s, standing, and opens it; R locks or unlocks a shut one in the same time,
+  whichever it is, also with the lamp in his hand. The thief has one pick, which never breaks: F held for 4 s, standing, opens the lock and the door; let go of, or at a wound, it is begun again.
+  The key is heard (3: 4 m in the open, less than half of that through the door), and so is each of five pins (3).
+* **Who knows of a lock.** The guard knows which doors are locked when a round begins. The thief learns it by trying a door (2), and nobody is told what the other one did: a door that was
+  picked stays unlocked till the guard locks it, and he finds that out when his key meets no bolt (a click, 2, in place of the key's sound). No alarm.
+* **No lock can close the map.** Every room keeps an open way in, so with all six locked every target, stash and exit can be reached without a door; a test goes through all 64
+  sets. Each target's room has one open way and one with a door, so a guard who locks that door knows which way the thief comes.
 * The players walk through each other **(t)**.
 
 ## The mouse
@@ -142,7 +150,7 @@ of the balance and the network stay apart.
   from where he stands, his height (crouched or not) and Q / E, on an outline that stands upright. The trunk's lean into a start (at most 12 degrees: the head
   about 15 cm ahead), a stop or a turn (8 degrees: 10 cm) lasts a fraction of a second and is not in it.
 * `Scripts/LightGem.lua` draws the light gauge of both, each in its own style; how much light means how much glow stays apart.
-* `DoorLeaf.lua`: how a door's leaf swings. `Scripts/World/Door.lua` keeps the game for one's locks, keys and household.
+* `DoorLeaf.lua`: how a door's leaf swings. `Scripts/World/Door.lua` keeps the game for one's keys and household.
 * `Lock.lua`: where on a door a lock is picked and the bar that stands there. `Scripts/World/Lockpick.lua` keeps the game for one's letters.
 
 Whoever moves code there, or changes it, runs `python3 Tools/Playtest/same.py --against <commit>`: it plays recorded input in the game for one with
@@ -167,6 +175,9 @@ report: goes to single player: yes, no, or to be decided.
 | Where a shot is aimed from, `ShoulderCamera.aim` | `Shared/ShoulderCamera.lua` | shared (the camera used it already) |
 | The guard's lamp that burns oil and takes a hand; kegs of oil | `Pvp/Hands.lua`, `Pvp/Lamp.lua` | **to be decided** (its guards' lanterns never run out) |
 | The thief's four water bolts and a walk while aiming | `Pvp/Hands.lua`, `Pvp/Bolt.lua` | duel only (it has its own crossbow and shop) |
+| Where a door's lock is picked, the bar that stands there, six pins | `Shared/Lock.lua` | shared |
+| Picking by holding F for four seconds | `Pvp/Locks.lua` | duel only (it has six letters to press; **to be decided** whether the duel gets them) |
+| A guard who locks doors, a door tried before it is known to be locked, a picked lock as a trace | `Pvp/Locks.lua` | **to be decided** (its prompt says at once that a door is locked, its guards lock none) |
 | Hearing over the network, the guard's louder boots, doors over the network, rules, bots | `Pvp/` | duel only |
 
 ## How it works
@@ -206,6 +217,9 @@ report: goes to single player: yes, no, or to be decided.
   swing, so the client opens his door in the tick he presses F and plays it over again like his own steps. A player is told that a door moved
   when he could see the doorway or the leaf, a few steps ahead (`Sight:notices_door`, whatever the light), when he worked it, or within 3 m, where he
   may walk into it; until then it stands for him as he last knew it. What he hears of it is a sound like any other.
+* **Locks.** The server has the true ones; a snapshot has those its player knows of, a bit each, and the thief's is the same to the byte whatever is locked (a test compares
+  them). The guard's key is predicted like his hands, by what he knows. The thief's shut door is not: his client waits for the server's word (one round trip, and up to two ticks), for were the leaf
+  to swing and fall back it would show him what is behind a locked one. He stands from the moment the picking begins on his own screen.
 * **A player whose count of inputs ran far ahead** after a stall is taken up again where he is, instead of standing for good.
 * **The connection** (`Penumbra/Net`): ENet over UDP. `NetRelay` is the bad line: a relay on this machine that delays and drops
   whole datagrams, below ENet, so everything suffers as on a real line.
@@ -329,7 +343,9 @@ snapshots.
   no route for its shade or floor.
 * With the lamp: he carries it lit, sets it down 3.2 m from the thief, fetches it when nothing calls him elsewhere, lights it when it is out and fills it under 30%.
   With the crossbow: the thief shoots the flame beside what he is after when he has a line of 2.5 to 11 m, and from the dark the guard's lamp, at most every 7 s; a standing lamp near his way he puts out by hand.
-* Two tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, and `bot_thief=snuff`, a thief who
+* With the locks: the guard unlocks what is in his way and locks it again behind him, and leaves the others as they are. The thief picks a lock on his way, unless he knows another
+  that is at most 15 m longer or somebody is after him: then he goes round.
+* Three tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, `bot_guard=lock`, a guard who locks every door he passes, and `bot_thief=snuff`, a thief who
   first puts out every flame he can get at.
 * Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard
   looks behind a door that stands otherwise than he knew. Neither leans nor jumps.

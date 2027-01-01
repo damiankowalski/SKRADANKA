@@ -14,7 +14,7 @@ local Patrol = {}
 local SIGHT = 50           -- degrees either side
 local NEAR = 2.5           -- metres: this close he notices him in any direction (the camera shows what is beside him)
 local MEMORY = 240         -- ticks he looks for him after losing sight
-local USUAL = { smash = 9, hit = 8, stash = 3, switch = 2, douse = 1, take = 1, doorOpen = 3, doorShut = 4 } -- how loud things are; a step about 4
+local USUAL = { smash = 9, hit = 8, stash = 3, switch = 2, douse = 1, take = 1, doorOpen = 3, doorShut = 4, pick = 3, locked = 2, key = 3 } -- how loud things are; a step about 4
 local CURIOUS = 360        -- ticks he spends on a sound, at most
 local DARK_NEAR = 9        -- metres: a dark torch this close is worth the way
 local SET_DOWN = 3.2       -- metres: this close he wants his sword

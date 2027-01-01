@@ -8,6 +8,7 @@ local Controls = require("Scripts/Pvp/Controls")
 local Doors = require("Scripts/Pvp/Doors")
 local Hands = require("Scripts/Pvp/Hands")
 local Lamp = require("Scripts/Pvp/Lamp")
+local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -54,12 +55,12 @@ function Client:how(seq, state, input)
     local busy = s.phase == "playing" and not frozen and state.grounded ~= false and tick >= s.effects.stun_until
         and input.buttons & (Protocol.USE | Protocol.LAMP) ~= 0
         and self.world:held_for(state.position, self.role, state.spent and input.buttons & ~Protocol.USE or input.buttons,
-            self:knows(state.doors, state.hands), state.hands) ~= nil
-    return Move.how(tick, s.effects, frozen, busy or Hands.busy(state))
+            self:knows(state.doors, state.hands, state.locks), state.hands) ~= nil
+    return Move.how(tick, s.effects, frozen, busy or state.turn ~= nil or Hands.busy(state))
 end
 
 -- What he knows of the things F is for (World:door_first).
-function Client:knows(doors, hands)
+function Client:knows(doors, hands, locks)
     local s, lamp = self.snapshot, nil
     hands = hands or self.state.hands
     if s.lamp and self.role == "thief" then
@@ -67,35 +68,51 @@ function Client:knows(doors, hands)
     elseif s.lamp then
         lamp = { at = hands.at, lit = s.lamp.level > 0, fuel = s.lamp.fuel }
     end
-    return { doors = doors, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {}, lamp = lamp }
+    return { doors = doors, locks = locks or self.state.locks, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {}, lamp = lamp }
 end
 
 -- The state after an input's turn: the doors first, his hand on one among them, then what his hands hold, then he himself (as
--- Server:step). Second: what he did now, "doorOpen" or Hands.step's.
+-- Server:step). Second: what he did now, "doorOpen" or Hands.step's. A shut door the thief cannot know to be open: his waits for the
+-- server's word, which comes a round trip later; were it to swing and fall back, that would show him what is behind a locked one.
 function Client:advance(seq, state, input)
     local s, world = self.snapshot, self.world
     local use, last = input.buttons & Protocol.USE ~= 0, self.history[seq - 1]
     local before = last and last.input.buttons or 0
     local pressed = { use = use and before & Protocol.USE == 0, strike = input.buttons & ~before & Protocol.STRIKE ~= 0,
-        lamp = input.buttons & ~before & Protocol.LAMP ~= 0 }
+        lamp = input.buttons & ~before & Protocol.LAMP ~= 0,
+        key = input.buttons & ~before & Protocol.KEY ~= 0 }
     local held = { position = state.position, height = state.height, lean = state.lean, yaw = state.yaw, grounded = state.grounded, spent = use and state.spent }
-    local doors, did = state.doors, nil
+    local doors, did, locks, turn = state.doors, nil, state.locks or 0, nil
     local free = s.phase == "playing" and not self:is_frozen(seq) and state.grounded ~= false and s.tick + (seq - s.ack) >= s.effects.stun_until
-    if pressed.use and free then
-        local door = world:door_first(state.position, self.role, self:knows(doors))
-        if door then
-            if Doors.at(doors, door) == 0 then did = "doorOpen" end
-            doors, held.spent = world.doors:work(doors, door, state.position), true
-            pressed.use = false
+    local knows = self:knows(doors, state.hands, locks)
+    local door = pressed.use and free and not state.turn and world:door_first(state.position, self.role, knows)
+    if self.role == "guard" then
+        local turned
+        turn, turned = Locks.step(world, state, pressed, free, knows, door)
+        if turned then
+            locks = Locks.set(locks, turned.door, turned.locked)
+            door = turned.opens and turned.door or nil
+        elseif turn then
+            door = nil
+            if not state.turn then held.spent = use end
         end
+        if turn or state.turn then pressed = {} end
+    elseif door and Locks.shut(doors, door) then
+        held.spent, pressed.use = not Locks.known(knows, door), false
+        door = nil
+    end
+    if door then
+        if Doors.at(doors, door) == 0 then did = "doorOpen" end
+        doors, held.spent, locks = world.doors:work(doors, door, state.position), true, Locks.set(locks, door, false)
+        pressed.use = false
     end
     doors = world.doors:step(doors, { state.position, self.rival and self.rival.position })
     world.doors:pose(doors)
-    local hands, done = Hands.step(world, self.role, state, input.buttons, pressed, free, self:knows(state.doors, state.hands))
-    held.hands, held.doors = hands, doors
+    local hands, done = Hands.step(world, self.role, state, input.buttons, pressed, free, self:knows(state.doors, state.hands, state.locks))
+    held.hands, held.doors, held.locks, held.turn = hands, doors, locks, turn
     if done == "up" then held.spent = true end
     local after = Move.step(world.entities[self.role], self.role, state, input, self:how(seq, held, input))
-    after.doors, after.spent, after.hands = doors, held.spent, hands
+    after.doors, after.spent, after.hands, after.locks, after.turn = doors, held.spent, hands, locks, turn
     return after, did or done
 end
 
@@ -204,7 +221,7 @@ function Client:reconcile(s)
         return
     end
     local moved_only = entry and not differs(entry.state, s.own) -- only a door stands otherwise than he thought
-    if moved_only and entry.state.doors == s.own.doors and entry.state.spent == s.own.spent and Hands.same(entry.state.hands, s.own.hands) then return end
+    if moved_only and entry.state.doors == s.own.doors and entry.state.locks == s.own.locks and Locks.same(entry.state.turn, s.own.turn) and entry.state.spent == s.own.spent and Hands.same(entry.state.hands, s.own.hands) then return end
     if s.ack == 0 then -- the server has not had an input yet
         self.state, self.previous = s.own, s.own
         return

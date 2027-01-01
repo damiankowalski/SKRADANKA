@@ -20,6 +20,7 @@ local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
 local Hands = require("Scripts/Pvp/Hands")
 local Lamp = require("Scripts/Pvp/Lamp")
+local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -61,7 +62,7 @@ function Server.new(world, send)
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
         chooses = game.get("timed", 1) ~= 0 or game.get("choose", 0) ~= 0,
-        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, lamp = { fuel = 0, lit = false }, bolts = {},
+        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, locks = 0, locked_first = 0, lamp = { fuel = 0, lit = false }, bolts = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
 end
@@ -83,12 +84,13 @@ function Server:reset(player)
     player.steps, player.steps_until, player.step_noise = Steps.new(self.world.entities[player.role], player.role), 0, 0
     player.lights, player.broken = self.world.light.on, self.broken -- as far as he knows
     player.doors, player.spent = self.doors, false
+    player.locks = player.role == "guard" and self.locks or 0 -- the doors he knows to be locked
 end
 
 -- ---------------------------------------------------------------------------------------------- the match
 
 function Server:start_match()
-    self.round, self.scores = 0, {}
+    self.round, self.scores, self.locked_first = 0, {}, 0
     self:start_round()
 end
 
@@ -111,6 +113,12 @@ function Server:start_round()
     self.marks, self.gone, self.gone_seen, self.loot, self.broken = {}, 0, 0, {}, 0
     self.world.light:set(self.world.light.all)
     self.doors, self.door_by = self.world.doors.all_shut, {}
+    if self.round == 1 then
+        for _, i in ipairs(draw(math.max(0, math.min(Protocol.DOORS, math.floor(game.get("locks", Rules.locks)))), Protocol.DOORS)) do
+            self.locked_first = Locks.set(self.locked_first, i, true)
+        end
+    end
+    self.locks = self.locked_first
     self.sight:forget()
     local open = 0
     for _, i in ipairs(draw(Rules.stashes_open, Protocol.STASHES)) do open = open | 1 << (i - 1) end
@@ -124,7 +132,7 @@ function Server:start_round()
         self:reset(player)
         self.send(player.peer, Protocol.layout(self.round, self.loot), true)
     end
-    playtest.record({ type = "choosing", round = self.round, tick = self.tick, thief_seat = self.players.thief.seat, open = open })
+    playtest.record({ type = "choosing", round = self.round, tick = self.tick, thief_seat = self.players.thief.seat, open = open, locks = self.locks })
     if self.chooses then log.info("round", self.round, ": the thief chooses") else self:draw_order() end
 end
 
@@ -423,7 +431,8 @@ function Server:sound(name, position, maker, loudness)
     loudness = loudness or Rules.noise[name] or name == "doorOpen" and Doors.OPEN_NOISE or name == "doorShut" and Doors.SHUT_NOISE
     for role, player in pairs(self.players) do
         local own = role == maker
-        if self.tick >= player.effects.stun_until and not (own and (name:sub(1, 4) == "step" or OWN[name])) then
+        local told = own and (name:sub(1, 4) == "step" or OWN[name]) and not (name == "doorOpen" and role == "thief") -- (Client:advance)
+        if self.tick >= player.effects.stun_until and not told then
             local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
@@ -456,6 +465,7 @@ function Server:apply_sword(guard, thief, why)
     t.bleed_until = now + Rules.ticks(Rules.bleed_time)
     t.safe_until = now + Rules.ticks(Rules.hit_still) + 1
     thief.stashing = 0
+    if thief.working_at == "pick" then thief.working = 0 end
     if t.wounds >= Rules.hurt_wounds then thief.effects.pace = Rules.hurt_pace end
     guard.effects.stop_until = now + Rules.ticks(Rules.hit_still) + 1
     self:sound("hit", thief.state.position + vec3(0, 1.2, 0), "thief")
@@ -524,8 +534,8 @@ function Server:smash(thief)
     end
 end
 
--- F at a light: pressed at a switch, held at a torch or at the guard's lamp; the guard's own: F held where there is oil, G held.
-local WORKS = { torch = Rules.torch_time, lamp = Rules.torch_time, flint = Rules.lamp_flint, fuel = Rules.lamp_refill }
+-- F at a light: pressed at a switch, held at a torch or at the guard's lamp, and at a lock he picks; the guard's own: F held where there is oil, G held.
+local WORKS = { pick = Rules.pick_time, torch = Rules.torch_time, lamp = Rules.torch_time, flint = Rules.lamp_flint, fuel = Rules.lamp_refill }
 function Server:use_light(player, pressed, held, i)
     if pressed then
         local kind, switch = self.world:light_for(player.state.position, player.role, player.lights, player.broken, self:knows(player).lamp)
@@ -538,9 +548,13 @@ function Server:use_light(player, pressed, held, i)
     player.working = player.working + 1
     local at = player.state.position + vec3(0, 0.8, 0)
     if held == "fuel" and player.working % POUR_EVERY == 1 then self:sound("pour", at, "guard") end
+    if held == "pick" and Locks.pin_set(player.working) then self:sound("pick", Locks.anchor(self.world, i, player.state.position), "thief") end
     if player.working < Rules.ticks(work) then return end
     player.working = 0
-    if held == "fuel" then
+    if held == "pick" then
+        self:turn_lock(player, i, false, "picked")
+        return self:use_door(player, i)
+    elseif held == "fuel" then
         self.lamp.fuel = Rules.ticks(Rules.lamp_fuel)
         return self:lamp_event("fuel", "guard")
     elseif held == "flint" then
@@ -692,10 +706,34 @@ function Server:use_door(player, i)
     local was_shut = Doors.at(self.doors, i) == 0
     self.door_by[i] = { role = player.role, tick = self.tick }
     self.doors = self.world.doors:work(self.doors, i, player.state.position)
-    player.doors = Doors.copy(player.doors, self.doors, i)
+    player.doors, player.locks = Doors.copy(player.doors, self.doors, i), Locks.set(player.locks, i, false)
     if was_shut then self:sound("doorOpen", self.world.doors.list[i].centre + vec3(0, 1, 0), player.role) end
     local _, target = Doors.at(self.doors, i)
     playtest.record({ type = "door", round = self.round, tick = self.tick, by = player.role, door = i, open = target ~= 0 })
+end
+
+-- A lock is turned, by the guard's key or the thief's pick. Who did it knows; nobody tells the other one, and no door says that it was picked.
+function Server:turn_lock(player, i, locked, how)
+    self.locks, player.locks = Locks.set(self.locks, i, locked), Locks.set(player.locks, i, locked)
+    if how == "picked" then self:sound("key", Locks.anchor(self.world, i, player.state.position), player.role) end
+    playtest.record({ type = "lock", round = self.round, tick = self.tick, by = player.role, door = i, how = how, locked = locked })
+end
+
+-- The guard's key has begun to turn: heard, and it sounds otherwise where the thief has been at the lock.
+function Server:begin_key(player, turn)
+    local bolt = not turn.opens and player.locks & Locks.bit(turn.door) == 0 or self.locks & Locks.bit(turn.door) ~= 0
+    self:sound(bolt and "key" or "keyLoose", Locks.anchor(self.world, turn.door, player.state.position), player.role)
+end
+
+-- The thief at a shut door: does it open? A locked one he only learns to be locked, and has to let F go before he can pick it, for his
+-- client hears of it a moment later. True: it is locked.
+function Server:try_door(player, i)
+    if not Locks.shut(self.doors, i) or self.locks & Locks.bit(i) == 0 then return false end
+    if player.locks & Locks.bit(i) ~= 0 then return true end -- he knows, and picks it
+    player.locks, player.spent = Locks.set(player.locks, i, true), true
+    self:sound("locked", Locks.anchor(self.world, i, player.state.position), player.role)
+    playtest.record({ type = "lock", round = self.round, tick = self.tick, by = player.role, door = i, how = "tried", locked = true })
+    return true
 end
 
 -- The one true state of the doors a tick later, and what each player knows of it: a door he has not seen move goes on in his
@@ -722,6 +760,7 @@ function Server:see_doors(player)
         if player.doors:byte(i) ~= self.doors:byte(i) and (door.centre:distance(player.state.position) < DOOR_NEAR
             or not asleep and (self.tick + i) % DOORS_EVERY == 0 and self.sight:notices_door(player, i, self.doors, player.doors)) then
             player.doors = Doors.copy(player.doors, self.doors, i)
+            if not Locks.shut(player.doors, i) then player.locks = Locks.set(player.locks, i, false) end -- what stands open is not locked
         end
     end
 end
@@ -734,7 +773,7 @@ function Server:knows(player)
     elseif known then
         lamp = { at = not known.held and known.at or nil, lit = known.level > 0 }
     end
-    return { doors = player.doors, lights = player.lights, broken = player.broken, gone = self.gone, loot = self.loot,
+    return { doors = player.doors, locks = player.locks, lights = player.lights, broken = player.broken, gone = self.gone, loot = self.loot,
         private = player.role == "thief" and self.thief or nil, lamp = lamp }
 end
 
@@ -797,7 +836,7 @@ function Server:step()
     self.phase_time = self.phase_time + Rules.TICK
     local frozen = self.tick < self.frozen_until
     local playing = self.phase == "playing" and not frozen
-    local blows, used, held, held_at, inputs = {}, {}, {}, {}, {}
+    local blows, used, held, held_at, inputs, at_lock = {}, {}, {}, {}, {}, {}
     for _, role in ipairs(Protocol.ROLES) do -- first the doors, then the two among them
         local player = self.players[role]
         if player then
@@ -807,13 +846,26 @@ function Server:step()
             if not use and player.silent <= REPEAT_TICKS then player.spent = false end
             local free = playing and self.tick >= player.effects.stun_until and player.state.grounded ~= false
             local pressed = { use = use and not player.using, strike = input.buttons & Protocol.STRIKE ~= 0 and not player.striking,
-                lamp = input.buttons & Protocol.LAMP ~= 0 and not player.lamping }
-            if pressed.use and free then
-                local door = self.world:door_first(player.state.position, role, self:knows(player))
-                if door then
-                    self:use_door(player, door)
-                    pressed.use = false
+                lamp = input.buttons & Protocol.LAMP ~= 0 and not player.lamping, key = input.buttons & Protocol.KEY ~= 0 and not player.keying }
+            local knows = self:knows(player)
+            local door = pressed.use and free and not player.state.turn and self.world:door_first(player.state.position, role, knows)
+            if role == "guard" then
+                local was, turned = player.state.turn, nil
+                player.state.turn, turned = Locks.step(self.world, player.state, pressed, free, knows, door)
+                if turned and Locks.shut(self.doors, turned.door) then
+                    self:turn_lock(player, turned.door, turned.locked, "key")
+                    if turned.opens then self:use_door(player, turned.door) end
+                elseif player.state.turn and not was then
+                    self:begin_key(player, player.state.turn)
+                    player.spent = use
                 end
+                if was or player.state.turn then pressed, door = {}, nil end
+            elseif door and self:try_door(player, door) then
+                at_lock[role], door, pressed.use = true, nil, false
+            end
+            if door then
+                self:use_door(player, door)
+                pressed.use = false
             end
             local did
             player.state.hands, did = Hands.step(self.world, role, player.state, input.buttons, pressed, free, self:knows(player))
@@ -834,23 +886,24 @@ function Server:step()
                 held[role], held_at[role] = self.world:held_for(player.state.position, role, player.spent and input.buttons & ~Protocol.USE or input.buttons,
                     self:knows(player), player.state.hands)
             end
-            local before, hands = player.state.position, player.state.hands
+            local before, hands, turn = player.state.position, player.state.hands, player.state.turn
             player.state = Move.step(self.world.entities[role], role, player.state, input,
-                Move.how(self.tick, player.effects, frozen, held[role] ~= nil or Hands.busy(player.state)))
-            player.state.hands = hands
+                Move.how(self.tick, player.effects, frozen, held[role] ~= nil or turn ~= nil or Hands.busy(player.state)))
+            player.state.hands, player.state.turn = hands, turn
             player.velocity = (player.state.position - before) * (1 / Rules.TICK)
             player.pause = math.max(0, player.pause - Rules.TICK)
             local strike = input.buttons & Protocol.STRIKE ~= 0
             if playing and awake and strike and not player.striking and player.pause <= 0 and self.tick >= player.effects.stop_until
-                and not held[role] and not Hands.aims(role, input.buttons) and Hands.sword(player.state) then
+                and not held[role] and not turn and not Hands.aims(role, input.buttons) and Hands.sword(player.state) then
                 blows[role] = input
             end
-            used[role] = use and not player.using and awake and not player.spent
+            used[role] = use and not player.using and awake and not player.spent and not at_lock[role]
             -- Nothing is heard of him for a while: what he holds is unknown, not let go. A press is still one when he is back, and
             -- what he was at waits for him.
             local quiet = player.silent > REPEAT_TICKS
             player.striking, player.using = strike or quiet and player.striking, use or quiet and player.using
             player.lamping = input.buttons & Protocol.LAMP ~= 0 or quiet and player.lamping
+            player.keying = input.buttons & Protocol.KEY ~= 0 or quiet and player.keying
             player.waits = quiet and awake
             self.world.entities[role]:set_position(player.state.position)
         end
@@ -890,7 +943,7 @@ function Server:blows_and_loot(guard, thief, blows, used, held, held_at)
     if blows.guard or blows.thief then self:blows(guard, thief, blows.guard, blows.thief) end
     if self.phase ~= "playing" then return end -- he is dead
     self:bleed(thief)
-    if used.thief or not thief.waits then self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch" or held.thief == "lamp") end
+    if used.thief or not thief.waits then self:use(thief, used.thief, held.thief == "stash" and held_at.thief or nil, held.thief == "torch" or held.thief == "lamp" or held.thief == "pick") end
     if self.phase ~= "playing" then return end -- he is out
     if used.guard or not guard.waits then self:use_light(guard, used.guard, held.guard, held_at.guard) end
     if used.thief or not thief.waits then self:use_light(thief, used.thief, held.thief, held_at.thief) end
@@ -947,10 +1000,10 @@ function Server:send_snapshots()
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,
             frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
             lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(player.work_time or 1))), lamp = self:lamp_for(player),
-            doors = player.doors, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
+            doors = player.doors, locks = player.locks, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
                 pose = self:pose(OTHER[role]), blows = rival.blows,
-                handling = Hands.busy(rival.state) or self.phase == "playing" and Hands.aims(rival.role, (rival.last or { buttons = 0 }).buttons) } or nil,
+                handling = Hands.busy(rival.state) or rival.state.turn ~= nil or self.phase == "playing" and Hands.aims(rival.role, (rival.last or { buttons = 0 }).buttons) } or nil,
             private = role == "thief" and self:private(player) or nil,
         }), false)
         if not asleep then self:find_marks(player) end

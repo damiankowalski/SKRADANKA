@@ -3,6 +3,8 @@
 local Doors = require("Scripts/Pvp/Doors")
 local Hands = require("Scripts/Pvp/Hands")
 local LightGem = require("Scripts/LightGem")
+local Lock = require("Scripts/Shared/Lock")
+local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -15,8 +17,8 @@ local NAMES = { guard = "Guard", thief = "Thief" }
 local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local MOVES = "WASD move   Shift run   Alt+Shift sprint   C crouch   Space jump   Q / E lean, standing still   "
 local KEYS = {
-    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword, or sets the lamp down   F: door, switch, lamp up   hold F: light a torch, fill the lamp   G: lamp out, held: lit" },
-    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   right mouse: crossbow, left shoots   F: door, take, leave, switch   hold F: stash, put out" },
+    guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword, or sets the lamp down   F: door, switch, lamp up   R: lock, unlock   hold F: light a torch, fill the lamp   G: lamp out, held: lit" },
+    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   right mouse: crossbow, left shoots   F: door, take, leave, switch   hold F: pick a lock, stash, put out" },
 }
 
 -- Text with a dark edge, to be read over a wall in full light as over the dark.
@@ -57,11 +59,22 @@ end
 
 -- What F does to a door here.
 local function door_prompt(client, position)
-    if client.snapshot.working > 0 then return nil end
-    local i = client.world:door_first(position, client.role, client:knows(client.state.doors))
+    local guard, working = client.role == "guard", client.snapshot.working
+    if client.state.turn then return "Turning the key" end
+    if working > 0 and guard then return nil end
+    local know = client:knows(client.state.doors)
+    local i = client.world:door_first(position, client.role, know)
     if not i then return nil end
+    if Locks.known(know, i) then
+        if guard then return "[F] unlock and open   [R] unlock" end
+        if working == 0 then return "Locked. [hold F] pick the lock" end
+        Lock.draw(Locks.anchor(client.world, i, position), Lock.PINS, working / 255, 0)
+        return "Picking the lock"
+    end
+    if working > 0 then return nil end
     local _, target = Doors.at(client.state.doors, i)
-    return target == 0 and "[F] open the door" or "[F] close the door"
+    if target ~= 0 then return "[F] close the door" end
+    return guard and Locks.shut(client.state.doors, i) and "[F] open the door   [R] lock it" or "[F] open the door"
 end
 
 -- What F does to a light here.
@@ -111,7 +124,8 @@ local function draw_thief(client, shown)
     for _, exit in ipairs(world.exits) do sign(exit, "Exit", BLUE, position) end
     if s.phase ~= "playing" or client:is_frozen(client.seq) then return end
     local prompt
-    local light, door = light_prompt(client, position), door_prompt(client, position)
+    local door = door_prompt(client, position)
+    local light = not door and light_prompt(client, position)
     local thing = world:thing_for(position, s.gone, client.loot or {}, private.carried)
     if private.stashing > 0 then
         progress(private.stashing / 255)
