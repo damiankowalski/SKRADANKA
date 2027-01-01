@@ -404,10 +404,11 @@ TEST_SUITE("Net")
 			end
 			local event = P.decode_event(P.event('blood', vec3(1, 2, 3)))
 			assert(event.name == 'blood' and event.position == vec3(1, 2, 3) and P.decode_event(P.event('blood', vec3(0 / 0, 0, 0))) == nil)
-			local sound = P.decode_sound(P.sound('stepWood', { level = 3.2, direction = vec3(-1, 0, 0), muffling = 4 }))
+			local sound = P.decode_sound(P.sound('stepWood', { level = 3.2, direction = vec3(-1, 0, 0), muffling = 4 }, false, 65536 + 77))
+			assert(sound.tick == 77)
 			assert(sound.name == 'stepWood' and not sound.own and sound.direction == vec3(-1, 0, 0) and sound.level == 3.2 and sound.muffling == 4)
 			assert(P.decode_sound(P.sound('hit', { level = 8, direction = vec3(1, 0, 0), muffling = 0 }, true)).own)
-			assert(P.decode_sound(P.sound('hit', sound) .. 'x') == nil and P.decode_sound('\10\99aaaaa') == nil)
+			assert(P.decode_sound(P.sound('hit', sound) .. 'x') == nil and P.decode_sound('\10\99aaaaaaa') == nil)
 			local loot = {}
 			for i = 1, P.LOOT do loot[i] = { spot = i + 3, value = 20 } end
 			local round, back = P.decode_layout(P.layout(2, loot))
@@ -1919,6 +1920,148 @@ TEST_SUITE("Net")
 			assert(steps:update({ position = vec3(5, 0, 5), height = tall }, 1 / 60) == nil)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The feet seen fall on the steps heard, and do not slide, at every pace of both; the rival's too, a tenth of a second late")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		duel.Lua(R"(
+			local Avatar, Steps, Client = require('Scripts/Pvp/Avatar'), require('Scripts/Pvp/Steps'), require('Scripts/Pvp/Client')
+			local P, R, Clips = require('Scripts/Pvp/Protocol'), require('Scripts/Pvp/Rules'), require('Scripts/AI/Clips')
+			local d = scene.find('Duel'):script()
+			local tall, low, g = R.stand_height, R.crouch_height, R.guard_factor
+			local hurt, off_balance, slowed = R.hurt_pace / 100, R.unbalance_slow / 100, R.miss_slow / 100
+			cases = {}
+			for role, paces in pairs({ thief = { 1, hurt, off_balance }, guard = { g, g * slowed } }) do
+				for _, pace in ipairs(paces) do
+					for _, gait in ipairs({ { R.crouch_speed, low }, { R.walk_speed, tall }, { R.run_speed, tall }, { R.sprint_speed, tall } }) do
+						cases[#cases + 1] = { role = role, speed = gait[1] * pace, height = gait[2] }
+					end
+				end
+			end
+			avatars, bodies = {}, {}
+			for _, role in ipairs(P.ROLES) do
+				avatars[role] = Avatar.new(d.world.entities[role], role)
+				bodies[role] = d.world.entities[role]:get('CharacterController')
+			end
+			local none = function() return false end
+			-- delayed: he is the rival, shown by the client from snapshots; else drawn where he is.
+			function begin(i, delayed)
+				c, feet, sounds, worst, slid, frame, tick = cases[i], {}, 0, 0, 0, 0, 100
+				entity = d.world.entities[c.role]
+				c.steps, c.avatar = Steps.new(entity, c.role), avatars[c.role]
+				c.avatar.last = nil
+				for role, body in pairs(bodies) do -- no wall on his way is to push him
+					local who = d.world.entities[role]
+					if who:has('CharacterController') ~= (role ~= c.role) then
+						if role == c.role then who:remove('CharacterController') else who:add('CharacterController', body) end
+					end
+				end
+				client = nil
+				if delayed then
+					local own = c.role == 'guard' and 'thief' or 'guard'
+					client = Client.new(d.world, { mouse_delta = function() return 0, 0 end, key = none, key_pressed = none, mouse_pressed = none }, own)
+					client.role, client.status, client.poll = own, 'playing', function() end
+				end
+			end
+			local function heard()
+				c.avatar:step_heard()
+				sounds = sounds + 1
+				local off = (anim.phase(c.avatar.model) * 2 + 0.5) % 1 - 0.5
+				if sounds > 3 then worst = math.max(worst, math.abs(off)) end
+			end
+			function advance()
+				frame, tick = frame + 1, tick + 1
+				-- He stands a moment first. Back and forth over the yard would turn him: straight on.
+				local way = math.max(0, frame - 20) / 60 * c.speed
+				local state = { position = vec3(-5 + way, 0, 4), height = c.height, lean = 0, yaw = R.units(-90) % R.UNITS, pitch = 0, fall = 0, grounded = true }
+				local material = c.steps:update(state, 1 / 60)
+				local shown = state
+				if client then
+					if material then
+						client:on_message(P.sound('stepStone', { level = 5, direction = vec3(1, 0, 0), muffling = 0 }, false, tick))
+					end
+					if tick % 2 == 0 then
+						client:on_snapshot(P.decode_snapshot(P.snapshot({ tick = tick, role = client.role, phase = 'playing', round = 1, time_left = 60, frozen_until = 0, gone = 0,
+							lights = 0, broken = 0, working = 0, ack = math.max(0, client.seq - 2), margin = 2, pause = 0, blows = 0,
+							effects = { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 },
+							own = client.state or { position = vec3(0, 0, 0), fall = 0, height = 1.8, yaw = 0, pitch = 0 },
+							rival = { position = state.position, height = state.height, yaw = state.yaw, pose = 'normal', blows = 0, grounded = true },
+							private = client.role == 'thief' and { wounds = 0, order = 3, open = 3, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 } or nil })))
+					end
+					client:update(1 / 60)
+					shown = client.rival
+					for _, event in ipairs(client.events) do if event.name == 'stepStone' then heard() end end
+				elseif material then
+					heard()
+				end
+				if shown then c.avatar:update(1 / 60, shown, -90, 'normal') end
+			end
+			-- After the engine has moved his bones: how fast a foot that is down moves over the floor.
+			function look()
+				local model = c.avatar.model
+				local gait, phase = Clips[c.avatar.legs.clip], anim.phase(model)
+				for foot, name in ipairs({ 'ball_l', 'ball_r' }) do
+					local at = anim.bone_transform(model, name)
+					local into = (phase + (foot - 1) * 0.5) % 1
+					local down = gait and gait.contact and into > 0.04 and into < gait.contact - 0.04
+					if down and feet[foot] and frame > 90 then local v = vec3(at.x - feet[foot].x, 0, at.z - feet[foot].z):length() * 60 if v > slid then slid, where = v, string.format(' (frame %d, phase %.2f, x %.1f)', frame, phase, c.avatar.entity:get_position().x) end end
+					feet[foot] = down and at or nil
+				end
+			end
+			function verdict() return string.format('%s %.2f m/s %s: %d steps, off by %.2f, slid %.2f m/s%s', c.role, c.speed, c.avatar.legs.clip, sounds, worst, slid, where or '') end
+			return 0)");
+		const int count = std::stoi(duel.Lua("return #cases"));
+		REQUIRE(count == 20);
+		for (const char* delayed : { "false", "true" })
+		{
+			for (int i = 1; i <= count; i++)
+			{
+				duel.Lua(std::format("begin({}, {}) return 0", i, delayed));
+				for (int frame = 0; frame < 260; frame++)
+				{
+					duel.Lua("advance() return 0");
+					duel.Step();
+					duel.Lua("look() return 0");
+				}
+				const std::string verdict = duel.Lua("return verdict()");
+				const std::string line = (std::string(delayed) == "true" ? "the rival: " : "himself: ") + verdict;
+				CAPTURE(line);
+				if (std::getenv("PENUMBRA_TEST_VERBOSE"))
+					std::puts(line.c_str());
+				CHECK(duel.Lua("return sounds >= 4") == "true");
+				CHECK(duel.Lua("return worst < 0.15") == "true"); // of a step
+				CHECK(duel.Lua("return slid < 0.3") == "true");
+			}
+		}
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Nobody walks unheard by stopping after every half step, and no step is heard twice")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(R"(
+			local Steps, R, Locomotion = require('Scripts/Pvp/Steps'), require('Scripts/Pvp/Rules'), require('Scripts/Shared/Locomotion')
+			local thief = scene.find('Duel'):script().world.entities.thief
+			local length = Locomotion.cycle('Walk', R.walk_speed) / 2
+			for _, go in ipairs({ 2, 5, 9, 14, 25 }) do -- ticks he walks, then half a second of standing
+				local steps, x, since, longest, shortest, count = Steps.new(thief, 'thief'), 0, 0, 0, 99, 0
+				while x < 12 do
+					for tick = 1, go + 30 do
+						local way = tick <= go and R.walk_speed / 60 or 0
+						x, since = x + way, since + way
+						if steps:update({ position = vec3(-6 + x, 0, 4), height = R.stand_height }, 1 / 60) then
+							if count > 0 then longest, shortest = math.max(longest, since), math.min(shortest, since) end
+							since, count = 0, count + 1
+						end
+					end
+				end
+				assert(longest < length * 1.1 and shortest > length * 0.34, string.format('%d ticks: %.2f to %.2f m of %.2f', go, shortest, longest, length))
+			end
+			return 'fine')") == "\"fine\"");
 	}
 
 	TEST_CASE("Both are told how a sound reaches them and from which opening, never where it was made; own steps drown the faint")

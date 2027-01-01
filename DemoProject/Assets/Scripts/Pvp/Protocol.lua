@@ -10,13 +10,14 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 12, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 13, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
 Protocol.DOORS = 6
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
+Protocol.OTHER = { guard = "thief", thief = "guard" }
 Protocol.PHASES = { "waiting", "choosing", "playing", "over", "final" }
 Protocol.POSES = { "normal", "stunned", "dead", "stashing" }
 Protocol.ENDS = { "killed", "escaped", "time" }
@@ -48,7 +49,8 @@ local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I2Bc" .. Protocol.DOORS .. "I4i1ffffffI2i
 -- how far he is with the stash (0-255).
 local PRIVATE_FORMAT = "<BBBBBBI2B"
 local EVENT_FORMAT = "<BBfff"
-local SOUND_FORMAT = "<BBi1i1i1BB" -- which, the way it comes from (127: 1; all 0: he made it himself), level and muffling (25: 1)
+local SOUND_FORMAT = "<BBi1i1i1BBI2" -- which, the way it comes from (127: 1; all 0: he made it himself), level and muffling (25: 1),
+-- and the server's tick, which starts again from 0 every 65536
 local RESULT_HEAD, RESULT_ROUND = "<BBB", "<BI2BfB" -- winner's seat (0: a draw), rounds | the thief's seat, score, targets, time, end
 
 local SHUT = Doors.shut(Protocol.DOORS)
@@ -205,21 +207,21 @@ function Protocol.decode_event(data)
     return { name = Protocol.EVENTS[name], position = vec3(x, y, z) }
 end
 
--- heard: { level, direction, muffling } of ai.hear; own: it is his own.
-function Protocol.sound(name, heard, own)
+-- heard: { level, direction, muffling } of ai.hear; own: it is his own; tick: when it was made.
+function Protocol.sound(name, heard, own, tick)
     local function part(x) return own and 0 or math.floor(x * 127 + 0.5) end
     local function byte(x) return math.max(0, math.min(255, math.floor(x * 25 + 0.5))) end
     local d = heard.direction
     return string.pack(SOUND_FORMAT, SOUND, index_of(Protocol.SOUNDS, name) or index_of(Protocol.SOUNDS, "stepStone"), part(d.x), part(d.y), part(d.z),
-        byte(heard.level), byte(heard.muffling))
+        byte(heard.level), byte(heard.muffling), (tick or 0) % 65536)
 end
 
 function Protocol.decode_sound(data)
     if #data ~= string.packsize(SOUND_FORMAT) then return nil end
-    local kind, name, x, y, z, level, muffling = string.unpack(SOUND_FORMAT, data)
+    local kind, name, x, y, z, level, muffling, tick = string.unpack(SOUND_FORMAT, data)
     if kind ~= SOUND or not Protocol.SOUNDS[name] then return nil end
     return { name = Protocol.SOUNDS[name], heard = true, own = x == 0 and y == 0 and z == 0, direction = vec3(x, y, z) * (1 / 127), level = level / 25,
-        muffling = muffling / 25 }
+        muffling = muffling / 25, tick = tick }
 end
 
 -- rounds: { { seat (the thief's), score, targets, time, ending }, ... }.

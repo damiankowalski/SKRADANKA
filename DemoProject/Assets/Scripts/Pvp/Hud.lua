@@ -190,6 +190,9 @@ local function draw_result(client)
     say("The next match begins by itself", GREY, h * 0.22 + 190, 1.8)
 end
 
+-- metres: the letters over a doorway, from the wall to the nearer end of the word, and nearer to the camera than this it would fill the screen
+local NAME_HEIGHT, NAME_CLEAR, NAME_NEAR = 0.22, 0.3, 4.5
+
 function Hud.draw(client, shown)
     local w, h = ui.width(), ui.height()
     if client.status == "connecting" then return say("Connecting...", GREY) end
@@ -213,12 +216,17 @@ function Hud.draw(client, shown)
     if s.phase == "playing" and not asleep then
         local here = client.world:room_at(shown.position)
         say(here, GREY, 70, 2)
+        local eye = scene.find("Camera"):get_position()
         for _, door in ipairs(client.world.doorways) do -- over each doorway of this room, where it leads
             local across = door.entity:forward()
             local side = (shown.position - door.position):dot(across) > 0 and 1 or -1
             if client.world:room_at(door.position + across * side) == here and door.position:distance(shown.position) > 3.5 then
-                ui.world_text(door.position + across * (side * 0.45) - vec3(0, 0.06, 0), -- clear of the moulding under the ceiling
-                     client.world:room_at(door.position - across * side), 0.22, { 0.9, 0.85, 0.7, 0.5 })
+                local name = client.world:room_at(door.position - across * side)
+                -- It turns to whoever looks: as far out as half of it is long, or the wall and the door's frame would cut it from the
+                -- side; and clear of the moulding under the ceiling.
+                local out = NAME_CLEAR + ui.text_width(name, 1) / 7 * NAME_HEIGHT / 2
+                local at = door.position + across * (side * out) - vec3(0, 0.06, 0)
+                if at:distance(eye) > NAME_NEAR then ui.world_text(at, name, NAME_HEIGHT, { 0.9, 0.85, 0.7, 0.5 }) end
             end
         end
     end

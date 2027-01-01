@@ -36,6 +36,23 @@ function Move.speed(role, buttons, crouched)
     return role == "guard" and speed * Rules.guard_factor or speed
 end
 
+-- His gait at the speed he really goes, whatever keys he holds: nobody else is told those.
+function Move.gait(role, speed, crouched)
+    if crouched then return "crouch" end
+    if role == "guard" then speed = speed / Rules.guard_factor end
+    return speed > (Rules.run_speed + Rules.sprint_speed) / 2 and "sprint" or speed > (Rules.walk_speed + Rules.run_speed) / 2 and "run" or "walk"
+end
+
+-- The gait his legs are in, dt seconds on: from standing at once the right one, else a new one only when it lasts, so that a start
+-- or a stop does not run through them all. legs: a table that keeps it (`gait`; nil while he stands).
+local SURE = 0.05 -- seconds
+function Move.keep_gait(legs, dt, role, speed, crouched)
+    local now = Move.gait(role, speed, crouched)
+    legs.doubt = legs.gait and now ~= legs.gait and (legs.doubt or 0) + dt or 0
+    if not legs.gait or crouched ~= (legs.gait == "crouch") or legs.doubt >= SURE then legs.gait, legs.doubt = now, 0 end
+    return legs.gait
+end
+
 -- What holds a player at a server tick, from the marks the server leaves on him (Server.lua, `effects`: until which tick he
 -- stands or is slowed or has no senses, and the percent his wounds leave him). frozen: before a round and after it; busy: he
 -- is at a stash.

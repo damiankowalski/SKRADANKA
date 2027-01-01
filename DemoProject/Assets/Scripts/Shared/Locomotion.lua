@@ -1,6 +1,7 @@
 -- How a character's legs and trunk move, the same for the thief, the watch and both duellists: from his stance, his gait and
 -- his velocity it picks the clip, the rhythm of his steps and their length, plants his feet and leans him into it. A picture
--- only: nothing here moves him, and nothing that decides (guards, blows, the server) reads it.
+-- only: nothing here moves him, and nothing that decides (guards, blows) reads it, but for the length of a duellist's steps
+-- (Locomotion.cycle), by which the server of the duel reckons when they are heard (Scripts/Pvp/Steps.lua).
 local Clips = require("Scripts/AI/Clips")
 
 local Locomotion = {}
@@ -24,6 +25,7 @@ local SHORTEST, LONGEST = 0.5, 1.2 -- the strides against the clip's own; beyond
 local SPREAD = 0.14                     -- seconds
 local LEAN = 0.5                        -- of the angle that would balance him
 local FORWARD, BACK, SIDE = 12, 8, 8    -- degrees at most
+local CATCH_UP = 0.15                   -- at most this much quicker or slower than his own rhythm, to step on what is heard
 local ALONG = 0.8                       -- cosine: going further off the way he faces than that (side steps while he aims) the feet are not planted
 
 local function at(curve, speed)
@@ -48,9 +50,39 @@ function Locomotion.fit(clip, speed)
     return speed / (gait.ground_speed * stride), stride
 end
 
+-- The clip of a gait: "walk", "run", "sprint" or "crouch".
+function Locomotion.clip(gait) return gait == "crouch" and "Crouch_Walk" or GAITS[gait] or "Walk" end
+
+-- How far he goes in a clip's whole cycle, two steps, at a speed.
+function Locomotion.cycle(clip, speed)
+    local _, stride = Locomotion.fit(clip, math.max(speed, STILL))
+    return Clips[clip].ground_speed * stride * Clips[clip].duration
+end
+
+-- Where in a gait's cycle he sets off from standing: on his left foot, in the middle of its time on the ground. The right one
+-- comes down at 0.5, the left one at 0.
+function Locomotion.start(clip) return Clips[clip].contact / 2 end
+
 -- model: the entity with the Animator.
 function Locomotion.new(model)
     return setmetatable({ model = model, smooth = vec3(0, 0, 0) }, Locomotion)
+end
+
+-- A step of his was heard just now: over the next one or two the nearest foot is brought to come down on the sound, by quicker and
+-- shorter steps or slower and longer ones, so that it slides no more than before.
+function Locomotion:heard()
+    local gait = self.clip and Clips[self.clip]
+    if not gait or gait.ground_speed <= 0 or not anim.is_playing(self.model, self.clip) then return end
+    self.ahead = (anim.phase(self.model) * 2 + 0.5) % 1 - 0.5
+end
+
+-- How much quicker than his own rhythm he steps in this frame; 1 unless a sound was off his feet.
+function Locomotion:hurry(rate, gait)
+    if not self.ahead then return 1 end
+    local hurry = 1 - math.max(-CATCH_UP, math.min(CATCH_UP, self.ahead))
+    self.ahead = self.ahead + (hurry - 1) * rate * time.delta() / gait.duration * 2
+    if math.abs(self.ahead) < 0.01 then self.ahead = nil end
+    return hurry
 end
 
 -- One clip for this frame, called every frame he moves by himself. velocity: his (vec3, m/s); forward: the way he faces.
@@ -69,10 +101,13 @@ function Locomotion:move(clip, velocity, forward, blend)
         end
         anim.play(self.model, clip, blend or BLEND, true, from)
         self.clip = clip
+        if not (from == "in_step") then self.ahead = nil end
     end
 
     if gait then
         local rate, stride = Locomotion.fit(clip, math.max(speed, STILL))
+        local hurry = self:hurry(rate, gait)
+        rate, stride = rate * hurry, stride / hurry
         local along = speed > 0 and flat:dot(forward) / speed or 1
         anim.set_speed(self.model, along < -ALONG and -rate or rate) -- backwards: the same steps the other way round
         anim.set_stride(self.model, stride, math.abs(along) > ALONG and gait.contact or 0)

@@ -14,6 +14,7 @@ Client.__index = Client
 
 local SERVER = 1              -- net.send's peer
 local INTERPOLATION = 0.1     -- seconds: three snapshots, so one may be lost or late
+local LATEST = 0.5            -- seconds: a step further ahead of the picture than this is not waited for
 local RESEND = 10             -- every packet carries this many of the newest inputs again
 local TARGET_MARGIN = 2       -- inputs waiting on the server at the worst moment of the last MARGIN_WINDOW snapshots
 local MARGIN_WINDOW = 15
@@ -30,7 +31,7 @@ function Client.new(world, source, wanted_role)
         world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0, lost = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
-        order = 0, heard = {}, blood = nil, events = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
+        order = 0, heard = {}, blood = nil, events = {}, coming = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
 end
@@ -281,7 +282,9 @@ function Client:on_message(data)
         self.events[#self.events + 1] = event
     elseif kind == "sound" then
         local sound = Protocol.decode_sound(data)
-        self.events[#self.events + 1] = sound
+        local coming = sound and not sound.own and sound.name:sub(1, 4) == "step"
+        local list = coming and self.coming or self.events
+        list[#list + 1] = sound
         if sound and not sound.own then self.heard[#self.heard + 1] = sound end
     elseif kind == "layout" then
         local round, loot = Protocol.decode_layout(data)
@@ -313,6 +316,16 @@ function Client:poll()
     -- After a stutter many come at once: only the last tells how far behind he is now.
     if self.newest_snapshot then self:keep_ahead(self.newest_snapshot) end
     self.newest_snapshot = nil
+end
+
+-- The rival's steps are heard when his feet are shown to fall, not before: seen or not, so that the sound does not tell which.
+function Client:hear_steps()
+    local shown = self.offset and (self.clock + self.offset - INTERPOLATION) / Rules.TICK or math.huge
+    while self.coming[1] do
+        local early = shown == math.huge and 0 or (self.coming[1].tick - shown) % 65536
+        if early > 0 and early < LATEST / Rules.TICK then return end
+        self.events[#self.events + 1] = table.remove(self.coming, 1)
+    end
 end
 
 -- The rival between the two snapshots around the moment shown.
@@ -366,6 +379,7 @@ function Client:update(dt, lost)
     if not self.controls.source.think then self:look() end
     self:choose_keys()
     self:interpolate_rival()
+    self:hear_steps()
     self.pending = self.pending + dt * self.rate
     self.lost = self.lost + (lost or 0)
     local skip = math.floor(self.lost / Rules.TICK)

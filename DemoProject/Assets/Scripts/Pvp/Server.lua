@@ -42,7 +42,7 @@ local DOOR_NEAR = 3           -- metres: and this near to a doorway he always kn
 local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
 local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
-local OTHER = { guard = "thief", thief = "guard" }
+local OTHER = Protocol.OTHER
 
 local function fresh_effects() return { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 } end
 
@@ -414,7 +414,7 @@ function Server:sound(name, position, maker, loudness)
             local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
-            if heard.level > 0.05 then self.send(player.peer, Protocol.sound(name, heard, own), true) end
+            if heard.level > 0.05 then self.send(player.peer, Protocol.sound(name, heard, own, self.tick), true) end
         end
     end
 end

@@ -123,12 +123,33 @@ of the balance and the network stay apart.
 * `ShoulderCamera.lua`: the camera behind the shoulder.
 * `Lean.lua`: how far a head gets out round a corner; `Silhouette.lua`: the outline others see, lower when he crouches, aside when he leans.
 * `Locomotion.lua`: which clip the legs play, in what rhythm and with how long a stride, feet planted, and how the trunk leans (the watch
-  of the game for one walks by it too, `AI/Actor.lua`). A picture only: the server has no figure, blows are judged by positions.
+  of the game for one walks by it too, `AI/Actor.lua`). A picture only: the server has no figure, and takes from it
+  the length of a step alone (when it is heard). **What the body does is no part of the rules**: blows, what the other is told and how dark he is are reckoned
+  from where he stands, his height (crouched or not) and Q / E, on an outline that stands upright. The trunk's lean into a start (at most 12 degrees: the head
+  about 15 cm ahead), a stop or a turn (8 degrees: 10 cm) lasts a fraction of a second and is not in it.
 * `Scripts/LightGem.lua` draws the light gauge of both, each in its own style; how much light means how much glow stays apart.
 * `DoorLeaf.lua`: how a door's leaf swings. `Scripts/World/Door.lua` keeps the game for one's locks, keys and household.
 
 Whoever moves code there, or changes it, runs `python3 Tools/Playtest/same.py --against <commit>`: it plays recorded input in the game for one with
 the scripts of that commit and with today's, and compares every frame to the last digit (the thief, the camera, doors, clips, sounds, the HUD).
+
+### What the two games share, and what waits for the owner
+
+Nothing of this is on `main` yet: the game for one gets it when this branch is merged. Whoever adds something new to either game adds a line here, and says in the
+report: goes to single player: yes, no, or to be decided.
+
+| What | Where | In the game for one |
+|---|---|---|
+| Camera, leaning, outline | `Shared/ShoulderCamera.lua`, `Lean.lua`, `Silhouette.lua` | shared |
+| Which clip the legs play; the new motion (rhythm, planted feet, the trunk's lean) | `Shared/Locomotion.lua`, `Animation/Stride.h` | shared |
+| How a door's leaf swings; how loud a landing and a step are; the sounds' files | `Shared/DoorLeaf.lua`, `AI/Noises.lua` | shared |
+| Footsteps heard when the foot falls | `Pvp/Steps.lua`, `Locomotion:heard` | **to be decided** (changes how often guards hear) |
+| The light gauge as a glowing bulb | `LightGem.lua`, style `BRIGHT` | **to be decided** (it draws `PLAIN`) |
+| Light through the doorways, straight and off the walls | `BounceLight.cpp`, `Room.Open` | duel only (off; inside one room it has its own) |
+| The soft dark, characters black in it | `Environment.BlackFloor`, `Mesh.Blackness`, `Pvp/Light.lua` | duel only (off) |
+| Haze, furniture, props of the nine rooms | `DUEL_*` in `Tools/BuildDemoProject.py`, PropGen's `duel` | duel only (its maps have their own) |
+| Putting out and lighting fires and candles by hand | `Pvp/Light.lua` | duel only |
+| Hearing over the network, the guard's louder boots, doors over the network, rules, bots | `Pvp/` | duel only |
 
 ## How it works
 
@@ -255,7 +276,11 @@ through the wall. He is never sent where it was made, nor sounds that do not rea
 
 * **Footsteps** (`Steps.lua`) by floor and gait, loudness as in the game for one (`Scripts/AI/Noises.lua`: crouching 1, walking 3, running 5,
   sprinting 6; carpet -2, moss -3, grass -1, wood +0.5, metal +2.5), the guard's 1 louder **(t)**. Crouching on a carpet, a thief makes no
-  sound. The map has eight patches of such floors **(t)**. A step falls every 0.7 / 0.8 / 1.05 / 1.4 m **(t)**.
+  sound. The map has eight patches of such floors **(t)**. **A step is heard when the foot is seen to fall**:
+  the server reckons with the same length of steps as the picture (`Locomotion.cycle`; about 0.65 m crouched, 0.74 walking, 1.17 running, 1.7 sprinting for the
+  thief; 0.7 / 0.8 / 1.05 / 1.4 m before 2027-01-01) from the same foot, loudness and reach as before. What is left of a difference (a turn, a lost packet) the
+  figure makes good over its next steps by stepping a little quicker and shorter, or slower and longer (`Locomotion:heard`). The rival's steps are played when
+  the picture has come to them, 0.1 s behind, seen or not. Whoever stops after every half step is heard as often for his way as one who walks on.
 * Taking a thing 1, a stash 3 **(t)**; hit 8, miss 5, stun 5, blow from the front 7; lights: "The rules".
 * **One's own steps** hide 0.3 of their loudness from everything else for 0.4 s **(t)**: who listens stands still. They are played by his own
   client at once and never sent.

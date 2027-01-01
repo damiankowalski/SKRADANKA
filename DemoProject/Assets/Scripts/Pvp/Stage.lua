@@ -58,6 +58,12 @@ function Stage:event(event, client)
         return
     end
     self:play(event.name, event.level, event.direction, event.muffling)
+    if event.name:sub(1, 4) == "step" then self:stepped(Protocol.OTHER[client.role]) end
+end
+
+-- A step of one of the two is heard now: whoever draws him is told (Duel.lua).
+function Stage:stepped(role)
+    if self.on_step then self.on_step(role) end
 end
 
 -- Heard from a side: played a metre from the ears on the screen, so that only the level says how loud it is.
@@ -78,7 +84,9 @@ function Stage:walk(client)
     self.seq = client.seq
     if client.snapshot.phase ~= "playing" or not client.state then return end
     local material, loudness = self.steps:update(client.state, dt)
-    if material and not client:is_asleep() then self:play("step" .. material, loudness - 1, vec3(0, -1, 0), 0) end
+    if not material then return end
+    self:stepped(client.role)
+    if not client:is_asleep() then self:play("step" .. material, loudness - 1, vec3(0, -1, 0), 0) end
 end
 
 -- The blood he has come to see.

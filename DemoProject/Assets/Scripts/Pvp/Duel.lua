@@ -41,6 +41,7 @@ function Duel:on_create()
             self.controllers[role] = entity:get("CharacterController")
         end
         self.stage = Stage.new(self.world)
+        self.stage.on_step = function(role) self.avatars[role]:step_heard() end
         self.client.on_role = function(role) self:take_role(role) end
     end
 end

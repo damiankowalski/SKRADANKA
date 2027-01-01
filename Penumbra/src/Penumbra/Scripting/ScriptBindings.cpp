@@ -938,6 +938,12 @@ namespace Penumbra {
 			const AnimatorComponent& animator = requireAnimator(e).first;
 			return AnimationSystem::IsPlaying(animator, clip ? &*clip : nullptr);
 		});
+		// How far into its clip it is, 0-1 (0 without one).
+		anim.set_function("phase", [requireAnimator](const ScriptEntity& e) {
+			auto [animator, mesh] = requireAnimator(e);
+			const AnimationClip* clip = mesh ? mesh->FindAnimation(animator.RuntimeClip) : nullptr;
+			return clip && clip->Duration > 0.0f ? animator.RuntimeTime / clip->Duration : 0.0f;
+		});
 		anim.set_function("clips", [requireAnimator](const ScriptEntity& e, sol::this_state state) {
 			sol::state_view view(state);
 			sol::table result = view.create_table();
