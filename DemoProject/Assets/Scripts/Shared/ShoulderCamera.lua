@@ -15,17 +15,21 @@ function ShoulderCamera.new(camera, distance)
     return setmetatable({ camera = camera, distance = distance, boom = distance }, ShoulderCamera)
 end
 
--- who: the character's entity, which is never in the way; feet: where he stands; height: his as drawn; yaw and pitch in
--- degrees; lean: metres his head is out to the right. Returns where the view turns about and the way it looks, which is also
--- where he aims.
-function ShoulderCamera:update(dt, who, feet, height, yaw, pitch, lean)
-    if not self.camera then return nil end
+-- Where the view turns about and the way it looks, which is also where he aims. who: the character's entity, which is never in the
+-- way; feet: where he stands; height: his as drawn; yaw and pitch in degrees; lean: metres his head is out to the right.
+function ShoulderCamera.aim(who, feet, height, yaw, pitch, lean)
     yaw, pitch = math.rad(yaw), math.rad(pitch)
     local look = vec3(-math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
     local right = vec3(math.cos(yaw), 0, -math.sin(yaw))
     local head = feet + vec3(0, height + ABOVE, 0) + right * lean
     local side = physics.spherecast(head, right, RADIUS, SHOULDER, who)
-    local pivot = head + right * (side and side.distance or SHOULDER)
+    return head + right * (side and side.distance or SHOULDER), look
+end
+
+-- The camera there, as `aim` has it; returns the same.
+function ShoulderCamera:update(dt, who, feet, height, yaw, pitch, lean)
+    if not self.camera then return nil end
+    local pivot, look = ShoulderCamera.aim(who, feet, height, yaw, pitch, lean)
     local behind = physics.spherecast(pivot, -look, RADIUS, self.distance, who)
     local wanted = behind and behind.distance or self.distance
     self.boom = wanted < self.boom and wanted or math.min(wanted, self.boom + dt * EASE_OUT)
