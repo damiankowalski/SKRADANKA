@@ -5,6 +5,7 @@
 #include "Penumbra/Core/UUID.h"
 #include "Penumbra/Math/Math.h"
 
+#include <array>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -108,6 +109,14 @@ namespace Penumbra {
 		std::string LayerBone;
 		float LayerWeight = 1.0f;
 		float LayerSpeed = 1.0f;
+		// A walk or a run fitted to the speed the character really goes at (Scripts/Shared/Locomotion.lua): how long the
+		// strides are against the clip's, the part of the cycle each foot is down (the left from the clip's start, the right
+		// from its middle; above 0 a foot that is down stays where it stands in the world), and how the trunk leans. For
+		// two-legged rigs (Animation/Stride.h). They ease in; anim.play of another clip puts them back.
+		float Stride = 1.0f;
+		float StrideContact = 0.0f;
+		float LeanForward = 0.0f; // degrees
+		float LeanSide = 0.0f;    // degrees, to his right
 
 		// Runtime only
 		std::string RuntimeClip;          // clip currently playing (lags Clip by one update)
@@ -117,10 +126,26 @@ namespace Penumbra {
 		float RuntimeBlend = 1.0f;        // 0..1 weight of RuntimeClip during a crossfade
 		float RuntimeFadeDuration = 0.0f; // duration of the current crossfade
 		float RuntimeRequestedFade = -1.0f; // one-shot crossfade override for the next clip change (anim.play)
+		float RuntimeRequestedPhase = -1.0f; // one-shot start of the next clip, 0-1 of its length (anim.play)
+		bool RuntimeRequestedInStep = false; // one-shot: the next clip goes on from the same part of its cycle
+		bool RuntimeInStep = false;       // the crossfade's two clips keep the same part of their cycles
 		bool RuntimeFinished = false;     // a non-looping clip reached its end
 		std::string RuntimeLayerClip;     // layer clip playing (lags LayerClip by one update)
 		float RuntimeLayerTime = 0.0f;
 		float RuntimeLayerWeight = 0.0f;  // eases towards LayerWeight (0 without a LayerClip)
+		float RuntimeStride = 1.0f;       // eases towards Stride
+		float RuntimeLeanForward = 0.0f, RuntimeLeanSide = 0.0f;
+		// Not fields: the feet. Offset (model space) is what keeps a planted foot at Place (world).
+		struct PlantedFoot
+		{
+			bool Down = false;            // in the part of the cycle on the ground
+			bool Held = false;            // and standing at Place (let go when it would have to stretch too far)
+			glm::vec3 Place{ 0.0f };
+			glm::vec3 Offset{ 0.0f };
+		};
+		std::array<PlantedFoot, 2> RuntimeFeet; // left, right
+		// Not a field: the pose a crossfade was in when another one began, faded out in place of RuntimePreviousClip.
+		std::shared_ptr<const Pose> RuntimePreviousPose;
 		// Not a field (not saved, not in the registry): a pose that replaces the animation while set,
 		// indexed like the skeleton. A ragdoll writes its bodies' pose here (RagdollSystem).
 		std::shared_ptr<const Pose> RuntimePoseOverride;

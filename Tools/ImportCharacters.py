@@ -41,8 +41,9 @@ What it does, per file:
 * bare hands (Female.glb): the peasant's gloves split off the sleeves into a part of their own (Peasant_Gloves) and the
   body's forearms and hands kept as another (Hands); the boots' shafts a part of their own (Peasant_Shafts);
 * the clips in CLIPS under the game's names, plus three it authors: Look_Around (the idle with a slow head-and-chest
-  sweep), Death_Pose (the death's last frame, held) and Run (the jog with a shorter stride, RUN_STRIDE). Scripts/AI/Clips.lua is written with each clip's ground speed
-  (measured from the feet), which the scripts scale playback by.
+  sweep), Death_Pose (the death's last frame, held) and Run (from the jog); the running gaits are reworked
+  for a person's contact and rhythm (RUNS, run_gait). Scripts/AI/Clips.lua is written with each gait's ground speed and
+  contact (measured from the feet, contacts), which Scripts/Shared/Locomotion.lua plays them by.
 
 The Blender part runs inside Blender (this same file); the rest is the Python standard library.
 """
@@ -101,10 +102,25 @@ CLIPS = {
     "Sword_Attack": "Sword_Attack",
 }
 MOVING = {"Walk", "Walk_Formal", "Run", "Jog", "Sprint", "Crouch_Walk", "Walk_Carry"}  # clips whose ground speed counts
-# Run: the jog with a shorter stride (the owner, 2026-12-02: the jog looks like a sprint). Each bone's swing about its
-# mean pose over the cycle is scaled by the first factor whose name starts its name; the rest swing as in the jog.
-RUN_STRIDE = (("thigh", 0.8), ("calf", 0.6), ("foot", 0.7), ("ball", 0.7), ("clavicle", 0.6), ("upperarm", 0.55),
-              ("lowerarm", 0.55), ("hand", 0.7), ("spine", 0.6), ("neck", 0.6), ("Head", 0.6), ("pelvis", 0.6))
+STEPPING = ("Walk", "Walk_Formal", "Crouch_Walk", "Walk_Carry")  # begun again at the left foot's strike, else as in the library
+# The running gaits (run_gait), made from the library's clips, which leap (0.08-0.14 s of contact, the hips bobbing 13-23
+# cm): each for one speed over the ground, with a person's contact and rhythm there (Dorn et al. 2012: 3.49 m/s 157
+# steps a minute, 0.243 s of contact; 5.17 m/s 176 and 0.188 s). "frames": the cycle (two steps) at 24 a second;
+# "contact": the part of the cycle a foot is down; "bob": the hips' rise and fall and "lift": the feet's height in the
+# swing, parts of the source's; "front": the part of a foot's way on the ground that lies ahead of the hips; "swing":
+# each bone's swing about its mean over the cycle, by the first factor whose name starts its name (the rest: whole).
+RUN_SWING = (("clavicle", 0.6), ("upperarm", 0.6), ("lowerarm", 0.6), ("hand", 0.7), ("spine", 0.6), ("neck", 0.6),
+             ("Head", 0.6), ("pelvis", 0.6))
+RUNS = {
+    # the thief's run (the owner, 2026-12-02: the jog looks like a sprint)
+    "Run": {"source": "Jog", "speed": 3.0, "frames": 19, "contact": 0.336, "bob": 0.36, "lift": 0.62, "front": 0.46, "swing": RUN_SWING},
+    # his sprint
+    "Jog": {"source": "Jog", "speed": 5.0, "frames": 17, "contact": 0.281, "bob": 0.36, "lift": 0.85, "front": 0.46, "swing": ()},
+    # a guard's chase
+    "Sprint": {"source": "Sprint", "speed": 3.8, "frames": 18, "contact": 0.31, "bob": 0.5, "lift": 0.72, "front": 0.46, "swing": RUN_SWING},
+}
+LEG_REACH = 0.985  # of the leg's length: the most a running leg stretches on the ground (the hips come down for it)
+FPS = 24  # Blender's own, which the library comes in at and the files go out at
 LOOK_AROUND_CYCLES = 4
 LOOK_YAW = math.radians(55.0)
 
@@ -339,12 +355,14 @@ def add_material_variants(glb, variants):
 
 def write_clips_lua(report):
     lines = ["-- Written by Tools/ImportCharacters.py: do not edit. The characters' clips (Models/Characters/*.glb) and",
-             "-- each one's ground speed in m/s (how fast the feet move over the ground at playback rate 1; 0: in place).",
-             "-- Scripts scale playback by speed / ground_speed (Actor.animate, Player:update_animation).",
+             "-- each one's ground speed in m/s (how fast a foot on the ground moves back at playback rate 1; 0: in place) and",
+             "-- contact (the part of the cycle each foot is down: the left from the clip's start, the right from its middle).",
+             "-- Scripts/Shared/Locomotion.lua plays the moving ones.",
              "return {"]
     for name in sorted(report["clips"]):
         clip = report["clips"][name]
-        lines.append(f'    {name} = {{ duration = {clip["duration"]:.3f}, ground_speed = {clip["ground_speed"]:.2f} }},')
+        contact = f', contact = {clip["contact"]:.2f}' if clip["ground_speed"] > 0 else ""
+        lines.append(f'    {name} = {{ duration = {clip["duration"]:.3f}, ground_speed = {clip["ground_speed"]:.2f}{contact} }},')
     lines.append("}")
     CLIPS_LUA.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
@@ -817,29 +835,188 @@ def in_blender(packs, report_path, only=()):
                 bone.keyframe_insert("rotation_quaternion", frame=frame)
         return action
 
-    def shorter_stride(rig, source, name, factors):
-        """A new clip from a looping one with each bone's swing about its mean pose scaled down (rotation and, for the
-        pelvis, the bob): the same rhythm, a smaller stride and arm swing."""
-        start, end = frames(source)
-        poses = [sample(rig, source, frame) for frame in range(start, end + 1)]
-        keys = {}
-        means = {}
-        for bone in rig.pose.bones:
-            first = poses[0][bone.name][1]
-            total = Quaternion((0, 0, 0, 0))
-            location = Vector((0, 0, 0))
+    def looped(rig, action):
+        """A looping clip's poses, one a frame, without the last (the first again)."""
+        start, end = frames(action)
+        return [sample(rig, action, frame) for frame in range(start, end)]
+
+    def between(poses, phase):
+        """The pose at a phase (0-1, wrapping) of looped poses."""
+        at = (phase % 1.0) * len(poses)
+        a, b, t = poses[int(at) % len(poses)], poses[(int(at) + 1) % len(poses)], at - int(at)
+        return {bone: (a[bone][0].lerp(b[bone][0], t), a[bone][1].slerp(b[bone][1], t)) for bone in a}
+
+    def calmed(poses, factors):
+        """Each bone's swing about its mean pose over the cycle scaled by the first factor whose name starts its name."""
+        result = [dict(pose) for pose in poses]
+        for bone in poses[0]:
+            factor = next((f for prefix, f in factors if bone.startswith(prefix)), 1.0)
+            if factor == 1.0:
+                continue
+            first, total, location = poses[0][bone][1], Quaternion((0, 0, 0, 0)), Vector((0, 0, 0))
             for pose in poses:
-                rotation = pose[bone.name][1]
+                rotation = pose[bone][1]
                 total += rotation if rotation.dot(first) >= 0 else -rotation
-                location += pose[bone.name][0]
-            means[bone.name] = (location / len(poses), total.normalized())
-        for index, pose in enumerate(poses):
-            scaled = {}
-            for bone, (location, rotation) in pose.items():
-                factor = next((f for prefix, f in factors if bone.startswith(prefix)), 1.0)
-                mean_location, mean_rotation = means[bone]
-                scaled[bone] = (mean_location + (location - mean_location) * factor, mean_rotation.slerp(rotation, factor))
-            keys[index] = scaled
+                location += pose[bone][0]
+            location, total = location / len(poses), total.normalized()
+            for pose in result:
+                pose[bone] = (location + (pose[bone][0] - location) * factor, total.slerp(pose[bone][1], factor))
+        return result
+
+    def joint(rig, bone):
+        """A bone's rest frame in its parent's (or in the world, for one without)."""
+        bone = rig.data.bones[bone]
+        return bone.parent.matrix_local.inverted() @ bone.matrix_local if bone.parent else rig.matrix_world @ bone.matrix_local
+
+    def placed(rig, pose, names):
+        """World matrices of the named bones in a pose."""
+        done = {}
+
+        def world(name):
+            if name not in done:
+                parent = rig.data.bones[name].parent
+                location, rotation = pose[name]
+                local = joint(rig, name) @ Matrix.LocRotScale(location, rotation, None)
+                done[name] = world(parent.name) @ local if parent else local
+            return done[name]
+
+        return {name: world(name) for name in names}
+
+    def contacts(rig, poses):
+        """For the left foot and the right: (the phase it comes down at, the part of the cycle it is down, the speed it
+        moves back at meanwhile in cycles' metres, its ball's places through the cycle). Down: the ball of the foot within
+        3 cm of its lowest, and moving back, the longest such stretch. The figure faces -Y."""
+        count, result = len(poses), []
+        for side in "lr":
+            ball = [placed(rig, pose, [f"ball_{side}"])[f"ball_{side}"].translation for pose in poses]
+            lowest = min(p.z for p in ball)
+            back = [(ball[(i + 1) % count].y - ball[i - 1].y) * count / 2 for i in range(count)]
+            down = [ball[i].z < lowest + 0.03 and back[i] > 0.2 for i in range(count)]
+            best, length = 0, 0
+            for i in range(count):
+                n = 0
+                while n < count and down[(i + n) % count]:
+                    n += 1
+                if n > length:
+                    best, length = i, n
+            speeds = sorted(back[(best + n) % count] for n in range(length))
+            result.append((best / count, length / count, speeds[length // 2] if speeds else 0.0, ball))
+        return result
+
+    def from_strike(rig, name):
+        """A looping clip begun again where its left foot comes down, so that every gait is in step with the others."""
+        action = bpy.data.actions[name]
+        poses = looped(rig, action)
+        first = round(contacts(rig, poses)[0][0] * len(poses))
+        bpy.data.actions.remove(action)
+        bake(rig, name, {i: poses[(first + i) % len(poses)] for i in range(len(poses) + 1)})
+
+    def run_gait(rig, poses, name, spec, floor):
+        """A run for one speed from a looping clip's poses (RUNS): the trunk and the arms are the source's; on the ground
+        the ball of each foot goes back at that speed exactly, on the floor (the ball's height standing), for as long as a
+        person's; in the air it goes on from there and comes down again as fast; the foot's angle and height and the
+        knee's side are the source's at the same moment of its step; the legs follow by two-bone IK."""
+        feet = contacts(rig, poses)
+        calm = calmed(poses, spec["swing"])
+        count, down = spec["frames"], spec["contact"]
+        seconds = count / FPS
+        travel = spec["speed"] * down * seconds
+        middle = feet[0][0] + feet[0][1] / 2  # the source's middle of the left foot's contact is the run's
+        hips = [placed(rig, pose, ["pelvis"])["pelvis"].translation for pose in calm]
+        level, ahead = sum(p.z for p in hips) / len(hips), sum(p.y for p in hips) / len(hips)
+
+        def source_phase(step, foot):
+            """The source's moment of a foot's step (0: it comes down): its contact stretched, its swing the rest, the pace
+            changing smoothly between them."""
+            start, part = feet[foot][0], feet[foot][1]
+            knots = ((0.0, 0.0), (down, part), (1.0, 1.0))
+            slow, fast = part / down, (1 - part) / (1 - down)
+            slope = 2 * slow * fast / (slow + fast)
+            (x0, y0), (x1, y1) = knots[:2] if step < down else knots[1:]
+            t, width = (step - x0) / (x1 - x0), x1 - x0
+            return start + (y0 * (2 * t ** 3 - 3 * t ** 2 + 1) + slope * width * (t ** 3 - 2 * t ** 2 + t)
+                            + y1 * (3 * t ** 2 - 2 * t ** 3) + slope * width * (t ** 3 - t ** 2))
+
+        def ball_at(step, foot, phase):
+            """Where the ball of a foot is (world)."""
+            places = feet[foot][3]
+
+            def place(at):
+                at = (at % 1.0) * len(places)
+                return places[int(at) % len(places)].lerp(places[(int(at) + 1) % len(places)], at - int(at))
+
+            front, rear = -travel * spec["front"], travel * (1 - spec["front"])
+            if step < down:
+                y, z = front + (rear - front) * step / down, floor
+            else:
+                t = (step - down) / (1 - down)
+                pace = spec["speed"] * (1 - down) * seconds * 0.6
+                y = (rear * (2 * t ** 3 - 3 * t ** 2 + 1) + pace * (t ** 3 - 2 * t ** 2 + t)
+                     + front * (3 * t ** 2 - 2 * t ** 3) + pace * (t ** 3 - t ** 2))
+                off, on = place(feet[foot][0] + feet[foot][1]).z, place(feet[foot][0]).z
+                z = floor + spec["lift"] * max(0.0, place(phase).z - (off + (on - off) * t))
+            return Vector((place(phase).x, ahead + y, z))
+
+        def solve(lower):
+            keys, reach = {}, 0.0
+            for frame in range(count):
+                u = frame / count
+                pose = dict(between(calm, middle + u - down / 2))
+                # The hips: less bob, and down as far as the legs need.
+                pelvis = placed(rig, pose, ["pelvis"])["pelvis"]
+                pelvis.translation.z = level + (pelvis.translation.z - level) * spec["bob"] - lower
+                parent = rig.data.bones["pelvis"].parent
+                above = placed(rig, pose, [parent.name])[parent.name] @ joint(rig, "pelvis") if parent else joint(rig, "pelvis")
+                pose["pelvis"] = ((above.inverted() @ pelvis).to_translation(), pose["pelvis"][1])
+                for foot, side in enumerate("lr"):
+                    thigh, calf, ankle, toes = (f"{part}_{side}" for part in ("thigh", "calf", "foot", "ball"))
+                    step = (u + 0.5 * foot) % 1.0
+                    phase = source_phase(step, foot)
+                    then = between(poses, phase)
+                    was = placed(rig, then, [thigh, calf, ankle, toes])
+                    ball = ball_at(step, foot, phase)
+                    target = was[ankle].translation + ball - was[toes].translation
+                    hip = (pelvis @ joint(rig, thigh) @ Matrix.Translation(pose[thigh][0])).translation
+                    upper = (was[calf].translation - was[thigh].translation).length
+                    shin = (was[ankle].translation - was[calf].translation).length
+                    along = target - hip
+                    if step < down:
+                        reach = max(reach, along.length / (upper + shin))
+                    distance = min(along.length, (upper + shin) * 0.998)
+                    along.normalize()
+                    # The knee bends the way the source's does.
+                    bend = was[calf].translation - was[thigh].translation
+                    line = (was[ankle].translation - was[thigh].translation).normalized()
+                    bend = line.rotation_difference(along) @ (bend - line * bend.dot(line))
+                    bend = (bend - along * bend.dot(along)).normalized()
+                    near = (upper ** 2 - shin ** 2 + distance ** 2) / (2 * distance)
+                    knee = hip + along * near + bend * math.sqrt(max(0.0, upper ** 2 - near ** 2))
+                    end = hip + along * distance
+                    turned = {}
+                    for bone, a, b, tip in ((thigh, hip, knee, calf), (calf, knee, end, ankle)):
+                        turn = (was[tip].translation - was[bone].translation).rotation_difference(b - a)
+                        turned[bone] = turn @ was[bone].to_quaternion()
+                    turned[ankle] = was[ankle].to_quaternion()
+                    above = pelvis.to_quaternion()
+                    for bone in (thigh, calf, ankle):
+                        rest = above @ joint(rig, bone).to_quaternion()
+                        pose[bone] = (then[bone][0], rest.inverted() @ turned[bone])
+                        above = turned[bone]
+                    pose[toes] = then[toes]
+                keys[frame] = pose
+            return keys, reach
+
+        lower, keys = 0.0, None
+        for _ in range(40):  # the hips down, half a centimetre at a time, until a foot on the ground is in reach
+            keys, reach = solve(lower)
+            if reach <= LEG_REACH:
+                break
+            lower += 0.005
+        print(f"{name}: hips {lower * 100:.1f} cm lower, a leg on the ground stretched to {reach:.3f}")
+        keys[count] = keys[0]
+        old = bpy.data.actions.get(name)
+        if old:
+            bpy.data.actions.remove(old)
         bake(rig, name, keys)
 
     def author_clips(rig):
@@ -862,30 +1039,31 @@ def in_blender(packs, report_path, only=()):
                 pose[bone] = (location, Quaternion(up[bone], yaw * factor) @ rotation)
             keys[frame] = pose
         bake(rig, "Look_Around", keys)
-        shorter_stride(rig, bpy.data.actions["Jog"], "Run", RUN_STRIDE)
+        for name in STEPPING:
+            from_strike(rig, name)
+        floor = sum(placed(rig, sample(rig, idle, start), [f"ball_{s}"])[f"ball_{s}"].translation.z for s in "lr") / 2
+        sources = {spec["source"]: looped(rig, bpy.data.actions[spec["source"]]) for spec in RUNS.values()}
+        for name, spec in RUNS.items():
+            run_gait(rig, sources[spec["source"]], name, spec, floor)
         death = bpy.data.actions["Death"]
         last = sample(rig, death, frames(death)[1])
         bake(rig, "Death_Pose", {0: last, 1: last})
         use_action(rig, None)
 
     def measure(rig, action):
-        """Seconds, and the speed of the planted foot over the ground (m/s at rate 1)."""
+        """Seconds; for a gait also the speed of a foot on the ground (m/s at rate 1, the ball of the foot while it is
+        down) and the part of the cycle a foot is down."""
         start, end = frames(action)
-        fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
-        feet = []
-        use_action(rig, action)
-        for frame in range(start, end + 1):
-            bpy.context.scene.frame_set(frame)
-            feet.append([rig.matrix_world @ rig.pose.bones[f].head for f in ("foot_l", "foot_r")])
-        speeds = []
-        for i in range(1, len(feet)):
-            low = min(feet[i][0].z, feet[i][1].z)
-            for k in (0, 1):
-                if feet[i][k].z <= low + 0.02:
-                    speeds.append((feet[i][k] - feet[i - 1][k]).xy.length * fps)
-        speeds.sort()
-        ground = speeds[len(speeds) // 2] if speeds else 0.0
-        return (end - start) / fps, ground if ground > 0.1 else 0.0
+        seconds = (end - start) / FPS
+        if action.name not in MOVING:
+            return {"duration": round(seconds, 3), "ground_speed": 0.0}
+        feet = contacts(rig, looped(rig, action))
+        for foot, begins in ((0, 0.0), (1, 0.5)):
+            late = (feet[foot][0] - begins + 0.5) % 1.0 - 0.5
+            if abs(late) > 0.09:
+                raise RuntimeError(f"{action.name}: foot {foot} comes down {late:+.2f} of the cycle out of step")
+        return {"duration": round(seconds, 3), "ground_speed": round((feet[0][2] + feet[1][2]) / 2 / seconds, 2),
+                "contact": round(RUNS[action.name]["contact"] if action.name in RUNS else min(feet[0][1], feet[1][1]), 2)}
 
     # -------------------------------------------------------------- one file
 
@@ -2312,9 +2490,7 @@ def in_blender(packs, report_path, only=()):
             add_hair_styles(rig, spec["styles"], tmp)
         clips = {}
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
-            duration, ground = measure(rig, action)
-            ground = ground if action.name in MOVING else 0.0
-            clips[action.name] = {"duration": round(duration, 3), "ground_speed": round(ground, 2)}
+            clips[action.name] = measure(rig, action)
         use_action(rig, None)
         for action in sorted(bpy.data.actions, key=lambda a: a.name):
             track = rig.animation_data.nla_tracks.new()

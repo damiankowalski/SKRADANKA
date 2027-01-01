@@ -1516,6 +1516,21 @@ TEST_SUITE("World")
 		// The moving clips know their ground speed; the walk is about a metre a second, the sprint over three.
 		CHECK(lab.Lua("local C = require('Scripts/AI/Clips'); return C.Walk.ground_speed > 0.8 and C.Walk.ground_speed < 1.3 and "
 					  "C.Sprint.ground_speed > 3.0 and C.Crouch_Walk.ground_speed > 0.4 and C.Idle.ground_speed == 0") == "true");
+		// At the game's speeds: steps as people take them, strides near the clip's own, a foot on the ground going back as fast
+		// as he goes forward (Scripts/Shared/Locomotion.lua).
+		CHECK(lab.Lua(R"(
+			local L, C = require('Scripts/Shared/Locomotion'), require('Scripts/AI/Clips')
+			for _, g in ipairs({ { 'Walk', 1.6, 125, 135 }, { 'Walk', 1.84, 135, 145 }, { 'Walk_Formal', 1.4, 118, 126 }, { 'Walk', 1.2, 107, 116 },
+				{ 'Crouch_Walk', 1.2, 105, 118 }, { 'Run', 3.0, 150, 160 }, { 'Run', 3.45, 153, 162 }, { 'Run', 2.2, 145, 155 },
+				{ 'Jog', 5.0, 170, 180 }, { 'Jog', 5.75, 176, 188 }, { 'Sprint', 3.8, 155, 165 } }) do
+				local clip, speed, least, most = table.unpack(g)
+				local rate, stride = L.fit(clip, speed)
+				local steps = rate * 120 / C[clip].duration
+				assert(steps > least and steps < most, clip .. ' at ' .. speed .. ': ' .. steps .. ' steps a minute')
+				assert(stride > 0.7 and stride < 1.2, clip .. ' at ' .. speed .. ': a stride of ' .. stride)
+				assert(math.abs(rate * stride * C[clip].ground_speed - speed) < 1e-3, clip .. ' slides')
+			end
+			return true)") == "true");
 		lab.Lua(labScript + "lab:set_light('moon'); lab:set_speed(0.5); lab:set_turn('back')");
 		lab.Run(0.1f);
 		CHECK_FALSE(lab.Entity("Fig_Cook_Lamp").GetComponent<PointLightComponent>().Enabled);

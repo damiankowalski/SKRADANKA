@@ -117,7 +117,7 @@ end
 function Guard:check_area(dt, center, speed, radius, prefer_dark)
     local hurry = speed > self.walk_speed
     if self.phase == "go" then
-        if Actor.go(self, center, speed, hurry and (speed > 3.0 and "Sprint" or "Jog") or nil) then
+        if Actor.go(self, center, speed, hurry and (speed > 3.0 and "Sprint" or "Run") or nil) then
             self.phase, self.timer = "look", self.look_time
         end
     elseif self.phase == "look" then

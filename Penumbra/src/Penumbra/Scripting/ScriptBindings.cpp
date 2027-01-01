@@ -906,14 +906,34 @@ namespace Penumbra {
 			return { *animator, mesh ? AssetManager::GetMesh(mesh->Mesh) : nullptr };
 		};
 		sol::table anim = lua.create_named_table("anim");
-		anim.set_function("play", [requireAnimator](const ScriptEntity& e, const std::string& clip, sol::optional<float> fade, sol::optional<bool> loop) {
+		anim.set_function("play", [requireAnimator](const ScriptEntity& e, const std::string& clip, sol::optional<float> fade, sol::optional<bool> loop,
+									  sol::optional<sol::object> from) {
 			auto [animator, mesh] = requireAnimator(e);
 			std::string error;
 			const std::optional<bool> loopValue = loop ? std::optional<bool>(*loop) : std::nullopt;
-			if (!AnimationSystem::Play(animator, mesh.get(), clip, fade.value_or(-1.0f), loopValue, error))
+			// Where it begins: a part of its length, or "in_step" with the clip it follows.
+			std::optional<AnimationSystem::Start> start;
+			if (from && from->get_type() == sol::type::number)
+				start = AnimationSystem::Start{ .Phase = from->as<float>() };
+			else if (from && from->is<std::string>() && from->as<std::string>() == "in_step")
+				start = AnimationSystem::Start{ .InStep = true };
+			else if (from && from->get_type() != sol::type::lua_nil)
+				throw std::runtime_error("anim.play: from is a number (0-1) or \"in_step\"");
+			if (!AnimationSystem::Play(animator, mesh.get(), clip, fade.value_or(-1.0f), loopValue, error, start))
 				throw std::runtime_error(error);
 		});
 		anim.set_function("set_speed", [requireAnimator](const ScriptEntity& e, float speed) { requireAnimator(e).first.Speed = speed; });
+		// The gait fitted to the character's speed (AnimatorComponent Stride*, Lean*).
+		anim.set_function("set_stride", [requireAnimator](const ScriptEntity& e, float scale, sol::optional<float> contact) {
+			AnimatorComponent& animator = requireAnimator(e).first;
+			animator.Stride = scale;
+			animator.StrideContact = contact.value_or(0.0f);
+		});
+		anim.set_function("set_lean", [requireAnimator](const ScriptEntity& e, float forward, float side) {
+			AnimatorComponent& animator = requireAnimator(e).first;
+			animator.LeanForward = forward;
+			animator.LeanSide = side;
+		});
 		anim.set_function("is_playing", [requireAnimator](const ScriptEntity& e, sol::optional<std::string> clip) {
 			const AnimatorComponent& animator = requireAnimator(e).first;
 			return AnimationSystem::IsPlaying(animator, clip ? &*clip : nullptr);

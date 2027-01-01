@@ -17,8 +17,9 @@
       "ground_speed": 0.0
     },
     "Crouch_Walk": {
+      "contact": 0.56,
       "duration": 2.0,
-      "ground_speed": 0.65
+      "ground_speed": 0.74
     },
     "Death": {
       "duration": 2.417,
@@ -65,8 +66,9 @@
       "ground_speed": 0.0
     },
     "Jog": {
-      "duration": 0.917,
-      "ground_speed": 2.38
+      "contact": 0.28,
+      "duration": 0.708,
+      "ground_speed": 5.0
     },
     "Jump": {
       "duration": 2.5,
@@ -93,8 +95,9 @@
       "ground_speed": 0.0
     },
     "Run": {
-      "duration": 0.917,
-      "ground_speed": 1.8
+      "contact": 0.34,
+      "duration": 0.792,
+      "ground_speed": 3.0
     },
     "Shoot": {
       "duration": 0.625,
@@ -113,8 +116,9 @@
       "ground_speed": 0.0
     },
     "Sprint": {
-      "duration": 0.667,
-      "ground_speed": 3.34
+      "contact": 0.31,
+      "duration": 0.75,
+      "ground_speed": 3.8
     },
     "Sword_Attack": {
       "duration": 1.542,
@@ -133,21 +137,24 @@
       "ground_speed": 0.0
     },
     "Walk": {
+      "contact": 0.5,
       "duration": 1.333,
-      "ground_speed": 0.97
+      "ground_speed": 1.02
     },
     "Walk_Carry": {
+      "contact": 0.58,
       "duration": 2.0,
-      "ground_speed": 0.65
+      "ground_speed": 0.68
     },
     "Walk_Formal": {
+      "contact": 0.5,
       "duration": 1.333,
-      "ground_speed": 0.98
+      "ground_speed": 1.02
     }
   },
   "files": {
     "Female.glb": {
-      "bytes": 18722372,
+      "bytes": 18694284,
       "nodes": [
         "Blouse_Body",
         "Blouse_Sash",
@@ -200,7 +207,7 @@
       ]
     },
     "Male.glb": {
-      "bytes": 13215132,
+      "bytes": 13192052,
       "nodes": [
         "Armour_Breastplate",
         "Armour_Gambeson",
@@ -240,7 +247,7 @@
       ]
     },
     "Thief.glb": {
-      "bytes": 8683044,
+      "bytes": 8660120,
       "nodes": [
         "Cloak",
         "Eyebrows",
@@ -259,7 +266,7 @@
       "variants": []
     },
     "Witch.glb": {
-      "bytes": 9628488,
+      "bytes": 9600552,
       "nodes": [
         "Eyebrows",
         "Eyes",

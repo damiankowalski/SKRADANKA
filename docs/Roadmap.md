@@ -356,6 +356,14 @@ furniture, softer and wider light, the moon at the windows, fires and candles to
 the striker saw (provisionally yes, 0.2 s at most). Then a lobby and people playing over
 the internet.
 
+**How the characters move** (branch `feature/character-motion`, on top of `feature/pvp-network`, not merged; the owner, 2026-12-31: legs
+too fast for the speed, no weight). A picture only: speeds, noises, perception and the network are as they were. `ImportCharacters.py`
+measures a gait by its feet on the ground and makes `Run`, `Jog` and `Sprint` anew (longer contact, less bounce);
+`Scripts/Shared/Locomotion.lua` gives every character people's own rhythm of steps at a speed, the rest being the length of the
+stride; the engine fits the legs by IK and holds a foot where it stands (`Animation/Stride.h`), keeps gaits in step through a
+crossfade and leans the trunk into starts, stops and turns. Waiting for the owner: how it looks; whether starting and stopping
+should take time (changes the game); whether the footsteps heard should follow the feet (changes how often guards hear them).
+
 **The characters, part 2**, one PR each in the owner's order (2026-12-02): A. the engine hangs an entity on a bone
 (`BoneAttachment`, `anim.attach/detach/bones/bone_transform`, the skeleton posed once per animator state for
 skinning and attachments alike; the character lab's stand-in props): done (#60). B. the props in the hands: done

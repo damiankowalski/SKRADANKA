@@ -76,9 +76,9 @@ The game's names, from the library's (`CLIPS` in the import script). The scripts
 | `Idle` | Idle_Loop | `Death` | Death01 |
 | `Walk` | Walk_Loop | `Death_Pose` | Death01's last frame, held (authored) |
 | `Walk_Formal` (the watch's rounds) | Walk_Formal_Loop | `Look_Around` | four idles with a head-and-chest sweep (authored) |
-| `Jog` (the thief's sprint) | Jog_Fwd_Loop | `Interact` | Interact |
-| `Run` (the thief's run) | the jog with a shorter stride and arm swing (authored, `RUN_STRIDE`) | | |
-| `Sprint` | Sprint_Loop | `Catch` (a guard seizing the thief) | Punch_Cross |
+| `Jog` (the thief's sprint) | Jog_Fwd_Loop, reworked (`RUNS`) | `Interact` | Interact |
+| `Run` (the thief's run, a guard's hurry) | the jog, reworked, a calmer arm swing (`RUNS`) | | |
+| `Sprint` (a guard's chase) | Sprint_Loop, reworked (`RUNS`) | `Catch` (a guard seizing the thief) | Punch_Cross |
 | `Crouch_Idle`, `Crouch_Walk` | Crouch_Idle_Loop, Crouch_Fwd_Loop | `Takedown` (the blackjack) | Punch_Jab |
 | `Jump`, `Jump_Start`, `Jump_Land` | Jump_Loop, Jump_Start, Jump_Land | `Shoot` (the hand crossbow) | Pistol_Shoot |
 
@@ -86,8 +86,15 @@ Kept for later: `Idle_Lantern`, `Idle_Torch`, `Idle_FoldArms`, `Idle_Talking`, `
 `PickUp`, `Chest_Open`, `Fixing_Kneeling`, `Throw`, `ClimbUp`, `Roll`, `Hit_Chest`, `Hit_Head`, `Sword_Idle`,
 `Sword_Attack`. A new clip is a line in `CLIPS`; run the import and `python Tools/BuildDemoProject.py`.
 
-`Scripts/AI/Clips.lua` gives each moving clip its **ground speed** (m/s at rate 1, measured from the planted foot):
-`Actor.animate` and `Player:update_animation` play a clip at `speed / ground_speed`, so feet do not slide.
+`Scripts/AI/Clips.lua` gives each moving clip its **ground speed** (m/s at rate 1: how fast the ball of a foot goes back
+while it is on the ground) and its **contact** (the part of the cycle a foot is down). Every gait begins as the left foot
+comes down (`from_strike`; the import stops when a clip is out of step). `Scripts/Shared/Locomotion.lua` plays them: the
+rhythm from the speed, as people step, the rest by the stride's length, so feet do not slide.
+
+**The runs** (`RUNS`, `run_gait`, 2026-12-31): the library's jog and sprint are leaps (a foot down for 0.08-0.11 s, the hips
+bobbing 13-23 cm, made for 6 and 9 m/s). Each is rebuilt for the speed the game runs at (3.0, 5.0 and 3.8 m/s): the ball of
+the foot goes back at exactly that speed on the floor for as long as a runner's does (0.27, 0.20, 0.23 s), the bob and the
+feet's lift smaller, the legs by two-bone IK; the trunk, the arms, the feet's angles and the knees' side stay the library's.
 
 ## What they carry
 

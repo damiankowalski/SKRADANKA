@@ -90,6 +90,11 @@ namespace Penumbra {
 			v("LayerBone", c.LayerBone);
 			v("LayerWeight", c.LayerWeight, "0-1");
 			v("LayerSpeed", c.LayerSpeed);
+			v("Gait", Group);
+			v("Stride", c.Stride);
+			v("StrideContact", c.StrideContact, "0-1");
+			v("LeanForward", c.LeanForward, "deg");
+			v("LeanSide", c.LeanSide, "deg");
 			v("CurrentClip", c.RuntimeClip, FieldKind::Runtime);
 			v("Time", c.RuntimeTime, FieldKind::Runtime);
 			v("Blend", c.RuntimeBlend, FieldKind::Runtime);
@@ -97,6 +102,7 @@ namespace Penumbra {
 			v("CurrentLayerClip", c.RuntimeLayerClip, FieldKind::Runtime);
 			v("LayerTime", c.RuntimeLayerTime, FieldKind::Runtime);
 			v("CurrentLayerWeight", c.RuntimeLayerWeight, FieldKind::Runtime);
+			v("CurrentStride", c.RuntimeStride, FieldKind::Runtime);
 		}
 
 		template<typename V>

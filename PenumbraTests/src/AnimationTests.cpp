@@ -3,6 +3,7 @@
 #include "Penumbra/Animation/Animation.h"
 #include "Penumbra/Animation/AnimationSystem.h"
 #include "Penumbra/Animation/PoseCache.h"
+#include "Penumbra/Animation/Stride.h"
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Asset/Importers.h"
 #include "Penumbra/Scene/ComponentRegistry.h"
@@ -48,6 +49,86 @@ namespace {
 		channel.Times = std::move(times);
 		channel.Values = std::move(values);
 		return channel;
+	}
+
+	// A figure of nodes alone: hips at 0.95 m, two legs of 0.45 + 0.45 m, feet flat, a trunk. Knees a little forward.
+	Skeleton MakeFigure()
+	{
+		Skeleton skeleton;
+		const auto add = [&](const char* name, int32_t parent, const glm::vec3& at) {
+			SkeletonNode node;
+			node.Name = name;
+			node.Parent = parent;
+			node.Rest.Translation = at;
+			skeleton.Nodes.push_back(node);
+			return static_cast<int32_t>(skeleton.Nodes.size()) - 1;
+		};
+		const int32_t pelvis = add("pelvis", -1, { 0.0f, 0.95f, 0.0f });
+		const int32_t spine = add("spine_01", pelvis, { 0.0f, 0.1f, 0.0f });
+		const int32_t chest = add("spine_02", spine, { 0.0f, 0.15f, 0.0f });
+		add("neck_01", chest, { 0.0f, 0.3f, 0.0f });
+		for (const char* side : { "l", "r" })
+		{
+			const float x = side[0] == 'l' ? 0.1f : -0.1f;
+			const int32_t thigh = add(side[0] == 'l' ? "thigh_l" : "thigh_r", pelvis, { x, 0.0f, 0.0f });
+			const int32_t calf = add(side[0] == 'l' ? "calf_l" : "calf_r", thigh, { 0.0f, -0.42f, 0.15f });
+			const int32_t foot = add(side[0] == 'l' ? "foot_l" : "foot_r", calf, { 0.0f, -0.42f, -0.15f });
+			add(side[0] == 'l' ? "ball_l" : "ball_r", foot, { 0.0f, -0.08f, 0.15f });
+		}
+		return skeleton;
+	}
+
+	// A gait for MakeFigure as the import lays them out: a foot down goes back at `ground` m/s from 0.3 m ahead of the hips for
+	// `contact` of the cycle (the left from its start), then forward through the air. The legs are posed by ApplyStride itself.
+	AnimationClip MakeGait(const Skeleton& skeleton, const char* name, float duration, float ground, float contact)
+	{
+		AnimationClip clip;
+		clip.Name = name;
+		clip.Duration = duration;
+		const std::optional<Animation::StrideRig> rig = Animation::StrideRig::Find(skeleton);
+		REQUIRE(rig);
+		constexpr int frames = 48;
+		std::vector<Pose> poses;
+		std::vector<float> times;
+		for (int i = 0; i <= frames; i++)
+		{
+			const float phase = static_cast<float>(i) / frames;
+			Animation::StrideAdjustment feet;
+			for (int f = 0; f < 2; f++)
+			{
+				const float step = std::fmod(phase + 0.5f * static_cast<float>(f), 1.0f);
+				const float back = ground * duration * contact;
+				const float t = std::max((step - contact) / (1.0f - contact), 0.0f);
+				feet.FootOffsets[static_cast<size_t>(f)] = step < contact ? glm::vec3(0.0f, 0.0f, 0.15f - ground * duration * step)
+																		  : glm::vec3(0.0f, 0.1f * std::sin(t * glm::pi<float>()), 0.15f - back + back * t);
+			}
+			Pose pose = Animation::RestPose(skeleton);
+			Animation::ApplyStride(skeleton, *rig, feet, pose);
+			poses.push_back(pose);
+			times.push_back(phase * duration);
+		}
+		for (uint32_t node = 0; node < skeleton.Nodes.size(); node++)
+		{
+			AnimationChannel rotation = MakeChannel(AnimationPath::Rotation, AnimationInterpolation::Linear, times, {});
+			AnimationChannel translation = MakeChannel(AnimationPath::Translation, AnimationInterpolation::Linear, times, {});
+			rotation.Node = translation.Node = node;
+			for (const Pose& pose : poses)
+			{
+				const glm::quat& q = pose[node].Rotation;
+				rotation.Values.emplace_back(q.x, q.y, q.z, q.w);
+				translation.Values.emplace_back(pose[node].Translation, 0.0f);
+			}
+			clip.Channels.push_back(rotation);
+			clip.Channels.push_back(translation);
+		}
+		return clip;
+	}
+
+	std::vector<glm::mat4> GlobalsOf(const Skeleton& skeleton, const Pose& pose)
+	{
+		std::vector<glm::mat4> globals;
+		Animation::ComputeGlobalTransforms(skeleton, pose, globals);
+		return globals;
 	}
 
 }
@@ -641,5 +722,160 @@ TEST_SUITE("Animation")
 		REQUIRE_MESSAGE(scene.GetScriptEngine()->Execute(R"(assert(anim.layer_weight(scene.find("Bar")) == 0, "layer_weight"))", output), output);
 		scene.OnRuntimeStop();
 		AssetManager::Clear();
+	}
+
+	TEST_CASE("Stride: the feet go further, the knees bend as they did, the trunk leans and the feet stay")
+	{
+		const Skeleton skeleton = MakeFigure();
+		const std::optional<Animation::StrideRig> rig = Animation::StrideRig::Find(skeleton);
+		REQUIRE(rig);
+		CHECK_FALSE(Animation::StrideRig::Find(Skeleton{}));
+
+		const auto at = [&](const std::vector<glm::mat4>& globals, int32_t node) { return glm::vec3(globals[static_cast<size_t>(node)][3]); };
+		const std::vector<glm::mat4> before = GlobalsOf(skeleton, Animation::RestPose(skeleton));
+
+		Animation::StrideAdjustment adjustment;
+		CHECK(adjustment.IsNeutral());
+		adjustment.FootOffsets = { glm::vec3(0.0f, 0.0f, 0.2f), glm::vec3(0.0f, 0.05f, -0.2f) };
+		adjustment.LeanForward = 12.0f;
+		Pose pose = Animation::RestPose(skeleton);
+		Animation::ApplyStride(skeleton, *rig, adjustment, pose);
+		std::vector<glm::mat4> after = GlobalsOf(skeleton, pose);
+		for (size_t i = 0; i < 2; i++)
+		{
+			const Animation::StrideRig::Leg& leg = rig->Legs[i];
+			CHECK(glm::distance(at(after, leg.Foot), at(before, leg.Foot) + adjustment.FootOffsets[i]) < 0.002f);
+			CHECK(glm::distance(at(after, leg.Ball), at(before, leg.Ball) + adjustment.FootOffsets[i]) < 0.002f); // the foot keeps its angle
+			CHECK(glm::distance(at(after, leg.Thigh), at(after, leg.Calf)) == doctest::Approx(glm::distance(at(before, leg.Thigh), at(before, leg.Calf))));
+			CHECK(at(after, leg.Calf).z > 0.5f * (at(after, leg.Thigh).z + at(after, leg.Foot).z)); // the knee still forward
+		}
+		const glm::vec3 up = at(after, rig->Neck) - at(after, rig->Pelvis);
+		CHECK(glm::degrees(std::atan2(up.z, up.y)) > 6.0f);
+		CHECK(glm::degrees(std::atan2(up.z, up.y)) < 12.5f);
+
+		// Out of reach: the hips come down, never more than a hand, and nothing breaks.
+		adjustment = {};
+		adjustment.FootOffsets[0] = glm::vec3(0.0f, 0.0f, 0.45f);
+		pose = Animation::RestPose(skeleton);
+		Animation::ApplyStride(skeleton, *rig, adjustment, pose);
+		after = GlobalsOf(skeleton, pose);
+		CHECK(at(after, rig->Pelvis).y < 0.95f);
+		CHECK(at(after, rig->Pelvis).y > 0.84f);
+		adjustment.FootOffsets[0] = glm::vec3(0.0f, 0.0f, 3.0f);
+		pose = Animation::RestPose(skeleton);
+		Animation::ApplyStride(skeleton, *rig, adjustment, pose);
+		for (const NodeTransform& node : pose)
+			CHECK(std::isfinite(node.Rotation.w + node.Rotation.x + node.Translation.y));
+
+		CHECK(Animation::IsFootDown(0.0f, 0.4f, 0));
+		CHECK_FALSE(Animation::IsFootDown(0.45f, 0.4f, 0));
+		CHECK_FALSE(Animation::IsFootDown(0.0f, 0.4f, 1));
+		CHECK(Animation::IsFootDown(0.6f, 0.4f, 1));
+		CHECK_FALSE(Animation::IsFootDown(0.0f, 0.0f, 0));
+	}
+
+	TEST_CASE("Gait: a planted foot stands still in the world while the speed wavers and he turns; gaits change in step")
+	{
+		MeshData mesh;
+		mesh.Name = "Figure";
+		mesh.Skeleton = MakeFigure();
+		mesh.Animations = { MakeGait(mesh.Skeleton, "Walk", 1.2f, 1.0f, 0.45f), MakeGait(mesh.Skeleton, "Run", 0.8f, 2.0f, 0.3f) };
+		const int32_t balls[2] = { mesh.Skeleton.FindNode("ball_l"), mesh.Skeleton.FindNode("ball_r") };
+
+		AnimatorComponent animator;
+		animator.Clip = "Walk";
+		constexpr float dt = 1.0f / 60.0f;
+		glm::vec3 position(0.0f);
+		float yaw = 0.0f;
+		glm::vec3 last[2]{};
+		bool wasDown[2] = { false, false };
+		float worst = 0.0f, worstHeight = 0.0f;
+		int measured = 0;
+		std::string error;
+		for (int i = 0; i < 600; i++)
+		{
+			// Two seconds a gait; the speed 15% off what the clip is played for, and a slow turn.
+			const bool run = (i / 120) % 2 == 1;
+			const char* clip = run ? "Run" : "Walk";
+			const float phaseBefore = animator.RuntimeClip.empty() ? 0.0f : animator.RuntimeTime / mesh.FindAnimation(animator.RuntimeClip)->Duration;
+			const bool change = animator.Clip != clip;
+			REQUIRE(AnimationSystem::Play(animator, &mesh, clip, 0.2f, true, error, AnimationSystem::Start{ .InStep = true }));
+			animator.StrideContact = run ? 0.3f : 0.45f;
+			const float speed = (run ? 2.0f : 1.0f) * (1.0f + 0.15f * std::sin(static_cast<float>(i) * 0.05f));
+			yaw += 0.3f * dt;
+			position += glm::vec3(std::sin(yaw), 0.0f, std::cos(yaw)) * speed * dt;
+			const glm::mat4 world = glm::rotate(glm::translate(glm::mat4(1.0f), position), yaw, glm::vec3(0.0f, 1.0f, 0.0f));
+			AnimationSystem::UpdateAnimator(animator, &mesh, dt);
+			AnimationSystem::UpdateStride(animator, &mesh, world, dt);
+
+			const float phase = animator.RuntimeTime / mesh.FindAnimation(animator.RuntimeClip)->Duration;
+			if (change)
+			{
+				const float forward = phase - phaseBefore - std::floor(phase - phaseBefore);
+				CHECK(forward < 0.05f); // the same part of the cycle, a frame on
+			}
+			if (!animator.RuntimePreviousClip.empty())
+				CHECK(animator.RuntimePreviousTime / mesh.FindAnimation(animator.RuntimePreviousClip)->Duration == doctest::Approx(phase).epsilon(0.03));
+
+			Pose pose;
+			AnimationSystem::EvaluatePose(mesh, &animator, pose);
+			const std::vector<glm::mat4> globals = GlobalsOf(mesh.Skeleton, pose);
+			for (int f = 0; f < 2; f++)
+			{
+				const glm::vec3 ball = glm::vec3(world * globals[static_cast<size_t>(balls[f])][3]);
+				const bool down = Animation::IsFootDown(phase, animator.StrideContact, f);
+				if (down && wasDown[f] && animator.RuntimeFeet[static_cast<size_t>(f)].Held)
+				{
+					worst = std::max(worst, glm::length(glm::vec2(ball.x - last[f].x, ball.z - last[f].z)) / dt);
+					measured++;
+				}
+				worstHeight = std::max(worstHeight, -ball.y);
+				last[f] = ball;
+				wasDown[f] = down;
+			}
+		}
+		CHECK(measured > 300);
+		CHECK_MESSAGE(worst < 0.05f, "a planted foot slid at ", worst, " m/s");
+		CHECK(worstHeight < 0.01f);
+
+		// Another clip by itself (a blow, a fall) puts the gait back; the feet let go.
+		animator.LeanForward = 10.0f;
+		animator.Stride = 1.2f;
+		REQUIRE(AnimationSystem::Play(animator, &mesh, "Run", 0.1f, false, error));
+		CHECK(animator.Stride == 1.0f);
+		CHECK(animator.StrideContact == 0.0f);
+		CHECK(animator.LeanForward == 0.0f);
+		for (int i = 0; i < 90; i++)
+		{
+			AnimationSystem::UpdateAnimator(animator, &mesh, dt);
+			AnimationSystem::UpdateStride(animator, &mesh, glm::mat4(1.0f), dt);
+		}
+		CHECK(glm::length(animator.RuntimeFeet[0].Offset) == 0.0f);
+	}
+
+	TEST_CASE("A crossfade broken off by another clip goes on from the pose it was in")
+	{
+		Test::TemporaryProject project;
+		const MeshData mesh = ImportTestMesh(project);
+		AnimatorComponent animator;
+		animator.Clip = "Slide";
+		std::string error;
+		AnimationSystem::UpdateAnimator(animator, &mesh, 0.1f);
+		AnimationSystem::UpdateAnimator(animator, &mesh, 0.1f);
+		REQUIRE(AnimationSystem::Play(animator, &mesh, "Bend", 0.4f, true, error));
+		AnimationSystem::UpdateAnimator(animator, &mesh, 0.1f);
+		AnimationSystem::UpdateAnimator(animator, &mesh, 0.1f); // a quarter in
+		Pose before, after;
+		AnimationSystem::EvaluatePose(mesh, &animator, before);
+		REQUIRE(AnimationSystem::Play(animator, &mesh, "Slide", 0.4f, true, error, AnimationSystem::Start{ .Phase = 0.5f }));
+		AnimationSystem::UpdateAnimator(animator, &mesh, 0.001f);
+		AnimationSystem::EvaluatePose(mesh, &animator, after);
+		REQUIRE(before.size() == after.size());
+		for (size_t i = 0; i < before.size(); i++)
+		{
+			CHECK(glm::distance(before[i].Translation, after[i].Translation) < 1e-3f);
+			CHECK(std::abs(glm::dot(before[i].Rotation, after[i].Rotation)) > 0.9999f);
+		}
+		CHECK(animator.RuntimeTime == doctest::Approx(0.5f * mesh.FindAnimation("Slide")->Duration));
 	}
 }

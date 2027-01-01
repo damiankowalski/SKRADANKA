@@ -24,8 +24,12 @@ namespace Penumbra {
 		{
 			key.PreviousClip = animator->RuntimePreviousClip;
 			key.PreviousTime = animator->RuntimePreviousTime;
+			key.PreviousPose = animator->RuntimePreviousPose;
 		}
 		key.Override = animator->RuntimePoseOverride;
+		key.Stride = animator->RuntimeStride;
+		key.Lean = { animator->RuntimeLeanForward, animator->RuntimeLeanSide };
+		key.Feet = { animator->RuntimeFeet[0].Offset, animator->RuntimeFeet[1].Offset };
 		// The layer, as EvaluatePose reads it (before the first update: the authored clip at its weight).
 		const bool layerStarted = !animator->RuntimeLayerClip.empty();
 		key.LayerClip = layerStarted ? animator->RuntimeLayerClip : animator->LayerClip;
