@@ -7,6 +7,7 @@
 local Lean = require("Scripts/Shared/Lean")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
+local Stance = require("Scripts/Shared/Stance")
 
 local Move = {}
 
@@ -83,7 +84,8 @@ function Move.step(entity, role, state, input, how)
     if buttons & Protocol.RIGHT ~= 0 then move = move + right end
     if buttons & Protocol.LEFT ~= 0 then move = move - right end
     if move:length() > 0.01 then move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) * how.speed end
-    local wanted = buttons & Protocol.CROUCH ~= 0 and Rules.crouch_height or Rules.stand_height
+    local low = buttons & Protocol.CROUCH ~= 0 or not Stance.room(entity, state.position, state.height, Rules.stand_height)
+    local wanted = Stance.next(state.height, low, Rules.TICK, Rules.stand_height, Rules.crouch_height)
     -- Up from the ground only (character.simulate): in the air a jump does nothing.
     local jump = buttons & Protocol.JUMP ~= 0 and Rules.jump_speed or 0
     local position, fall, height, grounded = character.simulate(entity, on_grid(state.position), state.fall, state.height, move, wanted, jump)

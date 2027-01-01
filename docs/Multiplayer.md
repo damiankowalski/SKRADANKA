@@ -52,6 +52,7 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 | | Thief | Guard (15% faster) |
 |---|---|---|
 | Crouch / walk / run / sprint, m/s | 1.2 / 1.6 / 3.0 / 5.0 | 1.38 / 1.84 / 3.45 / 5.75 |
+| Down into a crouch / up again, s | 0.4 / 0.5 **(t)** | the same |
 | View | follows the mouse at once | the same |
 
 * **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
@@ -144,6 +145,9 @@ of the balance and the network stay apart.
 
 * `ShoulderCamera.lua`: the camera behind the shoulder.
 * `Lean.lua`: how far a head gets out round a corner; `Silhouette.lua`: the outline others see, lower when he crouches, aside when he leans.
+* `Stance.lua`: going down and up, 0.4 s and 0.5 s **(t)**, with a soft start and end and turned back from where he is. One height for
+  everything: the camera, the outline others see, the light on him, his body's blend (feet planted, `anim.play`'s `planted`) and, in the duel, his
+  body on the server and in the prediction. So half way down he is half way down for an eye and a blade too.
 * `Locomotion.lua`: which clip the legs play, in what rhythm and with how long a stride, feet planted, and how the trunk leans (the watch
   of the game for one walks by it too, `AI/Actor.lua`). A picture only: the server has no figure, and takes from it
   the length of a step alone (when it is heard). **What the body does is no part of the rules**: blows, what the other is told and how dark he is are reckoned
@@ -164,6 +168,7 @@ report: goes to single player: yes, no, or to be decided.
 | What | Where | In the game for one |
 |---|---|---|
 | Camera, leaning, outline | `Shared/ShoulderCamera.lua`, `Lean.lua`, `Silhouette.lua` | shared |
+| Going into a crouch and up over 0.4 s and 0.5 s, feet planted | `Shared/Stance.lua`, `Locomotion.lua`, `Animation/Stride.h` | shared (it took 0.2 s: guards see his outline shrink as much later) |
 | Which clip the legs play; the new motion (rhythm, planted feet, the trunk's lean) | `Shared/Locomotion.lua`, `Animation/Stride.h` | shared |
 | How a door's leaf swings; how loud a landing and a step are; the sounds' files | `Shared/DoorLeaf.lua`, `AI/Noises.lua` | shared |
 | Footsteps heard when the foot falls | `Pvp/Steps.lua`, `Locomotion:heard` | **to be decided** (changes how often guards hear) |

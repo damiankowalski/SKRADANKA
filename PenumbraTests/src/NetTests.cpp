@@ -1492,6 +1492,65 @@ TEST_SUITE("Net")
 			return 'fine')") == "\"fine\"");
 	}
 
+	TEST_CASE("Going down and up takes its time, turns back half way without a jump, and waits under a low ceiling")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Stance, Move = require('Scripts/Shared/Stance'), require('Scripts/Pvp/Move')
+			local tall, low = R.stand_height, R.crouch_height
+			for _, rate in ipairs({ 30, 60, 120 }) do
+				for _, down in ipairs({ true, false }) do
+					local h, n, most, first = down and tall or low, 0, 0, nil
+					while h ~= (down and low or tall) do
+						local next = Stance.next(h, down, 1 / rate, tall, low)
+						assert(down and next < h or not down and next > h, 'the wrong way at ' .. h)
+						first = first or math.abs(next - h)
+						most, h, n = math.max(most, math.abs(next - h)), next, n + 1
+						assert(n < 200)
+					end
+					local takes = down and Stance.DOWN or Stance.UP
+					assert(math.abs(n / rate - takes) < 1.5 / rate, n .. ' frames at ' .. rate)
+					assert(most * rate < 1.6 * (tall - low) / takes and first < most / 2, 'not soft')
+				end
+			end
+			-- Half way he thinks again: from there back, in the time the rest of the way takes.
+			local h = tall
+			for _ = 1, 12 do h = Stance.next(h, true, 1 / 60, tall, low) end
+			assert(math.abs(h - (tall + low) / 2) < 0.01 and math.abs(Stance.left(h, false, tall, low) - Stance.UP / 2) < 0.01)
+			local back = Stance.next(h, false, 1 / 60, tall, low)
+			assert(back > h and back - h < 0.05)
+
+			-- The server's own: the same way, on the way down he is as tall as he looks.
+			match() put('thief', 0, 4, 0) put('guard', 15, -10, 0) ticks(5)
+			local last, steps = s.players.thief.state.height, 0
+			for _ = 1, 40 do
+				ticks(1, 0, P.CROUCH)
+				local now = s.players.thief.state.height
+				assert(last - now < 0.05 and now <= last + 1e-6, 'a jump of ' .. last - now)
+				if now < last - 1e-4 then steps = steps + 1 end
+				last = now
+			end
+			assert(math.abs(last - low) < 0.002 and steps >= 22 and steps <= 26, steps .. ' ticks')
+			-- Something over his head: he stays down, and comes up when it is gone.
+			local roof = scene.create('Roof')
+			roof:set_position(s.players.thief.state.position + vec3(0, 1.45, 0))
+			roof:add('BoxCollider', { HalfExtents = vec3(1, 0.1, 1) })
+			return 'fine')") == "\"fine\"");
+		duel.Step(); // the roof is there from the next frame
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local tall, roof = R.stand_height, scene.find('Roof')
+			match() put('thief', 0, 4, 0) put('guard', 15, -10, 0)
+			s.players.thief.state.height = R.crouch_height
+			ticks(5, 0, P.CROUCH) ticks(60)
+			assert(s.players.thief.state.height < 1.36, 'through the roof: ' .. s.players.thief.state.height)
+			put('thief', 3, 4, 0) ticks(60)
+			assert(math.abs(s.players.thief.state.height - tall) < 0.002)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
 	TEST_CASE("Loot, stashes and exits: what is taken, handed in, and counted")
 	{
 		DemoProjectLoaded project;

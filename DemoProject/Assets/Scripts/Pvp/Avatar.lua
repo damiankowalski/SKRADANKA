@@ -5,12 +5,15 @@ local Lean = require("Scripts/Shared/Lean")
 local Locomotion = require("Scripts/Shared/Locomotion")
 local Move = require("Scripts/Pvp/Move")
 local Props = require("Scripts/AI/Props")
+local Rules = require("Scripts/Pvp/Rules")
+local Stance = require("Scripts/Shared/Stance")
 
 local Avatar = {}
 Avatar.__index = Avatar
 
 local FOLLOW = 40        -- per second: how fast his legs take up a new speed, which he has at once
 local BODY_TURN = 720    -- degrees a second the model turns at most; a picture only, the view and the blows do not wait for it
+local STAYS, SINKS = 0.002, 1e-4 -- metres: nearer to it he is crouched or upright; and less a frame is not on the way
 local STRIKES = { guard = { clip = "Sword_Attack", rate = 1.8, time = 0.8 }, thief = { clip = "Takedown", rate = 1.2, time = 0.7 } }
 local POSES = { -- what he does instead of standing and walking; dead and stunned are played once and held
     dead = { clip = "Death", rate = 1.3, loop = false },
@@ -138,6 +141,14 @@ function Avatar:update(dt, shown, yaw, pose)
         self.entity:set_rotation(vec3(0, self.yaw, 0))
     end
 
+    -- Is he on his way down or up? So his body sets off when his height does.
+    local sinks = shown.height - (self.height or shown.height)
+    self.height = shown.height
+    if self.low == nil or shown.height <= Rules.crouch_height + STAYS or shown.height >= Rules.stand_height - STAYS then
+        self.low = Move.is_crouched(shown)
+    end
+    if math.abs(sinks) > SINKS then self.low = sinks < 0 end
+
     if not self.model then return end
     local lean = pose == "normal" and shown.lean or 0
     if lean ~= self.lean then
@@ -160,7 +171,7 @@ function Avatar:update(dt, shown, yaw, pose)
     local pace = self.velocity:length()
     if pace < 0.2 then self.gait = nil else Move.keep_gait(self, dt, self.role, pace, crouched) end
     self.legs:play({ velocity = self.velocity, forward = self.entity:forward(), grounded = shown.grounded ~= false,
-        crouched = crouched, gait = self.gait })
+        crouched = self.low, gait = self.gait, stance = Stance.left(shown.height, self.low, Rules.stand_height, Rules.crouch_height) })
 end
 
 -- A step of his is heard now: his feet keep to it.
