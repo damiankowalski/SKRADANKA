@@ -726,6 +726,366 @@
 {"cmd": "simulate", "frames": 2}
 {"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_torch_stand.png", "width": 256, "height": 256, "camera": {"position": [200.895, 1.764, 197.85], "target": [200.02, 0.64, 199.973], "fov": 40.0}}
 {"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.891, 15.267, 188.203]}, "PointLight": {"Intensity": 1039.522, "Range": 65.143}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.171, 5.155, 191.573]}, "PointLight": {"Intensity": 196.589, "Range": 54.22}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_bedroom.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_bedroom.png", "width": 256, "height": 256, "camera": {"position": [205.901, 7.683, 185.674], "target": [200.003, 0.099, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.812, 15.393, 188.115]}, "PointLight": {"Intensity": 1054.904, "Range": 65.624}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.279, 5.206, 191.511]}, "PointLight": {"Intensity": 199.495, "Range": 54.621}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_boiler_room.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_boiler_room.png", "width": 256, "height": 256, "camera": {"position": [205.941, 7.753, 185.569], "target": [199.999, 0.112, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.751, 18.488, 185.707]}, "PointLight": {"Intensity": 1524.683, "Range": 78.92}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.378, 6.238, 189.791]}, "PointLight": {"Intensity": 288.254, "Range": 65.687}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_dining_room.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_dining_room.png", "width": 256, "height": 256, "camera": {"position": [207.148, 9.3, 182.645], "target": [200.002, 0.112, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.778, 16.945, 186.909]}, "PointLight": {"Intensity": 1279.647, "Range": 72.291}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.832, 5.723, 190.649]}, "PointLight": {"Intensity": 241.958, "Range": 60.169}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_east_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_east_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.546, 8.528, 184.103], "target": [200.0, 0.112, 200.001], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [185.69, 21.578, 183.304]}, "PointLight": {"Intensity": 2079.69, "Range": 92.189}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [221.466, 7.268, 188.075]}, "PointLight": {"Intensity": 393.116, "Range": 76.732}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_hall.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_hall.png", "width": 256, "height": 256, "camera": {"position": [208.348, 10.846, 179.727], "target": [200.0, 0.113, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.78, 16.941, 186.911]}, "PointLight": {"Intensity": 1279.108, "Range": 72.275}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.829, 5.722, 190.651]}, "PointLight": {"Intensity": 241.856, "Range": 60.157}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_kitchen.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_kitchen.png", "width": 256, "height": 256, "camera": {"position": [206.544, 8.527, 184.106], "target": [200.0, 0.112, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.784, 16.922, 186.916]}, "PointLight": {"Intensity": 1278.287, "Range": 72.252}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.824, 5.707, 190.654]}, "PointLight": {"Intensity": 241.701, "Range": 60.137}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_library.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_library.png", "width": 256, "height": 256, "camera": {"position": [206.542, 8.511, 184.112], "target": [200.0, 0.099, 200.001], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.857, 16.814, 187.0]}, "PointLight": {"Intensity": 1261.672, "Range": 71.78}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.713, 5.671, 190.715]}, "PointLight": {"Intensity": 238.562, "Range": 59.745}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_office.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_office.png", "width": 256, "height": 256, "camera": {"position": [206.5, 8.457, 184.215], "target": [200.0, 0.1, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.858, 16.814, 187.002]}, "PointLight": {"Intensity": 1261.672, "Range": 71.78}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.714, 5.671, 190.717]}, "PointLight": {"Intensity": 238.562, "Range": 59.745}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_salon.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_salon.png", "width": 256, "height": 256, "camera": {"position": [206.5, 8.457, 184.217], "target": [200.0, 0.1, 200.002], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.858, 16.826, 187.0]}, "PointLight": {"Intensity": 1261.672, "Range": 71.78}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.714, 5.683, 190.715]}, "PointLight": {"Intensity": 238.562, "Range": 59.745}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_vault.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_vault.png", "width": 256, "height": 256, "camera": {"position": [206.5, 8.469, 184.215], "target": [200.0, 0.112, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.859, 16.813, 187.0]}, "PointLight": {"Intensity": 1261.672, "Range": 71.78}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.715, 5.67, 190.715]}, "PointLight": {"Intensity": 238.562, "Range": 59.745}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_wardrobe.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_wardrobe.png", "width": 256, "height": 256, "camera": {"position": [206.501, 8.456, 184.215], "target": [200.001, 0.099, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.776, 16.936, 186.906]}, "PointLight": {"Intensity": 1280.069, "Range": 72.302}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.835, 5.712, 190.647]}, "PointLight": {"Intensity": 242.038, "Range": 60.179}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_ceiling_west_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_ceiling_west_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.547, 8.518, 184.1], "target": [200.0, 0.1, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [166.438, 52.903, 160.845]}, "PointLight": {"Intensity": 11428.88, "Range": 216.207}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [250.343, 19.341, 172.032]}, "PointLight": {"Intensity": 2159.529, "Range": 179.955}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_front_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_front_east.png", "width": 256, "height": 256, "camera": {"position": [219.578, 27.731, 152.454], "target": [200.0, 2.56, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [154.075, 71.448, 146.42]}, "PointLight": {"Intensity": 21398.37, "Range": 295.854}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [268.888, 25.523, 161.729]}, "PointLight": {"Intensity": 4043.14, "Range": 246.248}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_front_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_front_north.png", "width": 256, "height": 256, "camera": {"position": [226.79, 37.004, 134.939], "target": [200.0, 2.56, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [154.075, 71.448, 146.42]}, "PointLight": {"Intensity": 21398.37, "Range": 295.854}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [268.888, 25.523, 161.729]}, "PointLight": {"Intensity": 4043.14, "Range": 246.248}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_front_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_front_south.png", "width": 256, "height": 256, "camera": {"position": [226.79, 37.004, 134.939], "target": [200.0, 2.56, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [166.438, 52.903, 160.845]}, "PointLight": {"Intensity": 11428.88, "Range": 216.207}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [250.343, 19.341, 172.032]}, "PointLight": {"Intensity": 2159.529, "Range": 179.955}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_front_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_front_west.png", "width": 256, "height": 256, "camera": {"position": [219.578, 27.731, 152.454], "target": [200.0, 2.56, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.931, 15.488, 188.253]}, "PointLight": {"Intensity": 1030.663, "Range": 64.864}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.103, 5.419, 191.609]}, "PointLight": {"Intensity": 194.915, "Range": 53.988}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_bedroom.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_bedroom.png", "width": 256, "height": 256, "camera": {"position": [205.874, 7.937, 185.736], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.871, 18.579, 185.849]}, "PointLight": {"Intensity": 1494.691, "Range": 78.139}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.194, 6.45, 189.892]}, "PointLight": {"Intensity": 282.588, "Range": 65.037}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_dining_room.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_dining_room.png", "width": 256, "height": 256, "camera": {"position": [207.076, 9.482, 182.817], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_east_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_east_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_library.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_library.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_office.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_office.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_salon.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_salon.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_wardrobe.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_wardrobe.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.901, 17.034, 187.051]}, "PointLight": {"Intensity": 1251.908, "Range": 71.501}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.649, 5.935, 190.751]}, "PointLight": {"Intensity": 236.717, "Range": 59.513}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_panels_west_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_panels_west_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.475, 8.709, 184.276], "target": [200.0, 0.385, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.62, 17.27, 187.84]}, "PointLight": {"Intensity": 1095.209, "Range": 66.869}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.57, 6.89, 191.3]}, "PointLight": {"Intensity": 207.11, "Range": 55.657}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_bedroom.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_bedroom.png", "width": 256, "height": 256, "camera": {"position": [206.055, 9.485, 185.245], "target": [200.0, 1.7, 199.95], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.517, 17.325, 187.77]}, "PointLight": {"Intensity": 1117.015, "Range": 67.532}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.725, 6.842, 191.264]}, "PointLight": {"Intensity": 211.23, "Range": 56.209}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_boiler_room.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_boiler_room.png", "width": 256, "height": 256, "camera": {"position": [206.115, 9.462, 185.149], "target": [200.0, 1.6, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.456, 21.065, 185.366]}, "PointLight": {"Intensity": 1598.358, "Range": 80.807}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.815, 8.522, 189.547]}, "PointLight": {"Intensity": 302.174, "Range": 67.258}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_courtyard.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_courtyard.png", "width": 256, "height": 256, "camera": {"position": [207.317, 11.658, 182.23], "target": [200.0, 2.25, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.456, 20.615, 185.366]}, "PointLight": {"Intensity": 1598.358, "Range": 80.807}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.815, 8.072, 189.547]}, "PointLight": {"Intensity": 302.174, "Range": 67.258}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_dining_room.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_dining_room.png", "width": 256, "height": 256, "camera": {"position": [207.317, 11.208, 182.23], "target": [200.0, 1.8, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 19.02, 186.568]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.507, 190.406]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_east_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_east_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.385, 183.689], "target": [200.0, 1.75, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [185.396, 23.856, 182.962]}, "PointLight": {"Intensity": 2165.851, "Range": 94.081}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [221.906, 9.252, 187.83]}, "PointLight": {"Intensity": 409.395, "Range": 78.307}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_hall.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_hall.png", "width": 256, "height": 256, "camera": {"position": [208.519, 12.903, 179.311], "target": [200.0, 1.95, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 18.97, 186.618]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.457, 190.456]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_kitchen.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_kitchen.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.335, 183.739], "target": [200.0, 1.7, 200.05], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 19.07, 186.568]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.557, 190.406]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_library.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_library.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.435, 183.689], "target": [200.0, 1.8, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.59, 18.765, 186.738]}, "PointLight": {"Intensity": 1322.959, "Range": 73.506}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.115, 7.355, 190.541]}, "PointLight": {"Intensity": 250.141, "Range": 61.181}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_office.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_office.png", "width": 256, "height": 256, "camera": {"position": [206.656, 10.208, 183.885], "target": [200.0, 1.65, 200.05], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 19.07, 186.568]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.557, 190.406]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_salon.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_salon.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.435, 183.689], "target": [200.0, 1.8, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.693, 18.511, 186.708]}, "PointLight": {"Intensity": 1299.215, "Range": 72.842}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.961, 7.204, 190.477]}, "PointLight": {"Intensity": 245.655, "Range": 60.629}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_vault.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_vault.png", "width": 256, "height": 256, "camera": {"position": [206.596, 10.03, 183.881], "target": [200.0, 1.55, 199.9], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 18.92, 186.568]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.407, 190.406]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_wardrobe.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_wardrobe.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.285, 183.689], "target": [200.0, 1.65, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.487, 19.02, 186.568]}, "PointLight": {"Intensity": 1346.918, "Range": 74.17}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [217.27, 7.507, 190.406]}, "PointLight": {"Intensity": 254.668, "Range": 61.733}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_room_west_gallery.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_room_west_gallery.png", "width": 256, "height": 256, "camera": {"position": [206.716, 10.385, 183.689], "target": [200.0, 1.75, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [196.729, 6.406, 196.184]}, "PointLight": {"Intensity": 110.734, "Range": 21.071}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [204.906, 3.135, 197.274]}, "PointLight": {"Intensity": 21.106, "Range": 17.538}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_steam_clock.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_steam_clock.png", "width": 256, "height": 256, "camera": {"position": [201.908, 3.953, 195.366], "target": [200.0, 1.5, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.551, 8.104, 194.807]}, "PointLight": {"Intensity": 203.001, "Range": 28.661}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.674, 3.655, 196.29]}, "PointLight": {"Intensity": 38.539, "Range": 23.855}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_tall_hedge.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_tall_hedge.png", "width": 256, "height": 256, "camera": {"position": [202.596, 4.767, 193.695], "target": [200.0, 1.43, 199.998], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [195.844, 8.161, 195.15]}, "PointLight": {"Intensity": 177.327, "Range": 26.766}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [206.232, 4.006, 196.535]}, "PointLight": {"Intensity": 33.688, "Range": 22.278}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house/duel_house_yew.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_yew.png", "width": 256, "height": 256, "camera": {"position": [202.423, 5.045, 194.112], "target": [199.999, 1.929, 199.998], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.715, 17.025, 188.001]}, "PointLight": {"Intensity": 1075.037, "Range": 66.249}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.425, 6.741, 191.429]}, "PointLight": {"Intensity": 203.299, "Range": 55.141}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_boiler_room_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_boiler_room_east.png", "width": 256, "height": 256, "camera": {"position": [205.998, 9.312, 185.43], "target": [199.999, 1.599, 199.998], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.721, 17.02, 188.007]}, "PointLight": {"Intensity": 1074.113, "Range": 66.22}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.419, 6.741, 191.434]}, "PointLight": {"Intensity": 203.125, "Range": 55.117}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_boiler_room_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_boiler_room_north.png", "width": 256, "height": 256, "camera": {"position": [205.996, 9.31, 185.437], "target": [200.0, 1.601, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.719, 17.02, 188.002]}, "PointLight": {"Intensity": 1074.306, "Range": 66.226}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.42, 6.74, 191.429]}, "PointLight": {"Intensity": 203.161, "Range": 55.122}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_boiler_room_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_boiler_room_south.png", "width": 256, "height": 256, "camera": {"position": [205.996, 9.31, 185.432], "target": [199.999, 1.6, 199.996], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.721, 17.019, 188.007]}, "PointLight": {"Intensity": 1074.156, "Range": 66.221}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.42, 6.74, 191.434]}, "PointLight": {"Intensity": 203.133, "Range": 55.118}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_boiler_room_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_boiler_room_west.png", "width": 256, "height": 256, "camera": {"position": [205.997, 9.309, 185.437], "target": [200.001, 1.6, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.692, 19.213, 186.806]}, "PointLight": {"Intensity": 1299.616, "Range": 72.853}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.965, 7.904, 190.576]}, "PointLight": {"Intensity": 245.731, "Range": 60.638}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_courtyard_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_courtyard_east.png", "width": 256, "height": 256, "camera": {"position": [206.598, 10.732, 183.979], "target": [200.001, 2.25, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.659, 20.765, 185.598]}, "PointLight": {"Intensity": 1547.766, "Range": 79.516}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.517, 8.421, 189.713]}, "PointLight": {"Intensity": 292.616, "Range": 66.183}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_courtyard_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_courtyard_north.png", "width": 256, "height": 256, "camera": {"position": [207.202, 11.507, 182.513], "target": [200.002, 2.25, 199.999], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [187.656, 20.763, 185.601]}, "PointLight": {"Intensity": 1547.457, "Range": 79.508}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [218.511, 8.421, 189.715]}, "PointLight": {"Intensity": 292.557, "Range": 66.177}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_courtyard_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_courtyard_south.png", "width": 256, "height": 256, "camera": {"position": [207.198, 11.506, 182.515], "target": [199.998, 2.25, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.691, 19.213, 186.807]}, "PointLight": {"Intensity": 1299.593, "Range": 72.853}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.963, 7.904, 190.576]}, "PointLight": {"Intensity": 245.726, "Range": 60.637}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_courtyard_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_courtyard_west.png", "width": 256, "height": 256, "camera": {"position": [206.597, 10.732, 183.979], "target": [200.0, 2.25, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.722, 17.367, 188.008]}, "PointLight": {"Intensity": 1073.877, "Range": 66.213}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.418, 7.089, 191.435]}, "PointLight": {"Intensity": 203.08, "Range": 55.111}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_hall_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_hall_east.png", "width": 256, "height": 256, "camera": {"position": [205.996, 9.659, 185.439], "target": [200.001, 1.95, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [185.601, 23.549, 183.201]}, "PointLight": {"Intensity": 2105.466, "Range": 92.759}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [221.599, 9.15, 188.0]}, "PointLight": {"Intensity": 397.986, "Range": 77.206}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_hall_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_hall_north.png", "width": 256, "height": 256, "camera": {"position": [208.4, 12.749, 179.601], "target": [200.0, 1.95, 199.999], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [185.6, 23.55, 183.2]}, "PointLight": {"Intensity": 2105.797, "Range": 92.766}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [221.6, 9.15, 188.0]}, "PointLight": {"Intensity": 398.048, "Range": 77.212}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_hall_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_hall_south.png", "width": 256, "height": 256, "camera": {"position": [208.4, 12.75, 179.6], "target": [200.0, 1.95, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.72, 17.369, 188.008]}, "PointLight": {"Intensity": 1074.091, "Range": 66.219}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.418, 7.09, 191.434]}, "PointLight": {"Intensity": 203.121, "Range": 55.116}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_hall_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_hall_west.png", "width": 256, "height": 256, "camera": {"position": [205.996, 9.66, 185.438], "target": [200.0, 1.95, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.686, 18.669, 186.804]}, "PointLight": {"Intensity": 1300.42, "Range": 72.876}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.967, 7.357, 190.575]}, "PointLight": {"Intensity": 245.883, "Range": 60.657}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_kitchen_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_kitchen_east.png", "width": 256, "height": 256, "camera": {"position": [206.598, 10.185, 183.976], "target": [199.999, 1.7, 200.002], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.669, 18.686, 186.79]}, "PointLight": {"Intensity": 1302.999, "Range": 72.948}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.978, 7.362, 190.564]}, "PointLight": {"Intensity": 246.37, "Range": 60.717}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_kitchen_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_kitchen_north.png", "width": 256, "height": 256, "camera": {"position": [206.598, 10.193, 183.959], "target": [199.993, 1.701, 200.001], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.69, 18.665, 186.805]}, "PointLight": {"Intensity": 1299.853, "Range": 72.86}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.965, 7.355, 190.575]}, "PointLight": {"Intensity": 245.775, "Range": 60.643}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_kitchen_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_kitchen_south.png", "width": 256, "height": 256, "camera": {"position": [206.598, 10.183, 183.977], "target": [200.0, 1.7, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.69, 18.666, 186.805]}, "PointLight": {"Intensity": 1299.947, "Range": 72.863}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.966, 7.356, 190.575]}, "PointLight": {"Intensity": 245.793, "Range": 60.646}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_kitchen_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_kitchen_west.png", "width": 256, "height": 256, "camera": {"position": [206.599, 10.183, 183.977], "target": [200.001, 1.7, 200.001], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.692, 18.513, 186.807]}, "PointLight": {"Intensity": 1299.498, "Range": 72.85}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.963, 7.204, 190.576]}, "PointLight": {"Intensity": 245.708, "Range": 60.635}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_vault_east.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_vault_east.png", "width": 256, "height": 256, "camera": {"position": [206.597, 10.032, 183.979], "target": [200.001, 1.55, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.722, 16.967, 188.009]}, "PointLight": {"Intensity": 1073.769, "Range": 66.209}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.417, 6.689, 191.435]}, "PointLight": {"Intensity": 203.06, "Range": 55.108}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_vault_north.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_vault_north.png", "width": 256, "height": 256, "camera": {"position": [205.995, 9.258, 185.44], "target": [200.0, 1.55, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.72, 16.969, 188.008]}, "PointLight": {"Intensity": 1074.091, "Range": 66.219}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [215.418, 6.69, 191.434]}, "PointLight": {"Intensity": 203.121, "Range": 55.116}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_vault_south.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_vault_south.png", "width": 256, "height": 256, "camera": {"position": [205.995, 9.26, 185.438], "target": [199.999, 1.55, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
+{"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [188.69, 18.512, 186.807]}, "PointLight": {"Intensity": 1299.404, "Range": 72.847}}}
+{"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.96, 7.204, 190.577]}, "PointLight": {"Intensity": 245.69, "Range": 60.633}}}
+{"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_house_stone/duel_house_stone_vault_west.glb", "CastShadows": true}}}
+{"cmd": "simulate", "frames": 2}
+{"cmd": "render.screenshot", "path": "docs/art/props/thumbs/duel_house_stone_vault_west.png", "width": 256, "height": 256, "camera": {"position": [206.595, 10.031, 183.98], "target": [199.998, 1.55, 200.0], "fov": 40.0}}
+{"cmd": "entity.destroy", "name": "StudioProp"}
 {"cmd": "entity.set", "name": "StudioKey", "components": {"Transform": {"Translation": [189.205, 17.592, 187.407]}, "PointLight": {"Intensity": 1184.221, "Range": 69.538}}}
 {"cmd": "entity.set", "name": "StudioFill", "components": {"Transform": {"Translation": [216.191, 6.798, 191.005]}, "PointLight": {"Intensity": 223.928, "Range": 57.879}}}
 {"cmd": "entity.create", "name": "StudioProp", "components": {"Transform": {"Translation": [200.0, 0.0, 200.0]}, "Mesh": {"Mesh": "Models/Props/duel_stone/duel_stone_cellar_east.glb", "CastShadows": true}}}

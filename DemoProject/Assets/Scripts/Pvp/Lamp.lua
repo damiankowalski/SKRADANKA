@@ -20,7 +20,7 @@ local SHOWS = 2                     -- times what nobody misses (Light:alone)
 function Lamp.new(light)
     local self = setmetatable({ light = light, level = 0 }, Lamp)
     self.entity = scene.create("GuardLamp")
-    self.entity:set_position(vec3(0, 1.5, 0)) -- in the open till a round begins: no light stands in a floor
+    self.entity:set_position(vec3(0, 30, 0)) -- over every roof till a round begins: no light stands in a wall or a floor
     self.entity:add("PointLight", { Color = { 1, 0.76, 0.46 }, Intensity = 0, Range = Rules.lamp_range, CastShadows = true,
         SourceRadius = 0.35, Enabled = false })
     self.model = scene.create("GuardLampModel")
