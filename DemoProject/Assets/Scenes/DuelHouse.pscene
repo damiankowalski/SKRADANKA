@@ -27,7 +27,7 @@
         },
         "Environment": {
           "EnvironmentMap": "Environment/NightSky_1k.hdr",
-          "EnvironmentIntensity": 0.5,
+          "EnvironmentIntensity": 0.8,
           "SkyboxIntensity": 0.25,
           "AmbientColor": [
             0.2,
@@ -22719,13 +22719,13 @@
         },
         "Material": {
           "BaseColor": [
-            1.6,
-            1.6,
-            1.6,
+            5.0,
+            5.0,
+            5.0,
             1.0
           ],
           "Roughness": 1.0,
-          "Metallic": 0.0,
+          "Metallic": 0.1,
           "EmissiveIntensity": 0.0,
           "EmissiveColor": [
             1,
@@ -28351,7 +28351,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 5.06,
+          "Range": 3.9600000000000004,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -28545,7 +28545,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 5.06,
+          "Range": 4.4,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -29321,7 +29321,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 4.620000000000001,
+          "Range": 4.18,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -29709,7 +29709,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 5.28,
+          "Range": 4.73,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -29903,7 +29903,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 3.9600000000000004,
+          "Range": 2.8600000000000003,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -30097,7 +30097,7 @@
             0.25
           ],
           "Intensity": 45.0,
-          "Range": 4.620000000000001,
+          "Range": 3.3000000000000003,
           "Flicker": 0.12,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -32362,7 +32362,7 @@
             0.52
           ],
           "Intensity": 38.0,
-          "Range": 5.28,
+          "Range": 4.4,
           "CastShadows": true,
           "SourceRadius": 0.7
         }
@@ -55417,8 +55417,8 @@
             0.46,
             0.17
           ],
-          "Intensity": 15.0,
-          "Range": 6.5,
+          "Intensity": 11.0,
+          "Range": 5.2,
           "Flicker": 0.2,
           "CastShadows": true,
           "SourceRadius": 0.7
@@ -55775,8 +55775,8 @@
             0.46,
             0.17
           ],
-          "Intensity": 9.0,
-          "Range": 4.6,
+          "Intensity": 7.0,
+          "Range": 4.0,
           "Flicker": 0.2,
           "CastShadows": true,
           "SourceRadius": 0.7

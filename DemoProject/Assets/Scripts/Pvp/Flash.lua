@@ -8,6 +8,7 @@ local Flash = {}
 
 local BEFORE = 0.6            -- metres from the shoulder along the view
 local UP = 2.2                -- m/s: an arm throws in an arc
+Flash.BEFORE, Flash.UP = BEFORE, UP
 local SIZE = 0.05             -- metres: half of it, kept off what it meets
 local BOUNCE, GRIP = 0.35, 0.6 -- what is left of its speed off a surface, and along it
 Flash.OVER = 0.12             -- metres over where it lies: its light is not cut off by the floor

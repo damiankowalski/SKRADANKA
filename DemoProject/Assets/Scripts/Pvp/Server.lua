@@ -49,6 +49,7 @@ local DOOR_NEAR = 3           -- metres: and this near to a doorway he always kn
 local LAMP_EVERY = 6          -- ticks between looks at whether he can see the guard's lamp, or what it lights
 local LAMP_HOLD = 18          -- ticks he is told of it after he last could
 local POUR_EVERY = 60         -- ticks between one gurgle of the oil and the next
+local WRAP_EVERY = 80         -- and between one turn of the bandage and the next
 local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
 local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
@@ -593,7 +594,7 @@ end
 
 -- F at a light: pressed at a switch, held at a torch or at the guard's lamp, and at a lock he picks; the guard's own: F held where there is oil, G held.
 local WORKS = { pick = Rules.pick_time, torch = Rules.torch_time, lamp = Rules.torch_time, flint = Rules.lamp_flint, fuel = Rules.lamp_refill,
-    bandage = Rules.bandage_time, bell = Rules.bell_time, brace = Rules.brace_time }
+    bandage = Rules.bandage_time, bell = Rules.bell_time, unhang = Rules.bell_time, brace = Rules.brace_time }
 function Server:use_light(player, pressed, held, i)
     if pressed then
         local kind, switch = self.world:light_for(player.state.position, player.role, player.lights, player.broken, self:knows(player).lamp)
@@ -606,10 +607,11 @@ function Server:use_light(player, pressed, held, i)
     player.working = player.working + 1
     local at = player.state.position + vec3(0, 0.8, 0)
     if held == "fuel" and player.working % POUR_EVERY == 1 then self:sound("pour", at, "guard") end
+    if held == "bandage" and player.working % WRAP_EVERY == 1 then self:sound("bandage", at, "thief") end
     if held == "pick" and Locks.pin_set(player.working, work) then self:sound("pick", Locks.anchor(self.world, i, player.state.position), "thief") end
     if player.working < Rules.ticks(work) then return end
     player.working = 0
-    if held == "bandage" or held == "bell" or held == "brace" then return self:use_gear(player, held, i) end
+    if held == "bandage" or held == "bell" or held == "unhang" or held == "brace" then return self:use_gear(player, held, i) end
     if held == "pick" then
         self:turn_lock(player, i, false, "picked")
         return self:use_door(player, i)
@@ -643,12 +645,13 @@ function Server:use_gear(player, kind, i)
         player.state.hands = Hands.with(hands, { bandages = hands.bandages - 1 })
         t.wounds, t.bleed_until = math.max(0, t.wounds - 1), self.tick
         if t.wounds < Rules.hurt_wounds then player.effects.pace = 100 end
-        return self:sound("bandage", player.state.position + vec3(0, 1, 0), "thief")
+        return
     end
     local at, bit = Locks.anchor(self.world, i, player.state.position), Locks.bit(i)
-    if kind == "bell" then
-        player.state.hands = Hands.with(hands, { bells = hands.bells - 1 })
-        self.bells, player.bells = self.bells | bit, player.bells | bit
+    if kind == "bell" or kind == "unhang" then
+        local hung = kind == "bell"
+        player.state.hands = Hands.with(hands, { bells = hands.bells + (hung and -1 or 1), fitted = true })
+        self.bells, player.bells = Locks.set(self.bells, i, hung), Locks.set(player.bells, i, hung)
         return self:sound("hang", at, "guard")
     end
     player.state.hands = Hands.with(hands, { braces = hands.braces - 1 })
@@ -657,15 +660,15 @@ function Server:use_gear(player, kind, i)
     self:sound("brace", at, "guard")
 end
 
--- The thief sees a bell on a door that is near and before no wall. That a lock is a stronger one he learns by trying it (try_door).
+-- The thief sees whether a door that is near and before no wall has a bell. That a lock is a stronger one he learns by trying it (try_door).
 local BELL_SEEN = 6 -- metres
 function Server:see_bells(thief)
-    local unknown = self.bells & ~thief.bells
+    local unknown = self.bells ~ thief.bells
     if unknown == 0 or self.tick % DOORS_EVERY ~= 0 or self:sightless(thief) then return end
     local eye = Move.eye(thief.state)
     for i, door in ipairs(self.world.doors.list) do
         local at = door.centre + vec3(0, 1.8, 0)
-        if unknown & Locks.bit(i) ~= 0 and at:distance(eye) < BELL_SEEN and self.world:clear(eye, at, door.panel) then thief.bells = thief.bells | Locks.bit(i) end
+        if unknown & Locks.bit(i) ~= 0 and at:distance(eye) < BELL_SEEN and self.world:clear(eye, at, door.panel) then thief.bells = Locks.set(thief.bells, i, self.bells & Locks.bit(i) ~= 0) end
     end
 end
 
@@ -839,8 +842,8 @@ function Server:use_door(player, i)
     self.doors = self.world.doors:work(self.doors, i, player.state.position)
     player.doors, player.locks = Doors.copy(player.doors, self.doors, i), Locks.set(player.locks, i, false)
     if was_shut then self:sound("doorOpen", self.world.doors.list[i].centre + vec3(0, 1, 0), player.role) end
+    player.bells = Locks.set(player.bells, i, self.bells & Locks.bit(i) ~= 0)
     if was_shut and self.bells & Locks.bit(i) ~= 0 then -- for everybody, whoever opened it
-        player.bells = player.bells | Locks.bit(i)
         self:sound("bell", self.world.doors.list[i].centre + vec3(0, 1.8, 0), nil)
     end
     local _, target = Doors.at(self.doors, i)
@@ -1145,7 +1148,7 @@ function Server:send_snapshots()
             lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(player.work_time or 1))), lamp = self:lamp_for(player),
             doors = player.doors, locks = player.locks, bells = player.bells, strong = player.strong, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
-                pose = self:pose(OTHER[role]), blows = rival.blows,
+                pose = self:pose(OTHER[role]), blows = rival.blows, helmet = (Hands.of(rival.state).helmet or 0) > 0,
                 handling = Hands.busy(rival.state) or rival.state.turn ~= nil or self.phase == "playing" and Hands.aims(rival.role, (rival.last or { buttons = 0 }).buttons) } or nil,
             private = role == "thief" and self:private(player) or nil,
         }), false)

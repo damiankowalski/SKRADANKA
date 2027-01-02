@@ -1750,14 +1750,15 @@ def build_duel_lab():
 
 # The duel's second map. Places are metres from the garden's north-west corner, x to the east, y to the south (duel_house.at turns them
 # into the level's). Lights as DUEL_TORCHES and DUEL_LAMPS: how far each reaches; a lamp's switch, the way it faces.
-HOUSE_TORCHES = ((22, 20, 6.0), (29.3, 21.4, 4.6), (40, 18.5, 4.6), (45.6, 24.6, 3.6), (52, 17.4, 5.0), (26, 28.4, 4.8), (38.6, 31.5, 4.2), (56.6, 35.6, 4.2), (29, 38.3, 4.8),
-                 (46.8, 39.6, 3.6), (37, 46.5, 4.2), (64.6, 39.0, 4.8), (36, 51, 6.0), (46, 58, 6.5), (70.4, 44.2, 6.0))
+HOUSE_TORCHES = ((22, 20, 6.0), (29.3, 21.4, 3.6), (40, 18.5, 4.0), (45.6, 24.6, 3.6), (52, 17.4, 5.0), (26, 28.4, 4.8), (38.6, 31.5, 3.8), (56.6, 35.6, 4.2), (29, 38.3, 4.3),
+                 (46.8, 39.6, 2.6), (37, 46.5, 3.0), (64.6, 39.0, 4.8), (36, 51, 6.0), (46, 58, 6.5), (70.4, 44.2, 6.0))
 HOUSE_LAMPS = ((13, 30, 4.0, 15.78, 29.35, 90), (50.6, 28.6, 6.0, 51.78, 32.0, 90), (63, 29, 5.5, 65.8, 27.22, 180), (66.4, 23.4, 5.2, 58.22, 24.6, -90),
-               (53.5, 43, 4.8, 48.22, 43.8, -90), (57.4, 50.6, 6.0, 56.6, 48.24, 180))
-HOUSE_FIRES = {"Kitchen": (15.0, 6.5), "Library": (9.0, 4.6), "Salon": (9.0, 4.6)}
+               (53.5, 43, 4.0, 48.22, 43.8, -90), (57.4, 50.6, 6.0, 56.6, 48.24, 180))
+HOUSE_FIRES = {"Kitchen": (11.0, 5.2), "Library": (9.0, 4.6), "Salon": (7.0, 4.0)}
 # The night sky's own light, in the garden and the courtyard alone: one finds his way by it, and stays black. Its colour is about what the map
 # gives an upright body, for who reckons with one value (Light.lua).
-HOUSE_SKY, HOUSE_SKY_COLOR = 0.5, [0.2, 0.16, 0.1]
+HOUSE_SKY, HOUSE_SKY_COLOR = 0.8, [0.2, 0.16, 0.1]
+HOUSE_PLATE = 5.0  # the vault's floor: its picture is nearly black
 HOUSE_MOON = 0.6  # the moon over the garden and the courtyard: who crosses the lawn is a shape, who keeps to a wall's shadow is none
 HOUSE_TARGETS = (("candelabrum", 26, 41), ("jewel_box", 62, 46), ("ledger", 63, 17.6))
 HOUSE_STASHES = ((3, 5, 90), (89, 3, -90), (3, 61, 90), (89, 61, -90))
@@ -2009,6 +2010,8 @@ def build_duel_house():
         parts = doc.entities[-1]["Components"]
         parts["Material"] = tiled_material(texture, tint, (d / metres, w / metres) if metres else (d / 2.2, w / 3.0))
         parts["Mesh"]["CastShadows"] = False
+        if surface == "Metal":
+            parts["Material"].update(Metallic=0.1, BaseColor=[HOUSE_PLATE] * 3 + [1.0])  # dark bare metal was a black hole in a dim room
         if noise is not None:
             parts["Surface"] = {**parts["Surface"], "NoiseModifier": noise}  # its own: the table is every scene's
 
@@ -2319,6 +2322,30 @@ def build_audio():
                 value += sum(a * math.sin(2 * math.pi * f * s) for f, a in ((440, 0.3), (1107, 0.2), (1870, 0.12), (2633, 0.08))) * math.exp(-s / 0.7)
         samples.append(value * 0.7)
     write_wav("Bell.wav", samples)
+    # A small bell put on its hook or taken off it: the hook's click, then the bell held in a hand, its ring smothered.
+    n = noise(31)
+    samples = []
+    for i in range(int(RATE * 0.45)):
+        t = i / RATE
+        value = 0.5 * n() * math.exp(-t / 0.003)
+        for start, loud in ((0.09, 0.5), (0.21, 1.0)):
+            if t >= start:
+                s = t - start
+                value += loud * sum(a * math.sin(2 * math.pi * f * s) for f, a in ((1320, 0.3), (3310, 0.16), (5570, 0.07))) * math.exp(-s / 0.045)
+        samples.append(value * 0.8)
+    write_wav("BellHook.wav", samples)
+    # A bandage wound round: cloth drawn past cloth, twice; noise between a low and a high edge, rough as it goes.
+    n = noise(32)
+    samples, low, high = [], 0.0, 0.0
+    length = int(RATE * 0.9)
+    for i in range(length):
+        t = i / RATE
+        raw = n()
+        high += (raw - high) * 0.35
+        low += (high - low) * 0.06
+        pull = sum(math.exp(-((t - at) / width) ** 2) * loud for at, width, loud in ((0.22, 0.11, 1.0), (0.62, 0.14, 0.75)))
+        samples.append((high - low) * pull * (0.75 + 0.25 * math.sin(2 * math.pi * 37 * t)) * 0.9 * min(1.0, 20 * (1 - i / length)))
+    write_wav("Cloth.wav", samples)
     # Coins and silver: a few bright clinks.
     n = noise(12)
     length = int(RATE * 0.5)

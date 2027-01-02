@@ -20,6 +20,12 @@
 {"hold": "B", "seconds": 1.7}
 {"frames": 20}
 {"expect": "return client.snapshot.bells == 1 << (door - 1) and client.state.hands.bells == 1", "message": "a bell hangs on the door"}
+{"hold": "B", "seconds": 1.7}
+{"frames": 20}
+{"expect": "return client.snapshot.bells == 0 and client.state.hands.bells == 2", "message": "he takes it down again"}
+{"hold": "B", "seconds": 1.7}
+{"frames": 20}
+{"expect": "return client.snapshot.bells == 1 << (door - 1)", "message": "and hangs it once more"}
 {"hold": "T", "seconds": 2.2}
 {"frames": 20}
 {"expect": "return client.snapshot.strong == 1 << (door - 1) and client.state.locks & 1 << (door - 1) ~= 0", "message": "the stronger lock is fitted, and locked"}

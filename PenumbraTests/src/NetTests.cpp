@@ -1642,12 +1642,22 @@ TEST_SUITE("Net")
 			ticks(R.ticks(R.bell_time) - 2, P.GEAR) assert(s.bells == 0)
 			ticks(4, P.GEAR)
 			assert(s.bells == bit and hands('guard').bells == 0 and last(1).bells == bit)
+			ticks(R.ticks(R.bell_time) + 5, P.GEAR) assert(s.bells == bit, 'the same press takes it down again')
 			ticks(20) assert(last(2).bells == 0, 'he learns of a bell he cannot see')
 			put('thief', back.x, back.z, 0) put('guard', front.x + door.facing.x * 2, front.z + door.facing.z * 2, 0)
 			ticks(20) assert(last(2).bells == bit)
 			sent = {} ticks(1) ticks(2, 0, P.USE)
 			assert(heard('bell', 1) == 1 and heard('bell', 2) == 1, 'bells ' .. heard('bell', 1) .. ' ' .. heard('bell', 2))
 			ticks(60) sent = {} ticks(2, 0, P.USE) ticks(80) assert(heard('bell', 1) == 0, 'it rings as the door is shut')
+			-- He takes it down again: it is his once more, and the thief goes on reckoning with it till he sees the door without one.
+			put('guard', front.x, front.z, 0) put('thief', -20, 12, 0) ticks(1)
+			ticks(R.ticks(R.bell_time) - 2, P.GEAR) assert(s.bells == bit)
+			sent = {} ticks(4, P.GEAR)
+			assert(s.bells == 0 and hands('guard').bells == 1 and last(1).bells == 0 and heard('hang', 1) == 1)
+			ticks(R.ticks(R.bell_time) + 5, P.GEAR) assert(s.bells == 0, 'the same press hangs it again')
+			assert(last(2).bells == bit, 'he is told of what he cannot see')
+			put('thief', back.x, back.z, 0) put('guard', front.x + door.facing.x * 2, front.z + door.facing.z * 2, 0)
+			ticks(20) assert(last(2).bells == 0)
 
 			-- The stronger lock locks the door, and takes twice as long to pick; he learns what it is by trying it.
 			put('guard', front.x, front.z, 0)
@@ -2523,7 +2533,7 @@ TEST_SUITE("Net")
 				end
 			end end
 			local share = dark / all
-			assert(share > 0.35 and share < 0.6, 'dark: ' .. share)
+			assert(share > 0.38 and share < 0.6, 'dark: ' .. share)
 			return string.format('across in %.1f s, nearest stash %.1f s, dark %.0f%% of the ways (crouched %.0f%%), indoors %.0f%%', across, least, share * 100, low / all * 100, 100 - 100 * lit_inside / inside))");
 		MESSAGE(told);
 		CHECK(duel.Errors() == "");
@@ -3541,6 +3551,73 @@ TEST_SUITE("Net")
 		for (int i = 0; i < 3; i++)
 			duel.Step();
 		CHECK(duel.Lua("for _, p in ipairs(all) do if L:brightness(p, 1.8) > 0 then return tostring(p) end end return 'black'") == "\"black\"");
+	}
+
+	TEST_CASE("The guard wears the helmet he has bought till a blow has used it up, and the thief sees it on him")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Avatar, Hands = require('Scripts/Pvp/Avatar'), require('Scripts/Pvp/Hands')
+			local avatar = Avatar.new(d.world.entities.guard, 'guard')
+			local function hides(part)
+				for _, name in ipairs(avatar.model:get('Mesh').HiddenNodes) do if name == part then return true end end
+				return false
+			end
+			local many = #avatar.model:get('Mesh').HiddenNodes
+			avatar:wear(false)
+			assert(hides('Helmet_Kettle') and hides('Hair_Under_SimpleParted') and not hides('Hair_SimpleParted') and hides('Hat_Felt'))
+			avatar:wear(true)
+			assert(not hides('Helmet_Kettle') and not hides('Hair_Under_SimpleParted') and hides('Hair_SimpleParted') and #avatar.model:get('Mesh').HiddenNodes == many)
+
+			match(3, true)
+			put('guard', 0, 4, 0) put('thief', 0, 5, 0) ticks(3)
+			assert(last(2).rival and not last(2).rival.helmet)
+			s.players.guard.state.hands = Hands.with(s.players.guard.state.hands, { helmet = 1 })
+			ticks(3) assert(last(2).rival.helmet and not last(1).rival.helmet)
+			ticks(1, 0, P.STRIKE) ticks(1)
+			assert(not last(2).rival.helmet, 'it has done its work')
+			put('thief', -20, 12, 0) s.players.guard.state.hands = Hands.with(s.players.guard.state.hands, { helmet = 1 })
+			ticks(60) assert(last(2).rival == nil, 'of one he does not see he is told nothing')
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The thief's bot puts a torch out with a water bomb when it has no bolt")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Burglar, Keys, Hands, Controls = require('Scripts/Pvp/Bots/Burglar'), require('Scripts/Pvp/Bots/Keys'), require('Scripts/Pvp/Hands'), require('Scripts/Pvp/Controls')
+			match(3, true) s.loot = {}
+			put('guard', 20, 12, 0)
+			local i, torch = nil, nil
+			for k, light in ipairs(d.world.light.list) do if light.kind == 'torch' and not i then i, torch = k, light end end
+			local flame, from = torch.source:get_position(), nil
+			for k = 0, 15 do
+				local at = nav.closest_point(vec3(flame.x + 3.5 * math.sin(k * math.pi / 8), 0, flame.z + 3.5 * math.cos(k * math.pi / 8)), 0.5)
+				if at and not from and d.world:clear(at + vec3(0, 1.5, 0), flame, torch.entity) then from = at end
+			end
+			put('thief', from.x, from.z, 0)
+			local p = s.players.thief
+			p.state.hands = Hands.with(p.state.hands, { bolts = 0, bombs = 1, flashes = 0 })
+			local keys = Keys.new(1)
+			local think, controls, out = Burglar.new(keys, true), Controls.new(keys), nil
+			for tick = 1, 400 do
+				think({ role = 'thief', own = p.state, doors = p.doors, knows = s:knows(p), phase = 'playing', round = 1, tick = tick, pause = p.pause, lights = p.lights, broken = p.broken,
+					heard = {}, world = d.world, private = s.thief, gone = s.gone, loot = s.loot, time_left = s.time_left, hands = p.state.hands })
+				controls:frame()
+				local dx, dy = keys.mouse_delta()
+				p.state.yaw = R.units(R.degrees(p.state.yaw) - dx * 0.12) % R.UNITS
+				p.state.pitch = R.units(R.degrees(p.state.pitch) - dy * 0.12)
+				ticks(1, 0, controls:take())
+				if not d.world.light:lit(i) then out = tick break end
+			end
+			assert(out and p.state.hands.bombs == 0 and p.working == 0 and p.state.position:distance(torch.position) > 1.5, tostring(out) .. ', bombs ' .. p.state.hands.bombs)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
 	}
 
 	TEST_CASE("The dark takes all of a character alike, what is in his hands too, and gives him back in the light")

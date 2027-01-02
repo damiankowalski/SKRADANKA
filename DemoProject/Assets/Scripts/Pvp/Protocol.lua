@@ -10,7 +10,7 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 18, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 19, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -34,7 +34,7 @@ Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
 Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.STRIKE, Protocol.USE = 16, 32, 64, 128, 256
 Protocol.LEAN_LEFT, Protocol.LEAN_RIGHT, Protocol.JUMP = 512, 1024, 2048
 Protocol.AIM, Protocol.LAMP, Protocol.KEY = 4096, 8192, 16384 -- the thief's crossbow up; the guard's lamp put out or lit, the thief's grenade thrown; the guard's key turned
-Protocol.ITEM, Protocol.GEAR = 32768, 65536 -- T: the thief throws a water bomb, held: the guard fits a stronger lock; B held: the thief's bandage, the guard's bell
+Protocol.ITEM, Protocol.GEAR = 32768, 65536 -- T: the thief throws a water bomb, held: the guard fits a stronger lock; B held: the thief's bandage, the guard's bell, hung or taken down
 
 local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, SOUND, BOLT, GRENADE, SHOP = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "sound", "bolt", "grenade", "shop" }
@@ -48,7 +48,7 @@ local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (w
 -- ack, margin, x y z, fall speed, height, lean, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
 -- to %, pace %, without senses until, blinded until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows | the guard's lamp as far as he knows: flags (1: he knows of it, 2: it is in the guard's hand, 4: the
--- rival sets it down or holds a crossbow up, 8: G is still held), where its foot stands or, in a hand, its flame, and how brightly it burns
+-- rival sets it down or holds a crossbow up, 8: G is still held, 16: B is still held, 32: the rival wears a helmet), where its foot stands or, in a hand, its flame, and how brightly it burns
 local SNAPSHOT_FORMAT = nil
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255), his bolts, ticks until the crossbow is loaded, his flash grenades, water bombs and bandages.
@@ -189,7 +189,7 @@ function Protocol.snapshot(s)
         flag(rival) | flag(own.grounded ~= false) << 1 | flag(rival and rival.grounded ~= false) << 2 | flag(s.spent) << 3,
         rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
         rival and rival.height or 0, rival and rival.lean or 0, rival and rival.yaw % 65536 or 0, rival and index_of(Protocol.POSES, rival.pose) or 1, rival and rival.blows or 0,
-        flag(lamp) | flag(lamp and lamp.held) << 1 | flag(rival and rival.handling) << 2 | flag(hands.spent) << 3,
+        flag(lamp) | flag(lamp and lamp.held) << 1 | flag(rival and rival.handling) << 2 | flag(hands.spent) << 3 | flag(hands.fitted) << 4 | flag(rival and rival.helmet) << 5,
         lamp and lamp.at.x or 0, lamp and lamp.at.y or 0, lamp and lamp.at.z or 0, lamp and byte_of(lamp.level) or 0)
     if s.role ~= "thief" then
         return data .. string.pack(GUARD_FORMAT, lamp and math.max(0, math.min(65535, math.ceil((lamp.fuel or 0) * 65535))) or 0, hands.lay or 0,
@@ -221,7 +221,7 @@ function Protocol.decode_snapshot(data)
         if door & 127 > Protocol.DOORS then return nil end
         if door ~= 0 then turn = { door = door & 127, left = left, opens = door & 128 ~= 0 } end
         if lamp then lamp.fuel = fuel / 65535 end
-        hands = { lamp = lamp ~= nil and lamp.held, lay = lay, spent = lamps & 8 ~= 0, at = lamp and not lamp.held and lamp.at or nil,
+        hands = { lamp = lamp ~= nil and lamp.held, lay = lay, spent = lamps & 8 ~= 0, fitted = lamps & 16 ~= 0, at = lamp and not lamp.held and lamp.at or nil,
             bells = bells_left, braces = braces, helmet = helmet }
     end
     return {
@@ -229,7 +229,7 @@ function Protocol.decode_snapshot(data)
         frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private, lamp = lamp, bells = bells, strong = strong,
         effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until, blind_until = blind_until },
         own = { position = vec3(x, y, z), fall = fall, height = height, lean = lean, grounded = flags & 2 ~= 0, spent = flags & 8 ~= 0, doors = doors, locks = locks, turn = turn, yaw = yaw, pitch = pitch, hands = hands },
-        rival = flags & 1 ~= 0 and { position = vec3(rx, ry, rz), height = rheight, lean = rlean, grounded = flags & 4 ~= 0, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows, handling = lamps & 4 ~= 0 } or nil,
+        rival = flags & 1 ~= 0 and { position = vec3(rx, ry, rz), height = rheight, lean = rlean, grounded = flags & 4 ~= 0, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows, handling = lamps & 4 ~= 0, helmet = lamps & 32 ~= 0 } or nil,
     }
 end
 

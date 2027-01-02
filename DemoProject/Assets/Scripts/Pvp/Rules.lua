@@ -84,6 +84,7 @@ local Rules = {
     flash_clears = 1,         -- seconds, the last ones, in which the picture comes back
     -- What only the shop has (Shop.lua).
     coins = 100,              -- to spend before each round; what is left is lost
+    price = { bolts = 10, bombs = 20, bandages = 20, flashes = 30, bells = 15, braces = 25, helmet = 40 }, -- one of each (Shop.lua)
     shop_time = 45,           -- seconds at most; it ends as soon as both are ready
     bomb_splash = 2.0,        -- metres from where a water bomb bursts: every flame there goes out (a bolt: bolt_splash)
     bomb_lasts = 4,           -- seconds: one that meets nothing bursts all the same

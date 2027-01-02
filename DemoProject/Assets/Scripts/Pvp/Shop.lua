@@ -7,20 +7,24 @@ local Rules = require("Scripts/Pvp/Rules")
 
 local Shop = { MOST_ITEMS = 4 }
 
--- hand: its name in his hands (Hands.lua); most: no more of it than this.
+-- hand: its name in his hands (Hands.lua) and in Rules.price; most: no more of it than this.
 Shop.ITEMS = {
     thief = {
-        { hand = "bolts", name = "Water bolt", cost = 10, most = 10, text = "for the crossbow: puts out a flame from afar" },
-        { hand = "bombs", name = "Water bomb", cost = 20, most = 5, text = "[T] thrown: puts out every flame where it bursts" },
-        { hand = "bandages", name = "Bandage", cost = 20, most = 2, text = "[B] held: heals one wound and stops the blood" },
-        { hand = "flashes", name = "Flash grenade", cost = 30, most = 3, text = "[G] thrown: blinds whoever looks at it, you too" },
+        { hand = "bolts", name = "Water bolt", most = 10, text = "for the crossbow: puts out a flame from afar" },
+        { hand = "bombs", name = "Water bomb", most = 5, text = "[T] thrown: puts out every flame where it bursts" },
+        { hand = "bandages", name = "Bandage", most = 2, text = "[B] held: heals one wound and stops the blood" },
+        { hand = "flashes", name = "Flash grenade", most = 3, text = "[G] thrown: blinds whoever looks at it, you too" },
     },
     guard = {
-        { hand = "bells", name = "Bell", cost = 15, most = 6, text = "[B] held at a shut door: rings when anybody opens it" },
-        { hand = "braces", name = "Stronger lock", cost = 25, most = 4, text = "[T] held at a shut door: takes twice as long to pick" },
-        { hand = "helmet", name = "Helmet", cost = 40, most = 1, text = "turns one blow from behind" },
+        { hand = "bells", name = "Bell", most = 6, text = "[B] held at a shut door: rings when anybody opens it" },
+        { hand = "braces", name = "Stronger lock", most = 4, text = "[T] held at a shut door: takes twice as long to pick" },
+        { hand = "helmet", name = "Helmet", most = 1, text = "turns one blow from behind" },
     },
 }
+
+for _, items in pairs(Shop.ITEMS) do
+    for _, item in ipairs(items) do item.cost = Rules.price[item.hand] end
+end
 
 -- Ready baskets, a key each. The first is what he gets who has chosen nothing when the time is up.
 Shop.SETS = {

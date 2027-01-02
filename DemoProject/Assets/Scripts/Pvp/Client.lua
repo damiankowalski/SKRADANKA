@@ -433,7 +433,7 @@ function Client:interpolate_rival()
         height = a.state.height + (b.state.height - a.state.height) * t,
         lean = a.state.lean + (b.state.lean - a.state.lean) * t, grounded = b.state.grounded,
         yaw = (a.state.yaw + Rules.turn(a.state.yaw, b.state.yaw) * t) % Rules.UNITS,
-        pose = b.state.pose, blows = b.state.blows, handling = b.state.handling,
+        pose = b.state.pose, blows = b.state.blows, handling = b.state.handling, helmet = b.state.helmet,
         tick = (a.time + (b.time - a.time) * t) / Rules.TICK,
     }
     if playtest.enabled() and self.snapshot.phase == "playing" then

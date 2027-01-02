@@ -28,7 +28,7 @@ The house is played in; `--map lab` is the first map, and what `drive` uses unle
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the guard: left mouse also sets his lamp down, F takes it up,
-F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, G throws the flash grenade, T a water bomb, B held bandages a wound (the guard: B held hangs a bell on a shut door, T held fits a stronger lock; "The shop"), right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
+F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, G throws the flash grenade, T a water bomb, B held bandages a wound (the guard: B held hangs a bell on a shut door or takes it down again, T held fits a stronger lock; "The shop"), right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
 for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
@@ -63,15 +63,15 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   In test play nobody waits (the owner, 2026-12-31): chance draws the two targets, the screen names them, and both play at once (once both have bought, "The shop"), in both
   rounds; the result stays for 2 s. `duel.py` starts its servers so; `--choose` lets the thief choose, within the 20 s, and `--timed` gives
   all the waits back (`choose` and `timed` on the server, `timed` on unless told otherwise: for matches online).
-* **The shop** (`Shop.lua`; numbers in `Rules.lua` and there, all **(t)**). Before each round both buy for 100 coins; what is left is lost, nothing is kept, and neither is
+* **The shop** (`Shop.lua`; numbers and prices in `Rules.lua`, all **(t)**). Before each round both buy for 100 coins; what is left is lost, nothing is kept, and neither is
   told what the other one has. It ends as soon as both press Enter (the bots at once) and after 45 s at most; who chose nothing by then gets the first ready set. Number keys take a thing,
   5 and 6 a ready set, Backspace puts all back. `--no-shop` leaves it out: then the thief has four bolts and one flash grenade, the guard nothing. The thief knows his targets when he buys.
   * Thief: **water bolt** 10; **water bomb** 20 (T: thrown like the grenade, bursts on what it meets, and puts out every flame within 2 m, the guard's lamp too); **bandage** 20, two at
     most (B held for 4 s, standing: one wound less, no more blood, and under two wounds his speed again); **flash grenade** 30.
-  * Guard: **bell** 15 (B held for 1.5 s at a shut door: it rings, 8 of 10, whenever anybody opens that door, himself too; seen from both sides, within 6 m); **stronger lock** 25 (T held
-    for 2 s at a shut door: locks it, and takes 8 s to pick instead of 4; the thief learns what it is by trying it); **helmet** 40, one (the first blow from behind rings on it and does nothing).
+  * Guard: **bell** 15 (B held for 1.5 s at a shut door: it rings, 8 of 10, whenever anybody opens that door, himself too; seen from both sides, within 6 m; B held as long at a door with one takes it down and it is his again, which the thief learns when he sees the door); **stronger lock** 25 (T held
+    for 2 s at a shut door: locks it, and takes 8 s to pick instead of 4; the thief learns what it is by trying it); **helmet** 40, one (the first blow from behind rings on it and does nothing, and it is gone; he wears it, and is bareheaded without: whoever sees him sees it).
   * Free and always theirs: sword, keys, flint and oil lamp; blackjack, pick and crossbow.
-  * Not in it: taking a bell off a door, a bell in an open archway, a helmet to be seen on the guard's head, sounds of their own for the bell's hook and the bandage.
+  * The bandage is heard as it is wound, 1.5 (about 2 m), at once and every 1.3 s. Not in it: a bell in an open archway.
 * **The sword** (guard, left mouse): 1.2 m, within 60 degrees of where he looks **(t)**, nothing solid between. A touch does
   nothing. The first wound: a cry, the blade, 20 s of bleeding. The second: the same, and the thief is 15% slower to the end of the
   round. The third kills him. After a hit the guard stands for 1 s and the thief cannot be wounded. A miss is heard and halves
@@ -153,11 +153,13 @@ above; the map brings its own numbers, which `World.new` reads from the scene:
 * **Sound.** The courtyard's gravel (1.5 more) and the vault's metal (2.5 more) are loud, the east gallery's boards creak (1.5 more), the west gallery has a carpet. Whoever stands within 5 m of the
   boiler hears nothing that reaches him at 2.5 or less (`Hum1`, `Rules.hum`).
 * **Light.** 15 torches, 6 electric lamps, 3 fires, and the moon over the garden, which nobody puts out. Hedges, yews and the house throw long shadows.
-  Of the ways between targets, stashes and exits 36% are black for who walks upright, 42% for who crouches. The night sky gives the garden and the courtyard (no room indoors) a little light of its own,
+  Of the ways between targets, stashes and exits 40% are black for who walks upright, 46% for who crouches; indoors 53%. The night sky gives the garden and the courtyard (no room indoors) a little light of its own,
   by which one finds his way and stays black.
 * **Loot.** The candelabrum lies in the vault, the jewel box in the bedroom, the ledger in the office. Small loot has 60 places: 8 of 24 in the western half of the house are used, 8 of 24 in
   the eastern, 4 of 12 in the garden (`LootGroup1`..), 400 together as ever. The stashes are in the garden's corners, 15 s or more of running from any target.
-* The guard crosses the map in 14 s at a sprint. From no place in the garden are two targets seen.
+* **The guard's ways.** Corner to corner, from the greenhouse to the stable, is 14 s at a sprint (5.75 m/s), straight through the house. From a room in the middle of the order he is at a target in 5 s, from the
+  farthest in 10 to 11, from the garden's corners in 8 to 18. A thief who is heard at a target is out of the room in 1 to 2.5 s, but 10 to 14 s of sprinting from a stash: the guard seldom finds him at the
+  target and has time to meet him on his way. From no place in the garden are two targets seen.
 
 These are checked by the tests "The house: ..." in `NetTests.cpp`; `Scene.DuelDrive.house` climbs in by a window, walks the house and takes the candelabrum through the duct.
 
@@ -392,8 +394,8 @@ snapshots.
   With the crossbow: the thief shoots the flame beside what he is after when he has a line of 2.5 to 11 m, and from the dark the guard's lamp, at most every 7 s; a standing lamp near his way he puts out by hand.
 * With the locks: the guard unlocks what is in his way and locks it again behind him, and leaves the others as they are. The thief picks a lock on his way, unless he knows another
   that is at most 15 m longer or somebody is after him: then he goes round.
-* In the shop each takes one of the two ready sets by chance, or always the same (`bot_guard_buys=1`, `bot_thief_buys=2`). The guard hangs his bells on the shut doors he comes by and keeps the stronger lock
-  for one near a target; the thief bandages himself when he has heard nothing for a second. He throws no water bombs.
+* In the shop each takes one of the two ready sets by chance, or always the same (`bot_guard_buys=1`, `bot_thief_buys=2`; `bot_guard_buys=3`: the second set without its helmet). The guard hangs his bells on the shut doors he comes by and keeps the stronger lock
+  for one near a target; the thief bandages himself when he has heard nothing for a second. A torch beside what he is after he puts out with a bolt, or, when none is ready, with a water bomb from 2 to 6 m.
 * Three tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, `bot_guard=lock`, a guard who locks every door he passes, and `bot_thief=snuff`, a thief who
   first puts out every flame he can get at.
 * Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard

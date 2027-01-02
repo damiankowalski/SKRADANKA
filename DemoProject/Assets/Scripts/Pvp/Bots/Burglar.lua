@@ -4,6 +4,7 @@
 -- He walks softly while he hears the guard near, waits crouched in the dark when the steps are close, and puts out torches beside
 -- what he is after: with a bolt from where he stands when he can, else by hand. The guard's lamp too. More than a person: he judges the distance of a guard he sees and the way he faces exactly, sees all round
 -- himself (never through walls, nor in the dark), and works out for every spot around him which of the two gets there first.
+local Flash = require("Scripts/Pvp/Flash")
 local Keys = require("Scripts/Pvp/Bots/Keys")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -22,6 +23,7 @@ local QUIET = 240          -- ticks he goes softly after he last heard anything
 local CALM = 60            -- ticks without a sound before he bandages a wound
 local WAIT = 420           -- ticks he waits in the dark at most, and then does not hide again for as long
 local SHOT_NEAR, SHOT_FAR = 2.5, 11 -- metres: from there he shoots at a flame
+local LOB_NEAR, LOB_FAR = 2, 6 -- metres: and throws a water bomb, when no bolt is ready
 local AIMING = 150         -- ticks he tries
 local AGAIN = 420          -- ticks between two shots at the guard's lamp
 local THROWS_NEAR, THROWS_FAR = 1.8, 5.5 -- metres: with the guard this close behind him he throws his flash grenade before his own feet
@@ -91,6 +93,28 @@ local function shoot(keys, view, flame)
     return true
 end
 
+-- Throws a water bomb at a flame: the flattest arc that meets it (Flash.start, Flash.step). False: not from here, or not now.
+local function lob(keys, view, flame)
+    local own, hands = view.own, view.hands
+    if not hands or (hands.bombs or 0) == 0 or own.grounded == false then return false end
+    local from = ShoulderCamera.aim(view.world.entities.thief, own.position, own.height, Rules.degrees(own.yaw), Rules.degrees(own.pitch), own.lean or 0)
+    local to = flame - from
+    local far = Keys.flat(to):length()
+    if far < LOB_NEAR or far > LOB_FAR or physics.raycast(from, to:normalized(), to:length() - 0.35, view.world.entities.thief) then return false end
+    local best, least = nil, 0.25
+    for pitch = -60, 40 do
+        local up, along = math.sin(math.rad(pitch)), math.cos(math.rad(pitch))
+        local time = (far - Flash.BEFORE * along) / (Rules.flash_speed * along)
+        local off = math.abs(Flash.BEFORE * up + (Rules.flash_speed * up + Flash.UP) * time - 4.905 * time * time - to.y)
+        if off < least then best, least = pitch, off end
+    end
+    if not best then return false end
+    keys.stand()
+    local aside, up = keys.look(view, math.deg(math.atan(-to.x, -to.z))), keys.tilt(view, best)
+    if aside < 1.5 and up < 1 then keys.press("T") return true, true end
+    return true
+end
+
 local function nearest(position, places, accepts)
     local best, least = nil, math.huge
     for i, place in ipairs(places) do
@@ -135,6 +159,7 @@ function Burglar.new(keys, snuffs, ambushes)
     local round, flee_to, think_in, place, hold, stunned_at = nil, nil, 0, nil, false, nil
     local heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
     local aimed, lamp_shot, thrown_at, chased = {}, -10000, -10000, 0
+    local bombed, bomb_flies = nil, -10000 -- the torch he threw his last water bomb at, and until when he waits for it
     return function(view)
         keys.aims = false
         if view.phase == "choosing" then
@@ -148,7 +173,7 @@ function Burglar.new(keys, snuffs, ambushes)
         if view.phase ~= "playing" or view.frozen then
             keys.path, flee_to, place, stunned_at = nil, nil, nil, nil
             heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
-            aimed, lamp_shot, thrown_at, chased = {}, -10000, -10000, 0
+            aimed, lamp_shot, thrown_at, chased, bombed, bomb_flies = {}, -10000, -10000, 0, nil, -10000
             return keys.stand()
         end
         local position, rival = view.own.position, view.rival
@@ -260,6 +285,12 @@ function Burglar.new(keys, snuffs, ambushes)
             if aimed[number] < AIMING and shoot(keys, view, torch.source:get_position()) then
                 if keys.clicked then aimed[number] = AIMING end
                 return
+            end
+            if view.tick < bomb_flies then return keys.stand() end
+            if aimed[number] < 2 * AIMING and (not bombed or bombed ~= number) then
+                local aims, thrown = lob(keys, view, torch.source:get_position())
+                if thrown then bombed, bomb_flies = number, view.tick + Rules.ticks(1) end
+                if aims then return end
             end
             local kind, i = view.world:light_for(position, "thief", view.lights, view.broken)
             skipped.since = skipped.since or view.tick

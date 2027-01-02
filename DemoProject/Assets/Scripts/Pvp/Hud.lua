@@ -61,6 +61,7 @@ end
 -- What he does with something he bought, or could do with it here (World:held_for).
 local GEAR = {
     bandage = { Protocol.GEAR, "[hold B] bandage a wound", "Bandaging" }, bell = { Protocol.GEAR, "[hold B] hang a bell on the door", "Hanging the bell" },
+    unhang = { Protocol.GEAR, "[hold B] take the bell down", "Taking the bell down" },
     brace = { Protocol.ITEM, "[hold T] fit the stronger lock", "Fitting the lock" },
 }
 local function gear_prompt(client, position)

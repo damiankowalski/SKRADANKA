@@ -220,7 +220,7 @@ function World:light_for(position, role, lights, broken, lamp)
 end
 
 -- What he does with F or G held, standing still: "pick" (the thief at a door he knows to be locked), "stash", "torch", "lamp", "fuel" (the guard fills his lamp) or "flint" (G: he lights
--- it), "bandage" (B: the thief has a wound), "bell" and "brace" (B and T: the guard at a shut door that has none yet), and which. know: as for door_first; hands: his (Hands.lua). Both ends ask, and must agree (Move.how).
+-- it), "bandage" (B: the thief has a wound), "bell" and "brace" (B and T: the guard at a shut door that has none yet), "unhang" (B: he takes a bell down again), and which. know: as for door_first; hands: his (Hands.lua). Both ends ask, and must agree (Move.how).
 local ENOUGH = 0.98 -- of the oil: no more goes in
 function World:held_for(position, role, buttons, know, hands)
     local lamp = role == "guard" and know.lamp
@@ -239,9 +239,11 @@ function World:held_for(position, role, buttons, know, hands)
     local gear, item = buttons & Protocol.GEAR ~= 0, buttons & Protocol.ITEM ~= 0
     if not hands or not gear and not item then return nil end
     if role == "thief" then return gear and (hands.bandages or 0) > 0 and know.private and know.private.wounds > 0 and "bandage" or nil, 0 end
-    local door = (gear and (hands.bells or 0) > 0 or item and (hands.braces or 0) > 0) and self:door_for(position, know.doors)
+    gear = gear and not hands.fitted -- B has just hung one or taken it down: let go of it first
+    local door = (gear or item and (hands.braces or 0) > 0) and self:door_for(position, know.doors)
     if not door or not Locks.shut(know.doors, door) then return nil end
-    if gear and (hands.bells or 0) > 0 and (know.bells or 0) & Locks.bit(door) == 0 then return "bell", door end
+    if gear and (know.bells or 0) & Locks.bit(door) ~= 0 then return "unhang", door end
+    if gear and (hands.bells or 0) > 0 then return "bell", door end
     if item and (hands.braces or 0) > 0 and (know.strong or 0) & Locks.bit(door) == 0 then return "brace", door end
     return nil
 end

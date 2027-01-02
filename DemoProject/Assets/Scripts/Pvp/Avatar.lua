@@ -94,6 +94,19 @@ function Avatar:carry(what, lit, laying)
     self:draw()
 end
 
+-- The guard's helmet, for who has bought one; without it he is bareheaded.
+local HELMET, HAIR, HAIR_UNDER = "Helmet_Kettle", "Hair_SimpleParted", "Hair_Under_SimpleParted"
+function Avatar:wear(helmet)
+    if not self.model or self.role ~= "guard" or self.helmet == helmet then return end
+    self.helmet = helmet
+    local hidden = {}
+    for _, part in ipairs(self.model:get("Mesh").HiddenNodes) do
+        if part ~= HELMET and part ~= HAIR and part ~= HAIR_UNDER then hidden[#hidden + 1] = part end
+    end
+    if helmet then hidden[#hidden + 1] = HAIR else hidden[#hidden + 1], hidden[#hidden + 2] = HELMET, HAIR_UNDER end
+    self.model:set("Mesh", { HiddenNodes = hidden })
+end
+
 function Avatar:show(visible)
     if self.visible == visible then return end
     self.visible = visible

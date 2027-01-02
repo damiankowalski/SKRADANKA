@@ -114,10 +114,12 @@ function Duel:carry(client, own, rival)
     local hands, aims = client.state.hands, client.controls.source.mouse_button("Right") and not client:is_asleep()
     if client.role == "guard" then
         own:carry(hands and hands.lamp and "lamp" or "sword", client.snapshot.lamp and client.snapshot.lamp.level > 0, Hands.busy(client.state) or client.state.turn ~= nil)
+        own:wear((hands and hands.helmet or 0) > 0)
         if client.rival then rival:carry(client.rival.handling and "crossbow" or "blackjack") end
     else
         own:carry(aims and "crossbow" or "blackjack")
         local lamp = client.rival_lamp
+        if client.rival then rival:wear(client.rival.helmet == true) end
         if client.rival and lamp then rival:carry(lamp.held and "lamp" or "sword", lamp.level > 0, client.rival.handling) end
     end
 end

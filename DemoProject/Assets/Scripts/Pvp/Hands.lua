@@ -3,7 +3,7 @@
 -- and replays; it takes everything from its arguments and keeps nothing.
 --
 -- A state's `hands`, never changed, only replaced. The guard's: { lamp (he holds it), lay (ticks until it stands), at (where it stands,
--- its foot; nil: he holds it or has none), spent (G has done its work and is still held), bells, braces (stronger
+-- its foot; nil: he holds it or has none), spent (G has done its work and is still held), fitted (so has B), bells, braces (stronger
 -- locks), helmet (1: whole) }. The thief's: { bolts, reload (ticks), flashes, bombs, bandages }.
 local Lamp = require("Scripts/Pvp/Lamp")
 local Protocol = require("Scripts/Pvp/Protocol")
@@ -24,11 +24,11 @@ end
 function Hands.full(role, kit)
     local function count(name) return math.max(0, math.min(255, math.floor(game.get(name, Rules[name])))) end
     local hands = role == "thief" and { bolts = count("bolts"), reload = 0, flashes = count("flashes"), bombs = 0, bandages = 0 }
-        or { lamp = Rules.guard_lamp and game.get("lamp", 1) ~= 0, lay = 0, spent = false, bells = 0, braces = 0, helmet = 0 }
+        or { lamp = Rules.guard_lamp and game.get("lamp", 1) ~= 0, lay = 0, spent = false, fitted = false, bells = 0, braces = 0, helmet = 0 }
     return kit and Hands.with(hands, kit) or hands
 end
 
-local EMPTY = { lamp = false, lay = 0, spent = false, bolts = 0, reload = 0, flashes = 0, bombs = 0, bandages = 0, bells = 0, braces = 0, helmet = 0 }
+local EMPTY = { lamp = false, lay = 0, spent = false, fitted = false, bolts = 0, reload = 0, flashes = 0, bombs = 0, bandages = 0, bells = 0, braces = 0, helmet = 0 }
 function Hands.of(state) return state.hands or EMPTY end
 
 -- Does he hold the crossbow up? Then there is no blackjack, and no running (Move.speed).
@@ -64,6 +64,7 @@ function Hands.step(world, role, state, buttons, pressed, free, know)
         return Hands.with(hands, { reload = reload }), reload == 0 and "loaded" or nil
     end
     local spent = hands.spent and buttons & Protocol.LAMP ~= 0
+    if hands.fitted and buttons & Protocol.GEAR == 0 then hands = Hands.with(hands, { fitted = false }) end
     if hands.lay > 0 then
         if hands.lay > 1 then return Hands.with(hands, { lay = hands.lay - 1, spent = spent }) end
         return Hands.with(hands, { lamp = false, lay = 0, spent = spent, at = Lamp.down(world, state) }), "laid"
@@ -81,7 +82,7 @@ end
 function Hands.same(a, b)
     if a == b then return true end
     if not a or not b then return false end
-    for _, key in ipairs({ "lamp", "lay", "at", "spent", "bolts", "reload", "flashes", "bombs", "bandages", "bells", "braces", "helmet" }) do
+    for _, key in ipairs({ "lamp", "lay", "at", "spent", "fitted", "bolts", "reload", "flashes", "bombs", "bandages", "bells", "braces", "helmet" }) do
         if a[key] ~= b[key] then return false end
     end
     return true

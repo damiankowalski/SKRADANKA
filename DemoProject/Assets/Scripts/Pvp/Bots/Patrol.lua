@@ -170,7 +170,7 @@ function Patrol.new(keys, camps)
             local near = false
             for _, target in ipairs(view.world.targets) do near = near or target.position:distance(position) < BRACE_NEAR end
             local kind = near and view.world:held_for(position, "guard", Protocol.ITEM, view.knows, hands) and "T"
-                or view.world:held_for(position, "guard", Protocol.GEAR, view.knows, hands) and "B"
+                or (hands.bells or 0) > 0 and view.world:held_for(position, "guard", Protocol.GEAR, view.knows, hands) == "bell" and "B"
             fitting = kind and (fitting or view.tick) or nil
             if kind and view.tick - fitting < 240 then
                 keys.held = { [kind] = true }
