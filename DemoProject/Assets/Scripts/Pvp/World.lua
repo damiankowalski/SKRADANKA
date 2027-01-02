@@ -1,5 +1,5 @@
 -- The duel's map as both ends know it: who stands in for the players, where they start, the main targets, the stashes, the
--- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab).
+-- exits and the places small loot may lie, by the names the scene gives them (Tools/BuildDemoProject.py, build_duel_lab and build_duel_house).
 local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
 local Lamp = require("Scripts/Pvp/Lamp")
@@ -14,7 +14,8 @@ World.__index = World
 
 World.NAMES = { guard = "Guard", thief = "Thief" }
 World.TARGETS = { "the candelabrum", "the jewel box", "the ledger" } -- Target1 to Target3
-World.ROOMS = { "Library", "Hall", "Treasury", "Kitchen", "Courtyard", "Guardroom", "Cellar", "Entry", "Chapel" } -- Room1 to Room9
+World.ROOMS = { "Library", "Hall", "Treasury", "Kitchen", "Courtyard", "Guardroom", "Cellar", "Entry", "Chapel" } -- Room1 to Room9, unless a child's name says it
+local ROOM = { 7.25, 5.25 } -- metres from a room's middle to its walls, unless its scale says how large it is
 
 local function named(name)
     return scene.find(name) or error("the scene needs an entity called " .. name)
@@ -54,8 +55,24 @@ function World.new()
     world.stashes = places("Stash", Protocol.STASHES)
     world.exits = places("Exit")
     world.spots = places("LootSpot")
-    world.rooms = places("Room", #World.ROOMS)
-    for i, room in ipairs(world.rooms) do room.name = World.ROOMS[i] end
+    world.rooms = places("Room")
+    for i, room in ipairs(world.rooms) do
+        local name, size = room.entity:children()[1], room.entity:get_scale()
+        room.name = name and name:get_name() or World.ROOMS[i] or error("Room" .. i .. " has no name")
+        room.half = size.x > 1 and { size.x / 2, size.z / 2 } or ROOM
+    end
+    world.loot_groups = {} -- { places, take }: of so many of the places for loot, one after the other, so many have some
+    for i, group in ipairs(places("LootGroup")) do
+        local scale = group.entity:get_scale()
+        world.loot_groups[i] = { places = math.floor(scale.x + 0.5), take = math.floor(scale.y + 0.5) }
+    end
+    world.hum = {}
+    for i, hum in ipairs(places("Hum")) do world.hum[i] = { position = hum.position, reach = hum.entity:get_scale().x / 2 } end
+    Move.ducts = {}
+    for i, duct in ipairs(places("Duct")) do
+        local half = duct.entity:get_scale() * 0.5
+        Move.ducts[i] = { from = duct.position - half, to = duct.position + half }
+    end
     world.doorways = places("Doorway")
     world.windows = {} -- the middles of the panes, which show the night, and the way along them
     for i, window in ipairs(places("Window")) do world.windows[i] = { position = window.position, along = window.entity:right() } end
@@ -63,7 +80,7 @@ function World.new()
         error("the scene needs an exit and " .. Protocol.LOOT .. " to 255 places for loot")
     end
     world.doors = Doors.new()
-    if #world.doors.list ~= Protocol.DOORS then error("the scene needs Door1 to Door" .. Protocol.DOORS) end
+    Protocol.for_map(#world.doors.list)
     world.light = Light.new(world.doors)
     world.fuel = places("Fuel") -- where the guard fills his lamp
     world.lamp = Lamp.new(world.light)
@@ -236,26 +253,27 @@ function World:thing_for(position, gone, loot, carried)
     return best
 end
 
--- Which room a point is in: the one whose walls are round it (two of its edges meet at a doorway; then either).
+-- Is a listener beside a machine that drowns soft sounds?
+function World:hums(position)
+    for _, hum in ipairs(self.hum) do
+        if Light.flat(hum.position - position):length() < hum.reach then return true end
+    end
+    return false
+end
+
+-- Which room a point is in: the smallest whose walls are round it (two of its edges meet at a doorway; then either), else the nearest.
 function World:room_of(position)
-    local best, nearest = nil, math.huge
+    local best, nearest, least = nil, math.huge, math.huge
     for i, room in ipairs(self.rooms) do
         local offset = room.position - position
-        local far = math.max(math.abs(offset.x) / 7.25, math.abs(offset.z) / 5.25)
-        if far < nearest then best, nearest = i, far end
+        local far = math.max(math.abs(offset.x) / room.half[1], math.abs(offset.z) / room.half[2])
+        local area = far <= 1 and room.half[1] * room.half[2] or math.huge
+        if area < least or area == least and far < nearest then best, nearest, least = i, far, area end
     end
     return best
 end
 
--- The name of the room a point is in: the nearest one's.
-function World:room_at(position)
-    local best, nearest = nil, math.huge
-    for _, room in ipairs(self.rooms) do
-        local distance = room.position:distance(position)
-        if distance < nearest then best, nearest = room.name, distance end
-    end
-    return best
-end
+function World:room_at(position) return self.rooms[self:room_of(position)].name end
 
 function World:exit_for(position)
     for i, exit in ipairs(self.exits) do

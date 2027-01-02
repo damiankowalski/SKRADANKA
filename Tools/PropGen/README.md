@@ -22,7 +22,7 @@ changes. Each prop is shot alone in a studio the commands set up far from the pr
 fill light scaled to its size), so no wall or neighbour stands in front of it.
 
 Python's standard library only: no packages, nothing to install; it runs on the Mac and on Windows. The families built
-in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone, street_stone, manor_stone, duel_stone,
+in Blender (arch, vault, column, basket, bed, cloth, sack, curtain, masonry, taproom_stone, street_stone, manor_stone, duel_stone, duel_house_stone,
 manor_grounds, street_cloth: "Blender" below) need Blender 4.5 LTS to be regenerated; without it they are skipped
 and their committed files checked.
 
@@ -147,6 +147,8 @@ and their committed files checked.
 | manor_oak | dining_, drawing_, kitchen_, hall_ceiling (single boards, hewn beams, the kitchen's joists), dining_panels, drawing_panels (raised oak panelling round the doors and windows), dining_floor: the manor's ground-floor joinery over `manor`'s plan, whose shells leave these surfaces out (`BOARDED`) | 2092-5124 / 428-3172 / 50-244 |
 | duel | room_*, ceiling_*, panels_* (each of the nine rooms of the two-player test map over the level's plan, which is this file's `COLUMNS`, `ROWS`, `HEIGHTS`, `DOORS`, `OPENINGS`: `manor`'s shell, `manor_oak`'s panelling, `taproom`'s boards), torch_stand, lamp_stand, pedestal, case (a display case) | see each `.json` |
 | duel_stone (Blender) | <room>_<side>: the stone walls of its hall, kitchen, courtyard, cellar and chapel, in relief | 6261-8742 / 2503-3496 / 751-1049 |
+| duel_house | room_*, ceiling_*, panels_*, front_* (the thirteen rooms of the two-player game's second map and its four fronts, over the level's plan, which is this file's `ROOMS`, `DOORS`, `ARCHES`, `CASEMENTS`, `DUCTS`), steam_clock, tall_hedge, yew | see each `.json` |
+| duel_house_stone (Blender) | <room>_<side>: the stone walls of its kitchen, boiler room, courtyard, vault and hall, in relief | 5951-8432 / 2379-3371 / 713-1010 |
 | manor_stone (Blender) | hall_*, kitchen_* (each room's four walls with real relief, the plan's doors and windows cut out; `manor`'s `RELIEF`) | 5390-7487 / 2156-2994 / 645-898 |
 | manor_grounds (Blender) | front_* (the ground storey of the four fronts in relief stone, the plinth's course and the corner stones, over `manor`'s plan), wall_a, wall_b, wall_c (5.2 m of garden wall, a pier at the joint), gate_pier, low_wall, well_side, well_end | 576-12258 / 160-4499 / 52-1090 |
 | furnishing | feast_table, sideboard, work_table, hearth, fireplace, chamber_fireplace (burnt down to embers), chandelier, coat_stand, settee, cabinet, desk, wardrobe, nightstand, bath | 144-1008 / 72-460 / 12-24 |

@@ -68,11 +68,11 @@ namespace {
 		Scene SceneInstance;
 		std::vector<std::string> Records;
 
-		explicit DuelScene(Ref<NetSession> session = nullptr, const GameState& values = {})
+		explicit DuelScene(Ref<NetSession> session = nullptr, const GameState& values = {}, const char* map = "Scenes/DuelLab.pscene")
 		{
 			std::string error;
 			SceneInstance.SetAudioDeviceEnabled(false);
-			REQUIRE_MESSAGE(SceneSerializer::Deserialize(SceneInstance, Project::GetAssetDirectory() / "Scenes/DuelLab.pscene", error), error);
+			REQUIRE_MESSAGE(SceneSerializer::Deserialize(SceneInstance, Project::GetAssetDirectory() / map, error), error);
 			SceneInstance.GetGameState() = values;
 			const bool connects = session != nullptr;
 			SceneInstance.SetNetSession(std::move(session));
@@ -2302,6 +2302,167 @@ TEST_SUITE("Net")
 			return sets .. ' sets; ' .. table.concat(told, '; '))");
 		MESSAGE(ways);
 		CHECK(ways.find("64 sets") != std::string::npos);
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The house: loops, three ways to everything worth stealing, whatever is locked, and nobody watches two at once")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, {}, "Scenes/DuelHouse.pscene");
+		duel.Step();
+		const std::string told = duel.Lua(std::string(BoutLua) + R"(
+			local W, D, floor = d.world, d.world.doors, require('Scripts/Pvp/Bots/Keys').floor
+			assert(P.DOORS == 18 and #W.light.list == 24 and #W.spots == 60 and #W.fuel == 3 and #W.exits == 2)
+			-- The ways between the rooms: what has nothing in it with every leaf shut, and the doors. Two in the walls the thief alone uses.
+			D:pose(D.all_shut)
+			local open, doors, rooms = {}, {}, {}
+			for _, doorway in ipairs(W.doorways) do
+				local middle, across = vec3(doorway.position.x, 1.2, doorway.position.z), doorway.entity:forward()
+				local a, b = W:room_of(middle + across), W:room_of(middle - across)
+				assert(a ~= b, 'a doorway leads from a room to itself: ' .. tostring(middle))
+				local number = nil
+				for i, door in ipairs(D.list) do if vec3(door.centre.x, 1.2, door.centre.z):distance(middle) < 0.5 then number = i end end
+				assert(W:clear(middle + across * 0.5, middle - across * 0.5) == (number == nil), 'not what it seems: ' .. tostring(middle))
+				if number then doors[number] = { a, b } else open[#open + 1] = { a, b } end
+				for _, room in ipairs({ a, b }) do rooms[room] = (rooms[room] or 0) + 1 end
+			end
+			assert(#doors == P.DOORS, #doors)
+			for i, room in ipairs(W.rooms) do assert((rooms[i] or 0) >= 2, room.name .. ' is a trap') end
+			local climbs = {}
+			for _, at in ipairs({ vec3(-5, 1.7, -16), vec3(8, 1.7, -16), vec3(22, 1.7, -12), vec3(22, 1.7, 0), vec3(22, 1.7, 12), vec3(-22, 0.6, 10) }) do
+				local across = math.abs(at.x) > 21 and vec3(1, 0, 0) or vec3(0, 0, 1)
+				assert(W:clear(at + across * 0.6, at - across * 0.6), 'no hole in the wall at ' .. tostring(at))
+				climbs[#climbs + 1] = { W:room_of(at + across), W:room_of(at - across) }
+			end
+			local function ways(room, lists)
+				local count = 0
+				for _, list in ipairs(lists) do for _, w in ipairs(list) do if w[1] == room or w[2] == room then count = count + 1 end end end
+				return count
+			end
+			for i, target in ipairs(W.targets) do
+				local room = W:room_of(target.position)
+				assert(ways(room, { open, doors, climbs }) >= 3, W.rooms[room].name .. ' has too few ways in')
+				assert(ways(room, { climbs }) >= 1, 'locks can seal the ' .. W.rooms[room].name)
+			end
+			-- From the garden nobody sees two of the three, with every door open.
+			D:pose(string.char(D.all_shut:byte(1) * 2 - 1):rep(#D.list))
+			local most = 0
+			for x = -45, 45, 1.5 do for z = -31, 31, 1.5 do
+				if W.rooms[W:room_of(vec3(x, 0, z))].name == 'Garden' then
+					local seen = 0
+					for _, target in ipairs(W.targets) do if W:clear(vec3(x, 1.6, z), target.position + vec3(0, 0.3, 0), target.entity) then seen = seen + 1 end end
+					most = math.max(most, seen)
+				end
+			end end
+			assert(most <= 1, 'two targets from one place')
+			D:pose(D.all_shut)
+			-- How far it is: the guard is everywhere in time, the stashes are not beside what goes into them.
+			local across = nav.distance(vec3(-34, 0, -4), vec3(34, 0, 6.5)) / (R.sprint_speed * R.guard_factor)
+			assert(across > 10 and across < 22, 'the guard crosses the map in ' .. across)
+			local least = math.huge
+			for _, stash in ipairs(W.stashes) do for _, target in ipairs(W.targets) do
+				least = math.min(least, nav.distance(floor(stash.position), floor(target.position)) / R.run_speed)
+			end end
+			assert(least >= 10, 'a stash is ' .. least .. ' s from a target')
+			local stands = W.spawns.guard.position
+			for name, list in pairs({ target = W.targets, stash = W.stashes, exit = W.exits, loot = W.spots, fuel = W.fuel }) do
+				for i, place in ipairs(list) do
+					local there = floor(place.position)
+					assert(nav.distance(stands, there), name .. i .. ' cannot be walked to')
+					assert(vec3(there.x - place.position.x, 0, there.z - place.position.z):length() < R.use_reach - 0.3 and W:reaches(there, place), name .. i .. ' cannot be reached: ' .. tostring(place.position))
+				end
+			end
+			-- How much of the ways between all of these is dark.
+			local dark, low, all, inside, lit_inside = 0, 0, 0, 0, 0
+			local ends = {}
+			for _, list in ipairs({ W.targets, W.stashes, W.exits }) do for _, place in ipairs(list) do ends[#ends + 1] = floor(place.position) end end
+			for i, a in ipairs(ends) do for k = i + 1, #ends do
+				local at = a
+				for _, point in ipairs(nav.path(a, ends[k]).points) do
+					local far = at:distance(point)
+					for s = 0, far, 1.0 do
+						local here = at + (point - at) * (s / math.max(far, 0.01))
+						local black = W.light:brightness(vec3(here.x, 0, here.z), R.stand_height, W.entities.thief) < 1
+						all, dark = all + 1, dark + (black and 1 or 0)
+						low = low + (W.light:brightness(vec3(here.x, 0, here.z), R.crouch_height, W.entities.thief) < 1 and 1 or 0)
+						if W.rooms[W:room_of(here)].name ~= 'Garden' then inside, lit_inside = inside + 1, lit_inside + (black and 0 or 1) end
+					end
+					at = point
+				end
+			end end
+			local share = dark / all
+			assert(share > 0.35 and share < 0.6, 'dark: ' .. share)
+			return string.format('across in %.1f s, nearest stash %.1f s, dark %.0f%% of the ways (crouched %.0f%%), indoors %.0f%%', across, least, share * 100, low / all * 100, 100 - 100 * lit_inside / inside))");
+		MESSAGE(told);
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The house: the thief climbs in by a window and creeps through the duct, where the guard does not fit")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, {}, "Scenes/DuelHouse.pscene");
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local W = d.world
+			W.doors:pose(W.doors.all_shut)
+			local function go(role, x, z, yaw, buttons, n, jumps)
+				local state, entity = Move.spawn(vec3(x, 0, z), yaw), W.entities[role]
+				entity:set_position(vec3(x, 0, z))
+				if buttons & P.CROUCH ~= 0 then for _ = 1, 40 do state = Move.step(entity, role, state, { buttons = P.CROUCH, yaw = state.yaw, pitch = 0 }, { speed = 1 }) end end
+				local most = 0
+				for i = 1, n do
+					local was = state.position
+					state = Move.step(entity, role, state, { buttons = buttons | (jumps and i % 30 == 20 and P.JUMP or 0), yaw = state.yaw, pitch = 0 }, { speed = 1 })
+					if Move.in_duct(was, 0) then most = math.max(most, vec3(state.position.x - was.x, 0, state.position.z - was.z):length() * 60) end
+				end
+				return W.rooms[W:room_of(state.position)].name, state, most
+			end
+			W.entities.guard:set_position(vec3(40, 0, 25)) W.entities.thief:set_position(vec3(40, 0, 20))
+			for _, window in ipairs({ { -5, -18, 180, 'Dining room' }, { 8, -18, 180, 'Library' }, { 24, -12, 90, 'Office' }, { 24, 0, 90, 'Wardrobe' }, { 24, 12, 90, 'Bedroom' } }) do
+				for _, role in ipairs({ 'thief', 'guard' }) do
+					local room, state = go(role, window[1], window[2], window[3], P.FORWARD | P.RUN, 100, true)
+					assert(room == window[4], role .. ' wanted into the ' .. window[4] .. ' and is at ' .. tostring(state.position))
+					W.entities[role]:set_position(vec3(40, 0, role == 'guard' and 25 or 20))
+				end
+			end
+			-- West of the duct, facing east.
+			local room, state, fast = go('thief', -26.5, 10, -90, P.FORWARD | P.CROUCH, 700)
+			assert(room == 'Vault' and Move.is_crouched(state), 'the thief stuck in the duct: ' .. tostring(state.position))
+			assert(not Move.in_duct(state.position, 0) and fast > 0 and fast < R.crouch_speed * 0.6, tostring(state.position) .. ' ' .. fast)
+			W.entities.thief:set_position(vec3(40, 0, 20))
+			room, state = go('thief', -26.5, 10, -90, P.FORWARD, 200)
+			assert(room == 'Garden', 'he walked in upright')
+			W.entities.thief:set_position(vec3(40, 0, 20))
+			room, state = go('guard', -26.5, 10, -90, P.FORWARD | P.CROUCH, 400)
+			assert(room == 'Garden' and not Move.in_duct(state.position, 0), 'the guard is in the duct: ' .. tostring(state.position))
+			W.entities.guard:set_position(vec3(40, 0, 25))
+			room, state = go('guard', -20, 10, 90, P.FORWARD | P.CROUCH, 400)
+			assert(room == 'Vault', 'the guard left by the duct')
+			-- Small loot: so much in each part of the map, 400 in all, other places each time; and half of the doors locked.
+			match(3, nil, nil)
+			local first = nil
+			for _ = 1, 20 do
+				local parts, sum, key = { 0, 0, 0 }, 0, {}
+				s:start_round()
+				for _, thing in ipairs(s.loot) do
+					local part = thing.spot <= 24 and 1 or thing.spot <= 48 and 2 or 3
+					parts[part], sum = parts[part] + 1, sum + thing.value
+					key[#key + 1] = thing.spot
+				end
+				assert(parts[1] == 8 and parts[2] == 8 and parts[3] == 4 and sum == 400, table.concat(parts, ' ') .. ' ' .. sum)
+				assert(table.concat(key, ' ') ~= first)
+				first = first or table.concat(key, ' ')
+			end
+			game.set('locks', nil)
+			s.round = 0 s.locked_first = 0 s:start_round()
+			assert(P.count(s.locks, 32) == 9, P.count(s.locks, 32))
+			-- Beside the boiler soft steps are not heard, loud ones are.
+			local hum = W.hum[1].position
+			s.players.guard.state.position = vec3(hum.x + 3, 0, hum.z) W.entities.guard:set_position(s.players.guard.state.position)
+			s.tick, sent = s.tick + 1000, {}
+			s:sound('stepStone', vec3(hum.x + 3.5, 0.1, hum.z + 2), 'thief', 2) assert(#kinds('sound', s.players.guard.peer) == 0, 'heard over the boiler')
+			s:sound('stepStone', vec3(hum.x + 3.5, 0.1, hum.z + 2), 'thief', 6) assert(#kinds('sound', s.players.guard.peer) == 1)
+			return true)") == "true");
 		CHECK(duel.Errors() == "");
 	}
 

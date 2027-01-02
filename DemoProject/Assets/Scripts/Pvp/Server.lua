@@ -115,7 +115,7 @@ function Server:start_round()
     self.world.light:set(self.world.light.all)
     self.doors, self.door_by = self.world.doors.all_shut, {}
     if self.round == 1 then
-        for _, i in ipairs(draw(math.max(0, math.min(Protocol.DOORS, math.floor(game.get("locks", Rules.locks)))), Protocol.DOORS)) do
+        for _, i in ipairs(draw(math.max(0, math.min(Protocol.DOORS, math.floor(game.get("locks", Protocol.DOORS * Rules.locks)))), Protocol.DOORS)) do
             self.locked_first = Locks.set(self.locked_first, i, true)
         end
     end
@@ -125,7 +125,7 @@ function Server:start_round()
     for _, i in ipairs(draw(Rules.stashes_open, Protocol.STASHES)) do open = open | 1 << (i - 1) end
     self.thief = { wounds = 0, order = 0, open = open, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0,
         safe_until = 0, bleed_until = 0, bank = 0, bank_targets = 0 }
-    local spots = draw(Protocol.LOOT, #self.world.spots)
+    local spots = self:draw_spots()
     for _, kind in ipairs(Rules.loot) do
         for _ = 1, kind.count do self.loot[#self.loot + 1] = { spot = spots[#self.loot + 1], value = kind.value } end
     end
@@ -135,6 +135,20 @@ function Server:start_round()
     end
     playtest.record({ type = "choosing", round = self.round, tick = self.tick, thief_seat = self.players.thief.seat, open = open, locks = self.locks })
     if self.chooses then log.info("round", self.round, ": the thief chooses") else self:draw_order() end
+end
+
+-- Where the small loot lies this round: anywhere, or so many in each part of a map that says so (World.new, `loot_groups`).
+function Server:draw_spots()
+    local groups = self.world.loot_groups
+    if #groups == 0 then return draw(Protocol.LOOT, #self.world.spots) end
+    local all, before = {}, 0
+    for _, group in ipairs(groups) do
+        for _, i in ipairs(draw(group.take, group.places)) do all[#all + 1] = before + i end
+        before = before + group.places
+    end
+    local spots = {}
+    for i, k in ipairs(draw(#all, #all)) do spots[i] = all[k] end -- or the cheap ones would all lie in the first
+    return spots
 end
 
 -- Chance chooses: he took too long, or nobody is asked.
@@ -442,6 +456,7 @@ function Server:sound(name, position, maker, loudness)
             local heard = own and { level = loudness, direction = vec3(0, 0, 0), muffling = 0 }
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
+            if not own and heard.level <= Rules.hum and self.world:hums(player.state.position) then heard.level = 0 end
             if heard.level > 0.05 then self.send(player.peer, Protocol.sound(name, heard, own, self.tick), true) end
         end
     end

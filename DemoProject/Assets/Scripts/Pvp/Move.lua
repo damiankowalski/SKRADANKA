@@ -11,6 +11,8 @@ local Stance = require("Scripts/Shared/Stance")
 
 local Move = {}
 
+Move.ducts = {} -- the map's low passages for the thief alone (World.new): { from, to }, corners of a box
+
 local PITCH_MIN, PITCH_MAX = Rules.units(Rules.pitch_min), Rules.units(Rules.pitch_max)
 
 function Move.spawn(position, yaw_degrees)
@@ -71,6 +73,15 @@ local function on_grid(v)
     return vec3(math.floor(v.x * GRID + 0.5) / GRID, math.floor(v.y * GRID + 0.5) / GRID, math.floor(v.z * GRID + 0.5) / GRID)
 end
 
+-- Is a position in a duct, `more` metres round it too?
+function Move.in_duct(position, more)
+    for _, duct in ipairs(Move.ducts) do
+        if position.x > duct.from.x - more and position.x < duct.to.x + more and position.z > duct.from.z - more and position.z < duct.to.z + more
+            and position.y < duct.to.y then return true end
+    end
+    return false
+end
+
 -- The state a tick later. how: { frozen (he stands but looks about), asleep (he does not even that), speed (a part of his own) }.
 function Move.step(entity, role, state, input, how)
     local yaw, pitch = state.yaw, state.pitch
@@ -83,13 +94,19 @@ function Move.step(entity, role, state, input, how)
     if buttons & Protocol.BACK ~= 0 then move = move - forward end
     if buttons & Protocol.RIGHT ~= 0 then move = move + right end
     if buttons & Protocol.LEFT ~= 0 then move = move - right end
-    if move:length() > 0.01 then move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) * how.speed end
+    if move:length() > 0.01 then
+        move = move:normalized() * Move.speed(role, buttons, Move.is_crouched(state)) * how.speed
+        if role == "thief" and Move.in_duct(state.position, 0) then move = move * (Rules.duct_pace / 100) end
+    end
     local low = buttons & Protocol.CROUCH ~= 0 or not Stance.room(entity, state.position, state.height, Rules.stand_height)
     local wanted = Stance.next(state.height, low, Rules.TICK, Rules.stand_height, Rules.crouch_height)
     -- Up from the ground only (character.simulate): in the air a jump does nothing.
     local jump = buttons & Protocol.JUMP ~= 0 and Rules.jump_speed or 0
     local position, fall, height, grounded = character.simulate(entity, on_grid(state.position), state.fall, state.height, move, wanted, jump)
     position = on_grid(position)
+    if role == "guard" and Move.in_duct(position, 0.3) and not Move.in_duct(state.position, 0.3) then -- too narrow for him and his armour
+        position = vec3(state.position.x, position.y, state.position.z)
+    end
     grounded = grounded and fall <= 0.1 -- a jump's first step still touches the floor
     -- As in the game for one: only on the ground, and only while no key moves him.
     local want = 0

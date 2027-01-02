@@ -1,0 +1,45 @@
+# The second map in a window, as the thief (python3 Tools/Playtest/duel.py drive --map house --role thief): in by the library's window, through
+# the courtyard and the hall out into the garden, and by the duct into the vault for the candelabrum.
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing'", "seconds": 90, "message": "both are in"}
+{"expect": "walk = function(x, z) local k = require('Scripts/Pvp/Bots/Keys').new(1) there = false local still = 0 k.think = function(view) still = k.walk(view, vec3(x, 0, z), true) and still + 1 or 0 there = still > 20 end client.controls.source = k return true end hands = function() client.controls.source = input there = false return true end return client.role == 'thief' and client.seat == 2", "message": "we are the thief"}
+{"press": "1"}
+{"press": "2"}
+{"press": "Enter"}
+{"until": "return client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 10, "message": "the round begins"}
+{"expect": "hands = function() client.controls.source = input there = false return true end room = function() return client.world:room_at(client.state.position) end return room() == 'Garden' or room()", "message": "he stands in the garden"}
+{"screenshot": "out/duel/drive/house-1-garden.png"}
+{"expect": "local k = require('Scripts/Pvp/Bots/Keys').new(1) local n = 0 k.think = function() n = n + 1 k.held = { W = true, LeftShift = true } if n % 30 == 20 then k.press('Space') end if room() == 'Library' then k.held = {} end end client.controls.source = k return true"}
+{"until": "return room() == 'Library'", "seconds": 5, "message": "he climbs in by the window"}
+{"expect": "return hands()"}
+{"wait": 0.3}
+{"screenshot": "out/duel/drive/house-2-library.png"}
+{"expect": "return walk(1.5, 3.5)"}
+{"until": "return there", "seconds": 40, "message": "through a door into the courtyard"}
+{"expect": "return hands() and (room() == 'Courtyard' or room())"}
+{"screenshot": "out/duel/drive/house-3-courtyard.png"}
+{"expect": "return walk(-7, 13)"}
+{"until": "return there", "seconds": 30, "message": "into the hall"}
+{"expect": "return hands() and (room() == 'Hall' or room())"}
+{"screenshot": "out/duel/drive/house-4-hall.png"}
+{"expect": "return walk(-26.8, 10)"}
+{"until": "return there", "seconds": 40, "message": "round the house to the duct"}
+{"expect": "hands() client.yaw = -90 return room() == 'Garden' or room()"}
+{"wait": 0.2}
+{"screenshot": "out/duel/drive/house-5-duct.png"}
+{"press": "C"}
+{"wait": 0.6}
+{"hold": "W", "seconds": 3.0}
+{"expect": "return require('Scripts/Pvp/Move').in_duct(client.state.position, 0) or tostring(client.state.position)", "message": "he is in it"}
+{"screenshot": "out/duel/drive/house-6-in-the-duct.png"}
+{"hold": "W", "seconds": 6.5}
+{"expect": "return room() == 'Vault' or tostring(client.state.position)", "message": "and comes out in the vault"}
+{"screenshot": "out/duel/drive/house-7-vault.png"}
+{"press": "C"}
+{"wait": 0.6}
+{"expect": "return walk(-20, 10.0)"}
+{"until": "return there or client.state.position:distance(vec3(-20, 0, 9)) < 1.3", "seconds": 15}
+{"expect": "return hands()"}
+{"press": "F"}
+{"until": "return client.snapshot.private.carried == 1", "seconds": 3, "message": "the candelabrum is his"}
+{"screenshot": "out/duel/drive/house-8-candelabrum.png"}
+{"expect": "return (client.corrections or 0) < 3 or 'corrections ' .. client.corrections", "message": "nothing was put right on the way"}

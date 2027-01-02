@@ -10,11 +10,11 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 16, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 17, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
-Protocol.DOORS = 6
+Protocol.DOORS = nil -- as many as the map has (Protocol.for_map)
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
 Protocol.OTHER = { guard = "thief", thief = "guard" }
@@ -48,7 +48,7 @@ local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (w
 -- to %, pace %, without senses until, blinded until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows | the guard's lamp as far as he knows: flags (1: he knows of it, 2: it is in the guard's hand, 4: the
 -- rival sets it down or holds a crossbow up, 8: G is still held), where its foot stands or, in a hand, its flame, and how brightly it burns
-local SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I2Bc" .. Protocol.DOORS .. "BI4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB"
+local SNAPSHOT_FORMAT = nil
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255), his bolts, ticks until the crossbow is loaded, and his flash grenades.
 local PRIVATE_FORMAT = "<BBBBBBI2BBBB"
@@ -62,7 +62,14 @@ local SOUND_FORMAT = "<BBi1i1i1BBI2" -- which, the way it comes from (127: 1; al
 -- and the server's tick, which starts again from 0 every 65536
 local RESULT_HEAD, RESULT_ROUND = "<BBB", "<BI2BfB" -- winner's seat (0: a draw), rounds | the thief's seat, score, targets, time, end
 
-local SHUT = Doors.shut(Protocol.DOORS)
+local SHUT = nil
+
+-- A snapshot tells of every door of the map, so both ends first have to know how many there are (World.new). A snapshot made for another
+-- number is none of ours.
+function Protocol.for_map(doors)
+    Protocol.DOORS, SHUT = doors, Doors.shut(doors)
+    SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I3Bc" .. doors .. "I4I4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB"
+end
 
 local function index_of(list, value)
     for i, v in ipairs(list) do

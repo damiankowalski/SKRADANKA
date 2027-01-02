@@ -84,9 +84,11 @@ local Rules = {
     flash_clears = 1,         -- seconds, the last ones, in which the picture comes back
     door_wait = 0.3,          -- seconds after one player worked a door in which the other one's press does nothing
     -- The locks of the doors. The guard has the keys and can lock any door; the thief has one pick, which never breaks.
-    locks = 3,                -- of the six doors, drawn for a match, the same in both rounds (game value locks; 0: none is locked at first)
+    locks = 0.5,              -- the part of the doors that is locked at first, drawn for a match, the same in both rounds (game value locks: how many; 0: none)
     pick_time = 4,            -- seconds of standing with F held; begun again when he lets go
     key_time = 0.5,           -- seconds of standing while the guard's key turns, either way
+    hum = 2.5,                -- what is no louder than this where a listener stands beside a humming machine (the map's Hum1..) he does not hear
+    duct_pace = 50,           -- percent of his speed in a duct, where only the thief gets in
     guard_noise = 1,          -- his boots are this much louder than the thief's at the same gait (which: Scripts/AI/Noises.lua)
     masking = 0.3,            -- one's own step hides this part of its loudness from what comes from elsewhere...
     masking_time = 0.4,       -- ...for this many seconds

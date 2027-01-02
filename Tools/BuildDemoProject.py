@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "PropGen"))
-from families import catacomb, duel, duel_stone, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
+from families import catacomb, duel, duel_house, duel_house_stone, duel_stone, manor, manor_grounds, manor_oak, manor_stone, sconce, taproom, taproom_stone  # noqa: E402  (the catacombs', the manor's and the tavern's plans, shared with their models; a sconce's wicks)
 from propgen import facade as facade_kit  # noqa: E402  (the facade dressing kit)
 
 ROOT = Path(__file__).resolve().parent.parent / "DemoProject"
@@ -1335,17 +1335,17 @@ DUEL_ALONG = (
     ("Chapel", "east", 12.6, ("planter", "pot"), "leaves"))
 
 
-def duel_along(doc, keep, blocks):
-    """Stands DUEL_ALONG's furniture against the walls. `keep`: ((x, z), metres) that stay free; `blocks`: what
+def duel_along(doc, keep, blocks, plan=duel, pieces=DUEL_ALONG):
+    """Stands furniture against the walls (`pieces`, as DUEL_ALONG) of a plan's rooms. `keep`: ((x, z), metres) that stay free; `blocks`: what
     stands in the rooms, (x, z, width, depth), to be walked round. Returns the tops by number."""
     tops, taken = [], []
-    for i, (room, wall, along, model, albedo, *turned) in enumerate(DUEL_ALONG, 1):
+    for i, (room, wall, along, model, albedo, *turned) in enumerate(pieces, 1):
         low, high = (prop_provenance(*model)["bounds"][k] for k in ("min", "max"))
         wide, tall, deep = (high[k] - low[k] for k in range(3))
         yaw = {"south": 0.0, "north": 180.0, "west": -90.0, "east": 90.0}[wall]
         if turned:
             wide, deep, yaw = deep, wide, yaw + 90.0
-        x0, z0, x1, z1 = duel.rect(room)
+        x0, z0, x1, z1 = plan.rect(room)
         out = 0.2 + 0.055 + deep / 2  # clear of the skirting and the stones
         x, z = {"south": (along, z1 - out), "north": (along, z0 + out), "west": (x0 + out, along), "east": (x1 - out, along)}[wall]
         across_x = wall in ("south", "north")
@@ -1359,7 +1359,7 @@ def duel_along(doc, keep, blocks):
             gap = math.hypot(max(abs(bx - x) - (bw + w) / 2, 0.0), max(abs(bz - z) - (bd + d) / 2, 0.0))
             assert gap >= 0.95, f"only {gap:.2f} m between {model} in the {room} and what stands at ({bx}, {bz})"
         taken.append((x, z, w, d))
-        stop = min(tall, duel.HEIGHTS[room]) if tall < 1.3 else max(min(tall, duel.HEIGHTS[room]), 2.3)  # what is not low cannot be jumped on from what is
+        stop = min(tall, plan.HEIGHTS[room]) if tall < 1.3 else max(min(tall, plan.HEIGHTS[room]), 2.3)  # what is not low cannot be jumped on from what is
         doc.add(f"Along{i}", Transform=transform((round(x, 3), round(stop / 2, 3), round(z, 3)), scale=(round(w, 3), round(stop, 3), round(d, 3))),
                 Material=material({**DUEL_ALBEDO, "wood_dark": (0.05, 0.045, 0.04)}.get(albedo, (0.1, 0.07, 0.04)), roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
         centre = [(low[k] + high[k]) / 2 for k in range(3)]
@@ -1368,6 +1368,96 @@ def duel_along(doc, keep, blocks):
                                                 round(z + centre[0] * math.sin(a) - centre[2] * math.cos(a), 3)), yaw)
         tops.append((room, model, x, z, tall, yaw))
     return tops
+
+
+def duel_solid(doc, name, position, size, albedo):
+    """What bodies, light and eyes meet; something else draws it."""
+    doc.add(name, Transform=transform(tuple(round(c, 4) for c in position), scale=tuple(round(c, 4) for c in size)),
+            Material=material(albedo, roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+
+
+def duel_lights(doc, torches, lamps):
+    """The flames on stands (x, z, reach) and the electric lamps (x, z, reach, its switch's x, z and yaw)."""
+    for i, (x, z, reach) in enumerate(torches):
+        post = torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}",
+                                     light={"Range": reach * DUEL_REACH, "Intensity": DUEL_TORCH, "Flicker": 0.12, "SourceRadius": DUEL_SOURCE})
+        parts = {e["Components"]["Tag"]["Tag"]: e for e in doc.entities if e.get("Parent") == post}
+        drawn_elsewhere(parts["Pole"], (0.05, 0.05, 0.05))
+        doc.entities.remove(parts["Wrap"])
+        mesh_only(doc, "Stand", ("duel", "torch_stand"), (0, 0, 0), parent=post, shadows=False)
+    for i, (x, z, reach, sx, sz, yaw) in enumerate(lamps):
+        lamp = doc.add(f"Lamp{i + 1}", Transform=transform((x, 0, z)))
+        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
+        mesh_only(doc, "Stand", ("duel", "lamp_stand"), (0, 0, 0), parent=lamp, shadows=False)
+        doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.24, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                Material=material((1.0, 0.9, 0.7), emissive=6.0, emissive_color=(1.0, 0.8, 0.5)),
+                PointLight={"Color": [1.0, 0.8, 0.52], "Intensity": DUEL_LAMP, "Range": reach * DUEL_REACH, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
+        plate = doc.add(f"Switch{i + 1}", Transform=transform((sx, 1.25, sz), rotation=(0, yaw, 0)))
+        doc.add("Plate", plate, Transform=transform(scale=(0.16, 0.22, 0.04)), Mesh={"Mesh": "builtin:cube"},
+                Material=material((0.55, 0.45, 0.3), roughness=0.4, metallic=0.6))
+        doc.add("Handle", plate, Transform=transform((0, 0, -0.05), scale=(0.035, 0.035, 0.1)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=material((0.15, 0.12, 0.1)))
+        # A spark behind glass, so that it can be found in the dark: too small to light anything.
+        doc.add("Spark", plate, Transform=transform((0, 0.075, -0.025), scale=(0.02, 0.02, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
+                Material=material((1.0, 0.5, 0.2), emissive=0.2, emissive_color=(1.0, 0.5, 0.2)))
+
+
+def duel_landmarks(doc, doorways, height):
+    """Doorway1.. over each doorway (x, z, is its wall along x, width), and the studs beside it."""
+    thick = duel.WALL
+    for i, (x, z, along_x, wide) in enumerate(doorways):
+        doc.add(f"Doorway{i + 1}", Transform=transform((x, height, z), rotation=(0, 0 if along_x else 90, 0)))
+        for side in (-1, 1):
+            for face in (-1, 1):
+                along, across = side * (wide / 2 + 0.06), face * (thick / 2 + 0.036)
+                at = (x + along, 0.3, z + across) if along_x else (x + across, 0.3, z + along)
+                doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.035, 0.035, 0.02) if along_x else (0.02, 0.035, 0.035)),
+                        Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
+                        Material=material((0.3, 0.2, 0.1), roughness=0.5, emissive=0.03, emissive_color=(1.0, 0.62, 0.3)))
+
+
+def duel_oil(doc, along, targets):
+    """Fuel1.. before every keg that stands along a wall; a cold lantern on it says what it is for."""
+    oil = 0
+    for room, (family, variant), x, z, tall, yaw in along:
+        if (family, variant) != ("barrel", "keg"):
+            continue
+        oil += 1
+        ahead = (-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))
+        doc.add(f"Fuel{oil}", Transform=transform((round(x + ahead[0] * 0.55, 3), 0, round(z + ahead[1] * 0.55, 3))))
+        mesh_only(doc, f"Fuel{oil}Lantern", ("lantern", "cold"), (x, round(tall + 0.262, 3), z), yaw + 20, shadows=False)
+        for target in targets:
+            assert math.dist((x, z), target) > 8.0, f"oil in the {room} beside what the thief is after"
+    assert oil == 3, "the guard needs his oil"
+
+
+def duel_fires(doc, along, fires, heights):
+    """Fire1.. in the hearths along the walls of the rooms that `fires` names."""
+    hearths = [(room, fires[room], x, z, yaw, prop_provenance(*model)["bounds"]) for room, model, x, z, _, yaw in along
+               if room in fires and model[1] in ("fireplace", "hearth")]
+    assert len(hearths) == len(fires), "a fire without a hearth"
+    for i, (room, (strength, reach), x, z, yaw, bounds) in enumerate(hearths, 1):
+        ahead = (-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))
+        out = (bounds["max"][2] - bounds["min"][2]) / 2 + 0.2
+        fire = doc.add(f"Fire{i}", Transform=transform((round(x + ahead[0] * out, 3), 0, round(z + ahead[1] * out, 3)), (0, yaw, 0)),
+                       AudioSource={"Clip": "Audio/Generated/Fire_02.wav", "Loop": True, "PlayOnStart": True, "Spatial": True, "Volume": 0.5,
+                                    "MinDistance": 1.0, "MaxDistance": 9.0})
+        doc.add("Flame", fire, Transform=transform((0, 0.24, out)), Flame={"Height": 0.5, "Radius": 0.26, "Intensity": 6.0})
+        doc.add("Light", fire, Transform=transform((0, 0.6, 0)),
+                PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": strength, "Range": reach, "Flicker": 0.2, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
+        doc.add(f"Smoke{i}", Transform=transform((round(x + ahead[0] * (out + 1.0), 3), round(heights[room] - 0.9, 3), round(z + ahead[1] * (out + 1.0), 3))),
+                FogVolume={"HalfExtents": [2.6, 0.8, 1.6] if abs(ahead[1]) > 0.5 else [1.6, 0.8, 2.6], "Density": DUEL_SMOKE, "EdgeFade": 0.5, "Color": [1.0, 0.9, 0.8]})
+        doc.add("Glow", fire, Transform=transform((0, 0.45, 0.08)),  # in front of the hearth: its box is solid
+                PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+
+
+def duel_players(doc, guard, thief):
+    """Where each of them starts, (x, z, yaw), and who stands in for him."""
+    for name, x, z, yaw, character in (("Guard", *guard, WATCHMAN), ("Thief", *thief, THIEF)):
+        doc.add(f"Spawn{name}", Transform=transform((x, 0, z), (0, yaw, 0)))
+        entity = doc.add(name, Transform=transform((x, 0.02, z), (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8})
+        character_model(doc, entity, character)
+    doc.add("Duel", Transform=transform(), Script={"Script": "Scripts/Pvp/Duel.lua"})
 
 
 def build_duel_lab():
@@ -1385,9 +1475,7 @@ def build_duel_lab():
     thick = duel.WALL
 
     def solid(name, position, size, albedo):
-        """What bodies, light and eyes meet; something else draws it."""
-        doc.add(name, Transform=transform(tuple(round(c, 4) for c in position), scale=tuple(round(c, 4) for c in size)),
-                Material=material(albedo, roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+        duel_solid(doc, name, position, size, albedo)
 
     def wall_colour(room):
         style = duel.STYLES[room]
@@ -1509,28 +1597,7 @@ def build_duel_lab():
 
     # Light: Torch1.. (a flame the thief can put out and the guard can light again), Lamp1.. (electric; Switch1.. on the wall of the
     # same number turns it off and on, and it can be smashed). The rest of the map is dark.
-    for i, (x, z, reach) in enumerate(DUEL_TORCHES):
-        post = torch_prefab_entities(doc, (x, 0, z), shadows=True, name=f"Torch{i + 1}",
-                                     light={"Range": reach * DUEL_REACH, "Intensity": DUEL_TORCH, "Flicker": 0.12, "SourceRadius": DUEL_SOURCE})
-        parts = {e["Components"]["Tag"]["Tag"]: e for e in doc.entities if e.get("Parent") == post}
-        drawn_elsewhere(parts["Pole"], (0.05, 0.05, 0.05))
-        doc.entities.remove(parts["Wrap"])
-        mesh_only(doc, "Stand", ("duel", "torch_stand"), (0, 0, 0), parent=post, shadows=False)
-    for i, (x, z, reach, sx, sz, yaw) in enumerate(DUEL_LAMPS):
-        lamp = doc.add(f"Lamp{i + 1}", Transform=transform((x, 0, z)))
-        doc.add("Post", lamp, Transform=transform((0, 0.8, 0), scale=(0.07, 1.6, 0.07)), Material=material((0.35, 0.24, 0.1), roughness=0.4), BoxCollider={})
-        mesh_only(doc, "Stand", ("duel", "lamp_stand"), (0, 0, 0), parent=lamp, shadows=False)
-        doc.add("Bulb", lamp, Transform=transform((0, 1.75, 0), scale=(0.22, 0.24, 0.22)), Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
-                Material=material((1.0, 0.9, 0.7), emissive=6.0, emissive_color=(1.0, 0.8, 0.5)),
-                PointLight={"Color": [1.0, 0.8, 0.52], "Intensity": DUEL_LAMP, "Range": reach * DUEL_REACH, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
-        plate = doc.add(f"Switch{i + 1}", Transform=transform((sx, 1.25, sz), rotation=(0, yaw, 0)))
-        doc.add("Plate", plate, Transform=transform(scale=(0.16, 0.22, 0.04)), Mesh={"Mesh": "builtin:cube"},
-                Material=material((0.55, 0.45, 0.3), roughness=0.4, metallic=0.6))
-        doc.add("Handle", plate, Transform=transform((0, 0, -0.05), scale=(0.035, 0.035, 0.1)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
-                Material=material((0.15, 0.12, 0.1)))
-        # A spark behind glass, so that it can be found in the dark: too small to light anything.
-        doc.add("Spark", plate, Transform=transform((0, 0.075, -0.025), scale=(0.02, 0.02, 0.02)), Mesh={"Mesh": "builtin:cube", "CastShadows": False},
-                Material=material((1.0, 0.5, 0.2), emissive=0.2, emissive_color=(1.0, 0.5, 0.2)))
+    duel_lights(doc, DUEL_TORCHES, DUEL_LAMPS)
 
     # The candles that burn: Candle1.., their holders on a table, their place on the floor beside it.
     for i, (x, y, z, strength, reach, holder) in enumerate(DUEL_CANDLES, 1):
@@ -1566,15 +1633,7 @@ def build_duel_lab():
 
     # Faint landmarks, so that the dark can be walked: a small brass stud low on either side of every doorway, on both faces of the
     # wall, that catches a little light of its own. They light nothing.
-    for i, (x, z, along_x, wide) in enumerate(doorways):
-        doc.add(f"Doorway{i + 1}", Transform=transform((x, min(duel.HEIGHTS.values()) - 0.1, z), rotation=(0, 0 if along_x else 90, 0)))
-        for side in (-1, 1):
-            for face in (-1, 1):
-                along, across = side * (wide / 2 + 0.06), face * (thick / 2 + 0.036)
-                at = (x + along, 0.3, z + across) if along_x else (x + across, 0.3, z + along)
-                doc.add(f"Stud{i + 1}", Transform=transform(at, scale=(0.035, 0.035, 0.02) if along_x else (0.02, 0.035, 0.035)),
-                        Mesh={"Mesh": "builtin:sphere", "CastShadows": False},
-                        Material=material((0.3, 0.2, 0.1), roughness=0.5, emissive=0.03, emissive_color=(1.0, 0.62, 0.3)))
+    duel_landmarks(doc, doorways, min(duel.HEIGHTS.values()) - 0.1)
 
     for i, (prop, x, z) in enumerate((("candelabrum", -20.0, -14.0), ("jewel_box", 19.5, -13.5), ("ledger", 19.5, 13.5))):
         solid(f"Pedestal{i + 1}", (x, 0.45, z), (0.6, 0.9, 0.6), MANOR_ALBEDO["ashlar"])
@@ -1680,42 +1739,450 @@ def build_duel_lab():
             mesh_only(doc, f"Along{i + 1}Top{k + 1}", (what, kind), (round(x + aside * math.cos(a), 3), round(tall, 3), round(z - aside * math.sin(a), 3)), yaw + turn, shadows=False)
 
     # The oil: Fuel1.. on the floor before a keg; a cold lantern on it says what it is for.
-    oil = 0
-    for room, (family, variant), x, z, tall, yaw in along:
-        if (family, variant) != ("barrel", "keg"):
-            continue
-        oil += 1
-        ahead = (-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))
-        doc.add(f"Fuel{oil}", Transform=transform((round(x + ahead[0] * 0.55, 3), 0, round(z + ahead[1] * 0.55, 3))))
-        mesh_only(doc, f"Fuel{oil}Lantern", ("lantern", "cold"), (x, round(tall + 0.262, 3), z), yaw + 20, shadows=False)
-        for target in ((-20.0, -14.0), (19.5, -13.5), (19.5, 13.5)):
-            assert math.dist((x, z), target) > 8.0, f"oil in the {room} beside what the thief is after"
-    assert oil == 3, "the guard needs his oil"
+    duel_oil(doc, along, ((-20.0, -14.0), (19.5, -13.5), (19.5, 13.5)))
 
     # The fires: Fire1.. on the floor before a hearth, the flame in it, the light at its mouth (from inside it would only burn the firebox white).
-    hearths = [(room, DUEL_FIRES[room], x, z, yaw, prop_provenance(*model)["bounds"]) for room, model, x, z, _, yaw in along
-               if room in DUEL_FIRES and model[1] in ("fireplace", "hearth")]
-    assert len(hearths) == len(DUEL_FIRES), "a fire without a hearth"
-    for i, (room, (strength, reach), x, z, yaw, bounds) in enumerate(hearths, 1):
-        ahead = (-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))
-        out = (bounds["max"][2] - bounds["min"][2]) / 2 + 0.2
-        fire = doc.add(f"Fire{i}", Transform=transform((round(x + ahead[0] * out, 3), 0, round(z + ahead[1] * out, 3)), (0, yaw, 0)),
-                       AudioSource={"Clip": "Audio/Generated/Fire_02.wav", "Loop": True, "PlayOnStart": True, "Spatial": True, "Volume": 0.5,
-                                    "MinDistance": 1.0, "MaxDistance": 9.0})
-        doc.add("Flame", fire, Transform=transform((0, 0.24, out)), Flame={"Height": 0.5, "Radius": 0.26, "Intensity": 6.0})
-        doc.add("Light", fire, Transform=transform((0, 0.6, 0)),
-                PointLight={"Color": [1.0, 0.46, 0.17], "Intensity": strength, "Range": reach, "Flicker": 0.2, "CastShadows": True, "SourceRadius": DUEL_SOURCE})
-        doc.add(f"Smoke{i}", Transform=transform((round(x + ahead[0] * (out + 1.0), 3), round(duel.HEIGHTS[room] - 0.9, 3), round(z + ahead[1] * (out + 1.0), 3))),
-                FogVolume={"HalfExtents": [2.6, 0.8, 1.6] if abs(ahead[1]) > 0.5 else [1.6, 0.8, 2.6], "Density": DUEL_SMOKE, "EdgeFade": 0.5, "Color": [1.0, 0.9, 0.8]})
-        doc.add("Glow", fire, Transform=transform((0, 0.45, 0.08)),  # in front of the hearth: its box is solid
-                PointLight={"Color": [1.0, 0.42, 0.14], "Intensity": 1.6, "Range": 1.3, "Flicker": 0.3, "CastShadows": False})
+    duel_fires(doc, along, DUEL_FIRES, duel.HEIGHTS)
 
-    for name, x, z, yaw, character in (("Guard", 0, -13.5, 180, WATCHMAN), ("Thief", 4.5, 13.5, 0, THIEF)):
-        doc.add(f"Spawn{name}", Transform=transform((x, 0, z), (0, yaw, 0)))
-        entity = doc.add(name, Transform=transform((x, 0.02, z), (0, yaw, 0)), CharacterController={"Radius": 0.3, "Height": 1.8})
-        character_model(doc, entity, character)
-    doc.add("Duel", Transform=transform(), Script={"Script": "Scripts/Pvp/Duel.lua"})
+    duel_players(doc, (0, -13.5, 180), (4.5, 13.5, 0))
     doc.save("Scenes/DuelLab.pscene")
+
+
+# The duel's second map. Places are metres from the garden's north-west corner, x to the east, y to the south (duel_house.at turns them
+# into the level's). Lights as DUEL_TORCHES and DUEL_LAMPS: how far each reaches; a lamp's switch, the way it faces.
+HOUSE_TORCHES = ((22, 20, 6.0), (29.3, 21.4, 4.6), (40, 18.5, 4.6), (45.6, 24.6, 3.6), (52, 17.4, 5.0), (26, 28.4, 4.8), (38.6, 31.5, 4.2), (56.6, 35.6, 4.2), (29, 38.3, 4.8),
+                 (46.8, 39.6, 3.6), (37, 46.5, 4.2), (64.6, 39.0, 4.8), (36, 51, 6.0), (46, 58, 6.5), (70.4, 44.2, 6.0))
+HOUSE_LAMPS = ((13, 30, 4.0, 15.78, 29.35, 90), (50.6, 28.6, 6.0, 51.78, 32.0, 90), (63, 29, 5.5, 65.8, 27.22, 180), (66.4, 23.4, 5.2, 58.22, 24.6, -90),
+               (53.5, 43, 4.8, 48.22, 43.8, -90), (57.4, 50.6, 6.0, 56.6, 48.24, 180))
+HOUSE_FIRES = {"Kitchen": (15.0, 6.5), "Library": (9.0, 4.6), "Salon": (9.0, 4.6)}
+# The night sky's own light, in the garden and the courtyard alone: one finds his way by it, and stays black. Its colour is about what the map
+# gives an upright body, for who reckons with one value (Light.lua).
+HOUSE_SKY, HOUSE_SKY_COLOR = 0.5, [0.2, 0.16, 0.1]
+HOUSE_MOON = 0.6  # the moon over the garden and the courtyard: who crosses the lawn is a shape, who keeps to a wall's shadow is none
+HOUSE_TARGETS = (("candelabrum", 26, 41), ("jewel_box", 62, 46), ("ledger", 63, 17.6))
+HOUSE_STASHES = ((3, 5, 90), (89, 3, -90), (3, 61, 90), (89, 61, -90))
+HOUSE_START = {"guard": (43, 44.5, 180), "thief": (31.5, 3.5, 180)}
+# Hedges to hide behind: where they begin and end, and how high they are. And clipped yews, which throw the moon's longest shadows.
+HOUSE_HEDGES = ((34, 8, 46, 8, 2.8), (56, 8, 68, 8, 2.8), (12, 12, 24, 12, 2.8), (76, 14, 76, 28, 2.8), (8, 44.5, 18, 44.5, 1.4), (17, 50, 17, 58, 2.8), (28, 54, 38, 54, 1.4),
+                (60, 55, 74, 55, 1.4), (72, 45.6, 72, 51.6, 1.4))
+HOUSE_YEWS = ((41.4, 53.4), (50.6, 53.4), (41.4, 60.4), (50.6, 60.4), (24, 58), (68.5, 60.4), (80, 51), (86, 57), (6, 12), (23, 5), (51, 4.4), (73, 5), (84, 10), (83, 22), (72.4, 20),
+              (4.4, 27), (5, 39), (11, 55), (72.6, 36), (19.4, 36), (88, 30), (62, 11.6), (30.5, 9.6))
+# What stands in the rooms, as DUEL_ISLANDS: (x, y, width, height, depth), look (duel_furniture's), what lies on it, off its middle.
+HOUSE_ISLANDS = (
+    ((31.2, 24.0, 2.6, 0.8, 1.2), (("furnishing", "work_table"), 1, False, 0.0, "wood"),
+     ((("food", "loaf"), -0.2, 0.0, 20), (("food", "cheese"), 0.25, -0.25, 0), (("pottery", "bowl"), 0.1, 0.3, 0), (("cutlery", "knife"), -0.35, -0.3, 35))),
+    ((26.9, 18.8, 0.8, 2.2, 2.6), (("taproom", "dresser"), 2, True, 90.0, "wood"), ((("basket", "round"), 0.0, 0.6, 0), (("pottery", "storage_jar"), 0.0, -0.6, 0))),
+    ((41.0, 21.9, 4.4, 0.8, 1.0), (("table", "feast"), 2, False, 0.0, "wood"),
+     ((("tableware", "platter"), -1.0, 0.0, 0), (("food", "roast"), -1.0, 0.0, 30), (("bottle", "wine"), 0.42, 0.06, 0), (("tableware", "platter"), 1.1, 0.0, 40), (("food", "cheese"), 1.1, 0.0, 0),
+      (("pottery", "jug"), -0.42, 0.04, 70), (("candlestick", "table"), 0.0, 0.0, 0), (("tableware", "trencher"), -1.4, -0.33, 5), (("tankard", "pewter"), -1.62, -0.22, 200),
+      (("tableware", "trencher"), 0.0, -0.33, -4), (("pottery", "mug"), 0.24, -0.16, 30), (("tableware", "trencher"), 1.4, -0.33, 8), (("tankard", "pewter"), 1.62, -0.18, 60),
+      (("tableware", "trencher"), -0.7, 0.33, 2), (("tableware", "trencher"), 0.8, 0.33, -6), (("cutlery", "spoon"), 0.6, 0.33, 92))),
+    ((40.4, 24.9, 2.4, 2.2, 0.8), (("furnishing", "cabinet"), 1, True, 0.0, "wood_ebony"), ((("pottery", "storage_jar"), -0.5, 0.0, 0), (("book", "stack"), 0.5, 0.0, 20))),
+    ((50.0, 20.2, 0.8, 2.2, 3.0), (("library", "case_a"), 2, True, 90.0, "books"), ((("book", "stack"), 0.0, -0.8, 15),)),
+    ((52.4, 23.6, 3.0, 2.2, 0.8), (("library", "case_b"), 2, True, 0.0, "books"), ((("book", "stack"), 0.8, 0.0, 60),)),
+    ((55.4, 20.4, 2.4, 0.8, 1.0), (("furnishing", "desk"), 1, False, 0.0, "wood_ebony"), ((("book", "open"), 0.0, 0.0, 170), (("book", "stack"), 0.4, 0.2, 25), (("library", "desk_lamp"), -0.35, -0.2, 0))),
+    ((61.6, 21.0, 2.4, 0.8, 1.0), (("furnishing", "desk"), 1, False, 180.0, "wood_ebony"), ((("book", "open"), 0.0, 0.1, 5), (("book", "stack"), 0.4, -0.2, 70))),
+    ((64.8, 20.4, 0.8, 2.2, 2.2), (("library", "case_c"), 1, True, 90.0, "books"), ((("book", "stack"), 0.0, 0.3, 20),)),
+    ((29.7, 33.4, 2.8, 2.4, 1.5), (("still", "copper"), 1, False, 0.0, "copper"), ()),
+    ((26.4, 34.9, 1.0, 0.8, 1.6), (("crate", "large"), 2, False, 90.0, "wood"), ()),
+    ((36.6, 29.6, 0.9, 2.6, 0.9), (("column", "pier"), 1, False, 0.0, "ashlar"), ()),
+    ((36.6, 33.4, 0.9, 2.6, 0.9), (("column", "pier"), 1, False, 0.0, "ashlar"), ()),
+    ((46.0, 32.5, 1.3, 3.0, 1.3), (("duel_house", "steam_clock"), 1, False, 0.0, "copper"), ()),
+    ((42.8, 30.0, 1.6, 0.8, 0.8), (("crate", "large"), 2, False, 0.0, "wood"), ()),
+    ((48.8, 35.8, 2.4, 0.46, 0.4), (("bench", "long"), 1, False, 0.0, "wood"), ()),
+    ((43.0, 34.8, 0.4, 0.46, 2.4), (("bench", "long"), 1, False, 90.0, "wood"), ()),
+    ((54.9, 32.6, 0.9, 2.6, 0.9), (("column", "pier"), 1, False, 0.0, "ashlar"), ()),
+    ((61.6, 31.6, 2.6, 2.2, 0.9), (("furnishing", "wardrobe"), 1, True, 0.0, "wood_ebony"), ((("basket", "laundry"), -0.5, 0.0, 0), (("cloth", "blanket_folded"), 0.5, 0.0, 10))),
+    ((64.6, 34.4, 0.9, 2.2, 2.6), (("furnishing", "wardrobe"), 1, True, 90.0, "wood_ebony"), ((("basket", "round"), 0.0, 0.5, 0),)),
+    ((31.6, 41.0, 0.8, 2.2, 2.4), (("furnishing", "cabinet"), 1, True, 90.0, "wood_ebony"), ((("chest", "dowry"), 0.0, 0.0, 90),)),
+    ((28.6, 42.6, 1.5, 0.95, 0.7), (("duel", "case"), 1, False, 0.0, "wood_dark"), ((("tomb", "reliquary"), -0.35, 0.0, 0), (("bones", "skull"), 0.35, 0.0, 30))),
+    ((28.6, 45.4, 1.5, 0.95, 0.7), (("duel", "case"), 1, False, 0.0, "wood_dark"), ((("weapon", "sword"), -0.05, 0.0, "flat"),)),
+    ((44.2, 41.6, 1.0, 0.8, 2.4), (("bar", "counter"), 1, False, 90.0, "wood"), ((("tankard", "wood"), -0.15, 0.1, 40), (("bottle", "squat"), 0.15, -0.1, 0), (("candlestick", "table"), 0.0, 0.3, 0))),
+    ((40.6, 42.0, 1.2, 2.6, 1.2), (("column", "pier"), 1, False, 0.0, "ashlar"), ()),
+    ((40.6, 45.6, 1.2, 2.6, 1.2), (("column", "pier"), 1, False, 0.0, "ashlar"), ()),
+    ((51.6, 44.8, 3.0, 0.95, 0.86), (("furnishing", "settee"), 1, False, 180.0, "carpet_red"), ()),
+    ((51.6, 42.9, 1.6, 0.8, 0.8), (("table", "kitchen"), 1, False, 0.0, "wood"), ((("tankard", "pewter"), 0.0, 0.1, 30), (("bottle", "wine"), 0.2, -0.1, 0))),
+    ((56.2, 42.0, 0.8, 2.2, 2.4), (("library", "case_c"), 1, True, 90.0, "books"), ((("pottery", "jug"), 0.0, 0.3, 0),)),
+    ((62.2, 42.4, 2.4, 2.2, 0.8), (("furnishing", "wardrobe"), 1, True, 0.0, "wood_ebony"), ((("basket", "laundry"), 0.4, 0.0, 0),)))
+# Chairs: model, (x, y), the way the back looks.
+HOUSE_CHAIRS = (
+    (("chair", "slatted"), (39.6, 21.17), 184.0), (("chair", "slatted"), (41.0, 21.15), 176.0), (("chair", "slatted"), (42.4, 21.17), 181.0),
+    (("chair", "slatted"), (40.3, 22.63), 3.0), (("chair", "slatted"), (41.8, 22.68), -12.0), (("chair", "library"), (55.4, 21.15), 6.0),
+    (("chair", "library"), (61.6, 20.25), 180.0), (("stool", "tavern"), (30.6, 24.85), 10.0), (("stool", "tavern"), (31.9, 23.15), 40.0))
+# Along the walls, as DUEL_ALONG, but where along it stands only roughly: duel_house_along finds the nearest free place.
+HOUSE_ALONG = (
+    ("Kitchen", "north", 29.8, ("furnishing", "hearth"), "wood_dark"), ("Kitchen", "north", 33.9, ("shelf", "kitchen"), "wood"), ("Kitchen", "east", 24.0, ("barrel", "wine"), "wood"),
+    ("Kitchen", "east", 24.8, ("barrel", "wine"), "wood"), ("Kitchen", "south", 33.0, ("barrel", "keg"), "wood"), ("Kitchen", "south", 26.0, ("shelf", "cellar"), "wood"),
+    ("Kitchen", "west", 23.6, ("barrel", "water"), "wood"), ("Kitchen", "west", 24.6, ("sack", "grain"), "linen"), ("Kitchen", "east", 17.4, ("basket", "laundry"), "wood"),
+    ("Dining room", "north", 38.0, ("furnishing", "sideboard"), "wood_ebony"), ("Dining room", "west", 23.6, ("planter", "tub"), "leaves"), ("Dining room", "east", 19.5, ("furnishing", "cabinet"), "wood_ebony"),
+    ("Dining room", "north", 45.5, ("chair", "library"), "wood"), ("Dining room", "south", 46.0, ("planter", "tub"), "leaves"),
+    ("Library", "east", 18.8, ("library", "case_c"), "books"), ("Library", "north", 48.6, ("library", "case_a"), "books"), ("Library", "west", 19.4, ("library", "case_b"), "books"),
+    ("Library", "south", 51.0, ("furnishing", "fireplace"), "ashlar"), ("Library", "south", 49.0, ("library", "wing_chair"), "carpet_red"), ("Library", "west", 25.6, ("library", "globe"), "wood"),
+    ("Library", "north", 56.6, ("library", "reading_desk"), "wood"), ("Library", "east", 25.6, ("chest", "dowry"), "wood"),
+    ("Office", "north", 60.0, ("furnishing", "cabinet"), "wood_ebony"), ("Office", "west", 19.0, ("library", "case_b"), "books"), ("Office", "south", 60.6, ("library", "wing_chair"), "carpet_red"),
+    ("Office", "south", 67.0, ("chest", "travel"), "wood"), ("Office", "west", 26.0, ("furnishing", "nightstand"), "wood_ebony"), ("Office", "north", 66.8, ("library", "globe"), "wood"),
+    ("Boiler room", "north", 32.0, ("shelf", "cellar"), "wood"), ("Boiler room", "south", 27.4, ("barrel", "water"), "wood"), ("Boiler room", "south", 28.3, ("barrel", "water"), "wood"), ("Boiler room", "east", 33.5, ("crate", "banded"), "wood"),
+    ("Boiler room", "east", 34.6, ("barrel", "water"), "wood"), ("Boiler room", "west", 29.6, ("stove", "box"), "wood_dark"), ("Boiler room", "south", 33.2, ("sack", "grain"), "linen"),
+    ("West gallery", "west", 28.2, ("chair", "library"), "wood"), ("West gallery", "west", 34.2, ("chest", "dowry"), "wood"), ("West gallery", "east", 30.0, ("bench", "long"), "wood"),
+    ("West gallery", "east", 33.0, ("planter", "tub"), "leaves"), ("West gallery", "west", 36.6, ("furnishing", "coat_stand"), "wood_dark"),
+    ("Courtyard", "north", 42.0, ("planter", "tub"), "leaves"), ("Courtyard", "north", 47.0, ("bench", "long"), "wood"), ("Courtyard", "north", 49.4, ("planter", "tub"), "leaves"),
+    ("Courtyard", "west", 31.0, ("planter", "tub"), "leaves"), ("Courtyard", "east", 34.4, ("barrel", "water"), "wood"), ("Courtyard", "south", 42.0, ("planter", "tub"), "leaves"),
+    ("Courtyard", "south", 48.2, ("planter", "tub"), "leaves"), ("Courtyard", "south", 50.5, ("planter", "pot"), "leaves"),
+    ("East gallery", "west", 34.0, ("bench", "long"), "wood"), ("East gallery", "east", 29.4, ("library", "case_a"), "books"), ("East gallery", "west", 36.6, ("chest", "travel"), "wood"),
+    ("East gallery", "east", 36.8, ("planter", "pot"), "leaves"), ("East gallery", "north", 57.3, ("chair", "plain"), "wood"),
+    ("Wardrobe", "west", 30.0, ("chamber", "dressing_table"), "wood"), ("Wardrobe", "north", 60.6, ("chamber", "clothes_horse"), "linen"), ("Wardrobe", "east", 35.0, ("furnishing", "wardrobe"), "wood_dark"),
+    ("Wardrobe", "south", 59.4, ("chest", "travel"), "wood"), ("Wardrobe", "south", 66.5, ("barrel", "keg"), "wood"), ("Wardrobe", "east", 28.6, ("chest", "dowry"), "wood"),
+    ("Wardrobe", "south", 65.0, ("chamber", "washstand"), "wood"),
+    ("Vault", "north", 26.0, ("furnishing", "cabinet"), "wood_ebony"), ("Vault", "west", 45.6, ("chest", "dowry"), "wood"), ("Vault", "south", 27.0, ("library", "case_b"), "books"),
+    ("Vault", "south", 31.0, ("chest", "travel"), "wood"), ("Vault", "east", 39.6, ("wine_rack", "wall"), "wood"), ("Vault", "east", 46.6, ("chest", "travel"), "wood"),
+    ("Hall", "south", 43.4, ("furnishing", "sideboard"), "wood_ebony"), ("Hall", "west", 40.4, ("furnishing", "settee"), "carpet_red"), ("Hall", "east", 45.0, ("bench", "long"), "wood"),
+    ("Hall", "south", 46.9, ("barrel", "keg"), "wood"), ("Hall", "west", 46.6, ("planter", "tub"), "leaves"), ("Hall", "north", 41.6, ("bench", "long"), "wood"), ("Hall", "south", 35.4, ("furnishing", "coat_stand"), "wood_dark"),
+    ("Salon", "north", 50.6, ("furnishing", "fireplace"), "ashlar"), ("Salon", "south", 52.0, ("furnishing", "cabinet"), "wood_ebony"), ("Salon", "west", 46.4, ("library", "wing_chair"), "carpet_red"),
+    ("Salon", "east", 41.0, ("library", "case_a"), "books"), ("Salon", "north", 57.4, ("planter", "tub"), "leaves"), ("Salon", "south", 57.8, ("library", "globe"), "wood"), ("Salon", "west", 39.6, ("chair", "library"), "wood"),
+    ("Bedroom", "south", 65.4, ("chamber", "four_poster"), "linen"), ("Bedroom", "south", 63.6, ("furnishing", "nightstand"), "wood_ebony"), ("Bedroom", "east", 40.6, ("chamber", "dressing_table"), "wood"),
+    ("Bedroom", "west", 40.6, ("library", "case_c"), "books"), ("Bedroom", "west", 42.9, ("chair", "library"), "wood"), ("Bedroom", "north", 66.6, ("chest", "dowry"), "wood"))
+HOUSE_ALBEDO = {"roof": (0.05, 0.045, 0.04)}
+
+
+def duel_house_along(keep, blocks):
+    """HOUSE_ALONG with every piece at the free place nearest to the one asked for, as duel_along wants them: the level's metres."""
+    plan, pieces, taken = duel_house, [], []
+    for room, wall, where, model, albedo, *turned in HOUSE_ALONG:
+        low, high = (prop_provenance(*model)["bounds"][k] for k in ("min", "max"))
+        wide, deep = high[0] - low[0], high[2] - low[2]
+        if turned:
+            wide, deep = deep, wide
+        x0, z0, x1, z1 = plan.rect(room)
+        across_x = wall in ("south", "north")
+        wanted = plan.at(where, 0)[0] if across_x else plan.at(0, where)[1]
+        first, last = ((x0, x1) if across_x else (z0, z1))
+        out = 0.2 + 0.055 + deep / 2
+        best = None
+        for step in range(int((last - first) * 20)):
+            along = round(first + step / 20, 2)
+            if along - wide / 2 < first + 0.26 or along + wide / 2 > last - 0.26 or best is not None and abs(along - wanted) >= abs(best - wanted):
+                continue
+            x, z = {"south": (along, z1 - out), "north": (along, z0 + out), "west": (x0 + out, along), "east": (x1 - out, along)}[wall]
+            w, d = (wide, deep) if across_x else (deep, wide)
+
+            def gap(px, pz, pw=0.0, pd=0.0):
+                return math.hypot(max(abs(px - x) - (pw + w) / 2, 0.0), max(abs(pz - z) - (pd + d) / 2, 0.0))
+
+            if all(gap(*place) >= free for place, free in keep) and all(gap(*piece) > 0.02 for piece in taken) and all(gap(*block) >= 0.95 for block in blocks):
+                best, spot = along, (x, z, w, d)
+        assert best is not None and abs(best - wanted) < 3.0, f"no place for {model} along the {wall} wall of the {room}: {best} for {wanted}"
+        taken.append(spot)
+        pieces.append((room, wall, best, model, albedo, *turned))
+    return pieces
+
+
+def build_duel_house():
+    """The duel's second map (docs/Multiplayer.md, "The house"): thirteen rooms round a courtyard open to the sky, in a garden of 92 by 64 m.
+    Made as build_duel_lab is: plain boxes that bodies, light and eyes meet, drawn by Tools/PropGen's `duel_house` and the manor's furniture."""
+    plan, at = duel_house, duel_house.at
+    doc = Document("PenumbraScene")
+    doc.add("Environment", Transform=transform(), Environment={
+        "EnvironmentMap": "Environment/NightSky_1k.hdr", "EnvironmentIntensity": HOUSE_SKY, "SkyboxIntensity": 0.25, "AmbientColor": HOUSE_SKY_COLOR, "Exposure": 1.4,
+        "FogDensity": DUEL_HAZE, "FogColor": [0.0, 0.0, 0.0], "SSAOEnabled": True, "BloomIntensity": 0.05, "BlackFloor": DUEL_BLACK})
+    doc.add("Camera", Transform=transform((0, 50, 40), (-55, 0, 0)), Camera={"VerticalFOV": 65.0, "NearClip": 0.05, "FarClip": 300.0})
+    doc.add("NavMesh", Transform=transform(), NavMesh={})
+    doc.add("Moon", Transform=transform(rotation=(-21, 148, 0)),
+            DirectionalLight={"Color": [0.55, 0.65, 1.0], "Intensity": HOUSE_MOON, "CastShadows": True, "ShadowSoftness": 1.5})
+    thick = plan.WALL
+    hx0, hz0, hx1, hz1 = (*at(*plan.HOUSE[:2]), *at(*plan.HOUSE[2:]))
+
+    def wall_colour(room):
+        style = plan.STYLES[room]
+        wall, foot = DUEL_ALBEDO[style["wall"]], DUEL_ALBEDO[style.get("wainscot", style["wall"])]
+        share = style.get("dado", 0.0) / plan.HEIGHTS[room]
+        return tuple(round(a * (1 - share) + b * share, 3) for a, b in zip(wall, foot))
+
+    def tiled(name, position, size, texture, tint, metres, faces="top", **more):
+        """A box drawn with a tiled texture, and met as it is drawn."""
+        across, along = {"top": (size[2], size[0]), "x": (size[1], size[2]), "z": (size[1], size[0])}[faces]
+        mat = tiled_material(texture, tint, ((across, along) if faces == "top" else (along, across))) if metres is None else tiled_material(
+            texture, tint, (across / metres, along / metres) if faces == "top" else (along / metres, across / metres))
+        doc.add(name, Transform=transform(tuple(round(c, 4) for c in position), scale=tuple(round(c, 4) for c in size)), Mesh={"Mesh": "builtin:cube"},
+                Material=mat, BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]}, **more)
+
+    # The garden's ground in four pieces round the house; the rooms have their own.
+    for name, x0, y0, x1, y1 in (("North", 0, 0, 92, 15.8), ("South", 0, 48.2, 92, 64), ("West", 0, 15.8, 23.8, 48.2), ("East", 68.2, 15.8, 92, 48.2)):
+        (ax, az), (bx, bz) = at(x0, y0), at(x1, y1)
+        tiled(f"Lawn{name}", ((ax + bx) / 2, -0.5, (az + bz) / 2), (bx - ax, 1, bz - az), "Textures/Grass/grass_1000", 3.0, 2.5,
+              Surface=dict(SURFACES["Grass"]))
+
+    # Every room: its floor, its ceiling, its light, its look. Room1..: its size, and its name in a child's.
+    extra = {"Greenhouse": plan.GREENHOUSE, "Stable": plan.STABLE, "Garden": (*at(0, 0), *at(*plan.SIZE))}
+    for number, room in enumerate((*plan.NAMES, *extra), 1):
+        x0, z0, x1, z1 = extra[room] if room in extra else plan.rect(room)
+        entity = doc.add(f"Room{number}", Transform=transform(((x0 + x1) / 2, 0, (z0 + z1) / 2), scale=(x1 - x0, 1, z1 - z0)))
+        doc.add(room, entity, Transform=transform())
+    for number, room in enumerate(plan.NAMES, 1):
+        x0, z0, x1, z1 = plan.rect(room)
+        x, z = plan.origin(room)
+        height, style, key = plan.HEIGHTS[room], plan.STYLES[room], plan.key(room)
+        low = (x0 - (0.2 if x0 == hx0 else 0.0), z0 - (0.2 if z0 == hz0 else 0.0))
+        high = (x1 + (0.2 if x1 == hx1 else 0.0), z1 + (0.2 if z1 == hz1 else 0.0))
+        middle, size = [(a + b) / 2 for a, b in zip(low, high)], [b - a for a, b in zip(low, high)]
+        duel_solid(doc, f"Ground{number}", (middle[0], -0.5, middle[1]), (size[0], 1, size[1]), DUEL_ALBEDO[style["floor"]])
+        mesh_only(doc, f"{key}_look", ("duel_house", f"room_{key}"), (x, 0, z), shadows=False)
+        if room in plan.ROOFED:
+            duel_solid(doc, f"Ceiling{number}", (middle[0], height + 0.1, middle[1]), (size[0], 0.2, size[1]), DUEL_ALBEDO[style["ceiling"]])
+            mesh_only(doc, f"{key}_ceiling", ("duel_house", f"ceiling_{key}"), (x, height - plan.DROP, z), shadows=False)
+            doc.add(f"Roof{number}", Transform=transform((middle[0], plan.TOP - 0.05, middle[1]), scale=(size[0], 0.1, size[1])), Mesh={"Mesh": "builtin:cube"},
+                    Material=material(HOUSE_ALBEDO["roof"], roughness=1.0))  # keeps the moon out
+            doc.add(f"Bounds{number}", Transform=transform((x, height / 2, z)), Room={
+                "HalfExtents": [(x1 - x0) / 2, height / 2, (z1 - z0) / 2], "SkyLight": 0.0, "Bounce": DUEL_BOUNCE, "Open": True, "Grime": 0.45, "GrimeReach": 0.7})
+        if room in plan.PANELLED:
+            mesh_only(doc, f"{key}_panels", ("duel_house", f"panels_{key}"), (x, 0.2, z), shadows=False)
+    for variant, spec in duel_house_stone.VARIANTS.items():
+        x, z = duel_house_stone.origin(plan, **spec)
+        mesh_only(doc, f"Stone_{variant}", ("duel_house_stone", variant), (round(x, 4), 0, round(z, 4)), shadows=False)
+    for side in plan.SIDES:
+        x, z = plan.origin(side)
+        mesh_only(doc, f"Front_{side}", ("duel_house", f"front_{side}"), (round(x, 4), 0, round(z, 4)), shadows=False)
+
+    # The walls, as in the other map: two leaves, each the colour of what it faces, and what casts their shadow between them.
+    def room_at(x, z):
+        return next((n for n in plan.NAMES if plan.rect(n)[0] < x < plan.rect(n)[2] and plan.rect(n)[1] < z < plan.rect(n)[3]), None)
+
+    count, doorways = 0, []
+
+    def leaves(name, axis, line, a, b, low, high=None):
+        sides = [room_at(line + side, (a + b) / 2) if axis == "x" else room_at((a + b) / 2, line + side) for side in (-1, 1)]
+        top = high if high is not None else max(plan.HEIGHTS[room] if room else plan.TOP for room in sides)
+        for side, room in zip((-1, 1), sides):
+            where, along = line + side * thick / 4, (a + b) / 2
+            position = (where, (low + top) / 2, along) if axis == "x" else (along, (low + top) / 2, where)
+            size = (thick / 2, top - low, b - a) if axis == "x" else (b - a, top - low, thick / 2)
+            duel_solid(doc, f"{name}_{'ab'[side > 0]}", position, size, wall_colour(room) if room else MANOR_ALBEDO["front_rubble"])
+        wide, tall, a, b = thick - 0.24, top - low - 0.02, a + 0.01, b - 0.01
+        doc.add(f"{name}Shade", Transform=transform((line, (low + top) / 2, (a + b) / 2) if axis == "x" else ((a + b) / 2, (low + top) / 2, line),
+                                                    scale=(wide, round(tall, 4), round(b - a, 4)) if axis == "x" else (round(b - a, 4), round(tall, 4), wide)),
+                Mesh={"Mesh": "builtin:cube"}, Material=material((0.02, 0.018, 0.016), roughness=1.0))
+
+    edges = {("x", x) for name in plan.NAMES for x in plan.rect(name)[::2]} | {("z", z) for name in plan.NAMES for z in plan.rect(name)[1::2]}
+    for axis, line in sorted(edges):
+        cuts = sorted({c for name in plan.NAMES for lines, ends in ((plan.rect(name)[::2], plan.rect(name)[1::2]), (plan.rect(name)[1::2], plan.rect(name)[::2]))[axis == "z":][:1]
+                       if line in lines for c in ends})
+        for start, end in zip(cuts, cuts[1:]):
+            middle = (start + end) / 2
+            if not any(room_at(*((line + side, middle) if axis == "x" else (middle, line + side))) for side in (-1, 1)):
+                continue
+            here = start
+            for low, high, foot, top in plan.openings(axis, line, start, end) + [(end, end, 0.0, None)]:
+                count += 1
+                # A wall along x reaches round the house's corners.
+                leaves(f"Wall{count}", axis, line, here - (thick / 2 if axis == "z" and here == hx0 else 0.0), low + (thick / 2 if axis == "z" and low == hx1 else 0.0), 0.0)
+                here = high
+                if top is None:
+                    continue
+                leaves(f"Lintel{count}", axis, line, low, high, top)
+                if foot > 0.0:
+                    leaves(f"Sill{count}", axis, line, low, high, 0.0, foot)
+                    continue
+                along = (low + high) / 2
+                place = (line, along) if axis == "x" else (along, line)
+                if top == plan.DUCT[2]:
+                    continue
+                doorways.append((*place, axis == "z", round(high - low, 4)))
+                leaf = next((i for i, (on, x, z) in enumerate(plan.DOORS, 1) if on == axis and math.dist((x, z), place) < 0.01), None)
+                if leaf:
+                    hinge = (round(low, 4), 0, line) if axis == "z" else (line, 0, round(low, 4))
+                    add_door(doc, f"Door{leaf}", hinge, 0 if axis == "z" else -90, width=plan.DOOR[0], height=plan.DOOR[1], script=False)
+    assert len(doorways) == len(plan.DOORS) + len(plan.ARCHES), "a doorway without a wall"
+
+    # The duct into the vault: a low passage of stone along the garden's side of the wall. Duct1: where only the thief goes.
+    dx, dz = at(24, 42)
+    for name, position, size in (("DuctNorth", (dx - 1.7, 0.625, dz - 0.6), (3.0, 1.25, 0.3)), ("DuctSouth", (dx - 1.7, 0.625, dz + 0.6), (3.0, 1.25, 0.3)),
+                                 ("DuctTop", (dx - 1.7, 1.35, dz), (3.0, 0.2, 1.5))):
+        tiled(name, position, size, "Textures/MossyStone/mossy_stone_1002", 0.72, 1.5, "top" if name == "DuctTop" else "z")
+    doc.add("Duct1", Transform=transform((dx - 1.5, 0.6, dz), scale=(3.6, 1.2, 1.1)))
+
+    # Floors that sound different: loud gravel in the courtyard, metal in the vault, a runner in the west gallery, boards that creak in the east one.
+    patches = [("Gravel", 46, 32.5, 11.4, 10.4, 1.5), ("Metal", 28.6, 42.6, 6.6, 7.6, None), ("Carpet", 37.6, 32.5, 3.4, 9.6, None), ("Wood", 55, 32.5, 5.4, 10.4, 1.5),
+               ("Carpet", 53.0, 43.4, 6.0, 4.6, None), ("Carpet", 41.0, 21.9, 7.0, 3.6, None), ("Carpet", 64.0, 43.9, 3.4, 2.6, None),
+               ("Moss", 12, 28.5, 7.2, 8.2, None), ("Gravel", 46, 56.2, 2.4, 15.4, None), ("Gravel", 41.6, 50.2, 9.6, 2.2, None), ("Gravel", 30, 8, 2.0, 15.0, None)]
+    for i, (surface, x, y, w, d, noise) in enumerate(patches, 1):
+        floor_patch(doc, f"Floor{i}", surface, at(x, y), (w, d))
+        texture, tint, metres = DUEL_FLOORS[surface]
+        parts = doc.entities[-1]["Components"]
+        parts["Material"] = tiled_material(texture, tint, (d / metres, w / metres) if metres else (d / 2.2, w / 3.0))
+        parts["Mesh"]["CastShadows"] = False
+        if noise is not None:
+            parts["Surface"] = {**parts["Surface"], "NoiseModifier": noise}  # its own: the table is every scene's
+
+    # What stands in the rooms.
+    islands = [((*at(x, y), w, h, d), look, things) for (x, y, w, h, d), look, things in HOUSE_ISLANDS]
+    for i, ((x, z, w, h, d), look, things) in enumerate(islands, 1):
+        duel_furniture(doc, f"Island{i}", (x, z, w, h, d), look)
+        for k, (model, ox, oz, yaw) in enumerate(things, 1):
+            flat = yaw == "flat"
+            mesh_only(doc, f"Island{i}Top{k}", model, (x + ox - (0.4 if flat else 0.0), h + (0.02 if flat else 0.0), z + oz), 0.0 if flat else yaw, shadows=False)
+            if flat:
+                doc.entities[-1]["Components"]["Transform"]["Rotation"] = [90.0, 90.0, 0.0]
+    torches = [(*at(x, y), reach) for x, y, reach in HOUSE_TORCHES]
+    lamps = [(*at(x, y), reach, *at(sx, sy), yaw) for x, y, reach, sx, sy, yaw in HOUSE_LAMPS]
+    duel_lights(doc, torches, lamps)
+    for i, (axis, line, along) in enumerate(plan.WINDOWS, 1):
+        mid = manor.WINDOW[2] + manor.WINDOW[1] / 2
+        inward = -1 if line > 0 else 1
+        doc.add(f"Window{i}", Transform=transform((line + inward * (thick / 2 + 0.05), mid, along) if axis == "x" else (along, mid, line + inward * (thick / 2 + 0.05)),
+                                                   (0, 90.0 if axis == "x" else 0.0, 0)))
+        room = room_at(line + inward, along) if axis == "x" else room_at(along, line + inward)
+        if "wainscot" in plan.STYLES[room]:
+            yaw = (90.0 if line > 0 else -90.0) if axis == "x" else (0.0 if line > 0 else 180.0)
+            off = inward * (thick / 2 + 0.09)
+            mesh_only(doc, f"Curtain{i}", ("curtain", "tied"), (line + off, 0.42, along) if axis == "x" else (along, 0.42, line + off), yaw, shadows=False)
+
+    # The greenhouse: a low wall, oak posts and rafters, its panes long gone. And the stable: boards, a shingled roof, no light at all.
+    green, stable = plan.GREENHOUSE, plan.STABLE
+    oak, rubble, boards = ("Textures/Planks/planks_1000", 0.4, 1.2), ("Textures/MossyStone/mossy_stone_1002", 0.8, 1.5), ("Textures/Planks/planks_1000", 0.55, 1.4)
+
+    def ring(name, rect, gaps, height, look, wide):
+        """Walls round a rectangle, with gaps (side, middle, width)."""
+        x0, z0, x1, z1 = rect
+        n = 0
+        for side, axis, line, a, b in (("north", "z", z0, x0, x1), ("south", "z", z1, x0, x1), ("west", "x", x0, z0, z1), ("east", "x", x1, z0, z1)):
+            for low, high in manor.spans(a, b, [(m - w / 2, m + w / 2) for s, m, w in gaps if s == side]):
+                n += 1
+                size = (high - low, height, wide) if axis == "z" else (wide, height, high - low)
+                tiled(f"{name}Wall{n}", ((low + high) / 2, height / 2, line) if axis == "z" else (line, height / 2, (low + high) / 2), size, *look, axis)
+
+    gx, gz = at(12, 28)
+    ring("Greenhouse", green, (("north", gx, 1.6), ("east", gz, 1.6)), 0.9, rubble, 0.3)
+    tiled("GreenhousePier", (*at(15.9, 0)[:1], 1.2, at(0, 29.35)[1]), (0.24, 2.4, 0.7), *rubble, "x")
+    for k in range(5):
+        x = green[0] + (green[2] - green[0]) * k / 4
+        for z in (green[1], green[3]):
+            box(doc, "GreenhousePost", (x, 1.6, z), (0.12, 1.4, 0.12), (0.06, 0.05, 0.04), collider=False)
+        for side in (-1, 1):
+            half = (green[3] - green[1]) / 2
+            box(doc, "GreenhouseRafter", (x, 2.85, (green[1] + green[3]) / 2 + side * half / 2), (0.08, 0.1, math.hypot(half, 1.1)), (0.06, 0.05, 0.04), collider=False)
+            doc.entities[-1]["Components"]["Transform"]["Rotation"] = [round(side * math.degrees(math.atan2(1.1, half)), 3), 0.0, 0.0]
+    for z in (green[1], (green[1] + green[3]) / 2, green[3]):
+        box(doc, "GreenhouseBeam", ((green[0] + green[2]) / 2, 2.3 if abs(z - (green[1] + green[3]) / 2) > 1 else 3.4, z), (green[2] - green[0], 0.1, 0.1), (0.06, 0.05, 0.04), collider=False)
+    sx, sz = at(81, 38)
+    ring("Stable", stable, (("west", sz, 2.2), ("south", sx, 2.2)), 2.8, boards, 0.2)
+    tiled("StableRoof", ((stable[0] + stable[2]) / 2, 2.95, (stable[1] + stable[3]) / 2), (stable[2] - stable[0] + 1.0, 0.2, stable[3] - stable[1] + 1.0), "Textures/Roof/roof_tiles_1003", 0.8, 2.0)
+    outside = []  # low things in the garden and its houses: (x, y, width, height, depth, look)
+    outside += [(10.2, 28.6, 1.0, 0.8, 4.2, (("furnishing", "work_table"), 2, False, 90.0, "wood")), (13.6, 32.0, 2.6, 0.8, 0.9, (("furnishing", "work_table"), 1, False, 0.0, "wood")),
+                (79.0, 36.0, 0.2, 1.3, 3.4, None), (82.0, 36.0, 0.2, 1.3, 3.4, None), (78.0, 41.4, 1.2, 1.1, 2.4, (("cart", "leftovers"), 1, False, 0.0, "wood")),
+                (83.6, 41.4, 1.6, 0.8, 0.9, (("crate", "large"), 2, False, 0.0, "wood")), (21.6, 23.6, 1.6, 0.75, 0.8, (("barrel", "water"), 2, False, 0.0, "wood")),
+                (50.6, 49.0, 2.4, 0.46, 0.4, (("bench", "long"), 1, False, 0.0, "wood")), (80, 56.5, 2.4, 1.9, 2.4, (("garden", "fountain"), 1, False, 0.0, "ashlar")),
+                (70.0, 30.0, 1.6, 0.8, 0.8, (("crate", "large"), 2, False, 0.0, "wood")), (34.6, 14.6, 2.4, 0.46, 0.4, (("bench", "long"), 1, False, 0.0, "wood")),
+                (60.0, 14.4, 1.6, 0.8, 0.8, (("crate", "large"), 2, False, 0.0, "wood"))]
+    for i, (x, y, w, h, d, look) in enumerate(outside, 1):
+        if look:
+            duel_furniture(doc, f"Outside{i}", (*at(x, y), w, h, d), look)
+        else:
+            tiled(f"Outside{i}", (at(x, y)[0], h / 2, at(x, y)[1]), (w, h, d), *boards, "x" if w < d else "z")
+    for i, (x0, y0, x1, y1, high) in enumerate(HOUSE_HEDGES, 1):
+        along_x = y0 == y1
+        long = (x1 - x0) if along_x else (y1 - y0)
+        place = (*at((x0 + x1) / 2, (y0 + y1) / 2), long if along_x else 1.1, high, 1.1 if along_x else long)
+        duel_furniture(doc, f"Hedge{i}", place, (("garden", "hedge") if high < 2 else ("duel_house", "tall_hedge"), round(long / 4), False, 0.0 if along_x else 90.0, "leaves"))
+    for i, (x, y) in enumerate(HOUSE_YEWS, 1):
+        duel_furniture(doc, f"Yew{i}", (*at(x, y), 2.4, 3.8, 2.4), (("duel_house", "yew"), 1, False, 90.0 * (i % 4), "leaves"))
+    # The garden's wall, its gate to the south and the wicket to the north.
+    (wx0, wz0), (wx1, wz1) = at(0, 0), at(*plan.SIZE)
+    for name, position, size in (("North", (0, 2, wz0 - 0.3), (93.2, 4, 0.6)), ("South", (0, 2, wz1 + 0.3), (93.2, 4, 0.6)), ("West", (wx0 - 0.3, 2, 0), (0.6, 4, 65.2)),
+                                 ("East", (wx1 + 0.3, 2, 0), (0.6, 4, 65.2))):
+        duel_solid(doc, f"GardenWall{name}", position, size, DUEL_ALBEDO["garden_rubble"])
+    for n, (axis, line, a, b) in enumerate((("z", wz0 - 0.3, wx0, wx1), ("z", wz1 + 0.3, wx0, wx1), ("x", wx0 - 0.3, wz0, wz1), ("x", wx1 + 0.3, wz0, wz1))):
+        pieces = round((b - a) / 5.5)
+        for k in range(pieces):
+            along = a + (b - a) * (k + 0.5) / pieces
+            size = ((b - a) / pieces + 0.02, 4.1, 0.6)
+            duel_fitted(doc, f"GardenWallLook{n}_{k}", ("manor_grounds", "wall_a" if k % 2 else "wall_b"), (along, line) if axis == "z" else (line, along),
+                        size if axis == "z" else size[::-1], 0.0 if axis == "z" else 90.0)
+    exits = ((46, 64, -1), (30, 0, 1))
+    for i, (x, y, inward) in enumerate(exits, 1):
+        px, pz = at(x, y)
+        face = pz + inward * 0.05
+        for side in (-1, 1):
+            if i == 1:
+                duel_fitted(doc, f"ExitDoor{i}", ("garden", "gate_leaf"), (px + side * 0.95, face), (1.86, 2.9, 0.1), 0.0)
+            wide = 1.96 if i == 1 else 0.77
+            box(doc, f"ExitFrame{i}", (px + side * wide, 1.5 if i == 1 else 1.12, face), (0.18, 3.0 if i == 1 else 2.24, 0.16), (0.06, 0.1, 0.2), collider=False)
+        if i == 2:
+            duel_fitted(doc, f"ExitDoor{i}", ("door", "house"), (px, face), (1.4, 2.2, 0.08), 0.0)
+        box(doc, f"ExitFrame{i}", (px, 3.06 if i == 1 else 2.31, face), (4.1 if i == 1 else 1.72, 0.14, 0.16), (0.06, 0.1, 0.2), collider=False)
+        doc.add(f"Exit{i}", Transform=transform((px, 0, pz + inward * 1.0)))
+    for i, (x, y, yaw) in enumerate(HOUSE_STASHES, 1):
+        add_prop(doc, "chest", "strongbox", (at(x, y)[0], 0, at(x, y)[1]), yaw, name=f"Stash{i}", variation=0.0)
+    for i, (prop, x, y) in enumerate(HOUSE_TARGETS, 1):
+        px, pz = at(x, y)
+        duel_solid(doc, f"Pedestal{i}", (px, 0.45, pz), (0.6, 0.9, 0.6), MANOR_ALBEDO["ashlar"])
+        mesh_only(doc, f"Pedestal{i}Look", ("duel", "pedestal"), (px, 0, pz))
+        mesh_only(doc, f"Target{i}", ("loot", prop), (px, 0.9, pz))
+
+    duel_landmarks(doc, doorways, 2.7)
+    for k, (x, y, along_x) in enumerate(((12, 24, True), (16, 28, False), (76, 38, False), (81, 43, True)), len(doorways) + 1):  # the houses in the garden
+        doc.add(f"Doorway{k}", Transform=transform((at(x, y)[0], 2.7, at(x, y)[1]), rotation=(0, 0 if along_x else 90, 0)))
+    for i, ivy in enumerate((("patch", 27, 48.22, 0.0), ("patch", 60, 48.22, 0.0), ("tall", 47, 15.78, 180.0), ("patch", 68.22, 38, 90.0), ("patch", 23.78, 28.5, -90.0), ("patch", 51.78, 36.6, 90.0), ("patch", 42.4, 27.22, 180.0)), 1):
+        variant, x, y, yaw = ivy
+        mesh_only(doc, f"Ivy{i}", ("ivy", variant), (at(x, y)[0], -0.95 if variant == "tall" else -0.5, at(x, y)[1]), yaw, shadows=False)
+    hum = at(29.7, 33.4)
+    doc.add("Hum1", Transform=transform((hum[0], 1.2, hum[1]), scale=(10, 1, 10)),
+            AudioSource={"Clip": "Audio/Generated/Fire_04.wav", "Loop": True, "PlayOnStart": True, "Spatial": True, "Volume": 0.55, "MinDistance": 2.0, "MaxDistance": 11.0})  # the boiler: whoever is this near to it hears no soft steps
+
+    # What must stay free: ways, lights, switches, windows one climbs through, what is used.
+    keep = [((x, z), wide / 2 + 0.35) for x, z, _, wide in doorways] + [((x, z), 0.45) for x, z, _ in torches] + [((x, z), 0.45) for x, z, *_ in lamps]
+    keep += [((a, b), 0.5) for *_, a, b, _ in lamps] + [(((c, d) if on == "x" else (c, d)), 1.15) for on, c, d in plan.CASEMENTS + plan.DUCTS]
+    keep += [(at(x, y), 0.9) for _, x, y in HOUSE_TARGETS] + [(at(*HOUSE_START["guard"][:2]), 0.7)]
+    blocks = [(x, z, w, d) for (x, z, w, _, d), *_ in islands]
+    for i, (x, z, w, d) in enumerate(blocks):
+        for (px, pz), free in keep:
+            assert math.hypot(max(abs(px - x) - w / 2, 0.0), max(abs(pz - z) - d / 2, 0.0)) >= free, f"{HOUSE_ISLANDS[i]} stands by {px + 46, pz + 32}"
+        for k, (bx, bz, bw, bd) in enumerate(blocks[:i]):
+            gap = math.hypot(max(abs(bx - x) - (bw + w) / 2, 0.0), max(abs(bz - z) - (bd + d) / 2, 0.0))
+            assert gap >= 0.95, f"only {gap:.2f} m between {HOUSE_ISLANDS[i]} and {HOUSE_ISLANDS[k]}"
+        room = plan.rect(room_at(x, z))
+        rim = min(x - w / 2 - room[0], room[2] - x - w / 2, z - d / 2 - room[1], room[3] - z - d / 2) - 0.2
+        assert rim >= 0.9 or rim < 0.1, f"only {rim:.2f} m between {HOUSE_ISLANDS[i]} and the wall"
+    for i, (model, place, yaw) in enumerate(HOUSE_CHAIRS, 1):
+        x, z = at(*place)
+        high = prop_provenance(*model)["bounds"]["max"][1]
+        seat, wide = (0.46, 0.42) if model[0] == "chair" else (high, 0.34)
+        doc.add(f"Chair{i}", Transform=transform((x, seat / 2, z), (0, yaw, 0), (wide, seat, wide)), Material=material(DUEL_ALBEDO["wood"], roughness=0.9), BoxCollider={"HalfExtents": [0.5, 0.5, 0.5]})
+        mesh_only(doc, f"Chair{i}Look", model, (x, 0, z), yaw)
+    along = duel_along(doc, keep, blocks, plan, duel_house_along(keep, blocks))
+    duel_oil(doc, along, [at(x, y) for _, x, y in HOUSE_TARGETS])
+    duel_fires(doc, along, HOUSE_FIRES, plan.HEIGHTS)
+
+    # Small loot may lie in twenty-four places in the western half of the house, as many in the eastern and twelve in the garden, in this
+    # order (LootGroup1..): on tables, and on the floor as far from one another as they get.
+    solid = blocks + [(x, z, 0.8, 0.8) for _, _, x, z, *_ in along]
+    boxes = [e["Components"] for e in doc.entities if "BoxCollider" in e["Components"] and "Parent" not in e]
+    rects = [(c["Transform"]["Translation"], c["Transform"]["Scale"]) for c in boxes if "Scale" in c["Transform"] and c["Transform"]["Translation"][1] > 0.05 and c["Transform"]["Translation"][1] - c["Transform"]["Scale"][1] / 2 < 1.5]
+
+    def free(x, z, room=0.38):
+        return all(math.hypot(max(abs(p[0] - x) - s[0] / 2, 0.0), max(abs(p[2] - z) - s[2] / 2, 0.0)) >= room for p, s in rects) and all(math.dist((x, z), place) >= r for place, r in keep)
+
+    spots = []
+    for west, count in ((True, 24), (False, 24)):
+        found = [(x + side * (w / 2 - 0.3 if w > d else 0), h, z + side * (d / 2 - 0.3 if d >= w else 0))
+                 for (x, z, w, h, d), look, _ in islands if 0.7 < h < 0.9 and (x < 0) == west for side in (-1, 1)]
+        places = [(round(x0 + 0.65 + i * 0.5, 2), round(z0 + 0.65 + k * 0.5, 2)) for name in plan.NAMES for x0, z0, x1, z1 in [plan.rect(name)]
+                  for i in range(int((x1 - x0 - 1.1) / 0.5) + 1) for k in range(int((z1 - z0 - 1.1) / 0.5) + 1)]
+        places = [p for p in places if (p[0] < 0) == west and free(*p)]
+        while len(found) < count:
+            x, z = max(places, key=lambda p: min([math.dist(p, (s[0], s[2])) for s in found + spots] or [99.0]))
+            found.append((x, 0.0, z))
+        spots += found
+    garden = ((12.0, 26.0), (14.6, 30.6), (9.0, 32.0), (80.5, 35.4), (84.2, 35.4), (77.6, 35.2), (5.0, 20.0), (40.0, 5.5), (70.0, 11.0), (20.0, 61.0), (66.0, 57.6), (86.0, 50.0))
+    for x, y in garden:
+        assert free(*at(x, y)), f"loot in the garden at {x}, {y} lies in something"
+        spots.append((at(x, y)[0], 0.0, at(x, y)[1]))
+    for i, position in enumerate(spots, 1):
+        doc.add(f"LootSpot{i}", Transform=transform(tuple(round(c, 3) for c in position)))
+
+    for i, (places, take) in enumerate(((24, 8), (24, 8), (12, 4)), 1):  # so many places, and how many of them have some in a round
+        doc.add(f"LootGroup{i}", Transform=transform(scale=(places, take, 1)))
+
+    duel_players(doc, *((*at(x, y), yaw) for x, y, yaw in HOUSE_START.values()))
+    doc.save("Scenes/DuelHouse.pscene")
 
 
 def build_feature_test():
@@ -5804,6 +6271,7 @@ if __name__ == "__main__":
     build_menu()
     build_feature_test()
     build_duel_lab()
+    build_duel_house()
     build_perception_lab()
     build_ai_lab()
     build_physics_lab()

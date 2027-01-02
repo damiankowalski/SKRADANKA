@@ -334,8 +334,9 @@ function Hud.draw(client, shown)
     end
     if client.glow and s.phase == "playing" then LightGem.draw(client.glow, w / 2, h - 48 - LightGem.BRIGHT.height / 2, LightGem.BRIGHT) end
     if client.role == "thief" and s.phase == "playing" and client.state.hands then draw_bolts(client) end
-    if Move.is_crouched(shown) then write(w / 2 + 96, h - 80, "crouching", 2, GREY) end
-    if math.abs(shown.lean) > 0.02 then write(w / 2 + 96, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end
+    local beside = w / 2 + (client.role == "thief" and 200 or 96) -- of the thief's gauge and what he has in his hands
+    if Move.is_crouched(shown) then write(beside, h - 80, "crouching", 2, GREY) end
+    if math.abs(shown.lean) > 0.02 then write(beside, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end
     for i, line in ipairs(KEYS[client.role]) do write(20, h - 60 + i * 20, line, 1.5, GREY) end
 end
 

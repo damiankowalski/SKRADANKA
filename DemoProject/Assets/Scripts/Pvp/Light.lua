@@ -5,7 +5,7 @@ local Rules = require("Scripts/Pvp/Rules")
 local Light = {}
 Light.__index = Light
 
-Light.MOST = 24 -- as many fit in the mask of a snapshot; the lamps, which can be smashed, are among the first 16
+Light.MOST = 24 -- as many fit in the masks of a snapshot
 
 -- Somebody is black where even the brightest thing on him (his skin is 0.3, the whites of his eyes 0.45), with a flame at its
 -- highest, would be darker than this in the picture (after Exposure). There every screen draws him as exactly black

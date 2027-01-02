@@ -238,6 +238,11 @@ if(Python3_Interpreter_FOUND)
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
         set_tests_properties(Scene.DuelDrive.${role} PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
     endforeach()
+    add_test(NAME Scene.DuelDrive.house
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" drive --map house --role thief --headless
+                --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelDriveHouse"
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set_tests_properties(Scene.DuelDrive.house PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
     # The character import's work outside Blender (Tools/ImportCharacters.py): the material variants it adds.
     add_test(NAME Tools.ImportCharacters
         COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${PROJECT_SOURCE_DIR}/Tools/tests"

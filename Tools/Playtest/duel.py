@@ -31,7 +31,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENE = "Scenes/DuelLab.pscene"
+SCENES = {"lab": "Scenes/DuelLab.pscene", "house": "Scenes/DuelHouse.pscene"}
 ROLES = ("guard", "thief")
 REWIND = 0.2        # Scripts/Pvp/Rules.lua, blow_rewind: provisional
 ROUNDS = 2          # a match: the roles swap after a round
@@ -45,7 +45,8 @@ TICK = 1 / SECOND
 GAP = 0.25          # seconds without a record: the time between two rounds, not a movement
 SAME = 0.001        # metres: closer than this, client and server agree
 # Where they start in a drive, "x z yaw", so that a drive has little to walk.
-DRIVE_PLACES = {"guard": ",locks=6,spawn_guard=-3.5 4 0", "thief": ",locks=6,spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"}
+DRIVE_PLACES = {"lab": {"guard": ",locks=6,spawn_guard=-3.5 4 0", "thief": ",locks=6,spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"},
+                "house": {"thief": ",locks=0,spawn_thief=8 -19 180,spawn_guard=40 25 90"}}
 DRIVE_TIME = 180    # seconds a drive may take
 STARTUP_TIME = 60   # seconds a match may take on top of its round before it is given up
 
@@ -77,7 +78,7 @@ def usable_port(wanted):
 
 
 def base_command(args):
-    return [str(args.runtime or runtime_path(args.config)), "--project", str(ROOT / "DemoProject"), "--scene", SCENE]
+    return [str(args.runtime or runtime_path(args.config)), "--project", str(ROOT / "DemoProject"), "--scene", SCENES[args.map]]
 
 
 def line_options(args, seed):
@@ -463,7 +464,11 @@ def drive(args):
     folder = Path(args.out) if args.out else ROOT / "out" / "duel" / "drive"
     folder.mkdir(parents=True, exist_ok=True)
     port, other = free_port(), ROLES[1 - ROLES.index(args.role)]
-    script = ROOT / "DemoProject" / "Drives" / f"Duel{args.role.capitalize()}.jsonl"
+    script = ROOT / "DemoProject" / "Drives" / f"Duel{'House' if args.map == 'house' else ''}{args.role.capitalize()}.jsonl"
+    places = DRIVE_PLACES[args.map].get(args.role)
+    if places is None:
+        print(f"there is no drive for the {args.role} on that map")
+        return 1
     processes = []
 
     def start(name, command):
@@ -474,15 +479,15 @@ def drive(args):
 
     args.timed = True  # the drives try the countdown too
     try:
-        server, log = start("server", server_command(args, port, 0, values=f",choose_time=60{DRIVE_PLACES[args.role]}"))
+        server, log = start("server", server_command(args, port, 0, values=f",choose_time=60{places}"))
         if not wait_for_server(server, log):
             print(f"the server did not start: see {log}")
             return 1
-        command = window_command(args, port, args.role, values=DRIVE_PLACES[args.role][1:]) + ["--drive", str(script)]
+        command = window_command(args, port, args.role, values=places[1:]) + ["--drive", str(script)]
         if args.headless:
             command += ["--headless", "--no-render"]
         player, log = start("player", command)
-        start("bot", bot_command(args, port, other, 1, quits=False, bot=DRIVE_BOT, places=DRIVE_PLACES[args.role]))
+        start("bot", bot_command(args, port, other, 1, quits=False, bot=DRIVE_BOT, places=places))
         try:
             code = player.wait(timeout=DRIVE_TIME)
         except subprocess.TimeoutExpired:
@@ -501,6 +506,7 @@ def main():
     parser = argparse.ArgumentParser(description="Two players over the network on one computer (docs/Multiplayer.md).")
     commands = parser.add_subparsers(dest="command", required=True)
     line = argparse.ArgumentParser(add_help=False)
+    line.add_argument("--map", choices=sorted(SCENES), default="lab", help="lab: nine rooms; house: thirteen rooms round a courtyard, in a garden")
     line.add_argument("--ping", type=float, default=0, help="milliseconds added to each player's round trip")
     line.add_argument("--jitter", type=float, default=0, help="milliseconds: up to this much more, each way")
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")

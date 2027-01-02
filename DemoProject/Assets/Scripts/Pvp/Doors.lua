@@ -17,7 +17,7 @@ local BODY = 0.3 + 0.04 + 0.03 -- metres: a player's radius, half the leaf's thi
 local STAGES = 8               -- the bounced light follows a swinging leaf in so many steps
 local GLOW_REACH = 1.8         -- metres from the doorway's middle: what passes there goes another way when the leaf moves
 
-Doors.MOST = 16
+Doors.MOST = 32 -- as many bits has the number that says which are locked
 Doors.OPEN_NOISE, Doors.SHUT_NOISE = Noises.sounds.DoorOpen.loudness, Noises.sounds.DoorShut.loudness
 
 local function encode(swing, target) return string.char((swing + FULL) * 3 + target + 1) end

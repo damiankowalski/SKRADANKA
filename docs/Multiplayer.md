@@ -1,6 +1,7 @@
 # Two players over the network
 
-A prototype: one guard against one thief on a test map of nine rooms (`Scenes/DuelLab.pscene`), each player on his own client,
+A prototype: one guard against one thief on a test map of nine rooms (`Scenes/DuelLab.pscene`) or in a house with its garden
+(`Scenes/DuelHouse.pscene`, "The house"), each player on his own client,
 a server between them. The thief steals what was ordered and gets out; the guard has a sword. It has the round's rules, light and
 shadow, sound, and a rival who is told of only where he can be seen; a lobby and the manor itself are not in it yet.
 The game for one is untouched by it.
@@ -20,6 +21,7 @@ what happens and saves pictures to `out/duel/drive/`; CTest runs both without a 
 
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
 trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way.
+`--map house` plays on the second map, in every mode; `--map lab` is the first one, and the default.
 `--round-time 120` makes the rounds shorter than eight minutes. `--role` is the role of the first round. Close a window to end.
 `--port` asks for a port; when an old server still holds it, a free one is taken and named.
 
@@ -31,7 +33,7 @@ the mouse go and a click takes it back. The screen shows the keys.
 
 A match runs in real time (delays only mean something against a clock), so a series takes as long as it plays;
 `--jobs` runs several at once, three processes each. `--set` gives values to all of it, in every mode: `lamp=0` a guard without a lamp, `bolts=0`
-a thief without bolts, `locks=0` no door locked at first (or any number to 6), `bot_guard=camp`, `bot_guard=lock` and `bot_thief=snuff` the one-sided tactics of "The bots". Records and the report go to `out/duel/<date-time>/`.
+a thief without bolts, `locks=0` no door locked at first (or any number of the map's doors), `bot_guard=camp`, `bot_guard=lock` and `bot_thief=snuff` the one-sided tactics of "The bots". Records and the report go to `out/duel/<date-time>/`.
 
 By hand it is three programs:
 
@@ -129,6 +131,26 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   sets. Each target's room has one open way and one with a door, so a guard who locks that door knows which way the thief comes.
 * The players walk through each other **(t)**.
 
+## The house
+
+The second map (`build_duel_house` in `Tools/BuildDemoProject.py`; the walls by PropGen's `duel_house` and `duel_house_stone`): thirteen rooms
+round a courtyard open to the sky, 44 by 32 m, in a walled garden of 92 by 64 m with a greenhouse, a stable, hedges and clipped yews. The rules are those
+above; the map brings its own numbers, which `World.new` reads from the scene:
+
+* **Ways.** 18 doors and 6 open archways; half of the doors, nine, are locked at first (`locks` is a part of the map's doors). Five windows stand
+  open (dining room, library, office, wardrobe, bedroom): both climb in with a jump. Into the vault leads a low duct for the thief alone, who must crouch and goes at half his speed
+  (`Duct1`, `Move.in_duct`). Every room has two ways or more, each target's room three or more, one of them a hole no lock closes.
+* **Sound.** The courtyard's gravel (1.5 more) and the vault's metal (2.5 more) are loud, the east gallery's boards creak (1.5 more), the west gallery has a carpet. Whoever stands within 5 m of the
+  boiler hears nothing that reaches him at 2.5 or less (`Hum1`, `Rules.hum`).
+* **Light.** 15 torches, 6 electric lamps, 3 fires, and the moon over the garden, which nobody puts out. Hedges, yews and the house throw long shadows.
+  Of the ways between targets, stashes and exits 36% are black for who walks upright, 42% for who crouches. The night sky gives the garden and the courtyard (no room indoors) a little light of its own,
+  by which one finds his way and stays black.
+* **Loot.** The candelabrum lies in the vault, the jewel box in the bedroom, the ledger in the office. Small loot has 60 places: 8 of 24 in the western half of the house are used, 8 of 24 in
+  the eastern, 4 of 12 in the garden (`LootGroup1`..), 400 together as ever. The stashes are in the garden's corners, 15 s or more of running from any target.
+* The guard crosses the map in 14 s at a sprint. From no place in the garden are two targets seen.
+
+These are checked by the tests "The house: ..." in `NetTests.cpp`; `Scene.DuelDrive.house` climbs in by a window, walks the house and takes the candelabrum through the duct.
+
 ## The mouse
 
 * **As in the game for one** (the owner, 2026-12-28: two versions with a limited speed of turning felt wrong). `Client:look` reckons like
@@ -181,6 +203,8 @@ report: goes to single player: yes, no, or to be decided.
 | Light through the doorways, straight and off the walls | `BounceLight.cpp`, `Room.Open` | duel only (off; inside one room it has its own) |
 | The soft dark, characters black in it | `Environment.BlackFloor`, `Mesh.Blackness`, `Pvp/Light.lua` | duel only (off) |
 | Haze, furniture, props of the nine rooms | `DUEL_*` in `Tools/BuildDemoProject.py`, PropGen's `duel` | duel only (its maps have their own) |
+| The house and its garden | `build_duel_house`, PropGen's `duel_house`, `duel_house_stone` | duel only |
+| A machine's hum that drowns soft steps, a duct only the thief fits into | `Pvp/Server.lua`, `Pvp/Move.lua` | **to be decided** (its guards hear through everything alike) |
 | Putting out and lighting fires and candles by hand | `Pvp/Light.lua` | duel only |
 | Where a shot is aimed from, `ShoulderCamera.aim` | `Shared/ShoulderCamera.lua` | shared (the camera used it already) |
 | The guard's lamp that burns oil and takes a hand; kegs of oil | `Pvp/Hands.lua`, `Pvp/Lamp.lua` | **to be decided** (its guards' lanterns never run out) |

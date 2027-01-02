@@ -25,6 +25,7 @@
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: Player",
+        "Scenes/DuelHouse.pscene: Thief",
         "Scenes/MayorsManor.pscene: Player",
         "Scenes/Mission1.pscene: Player",
         "Scenes/Stealth.pscene: Player",
@@ -78,6 +79,7 @@
       "attributes": {},
       "used_in": [
         "Scenes/Cloister.pscene: GuardNorth",
+        "Scenes/DuelHouse.pscene: Guard",
         "Scenes/MayorsManor.pscene: CryptWatch",
         "Scenes/MayorsManor.pscene: HallGuard",
         "Scenes/MayorsManor.pscene: UpperGuard",
