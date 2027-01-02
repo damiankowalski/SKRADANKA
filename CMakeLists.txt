@@ -6,8 +6,10 @@ project(Penumbra
     LANGUAGES C CXX)
 
 # Windows (Direct3D 12 or Vulkan) ships the game; macOS (Vulkan through MoltenVK) is a development platform.
-if(NOT WIN32 AND NOT APPLE)
-    message(FATAL_ERROR "Penumbra builds on Windows and macOS.")
+# The dedicated server of the duel (PenumbraServer: no window, no graphics, no sound) needs neither and is meant for Linux too.
+option(PENUMBRA_SERVER_ONLY "Build nothing but the dedicated server" OFF)
+if(NOT WIN32 AND NOT APPLE AND NOT PENUMBRA_SERVER_ONLY)
+    message(FATAL_ERROR "Penumbra builds on Windows and macOS; on anything else only the server (-DPENUMBRA_SERVER_ONLY=ON).")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -41,10 +43,16 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(PenumbraCompilerSettings)
 include(Dependencies)
+if(PENUMBRA_SERVER_ONLY)
+    add_subdirectory(Penumbra)
+    add_subdirectory(PenumbraServer)
+    return()
+endif()
 include(Shaders)
 
 add_subdirectory(Penumbra)
 add_subdirectory(PenumbraRuntime)
+add_subdirectory(PenumbraServer)
 if(PENUMBRA_BUILD_EDITOR)
     add_subdirectory(PenumbraEditor)
 endif()

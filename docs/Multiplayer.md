@@ -163,6 +163,21 @@ above; the map brings its own numbers, which `World.new` reads from the scene:
 
 These are checked by the tests "The house: ..." in `NetTests.cpp`; `Scene.DuelDrive.house` climbs in by a window, walks the house and takes the candelabrum through the duct.
 
+## The server alone
+
+`PenumbraServer` (`PenumbraServer/src/ServerMain.cpp`) runs a match as `PenumbraRuntime --server <port> --headless --no-render` does, with the same simulation and the same scripts, but asks for
+no graphics card: the runtime opens one even when it draws nothing. `Tools/BuildServer.sh` builds it by itself (`PENUMBRA_SERVER_ONLY`): without GLFW, NVRHI, Vulkan, ImGui's code and the shader
+compiler, so nothing but CMake, Ninja and a C++ compiler is needed. It listens on 127.0.0.1 unless told otherwise (`--bind`), and SIGTERM ends it in order.
+
+    PenumbraServer --project DemoProject --scene Scenes/DuelHouse.pscene --server 7788 --set shop=1
+
+* **Measured on the owner's Mac** (2027-01-02): a program of 9 MB, 320 MB of memory, 2 to 3% of one core while it waits, a start in 4 s. Of the project it reads 52 files, 49 MB: the scene, the scripts, the two
+  characters, and textures, from which it knows how bright a wall is.
+* **Linux** has not been tried: this Mac has no Linux to build in. The engine's places that differ by system have their Linux side (`Core/Platform`, `FileSystem`, `CrashHandler`). Open: warnings of another
+  compiler, which count as errors; whether two processors reckon a step to the same 1/4096 m (else the client is put right by a hair, often); and the processor has to have AVX2, which Jolt is built for.
+* **Before anybody plays over the internet**: only two may join and who comes first plays, so a password or an invitation; a limit for strangers' packets; starting again after a fall; a log that does not grow.
+* `duel.py match --server-program <PenumbraServer>` plays the bots' matches on it; the test `Scene.DuelServer` does so in every build.
+
 ## The mouse
 
 * **As in the game for one** (the owner, 2026-12-28: two versions with a limited speed of turning felt wrong). `Client:look` reckons like

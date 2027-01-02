@@ -5,8 +5,18 @@ file(GLOB PENUMBRA_SHADER_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/*.hlsl"
     "${CMAKE_CURRENT_SOURCE_DIR}/shaders/*.hlsli")
 
+if(PENUMBRA_SERVER_ONLY)
+    # The simulation alone: no window, no renderer, no editor's tools, no automation.
+    list(FILTER PENUMBRA_SOURCES EXCLUDE REGEX "/Penumbra/(Renderer|ImGui|Debug|Automation)/")
+    list(FILTER PENUMBRA_SOURCES EXCLUDE REGEX "/Penumbra/Core/(Application|Window)\\.")
+    list(APPEND PENUMBRA_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/Penumbra/Renderer/RenderCamera.cpp") # where a point is on a screen: scripts ask
+    set(PENUMBRA_SHADER_SOURCES)
+endif()
+
 add_library(Penumbra STATIC ${PENUMBRA_SOURCES} ${PENUMBRA_SHADER_SOURCES})
-set_source_files_properties(${PENUMBRA_SHADER_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
+if(PENUMBRA_SHADER_SOURCES)
+    set_source_files_properties(${PENUMBRA_SHADER_SOURCES} PROPERTIES HEADER_FILE_ONLY TRUE)
+endif()
 penumbra_configure_target(Penumbra)
 
 target_include_directories(Penumbra PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -19,6 +29,18 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/presets/EnvironmentPresetsData.h.in"
 target_include_directories(Penumbra PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_definitions(Penumbra PRIVATE PN_VERSION_STRING="${PROJECT_VERSION}")
 target_precompile_headers(Penumbra PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/pnpch.h")
+
+if(PENUMBRA_SERVER_ONLY)
+    find_package(Threads REQUIRED)
+    target_link_libraries(Penumbra PUBLIC glm::glm EnTT::EnTT Jolt pn_sol2 pn_json pn_miniaudio pn_cgltf pn_stb pn_bc7enc pn_recast pn_fonts Threads::Threads ${CMAKE_DL_LIBS})
+    target_link_libraries(Penumbra PRIVATE pn_enet)
+    if(WIN32)
+        target_link_libraries(Penumbra PUBLIC dbghelp ws2_32)
+    elseif(APPLE)
+        target_link_libraries(Penumbra PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
+    endif()
+    return()
+endif()
 
 target_link_libraries(Penumbra PUBLIC
     glfw

@@ -71,7 +71,11 @@ FetchContent_Declare(EnTT
     GIT_SHALLOW TRUE
     SYSTEM)
 
-FetchContent_MakeAvailable(glfw glm nvrhi JoltPhysics EnTT)
+if(PENUMBRA_SERVER_ONLY)
+    FetchContent_MakeAvailable(glm JoltPhysics EnTT)
+else()
+    FetchContent_MakeAvailable(glfw glm nvrhi JoltPhysics EnTT)
+endif()
 
 # ---------------------------------------------------------------------------
 # Header-only / source-only libraries (wrapped in our own targets).
@@ -105,8 +109,10 @@ penumbra_fetch_sources(cgltf      https://github.com/jkuhlmann/cgltf.git        
 penumbra_fetch_sources(stb        https://github.com/nothings/stb.git              4e9b368bfc071e97206ea5c6adba68dd0cbf8897)
 penumbra_fetch_sources(json       https://github.com/nlohmann/json.git             v3.12.0)
 penumbra_fetch_sources(imgui      https://github.com/ocornut/imgui.git             v1.92.9-docking)
-penumbra_fetch_sources(imguizmo   https://github.com/CedricGuillemet/ImGuizmo.git  105e4fde45e4e74aae8973d98750820ef7aca7e2)
-penumbra_fetch_sources(doctest    https://github.com/doctest/doctest.git           v2.5.3)
+if(NOT PENUMBRA_SERVER_ONLY)
+    penumbra_fetch_sources(imguizmo   https://github.com/CedricGuillemet/ImGuizmo.git  105e4fde45e4e74aae8973d98750820ef7aca7e2)
+    penumbra_fetch_sources(doctest    https://github.com/doctest/doctest.git           v2.5.3)
+endif()
 penumbra_fetch_sources(recastnavigation https://github.com/recastnavigation/recastnavigation.git v1.6.0)
 # BC7 / BC5 texture encoders and the BC7 decoder (MIT or public domain); only the portable C++ files are built.
 penumbra_fetch_sources(bc7enc     https://github.com/richgel999/bc7enc_rdo.git     b9438627eef73a1157e84201b6fa6eb2ffd6d9f0)
@@ -150,8 +156,10 @@ add_library(pn_stb INTERFACE)
 target_include_directories(pn_stb SYSTEM INTERFACE "${stb_SOURCE_DIR}")
 add_library(pn_json INTERFACE)
 target_include_directories(pn_json SYSTEM INTERFACE "${json_SOURCE_DIR}/single_include")
-add_library(pn_doctest INTERFACE)
-target_include_directories(pn_doctest SYSTEM INTERFACE "${doctest_SOURCE_DIR}")
+if(NOT PENUMBRA_SERVER_ONLY)
+    add_library(pn_doctest INTERFACE)
+    target_include_directories(pn_doctest SYSTEM INTERFACE "${doctest_SOURCE_DIR}")
+endif()
 
 # bc7enc_rdo: BC7 encoder (bc7enc), BC1-5 encoders and decoders (rgbcx), BC7 decoder (bc7decomp).
 add_library(pn_bc7enc STATIC
@@ -171,6 +179,20 @@ target_include_directories(pn_recast SYSTEM PUBLIC
     "${recastnavigation_SOURCE_DIR}/Detour/Include")
 penumbra_third_party_target(pn_recast)
 
+# The UI fonts come with the pinned ImGui and are compiled in (ImGui/ImGuiFonts.h): Roboto Medium
+# (Apache License 2.0) and Cousine Regular (SIL Open Font License 1.1).
+include("${CMAKE_CURRENT_LIST_DIR}/EmbedFile.cmake")
+set(PN_EMBEDDED_FONTS "${CMAKE_BINARY_DIR}/generated/EmbeddedFonts.cpp")
+penumbra_embed_files("${PN_EMBEDDED_FONTS}"
+    g_PenumbraFontRoboto "${imgui_SOURCE_DIR}/misc/fonts/Roboto-Medium.ttf"
+    g_PenumbraFontCousine "${imgui_SOURCE_DIR}/misc/fonts/Cousine-Regular.ttf")
+add_library(pn_fonts STATIC "${PN_EMBEDDED_FONTS}")
+penumbra_third_party_target(pn_fonts)
+
+if(PENUMBRA_SERVER_ONLY)
+    return() # the rest is for a screen
+endif()
+
 # Dear ImGui (docking branch): the engine's debug panels (runtime) and the editor
 add_library(pn_imgui STATIC
     "${imgui_SOURCE_DIR}/imgui.cpp"
@@ -184,16 +206,6 @@ target_include_directories(pn_imgui SYSTEM PUBLIC
     "${imgui_SOURCE_DIR}/backends")
 target_link_libraries(pn_imgui PUBLIC glfw)
 penumbra_third_party_target(pn_imgui)
-
-# The UI fonts come with the pinned ImGui and are compiled in (ImGui/ImGuiFonts.h): Roboto Medium
-# (Apache License 2.0) and Cousine Regular (SIL Open Font License 1.1).
-include("${CMAKE_CURRENT_LIST_DIR}/EmbedFile.cmake")
-set(PN_EMBEDDED_FONTS "${CMAKE_BINARY_DIR}/generated/EmbeddedFonts.cpp")
-penumbra_embed_files("${PN_EMBEDDED_FONTS}"
-    g_PenumbraFontRoboto "${imgui_SOURCE_DIR}/misc/fonts/Roboto-Medium.ttf"
-    g_PenumbraFontCousine "${imgui_SOURCE_DIR}/misc/fonts/Cousine-Regular.ttf")
-add_library(pn_fonts STATIC "${PN_EMBEDDED_FONTS}")
-penumbra_third_party_target(pn_fonts)
 
 # ImGuizmo (transform gizmos), used by the editor only
 if(PENUMBRA_BUILD_EDITOR)

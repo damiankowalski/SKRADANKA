@@ -230,6 +230,12 @@ if(Python3_Interpreter_FOUND)
                 --ping 60 --jitter 10 --loss 1 --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelMatch"
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
     set_tests_properties(Scene.DuelMatch PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    # The same with the server that has no window, no graphics and no sound (PenumbraServer).
+    add_test(NAME Scene.DuelServer
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" match --seeds 1 --round-time 12
+                --runtime $<TARGET_FILE:PenumbraRuntime> --server-program $<TARGET_FILE:PenumbraServer> --out "${CMAKE_BINARY_DIR}/DuelServer"
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set_tests_properties(Scene.DuelServer PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
     # The duel driven as a person plays it, in each role, against a bot over the network.
     foreach(role thief guard)
         add_test(NAME Scene.DuelDrive.${role}

@@ -94,7 +94,10 @@ def server_command(args, port, matches, seed=1, values=""):
         rewind += ",shop=1"
     if not args.timed:
         rewind += ",timed=0,choose=1" if args.choose else ",timed=0"
-    return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
+    command = base_command(args)
+    if args.server_program:
+        command[0] = str(args.server_program)
+    return command + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
                                  "--set", f"matches={matches},round_time={args.round_time}{rewind}{args.set and "," + args.set}{values}"]
 
 
@@ -524,6 +527,7 @@ def main():
     line.add_argument("--set", default="", help="values of the match for the server and the bots, a=1,b=2: lamp=0 (the guard has none), bolts=0, locks=0 (none at first), "
                                                 "bot_guard=camp, bot_guard=lock, bot_thief=snuff (Scripts/Pvp/Bots/Player.lua)")
     line.add_argument("--config", default="release", help="build to use: build/<config>/bin")
+    line.add_argument("--server-program", type=Path, help="this program for the server, such as PenumbraServer (docs/Multiplayer.md, The server alone)")
     line.add_argument("--runtime", help="this PenumbraRuntime instead of --config's")
     one = commands.add_parser("play", parents=[line], help="you in a window against a bot")
     one.add_argument("--role", choices=ROLES, default="thief")

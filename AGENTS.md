@@ -25,6 +25,7 @@ contract for every human or AI agent changing this repository. Read it fully bef
 | `Penumbra/src/Penumbra/Automation` | JSON command API used by the editor, CLI and AI agents; TCP command server; MCP server |
 | `PenumbraEditor` | Editor executable (ImGui, gizmos, command server) |
 | `PenumbraRuntime` | Shipping game executable (no editor code); F3-F7 testing tools (`docs/DebugTools.md`) |
+| `PenumbraServer` | The duel's server without window, graphics or sound (`docs/Multiplayer.md`, "The server alone") |
 | `PenumbraTests` | doctest unit + integration tests |
 | `DemoProject` | Demo stealth level and the `FeatureTest` scene covering every feature |
 | `docs/` | Design documents (`GAME ENGINE SKRADANKA.md` is the original brief), API references, examples |
