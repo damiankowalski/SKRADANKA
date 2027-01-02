@@ -455,9 +455,9 @@ TEST_SUITE("Net")
 			assert(P.decode_hello(P.hello() .. 'x') == nil)
 			for i = 1, 30000 do
 				local bytes = {}
-				for j = 1, math.random(1, 130) do bytes[j] = string.char(math.random(0, j == 1 and 12 or 255)) end
+				for j = 1, math.random(1, 130) do bytes[j] = string.char(math.random(0, j == 1 and 13 or 255)) end
 				local data = table.concat(bytes)
-				P.kind(data) P.decode_hello(data) P.decode_inputs(data) P.decode_answer(data) P.decode_snapshot(data)
+				P.kind(data) P.decode_shop(data) P.decode_hello(data) P.decode_inputs(data) P.decode_answer(data) P.decode_snapshot(data)
 				P.decode_choose(data, 2) P.decode_event(data) P.decode_sound(data) P.decode_layout(data) P.decode_result(data) P.decode_bolt(data)
 			end
 			return 'fine')") == "\"fine\"");
@@ -1547,6 +1547,138 @@ TEST_SUITE("Net")
 			assert(s.players.thief.state.height < 1.36, 'through the roof: ' .. s.players.thief.state.height)
 			put('thief', 3, 4, 0) ticks(60)
 			assert(math.abs(s.players.thief.state.height - tall) < 0.002)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The shop: a hundred coins each, nobody waits who is ready, and nobody learns what the other one bought")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Shop = require('Scripts/Pvp/Shop')
+			for role, sets in pairs(Shop.SETS) do
+				for _, set in ipairs(sets) do assert(Shop.valid(role, set.basket) and Shop.cost(role, set.basket) > 80, set.name) end
+				assert(Shop.valid(role, {}) and not Shop.valid(role, { -1 }))
+			end
+			assert(not Shop.valid('thief', { 0, 0, 0, 4 }) and not Shop.valid('guard', { 0, 0, 2 }) and not Shop.valid('guard', { 0, 0, 0, 1 }))
+			assert(Shop.add('thief', { 0, 0, 0, 3 }, 1)[1] == 1 and Shop.add('thief', { 1, 0, 0, 3 }, 1) == nil and Shop.add('guard', {}, 4) == nil)
+			local basket, ready = P.decode_shop(P.shop({ 3, 1 }, true))
+			assert(basket[1] == 3 and basket[2] == 1 and basket[3] == 0 and basket[4] == 0 and ready)
+			assert(P.decode_shop(P.shop({}, true) .. 'x') == nil)
+			-- Bought before the round, by both at once; over as soon as both are ready.
+			match(3, true)
+			s.shops = true
+			s.phase = 'choosing' s:on_message(s.peers[2], P.choose(3))
+			assert(s.phase == 'shopping' and last == last)
+			sent = {} ticks(4)
+			assert(last(1).phase == 'shopping' and last(2).phase == 'shopping' and last(2).private.order == 3)
+			local told = kinds('snapshot', 1)[1]
+			s:on_message(s.peers[2], P.shop({ 2, 1, 1, 1 }, false)) -- 100
+			s:on_message(s.peers[2], P.shop({ 2, 1, 1, 2 }, true)) -- too dear: he keeps the first
+			assert(s.players.thief.basket[4] == 1 and not s.players.thief.ready and s.peers[2].bad == 1)
+			s:on_message(s.peers[2], P.shop({ 2, 1, 1, 1 }, true))
+			s:on_message(s.peers[2], P.shop({ 0, 0, 0, 0 }, true)) -- done is done
+			sent = {} ticks(30)
+			assert(s.phase == 'shopping', 'he waits for the other one')
+			assert(last(1).own.hands.bells == 0 and #kinds('shop', 1) == 0 and last(1).private == nil)
+			s:on_message(s.peers[1], P.shop({ 2, 1, 1 }, true))
+			ticks(4)
+			assert(s.phase == 'playing')
+			local thief, guard = last(2).own.hands, last(1).own.hands
+			assert(thief.bolts == 2 and thief.bombs == 1 and thief.bandages == 1 and thief.flashes == 1)
+			assert(guard.bells == 2 and guard.braces == 1 and guard.helmet == 1 and guard.lamp)
+			s:on_message(s.peers[1], P.shop({ 6 }, true)) ticks(4) assert(last(1).own.hands.bells == 2, 'the shop is shut')
+			-- Time up: a basket as it stands, or the first ready set. Nothing is kept for the next round.
+			s.frozen_until = 0 s:end_round('time') ticks(R.ticks(R.over_time) + 20)
+			if s.phase == 'choosing' then s:on_message({ id = 9, bad = 0, player = s.players.thief }, P.choose(3)) end
+			assert(s.phase == 'shopping' and s.players.thief.basket == nil)
+			s:on_message({ id = 9, bad = 0, player = s.players.guard }, P.shop({ 1 }, false))
+			ticks(R.ticks(R.shop_time) + 10)
+			assert(s.phase == 'playing' and s.players.guard.state.hands.bells == 1 and s.players.guard.state.hands.helmet == 0)
+			assert(s.players.thief.state.hands.bolts == Shop.SETS.thief[1].basket[1] and s.players.thief.state.hands.flashes == 0)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("What the shop sells does what it says")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Hands, Locks = require('Scripts/Pvp/Hands'), require('Scripts/Pvp/Locks')
+			local function give(role, what) local p = s.players[role].state p.hands = Hands.with(p.hands, what) end
+			local function hands(role) return s.players[role].state.hands end
+			-- The helmet takes one blow from behind, with a clang; the next one stuns.
+			match(3, true)
+			give('guard', { helmet = 1 })
+			put('guard', 0, 4, 0) put('thief', 0, 5, 0) sent = {}
+			ticks(2) ticks(1, 0, P.STRIKE)
+			assert(s.players.guard.effects.stun_until == 0 and hands('guard').helmet == 0 and heard('blocked', 1) == 1)
+			assert(s.players.thief.effects.slow_until == 0, 'from behind he keeps his balance')
+			ticks(70) ticks(1, 0, P.STRIKE)
+			assert(s.players.guard.effects.stun_until > s.tick)
+
+			-- The bandage: four seconds of standing, one wound less, no more blood, his speed again.
+			match(3, true)
+			give('thief', { bandages = 2 })
+			put('guard', 20, 12, 0) put('thief', 0, 4, 0)
+			ticks(10, 0, P.GEAR) assert(hands('thief').bandages == 2, 'he has no wound')
+			s.thief.wounds, s.thief.bleed_until, s.players.thief.effects.pace, s.thief.marked_at = 2, s.tick + 3000, R.hurt_pace, vec3(0, 0, 4)
+			local at = s.players.thief.state.position
+			ticks(R.ticks(R.bandage_time) - 2, 0, P.GEAR | P.FORWARD) assert(s.thief.wounds == 2 and s.players.thief.state.position:distance(at) < 0.05)
+			ticks(1) ticks(R.ticks(R.bandage_time) - 2, 0, P.GEAR) assert(s.thief.wounds == 2, 'let go of, he begins again')
+			ticks(3, 0, P.GEAR)
+			assert(s.thief.wounds == 1 and hands('thief').bandages == 1 and s.thief.bleed_until <= s.tick and s.players.thief.effects.pace == 100)
+
+			-- A bell on a shut door rings for both, whoever opens it. The thief knows of it only once he could see it.
+			match(3, true)
+			give('guard', { bells = 1, braces = 1 })
+			local door, bit = d.world.doors.list[1], Locks.bit(1)
+			local front, back = door.centre + door.facing * 1.1, door.centre - door.facing * 1.1
+			put('thief', -20, 12, 0) put('guard', front.x, front.z, 0)
+			ticks(R.ticks(R.bell_time) - 2, P.GEAR) assert(s.bells == 0)
+			ticks(4, P.GEAR)
+			assert(s.bells == bit and hands('guard').bells == 0 and last(1).bells == bit)
+			ticks(20) assert(last(2).bells == 0, 'he learns of a bell he cannot see')
+			put('thief', back.x, back.z, 0) put('guard', front.x + door.facing.x * 2, front.z + door.facing.z * 2, 0)
+			ticks(20) assert(last(2).bells == bit)
+			sent = {} ticks(1) ticks(2, 0, P.USE)
+			assert(heard('bell', 1) == 1 and heard('bell', 2) == 1, 'bells ' .. heard('bell', 1) .. ' ' .. heard('bell', 2))
+			ticks(60) sent = {} ticks(2, 0, P.USE) ticks(80) assert(heard('bell', 1) == 0, 'it rings as the door is shut')
+
+			-- The stronger lock locks the door, and takes twice as long to pick; he learns what it is by trying it.
+			put('guard', front.x, front.z, 0)
+			ticks(R.ticks(R.brace_time) + 4, P.ITEM)
+			assert(s.strong == bit and s.locks == bit and hands('guard').braces == 0 and last(1).own.locks == bit and last(2).strong == 0,
+				s.strong .. ' ' .. s.locks .. ' ' .. hands('guard').braces .. ' ' .. last(1).own.locks .. ' ' .. last(2).strong .. ' ' .. require('Scripts/Pvp/Doors').at(s.doors, 1) .. ' ' .. s.players.guard.working)
+			put('guard', 20, 12, 0)
+			ticks(2) ticks(2, 0, P.USE) ticks(3)
+			assert(last(2).strong == bit and last(2).own.locks == bit)
+			ticks(R.ticks(R.pick_time) + 5, 0, P.USE) assert(s.locks == bit, 'as quick as any lock')
+			ticks(R.ticks(R.brace_pick_time - R.pick_time), 0, P.USE) assert(s.locks == 0)
+
+			-- A water bomb bursts where it lands, and puts out what burns there.
+			match(3, true)
+			give('thief', { bombs = 2, flashes = 0 })
+			put('guard', 20, 12, 0)
+			local i, torch = nil, nil
+			for k, light in ipairs(d.world.light.list) do if light.kind == 'torch' and not i then i, torch = k, light end end
+			local flame = torch.source:get_position()
+			local open = nil
+			for k = 0, 15 do
+				local from = nav.closest_point(vec3(flame.x + 3 * math.sin(k * math.pi / 8), 0, flame.z + 3 * math.cos(k * math.pi / 8)), 0.5)
+				if from and not open and d.world:clear(from + vec3(0, 1.5, 0), flame, torch.entity) then open = from end
+			end
+			put('thief', open.x, open.z, math.deg(math.atan(open.x - flame.x, open.z - flame.z)))
+			sent = {} ticks(1) ticks(1, 0, P.ITEM)
+			assert(hands('thief').bombs == 1 and #s.flashes == 1 and s.flashes[1].water)
+			assert(d.world.light:lit(i))
+			ticks(R.ticks(R.bomb_lasts))
+			assert(#s.flashes == 0 and not d.world.light:lit(i) and s.players.guard.effects.blind_until == 0)
+			assert(heard('flash', 1) == 0)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}
@@ -3814,7 +3946,7 @@ TEST_SUITE("Net")
 					data.append(reinterpret_cast<const char*>(&sequence), 4); // little endian, as every machine we build for
 					data += '\x01';
 					data += static_cast<char>(1 | 16 | 32); // forward at a sprint
-					data.append(7, '\0'); // the buttons' other half, yaw, pitch, the moment seen
+					data.append(8, '\0'); // the buttons' other two thirds, yaw, pitch, the moment seen
 					cheat->Send(NetSession::ServerPeer, data, false);
 					sequence++;
 				}

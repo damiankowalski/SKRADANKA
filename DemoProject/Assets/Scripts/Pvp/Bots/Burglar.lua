@@ -19,6 +19,7 @@ local HURRY = 45           -- seconds left: time to leave with what he has
 local DIRECTIONS = 12
 local CLOSE_STEPS = 2.5    -- the level of a sound that makes him hide
 local QUIET = 240          -- ticks he goes softly after he last heard anything
+local CALM = 60            -- ticks without a sound before he bandages a wound
 local WAIT = 420           -- ticks he waits in the dark at most, and then does not hide again for as long
 local SHOT_NEAR, SHOT_FAR = 2.5, 11 -- metres: from there he shoots at a flame
 local AIMING = 150         -- ticks he tries
@@ -208,7 +209,7 @@ function Burglar.new(keys, snuffs, ambushes)
             if not there then return end
             flee_to = nil
         end
-        local sound = Keys.loudest(view)
+        local sound = Keys.loudest(view, keys)
         if sound and sound.name ~= "flash" then
             heard_at = view.tick
             if sound.level >= CLOSE_STEPS and not hide_at and view.tick > hide_again and not stunned then
@@ -225,6 +226,10 @@ function Burglar.new(keys, snuffs, ambushes)
             end
         end
         local softly = view.tick - heard_at < QUIET
+        if view.private.wounds > 0 and view.hands and (view.hands.bandages or 0) > 0 and not rival and view.tick - heard_at > CALM then
+            keys.held = { B = true }
+            return
+        end
         if not place or think_in <= 0 then
             local was = place
             place, hold = errand(view)

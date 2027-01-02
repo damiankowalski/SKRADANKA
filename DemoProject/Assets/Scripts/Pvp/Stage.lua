@@ -34,6 +34,10 @@ local SOUNDS = {
     splash = { { Noises.bursts.Water, 1.0 } },
     throw = { { "Audio/Bow.wav", 0.4 } },                              -- no swing of an arm yet
     flash = { { "Audio/Explosion.wav", 1.0 } },
+    bell = { { "Audio/Bell.wav", 1.0 } },
+    hang = { { "Audio/Click.wav", 0.8 } },                             -- no bell on a hook yet
+    brace = { { Noises.sounds.Unlock.clip, 1.0 }, { "Audio/Footstep_Metal.wav", 0.6 } },
+    bandage = { { "Audio/Footstep_Soft.wav", 0.8 } },                  -- no cloth yet
     reload = { { Noises.sounds.Reload.clip, 1.0 } },
     pick = { { Noises.sounds.Pick.clip, 0.8 } },
     key = { { Noises.sounds.Unlock.clip, 1.0 } },
@@ -49,7 +53,7 @@ for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material
 local function volume(level) return math.min(1, 2 ^ ((level - 8) / 2.2)) end
 local function low_pass(muffling) return muffling > 0.1 and 8000 * 2 ^ -muffling or 0 end
 
-function Stage.new(world) return setmetatable({ world = world, flights = {}, drops = {}, grenades = {}, glares = {}, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
+function Stage.new(world) return setmetatable({ world = world, flights = {}, drops = {}, grenades = {}, glares = {}, bells = {}, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
 
 local function clear(list)
     for _, entity in ipairs(list) do scene.destroy(entity) end
@@ -73,7 +77,7 @@ function Stage:event(event, client)
     if event.name == "layout" then return self:layout(client.loot) end
     if event.name == "splash" and event.position then return self:splash(event.position) end
     if event.bolt then self:fly(event.bolt, event.name == "shot") end
-    if event.grenade then return self:throw(event.grenade) end
+    if event.grenade then return self:throw(event.grenade, event.own) end
     if event.name == "flash" and event.position then return self:glare(event.position) end
     if event.name == "bolt" then return end
     if event.name == "blood" then
@@ -122,14 +126,16 @@ function Stage:fly(bolt, own)
     self.flights[#self.flights + 1] = { bolt = bolt, entity = entity, own = own, pending = 0 }
 end
 
--- A flash grenade on its way, and its light when it goes off, which the server tells of.
-function Stage:throw(flash)
+-- A flash grenade on its way, and its light when it goes off, which the server tells of; or a water bomb, which its thrower sees and
+-- hears burst without waiting for the server, as his bolts.
+function Stage:throw(flash, own)
     local entity = scene.create("Grenade")
     entity:set_scale(vec3(0.09))
     entity:add("Mesh", { Mesh = "builtin:sphere", CastShadows = false })
-    entity:add("Material", { BaseColor = { 0.25, 0.2, 0.15, 1 }, Roughness = 0.5, EmissiveColor = { 1, 0.5, 0.15 }, EmissiveIntensity = 2.2 })
+    entity:add("Material", flash.water and { BaseColor = { 0.35, 0.5, 0.65, 1 }, Roughness = 0.1 }
+        or { BaseColor = { 0.25, 0.2, 0.15, 1 }, Roughness = 0.5, EmissiveColor = { 1, 0.5, 0.15 }, EmissiveIntensity = 2.2 })
     entity:set_position(flash.at)
-    self.grenades[#self.grenades + 1] = { flash = flash, entity = entity, pending = 0 }
+    self.grenades[#self.grenades + 1] = { flash = flash, entity = entity, own = own, pending = 0 }
 end
 
 function Stage:glare(at)
@@ -149,6 +155,7 @@ function Stage:move_grenades(dt)
             done = Flash.step(one.flash)
         end
         if done then
+            if one.own and one.flash.water then self:own_splash(one.flash.at) end
             scene.destroy(one.entity)
             table.remove(self.grenades, k)
         else
@@ -179,6 +186,33 @@ function Stage:splash(at)
     end
 end
 
+-- His own water bursts: seen and heard at once.
+function Stage:own_splash(at)
+    self:splash(at)
+    local way = at - scene.find("Camera"):get_position()
+    self:play("splash", Rules.noise.splash - math.max(0, math.log(math.max(way:length(), 1)) * 0.8), way:normalized(), 0)
+end
+
+-- A bell on each door that he knows to have one: on the leaf's upper corner, to be seen from both sides.
+function Stage:show_bells(client)
+    local doors = self.world.doors
+    for i, door in ipairs(doors.list) do
+        local there = (client.snapshot.bells or 0) & 1 << (i - 1) ~= 0
+        local bell = self.bells[i]
+        if there and not bell then
+            bell = scene.create("Bell")
+            bell:set_scale(vec3(0.14))
+            bell:add("Mesh", { Mesh = "builtin:sphere" })
+            bell:add("Material", { BaseColor = { 0.8, 0.58, 0.22, 1 }, Metallic = 0.9, Roughness = 0.3 })
+            self.bells[i] = bell
+        elseif bell and not there then
+            scene.destroy(bell)
+            self.bells[i] = nil
+        end
+        if there then bell:set_position(door.hinge + (doors:tip(i, door.swing) - door.hinge) * 0.8 + vec3(0, 1.85, 0)) end
+    end
+end
+
 function Stage:move_bolts(dt)
     for k = #self.flights, 1, -1 do
         local flight = self.flights[k]
@@ -189,12 +223,7 @@ function Stage:move_bolts(dt)
             if burst then
                 scene.destroy(flight.entity)
                 table.remove(self.flights, k)
-                if flight.own then
-                    self:splash(burst)
-                    local ears = scene.find("Camera"):get_position()
-                    local way = burst - ears
-                    self:play("splash", Rules.noise.splash - math.max(0, math.log(math.max(way:length(), 1)) * 0.8), way:normalized(), 0)
-                end
+                if flight.own then self:own_splash(burst) end
                 flight = nil
             else
                 flight.entity:set_position(flight.bolt.at)
@@ -275,6 +304,7 @@ function Stage:update(client)
     self.moved_at = client.clock
     self:show_lights(client)
     self:show_loot(client)
+    self:show_bells(client)
     self:mark_blood(client)
     self.fresh = false
 end

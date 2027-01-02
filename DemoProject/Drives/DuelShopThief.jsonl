@@ -1,0 +1,35 @@
+# The shop as the thief (python3 Tools/Playtest/duel.py drive --with-shop --role thief): a ready set, all put back, his own choice,
+# which ends at a hundred coins; then he throws the water bomb. The other one (Bots/Dummy.lua) buys nothing and is ready at once.
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'choosing'", "seconds": 40, "message": "both are in"}
+{"press": "1"}
+{"press": "2"}
+{"press": "Enter"}
+{"until": "return client.snapshot.phase == 'shopping'", "seconds": 3, "message": "the shop is open"}
+{"press": "6"}
+{"frames": 2}
+{"expect": "return client.basket[1] == 2 and client.basket[4] == 2", "message": "a ready set"}
+{"press": "Backspace"}
+{"frames": 2}
+{"expect": "return #client.basket == 0", "message": "all put back"}
+{"press": "1"}
+{"press": "1"}
+{"press": "1"}
+{"press": "2"}
+{"press": "3"}
+{"press": "4"}
+{"press": "1"}
+{"frames": 2}
+{"expect": "local b = client.basket return b[1] == 3 and b[2] == 1 and b[3] == 1 and (b[4] or 0) == 1 or 'basket ' .. table.concat({ b[1], b[2], b[3], b[4] or 0 }, ' ')", "message": "a hundred coins and no more"}
+{"screenshot": "out/duel/drive/shop-thief-1.png"}
+{"press": "Enter"}
+{"until": "return client.snapshot.phase == 'playing'", "seconds": 3, "message": "both are ready: the round begins"}
+{"until": "return not client:is_frozen(client.seq)", "seconds": 5, "message": "the countdown ends"}
+{"expect": "local h = client.state.hands return h.bolts == 3 and h.bombs == 1 and h.bandages == 1 and h.flashes == 1", "message": "he has what he bought"}
+{"frames": 30}
+{"screenshot": "out/duel/drive/shop-thief-2.png"}
+{"press": "T"}
+{"frames": 10}
+{"expect": "return client.state.hands.bombs == 0", "message": "the water bomb is thrown"}
+{"screenshot": "out/duel/drive/shop-thief-3.png"}
+{"until": "return #scene.find('Duel'):script().stage.grenades == 0", "seconds": 5, "message": "it bursts"}
+{"expect": "return client:blinded() == 0", "message": "and blinds nobody"}

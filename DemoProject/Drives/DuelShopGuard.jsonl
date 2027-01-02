@@ -1,0 +1,31 @@
+# The shop as the guard (python3 Tools/Playtest/duel.py drive --with-shop --role guard): he buys a bell and a stronger lock, fits both to the
+# shut door he starts at, and the bell rings as he opens it.
+{"until": "client = scene.find('Duel'):script().client return client ~= nil and client.snapshot ~= nil and client.snapshot.phase == 'shopping'", "seconds": 40, "message": "both are in"}
+{"press": "1"}
+{"press": "1"}
+{"press": "2"}
+{"press": "3"}
+{"frames": 2}
+{"expect": "local b = client.basket return b[1] == 2 and b[2] == 1 and b[3] == 1", "message": "two bells, a lock and a helmet"}
+{"screenshot": "out/duel/drive/shop-guard-1.png"}
+{"press": "Enter"}
+{"until": "return client.snapshot.phase == 'playing' and not client:is_frozen(client.seq)", "seconds": 8, "message": "the round begins"}
+{"expect": "local h = client.state.hands return h.bells == 2 and h.braces == 1 and h.helmet == 1", "message": "he has what he bought"}
+{"expect": "door = client.world:door_for(client.state.position, client.state.doors) return door ~= nil", "message": "he stands at a door"}
+{"frames": 20}
+{"screenshot": "out/duel/drive/shop-guard-2.png"}
+{"hold": "B", "seconds": 1.0}
+{"frames": 20}
+{"expect": "return client.snapshot.bells == 0", "message": "let go of too soon: no bell"}
+{"hold": "B", "seconds": 1.7}
+{"frames": 20}
+{"expect": "return client.snapshot.bells == 1 << (door - 1) and client.state.hands.bells == 1", "message": "a bell hangs on the door"}
+{"hold": "T", "seconds": 2.2}
+{"frames": 20}
+{"expect": "return client.snapshot.strong == 1 << (door - 1) and client.state.locks & 1 << (door - 1) ~= 0", "message": "the stronger lock is fitted, and locked"}
+{"screenshot": "out/duel/drive/shop-guard-3.png"}
+{"expect": "rung = 0 local play = scene.find('Duel'):script().stage.play scene.find('Duel'):script().stage.play = function(self, name, ...) if name == 'bell' then rung = rung + 1 end return play(self, name, ...) end return true", "message": "listening"}
+{"press": "F"}
+{"until": "return rung == 1", "seconds": 3, "message": "his key opens it, and the bell rings"}
+{"frames": 30}
+{"screenshot": "out/duel/drive/shop-guard-4.png"}

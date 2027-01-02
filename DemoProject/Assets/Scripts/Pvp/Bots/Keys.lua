@@ -50,10 +50,14 @@ function Keys.guess(view, sound, usual)
     return Keys.floor(view.own.position + Keys.flat(sound.direction) * far)
 end
 
--- The clearest of the new sounds; nil: nothing.
-function Keys.loudest(view)
+-- The clearest of the new sounds, but for the bell of a door he himself has just opened; nil: nothing.
+local OWN_BELL = 60 -- ticks after he worked a door
+function Keys.loudest(view, keys)
     local best = nil
-    for _, sound in ipairs(view.heard) do if not best or sound.level > best.level then best = sound end end
+    for _, sound in ipairs(view.heard) do
+        local own = sound.name == "bell" and keys and view.tick - (keys.worked_at or -OWN_BELL) < OWN_BELL
+        if not own and (not best or sound.level > best.level) then best = sound end
+    end
     return best
 end
 
@@ -254,7 +258,7 @@ function Keys.new(seed)
         local function press(i)
             if keys.door_wait > 0 or view.world:door_first(position, view.role, view.knows) ~= i then return false end
             keys.press("F")
-            keys.door_wait = 25
+            keys.door_wait, keys.worked_at = 25, view.tick
             return true
         end
         for i, door in ipairs(doors.list) do

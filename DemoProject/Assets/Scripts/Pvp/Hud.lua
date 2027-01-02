@@ -8,6 +8,7 @@ local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
+local Shop = require("Scripts/Pvp/Shop")
 
 local Hud = {}
 
@@ -57,6 +58,40 @@ local function progress(part)
     ui.rect(ui.width() / 2 - w / 2, ui.height() / 2 + 72, w * part, 10, GOLD)
 end
 
+-- What he does with something he bought, or could do with it here (World:held_for).
+local GEAR = {
+    bandage = { Protocol.GEAR, "[hold B] bandage a wound", "Bandaging" }, bell = { Protocol.GEAR, "[hold B] hang a bell on the door", "Hanging the bell" },
+    brace = { Protocol.ITEM, "[hold T] fit the stronger lock", "Fitting the lock" },
+}
+local function gear_prompt(client, position)
+    local hands, know, key = client.state.hands, client:knows(client.state.doors), client.controls.source.key
+    if client.snapshot.working > 0 then
+        local held = (key("B") and Protocol.GEAR or 0) | (key("T") and Protocol.ITEM or 0)
+        local kind = held ~= 0 and client.world:held_for(position, client.role, held, know, hands)
+        if not kind then return nil end
+        progress(client.snapshot.working / 255)
+        return GEAR[kind][3]
+    end
+    local said = {}
+    for _, button in ipairs({ Protocol.GEAR, Protocol.ITEM }) do
+        local kind = client.world:held_for(position, client.role, button, know, hands)
+        if kind then said[#said + 1] = GEAR[kind][2] end
+    end
+    return said[1] and table.concat(said, "   ") or nil
+end
+
+-- What he still has of what he bought and no picture shows.
+local function draw_gear(client)
+    local hands, said = client.state.hands, {}
+    local function has(count, text) if (count or 0) > 0 then said[#said + 1] = string.format(text, count) end end
+    has(hands.bombs, "[T] water bomb: %d")
+    has(hands.bandages, "[B] bandage: %d")
+    has(hands.bells, "[B] bell: %d")
+    has(hands.braces, "[T] stronger lock: %d")
+    has(hands.helmet, "helmet")
+    for i, line in ipairs(said) do write(ui.width() - 20 - ui.text_width(line, 1.8), ui.height() - 90 - i * 24, line, 1.8, WHITE) end
+end
+
 -- What F does to a door here.
 local function door_prompt(client, position)
     local guard, working = client.role == "guard", client.snapshot.working
@@ -67,7 +102,7 @@ local function door_prompt(client, position)
     if not i then return nil end
     if Locks.known(know, i) then
         if guard then return "[F] unlock and open   [R] unlock" end
-        if working == 0 then return "Locked. [hold F] pick the lock" end
+        if working == 0 then return client.snapshot.strong & Locks.bit(i) ~= 0 and "Locked, with a stronger lock. [hold F] pick it" or "Locked. [hold F] pick the lock" end
         Lock.draw(Locks.anchor(client.world, i, position), Lock.PINS, working / 255, 0)
         return "Picking the lock"
     end
@@ -141,20 +176,22 @@ local function draw_thief(client, shown)
     elseif world:exit_for(position) then
         prompt = "[F] leave: the round ends"
     end
+    local gear = private.stashing == 0 and gear_prompt(client, position)
+    if gear and s.working > 0 then prompt = gear elseif gear then say(gear, GREY, ui.height() / 2 + 68, 2) end
     if prompt then say(prompt, GOLD, ui.height() / 2 + 40) end
 end
 
 -- The bolts he has left, a stroke each; the one on the crossbow fills as it is loaded.
 local BOLT, SPENT = { 0.55, 0.75, 0.95, 0.95 }, { 0.5, 0.5, 0.5, 0.35 }
 local function draw_flashes(client, x, y)
-    local most, left = Hands.full("thief").flashes, client.state.hands.flashes
+    local most, left = (client.kit or client.state.hands).flashes, client.state.hands.flashes
     ui.mark("flashes", x, y, most * 20, 14)
     for i = 1, most do ui.rect(x + (i - 1) * 20, y, 14, 14, i <= left and WHITE or SPENT) end
 end
 
 local function draw_bolts(client)
     local hands = client.state.hands
-    local x, y, most = ui.width() / 2 + LightGem.BRIGHT.width / 2 + 24, ui.height() - 48 - LightGem.BRIGHT.height / 2 - 17, Hands.full("thief").bolts
+    local x, y, most = ui.width() / 2 + LightGem.BRIGHT.width / 2 + 24, ui.height() - 48 - LightGem.BRIGHT.height / 2 - 17, (client.kit or hands).bolts
     draw_flashes(client, x + most * 12 + 16, y + 20)
     ui.mark("bolts", x, y, most * 12, 34)
     for i = 1, most do
@@ -200,6 +237,8 @@ local function draw_guard(client, shown)
     if s.lamp and s.lamp.fuel < 0.5 then
         for _, place in ipairs(client.world.fuel) do sign(place, "Oil", GREY, shown.position) end
     end
+    local gear = playing and gear_prompt(client, shown.position)
+    if gear and s.working > 0 then light = gear elseif gear then say(gear, GREY, ui.height() / 2 + 68, 2) end
     if light then say(light, GOLD, ui.height() / 2 + 40) end
     for _, stash in ipairs(client.world.stashes) do sign(stash, "Stash", GREY, shown.position) end
     if client.rival and not client.hidden and client.rival.pose ~= "dead" and client.snapshot.phase == "playing" then
@@ -227,6 +266,41 @@ local function draw_choice(client)
     local ready = Protocol.count(client.order, Protocol.TARGETS) == Rules.order_size
     say(ready and "Press [Enter] to begin" or "Press [1], [2] or [3] to mark two of them, then [Enter]", ready and GOLD or WHITE, h * 0.28 + 160)
     say("The round begins by itself in " .. left, GREY, h * 0.28 + 196, 1.8)
+end
+
+-- The shop: what there is, what he has in his basket, and the two ready sets.
+local function draw_shop(client)
+    local w, h, role, basket = ui.width(), ui.height(), client.role, client.basket
+    local left, width = math.max(20, w / 2 - 430), math.min(860, w - 40)
+    local y = h * 0.2
+    ui.rect(left, y - 20, width, 440, { 0, 0, 0, 0.75 })
+    local x, coins = left + 24, Rules.coins - Shop.cost(role, basket)
+    write(x, y, "You are the " .. role .. ". What do you take with you?", 2.6, WHITE)
+    write(x, y + 34, string.format("%d of %d coins left. Nothing is kept for the next round", coins, Rules.coins), 1.8, GOLD)
+    if role == "thief" then
+        local names = {}
+        for i = 1, Protocol.TARGETS do if client.snapshot.private.order & 1 << (i - 1) ~= 0 then names[#names + 1] = target_name(client.world, i) end end
+        write(x, y + 60, "You are to steal " .. table.concat(names, " and "), 1.8, WHITE)
+    end
+    for i, item in ipairs(Shop.ITEMS[role]) do
+        local line, count = y + 64 + i * 40, basket[i] or 0
+        local color = count > 0 and GOLD or Shop.add(role, basket, i) and WHITE or GREY
+        write(x, line, string.format("[%d]  %s", i, item.name), 2.1, color)
+        write(x + 230, line, tostring(item.cost), 2.1, color)
+        write(x + 290, line, "x " .. count, 2.1, color)
+        write(x + 360, line + 3, item.text, 1.6, GREY)
+    end
+    for i, set in ipairs(Shop.SETS[role]) do
+        local parts = {}
+        for k, item in ipairs(Shop.ITEMS[role]) do if set.basket[k] > 0 then parts[#parts + 1] = set.basket[k] .. " x " .. item.name:lower() end end
+        write(x, y + 244 + i * 30, string.format("[%d]  %s: %s", Shop.MOST_ITEMS + i, set.name, table.concat(parts, ", ")), 1.8, WHITE)
+    end
+    local time = clock(client.snapshot.time_left)
+    if client.ready then
+        write(x, y + 356, "Ready. The round begins when the other one is too, in " .. time .. " at the latest", 1.9, GOLD)
+    else
+        write(x, y + 356, "[Enter] ready   [Backspace] put all back   The round begins by itself in " .. time, 1.9, GOLD)
+    end
 end
 
 -- Nobody was asked what to steal: what it is, large, while the round is young.
@@ -314,6 +388,8 @@ function Hud.draw(client, shown)
         draw_waiting(client)
     elseif s.phase == "choosing" then
         draw_choice(client)
+    elseif s.phase == "shopping" then
+        draw_shop(client)
     elseif s.phase == "over" then
         say("The round is over", GOLD, h * 0.3, 4)
         say("The scores are shown after the last round", GREY, h * 0.3 + 46)
@@ -334,6 +410,7 @@ function Hud.draw(client, shown)
     end
     if client.glow and s.phase == "playing" then LightGem.draw(client.glow, w / 2, h - 48 - LightGem.BRIGHT.height / 2, LightGem.BRIGHT) end
     if client.role == "thief" and s.phase == "playing" and client.state.hands then draw_bolts(client) end
+    if s.phase == "playing" and not asleep and client.state.hands then draw_gear(client) end
     local beside = w / 2 + (client.role == "thief" and 200 or 96) -- of the thief's gauge and what he has in his hands
     if Move.is_crouched(shown) then write(beside, h - 80, "crouching", 2, GREY) end
     if math.abs(shown.lean) > 0.02 then write(beside, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end

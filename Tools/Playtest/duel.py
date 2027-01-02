@@ -47,6 +47,7 @@ SAME = 0.001        # metres: closer than this, client and server agree
 # Where they start in a drive, "x z yaw", so that a drive has little to walk.
 DRIVE_PLACES = {"lab": {"guard": ",locks=6,spawn_guard=-3.5 4 0", "thief": ",locks=6,spawn_thief=10.5 14.5 0,spawn_guard=14 0 90"},
                 "house": {"thief": ",locks=0,spawn_thief=8 -19 180,spawn_guard=40 25 90"}}
+SHOP_PLACES = {"guard": ",locks=0,spawn_guard=4.3 -4.1 0,spawn_thief=-19 12 0", "thief": ",locks=0,spawn_thief=3.0 3.6 70,spawn_guard=19 -10 180"} # --with-shop, on the first map
 DRIVE_TIME = 180    # seconds a drive may take
 STARTUP_TIME = 60   # seconds a match may take on top of its round before it is given up
 
@@ -89,6 +90,8 @@ def line_options(args, seed):
 
 def server_command(args, port, matches, seed=1, values=""):
     rewind = "" if args.rewind else ",blow_rewind=0"
+    if args.shop:
+        rewind += ",shop=1"
     if not args.timed:
         rewind += ",timed=0,choose=1" if args.choose else ",timed=0"
     return base_command(args) + ["--headless", "--no-render", "--server", str(port), "--seed", str(seed),
@@ -464,8 +467,8 @@ def drive(args):
     folder = Path(args.out) if args.out else ROOT / "out" / "duel" / "drive"
     folder.mkdir(parents=True, exist_ok=True)
     port, other = free_port(), ROLES[1 - ROLES.index(args.role)]
-    script = ROOT / "DemoProject" / "Drives" / f"Duel{'House' if args.map == 'house' else ''}{args.role.capitalize()}.jsonl"
-    places = DRIVE_PLACES[args.map].get(args.role)
+    script = ROOT / "DemoProject" / "Drives" / f"Duel{'Shop' if args.with_shop else 'House' if args.map == 'house' else ''}{args.role.capitalize()}.jsonl"
+    places = SHOP_PLACES.get(args.role) if args.with_shop else DRIVE_PLACES[args.map].get(args.role)
     if places is None:
         print(f"there is no drive for the {args.role} on that map")
         return 1
@@ -477,6 +480,7 @@ def drive(args):
             processes.append(subprocess.Popen(command, stdout=output, stderr=output, cwd=ROOT))
         return processes[-1], log
 
+    args.shop = args.shop and args.with_shop
     args.timed = True  # the drives try the countdown too
     try:
         server, log = start("server", server_command(args, port, 0, values=f",choose_time=60{places}"))
@@ -515,6 +519,7 @@ def main():
     line.add_argument("--timed", action="store_true",
                       help="as in a match online: 20 s at most to choose what to steal, 3 s of countdown, 6 s between rounds (else chance draws them and nobody waits)")
     line.add_argument("--choose", action="store_true", help="the thief chooses what to steal, within 20 s (else chance draws it)")
+    line.add_argument("--no-shop", dest="shop", action="store_false", help="nobody buys anything before a round: both start with a fixed kit")
     line.add_argument("--round-time", type=float, default=480, help="seconds a round lasts at most")
     line.add_argument("--set", default="", help="values of the match for the server and the bots, a=1,b=2: lamp=0 (the guard has none), bolts=0, locks=0 (none at first), "
                                                 "bot_guard=camp, bot_guard=lock, bot_thief=snuff (Scripts/Pvp/Bots/Player.lua)")
@@ -533,6 +538,7 @@ def main():
     match.add_argument("--out", help="output folder (default out/duel/<date-time>)")
     driven = commands.add_parser("drive", parents=[line], help="a player's window played from a script (DemoProject/Drives)")
     driven.add_argument("--role", choices=ROLES, default="thief")
+    driven.add_argument("--with-shop", action="store_true", help="the script buys something first")
     driven.add_argument("--headless", action="store_true", help="without a window or pictures (CTest)")
     driven.add_argument("--out", help="folder for the logs (default out/duel/drive)")
     again = commands.add_parser("report", help="write a series' report again")

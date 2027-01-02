@@ -17,6 +17,7 @@ function Dummy.new(seed)
         if waited == THINKS then
             for _, key in ipairs({ "1", "2", "Enter" }) do keys.press(key) end
         end
+        if view.phase == "shopping" and not view.ready then keys.press("Enter") end -- he buys nothing
         if view.phase ~= "playing" or view.frozen or view.role == "guard" then
             keys.path = nil
             return keys.stand()

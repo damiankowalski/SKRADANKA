@@ -7,6 +7,7 @@
 -- again, lights when it is out, and fills in time. Less: he does not reason from what he heard.
 local Doors = require("Scripts/Pvp/Doors")
 local Keys = require("Scripts/Pvp/Bots/Keys")
+local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
 
 local Patrol = {}
@@ -14,20 +15,21 @@ local Patrol = {}
 local SIGHT = 50           -- degrees either side
 local NEAR = 2.5           -- metres: this close he notices him in any direction (the camera shows what is beside him)
 local MEMORY = 240         -- ticks he looks for him after losing sight
-local USUAL = { smash = 9, hit = 8, stash = 3, switch = 2, douse = 1, take = 1, doorOpen = 3, doorShut = 4, pick = 3, locked = 2, key = 3, flash = 9.5, throw = 2 } -- how loud things are; a step about 4
+local USUAL = { smash = 9, hit = 8, stash = 3, switch = 2, douse = 1, take = 1, doorOpen = 3, doorShut = 4, pick = 3, locked = 2, key = 3, flash = 9.5, throw = 2, bell = 8, bandage = 1.5 } -- how loud things are; a step about 4
 local CURIOUS = 360        -- ticks he spends on a sound, at most
 local DARK_NEAR = 9        -- metres: a dark torch this close is worth the way
 local SET_DOWN = 3.2       -- metres: this close he wants his sword
 local FETCH = 14           -- metres: his lamp stands no farther, or what he hears comes first
 local FILL = 0.3           -- of the oil: then he goes for more
 local CAMP = 2.2           -- metres from the target he stays by, when that is his tactic
+local BRACE_NEAR = 12      -- metres from a target: there he fits his stronger locks
 local STRIKE_AT = 1.05     -- metres on his own screen: a bit inside the reach, since the thief is moving
 
 -- camps: he stays by one target (Player.lua).
 function Patrol.new(keys, camps)
     local places, at, last_seen, seen_tick, reaction = nil, 0, nil, nil, nil
     local noise, noise_until, blood, doors, trying, left = nil, 0, nil, nil, nil, {}
-    local wait, stuck = 0, nil
+    local wait, stuck, fitting, fitting_again = 0, nil, nil, nil
     -- What his lamp needs now; true when he is at it.
     local function tend(view, position)
         local lamp, hands = view.knows.lamp, view.hands
@@ -73,6 +75,7 @@ function Patrol.new(keys, camps)
         wait = wait - 1
         if view.phase ~= "playing" or view.frozen or view.asleep then
             keys.path, last_seen, reaction, noise, blood, doors, trying, left = nil, nil, nil, nil, nil, nil, nil, {}
+            fitting, fitting_again = nil, nil
             return keys.stand()
         end
         if view.blind then -- he dares no step, and then goes on where he had seen him last
@@ -120,7 +123,7 @@ function Patrol.new(keys, camps)
             if keys.walk(view, Keys.floor(last_seen), true) or view.tick - seen_tick > MEMORY then last_seen, keys.path = nil, nil end
             return
         end
-        local sound = Keys.loudest(view)
+        local sound = Keys.loudest(view, keys)
         if sound then
             noise, noise_until = Keys.guess(view, sound, USUAL[sound.name] or 4), view.tick + CURIOUS
             keys.path = nil
@@ -161,6 +164,21 @@ function Patrol.new(keys, camps)
             return
         end
         trying = nil
+        -- A bell or a stronger lock for the shut door he stands at; the lock only near a target.
+        local hands = view.hands
+        if hands and (hands.bells or 0) + (hands.braces or 0) > 0 and view.tick > (fitting_again or 0) and not keys.to_lock then
+            local near = false
+            for _, target in ipairs(view.world.targets) do near = near or target.position:distance(position) < BRACE_NEAR end
+            local kind = near and view.world:held_for(position, "guard", Protocol.ITEM, view.knows, hands) and "T"
+                or view.world:held_for(position, "guard", Protocol.GEAR, view.knows, hands) and "B"
+            fitting = kind and (fitting or view.tick) or nil
+            if kind and view.tick - fitting < 240 then
+                keys.held = { [kind] = true }
+                return
+            elseif kind then
+                fitting, fitting_again = nil, view.tick + 600
+            end
+        end
         if camps and view.own.position:distance(places[at]) < 0.6 and view.tick % 240 < 200 then return keys.stand() end -- turns about now and then
         if keys.walk(view, places[at], false) then at, keys.path = at % #places + 1, nil end
     end

@@ -54,9 +54,12 @@ function Locks.anchor(world, i, position)
     return Lock.anchor(door.lock, door.leaf, Lock.side(door.leaf, position))
 end
 
--- After how many ticks of picking a pin is set; the last one opens it.
-function Locks.pin_set(ticks)
-    local all = Rules.ticks(Rules.pick_time)
+-- For how long door i's lock is picked; strong: the mask of the stronger ones.
+function Locks.pick_time(strong, i) return (strong or 0) & Locks.bit(i) ~= 0 and Rules.brace_pick_time or Rules.pick_time end
+
+-- After how many ticks of picking a pin is set; the last one opens it. time: pick_time's.
+function Locks.pin_set(ticks, time)
+    local all = Rules.ticks(time or Rules.pick_time)
     return ticks < all and ticks * Lock.PINS // all > (ticks - 1) * Lock.PINS // all
 end
 

@@ -238,6 +238,13 @@ if(Python3_Interpreter_FOUND)
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
         set_tests_properties(Scene.DuelDrive.${role} PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
     endforeach()
+    foreach(role guard thief)
+        add_test(NAME Scene.DuelDrive.shop.${role}
+            COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" drive --with-shop --role ${role} --headless
+                    --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelDriveShop"
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+        set_tests_properties(Scene.DuelDrive.shop.${role} PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    endforeach()
     add_test(NAME Scene.DuelDrive.house
         COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" drive --map house --role thief --headless
                 --runtime $<TARGET_FILE:PenumbraRuntime> --out "${CMAKE_BINARY_DIR}/DuelDriveHouse"

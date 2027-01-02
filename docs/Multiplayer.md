@@ -18,6 +18,7 @@ python3 Tools/Playtest/duel.py match --seeds 10      # bots against bots without
 
 `duel.py drive --role thief|guard` plays that player's window from a script (`DemoProject/Drives/Duel<Role>.jsonl`), checks
 what happens and saves pictures to `out/duel/drive/`; CTest runs both without a window (`Scene.DuelDrive.*`).
+`--with-shop` plays the two that begin in the shop (`DuelShop<Role>.jsonl`).
 
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
 trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way.
@@ -27,7 +28,7 @@ trip (there and back, not one way), up to so many more each way, percent of data
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the guard: left mouse also sets his lamp down, F takes it up,
-F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, G throws the flash grenade, right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
+F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, G throws the flash grenade, T a water bomb, B held bandages a wound (the guard: B held hangs a bell on a shut door, T held fits a stronger lock; "The shop"), right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
 for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
@@ -59,13 +60,22 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
 
 * **A match** is two rounds with the roles swapped. The thief first chooses two of the three main targets (20 s, then chance
   chooses **(t)**); both stand for 3 s **(t)**; then he has 8 minutes. A round ends when he dies, leaves by an exit, or the time is up.
-  In test play nobody waits (the owner, 2026-12-31): chance draws the two targets, the screen names them, and both play at once, in both
+  In test play nobody waits (the owner, 2026-12-31): chance draws the two targets, the screen names them, and both play at once (once both have bought, "The shop"), in both
   rounds; the result stays for 2 s. `duel.py` starts its servers so; `--choose` lets the thief choose, within the 20 s, and `--timed` gives
   all the waits back (`choose` and `timed` on the server, `timed` on unless told otherwise: for matches online).
+* **The shop** (`Shop.lua`; numbers in `Rules.lua` and there, all **(t)**). Before each round both buy for 100 coins; what is left is lost, nothing is kept, and neither is
+  told what the other one has. It ends as soon as both press Enter (the bots at once) and after 45 s at most; who chose nothing by then gets the first ready set. Number keys take a thing,
+  5 and 6 a ready set, Backspace puts all back. `--no-shop` leaves it out: then the thief has four bolts and one flash grenade, the guard nothing. The thief knows his targets when he buys.
+  * Thief: **water bolt** 10; **water bomb** 20 (T: thrown like the grenade, bursts on what it meets, and puts out every flame within 2 m, the guard's lamp too); **bandage** 20, two at
+    most (B held for 4 s, standing: one wound less, no more blood, and under two wounds his speed again); **flash grenade** 30.
+  * Guard: **bell** 15 (B held for 1.5 s at a shut door: it rings, 8 of 10, whenever anybody opens that door, himself too; seen from both sides, within 6 m); **stronger lock** 25 (T held
+    for 2 s at a shut door: locks it, and takes 8 s to pick instead of 4; the thief learns what it is by trying it); **helmet** 40, one (the first blow from behind rings on it and does nothing).
+  * Free and always theirs: sword, keys, flint and oil lamp; blackjack, pick and crossbow.
+  * Not in it: taking a bell off a door, a bell in an open archway, a helmet to be seen on the guard's head, sounds of their own for the bell's hook and the bandage.
 * **The sword** (guard, left mouse): 1.2 m, within 60 degrees of where he looks **(t)**, nothing solid between. A touch does
   nothing. The first wound: a cry, the blade, 20 s of bleeding. The second: the same, and the thief is 15% slower to the end of the
   round. The third kills him. After a hit the guard stands for 1 s and the thief cannot be wounded. A miss is heard and halves
-  **(t)** the guard's speed for 1 s. A second between blows **(t)**. Wounds do not heal, the marks (one a metre **(t)**) stay.
+  **(t)** the guard's speed for 1 s. A second between blows **(t)**. Wounds heal only with a bandage, the marks (one a metre **(t)**) stay.
 * **The blackjack** (thief, left mouse): 1.2 m **(t)**, within 60 degrees of where he looks **(t)**, from outside the 120 degrees in
   front of the guard: stunned for 8 s, he sees, hears and does nothing, then is proof against it for 10 s. From the front it does
   nothing and the thief goes at 40% **(t)** for 1 s. A second between blows **(t)**, no limit on uses.
@@ -82,13 +92,13 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   still, F held (3), at one of three kegs with a lantern on them: kitchen, guardroom and entry, none within 8 m of a target **(t)**. In the last 15 s it
   dims and flickers. Only the guard sees how much is left, as a bar of oil; under half, signs show him the kegs **(t)**. Its light is the server's: it shows the thief, feeds
   his gauge and gives the guard away. The thief puts out a standing lamp with F held for 2 s, never one in a hand. The guard learns of it when he sees it.
-* **The flash grenade** (thief; `Flash.lua`, all **(t)**): G throws it the way he looks, one a round until there is a shop (`flashes`). It bounces off what it
+* **The flash grenade** (thief; `Flash.lua`, all **(t)**): G throws it the way he looks, as many as he bought, or one a round without the shop (`flashes`). It bounces off what it
   meets and goes off after 1 s. Whoever is within 12 m of it with a clear line to it, no wall, shut door or furniture between, and has it within 60 degrees of
   where he looks sees only white for 2 s and has his picture back after 3, the thief himself too; turned away he has 0.6 s of glare. Sound goes on, and it is
   heard over much of the house (9.5). The server decides, and sends one who sees nothing neither the rival nor any change of a light, a door or a lamp. Nobody is told whether the other one
   is blind. The guard sees it coming when it is before him and can turn away.
 * **The crossbow** (thief; `Bolt.lua`): right mouse holds it up, and then he walks at most and has no blackjack; left mouse shoots. Water bolts only, no weapon of his wounds.
-  Four a round until there is a shop, 2.5 s between two, 32 m/s and a slight fall as in the game for one; spent is spent. The water puts out flames within 0.6 m **(t)**: torches,
+  As many as he bought, or four a round without the shop, 2.5 s between two, 32 m/s and a slight fall as in the game for one; spent is spent. The water puts out flames within 0.6 m **(t)**: torches,
   hearths, candles. Not electric lamps, and not the chandelier: it is one light, and the guard could never light it again **(t)**. On the guard it is a wet splash and nothing
   else, but it puts his lamp out, in his hand or standing (`bolt_lamp`, a proposal behind one switch). Shot 3, splash 3.5, loading 1 **(t)**. The server decides the flight; the shooter sees his bolt at once.
 * **The gauge** (thief): a coil in a glass bulb in a brass case, dim red in the half-dark, then orange, then yellow-white, and the light fills the
@@ -209,6 +219,8 @@ report: goes to single player: yes, no, or to be decided.
 | Where a shot is aimed from, `ShoulderCamera.aim` | `Shared/ShoulderCamera.lua` | shared (the camera used it already) |
 | The guard's lamp that burns oil and takes a hand; kegs of oil | `Pvp/Hands.lua`, `Pvp/Lamp.lua` | **to be decided** (its guards' lanterns never run out) |
 | The thief's four water bolts and a walk while aiming | `Pvp/Hands.lua`, `Pvp/Bolt.lua` | duel only (it has its own crossbow and shop) |
+| A shop before each round, 100 coins | `Pvp/Shop.lua` | duel only (it has its own, between missions, with its own things) |
+| Bells on doors, stronger locks, a guard's helmet, the thief's bandage and thrown water bomb | `Pvp/Server.lua`, `Shop.lua` | **to be decided**, one by one |
 | The flash grenade | `Pvp/Flash.lua`, `Hands.lua` | **to be decided** (it has none; its guards would need to be blinded by it) |
 | Where a door's lock is picked, the bar that stands there, six pins | `Shared/Lock.lua` | shared |
 | Picking by holding F for four seconds | `Pvp/Locks.lua` | duel only (it has six letters to press; **to be decided** whether the duel gets them) |
@@ -380,6 +392,8 @@ snapshots.
   With the crossbow: the thief shoots the flame beside what he is after when he has a line of 2.5 to 11 m, and from the dark the guard's lamp, at most every 7 s; a standing lamp near his way he puts out by hand.
 * With the locks: the guard unlocks what is in his way and locks it again behind him, and leaves the others as they are. The thief picks a lock on his way, unless he knows another
   that is at most 15 m longer or somebody is after him: then he goes round.
+* In the shop each takes one of the two ready sets by chance, or always the same (`bot_guard_buys=1`, `bot_thief_buys=2`). The guard hangs his bells on the shut doors he comes by and keeps the stronger lock
+  for one near a target; the thief bandages himself when he has heard nothing for a second. He throws no water bombs.
 * Three tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, `bot_guard=lock`, a guard who locks every door he passes, and `bot_thief=snuff`, a thief who
   first puts out every flame he can get at.
 * Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard

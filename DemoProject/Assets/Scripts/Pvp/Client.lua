@@ -13,6 +13,7 @@ local Locks = require("Scripts/Pvp/Locks")
 local Move = require("Scripts/Pvp/Move")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
+local Shop = require("Scripts/Pvp/Shop")
 
 local Client = {}
 Client.__index = Client
@@ -36,7 +37,7 @@ function Client.new(world, source, wanted_role)
         world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0, lost = 0,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
-        order = 0, heard = {}, blood = nil, events = {}, coming = {}, loot = nil, loot_round = nil, result = nil, seat = nil,
+        order = 0, heard = {}, blood = nil, events = {}, coming = {}, loot = nil, loot_round = nil, result = nil, seat = nil, basket = {}, ready = false, kit = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
 end
@@ -54,7 +55,7 @@ function Client:how(seq, state, input)
     local s = self.snapshot
     local tick, frozen = s.tick + (seq - s.ack), self:is_frozen(seq)
     local busy = s.phase == "playing" and not frozen and state.grounded ~= false and tick >= s.effects.stun_until
-        and input.buttons & (Protocol.USE | Protocol.LAMP) ~= 0
+        and input.buttons & (Protocol.USE | Protocol.LAMP | Protocol.ITEM | Protocol.GEAR) ~= 0
         and self.world:held_for(state.position, self.role, state.spent and input.buttons & ~Protocol.USE or input.buttons,
             self:knows(state.doors, state.hands, state.locks), state.hands) ~= nil
     return Move.how(tick, s.effects, frozen, busy or state.turn ~= nil or Hands.busy(state))
@@ -69,7 +70,7 @@ function Client:knows(doors, hands, locks)
     elseif s.lamp then
         lamp = { at = hands.at, lit = s.lamp.level > 0, fuel = s.lamp.fuel }
     end
-    return { doors = doors, locks = locks or self.state.locks, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {}, lamp = lamp }
+    return { doors = doors, locks = locks or self.state.locks, bells = s.bells, strong = s.strong, lights = s.lights, broken = s.broken, gone = s.gone, private = s.private, loot = self.loot_round == s.round and self.loot or {}, lamp = lamp }
 end
 
 -- The state after an input's turn: the doors first, his hand on one among them, then what his hands hold, then he himself (as
@@ -81,7 +82,7 @@ function Client:advance(seq, state, input)
     local before = last and last.input.buttons or 0
     local pressed = { use = use and before & Protocol.USE == 0, strike = input.buttons & ~before & Protocol.STRIKE ~= 0,
         lamp = input.buttons & ~before & Protocol.LAMP ~= 0,
-        key = input.buttons & ~before & Protocol.KEY ~= 0 }
+        key = input.buttons & ~before & Protocol.KEY ~= 0, item = input.buttons & ~before & Protocol.ITEM ~= 0 }
     local held = { position = state.position, height = state.height, lean = state.lean, yaw = state.yaw, grounded = state.grounded, spent = use and state.spent }
     local doors, did, locks, turn = state.doors, nil, state.locks or 0, nil
     local free = s.phase == "playing" and not self:is_frozen(seq) and state.grounded ~= false and s.tick + (seq - s.ack) >= s.effects.stun_until
@@ -153,6 +154,20 @@ function Client:choose_keys()
     end
 end
 
+-- The shop: a number takes one more of a thing, 5 and 6 a ready set, Backspace puts all back, Enter ends it. The server is told of every
+-- change, so that it has what he chose when the time is up.
+function Client:shop_keys()
+    if self.snapshot.phase ~= "shopping" or self.ready then return end
+    local pressed, basket = self.controls.source.key_pressed, self.basket
+    local function key(name) return pressed(name) or pressed("Keypad" .. name) end
+    for i = 1, #Shop.ITEMS[self.role] do if key(tostring(i)) then basket = Shop.add(self.role, basket, i) or basket end end
+    for i, set in ipairs(Shop.SETS[self.role]) do if key(tostring(Shop.MOST_ITEMS + i)) then basket = set.basket end end
+    if pressed("Backspace") then basket = {} end
+    self.ready = pressed("Enter") or pressed("KeypadEnter")
+    if basket ~= self.basket or self.ready then net.send(SERVER, Protocol.shop(basket, self.ready), true) end
+    self.basket = basket
+end
+
 -- His view after this frame's way of the mouse: the same reckoning as Player:update_look. Without his senses it stays.
 function Client:look()
     local dx, dy = self.controls.source.mouse_delta()
@@ -176,9 +191,9 @@ function Client:step()
     self.previous = state
     local did = nil
     self.state, did = self:advance(self.seq, state, input)
-    if did == "threw" then
-        self.events[#self.events + 1] = { name = "threw", grenade = Flash.start(self.world.entities[self.role], { position = state.position, height = state.height,
-            lean = state.lean, yaw = input.yaw, pitch = input.pitch }) }
+    if did == "threw" or did == "bombed" then
+        self.events[#self.events + 1] = { name = did, own = true, grenade = Flash.start(self.world.entities[self.role], { position = state.position, height = state.height,
+            lean = state.lean, yaw = input.yaw, pitch = input.pitch }, did == "bombed") }
     elseif did == "doorOpen" or did == "shot" then
         self.events[#self.events + 1] = { name = did, level = did == "shot" and Rules.noise.shot or Doors.OPEN_NOISE, direction = vec3(0, 0, 0), muffling = 0,
             bolt = did == "shot" and Bolt.start(self.world.entities[self.role], { position = state.position, height = state.height, lean = state.lean,
@@ -302,6 +317,8 @@ function Client:on_snapshot(s)
     self:reconcile(s)
     self.newest_snapshot = s
     if s.phase == "choosing" and (not last or last.phase ~= "choosing") then self.order = 0 end
+    if s.phase == "shopping" and (not last or last.phase ~= "shopping") then self.basket, self.ready = {}, false end
+    if s.phase == "playing" and (not last or last.phase ~= "playing" or last.round ~= s.round) then self.kit = s.own.hands end -- what he begins with
     if not last or last.phase ~= s.phase or last.round ~= s.round then self.phase_since = self.clock end
 
     local arrived = s.tick * Rules.TICK - self.clock
@@ -430,7 +447,7 @@ function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, doors = self.state.doors, knows = self:knows(self.state.doors), rival = not self.hidden and self.rival or nil, phase = s.phase,
         frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), blind = self:blinded() >= 1, pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
-        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, hands = self.state.hands, lamp = self.role == "thief" and self.rival_lamp or nil, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
+        private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, hands = self.state.hands, lamp = self.role == "thief" and self.rival_lamp or nil, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order, ready = self.ready }
 end
 
 -- lost: seconds that passed beside dt, in a frame too long to be played. The server has gone on without him, so he does not
@@ -444,6 +461,7 @@ function Client:update(dt, lost)
     self.controls:frame()
     if not self.controls.source.think then self:look() end
     self:choose_keys()
+    self:shop_keys()
     self:interpolate_rival()
     self:hear_steps()
     self.pending = self.pending + dt * self.rate

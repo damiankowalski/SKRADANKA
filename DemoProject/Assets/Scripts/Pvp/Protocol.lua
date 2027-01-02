@@ -1,7 +1,7 @@
 -- What the duel's two ends say to each other (docs/Multiplayer.md). Everything that arrives is a stranger's until it has
 -- been through decode_*: those return nil for whatever is not exactly a message we know, and never raise an error.
 --
--- Client to server: hello (the role it wants first), choose (the thief's order) and inputs (keys, view angles
+-- Client to server: hello (the role it wants first), choose (the thief's order), shop (what he buys) and inputs (keys, view angles
 -- and which moment of the rival was on the screen; never a position).
 -- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (marks on the ground), sounds, and the
 -- match's result, which is sent once the last round is over and not before.
@@ -10,7 +10,7 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 17, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 18, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -18,14 +18,14 @@ Protocol.DOORS = nil -- as many as the map has (Protocol.for_map)
 
 Protocol.ROLES = { "guard", "thief" } -- on the wire: 1, 2 (0: any)
 Protocol.OTHER = { guard = "thief", thief = "guard" }
-Protocol.PHASES = { "waiting", "choosing", "playing", "over", "final" }
+Protocol.PHASES = { "waiting", "choosing", "shopping", "playing", "over", "final" }
 Protocol.POSES = { "normal", "stunned", "dead", "stashing" }
 Protocol.ENDS = { "killed", "escaped", "time" }
 Protocol.EVENTS = { "blood", "splash", "flash" } -- what is seen, and where: on the ground, a bolt's water, a grenade that goes off
 -- What is heard: how things sound, never where they are. A footstep is "step" and its floor.
 Protocol.SOUNDS = { "miss", "hit", "stun", "blocked", "douse", "light", "switch", "smash", "take", "stash", "doorOpen", "doorShut",
     "lampDown", "lampUp", "lampOut", "flint", "pour", "shot", "splash", "reload",
-    "pick", "key", "keyLoose", "locked", "throw", "flash",
+    "pick", "key", "keyLoose", "locked", "throw", "flash", "bandage", "bell", "brace", "hang",
     "stepStone", "stepCarpet", "stepGrass", "stepMoss", "stepWood", "stepGravel", "stepMetal" }
 Protocol.REFUSALS = { "version", "taken" }
 
@@ -34,29 +34,31 @@ Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
 Protocol.RUN, Protocol.SPRINT, Protocol.CROUCH, Protocol.STRIKE, Protocol.USE = 16, 32, 64, 128, 256
 Protocol.LEAN_LEFT, Protocol.LEAN_RIGHT, Protocol.JUMP = 512, 1024, 2048
 Protocol.AIM, Protocol.LAMP, Protocol.KEY = 4096, 8192, 16384 -- the thief's crossbow up; the guard's lamp put out or lit, the thief's grenade thrown; the guard's key turned
+Protocol.ITEM, Protocol.GEAR = 32768, 65536 -- T: the thief throws a water bomb, held: the guard fits a stronger lock; B held: the thief's bandage, the guard's bell
 
-local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, SOUND, BOLT, GRENADE = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
-local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "sound", "bolt", "grenade" }
+local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, SOUND, BOLT, GRENADE, SHOP = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "sound", "bolt", "grenade", "shop" }
 local HELLO_FORMAT = "<BI2B"
 local CHOOSE_FORMAT = "<BB"               -- the ordered targets, a bit each
-local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I2I2i2I2"
+local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I3I2i2I2"
 local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (why)
 -- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot),
 -- the lights that burn and those smashed as far as he knows (a bit each), how far he is with a torch (0-255) |
--- how the doors stand as far as he knows (Doors.lua), and which he knows to be locked (a bit each) |
+-- how the doors stand as far as he knows (Doors.lua), and which he knows to be locked, to have a bell and a stronger lock (a bit each) |
 -- ack, margin, x y z, fall speed, height, lean, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
 -- to %, pace %, without senses until, blinded until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows | the guard's lamp as far as he knows: flags (1: he knows of it, 2: it is in the guard's hand, 4: the
 -- rival sets it down or holds a crossbow up, 8: G is still held), where its foot stands or, in a hand, its flame, and how brightly it burns
 local SNAPSHOT_FORMAT = nil
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
--- how far he is with the stash (0-255), his bolts, ticks until the crossbow is loaded, and his flash grenades.
-local PRIVATE_FORMAT = "<BBBBBBI2BBBB"
+-- how far he is with the stash (0-255), his bolts, ticks until the crossbow is loaded, his flash grenades, water bombs and bandages.
+local PRIVATE_FORMAT = "<BBBBBBI2BBBBBB"
 -- The guard's alone: the oil left in his lamp as far as he knows (0-65535: full), ticks until he has set it down; the door his key turns
--- in (0: none; 128 more: he goes through), and for how many ticks yet.
-local GUARD_FORMAT = "<I2BBB"
+-- in (0: none; 128 more: he goes through), and for how many ticks yet; his bells, his stronger locks, his helmet.
+local GUARD_FORMAT = "<I2BBBBBB"
 local BOLT_FORMAT = "<Bffffff" -- a bolt in the air: where, and where it goes
-local GRENADE_FORMAT = "<Bfffffff" -- a flash grenade: where, where it goes, and for how long it has been on its way
+local SHOP_FORMAT = "<BBBBBB" -- is he ready; how many of each thing of Shop.ITEMS
+local GRENADE_FORMAT = "<BBfffffff" -- a flash grenade (1: a water bomb): where, where it goes, and for how long it has been on its way
 local EVENT_FORMAT = "<BBfff"
 local SOUND_FORMAT = "<BBi1i1i1BBI2" -- which, the way it comes from (127: 1; all 0: he made it himself), level and muffling (25: 1),
 -- and the server's tick, which starts again from 0 every 65536
@@ -68,7 +70,7 @@ local SHUT = nil
 -- number is none of ours.
 function Protocol.for_map(doors)
     Protocol.DOORS, SHUT = doors, Doors.shut(doors)
-    SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I3Bc" .. doors .. "I4I4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB"
+    SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I3Bc" .. doors .. "I4I4I4I4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB"
 end
 
 local function index_of(list, value)
@@ -117,6 +119,18 @@ function Protocol.decode_choose(data, size)
     local kind, order = string.unpack(CHOOSE_FORMAT, data)
     if kind ~= CHOOSE or order >= 1 << Protocol.TARGETS or Protocol.count(order, Protocol.TARGETS) ~= size then return nil end
     return order
+end
+
+-- A basket of the shop, and whether he is done. Whether he may have it is Shop.valid's to say.
+function Protocol.shop(basket, ready)
+    return string.pack(SHOP_FORMAT, SHOP, flag(ready), basket[1] or 0, basket[2] or 0, basket[3] or 0, basket[4] or 0)
+end
+
+function Protocol.decode_shop(data)
+    if #data ~= string.packsize(SHOP_FORMAT) then return nil end
+    local kind, ready, a, b, c, d = string.unpack(SHOP_FORMAT, data)
+    if kind ~= SHOP or ready > 1 then return nil end
+    return { a, b, c, d }, ready == 1
 end
 
 -- inputs: the newest last, `first` the sequence number of the first; each { buttons, yaw, pitch, seen }.
@@ -169,7 +183,7 @@ function Protocol.snapshot(s)
     local own, rival, effects, private = s.own, s.rival, s.effects, s.private
     local lamp, hands = s.lamp, own.hands or {}
     local data = string.pack(SNAPSHOT_FORMAT, SNAPSHOT, s.tick, index_of(Protocol.ROLES, s.role), index_of(Protocol.PHASES, s.phase), s.round,
-        s.time_left, s.frozen_until, s.gone, s.lights or 0, s.broken or 0, s.working or 0, s.doors or SHUT, s.locks or 0,
+        s.time_left, s.frozen_until, s.gone, s.lights or 0, s.broken or 0, s.working or 0, s.doors or SHUT, s.locks or 0, s.bells or 0, s.strong or 0,
         s.ack, math.max(-127, math.min(127, s.margin)), own.position.x, own.position.y, own.position.z, own.fall, own.height, own.lean or 0, own.yaw,
         own.pitch, s.pause, s.blows, effects.stop_until, effects.slow_until, effects.slow, effects.pace, effects.stun_until, effects.blind_until or 0,
         flag(rival) | flag(own.grounded ~= false) << 1 | flag(rival and rival.grounded ~= false) << 2 | flag(s.spent) << 3,
@@ -179,17 +193,18 @@ function Protocol.snapshot(s)
         lamp and lamp.at.x or 0, lamp and lamp.at.y or 0, lamp and lamp.at.z or 0, lamp and byte_of(lamp.level) or 0)
     if s.role ~= "thief" then
         return data .. string.pack(GUARD_FORMAT, lamp and math.max(0, math.min(65535, math.ceil((lamp.fuel or 0) * 65535))) or 0, hands.lay or 0,
-            own.turn and own.turn.door | flag(own.turn.opens) << 7 or 0, own.turn and own.turn.left or 0)
+            own.turn and own.turn.door | flag(own.turn.opens) << 7 or 0, own.turn and own.turn.left or 0,
+            hands.bells or 0, hands.braces or 0, hands.helmet or 0)
     end
     return data .. string.pack(PRIVATE_FORMAT, private.wounds, private.order, private.open, private.used, private.carried, private.stashed,
-        private.loot, private.stashing, hands.bolts or 0, hands.reload or 0, hands.flashes or 0)
+        private.loot, private.stashing, hands.bolts or 0, hands.reload or 0, hands.flashes or 0, hands.bombs or 0, hands.bandages or 0)
 end
 
 function Protocol.decode_snapshot(data)
     local size = string.packsize(SNAPSHOT_FORMAT)
     local thiefs = #data == size + string.packsize(PRIVATE_FORMAT)
     if not thiefs and #data ~= size + string.packsize(GUARD_FORMAT) then return nil end
-    local kind, tick, role, phase, round, time_left, frozen_until, gone, lights, broken, working, doors, locks, ack, margin, x, y, z, fall, height, lean, yaw, pitch, pause, blows,
+    local kind, tick, role, phase, round, time_left, frozen_until, gone, lights, broken, working, doors, locks, bells, strong, ack, margin, x, y, z, fall, height, lean, yaw, pitch, pause, blows,
         stop_until, slow_until, slow, pace, stun_until, blind_until, flags, rx, ry, rz, rheight, rlean, ryaw, pose, rblows, lamps, lx, ly, lz, level = string.unpack(SNAPSHOT_FORMAT, data)
     if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] or not Doors.valid(doors) then return nil end
     if not finite(time_left, x, y, z, fall, height, lean, pause, rx, ry, rz, rheight, rlean, lx, ly, lz) then return nil end
@@ -197,20 +212,21 @@ function Protocol.decode_snapshot(data)
     local private, hands, turn = nil, nil, nil
     local lamp = lamps & 1 ~= 0 and { at = vec3(lx, ly, lz), held = lamps & 2 ~= 0, level = level / 255 } or nil
     if thiefs then
-        local wounds, order, open, used, carried, stashed, loot, stashing, bolts, reload, flashes = string.unpack(PRIVATE_FORMAT, data, size + 1)
+        local wounds, order, open, used, carried, stashed, loot, stashing, bolts, reload, flashes, bombs, bandages = string.unpack(PRIVATE_FORMAT, data, size + 1)
         if carried > Protocol.TARGETS then return nil end
         private = { wounds = wounds, order = order, open = open, used = used, carried = carried, stashed = stashed, loot = loot, stashing = stashing }
-        hands = { bolts = bolts, reload = reload, flashes = flashes }
+        hands = { bolts = bolts, reload = reload, flashes = flashes, bombs = bombs, bandages = bandages }
     else
-        local fuel, lay, door, left = string.unpack(GUARD_FORMAT, data, size + 1)
+        local fuel, lay, door, left, bells_left, braces, helmet = string.unpack(GUARD_FORMAT, data, size + 1)
         if door & 127 > Protocol.DOORS then return nil end
         if door ~= 0 then turn = { door = door & 127, left = left, opens = door & 128 ~= 0 } end
         if lamp then lamp.fuel = fuel / 65535 end
-        hands = { lamp = lamp ~= nil and lamp.held, lay = lay, spent = lamps & 8 ~= 0, at = lamp and not lamp.held and lamp.at or nil }
+        hands = { lamp = lamp ~= nil and lamp.held, lay = lay, spent = lamps & 8 ~= 0, at = lamp and not lamp.held and lamp.at or nil,
+            bells = bells_left, braces = braces, helmet = helmet }
     end
     return {
         tick = tick, role = Protocol.ROLES[role], phase = Protocol.PHASES[phase], round = round, time_left = time_left,
-        frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private, lamp = lamp,
+        frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private, lamp = lamp, bells = bells, strong = strong,
         effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until, blind_until = blind_until },
         own = { position = vec3(x, y, z), fall = fall, height = height, lean = lean, grounded = flags & 2 ~= 0, spent = flags & 8 ~= 0, doors = doors, locks = locks, turn = turn, yaw = yaw, pitch = pitch, hands = hands },
         rival = flags & 1 ~= 0 and { position = vec3(rx, ry, rz), height = rheight, lean = rlean, grounded = flags & 4 ~= 0, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows, handling = lamps & 4 ~= 0 } or nil,
@@ -249,13 +265,13 @@ function Protocol.decode_bolt(data)
     return { at = vec3(x, y, z), velocity = vec3(vx, vy, vz) }
 end
 
-function Protocol.grenade(at, velocity, age) return string.pack(GRENADE_FORMAT, GRENADE, at.x, at.y, at.z, velocity.x, velocity.y, velocity.z, age) end
+function Protocol.grenade(at, velocity, age, water) return string.pack(GRENADE_FORMAT, GRENADE, flag(water), at.x, at.y, at.z, velocity.x, velocity.y, velocity.z, age) end
 
 function Protocol.decode_grenade(data)
     if #data ~= string.packsize(GRENADE_FORMAT) then return nil end
-    local kind, x, y, z, vx, vy, vz, age = string.unpack(GRENADE_FORMAT, data)
-    if kind ~= GRENADE or not finite(x, y, z, vx, vy, vz, age) then return nil end
-    return { at = vec3(x, y, z), velocity = vec3(vx, vy, vz), age = age }
+    local kind, water, x, y, z, vx, vy, vz, age = string.unpack(GRENADE_FORMAT, data)
+    if kind ~= GRENADE or water > 1 or not finite(x, y, z, vx, vy, vz, age) then return nil end
+    return { at = vec3(x, y, z), velocity = vec3(vx, vy, vz), age = age, water = water == 1 }
 end
 
 -- heard: { level, direction, muffling } of ai.hear; own: it is his own; tick: when it was made.
