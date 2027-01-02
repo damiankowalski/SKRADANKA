@@ -161,6 +161,21 @@ above; the map brings its own numbers, which `World.new` reads from the scene:
   farthest in 10 to 11, from the garden's corners in 8 to 18. A thief who is heard at a target is out of the room in 1 to 2.5 s, but 10 to 14 s of sprinting from a stash: the guard seldom finds him at the
   target and has time to meet him on his way. From no place in the garden are two targets seen.
 
+**Bots on it, with the shop** (2027-01-02, 24 matches, 48 rounds in each row; the same seeds in the last two). Not one round ran out of time, every match was played to its end.
+
+| | Killed | Got away | Length, mean | Score, mean | Blows the helmet turned |
+|---|---|---|---|---|---|
+| the guard buys nothing | 19 | 29 | 119 s | 510 | |
+| two bells and a stronger lock | 16 | 32 | 117 s | 556 | |
+| the same and the helmet | 14 | 34 | 116 s | 582 | 10 |
+| either ready set by chance | 23 | 25 | 117 s | 430 | 10 |
+| the same, 120 ms | 20 | 28 | 126 s | 463 | 8 |
+
+* The helmet all but ends stunning (3 in 48 rounds instead of 17) and does not kill: its price stays 40. What the guard buys makes no difference these numbers can tell from chance.
+* **Most out of balance: the gate in the south.** In all 240 rounds he got away 148 times, 132 of them there and 16 by the gate in the north-west, and of his 92 deaths 68 fall in the garden (nearly all west and south of the house), most of them on the way to a
+  stash or to that gate. A guard who knows it waits there. To be tried: the second gate farther east or south, or one of the two shut at first, drawn for the match.
+* The stash in the north-east (2) is open as often as the others and used by nearly nobody (6 of 182 times): it is near to the office alone.
+
 These are checked by the tests "The house: ..." in `NetTests.cpp`; `Scene.DuelDrive.house` climbs in by a window, walks the house and takes the candelabrum through the duct.
 
 ## The server alone
