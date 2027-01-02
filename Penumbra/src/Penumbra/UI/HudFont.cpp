@@ -94,7 +94,7 @@ namespace Penumbra {
 
 		struct Baked
 		{
-			Glyph Glyph;
+			HudFont::Glyph Glyph;
 			std::vector<unsigned char> Pixels;
 			int Width = 0, Height = 0;
 		};

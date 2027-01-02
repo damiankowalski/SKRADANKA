@@ -218,7 +218,7 @@ namespace Penumbra {
 		const auto it = m_Impl->Peers.find(peer);
 		if (it == m_Impl->Peers.end() || data.empty() || data.size() > MaxMessageBytes)
 			return false;
-		ENetPacket* packet = enet_packet_create(data.data(), data.size(), reliable ? ENET_PACKET_FLAG_RELIABLE : 0u);
+		ENetPacket* packet = enet_packet_create(data.data(), data.size(), reliable ? static_cast<enet_uint32>(ENET_PACKET_FLAG_RELIABLE) : 0u);
 		if (!packet)
 			return false;
 		if (enet_peer_send(it->second, reliable ? ReliableChannel : UnreliableChannel, packet) < 0)
