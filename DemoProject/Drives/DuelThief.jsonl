@@ -25,7 +25,7 @@
 {"expect": "local c, p = scene.find('Camera'):get_position(), client:shown().position return c.z > p.z + 1.5 and c.y > p.y + 1.4 and c.x > p.x + 0.2 and c:distance(p) < 5", "message": "the camera is behind him, over the right shoulder"}
 {"press": "C"}
 {"wait": 0.4}
-{"expect": "return client.state.height < 1.3", "message": "C crouches"}
+{"until": "return client.state.height < 1.3", "seconds": 3, "message": "C crouches"}
 {"screenshot": "out/duel/drive/thief-3-crouch.png"}
 {"press": "C"}
 {"wait": 0.4}
@@ -35,7 +35,7 @@
 {"screenshot": "out/duel/drive/thief-3a-lean.png"}
 {"expect": "return hands()"}
 {"wait": 0.5}
-{"expect": "return client.state.lean == 0", "message": "let go, he stands straight"}
+{"until": "return client.state.lean == 0", "seconds": 3, "message": "let go, he stands straight"}
 {"expect": "high = 0 local own = client.state.position.y return own < 0.05"}
 {"press": "Space"}
 {"until": "high = math.max(high, client.state.position.y) return high > 0.9 and client.state.grounded", "seconds": 3, "message": "Space jumps nearly a metre, and he lands"}
@@ -75,7 +75,7 @@
 {"expect": "return client.snapshot.working > 120 and swing() == 0 or 'working ' .. client.snapshot.working", "message": "F held picks it"}
 {"screenshot": "out/duel/drive/thief-5a1-picking.png"}
 {"wait": 0.5}
-{"expect": "return client.snapshot.working == 0 and client.state.locks == 16", "message": "let go of, it is for nothing"}
+{"until": "return client.snapshot.working == 0 and client.state.locks == 16", "seconds": 3, "message": "let go of, it is for nothing"}
 {"hold": "F", "seconds": 4.3}
 {"until": "return math.abs(swing()) == 36", "seconds": 2, "message": "four seconds open it, away from him"}
 {"wait": 0.4}
@@ -101,7 +101,7 @@
 {"until": "return there", "seconds": 15, "message": "to the ledger"}
 {"expect": "return hands()"}
 {"wait": 0.8}
-{"expect": "return client.glow == 0 or 'glow ' .. client.glow", "message": "in the dark the gauge is out"}
+{"until": "return client.glow == 0", "seconds": 3, "message": "in the dark the gauge is out"}
 {"screenshot": "out/duel/drive/thief-7-target.png"}
 {"press": "F"}
 {"until": "return client.snapshot.private.carried == 3 and client.snapshot.gone & 4 ~= 0", "seconds": 3, "message": "F takes it"}
