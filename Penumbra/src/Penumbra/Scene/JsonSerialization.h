@@ -33,6 +33,13 @@ namespace Penumbra {
 	};
 
 	template<>
+	struct EnumNames<AudioGroup>
+	{
+		static constexpr std::pair<AudioGroup, std::string_view> Values[] = { { AudioGroup::Effects, "Effects" },
+			{ AudioGroup::Ambience, "Ambience" }, { AudioGroup::Music, "Music" }, { AudioGroup::Speech, "Speech" } };
+	};
+
+	template<>
 	struct EnumNames<StimDelivery>
 	{
 		static constexpr std::pair<StimDelivery, std::string_view> Values[] = {

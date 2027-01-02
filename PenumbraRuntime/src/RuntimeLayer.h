@@ -73,6 +73,7 @@ namespace Penumbra {
 		InputScriptView DriveView();
 		// Windowed: the renderer follows the window's pixels times the render scale.
 		void UpdateViewportSize();
+		void KeepVolumes(); // what the game's menu set goes to the user's settings
 
 	private:
 		RuntimeOptions m_Options;

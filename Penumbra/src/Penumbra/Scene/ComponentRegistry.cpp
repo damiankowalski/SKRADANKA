@@ -265,6 +265,7 @@ namespace Penumbra {
 			v("Pitch", c.Pitch);
 			v("Loop", c.Loop);
 			v("PlayOnStart", c.PlayOnStart);
+			v("Group", c.Group);
 			v("Distance", Group);
 			v("Spatial", c.Spatial);
 			v("MinDistance", c.MinDistance, "m");

@@ -236,6 +236,23 @@ local function run(self)
     audio.stop(speaker)
     test.check(not audio.is_playing(speaker), "audio.stop")
     test.check(audio.play_at("Audio/Bow.wav", vec3(0, 1, 0), 0.5), "audio.play_at")
+    test.check(audio.play_at("Audio/Bow.wav", vec3(0, 1, 0), 0.5, 0, "Speech"), "audio.play_at in a group")
+    test.check(not pcall(audio.play_at, "Audio/Bow.wav", vec3(0, 1, 0), 0.5, 0, "Nonsense"), "unknown groups error")
+    test.check(audio.fade(speaker, 0.5, 0.1), "audio.fade")
+    H.wait(0.2)
+    local heard
+    for _, voice in ipairs(audio.voices()) do if voice.entity == speaker then heard = voice end end
+    test.check(heard and heard.group == "Effects" and heard.clip == "Audio/Wind.wav", "audio.voices")
+    test.near(heard.volume, 0.5, 1e-3, "audio.fade takes the source to its volume")
+    test.near(speaker:get("AudioSource").Volume, 0.5, 1e-3, "the volume is the component's")
+    audio.stop(speaker, 0.1)
+    test.check(audio.is_playing(speaker), "audio.stop with a fade does not cut it")
+    H.wait(0.2)
+    test.check(not audio.is_playing(speaker), "audio.stop with a fade ends it")
+    local music = audio.get_volume("Music")
+    audio.set_volume("Music", 0.4)
+    test.near(audio.get_volume("Music"), 0.4, 1e-6, "audio.set_volume / audio.get_volume")
+    audio.set_volume("Music", music)
 
     -- ---------------------------------------------------------------- AI perception
     local guard = scene.find("Guard")

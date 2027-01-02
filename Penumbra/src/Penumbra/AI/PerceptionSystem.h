@@ -89,6 +89,9 @@ namespace Penumbra {
 		// Loudness (0-10) the observer would hear a noise at, after distance, walls and paths
 		// around them; <= 0 means inaudible. Does not include the scene's ambient masking.
 		float HearingLevel(Entity observer, const glm::vec3& position, float loudness, UUID source = UUID::Invalid);
+		// Levels a sound loses to walls, closed doors and corners on its way to the player's ears (0: none, at most
+		// PerceptionModel::WallLoss), by the same rules. `ignore`: bodies of the listener and of the sound's source.
+		float ListenerSoundLoss(const glm::vec3& position, const glm::vec3& ear, const glm::vec3& feet, const std::vector<UUID>& ignore);
 
 		// Gives the observer a stimulus of the given strength (0-10). It is taken when it is at
 		// least as strong as what the observer is still reacting to; it then sets the reaction
@@ -201,6 +204,9 @@ namespace Penumbra {
 		bool IsSightBlocker(UUID entity, const std::vector<UUID>& ignore);
 		// The share of a sight line that gets from one point to another through leaves: 0 behind a wall.
 		float SightTransmittance(const glm::vec3& from, const glm::vec3& to, const std::vector<UUID>& ignore);
+		// Loudness left of a noise at an ear: straight, through what stands between (from `origin`), or around it.
+		float LevelAtEar(const glm::vec3& position, const glm::vec3& origin, const glm::vec3& ear, const glm::vec3& feet, float loudness,
+			float sensitivity, const std::function<bool(UUID)>& blocker);
 		// Surface.SoundLoss of a body (negative: a wall).
 		float SoundLossOf(UUID entity);
 		// Levels lost by sound going straight from one point to another through doors (Surface.SoundLoss),

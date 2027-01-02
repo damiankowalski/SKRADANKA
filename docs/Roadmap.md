@@ -762,7 +762,8 @@ rate, the hiding places (the light gem on a grid) and the playtester's 20 seeds 
    "The rest of the catacombs again"). The dark passages stay dark for now.
 6. **Flint and steel, and guards who notice a glow** (done; "Later: the thief's own light" below): before the sound, because it
    changes how the thief hides.
-7. **Package 7**, sound and music, then **package 8**, the polish.
+7. **Package 7**, sound (approved 2026-12-31: `research/SoundBrief.md`; the world is heard: done; then new effects;
+   no music for now, and none that follows the guards' state: the owner), then **package 8**, the polish.
 
 Beside the order (the owner, 2026-12-29): the light gem has the look of the duel's gauge (`feature/pvp-network`), a glass box in a
 brass frame whose coil glows; what it measures has not changed.

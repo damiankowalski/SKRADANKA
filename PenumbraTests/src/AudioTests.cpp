@@ -1,5 +1,6 @@
 #include "TestHelpers.h"
 
+#include "Penumbra/AI/PerceptionModel.h"
 #include "Penumbra/AI/PerceptionSystem.h"
 #include "Penumbra/Audio/AudioScene.h"
 
@@ -43,6 +44,89 @@ TEST_SUITE("Audio")
 
 		CHECK(audio.PlayOneShot("Audio/Beep.wav", { 1.0f, 0.0f, 0.0f }));
 		CHECK_FALSE(audio.PlayOneShot("Audio/Missing.wav", glm::vec3(0.0f)));
+		scene.OnRuntimeStop();
+	}
+
+	TEST_CASE("A source follows its Volume, fades over time and stops after a fade")
+	{
+		Test::TemporaryProject project;
+		Test::WriteToneWav(project.GetAssetDirectory() / "Audio" / "Loop.wav", 0.5f);
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		Entity bed = scene.CreateEntity("Bed");
+		auto& source = bed.AddComponent<AudioSourceComponent>();
+		source.Clip = "Audio/Loop.wav";
+		source.Loop = true;
+		source.Spatial = false;
+		source.Volume = 0.8f;
+		source.Group = AudioGroup::Ambience;
+		scene.OnRuntimeStart();
+		AudioScene& audio = *scene.GetAudioScene();
+		auto volume = [&] { return audio.GetVoices().empty() ? -1.0f : audio.GetVoices().front().Gain; };
+
+		REQUIRE(audio.Fade(bed, 0.4f, 1.0f)); // silent so far: it starts from nothing
+		CHECK(volume() == 0.0f);
+		CHECK(audio.GetVoices().front().Group == AudioGroup::Ambience);
+		Test::Simulate(scene, 0.5f);
+		CHECK(volume() == doctest::Approx(0.2f).epsilon(0.1));
+		Test::Simulate(scene, 0.6f);
+		CHECK(volume() == doctest::Approx(0.4f));
+		CHECK(source.Volume == doctest::Approx(0.4f));
+
+		source.Volume = 0.1f; // a script or the editor turns it down
+		Test::Simulate(scene, 0.05f);
+		CHECK(volume() == doctest::Approx(0.1f));
+
+		audio.StopSource(bed, 0.5f);
+		Test::Simulate(scene, 0.25f);
+		CHECK(audio.IsPlaying(bed));
+		CHECK(volume() < 0.07f);
+		Test::Simulate(scene, 0.4f);
+		CHECK_FALSE(audio.IsPlaying(bed));
+
+		CHECK_FALSE(audio.Fade(scene.CreateEntity("Mute"), 1.0f, 1.0f));
+		scene.OnRuntimeStop();
+	}
+
+	TEST_CASE("The player hears a sound duller through a wall and a door, and none of it out of its range")
+	{
+		Test::TemporaryProject project;
+		Test::WriteToneWav(project.GetAssetDirectory() / "Audio" / "Loop.wav", 0.5f);
+		Scene scene;
+		scene.SetAudioDeviceEnabled(false);
+		scene.CreateEntity("Ears").AddComponent<AudioListenerComponent>();
+		Entity fire = scene.CreateEntity("Fire");
+		fire.Transform().Translation = { 0.0f, 0.0f, -6.0f };
+		auto& source = fire.AddComponent<AudioSourceComponent>();
+		source.Clip = "Audio/Loop.wav";
+		source.Loop = true;
+		source.PlayOnStart = true;
+		source.MaxDistance = 20.0f;
+		scene.OnRuntimeStart();
+		AudioScene& audio = *scene.GetAudioScene();
+		auto voice = [&] { REQUIRE(audio.GetVoices().size() == 1); return audio.GetVoices().front(); };
+		Test::Simulate(scene, 0.5f);
+		CHECK(voice().Loss == 0.0f);
+		CHECK(voice().Gain == doctest::Approx(1.0f));
+
+		Entity wall = Test::CreateBox(scene, "Wall", { 0.0f, 0.0f, -3.0f }, { 4.0f, 4.0f, 0.1f });
+		Test::Simulate(scene, 0.1f);
+		CHECK(voice().Gain > 0.3f); // not at a stroke
+		Test::Simulate(scene, 1.5f);
+		CHECK(voice().Loss == doctest::Approx(PerceptionModel::WallLoss).epsilon(0.01));
+		CHECK(voice().Gain == doctest::Approx(0.25f).epsilon(0.02));
+
+		wall.AddComponent<SurfaceComponent>().SoundLoss = 2.0f; // a door of thin boards
+		Test::Simulate(scene, 1.5f);
+		CHECK(voice().Loss == doctest::Approx(2.0f).epsilon(0.01));
+
+		scene.DestroyEntity(wall);
+		fire.Transform().Translation = { 0.0f, 0.0f, -17.5f }; // in the last quarter of its reach
+		Test::Simulate(scene, 1.5f);
+		CHECK(voice().Gain == doctest::Approx(0.5f).epsilon(0.02));
+		fire.Transform().Translation = { 0.0f, 0.0f, -21.0f };
+		Test::Simulate(scene, 0.1f);
+		CHECK(voice().Gain == 0.0f);
 		scene.OnRuntimeStop();
 	}
 

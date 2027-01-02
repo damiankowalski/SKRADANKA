@@ -56,16 +56,38 @@ namespace Penumbra {
 		if (distance / sensitivity >= PerceptionModel::NoiseRange(loudness))
 			return 0.0f;
 
-		const float direct = PerceptionModel::HeardLevel(loudness, distance / sensitivity);
-		const PhysicsWorld* physics = m_Scene.GetPhysicsWorld();
-		if (!physics || distance <= Math::Epsilon)
-			return direct;
 		std::vector<UUID> ignore;
 		CollectHierarchy(observer, ignore);
 		auto filter = [&](UUID entity) { return entity != source && IsSightBlocker(entity, ignore); };
 		// Noises are often made on a surface (footsteps, impacts): start the occlusion test a
 		// little above it so the floor itself does not count as a wall.
-		const glm::vec3 origin = position + glm::vec3(0.0f, 0.15f, 0.0f);
+		return LevelAtEar(position, position + glm::vec3(0.0f, 0.15f, 0.0f), ear, feet, loudness, sensitivity, filter);
+	}
+
+	float PerceptionSystem::ListenerSoundLoss(const glm::vec3& position, const glm::vec3& ear, const glm::vec3& feet, const std::vector<UUID>& ignore)
+	{
+		const glm::vec3 toEar = ear - position;
+		const float distance = glm::length(toEar);
+		// What the sound is made on or in (a door creaking, a wall a bolt strikes) is not in its way.
+		constexpr float Clearance = 0.35f;
+		if (distance <= Clearance)
+			return 0.0f;
+		auto filter = [&](UUID entity) {
+			const std::optional<Entity> body = m_Scene.TryGetEntityByUUID(entity);
+			return body && !body->HasComponent<CharacterControllerComponent>() && IsSightBlocker(entity, ignore);
+		};
+		constexpr float Loudness = 10.0f; // any: what is lost does not depend on it
+		const float level = LevelAtEar(position, position + toEar / distance * Clearance, ear, feet, Loudness, 1.0f, filter);
+		return std::clamp(PerceptionModel::HeardLevel(Loudness, distance) - level, 0.0f, PerceptionModel::WallLoss);
+	}
+
+	float PerceptionSystem::LevelAtEar(const glm::vec3& position, const glm::vec3& origin, const glm::vec3& ear, const glm::vec3& feet, float loudness,
+		float sensitivity, const std::function<bool(UUID)>& filter)
+	{
+		const float distance = glm::length(ear - position);
+		const float direct = PerceptionModel::HeardLevel(loudness, distance / sensitivity);
+		if (!m_Scene.GetPhysicsWorld() || distance <= Math::Epsilon)
+			return direct;
 		const std::optional<float> through = TransmissionLoss(origin, ear, filter, false);
 		if (through && *through <= 0.0f)
 			return direct;

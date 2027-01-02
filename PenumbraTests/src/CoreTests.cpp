@@ -257,19 +257,22 @@ TEST_SUITE("Core")
 		settings.UiScale = 1.25f;
 		settings.RenderScale = 0.75f;
 		settings.Quality = "high";
+		settings.Volumes[2] = 0.3f;
 		REQUIRE(settings.Save(path, error)); // creates the folder
 		UserSettings loaded;
 		REQUIRE(UserSettings::Load(path, loaded, error));
 		CHECK(loaded.UiScale == 1.25f);
 		CHECK(loaded.RenderScale == 0.75f);
 		CHECK(loaded.Quality == "high");
+		CHECK(loaded.Volumes == settings.Volumes);
 		REQUIRE(FileSystem::WriteTextFile(path, R"({ "Quality": 3 })"));
 		CHECK_FALSE(UserSettings::Load(path, loaded, error));
 		CHECK(error.find("Quality") != std::string::npos);
 
-		REQUIRE(FileSystem::WriteTextFile(path, R"({ "UiScale": 9, "RenderScale": 0.01 })"));
+		REQUIRE(FileSystem::WriteTextFile(path, R"({ "UiScale": 9, "RenderScale": 0.01, "VolumeMusic": 3 })"));
 		REQUIRE(UserSettings::Load(path, loaded, error));
 		CHECK(loaded.UiScale == UserSettings::MaxUiScale);
+		CHECK(loaded.Volumes[3] == 1.0f);
 		CHECK(loaded.RenderScale == UserSettings::MinRenderScale);
 
 		REQUIRE(FileSystem::WriteTextFile(path, R"({ "UiScale": "big" })"));

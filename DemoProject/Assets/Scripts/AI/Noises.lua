@@ -122,6 +122,26 @@ function Noises.footstep(entity, gait)
     return loudness, material
 end
 
+-- One step of somebody of the household, for the player's ears only: the guards know each other's steps, so nothing is
+-- told to them. `picks` is the walker's own row of numbers for the variants (never the scene's math.random: the steps
+-- the player hears must not change what the guards do).
+Noises.others_steps = {
+    walk = { stride = 0.75, volume = 0.45 },
+    run = { stride = 1.15, volume = 0.85, speed = 2.6 }, -- from this speed (m/s) he runs
+}
+
+function Noises.others_step(entity, running, picks)
+    local step = running and Noises.others_steps.run or Noises.others_steps.walk
+    local material, modifier = Noises.surface_under(entity)
+    local clips = Noises.footstep_clips[material] or Noises.footstep_clips.Stone
+    picks.state = (picks.state * 1103515245 + 12345) % 2147483648
+    local index = 1 + (picks.state // 65536) % #clips
+    if index == picks.last then index = 1 + index % #clips end
+    picks.last = index
+    audio.play_at(clips[index], entity:get_position(), step.volume * clamp(1 + modifier * 0.25, 0.2, 2.0))
+    return material
+end
+
 -- Landing with the given downward speed (m/s); returns the loudness (0 for soft landings).
 function Noises.landing(entity, fall_speed)
     if fall_speed < Noises.fall.minimum_speed then return 0 end

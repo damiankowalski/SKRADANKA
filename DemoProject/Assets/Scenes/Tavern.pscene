@@ -2089,7 +2089,8 @@
           "Spatial": true,
           "Volume": 0.8,
           "MinDistance": 1.5,
-          "MaxDistance": 14.0
+          "MaxDistance": 14.0,
+          "Group": "Ambience"
         }
       }
     },
@@ -9073,7 +9074,8 @@
           "Loop": false,
           "PlayOnStart": false,
           "Spatial": false,
-          "Volume": 0.45
+          "Volume": 0.45,
+          "Group": "Music"
         },
         "Script": {
           "Script": "Scripts/World/Playlist.lua",
@@ -9111,7 +9113,8 @@
           "Loop": true,
           "PlayOnStart": true,
           "Spatial": false,
-          "Volume": 0.5
+          "Volume": 0.5,
+          "Group": "Ambience"
         }
       }
     },

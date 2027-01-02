@@ -19615,6 +19615,81 @@
       "ID": "1574",
       "Components": {
         "Tag": {
+          "Tag": "Ambience"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/Wind_02.wav",
+          "Loop": true,
+          "Spatial": false,
+          "Volume": 0.0,
+          "Pitch": 1.0,
+          "Group": "Ambience"
+        },
+        "Script": {
+          "Script": "Scripts/World/Ambience.lua",
+          "Properties": {
+            "volume": 0.25,
+            "places": ""
+          }
+        }
+      }
+    },
+    {
+      "ID": "1575",
+      "Components": {
+        "Tag": {
+          "Tag": "TavernThroughDoor"
+        },
+        "Transform": {
+          "Translation": [
+            -4.9,
+            1.5,
+            2.0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/TavernMurmur_01.wav",
+          "Loop": true,
+          "PlayOnStart": true,
+          "Spatial": true,
+          "Volume": 1.0,
+          "MinDistance": 3.0,
+          "MaxDistance": 16.0,
+          "Group": "Ambience"
+        }
+      }
+    },
+    {
+      "ID": "1576",
+      "Components": {
+        "Tag": {
           "Tag": "Mission"
         },
         "Transform": {

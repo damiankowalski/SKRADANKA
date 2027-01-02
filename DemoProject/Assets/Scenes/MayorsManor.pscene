@@ -61545,8 +61545,8 @@
         },
         "Transform": {
           "Translation": [
-            40,
-            3,
+            0,
+            0,
             0
           ],
           "Rotation": [
@@ -61561,11 +61561,129 @@
           ]
         },
         "AudioSource": {
-          "Clip": "Audio/Wind.wav",
+          "Clip": "Audio/Generated/Wind_01.wav",
+          "Loop": true,
+          "Spatial": false,
+          "Volume": 0.0,
+          "Pitch": 1.0,
+          "Group": "Ambience"
+        },
+        "Script": {
+          "Script": "Scripts/World/Ambience.lua",
+          "Properties": {
+            "volume": 0.3,
+            "places": "65,4,0,15.5,5,10.5=0.05; 18,-2.5,-17,21,2.5,16=0"
+          }
+        }
+      }
+    },
+    {
+      "ID": "2723",
+      "Components": {
+        "Tag": {
+          "Tag": "CatacombsDraught"
+        },
+        "Transform": {
+          "Translation": [
+            0,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/Wind_03.wav",
+          "Loop": true,
+          "Spatial": false,
+          "Volume": 0.0,
+          "Pitch": 0.6,
+          "Group": "Ambience"
+        },
+        "Script": {
+          "Script": "Scripts/World/Ambience.lua",
+          "Properties": {
+            "volume": 0.0,
+            "places": "18,-2.5,-17,21,2.5,16=0.16"
+          }
+        }
+      }
+    },
+    {
+      "ID": "2724",
+      "Components": {
+        "Tag": {
+          "Tag": "FireplaceSound"
+        },
+        "Transform": {
+          "Translation": [
+            71,
+            0.8,
+            -8.8
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/Fire_01.wav",
           "Loop": true,
           "PlayOnStart": true,
-          "Spatial": false,
-          "Volume": 0.2
+          "Spatial": true,
+          "Volume": 0.8,
+          "MinDistance": 1.5,
+          "MaxDistance": 16.0,
+          "Group": "Ambience"
+        }
+      }
+    },
+    {
+      "ID": "2725",
+      "Components": {
+        "Tag": {
+          "Tag": "KitchenHearthSound"
+        },
+        "Transform": {
+          "Translation": [
+            51.4,
+            0.8,
+            5
+          ],
+          "Rotation": [
+            0,
+            0,
+            0
+          ],
+          "Scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "AudioSource": {
+          "Clip": "Audio/Generated/Fire_03.wav",
+          "Loop": true,
+          "PlayOnStart": true,
+          "Spatial": true,
+          "Volume": 0.8,
+          "MinDistance": 1.5,
+          "MaxDistance": 16.0,
+          "Group": "Ambience"
         }
       }
     }

@@ -60,6 +60,7 @@ function Watchman:on_update(dt)
         self.goal = nil
     end
     Actor.draw_bark(self, dt)
+    Actor.footsteps(self, dt)
 end
 
 return Watchman
