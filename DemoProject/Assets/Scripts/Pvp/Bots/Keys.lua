@@ -15,6 +15,7 @@ local AT_DOOR = 1.5   -- metres: this near to a shut door on his way he opens it
 local ROUND = 0.5     -- metres: how far from an open leaf's edge he goes round it
 local CLEAR = 1.75    -- metres from a doorway: there its leaf passes him
 local LOCKING = 200   -- ticks he gives himself to lock a door behind him
+local BARRED = 90     -- ticks at a locked door till even one in a hurry picks it: there is no other way
 local PICKING = 15    -- metres of another way that are as good as picking a lock
 local STUCK = 45      -- ticks of walking without getting anywhere before he tries another way
 
@@ -270,7 +271,9 @@ function Keys.new(seed)
                 if through and target == 0 and offset:length() < AT_DOOR then
                     local locked = Locks.known(view.knows, i)
                     if locked and view.role == "thief" then
-                        keys.picks = not keys.hurries and view.world:door_first(position, view.role, view.knows) == i
+                        if view.tick - (keys.barred_at or -math.huge) > BARRED then keys.barred_since = view.tick end
+                        keys.barred_at = view.tick
+                        keys.picks = (not keys.hurries or view.tick - keys.barred_since > BARRED) and view.world:door_first(position, view.role, view.knows) == i
                         keys.opened, keys.opened_side = i, offset:dot(door.facing) > 0
                     elseif press(i) then
                         keys.opened, keys.opened_side, keys.unlocked = i, offset:dot(door.facing) > 0, locked

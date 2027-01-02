@@ -2769,6 +2769,35 @@ TEST_SUITE("Net")
 		CHECK(duel.Errors() == "");
 	}
 
+	TEST_CASE("Locks: a thief bot in a hurry with every other way locked picks the lock before him, and does not stand there for ever")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, {}, "Scenes/DuelHouse.pscene");
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Keys, Controls = require('Scripts/Pvp/Bots/Keys'), require('Scripts/Pvp/Controls')
+			local every = (1 << #d.world.doors.list) - 1
+			match(3, nil, 18) s.loot = {}
+			s.locks = every
+			-- From the wardrobe into the office; he knows each door to be locked.
+			put('guard', -3, 12.5, 0) put('thief', 18, -3, 0)
+			local p, to, keys = s.players.thief, Keys.floor(vec3(18, 0, -8)), Keys.new(3)
+			p.locks = every
+			local controls = Controls.new(keys)
+			for i = 1, 1500 do
+				local view = { role = 'thief', own = p.state, doors = p.doors, knows = s:knows(p), phase = 'playing', tick = i, pause = p.pause, lights = p.lights,
+					broken = p.broken, heard = {}, world = d.world, private = s.thief, gone = s.gone, loot = s.loot, time_left = s.time_left }
+				p.state.spent = p.spent
+				keys.walk(view, to, true)
+				controls:frame()
+				p.state.yaw = R.units(R.degrees(p.state.yaw) - keys.mouse_delta() * 0.12) % R.UNITS
+				ticks(1, 0, controls:take())
+				if p.state.position:distance(to) < 0.6 then return 'through' end
+			end
+			return 'he stands at ' .. tostring(p.state.position))") == "\"through\"");
+		CHECK(duel.Errors() == "");
+	}
+
 	TEST_CASE("The fires in the hearths and the candles are lights like the torches, and one rule turns them all off")
 	{
 		DemoProjectLoaded project;
