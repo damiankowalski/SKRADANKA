@@ -550,10 +550,11 @@ def rejoin(args):
             says(log, "thief left", 15)
             start("thief-again", bot_command(args, port, "thief", 1, quits=True))
             says(log, "thief is back", 40)
+        deadline = time.monotonic() + ROUNDS * (args.round_time + 20) + STARTUP_TIME
         for process in processes:
             if process not in (stranger, thief):
                 try:
-                    if process.wait(timeout=120) != 0:
+                    if process.wait(timeout=max(1, deadline - time.monotonic())) != 0:
                         failures.append(f"{Path(process.args[0]).name} ended with exit code {process.returncode}")
                 except subprocess.TimeoutExpired:
                     failures.append("the match does not end")

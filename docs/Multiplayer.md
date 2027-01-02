@@ -206,7 +206,8 @@ compiler, so nothing but CMake, Ninja and a C++ compiler is needed. It listens o
 * **Measured on the owner's Mac** (2027-01-02): a program of 9 MB, 320 MB of memory, 2 to 3% of one core while it waits, a start in 4 s. Of the project it reads 52 files, 49 MB: the scene, the scripts, the two
   characters, and textures, from which it knows how bright a wall is.
 * **Linux**: built and run on x86_64 (Ubuntu 24.04, GCC 13.3, commit e398eb3 with two small corrections that are in since). Two bots' matches of two in the house with the shop ended without a problem, the bots being
-  Linux clients too: own position off 0.0 cm in the median and at 95%, 28.8 cm at worst, 0.23% of the ticks disagree. **A Mac client (arm64) against a Linux server (x86_64) is still untried**: whether the two processors
+  Linux clients too: own position off 0.0 cm in the median and at 95%, 28.8 cm at worst, 0.23% of the ticks disagree. At commit 05fb0a5 `duel.py rejoin`
+  did there what it should: a wrong code refused, the thief's program killed and back after 7 s, the match played to its end, the code in no log; an open address without a code is refused. 270 MB of memory and about 4% of a core while it waits. **A Mac client (arm64) against a Linux server (x86_64) is still untried**: whether the two processors
   reckon a step to the same 1/4096 m, or the client is put right by a hair, often. The processor has to have AVX2, which Jolt is built for.
 * `duel.py match --server-program <PenumbraServer>` plays the bots' matches on it; the test `Scene.DuelServer` does so in every build.
 
@@ -228,7 +229,7 @@ What the server has for it. It has run on one machine only, and nothing of it is
 * **After a match** the next one begins by itself while both are there, else the server waits for two others. `--set matches=20` ends the program in order after so many (exit code 0), for a supervisor that starts it fresh;
   then `wait_time=0` too, or it gives up after 30 s without players.
 * **The log** goes to the terminal and with `--log <file>` to a file, which becomes `<file>.1` at 5 MB (`--log-megabytes`): never more than twice that. `--playtest-out` grows without a limit: for tests only.
-* **Started by systemd:** `docs/examples/penumbra-duel.service`, an example that has not been run.
+* **Started by systemd:** `docs/examples/penumbra-duel.service`, an example that `systemd-analyze` accepts and that has not been run.
 * **Tests:** `Unit.Net` (the gate, answers no longer than questions, damaged datagrams in every state of a connection, nonsense from a player in every phase, code, coming back) and `Scene.DuelRejoin`.
 
 ### Encryption: a proposal, not built
