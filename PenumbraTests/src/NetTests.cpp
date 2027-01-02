@@ -380,8 +380,8 @@ TEST_SUITE("Net")
 		CHECK(duel.Lua(R"(
 			local P = require('Scripts/Pvp/Protocol')
 			local s = { tick = 100000, role = 'thief', phase = 'playing', round = 2, time_left = 12.5, frozen_until = 0xFFFFFFFF, gone = 0x7FFFFF,
-				ack = 99, margin = -4, pause = 0.5, blows = 7, effects = { stop_until = 1, slow_until = 2, slow = 50, pace = 85, stun_until = 3 },
-				own = { hands = { bolts = 3, reload = 150 }, position = vec3(1.25, 0, -3), fall = -0.5, grounded = false, height = 1.5, lean = -0.25, yaw = 65535, pitch = -12743 },
+				ack = 99, margin = -4, pause = 0.5, blows = 7, effects = { stop_until = 1, slow_until = 2, slow = 50, pace = 85, stun_until = 3, blind_until = 4 },
+				own = { hands = { bolts = 3, reload = 150, flashes = 2 }, position = vec3(1.25, 0, -3), fall = -0.5, grounded = false, height = 1.5, lean = -0.25, yaw = 65535, pitch = -12743 },
 				rival = { position = vec3(4, 5, 6), height = 1, lean = 0.5, grounded = true, yaw = 65537, pose = 'stunned', blows = 9 },
 				private = { wounds = 2, order = 5, open = 9, used = 1, carried = 3, stashed = 1, loot = 390, stashing = 200 } }
 			local d = P.decode_snapshot(P.snapshot(s))
@@ -394,7 +394,7 @@ TEST_SUITE("Net")
 			assert(d.rival.position == vec3(4, 5, 6) and d.rival.height == 1 and d.rival.yaw == 1 and d.rival.pose == 'stunned' and d.rival.blows == 9)
 			-- The guard's has no room for the thief's own part, and one that comes with it is not a message of ours.
 			local private = #P.snapshot(s)
-			assert(d.own.hands.bolts == 3 and d.own.hands.reload == 150 and d.lamp == nil)
+			assert(d.own.hands.bolts == 3 and d.own.hands.reload == 150 and d.own.hands.flashes == 2 and d.lamp == nil)
 			s.lamp = { at = vec3(1.5, 0.25, -2), held = true, level = 0.5, fuel = 0.75 }
 			local told = P.decode_snapshot(P.snapshot(s)).lamp
 			assert(told.at == s.lamp.at and told.held and math.abs(told.level - 0.5) < 0.01 and told.fuel == nil, 'the thief learns how much oil is left')
@@ -1547,6 +1547,77 @@ TEST_SUITE("Net")
 			assert(s.players.thief.state.height < 1.36, 'through the roof: ' .. s.players.thief.state.height)
 			put('thief', 3, 4, 0) ticks(60)
 			assert(math.abs(s.players.thief.state.height - tall) < 0.002)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The flash grenade: thrown once, goes off after a second, and blinds whoever has it before his eyes")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			local Flash = require('Scripts/Pvp/Flash')
+			local function blind(role) return math.max(0, s.players[role].effects.blind_until - s.tick) end
+			local function clean() s.players.guard.effects.blind_until, s.players.thief.effects.blind_until = 0, 0 end
+			match(3, true)
+			-- Between the two: the guard looks at it, the thief has his back to it.
+			put('guard', 0, 4, 0) put('thief', 0, -4, 0) ticks(2)
+			s:go_off(vec3(0, 0.05, 0))
+			assert(blind('guard') == R.ticks(R.flash_time) and blind('thief') == R.ticks(R.flash_aside), blind('guard') .. ' and ' .. blind('thief'))
+			assert(heard('flash', 1) == 2 and heard('flash', 2) == 2) -- seen and heard, by both
+			-- The thief too, when he looks at it; the guard turned away has a moment's glare.
+			clean() put('guard', 0, 4, 180) put('thief', 0, -4, 180)
+			s:go_off(vec3(0, 0.05, 0))
+			assert(blind('guard') == R.ticks(R.flash_aside) and blind('thief') == R.ticks(R.flash_time))
+			-- At the edge of his view, out of it, and too far away.
+			for _, case in ipairs({ { 55, R.flash_time }, { -55, R.flash_time }, { 75, R.flash_aside } }) do
+				put('guard', 0, 4, case[1])
+				assert(Flash.blinds(d.world, s.players.guard.state, vec3(0, 1.4, 0)) == case[2], case[1])
+			end
+			put('guard', -8, 4, 270) assert(Flash.blinds(d.world, s.players.guard.state, vec3(5, 1.4, 4)) == 0, 'from ' .. R.flash_range .. ' m and more')
+
+			-- Through a doorway, and not through the door when it is shut.
+			local door = d.world.doors.list[1]
+			for _, side in ipairs({ 1, -1 }) do
+				local from, to = door.centre + door.facing * (side * 2), door.centre - door.facing * (side * 2)
+				put('guard', from.x, from.z, math.deg(math.atan(from.x - to.x, from.z - to.z)))
+				d.world.doors:pose(d.world.doors.all_shut)
+				assert(Flash.blinds(d.world, s.players.guard.state, vec3(to.x, 0.05, to.z)) == 0, 'through a shut door')
+			end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, true)
+			put('guard', 0, 4.5, 0) put('thief', 0, -2.5, 180) s.players.thief.state.pitch = R.units(-40)
+			ticks(5)
+			assert(s.players.thief.state.hands.flashes == 1 and last(2).own.hands.flashes == 1)
+			ticks(1, 0, P.LAMP)
+			assert(#s.flashes == 1 and s.players.thief.state.hands.flashes == 0 and heard('throw', 2) == 1)
+			local told = kinds('grenade', 1)
+			assert(#told == 1 and #kinds('grenade', 2) == 0) -- his own client draws it by itself
+			local grenade = P.decode_grenade(told[1])
+			assert(grenade.age < 0.05 and grenade.at:distance(s.players.thief.state.position) < 2.5 and not P.decode_grenade(told[1] .. 'x'))
+			ticks(56, 0, 0)
+			assert(#s.flashes == 1 and s.flashes[1].at.y > 0.02 and s.flashes[1].at.y < 0.4, 'it lies on the floor, not at ' .. tostring(s.flashes[1].at))
+			assert(s.players.guard.effects.blind_until == 0)
+			ticks(5)
+			assert(#s.flashes == 0 and s.players.guard.effects.blind_until > s.tick + 150, 'the guard sees it go off')
+			-- While he sees nothing he is told of nothing: not where the thief is, not of a torch that goes out.
+			sent = {}
+			ticks(20) assert(not last(1).rival and last(1).effects.blind_until > last(1).tick)
+			local lights = last(1).lights
+			d.world.light:set(0) ticks(20) assert(last(1).lights == lights)
+			ticks(100) assert(last(1).rival and last(1).lights ~= lights, 'he sees again as it clears')
+			-- He has no second one; and it is thrown by a press, not by holding the key.
+			ticks(5, 0, P.LAMP) assert(#s.flashes == 0 and heard('throw', 2) == 0)
+			s.players.thief.state.hands = { bolts = 0, reload = 0, flashes = 2 }
+			ticks(1) ticks(10, 0, P.LAMP) assert(#s.flashes == 1)
+			-- Without his senses he has nothing to lose by it.
+			s.players.guard.effects.stun_until, s.players.guard.effects.blind_until = s.tick + 300, 0
+			ticks(70) assert(s.players.guard.effects.blind_until == 0)
+			-- A new round: a new one.
+			s:end_round('time') ticks(R.ticks(R.over_time) + 20)
+			assert(s.round == 2 and s.players.thief.state.hands.flashes == 1 and #s.flashes == 0 and s.players.guard.effects.blind_until == 0)
 			return 'fine')") == "\"fine\"");
 		CHECK(duel.Errors() == "");
 	}

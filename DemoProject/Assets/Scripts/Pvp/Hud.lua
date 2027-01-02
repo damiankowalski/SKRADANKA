@@ -18,7 +18,7 @@ local ENDS = { killed = "killed", escaped = "got away", time = "out of time" }
 local MOVES = "WASD move   Shift run   Alt+Shift sprint   C crouch   Space jump   Q / E lean, standing still   "
 local KEYS = {
     guard = { MOVES .. "Esc: free the mouse", "Left mouse: sword, or sets the lamp down   F: door, switch, lamp up   R: lock, unlock   hold F: light a torch, fill the lamp   G: lamp out, held: lit" },
-    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   right mouse: crossbow, left shoots   F: door, take, leave, switch   hold F: pick a lock, stash, put out" },
+    thief = { MOVES .. "Esc: free the mouse", "Left mouse: blackjack, from behind   right mouse: crossbow, left shoots   F: door, take, leave, switch   hold F: pick a lock, stash, put out   G: flash grenade" },
 }
 
 -- Text with a dark edge, to be read over a wall in full light as over the dark.
@@ -146,9 +146,16 @@ end
 
 -- The bolts he has left, a stroke each; the one on the crossbow fills as it is loaded.
 local BOLT, SPENT = { 0.55, 0.75, 0.95, 0.95 }, { 0.5, 0.5, 0.5, 0.35 }
+local function draw_flashes(client, x, y)
+    local most, left = Hands.full("thief").flashes, client.state.hands.flashes
+    ui.mark("flashes", x, y, most * 20, 14)
+    for i = 1, most do ui.rect(x + (i - 1) * 20, y, 14, 14, i <= left and WHITE or SPENT) end
+end
+
 local function draw_bolts(client)
     local hands = client.state.hands
     local x, y, most = ui.width() / 2 + LightGem.BRIGHT.width / 2 + 24, ui.height() - 48 - LightGem.BRIGHT.height / 2 - 17, Hands.full("thief").bolts
+    draw_flashes(client, x + most * 12 + 16, y + 20)
     ui.mark("bolts", x, y, most * 12, 34)
     for i = 1, most do
         local part = i > hands.bolts and 0 or i == hands.bolts and hands.reload > 0 and 1 - hands.reload / Rules.ticks(Rules.reload_time) or 1
@@ -276,11 +283,13 @@ function Hud.draw(client, shown)
         ui.rect(0, 0, w, h, { 0, 0, 0, 1 })
         say("You were struck from behind. You see and hear nothing", GREY)
     end
+    local blinded = client:blinded()
+    if blinded > 0 and not asleep then ui.rect(0, 0, w, h, { 1, 1, 0.97, blinded }) end
     write(20, 16, NAMES[client.role], 3, client.role == "guard" and RED or GOLD)
     write(20, 48, string.format("ping %d ms", client.rtt or 0), 1.6, GREY)
     if s.phase == "playing" then say(clock(s.time_left), WHITE, 16, 3) end
     if s.phase ~= "waiting" and s.phase ~= "final" then say(string.format("Round %d of %d", s.round, Rules.match_rounds), GREY, 48, 1.6) end
-    if s.phase == "playing" and not asleep then
+    if s.phase == "playing" and not asleep and blinded < 1 then
         local here = client.world:room_at(shown.position)
         say(here, GREY, 70, 2)
         local eye = scene.find("Camera"):get_position()

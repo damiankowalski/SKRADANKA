@@ -55,7 +55,7 @@ local Rules = {
     torch_time = 2,           -- seconds: the thief puts it out, the guard lights it again
     smash_reach = 1.4,        -- metres from the thief's blackjack to a lamp
     noise = { douse = 1, light = 3, switch = 2, smash = 9, hit = 8, miss = 5, stun = 5, blocked = 7, take = 1, stash = 3,
-        lampDown = 3, lampUp = 2, lampOut = 1, flint = 3, pour = 3, shot = 3, splash = 3.5, reload = 1,
+        lampDown = 3, lampUp = 2, lampOut = 1, flint = 3, pour = 3, throw = 2, flash = 9.5, shot = 3, splash = 3.5, reload = 1,
         pick = 3, key = 3, keyLoose = 2, locked = 2 }, -- a pin set; the key turned, or finding no bolt; a locked door tried
     -- The guard's oil lamp (the owner, 2027-01-01): light takes a hand. While he holds it, burning or not, he cannot strike; set
     -- down it stands where it is, burns on and lights the place, and F takes it up again.
@@ -73,6 +73,15 @@ local Rules = {
     bolt_touch = 0.2,         -- metres: a flame this near to its way bursts it
     bolt_splash = 0.6,        -- metres from where it bursts: every flame there goes out
     bolt_lamp = true,         -- a proposal: it puts out the guard's lamp too, held or standing
+    -- The thief's flash grenade.
+    flashes = 1,              -- a round's (until there is a shop; game value flashes)
+    flash_speed = 9,          -- m/s he throws it with
+    flash_fuse = 1,           -- seconds from his hand until it goes off
+    flash_range = 12,         -- metres: farther away it blinds nobody
+    flash_angle = 60,         -- degrees either side of where he looks: there he has it before his eyes...
+    flash_time = 3,           -- ...and sees nothing for this many seconds, clearing in the last
+    flash_aside = 0.6,        -- seconds for one turned away from it: a moment of glare
+    flash_clears = 1,         -- seconds, the last ones, in which the picture comes back
     door_wait = 0.3,          -- seconds after one player worked a door in which the other one's press does nothing
     -- The locks of the doors. The guard has the keys and can lock any door; the thief has one pick, which never breaks.
     locks = 3,                -- of the six doors, drawn for a match, the same in both rounds (game value locks; 0: none is locked at first)

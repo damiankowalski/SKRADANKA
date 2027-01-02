@@ -25,7 +25,7 @@ trip (there and back, not one way), up to so many more each way, percent of data
 
 Keys: WASD move, Shift run, Alt + Shift sprint, C crouch and up again, mouse look, left mouse the guard's sword or the
 thief's blackjack; the guard: left mouse also sets his lamp down, F takes it up,
-F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
+F held fills it where there is oil, G puts it out and, held, lights it, R locks or unlocks a shut door; the thief: F held picks a lock, G throws the flash grenade, right mouse holds the crossbow up and left mouse then shoots, 1 2 3 and Enter
 for his order, F takes a thing or leaves by an exit, F held uses a stash. Esc lets
 the mouse go and a click takes it back. The screen shows the keys.
 
@@ -80,6 +80,11 @@ All numbers are in `Scripts/Pvp/Rules.lua`; they are first values to try. **(t)*
   still, F held (3), at one of three kegs with a lantern on them: kitchen, guardroom and entry, none within 8 m of a target **(t)**. In the last 15 s it
   dims and flickers. Only the guard sees how much is left, as a bar of oil; under half, signs show him the kegs **(t)**. Its light is the server's: it shows the thief, feeds
   his gauge and gives the guard away. The thief puts out a standing lamp with F held for 2 s, never one in a hand. The guard learns of it when he sees it.
+* **The flash grenade** (thief; `Flash.lua`, all **(t)**): G throws it the way he looks, one a round until there is a shop (`flashes`). It bounces off what it
+  meets and goes off after 1 s. Whoever is within 12 m of it with a clear line to it, no wall, shut door or furniture between, and has it within 60 degrees of
+  where he looks sees only white for 2 s and has his picture back after 3, the thief himself too; turned away he has 0.6 s of glare. Sound goes on, and it is
+  heard over much of the house (9.5). The server decides, and sends one who sees nothing neither the rival nor any change of a light, a door or a lamp. Nobody is told whether the other one
+  is blind. The guard sees it coming when it is before him and can turn away.
 * **The crossbow** (thief; `Bolt.lua`): right mouse holds it up, and then he walks at most and has no blackjack; left mouse shoots. Water bolts only, no weapon of his wounds.
   Four a round until there is a shop, 2.5 s between two, 32 m/s and a slight fall as in the game for one; spent is spent. The water puts out flames within 0.6 m **(t)**: torches,
   hearths, candles. Not electric lamps, and not the chandelier: it is one light, and the guard could never light it again **(t)**. On the guard it is a wet splash and nothing
@@ -180,6 +185,7 @@ report: goes to single player: yes, no, or to be decided.
 | Where a shot is aimed from, `ShoulderCamera.aim` | `Shared/ShoulderCamera.lua` | shared (the camera used it already) |
 | The guard's lamp that burns oil and takes a hand; kegs of oil | `Pvp/Hands.lua`, `Pvp/Lamp.lua` | **to be decided** (its guards' lanterns never run out) |
 | The thief's four water bolts and a walk while aiming | `Pvp/Hands.lua`, `Pvp/Bolt.lua` | duel only (it has its own crossbow and shop) |
+| The flash grenade | `Pvp/Flash.lua`, `Hands.lua` | **to be decided** (it has none; its guards would need to be blinded by it) |
 | Where a door's lock is picked, the bar that stands there, six pins | `Shared/Lock.lua` | shared |
 | Picking by holding F for four seconds | `Pvp/Locks.lua` | duel only (it has six letters to press; **to be decided** whether the duel gets them) |
 | A guard who locks doors, a door tried before it is known to be locked, a picked lock as a trace | `Pvp/Locks.lua` | **to be decided** (its prompt says at once that a door is locked, its guards lock none) |

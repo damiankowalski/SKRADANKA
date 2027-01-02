@@ -2,6 +2,7 @@
 -- the sounds of what happens. It knows only what the server told this player, and shows him a change (a thing gone, blood, a light
 -- out) when his character's eye falls on it (Scripts/Pvp/Duel.lua, the fog of war), not the moment it is told.
 local Bolt = require("Scripts/Pvp/Bolt")
+local Flash = require("Scripts/Pvp/Flash")
 local Noises = require("Scripts/AI/Noises")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -31,12 +32,15 @@ local SOUNDS = {
     pour = { { "Audio/Generated/Impact_Water_01.wav", 0.35 } },        -- no oil pouring yet
     shot = { { Noises.sounds.Bow.clip, 1.0 } },
     splash = { { Noises.bursts.Water, 1.0 } },
+    throw = { { "Audio/Bow.wav", 0.4 } },                              -- no swing of an arm yet
+    flash = { { "Audio/Explosion.wav", 1.0 } },
     reload = { { Noises.sounds.Reload.clip, 1.0 } },
     pick = { { Noises.sounds.Pick.clip, 0.8 } },
     key = { { Noises.sounds.Unlock.clip, 1.0 } },
     keyLoose = { { Noises.sounds.PickSlip.clip, 1.0 } },               -- no key without a bolt yet
     locked = { { "Audio/Generated/Impact_Wood_01.wav", 0.35 } },       -- a leaf that gives a little and holds
 }
+local GLARE, GLARE_LAST = 1200, 0.35 -- of a grenade: its light at first, seconds
 local DROPS, DROPS_LAST = 9, 0.45 -- of a bolt's water: how many, seconds
 for name, noise in pairs({ doorOpen = Noises.sounds.DoorOpen, doorShut = Noises.sounds.DoorShut }) do SOUNDS[name] = { { noise.clip, 1.0 } } end
 for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material] = { { clips, 1.0 } } end
@@ -45,7 +49,7 @@ for material, clips in pairs(Noises.footstep_clips) do SOUNDS["step" .. material
 local function volume(level) return math.min(1, 2 ^ ((level - 8) / 2.2)) end
 local function low_pass(muffling) return muffling > 0.1 and 8000 * 2 ^ -muffling or 0 end
 
-function Stage.new(world) return setmetatable({ world = world, flights = {}, drops = {}, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
+function Stage.new(world) return setmetatable({ world = world, flights = {}, drops = {}, grenades = {}, glares = {}, loot = {}, blood = {}, unseen = {}, shown = {} }, Stage) end
 
 local function clear(list)
     for _, entity in ipairs(list) do scene.destroy(entity) end
@@ -69,6 +73,8 @@ function Stage:event(event, client)
     if event.name == "layout" then return self:layout(client.loot) end
     if event.name == "splash" and event.position then return self:splash(event.position) end
     if event.bolt then self:fly(event.bolt, event.name == "shot") end
+    if event.grenade then return self:throw(event.grenade) end
+    if event.name == "flash" and event.position then return self:glare(event.position) end
     if event.name == "bolt" then return end
     if event.name == "blood" then
         self.unseen[#self.unseen + 1] = event.position
@@ -114,6 +120,51 @@ function Stage:fly(bolt, own)
     entity:add("Material", { BaseColor = { 0.3, 0.3, 0.3, 1 }, Roughness = 0.7 })
     entity:set_position(bolt.at)
     self.flights[#self.flights + 1] = { bolt = bolt, entity = entity, own = own, pending = 0 }
+end
+
+-- A flash grenade on its way, and its light when it goes off, which the server tells of.
+function Stage:throw(flash)
+    local entity = scene.create("Grenade")
+    entity:set_scale(vec3(0.09))
+    entity:add("Mesh", { Mesh = "builtin:sphere", CastShadows = false })
+    entity:add("Material", { BaseColor = { 0.25, 0.2, 0.15, 1 }, Roughness = 0.5, EmissiveColor = { 1, 0.5, 0.15 }, EmissiveIntensity = 2.2 })
+    entity:set_position(flash.at)
+    self.grenades[#self.grenades + 1] = { flash = flash, entity = entity, pending = 0 }
+end
+
+function Stage:glare(at)
+    local entity = scene.create("Glare")
+    entity:set_position(at + vec3(0, Flash.OVER + 0.2, 0))
+    entity:add("PointLight", { Color = { 1, 0.97, 0.9 }, Intensity = GLARE, Range = Rules.flash_range * 1.5, CastShadows = false })
+    self.glares[#self.glares + 1] = { entity = entity, age = 0 }
+end
+
+function Stage:move_grenades(dt)
+    for k = #self.grenades, 1, -1 do
+        local one = self.grenades[k]
+        one.pending = one.pending + dt
+        local done = false
+        while one.pending >= Rules.TICK and not done do
+            one.pending = one.pending - Rules.TICK
+            done = Flash.step(one.flash)
+        end
+        if done then
+            scene.destroy(one.entity)
+            table.remove(self.grenades, k)
+        else
+            one.entity:set_position(one.flash.at)
+        end
+    end
+    for k = #self.glares, 1, -1 do
+        local one = self.glares[k]
+        one.age = one.age + dt
+        if one.age > GLARE_LAST then
+            scene.destroy(one.entity)
+            table.remove(self.glares, k)
+        else
+            one.entity:set("PointLight", { Intensity = GLARE * (1 - one.age / GLARE_LAST) ^ 2 })
+        end
+    end
 end
 
 function Stage:splash(at)
@@ -220,6 +271,7 @@ function Stage:update(client)
     for _, event in ipairs(client.events) do self:event(event, client) end
     if not client.snapshot then return end
     self:move_bolts(client.clock - (self.moved_at or client.clock))
+    self:move_grenades(client.clock - (self.moved_at or client.clock))
     self.moved_at = client.clock
     self:show_lights(client)
     self:show_loot(client)

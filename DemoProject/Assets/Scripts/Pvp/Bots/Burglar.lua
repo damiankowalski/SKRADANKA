@@ -23,6 +23,9 @@ local WAIT = 420           -- ticks he waits in the dark at most, and then does 
 local SHOT_NEAR, SHOT_FAR = 2.5, 11 -- metres: from there he shoots at a flame
 local AIMING = 150         -- ticks he tries
 local AGAIN = 420          -- ticks between two shots at the guard's lamp
+local THROWS_NEAR, THROWS_FAR = 1.8, 5.5 -- metres: with the guard this close behind him he throws his flash grenade before his own feet
+local THROWN_DOWN = -60    -- degrees: it drops at his feet, he has run past it when it goes off, and the guard runs towards it
+local AMBUSH = 200         -- ticks after the throw in which he may turn on the blinded guard
 local TORCH_NEAR = 5       -- metres from what he is after: a torch he puts out first
 
 -- The spot around him that he reaches the longest before the guard does.
@@ -126,11 +129,11 @@ local function errand(view)
     return nearest(own.position, world.exits, function() return true end), false
 end
 
--- snuffs: he first puts out every flame he can get at (Player.lua).
-function Burglar.new(keys, snuffs)
+-- snuffs: he first puts out every flame he can get at; ambushes: he goes for the guard he has blinded (Player.lua).
+function Burglar.new(keys, snuffs, ambushes)
     local round, flee_to, think_in, place, hold, stunned_at = nil, nil, 0, nil, false, nil
     local heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
-    local aimed, lamp_shot = {}, -10000
+    local aimed, lamp_shot, thrown_at, chased = {}, -10000, -10000, 0
     return function(view)
         keys.aims = false
         if view.phase == "choosing" then
@@ -144,7 +147,7 @@ function Burglar.new(keys, snuffs)
         if view.phase ~= "playing" or view.frozen then
             keys.path, flee_to, place, stunned_at = nil, nil, nil, nil
             heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
-            aimed, lamp_shot = {}, -10000
+            aimed, lamp_shot, thrown_at, chased = {}, -10000, -10000, 0
             return keys.stand()
         end
         local position, rival = view.own.position, view.rival
@@ -178,11 +181,35 @@ function Burglar.new(keys, snuffs)
             end
         end
         if flee_to then
-            if not keys.walk(view, flee_to, true) then return end
+            local hunted = rival and not stunned and distance > THROWS_NEAR and distance < THROWS_FAR and Keys.sees(view, 180) and Keys.off(rival, position) < 30
+            chased = hunted and chased + 1 or 0
+            local there = keys.walk(view, flee_to, true)
+            if view.hands and view.hands.flashes > 0 and chased > 12 and not there then
+                if keys.tilt(view, THROWN_DOWN) < 6 then
+                    keys.press("G")
+                    thrown_at = view.tick
+                end
+            elseif view.own.pitch then
+                keys.tilt(view, -10)
+            end
+            -- The guard has run into it and stands: round behind him.
+            local since = view.tick - thrown_at
+            if ambushes and rival and since > Rules.ticks(Rules.flash_fuse) + 5 and since < AMBUSH and distance < BRAVE + 3 and not stunned then
+                local facing = math.rad(Rules.degrees(rival.yaw))
+                local back = rival.position + vec3(math.sin(facing), 0, math.cos(facing)) * 0.9
+                local side = vec3(math.cos(facing), 0, -math.sin(facing))
+                local right = (position - rival.position):dot(side) > 0 and 1 or -1
+                local round = Keys.off(rival, position) < 80 and rival.position + side * (right * 1.5) or back
+                local off = keys.look(view, Keys.yaw_to(position, rival.position))
+                keys.go(view, keys.past_doors(view, round), true)
+                if distance <= 1.05 and off < 30 and view.pause <= 0 and Keys.off(rival, position) > Rules.guard_front / 2 + 5 then keys.clicked = true end
+                return
+            end
+            if not there then return end
             flee_to = nil
         end
         local sound = Keys.loudest(view)
-        if sound then
+        if sound and sound.name ~= "flash" then
             heard_at = view.tick
             if sound.level >= CLOSE_STEPS and not hide_at and view.tick > hide_again and not stunned then
                 hide_at = shade(view)

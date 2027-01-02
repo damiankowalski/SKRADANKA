@@ -1,9 +1,9 @@
 -- What the duellists have in their hands (docs/Multiplayer.md, "Hands"): the guard's lamp, which keeps his sword from him, and the
--- thief's crossbow. As with Move.step the same function runs on the server, which decides, and on his own client, which predicts
+-- thief's crossbow and flash grenades. As with Move.step the same function runs on the server, which decides, and on his own client, which predicts
 -- and replays; it takes everything from its arguments and keeps nothing.
 --
 -- A state's `hands`, never changed, only replaced. The guard's: { lamp (he holds it), lay (ticks until it stands), at (where it stands,
--- its foot; nil: he holds it or has none), spent (G has done its work and is still held) }. The thief's: { bolts, reload (ticks) }.
+-- its foot; nil: he holds it or has none), spent (G has done its work and is still held) }. The thief's: { bolts, reload (ticks), flashes }.
 local Lamp = require("Scripts/Pvp/Lamp")
 local Protocol = require("Scripts/Pvp/Protocol")
 local Rules = require("Scripts/Pvp/Rules")
@@ -12,11 +12,12 @@ local Hands = {}
 
 -- At the start of a round.
 function Hands.full(role)
-    if role == "thief" then return { bolts = math.max(0, math.min(255, math.floor(game.get("bolts", Rules.bolts)))), reload = 0 } end
+    local function count(name) return math.max(0, math.min(255, math.floor(game.get(name, Rules[name])))) end
+    if role == "thief" then return { bolts = count("bolts"), reload = 0, flashes = count("flashes") } end
     return { lamp = Rules.guard_lamp and game.get("lamp", 1) ~= 0, lay = 0, spent = false }
 end
 
-local EMPTY = { lamp = false, lay = 0, spent = false, bolts = 0, reload = 0 }
+local EMPTY = { lamp = false, lay = 0, spent = false, bolts = 0, reload = 0, flashes = 0 }
 function Hands.of(state) return state.hands or EMPTY end
 
 -- Does he hold the crossbow up? Then there is no blackjack, and no running (Move.speed).
@@ -36,7 +37,7 @@ end
 
 -- A tick. pressed: { use, strike, lamp }, the keys that went down with this input; free: the round is on, he has his senses, stands on
 -- something and nothing holds him; know: what he knows (World:door_first). Returns the hands, and what happened: "laying", "laid",
--- "up", "out" (he puts his lamp out), "shot", "loaded".
+-- "up", "out" (he puts his lamp out), "shot", "loaded", "threw".
 function Hands.step(world, role, state, buttons, pressed, free, know)
     local hands = state.hands
     if not hands then return nil end
@@ -44,10 +45,11 @@ function Hands.step(world, role, state, buttons, pressed, free, know)
         local reload = math.max(0, hands.reload - 1)
         if free and pressed.strike and Hands.aims(role, buttons) and reload == 0 and hands.bolts > 0 then
             local left = hands.bolts - 1
-            return { bolts = left, reload = left > 0 and Rules.ticks(Rules.reload_time) or 0 }, "shot"
+            return { bolts = left, reload = left > 0 and Rules.ticks(Rules.reload_time) or 0, flashes = hands.flashes }, "shot"
         end
+        if free and pressed.lamp and hands.flashes > 0 then return { bolts = hands.bolts, reload = reload, flashes = hands.flashes - 1 }, "threw" end
         if reload == hands.reload then return hands end
-        return { bolts = hands.bolts, reload = reload }, reload == 0 and "loaded" or nil
+        return { bolts = hands.bolts, reload = reload, flashes = hands.flashes }, reload == 0 and "loaded" or nil
     end
     local spent = hands.spent and buttons & Protocol.LAMP ~= 0
     if hands.lay > 0 then
@@ -67,7 +69,7 @@ end
 function Hands.same(a, b)
     if a == b then return true end
     if not a or not b then return false end
-    return a.lamp == b.lamp and a.lay == b.lay and a.at == b.at and a.bolts == b.bolts and a.reload == b.reload and a.spent == b.spent
+    return a.lamp == b.lamp and a.lay == b.lay and a.at == b.at and a.bolts == b.bolts and a.reload == b.reload and a.flashes == b.flashes and a.spent == b.spent
 end
 
 return Hands

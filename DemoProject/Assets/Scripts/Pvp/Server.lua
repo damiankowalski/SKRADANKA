@@ -18,6 +18,7 @@
 -- choice: chance draws the order and the round runs at once), choose (1: the thief chooses even so, within choose_time), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
 local Bolt = require("Scripts/Pvp/Bolt")
 local Doors = require("Scripts/Pvp/Doors")
+local Flash = require("Scripts/Pvp/Flash")
 local Hands = require("Scripts/Pvp/Hands")
 local Lamp = require("Scripts/Pvp/Lamp")
 local Locks = require("Scripts/Pvp/Locks")
@@ -51,7 +52,7 @@ local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of w
 local NEVER = 0xFFFFFFFF
 local OTHER = Protocol.OTHER
 
-local function fresh_effects() return { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0 } end
+local function fresh_effects() return { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0, blind_until = 0 } end
 
 -- send(peer, data, reliable): net.send, or a test's.
 function Server.new(world, send)
@@ -62,7 +63,7 @@ function Server.new(world, send)
         matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
         chooses = game.get("timed", 1) ~= 0 or game.get("choose", 0) ~= 0,
-        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, locks = 0, locked_first = 0, lamp = { fuel = 0, lit = false }, bolts = {},
+        loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, locks = 0, locked_first = 0, lamp = { fuel = 0, lit = false }, bolts = {}, flashes = {},
         thief = { wounds = 0, order = 0, open = 0, used = 0, carried = 0, stashed = 0, loot = 0, stashing = 0 },
     }, Server)
 end
@@ -72,7 +73,7 @@ function Server:reset(player)
     player.state = { position = spawn.position, fall = 0, height = spawn.height, yaw = spawn.yaw, pitch = spawn.pitch, hands = Hands.full(player.role) }
     if player.role == "guard" then
         local has = player.state.hands.lamp
-        self.lamp, self.bolts = { fuel = has and Rules.ticks(Rules.lamp_fuel) or 0, lit = has }, {}
+        self.lamp, self.bolts, self.flashes = { fuel = has and Rules.ticks(Rules.lamp_fuel) or 0, lit = has }, {}, {}
         player.lamp = { fuel = self.lamp.fuel, lit = has } -- as far as he knows
     else
         player.lamp, player.lamp_until = nil, 0
@@ -343,6 +344,11 @@ function Server:view_of(player, input)
     return { buttons = input.buttons, yaw = player.state.yaw, pitch = player.state.pitch, seen = input.seen }
 end
 
+-- Does he see nothing now: without his senses, or blinded, until the picture begins to come back?
+function Server:sightless(player)
+    return self.tick < player.effects.stun_until or self.tick < player.effects.blind_until - Rules.ticks(Rules.flash_clears)
+end
+
 -- ---------------------------------------------------------------------------------------------- blows
 
 -- How somebody was on the other's screen for an input, from the server's own records; and how many ticks ago that was, as
@@ -605,6 +611,11 @@ function Server:handled(player, what, look)
         self.bolts[#self.bolts + 1] = bolt
         self:sound("shot", bolt.at, role)
         playtest.record({ type = "shot", round = self.round, tick = self.tick, left = player.state.hands.bolts })
+    elseif what == "threw" then
+        local flash = Flash.start(self.world.entities[role], look)
+        self.flashes[#self.flashes + 1] = flash
+        self:sound("throw", flash.at, role)
+        playtest.record({ type = "throw", round = self.round, tick = self.tick, left = player.state.hands.flashes })
     end
 end
 
@@ -622,13 +633,13 @@ function Server:tend_lamp(guard, thief)
     end
     world.lamp:set(hands.lamp and Lamp.held(world, guard.state) or Lamp.flame(hands.at), lamp.lit and Lamp.burns(lamp.fuel, self.tick) or 0, hands.at)
     local known = guard.lamp
-    if hands.lamp or self.tick % LAMP_EVERY == 0 and self.tick >= guard.effects.stun_until and self.sight:notices_lamp(guard) then
+    if hands.lamp or self.tick % LAMP_EVERY == 0 and not self:sightless(guard) and self.sight:notices_lamp(guard) then
         known.lit, known.fuel = lamp.lit, lamp.fuel
     elseif known.lit then
         known.fuel = math.max(1, known.fuel - 1)
     end
     if not thief then return end
-    if (self.tick + 3) % LAMP_EVERY == 0 and self.tick >= thief.effects.stun_until and self.sight:notices_lamp(thief) then
+    if (self.tick + 3) % LAMP_EVERY == 0 and not self:sightless(thief) and self.sight:notices_lamp(thief) then
         thief.lamp_until = self.tick + LAMP_HOLD
     end
     thief.lamp = self.tick < thief.lamp_until and { at = hands.at or world.lamp.at, held = hands.lamp, level = world.lamp.level } or nil
@@ -658,7 +669,7 @@ function Server:burst(bolt, at, struck)
         out = out + 1
     end
     self:sound("splash", at, "thief")
-    if self.tick >= guard.effects.stun_until and self.world:clear(Move.eye(guard.state), at) then self.send(guard.peer, Protocol.event("splash", at), true) end
+    if not self:sightless(guard) and self.world:clear(Move.eye(guard.state), at) then self.send(guard.peer, Protocol.event("splash", at), true) end
     playtest.record({ type = "burst", round = self.round, tick = self.tick, out = out, guard = struck == self.world.entities.guard, flew = bolt.age * Rules.bolt_speed })
 end
 
@@ -667,7 +678,7 @@ function Server:step_bolts()
     local guard = self.players.guard
     for k = #self.bolts, 1, -1 do
         local bolt = self.bolts[k]
-        if not bolt.told and self.tick >= guard.effects.stun_until and self.world:clear(Move.eye(guard.state), bolt.at)
+        if not bolt.told and not self:sightless(guard) and self.world:clear(Move.eye(guard.state), bolt.at)
             and self.world.light:brightness(bolt.at, 0.1) > 1 then
             bolt.told = true
             self.send(guard.peer, Protocol.bolt(bolt.at, bolt.velocity), true)
@@ -680,12 +691,44 @@ function Server:step_bolts()
     end
 end
 
+-- The thief's flash grenades: the guard is told of one while he can see it, which its spark lets him in the dark too.
+function Server:step_flashes()
+    local guard = self.players.guard
+    for k = #self.flashes, 1, -1 do
+        local flash = self.flashes[k]
+        if not flash.told and not self:sightless(guard) and self.world:clear(Move.eye(guard.state), flash.at) then
+            flash.told = true
+            self.send(guard.peer, Protocol.grenade(flash.at, flash.velocity, flash.age), true)
+        end
+        if Flash.step(flash) then
+            table.remove(self.flashes, k)
+            self:go_off(flash.at)
+        end
+    end
+end
+
+-- It goes off: who has it before his eyes is blind for a while, whoever threw it. Nobody is told whether the other one is.
+function Server:go_off(at)
+    local row = { type = "flash", round = self.round, tick = self.tick }
+    for role, player in pairs(self.players) do
+        local seconds, before = Flash.blinds(self.world, player.state, at)
+        if seconds > 0 and self.tick >= player.effects.stun_until then
+            player.effects.blind_until = math.max(player.effects.blind_until, self.tick + Rules.ticks(seconds))
+            self.send(player.peer, Protocol.event("flash", at), true)
+        end
+        row[role] = before and "blind" or seconds > 0 and "aside" or "no"
+        row[role .. "_far"] = player.state.position:distance(at)
+    end
+    self:sound("flash", at, nil)
+    playtest.record(row)
+end
+
 -- Tells a player that a light has gone out or come on once he could see it, and not before: a dark torch at the other end of
 -- the map would say where the thief has been.
 function Server:see_lights(player)
     local light = self.world.light
     local unknown = (player.lights ~ light.on) | (player.broken ~ self.broken)
-    if unknown == 0 or self.tick < player.effects.stun_until then return end
+    if unknown == 0 or self:sightless(player) then return end
     for i = 1, #light.list do
         local bit = 1 << (i - 1)
         if unknown & bit ~= 0 and (self.tick + i) % LIGHTS_EVERY == 0 and self.sight:notices(player, i) then
@@ -755,7 +798,7 @@ function Server:step_doors()
 end
 
 function Server:see_doors(player)
-    local asleep = self.tick < player.effects.stun_until
+    local asleep = self:sightless(player)
     for i, door in ipairs(self.world.doors.list) do
         if player.doors:byte(i) ~= self.doors:byte(i) and (door.centre:distance(player.state.position) < DOOR_NEAR
             or not asleep and (self.tick + i) % DOORS_EVERY == 0 and self.sight:notices_door(player, i, self.doors, player.doors)) then
@@ -816,7 +859,7 @@ end
 
 -- The guard learns that a thing is gone when he looks at the place, as he would see it, and is not told otherwise.
 function Server:see_what_is_gone(guard)
-    if self.tick % LOOK_EVERY ~= 0 or self.tick < guard.effects.stun_until then return end
+    if self.tick % LOOK_EVERY ~= 0 or self:sightless(guard) then return end
     local unseen = self.gone & ~self.gone_seen
     local eyes = Move.eye(guard.state)
     for i = 1, Protocol.TARGETS + #self.loot do
@@ -924,6 +967,7 @@ function Server:step()
         self:walk_noise(guard)
         self:walk_noise(thief)
         self:step_bolts()
+        self:step_flashes()
         self:blows_and_loot(guard, thief, blows, used, held, held_at)
     elseif self.phase == "over" then
         if self.phase_time > (self.timed and Rules.over_time or Rules.quick_over_time) then
@@ -994,7 +1038,7 @@ end
 function Server:send_snapshots()
     for role, player in pairs(self.players) do
         local rival = self.players[OTHER[role]]
-        local asleep = self.tick < player.effects.stun_until and self.phase == "playing"
+        local asleep = self:sightless(player) and self.phase == "playing"
         local seen = rival and not asleep and self.sight:sees(role, player, rival, self.tick)
         self.send(player.peer, Protocol.snapshot({
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,

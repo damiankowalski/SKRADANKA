@@ -6,6 +6,7 @@
 local Bolt = require("Scripts/Pvp/Bolt")
 local Controls = require("Scripts/Pvp/Controls")
 local Doors = require("Scripts/Pvp/Doors")
+local Flash = require("Scripts/Pvp/Flash")
 local Hands = require("Scripts/Pvp/Hands")
 local Lamp = require("Scripts/Pvp/Lamp")
 local Locks = require("Scripts/Pvp/Locks")
@@ -122,6 +123,14 @@ function Client:is_asleep()
     return s.phase == "playing" and s.tick + (self.seq - s.ack) < s.effects.stun_until
 end
 
+-- How much of his picture a flash has taken, 0 to 1, at the newest input's turn.
+function Client:blinded()
+    local s = self.snapshot
+    if s.phase ~= "playing" then return 0 end
+    local left = (s.effects.blind_until or 0) - (s.tick + (self.seq - s.ack))
+    return math.max(0, math.min(1, left / Rules.ticks(Rules.flash_clears)))
+end
+
 function Client:own_pose()
     local private = self.snapshot.private
     if private and private.wounds >= Rules.deadly_wounds then return "dead" end
@@ -167,7 +176,10 @@ function Client:step()
     self.previous = state
     local did = nil
     self.state, did = self:advance(self.seq, state, input)
-    if did == "doorOpen" or did == "shot" then
+    if did == "threw" then
+        self.events[#self.events + 1] = { name = "threw", grenade = Flash.start(self.world.entities[self.role], { position = state.position, height = state.height,
+            lean = state.lean, yaw = input.yaw, pitch = input.pitch }) }
+    elseif did == "doorOpen" or did == "shot" then
         self.events[#self.events + 1] = { name = did, level = did == "shot" and Rules.noise.shot or Doors.OPEN_NOISE, direction = vec3(0, 0, 0), muffling = 0,
             bolt = did == "shot" and Bolt.start(self.world.entities[self.role], { position = state.position, height = state.height, lean = state.lean,
                 yaw = input.yaw, pitch = input.pitch }) or nil }
@@ -322,6 +334,12 @@ function Client:on_message(data)
     elseif kind == "bolt" then
         local bolt = Protocol.decode_bolt(data)
         if bolt then self.events[#self.events + 1] = { name = "bolt", bolt = { at = bolt.at, velocity = bolt.velocity, age = 0, who = self.world.entities.thief } } end
+    elseif kind == "grenade" then
+        local grenade = Protocol.decode_grenade(data)
+        if grenade then
+            grenade.who = self.world.entities.thief
+            self.events[#self.events + 1] = { name = "grenade", grenade = grenade }
+        end
     elseif kind == "sound" then
         local sound = Protocol.decode_sound(data)
         local coming = sound and not sound.own and sound.name:sub(1, 4) == "step"
@@ -411,7 +429,7 @@ end
 function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, doors = self.state.doors, knows = self:knows(self.state.doors), rival = not self.hidden and self.rival or nil, phase = s.phase,
-        frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
+        frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), blind = self:blinded() >= 1, pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
         private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, hands = self.state.hands, lamp = self.role == "thief" and self.rival_lamp or nil, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order }
 end
 
