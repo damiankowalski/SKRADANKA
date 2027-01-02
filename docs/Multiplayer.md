@@ -153,10 +153,12 @@ above; the map brings its own numbers, which `World.new` reads from the scene:
 * **Sound.** The courtyard's gravel (1.5 more) and the vault's metal (2.5 more) are loud, the east gallery's boards creak (1.5 more), the west gallery has a carpet. Whoever stands within 5 m of the
   boiler hears nothing that reaches him at 2.5 or less (`Hum1`, `Rules.hum`).
 * **Light.** 15 torches, 6 electric lamps, 3 fires, and the moon over the garden, which nobody puts out. Hedges, yews and the house throw long shadows.
-  Of the ways between targets, stashes and exits 40% are black for who walks upright, 46% for who crouches; indoors 53%. The night sky gives the garden and the courtyard (no room indoors) a little light of its own,
+  Of the ways between targets, stashes and exits 38% are black for who walks upright, 46% for who crouches; indoors 54%. The night sky gives the garden and the courtyard (no room indoors) a little light of its own,
   by which one finds his way and stays black.
 * **Loot.** The candelabrum lies in the vault, the jewel box in the bedroom, the ledger in the office. Small loot has 60 places: 8 of 24 in the western half of the house are used, 8 of 24 in
   the eastern, 4 of 12 in the garden (`LootGroup1`..), 400 together as ever. The stashes are in the garden's corners, 15 s or more of running from any target.
+* **The ways out.** A gate in the western half of the south wall and a wicket in the middle of the east one, behind a tall hedge; neither within 10 s of running from a stash, and nobody sees both from one place. By the windows too it is
+  32 m to the gate and 72 to the wicket from the candelabrum, 36 and 38 from the jewel box, 57 and 36 from the ledger. Gravel leads to both, and is heard.
 * **The guard's ways.** Corner to corner, from the greenhouse to the stable, is 14 s at a sprint (5.75 m/s), straight through the house. From a room in the middle of the order he is at a target in 5 s, from the
   farthest in 10 to 11, from the garden's corners in 8 to 18. A thief who is heard at a target is out of the room in 1 to 2.5 s, but 10 to 14 s of sprinting from a stash: the guard seldom finds him at the
   target and has time to meet him on his way. From no place in the garden are two targets seen.
@@ -172,9 +174,21 @@ above; the map brings its own numbers, which `World.new` reads from the scene:
 | the same, 120 ms | 20 | 28 | 126 s | 463 | 8 |
 
 * The helmet all but ends stunning (3 in 48 rounds instead of 17) and does not kill: its price stays 40. What the guard buys makes no difference these numbers can tell from chance.
-* **Most out of balance: the gate in the south.** In all 240 rounds he got away 148 times, 132 of them there and 16 by the gate in the north-west, and of his 92 deaths 68 fall in the garden (nearly all west and south of the house), most of them on the way to a
-  stash or to that gate. A guard who knows it waits there. To be tried: the second gate farther east or south, or one of the two shut at first, drawn for the match.
-* The stash in the north-east (2) is open as often as the others and used by nearly nobody (6 of 182 times): it is near to the office alone.
+* Those rounds were played before the bots could climb through windows and with the exits elsewhere: the gate at x 46 of the south wall, the wicket at x 30 of the north one. 132 of 148 thieves left by the gate, and the stash in the
+  north-east was used 6 times of 182: a bot walked 98 m to it from the office where the window makes it 35.
+
+**The ways out, moved** (the same night; 24 matches, 48 rounds each, the same seeds, the sets by chance, no delay):
+
+| | Killed | Got away | By the gate | By the other | North-east stash |
+|---|---|---|---|---|---|
+| bots without windows, exits as they were | 23 | 25 | 21 | 4 | 0 of 33 |
+| bots with windows, exits as they were | 10 | 38 | 32 | 6 | 9 of 43 |
+| the wicket in the east wall | 8 | 39 | 34 | 5 | 12 of 44 |
+| and the gate farther west, as it is now | 14 | 34 | 18 | 16 | 10 of 39 |
+
+* The thief leaves by what is nearest to his last target, so moving the wicket alone did nothing: the gate was the nearest to the vault and the bedroom wherever the wicket stood. Now the bedroom is as near to either, and there the guard decides.
+* In the third row one round ran out of time: a bot went to and fro between a window and a locked door, which it measured in two ways (`way` and `climb` in `Keys.lua` reckon alike now).
+* **Most out of balance now: windows favour the thief.** With the same seeds he is killed in 14 rounds of 48, and was in 23 before the bots climbed. To be seen with people first.
 
 These are checked by the tests "The house: ..." in `NetTests.cpp`; `Scene.DuelDrive.house` climbs in by a window, walks the house and takes the candelabrum through the duct.
 
@@ -419,7 +433,7 @@ snapshots.
   and strikes when he comes upon his back. *More than a person:* he sees all round (not through walls), knows exactly which way the
   guard faces and who reaches a place first, and knows from the start where all the loot lies. He walks softly after a sound, crouches in
   the dark when steps are close, and puts out a torch beside what he is after. *Less:* he smashes no lamps, uses no switches, and chooses
-  no route for its shade or floor.
+  no route for its shade or floor. He makes for the nearest exit, but one with the guard near it, as far as he has seen or heard that one in the last half minute, counts as up to 30 m farther (`Burglar.exit`).
 * With the lamp: he carries it lit, sets it down 3.2 m from the thief, fetches it when nothing calls him elsewhere, lights it when it is out and fills it under 30%.
   With the crossbow: the thief shoots the flame beside what he is after when he has a line of 2.5 to 11 m, and from the dark the guard's lamp, at most every 7 s; a standing lamp near his way he puts out by hand.
 * With the locks: the guard unlocks what is in his way and locks it again behind him, and leaves the others as they are. The thief picks a lock on his way, unless he knows another
@@ -429,7 +443,8 @@ snapshots.
 * Three tactics that would spoil the game were they too good can be tried (`--set`): `bot_guard=camp`, a guard who stays by one target, `bot_guard=lock`, a guard who locks every door he passes, and `bot_thief=snuff`, a thief who
   first puts out every flame he can get at.
 * Both open the doors in their way, go round open leaves, and shut a door behind them when nobody is in sight (the thief also as he flees). The guard
-  looks behind a door that stands otherwise than he knew. Neither leans nor jumps.
+  looks behind a door that stands otherwise than he knew. Both climb through an open window where that shortens the way by more than 4 m (`Casement1`.. in the scene, `Keys.through`); else they do not jump, and they never lean.
+  The thief's bot does not know the duct.
 * Neither uses a rival who is only sent: near by he must be lit (`Keys.shows`), as on a person's screen.
 * They were made to try the rules. **Nothing about the game's balance follows from their results.**
 

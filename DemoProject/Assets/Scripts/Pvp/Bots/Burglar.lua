@@ -18,7 +18,11 @@ local BRAVE = 6            -- metres: close enough to go for a turned back
 local DETOUR = 7           -- metres of walking for a piece of small loot
 local HURRY = 45           -- seconds left: time to leave with what he has
 local DIRECTIONS = 12
+local REMEMBERS = 1800     -- ticks he reckons with the guard where he last saw or heard him
+local WARY = 30            -- metres: an exit with the guard nearer to it than this counts as so much farther as he is nearer
+local FAITHFUL = 8         -- metres: what another exit must save him before he turns round
 local CLOSE_STEPS = 2.5    -- the level of a sound that makes him hide
+local STEP = 4             -- how loud a step is, about: by it he guesses how far off one is
 local QUIET = 240          -- ticks he goes softly after he last heard anything
 local CALM = 60            -- ticks without a sound before he bandages a wound
 local WAIT = 420           -- ticks he waits in the dark at most, and then does not hide again for as long
@@ -115,17 +119,31 @@ local function lob(keys, view, flame)
     return true
 end
 
-local function nearest(position, places, accepts)
+local function nearest(world, position, places, accepts)
     local best, least = nil, math.huge
     for i, place in ipairs(places) do
-        local distance = accepts(i) and nav.distance(position, Keys.floor(place.position))
+        local distance = accepts(i) and Keys.distance(world, position, Keys.floor(place.position))
         if distance and distance < least then best, least = place, distance end
     end
     return best, least
 end
 
+-- The exit he makes for: the nearest, but round the guard, as far as he knows where that one is (danger: a place, or nil).
+function Burglar.exit(world, position, danger, was)
+    local best, least = nil, math.huge
+    for _, exit in ipairs(world.exits) do
+        local there = Keys.floor(exit.position)
+        local way = Keys.distance(world, position, there)
+        if way then
+            way = way + (danger and math.max(0, WARY - Keys.flat(there - danger):length()) or 0) - (exit == was and FAITHFUL or 0)
+            if way < least then best, least = exit, way end
+        end
+    end
+    return best
+end
+
 -- What he goes for next: a place, and whether F is held there.
-local function errand(view)
+local function errand(view, danger, was)
     local own, world, private = view.own, view.world, view.private
     local wanted = 0
     for i = 1, Protocol.TARGETS do
@@ -137,21 +155,21 @@ local function errand(view)
         if private.carried == 0 or private.loot < 60 then
             local loot = {}
             for i, thing in ipairs(view.loot) do loot[i] = world.spots[thing.spot] end
-            local place, way = nearest(own.position, loot, function(i)
+            local place, way = nearest(world, own.position, loot, function(i)
                 return view.gone & 1 << (Protocol.TARGETS + i - 1) == 0 and loot[i].position:distance(own.position) < DETOUR
             end)
             if place and way < DETOUR then return place, false end
         end
         if private.carried == 0 and wanted ~= 0 then
-            local place = nearest(own.position, world.targets, function(i) return wanted & 1 << (i - 1) ~= 0 end)
+            local place = nearest(world, own.position, world.targets, function(i) return wanted & 1 << (i - 1) ~= 0 end)
             if place then return place, false end
         end
         if private.carried > 0 and wanted ~= 0 then
-            local place = nearest(own.position, world.stashes, function(i) return private.open & ~private.used & 1 << (i - 1) ~= 0 end)
+            local place = nearest(world, own.position, world.stashes, function(i) return private.open & ~private.used & 1 << (i - 1) ~= 0 end)
             if place then return place, true end
         end
     end
-    return nearest(own.position, world.exits, function() return true end), false
+    return Burglar.exit(world, own.position, danger, was), false
 end
 
 -- snuffs: he first puts out every flame he can get at; ambushes: he goes for the guard he has blinded (Player.lua).
@@ -159,6 +177,7 @@ function Burglar.new(keys, snuffs, ambushes)
     local round, flee_to, think_in, place, hold, stunned_at = nil, nil, 0, nil, false, nil
     local heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
     local aimed, lamp_shot, thrown_at, chased = {}, -10000, -10000, 0
+    local danger = nil -- where he last saw or heard the guard: { at, tick }
     local bombed, bomb_flies = nil, -10000 -- the torch he threw his last water bomb at, and until when he waits for it
     return function(view)
         keys.aims = false
@@ -171,7 +190,7 @@ function Burglar.new(keys, snuffs, ambushes)
             end
         end
         if view.phase ~= "playing" or view.frozen then
-            keys.path, flee_to, place, stunned_at = nil, nil, nil, nil
+            keys.path, flee_to, place, stunned_at, danger = nil, nil, nil, nil, nil
             heard_at, hide_until, hide_again, hide_at, skipped = -1000, 0, 0, nil, {}
             aimed, lamp_shot, thrown_at, chased, bombed, bomb_flies = {}, -10000, -10000, 0, nil, -10000
             return keys.stand()
@@ -180,6 +199,7 @@ function Burglar.new(keys, snuffs, ambushes)
         local distance = rival and Keys.flat(rival.position - position):length() or math.huge
         local stunned = rival and rival.pose == "stunned"
         if stunned then stunned_at = view.tick end
+        if rival and Keys.sees(view, 180) and Keys.shows(view) then danger = { at = rival.position, tick = view.tick } end
         think_in = think_in - 1
         -- The guard's lamp, from the dark and from afar: one try, then he runs as ever.
         local lamp = view.lamp
@@ -237,6 +257,7 @@ function Burglar.new(keys, snuffs, ambushes)
         local sound = Keys.loudest(view, keys)
         if sound and sound.name ~= "flash" then
             heard_at = view.tick
+            if not rival then danger = { at = Keys.guess(view, sound, STEP), tick = view.tick } end
             if sound.level >= CLOSE_STEPS and not hide_at and view.tick > hide_again and not stunned then
                 hide_at = shade(view)
                 hide_until, hide_again, keys.path = view.tick + WAIT, view.tick + 2 * WAIT, nil
@@ -257,7 +278,7 @@ function Burglar.new(keys, snuffs, ambushes)
         end
         if not place or think_in <= 0 then
             local was = place
-            place, hold = errand(view)
+            place, hold = errand(view, danger and view.tick - danger.tick < REMEMBERS and danger.at or nil, was)
             think_in = 20
             if place ~= was then keys.path = nil end
         end

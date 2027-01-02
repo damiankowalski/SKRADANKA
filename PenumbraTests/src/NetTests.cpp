@@ -2506,6 +2506,29 @@ TEST_SUITE("Net")
 				least = math.min(least, nav.distance(floor(stash.position), floor(target.position)) / R.run_speed)
 			end end
 			assert(least >= 10, 'a stash is ' .. least .. ' s from a target')
+			-- The two exits: far from the stashes, never seen both from one place, and not one of them the nearest to every target (by the windows too).
+			local Keys, nearest, told_exits = require('Scripts/Pvp/Bots/Keys'), {}, {}
+			for i, exit in ipairs(W.exits) do
+				for k, stash in ipairs(W.stashes) do
+					local far = nav.distance(floor(stash.position), floor(exit.position)) / R.run_speed
+					assert(far >= 10, 'stash ' .. k .. ' is ' .. far .. ' s from exit ' .. i)
+				end
+			end
+			for i, target in ipairs(W.targets) do
+				local a, b = Keys.distance(W, floor(target.position), floor(W.exits[1].position)), Keys.distance(W, floor(target.position), floor(W.exits[2].position))
+				nearest[a < b and 1 or 2] = true
+				told_exits[i] = string.format('%.0f/%.0f', a, b)
+			end
+			assert(nearest[1] and nearest[2], 'one exit is the nearest to everything: ' .. table.concat(told_exits, ' '))
+			for x = -45, 45, 1.5 do for z = -31, 31, 1.5 do
+				local eye = vec3(x, 1.6, z)
+				assert(not (W:clear(eye, W.exits[1].position + vec3(0, 1.2, 0)) and W:clear(eye, W.exits[2].position + vec3(0, 1.2, 0))), 'both exits from ' .. tostring(eye))
+			end end
+			-- The thief's bot leaves by the nearest, unless he knows the guard to be there.
+			local Burglar, bed = require('Scripts/Pvp/Bots/Burglar'), floor(W.targets[2].position)
+			assert(Burglar.exit(W, bed, nil) == W.exits[1] and Burglar.exit(W, floor(W.targets[3].position), nil) == W.exits[2])
+			assert(Burglar.exit(W, bed, floor(W.exits[1].position)) == W.exits[2] and Burglar.exit(W, bed, floor(W.exits[2].position)) == W.exits[1])
+			told_exits = 'to the exits ' .. table.concat(told_exits, ' ')
 			local stands = W.spawns.guard.position
 			for name, list in pairs({ target = W.targets, stash = W.stashes, exit = W.exits, loot = W.spots, fuel = W.fuel }) do
 				for i, place in ipairs(list) do
@@ -2534,8 +2557,55 @@ TEST_SUITE("Net")
 			end end
 			local share = dark / all
 			assert(share > 0.38 and share < 0.6, 'dark: ' .. share)
-			return string.format('across in %.1f s, nearest stash %.1f s, dark %.0f%% of the ways (crouched %.0f%%), indoors %.0f%%', across, least, share * 100, low / all * 100, 100 - 100 * lit_inside / inside))");
+			return told_exits .. string.format(', across in %.1f s, nearest stash %.1f s, dark %.0f%% of the ways (crouched %.0f%%), indoors %.0f%%', across, least, share * 100, low / all * 100, 100 - 100 * lit_inside / inside))");
 		MESSAGE(told);
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("The house: the bots climb through its windows, both ways, when that is shorter")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, {}, "Scenes/DuelHouse.pscene");
+		duel.Step();
+		const std::string told = duel.Lua(std::string(BoutLua) + R"(
+			local Keys, W = require('Scripts/Pvp/Bots/Keys'), d.world
+			local Controls = require('Scripts/Pvp/Controls')
+			assert(#W.casements == 5, #W.casements)
+			local out = {}
+			local function walk(role, seed, from, to, most)
+				match(3, nil, nil) s.loot = {}
+				put('guard', -40, -28, 0) put('thief', -40, 28, 0)
+				put(role, from.x, from.z, 70 * seed)
+				local keys = Keys.new(seed)
+				local controls = Controls.new(keys)
+				for i = 1, most do
+					local p = s.players[role]
+					keys.walk({ role = role, own = p.state, doors = p.doors, knows = s:knows(p), phase = 'playing', tick = i, pause = p.pause, lights = p.lights, broken = p.broken,
+						heard = {}, world = W, private = role == 'thief' and s.thief or nil, gone = s.gone, loot = s.loot, time_left = s.time_left }, to, 'run')
+					controls:frame()
+					p.state.yaw = R.units(R.degrees(p.state.yaw) - keys.mouse_delta() * 0.12) % R.UNITS
+					local buttons = controls:take()
+					ticks(1, role == 'guard' and buttons or 0, role == 'thief' and buttons or 0)
+					if p.state.position:distance(to) < 0.6 then return i end
+				end
+				error(role .. ' ' .. tostring(from) .. ' to ' .. tostring(to) .. ' is at ' .. tostring(s.players[role].state.position))
+			end
+			for n, window in ipairs(W.casements) do
+				local across = Keys.flat(window.entity:forward())
+				for side = -1, 1, 2 do
+					local from, to = nav.closest_point(window.position + across * (2.2 * side), 2), nav.closest_point(window.position - across * (2.2 * side), 2)
+					assert(Keys.distance(W, from, to) < 12 and nav.distance(from, to) > 15, 'window ' .. n)
+					for _, role in ipairs({ 'guard', 'thief' }) do out[#out + 1] = walk(role, n, from, to, 400) end
+				end
+			end
+			-- From the office to the stash in the north-east: by its window, not round the whole house.
+			local office, stash = Keys.floor(W.targets[3].position), Keys.floor(W.stashes[2].position)
+			local foot, far = nav.distance(office, stash), Keys.distance(W, office, stash)
+			assert(far < foot / 2, far .. ' of ' .. foot)
+			out[#out + 1] = string.format('%.0f m instead of %.0f: %d', far, foot, walk('thief', 3, office, stash, 1500))
+			return table.concat(out, ' '))");
+		MESSAGE(told);
+		CHECK(told.find(" m instead of ") != std::string::npos);
 		CHECK(duel.Errors() == "");
 	}
 

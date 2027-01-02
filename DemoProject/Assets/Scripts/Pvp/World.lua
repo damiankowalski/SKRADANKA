@@ -55,6 +55,7 @@ function World.new()
     world.stashes = places("Stash", Protocol.STASHES)
     world.exits = places("Exit")
     world.spots = places("LootSpot")
+    world.casements = places("Casement") -- open windows, which a jump takes one through; the bots alone need to know of them
     world.rooms = places("Room")
     for i, room in ipairs(world.rooms) do
         local name, size = room.entity:children()[1], room.entity:get_scale()

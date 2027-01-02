@@ -1751,9 +1751,9 @@ def build_duel_lab():
 # The duel's second map. Places are metres from the garden's north-west corner, x to the east, y to the south (duel_house.at turns them
 # into the level's). Lights as DUEL_TORCHES and DUEL_LAMPS: how far each reaches; a lamp's switch, the way it faces.
 HOUSE_TORCHES = ((22, 20, 6.0), (29.3, 21.4, 3.6), (40, 18.5, 4.0), (45.6, 24.6, 3.6), (52, 17.4, 5.0), (26, 28.4, 4.8), (38.6, 31.5, 3.8), (56.6, 35.6, 4.2), (29, 38.3, 4.3),
-                 (46.8, 39.6, 2.6), (37, 46.5, 3.0), (64.6, 39.0, 4.8), (36, 51, 6.0), (46, 58, 6.5), (70.4, 44.2, 6.0))
+                 (46.8, 39.6, 2.6), (37, 46.5, 3.0), (64.6, 39.0, 4.8), (36, 51, 6.0), (33, 58, 6.5), (70.4, 44.2, 3.6))
 HOUSE_LAMPS = ((13, 30, 4.0, 15.78, 29.35, 90), (50.6, 28.6, 6.0, 51.78, 32.0, 90), (63, 29, 5.5, 65.8, 27.22, 180), (66.4, 23.4, 5.2, 58.22, 24.6, -90),
-               (53.5, 43, 4.0, 48.22, 43.8, -90), (57.4, 50.6, 6.0, 56.6, 48.24, 180))
+               (53.5, 43, 4.0, 48.22, 43.8, -90), (57.4, 50.6, 3.8, 56.6, 48.24, 180))
 HOUSE_FIRES = {"Kitchen": (11.0, 5.2), "Library": (9.0, 4.6), "Salon": (7.0, 4.0)}
 # The night sky's own light, in the garden and the courtyard alone: one finds his way by it, and stays black. Its colour is about what the map
 # gives an upright body, for who reckons with one value (Light.lua).
@@ -1764,9 +1764,9 @@ HOUSE_TARGETS = (("candelabrum", 26, 41), ("jewel_box", 62, 46), ("ledger", 63, 
 HOUSE_STASHES = ((3, 5, 90), (89, 3, -90), (3, 61, 90), (89, 61, -90))
 HOUSE_START = {"guard": (43, 44.5, 180), "thief": (31.5, 3.5, 180)}
 # Hedges to hide behind: where they begin and end, and how high they are. And clipped yews, which throw the moon's longest shadows.
-HOUSE_HEDGES = ((34, 8, 46, 8, 2.8), (56, 8, 68, 8, 2.8), (12, 12, 24, 12, 2.8), (76, 14, 76, 28, 2.8), (8, 44.5, 18, 44.5, 1.4), (17, 50, 17, 58, 2.8), (28, 54, 38, 54, 1.4),
+HOUSE_HEDGES = ((34, 8, 46, 8, 2.8), (56, 8, 68, 8, 2.8), (12, 12, 24, 12, 2.8), (76, 14, 76, 28, 2.8), (8, 44.5, 18, 44.5, 1.4), (85.6, 38, 91.6, 38, 2.8), (17, 50, 17, 58, 2.8), (41, 54, 51, 54, 1.4),
                 (60, 55, 74, 55, 1.4), (72, 45.6, 72, 51.6, 1.4))
-HOUSE_YEWS = ((41.4, 53.4), (50.6, 53.4), (41.4, 60.4), (50.6, 60.4), (24, 58), (68.5, 60.4), (80, 51), (86, 57), (6, 12), (23, 5), (51, 4.4), (73, 5), (84, 10), (83, 22), (72.4, 20),
+HOUSE_YEWS = ((28.4, 53.4), (37.6, 53.4), (28.4, 60.4), (37.6, 60.4), (24, 58), (68.5, 60.4), (80, 51), (86, 57), (6, 12), (23, 5), (51, 4.4), (73, 5), (84, 10), (83, 22), (72.4, 20), (79.6, 27.2), (75.4, 25.2),
               (4.4, 27), (5, 39), (11, 55), (72.6, 36), (19.4, 36), (88, 30), (62, 11.6), (30.5, 9.6))
 # What stands in the rooms, as DUEL_ISLANDS: (x, y, width, height, depth), look (duel_furniture's), what lies on it, off its middle.
 HOUSE_ISLANDS = (
@@ -2003,7 +2003,7 @@ def build_duel_house():
     # Floors that sound different: loud gravel in the courtyard, metal in the vault, a runner in the west gallery, boards that creak in the east one.
     patches = [("Gravel", 46, 32.5, 11.4, 10.4, 1.5), ("Metal", 28.6, 42.6, 6.6, 7.6, None), ("Carpet", 37.6, 32.5, 3.4, 9.6, None), ("Wood", 55, 32.5, 5.4, 10.4, 1.5),
                ("Carpet", 53.0, 43.4, 6.0, 4.6, None), ("Carpet", 41.0, 21.9, 7.0, 3.6, None), ("Carpet", 64.0, 43.9, 3.4, 2.6, None),
-               ("Moss", 12, 28.5, 7.2, 8.2, None), ("Gravel", 46, 56.2, 2.4, 15.4, None), ("Gravel", 41.6, 50.2, 9.6, 2.2, None), ("Gravel", 30, 8, 2.0, 15.0, None)]
+               ("Moss", 12, 28.5, 7.2, 8.2, None), ("Gravel", 33, 56.2, 2.4, 15.4, None), ("Gravel", 36.9, 50.2, 5.4, 2.2, None), ("Gravel", 88.4, 34.5, 7.0, 2.0, None)]
     for i, (surface, x, y, w, d, noise) in enumerate(patches, 1):
         floor_patch(doc, f"Floor{i}", surface, at(x, y), (w, d))
         texture, tint, metres = DUEL_FLOORS[surface]
@@ -2087,7 +2087,7 @@ def build_duel_house():
         duel_furniture(doc, f"Hedge{i}", place, (("garden", "hedge") if high < 2 else ("duel_house", "tall_hedge"), round(long / 4), False, 0.0 if along_x else 90.0, "leaves"))
     for i, (x, y) in enumerate(HOUSE_YEWS, 1):
         duel_furniture(doc, f"Yew{i}", (*at(x, y), 2.4, 3.8, 2.4), (("duel_house", "yew"), 1, False, 90.0 * (i % 4), "leaves"))
-    # The garden's wall, its gate to the south and the wicket to the north.
+    # The garden's wall, its gate to the south and the wicket to the east.
     (wx0, wz0), (wx1, wz1) = at(0, 0), at(*plan.SIZE)
     for name, position, size in (("North", (0, 2, wz0 - 0.3), (93.2, 4, 0.6)), ("South", (0, 2, wz1 + 0.3), (93.2, 4, 0.6)), ("West", (wx0 - 0.3, 2, 0), (0.6, 4, 65.2)),
                                  ("East", (wx1 + 0.3, 2, 0), (0.6, 4, 65.2))):
@@ -2099,19 +2099,29 @@ def build_duel_house():
             size = ((b - a) / pieces + 0.02, 4.1, 0.6)
             duel_fitted(doc, f"GardenWallLook{n}_{k}", ("manor_grounds", "wall_a" if k % 2 else "wall_b"), (along, line) if axis == "z" else (line, along),
                         size if axis == "z" else size[::-1], 0.0 if axis == "z" else 90.0)
-    exits = ((46, 64, -1), (30, 0, 1))
-    for i, (x, y, inward) in enumerate(exits, 1):
+    # Exits: (x, y), the way in, wide. The vault is nearer to the gate, the office to the wicket, the bedroom as near to either, which a tall hedge hides from the
+    # south; none has a stash within 10 s, and nobody sees both.
+    for i, (x, y, inward, gate) in enumerate(((33, 64, (0, -1), True), (92, 34.5, (-1, 0), False)), 1):
         px, pz = at(x, y)
-        face = pz + inward * 0.05
+        (ix, iz), turn = inward, 0.0 if inward[0] == 0 else 90.0
+
+        def beside(along, deep=0.05):
+            return (px + ix * deep + (along if ix == 0 else 0.0), pz + iz * deep + (along if iz == 0 else 0.0))
+
+        def wide(along, high, deep):
+            return (along, high, deep) if ix == 0 else (deep, high, along)
+
+        post, high = (1.96, 3.0) if gate else (0.77, 2.24)
         for side in (-1, 1):
-            if i == 1:
-                duel_fitted(doc, f"ExitDoor{i}", ("garden", "gate_leaf"), (px + side * 0.95, face), (1.86, 2.9, 0.1), 0.0)
-            wide = 1.96 if i == 1 else 0.77
-            box(doc, f"ExitFrame{i}", (px + side * wide, 1.5 if i == 1 else 1.12, face), (0.18, 3.0 if i == 1 else 2.24, 0.16), (0.06, 0.1, 0.2), collider=False)
-        if i == 2:
-            duel_fitted(doc, f"ExitDoor{i}", ("door", "house"), (px, face), (1.4, 2.2, 0.08), 0.0)
-        box(doc, f"ExitFrame{i}", (px, 3.06 if i == 1 else 2.31, face), (4.1 if i == 1 else 1.72, 0.14, 0.16), (0.06, 0.1, 0.2), collider=False)
-        doc.add(f"Exit{i}", Transform=transform((px, 0, pz + inward * 1.0)))
+            if gate:
+                duel_fitted(doc, f"ExitDoor{i}", ("garden", "gate_leaf"), beside(side * 0.95), wide(1.86, 2.9, 0.1), turn)
+            fx, fz = beside(side * post)
+            box(doc, f"ExitFrame{i}", (fx, high / 2, fz), wide(0.18, high, 0.16), (0.06, 0.1, 0.2), collider=False)
+        if not gate:
+            duel_fitted(doc, f"ExitDoor{i}", ("door", "house"), beside(0.0), wide(1.4, 2.2, 0.08), turn)
+        fx, fz = beside(0.0)
+        box(doc, f"ExitFrame{i}", (fx, high + (0.06 if gate else 0.07), fz), wide(4.1 if gate else 1.72, 0.14, 0.16), (0.06, 0.1, 0.2), collider=False)
+        doc.add(f"Exit{i}", Transform=transform((px + ix * 1.0, 0, pz + iz * 1.0)))
     for i, (x, y, yaw) in enumerate(HOUSE_STASHES, 1):
         add_prop(doc, "chest", "strongbox", (at(x, y)[0], 0, at(x, y)[1]), yaw, name=f"Stash{i}", variation=0.0)
     for i, (prop, x, y) in enumerate(HOUSE_TARGETS, 1):
@@ -2123,6 +2133,8 @@ def build_duel_house():
     duel_landmarks(doc, doorways, 2.7)
     for k, (x, y, along_x) in enumerate(((12, 24, True), (16, 28, False), (76, 38, False), (81, 43, True)), len(doorways) + 1):  # the houses in the garden
         doc.add(f"Doorway{k}", Transform=transform((at(x, y)[0], 2.7, at(x, y)[1]), rotation=(0, 0 if along_x else 90, 0)))
+    for i, (on, x, z) in enumerate(plan.CASEMENTS, 1):  # the windows one climbs through: the bots look for them (Bots/Keys.lua)
+        doc.add(f"Casement{i}", Transform=transform((x, 0, z), rotation=(0, 90 if on == "x" else 0, 0)))
     for i, ivy in enumerate((("patch", 27, 48.22, 0.0), ("patch", 60, 48.22, 0.0), ("tall", 47, 15.78, 180.0), ("patch", 68.22, 38, 90.0), ("patch", 23.78, 28.5, -90.0), ("patch", 51.78, 36.6, 90.0), ("patch", 42.4, 27.22, 180.0)), 1):
         variant, x, y, yaw = ivy
         mesh_only(doc, f"Ivy{i}", ("ivy", variant), (at(x, y)[0], -0.95 if variant == "tall" else -0.5, at(x, y)[1]), yaw, shadows=False)

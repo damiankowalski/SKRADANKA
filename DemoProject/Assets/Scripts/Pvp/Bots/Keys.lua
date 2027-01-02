@@ -17,6 +17,10 @@ local CLEAR = 1.75    -- metres from a doorway: there its leaf passes him
 local LOCKING = 200   -- ticks he gives himself to lock a door behind him
 local BARRED = 90     -- ticks at a locked door till even one in a hurry picks it: there is no other way
 local PICKING = 15    -- metres of another way that are as good as picking a lock
+local SILL = 1.3      -- metres before and behind an open window: from there he runs at it, and there he is through
+local CLIMBING = 4    -- metres of walking that a climb costs him
+local CLIMB_TICKS = 150 -- he gives himself to get through
+local HURRIED = 1000  -- and when he is in a hurry
 local STUCK = 45      -- ticks of walking without getting anywhere before he tries another way
 
 function Keys.flat(v) return vec3(v.x, 0, v.z) end
@@ -74,18 +78,19 @@ local function crosses(a, b, c, d)
 end
 
 -- The way from one place to another, round the doors he knows to be locked where that is at most `longer` metres farther; else the
--- shortest. Points to walk to, one after the other.
+-- shortest. Points to walk to, one after the other, and how long it is, a locked door on it reckoned as `longer` metres. That is the same measure
+-- wherever he stands: with two of them he would turn round and round between two ways.
 local function way(view, from, to, longer)
     local world, path = view.world, nav.path(from, to)
     local points = path and path.points or { to }
     local know, barred = view.knows, {}
     for i = 1, #world.doors.list do if Locks.known(know, i) then barred[#barred + 1] = world.doors.list[i] end end
-    if view.role == "guard" or #barred == 0 then return points end
     local function length(list)
         local sum, at = 0, from
         for _, point in ipairs(list) do sum, at = sum + at:distance(point), point end
         return sum
     end
+    if view.role == "guard" or #barred == 0 then return points, length(points) end
     local function meets(list)
         local at = from
         for _, point in ipairs(list) do
@@ -94,7 +99,8 @@ local function way(view, from, to, longer)
         end
         return false
     end
-    if not meets(points) then return points end
+    if not meets(points) then return points, length(points) end
+    local picking = length(points) + longer
     -- From doorway to doorway through the rooms, the barred ones left out (Dijkstra's, over a dozen of them).
     local nodes = { { at = from, rooms = { world:room_of(from) }, far = 0 }, { at = to, rooms = { world:room_of(to) }, far = math.huge } }
     for _, doorway in ipairs(world.doorways) do
@@ -117,7 +123,7 @@ local function way(view, from, to, longer)
             if not node.done and far < node.far and joined(best, node) then node.far, node.before = far, best end
         end
     end
-    if nodes[2].far == math.huge then return points end
+    if nodes[2].far == math.huge then return points, picking end
     local stops, node = {}, nodes[2]
     while node ~= nodes[1] do
         table.insert(stops, 1, node.at)
@@ -129,8 +135,30 @@ local function way(view, from, to, longer)
         for _, point in ipairs(leg and leg.points or { stop }) do round[#round + 1] = point end
         at = stop
     end
-    return length(round) - length(points) <= longer and round or points
+    if length(round) <= picking then return round, length(round) end
+    return points, picking
 end
+
+-- The open window that shortens the way from one place to another the most: how long the way is then, the points to walk to first, and the
+-- window ({ before, behind }; nil: on foot all the way, or no way at all). measure(from, to): how long a way on foot is, and its points.
+local function climb(world, from, to, measure)
+    local least, points = measure(from, to)
+    local best = nil
+    for _, window in ipairs(world.casements) do
+        local across = Keys.flat(window.entity:forward()) * SILL
+        if (from - window.position):dot(across) > 0 then across = across * -1 end
+        local a, b = window.position - across, window.position + across
+        if not least or from:distance(a) + CLIMBING + b:distance(to) < least then
+            local there, first = measure(from, a)
+            local on = there and (not least or there + CLIMBING < least) and measure(b, to)
+            if on and (not least or there + CLIMBING + on < least) then least, points, best = there + CLIMBING + on, first, { before = a, behind = b } end
+        end
+    end
+    return least, points, best
+end
+
+-- How far it is for a bot, its windows reckoned with and no locks; nil: no way.
+function Keys.distance(world, from, to) return (climb(world, from, to, nav.distance)) end
 
 -- The bot's own random numbers (xorshift32), apart from math.random.
 function Keys.random(seed)
@@ -200,6 +228,7 @@ function Keys.new(seed)
         end
         if keys.at_lock(view) then return false end
         keys.hurries = sprint == true -- no time for a lock
+        if keys.through(view) then return false end
         local corner = keys.past_doors(view, keys.corner(view, point, 60))
         if keys.picks then
             keys.picks = nil
@@ -210,6 +239,29 @@ function Keys.new(seed)
         keys.look(view, Keys.yaw_to(view.own.position, corner))
         keys.go(view, corner, sprint)
         return false
+    end
+    -- At a window on his way: he runs at it and jumps, till he is behind it. True: he is at it.
+    function keys.through(view)
+        local window, position = keys.window, view.own.position
+        if not window then return false end
+        local across = Keys.flat(window.behind - window.before):normalized()
+        if not window.till then
+            if Keys.flat(window.before - position):length() > CORNER then return false end
+            window.till = view.tick + CLIMB_TICKS
+        end
+        local past = (position - window.behind):dot(across)
+        if past > -0.3 or view.tick > window.till then
+            if past <= -0.3 then keys.no_window = view.tick + 20 * CLIMB_TICKS end -- it does not work: round by the doors
+            keys.window, keys.path, keys.was = nil, nil, nil
+            return false
+        end
+        local middle = (window.before + window.behind) * 0.5
+        local ahead = (middle - position):dot(across)
+        local point = ahead > 0 and middle + across * 0.2 or window.behind + across
+        keys.look(view, Keys.yaw_to(position, point))
+        keys.go(view, point, "run")
+        if view.own.grounded ~= false and ahead > 0 and ahead < SILL - 0.2 and view.own.height > 1.45 then keys.press("Space") end
+        return true
     end
     -- Would F work a door here, and not what he is after? Then he has to go nearer to that.
     function keys.door_wins(view) return view.world:door_first(view.own.position, view.role, view.knows) ~= nil end
@@ -328,7 +380,17 @@ function Keys.new(seed)
         local position = view.own.position
         local locks = view.knows and view.knows.locks or 0
         if not keys.path or keys.path_age >= refresh or keys.path_to:distance(point) > 3 or keys.path_locks ~= locks then
-            keys.path, keys.path_locks = way(view, position, point, keys.hurries and math.huge or PICKING), locks
+            local function measure(from, to)
+                local points, long = way(view, from, to, keys.hurries and HURRIED or PICKING)
+                return long, points
+            end
+            if view.tick > (keys.no_window or -math.huge) then
+                local _, points, window = climb(view.world, position, point, measure)
+                keys.path, keys.window = points, window
+            else
+                keys.window, keys.path = nil, select(2, measure(position, point))
+            end
+            keys.path_locks = locks
             keys.path_age, keys.path_to, keys.path_index = 0, point, 1
         end
         keys.path_age = keys.path_age + 1
