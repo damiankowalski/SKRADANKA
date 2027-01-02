@@ -536,20 +536,20 @@ def rejoin(args):
         return False
 
     try:
-        server, log = start("server", server_command(args, port, 1) + ["--log", str(folder / "server-own.log"), "--log-megabytes", "1"])
+        server, log = start("server", server_command(args, port, 1, values=",wait_time=0") + ["--log", str(folder / "server-own.log"), "--log-megabytes", "1"])
         if not wait_for_server(server, log):
             print(f"the server did not start: see {log}")
             return 1
         stranger, _ = start("stranger", bot_command(args, port, "thief", 3, quits=True), given="not-the-code")
-        says(folder / "stranger.log", "the server refused us: code", 30)
+        says(folder / "stranger.log", "the server refused us: code", 120) # a debug build takes half a minute to start
         start("guard", bot_command(args, port, "guard", 1, quits=True))
         thief, _ = start("thief", bot_command(args, port, "thief", 1, quits=True))
-        if says(log, "round 1 starts", 60):
+        if says(log, "round 1 starts", 120):
             time.sleep(1)
             thief.kill()
             says(log, "thief left", 15)
             start("thief-again", bot_command(args, port, "thief", 1, quits=True))
-            says(log, "thief is back", 30)
+            says(log, "thief is back", 40)
         for process in processes:
             if process not in (stranger, thief):
                 try:
