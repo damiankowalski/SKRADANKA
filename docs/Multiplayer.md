@@ -22,7 +22,7 @@ what happens and saves pictures to `out/duel/drive/`; CTest runs both without a 
 
 `--ping 120 --jitter 15 --loss 2` makes both players' lines worse on purpose, in every mode: milliseconds added to the round
 trip (there and back, not one way), up to so many more each way, percent of datagrams lost each way.
-`--map house` plays on the second map, in every mode; `--map lab` is the first one, and the default.
+The house is played in; `--map lab` is the first map, and what `drive` uses unless told `--map house`.
 `--round-time 120` makes the rounds shorter than eight minutes. `--role` is the role of the first round. Close a window to end.
 `--port` asks for a port; when an old server still holds it, a free one is taken and named.
 

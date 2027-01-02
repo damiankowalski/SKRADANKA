@@ -510,7 +510,7 @@ def main():
     parser = argparse.ArgumentParser(description="Two players over the network on one computer (docs/Multiplayer.md).")
     commands = parser.add_subparsers(dest="command", required=True)
     line = argparse.ArgumentParser(add_help=False)
-    line.add_argument("--map", choices=sorted(SCENES), default="lab", help="lab: nine rooms; house: thirteen rooms round a courtyard, in a garden")
+    line.add_argument("--map", choices=sorted(SCENES), help="house: thirteen rooms round a courtyard, in a garden (the default); lab: nine rooms (the default of drive)")
     line.add_argument("--ping", type=float, default=0, help="milliseconds added to each player's round trip")
     line.add_argument("--jitter", type=float, default=0, help="milliseconds: up to this much more, each way")
     line.add_argument("--loss", type=float, default=0, help="percent of datagrams lost, each way")
@@ -544,6 +544,8 @@ def main():
     again = commands.add_parser("report", help="write a series' report again")
     again.add_argument("folder")
     args = parser.parse_args()
+    if args.command != "report":
+        args.map = args.map or ("lab" if args.command == "drive" else "house")
     # Stopped from outside (a terminal closed, a task ended): leave through the `finally`s, which stop what was started.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     if hasattr(signal, "SIGHUP"):
