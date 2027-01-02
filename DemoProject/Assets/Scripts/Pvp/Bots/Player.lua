@@ -18,7 +18,7 @@ function Player.new(seed)
     function keys.think(view)
         if view.phase == "shopping" and bought ~= view.round then
             bought = view.round
-            local set = game.get("bot_" .. view.role .. "_buys", 0)
+            local set = math.floor(game.get("bot_" .. view.role .. "_buys", 0))
             wants = set == 3 and { "1", "1", "2", "Enter" } or { tostring(Shop.MOST_ITEMS + (set ~= 0 and set or 1 + math.floor(keys.random() * 2))), "Enter" }
         elseif view.phase == "shopping" and #wants > 0 and view.tick % 6 == 0 then
             keys.press(table.remove(wants, 1))

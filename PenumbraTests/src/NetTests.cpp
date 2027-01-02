@@ -3584,6 +3584,26 @@ TEST_SUITE("Net")
 		CHECK(duel.Errors() == "");
 	}
 
+	TEST_CASE("A bot told what to buy buys that")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		duel.Step();
+		CHECK(duel.Lua(R"(
+			local Player, Values = require('Scripts/Pvp/Bots/Player'), { { 1, '5,Enter' }, { 2, '6,Enter' }, { 3, '1,1,2,Enter' } }
+			for _, case in ipairs(Values) do
+				game.set('bot_guard_buys', case[1] + 0.0) -- as --set gives it
+				local keys, pressed = Player.new(1), {}
+				for tick = 1, 60 do
+					keys.think({ role = 'guard', phase = 'shopping', round = 1, tick = tick })
+					for name in pairs(keys.pressed) do pressed[#pressed + 1] = name keys.key_pressed(name) end
+				end
+				assert(table.concat(pressed, ',') == case[2], table.concat(pressed, ','))
+			end
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
 	TEST_CASE("The thief's bot puts a torch out with a water bomb when it has no bolt")
 	{
 		DemoProjectLoaded project;
