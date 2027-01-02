@@ -1,7 +1,7 @@
 -- What the duel's two ends say to each other (docs/Multiplayer.md). Everything that arrives is a stranger's until it has
 -- been through decode_*: those return nil for whatever is not exactly a message we know, and never raise an error.
 --
--- Client to server: hello (the role it wants first), choose (the thief's order), shop (what he buys) and inputs (keys, view angles
+-- Client to server: hello (the role it wants first, the match's code, and when it comes back the token it was given), choose (the thief's order), shop (what he buys) and inputs (keys, view angles
 -- and which moment of the rival was on the screen; never a position).
 -- Server to client: welcome or refused, snapshots, the round's layout of small loot, events (marks on the ground), sounds, and the
 -- match's result, which is sent once the last round is over and not before.
@@ -10,7 +10,7 @@
 -- for him alone; the guard's snapshot has no place for it, so it cannot get there by mistake.
 local Doors = require("Scripts/Pvp/Doors")
 
-local Protocol = { VERSION = 19, MAX_INPUTS = 16 }
+local Protocol = { VERSION = 20, MAX_INPUTS = 16 }
 
 Protocol.SEEN = 16 -- parts of a tick in an input's `seen`, which starts again from 0 every 65536 (68 s)
 Protocol.TARGETS, Protocol.STASHES, Protocol.LOOT = 3, 4, 20
@@ -27,7 +27,8 @@ Protocol.SOUNDS = { "miss", "hit", "stun", "blocked", "douse", "light", "switch"
     "lampDown", "lampUp", "lampOut", "flint", "pour", "shot", "splash", "reload",
     "pick", "key", "keyLoose", "locked", "throw", "flash", "bandage", "bell", "brace", "hang",
     "stepStone", "stepCarpet", "stepGrass", "stepMoss", "stepWood", "stepGravel", "stepMetal" }
-Protocol.REFUSALS = { "version", "taken" }
+Protocol.REFUSALS = { "version", "taken", "code", "guesses" } -- guesses: too many wrong codes, he has to wait
+Protocol.NO_TOKEN = string.rep("\0", 16)
 
 -- The input's buttons.
 Protocol.FORWARD, Protocol.LEFT, Protocol.BACK, Protocol.RIGHT = 1, 2, 4, 8
@@ -38,17 +39,18 @@ Protocol.ITEM, Protocol.GEAR = 32768, 65536 -- T: the thief throws a water bomb,
 
 local HELLO, INPUTS, WELCOME, REFUSED, SNAPSHOT, CHOOSE, LAYOUT, EVENT, RESULT, SOUND, BOLT, GRENADE, SHOP = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 local NAMES = { "hello", "inputs", "welcome", "refused", "snapshot", "choose", "layout", "event", "result", "sound", "bolt", "grenade", "shop" }
-local HELLO_FORMAT = "<BI2B"
+local HELLO_HEAD, HELLO_FORMAT = "<BI2", "<BI2Bc16s1" -- the head stays as it is for ever: whoever has another version is told so
 local CHOOSE_FORMAT = "<BB"               -- the ordered targets, a bit each
 local INPUTS_HEAD, INPUT_FORMAT = "<BI4B", "<I3I2i2I2"
-local ANSWER_FORMAT = "<BI2BB"            -- welcome (role, seat) and refused (why)
+local ANSWER_FORMAT = "<BI2BB"            -- refused (why), and the beginning of welcome (role, seat; then his token)
 -- tick, his role, phase, round, time left, frozen until tick, what is gone as far as he knows (a bit each: targets, loot),
 -- the lights that burn and those smashed as far as he knows (a bit each), how far he is with a torch (0-255) |
 -- how the doors stand as far as he knows (Doors.lua), and which he knows to be locked, to have a bell and a stronger lock (a bit each) |
 -- ack, margin, x y z, fall speed, height, lean, yaw, pitch, pause left, his blows, stands until, slowed until, slowed
 -- to %, pace %, without senses until, blinded until | flags (is there a rival; do he and the rival stand on something; is F still held from a door), the rival's x y z,
 -- height, lean, yaw, pose, blows | the guard's lamp as far as he knows: flags (1: he knows of it, 2: it is in the guard's hand, 4: the
--- rival sets it down or holds a crossbow up, 8: G is still held, 16: B is still held, 32: the rival wears a helmet), where its foot stands or, in a hand, its flame, and how brightly it burns
+-- rival sets it down or holds a crossbow up, 8: G is still held, 16: B is still held, 32: the rival wears a helmet), where its foot stands or, in a hand, its flame, and how brightly it burns |
+-- for how many seconds yet the match waits for a player whose connection is gone (0: both are there)
 local SNAPSHOT_FORMAT = nil
 -- The thief's alone: wounds, order, open stashes, stashes used, the target he carries, targets stashed, small loot carried,
 -- how far he is with the stash (0-255), his bolts, ticks until the crossbow is loaded, his flash grenades, water bombs and bandages.
@@ -70,7 +72,7 @@ local SHUT = nil
 -- number is none of ours.
 function Protocol.for_map(doors)
     Protocol.DOORS, SHUT = doors, Doors.shut(doors)
-    SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I3Bc" .. doors .. "I4I4I4I4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB"
+    SNAPSHOT_FORMAT = "<BI4BBBfI4I4I3I3Bc" .. doors .. "I4I4I4I4i1ffffffI2i2fBI4I4BBI4I4" .. "BfffffI2BB" .. "BfffB" .. "B"
 end
 
 local function index_of(list, value)
@@ -100,15 +102,20 @@ end
 -- The message's kind, for the end that has to tell them apart; nil: not one of ours.
 function Protocol.kind(data) return NAMES[data:byte(1)] end
 
-function Protocol.hello(role)
-    return string.pack(HELLO_FORMAT, HELLO, Protocol.VERSION, role and index_of(Protocol.ROLES, role) or 0)
+function Protocol.hello(role, code, token)
+    return string.pack(HELLO_FORMAT, HELLO, Protocol.VERSION, role and index_of(Protocol.ROLES, role) or 0, token or Protocol.NO_TOKEN, code or "")
 end
 
 function Protocol.decode_hello(data)
-    if #data ~= string.packsize(HELLO_FORMAT) then return nil end
-    local kind, version, role = string.unpack(HELLO_FORMAT, data)
-    if kind ~= HELLO or role > #Protocol.ROLES then return nil end
-    return { version = version, role = Protocol.ROLES[role] }
+    local head = string.packsize(HELLO_HEAD)
+    if #data < head then return nil end
+    local kind, version = string.unpack(HELLO_HEAD, data)
+    if kind ~= HELLO then return nil end
+    if version ~= Protocol.VERSION then return { version = version } end
+    if #data < head + 18 or #data ~= head + 18 + data:byte(head + 18) then return nil end
+    local _, _, role, token, code = string.unpack(HELLO_FORMAT, data)
+    if role > #Protocol.ROLES then return nil end
+    return { version = version, role = Protocol.ROLES[role], token = token ~= Protocol.NO_TOKEN and token or nil, code = code }
 end
 
 function Protocol.choose(order) return string.pack(CHOOSE_FORMAT, CHOOSE, order) end
@@ -163,16 +170,19 @@ function Protocol.seen_age(tick, seen)
     return (age >= 32768 and age - 65536 or age) / Protocol.SEEN
 end
 
-function Protocol.welcome(role, seat)
-    return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), seat)
+function Protocol.welcome(role, seat, token)
+    return string.pack(ANSWER_FORMAT, WELCOME, Protocol.VERSION, index_of(Protocol.ROLES, role), seat) .. (token or Protocol.NO_TOKEN)
 end
 function Protocol.refused(why) return string.pack(ANSWER_FORMAT, REFUSED, Protocol.VERSION, index_of(Protocol.REFUSALS, why), 0) end
 
 function Protocol.decode_answer(data)
-    if #data ~= string.packsize(ANSWER_FORMAT) then return nil end
+    local size = string.packsize(ANSWER_FORMAT)
+    if #data ~= size and #data ~= size + #Protocol.NO_TOKEN then return nil end
     local kind, version, value, seat = string.unpack(ANSWER_FORMAT, data)
-    if kind == WELCOME and Protocol.ROLES[value] then return { version = version, role = Protocol.ROLES[value], seat = seat } end
-    if kind == REFUSED and Protocol.REFUSALS[value] then return { version = version, refused = Protocol.REFUSALS[value] } end
+    if kind == WELCOME and #data > size and Protocol.ROLES[value] then
+        return { version = version, role = Protocol.ROLES[value], seat = seat, token = data:sub(size + 1) }
+    end
+    if kind == REFUSED and #data == size and Protocol.REFUSALS[value] then return { version = version, refused = Protocol.REFUSALS[value] } end
     return nil
 end
 
@@ -190,7 +200,8 @@ function Protocol.snapshot(s)
         rival and rival.position.x or 0, rival and rival.position.y or 0, rival and rival.position.z or 0,
         rival and rival.height or 0, rival and rival.lean or 0, rival and rival.yaw % 65536 or 0, rival and index_of(Protocol.POSES, rival.pose) or 1, rival and rival.blows or 0,
         flag(lamp) | flag(lamp and lamp.held) << 1 | flag(rival and rival.handling) << 2 | flag(hands.spent) << 3 | flag(hands.fitted) << 4 | flag(rival and rival.helmet) << 5,
-        lamp and lamp.at.x or 0, lamp and lamp.at.y or 0, lamp and lamp.at.z or 0, lamp and byte_of(lamp.level) or 0)
+        lamp and lamp.at.x or 0, lamp and lamp.at.y or 0, lamp and lamp.at.z or 0, lamp and byte_of(lamp.level) or 0,
+        math.min(255, s.waits or 0))
     if s.role ~= "thief" then
         return data .. string.pack(GUARD_FORMAT, lamp and math.max(0, math.min(65535, math.ceil((lamp.fuel or 0) * 65535))) or 0, hands.lay or 0,
             own.turn and own.turn.door | flag(own.turn.opens) << 7 or 0, own.turn and own.turn.left or 0,
@@ -205,7 +216,7 @@ function Protocol.decode_snapshot(data)
     local thiefs = #data == size + string.packsize(PRIVATE_FORMAT)
     if not thiefs and #data ~= size + string.packsize(GUARD_FORMAT) then return nil end
     local kind, tick, role, phase, round, time_left, frozen_until, gone, lights, broken, working, doors, locks, bells, strong, ack, margin, x, y, z, fall, height, lean, yaw, pitch, pause, blows,
-        stop_until, slow_until, slow, pace, stun_until, blind_until, flags, rx, ry, rz, rheight, rlean, ryaw, pose, rblows, lamps, lx, ly, lz, level = string.unpack(SNAPSHOT_FORMAT, data)
+        stop_until, slow_until, slow, pace, stun_until, blind_until, flags, rx, ry, rz, rheight, rlean, ryaw, pose, rblows, lamps, lx, ly, lz, level, waits = string.unpack(SNAPSHOT_FORMAT, data)
     if kind ~= SNAPSHOT or not Protocol.ROLES[role] or not Protocol.PHASES[phase] or not Protocol.POSES[pose] or not Doors.valid(doors) then return nil end
     if not finite(time_left, x, y, z, fall, height, lean, pause, rx, ry, rz, rheight, rlean, lx, ly, lz) then return nil end
     if (Protocol.ROLES[role] == "thief") ~= thiefs then return nil end
@@ -226,7 +237,7 @@ function Protocol.decode_snapshot(data)
     end
     return {
         tick = tick, role = Protocol.ROLES[role], phase = Protocol.PHASES[phase], round = round, time_left = time_left,
-        frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private, lamp = lamp, bells = bells, strong = strong,
+        frozen_until = frozen_until, gone = gone, lights = lights, broken = broken, working = working, ack = ack, margin = margin, pause = pause, blows = blows, private = private, lamp = lamp, bells = bells, strong = strong, waits = waits,
         effects = { stop_until = stop_until, slow_until = slow_until, slow = slow, pace = pace, stun_until = stun_until, blind_until = blind_until },
         own = { position = vec3(x, y, z), fall = fall, height = height, lean = lean, grounded = flags & 2 ~= 0, spent = flags & 8 ~= 0, doors = doors, locks = locks, turn = turn, yaw = yaw, pitch = pitch, hands = hands },
         rival = flags & 1 ~= 0 and { position = vec3(rx, ry, rz), height = rheight, lean = rlean, grounded = flags & 4 ~= 0, yaw = ryaw, pose = Protocol.POSES[pose], blows = rblows, handling = lamps & 4 ~= 0, helmet = lamps & 32 ~= 0 } or nil,

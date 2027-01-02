@@ -33,7 +33,9 @@ namespace Penumbra {
 		using SinkCallback = std::function<void(const LogMessage&)>;
 		using SinkHandle = uint32_t;
 
-		static void Init(const std::string& logFilePath = {});
+		// maxBytes: for a program that runs for weeks. The file goes on where the last run left it, and when it is that long it becomes
+		// <file>.1, in place of the one before, so that there are never more than twice as many. 0: a new file, of any length.
+		static void Init(const std::string& logFilePath = {}, uint64_t maxBytes = 0);
 		static void Shutdown();
 
 		static void SetMinimumLevel(LogLevel level);

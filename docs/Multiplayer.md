@@ -45,8 +45,11 @@ $R --connect 127.0.0.1:7788 --role thief
 $R --connect 127.0.0.1:7788 --role guard --headless --no-render --bot Scripts/Pvp/Bots/Player
 ```
 
-The server listens on 127.0.0.1 only, so nobody outside this machine reaches it; `--bind <address>` changes that. Nothing is
-encrypted and anyone who can reach the port can take a free role: not ready for the open internet.
+The server listens on 127.0.0.1 only, so nobody outside this machine reaches it; `--bind <address>` changes that, and then asks for a
+match code ("On the internet"). Nothing is encrypted yet.
+
+`duel.py rejoin` plays a match with a code in which a stranger without it is refused, and the thief's program is killed in the middle
+of a round and started again.
 
 ## The rules
 
@@ -202,10 +205,44 @@ compiler, so nothing but CMake, Ninja and a C++ compiler is needed. It listens o
 
 * **Measured on the owner's Mac** (2027-01-02): a program of 9 MB, 320 MB of memory, 2 to 3% of one core while it waits, a start in 4 s. Of the project it reads 52 files, 49 MB: the scene, the scripts, the two
   characters, and textures, from which it knows how bright a wall is.
-* **Linux** has not been tried: this Mac has no Linux to build in. The engine's places that differ by system have their Linux side (`Core/Platform`, `FileSystem`, `CrashHandler`). Open: warnings of another
-  compiler, which count as errors; whether two processors reckon a step to the same 1/4096 m (else the client is put right by a hair, often); and the processor has to have AVX2, which Jolt is built for.
-* **Before anybody plays over the internet**: only two may join and who comes first plays, so a password or an invitation; a limit for strangers' packets; starting again after a fall; a log that does not grow.
+* **Linux**: built and run on x86_64 (Ubuntu 24.04, GCC 13.3, commit e398eb3 with two small corrections that are in since). Two bots' matches of two in the house with the shop ended without a problem, the bots being
+  Linux clients too: own position off 0.0 cm in the median and at 95%, 28.8 cm at worst, 0.23% of the ticks disagree. **A Mac client (arm64) against a Linux server (x86_64) is still untried**: whether the two processors
+  reckon a step to the same 1/4096 m, or the client is put right by a hair, often. The processor has to have AVX2, which Jolt is built for.
 * `duel.py match --server-program <PenumbraServer>` plays the bots' matches on it; the test `Scene.DuelServer` does so in every build.
+
+## On the internet
+
+What the server has for it. It has run on one machine only, and nothing of it is installed anywhere.
+
+* **The match's code.** The server and both players are started with the same one, 8 to 64 signs without spaces: `--code <text>`, `--code-file <file>` or the environment variable `PENUMBRA_MATCH_CODE` (others on a
+  machine can read a command line, so for a server the file). Who gives another one reads "The match code is wrong"; after five wrong ones from an address it has to wait for a minute. The code is in no log, and a server
+  that other machines can reach does not start without one. A good one is made by `openssl rand -hex 12`. **Until the line is encrypted whoever can listen on it can read the code**, so never one that is used for anything else.
+* **Strangers' packets** (`Net/NetGate.h`, `NetLimits`; used by both programs' `--server`). Every datagram is looked at before ENet sees it. Who asks for a connection: twice a second from one address, 40 times from all
+  together, 16 at once half-way in, for 3 s; he gets one answer for each question and never a longer one, so the server cannot be used to flood somebody whose address he puts on it (ENet by itself repeats its answer).
+  Anything else has to come from a connected address. A connected peer: 240 datagrams and 48 kB a second, twice that at once; the rest is thrown away; over 600 messages a second the connection is closed, as after 20 that make no sense
+  and after 5 s without a hello. At most 4 connections from an address. Strangers get one line of the log in ten seconds, with their number.
+* **Not solved by it:** a flood that fills the machine's line, or so many made-up addresses that an honest player's question is lost among them, now and then or for as long as it lasts. Who plays already is not touched by the second.
+* **A player whose connection is gone** (nothing heard for 5 s, or his program ended) has 45 s **(t)** to come back, all his absences of a match together. Meanwhile everything stands still for both, clock, oil, stun and all, and both are
+  told why; when he is back there are 3 s to find oneself. His game tries by itself; a game started anew is let in too, in the role he had. Until the 5 s are over his character stands there and can be struck.
+  If he does not come, the match ends and is the other one's, with the rounds played so far.
+* **After a match** the next one begins by itself while both are there, else the server waits for two others. `--set matches=20` ends the program in order after so many (exit code 0), for a supervisor that starts it fresh;
+  then `wait_time=0` too, or it gives up after 30 s without players.
+* **The log** goes to the terminal and with `--log <file>` to a file, which becomes `<file>.1` at 5 MB (`--log-megabytes`): never more than twice that. `--playtest-out` grows without a limit: for tests only.
+* **Started by systemd:** `docs/examples/penumbra-duel.service`, an example that has not been run.
+* **Tests:** `Unit.Net` (the gate, answers no longer than questions, damaged datagrams in every state of a connection, nonsense from a player in every phase, code, coming back) and `Scene.DuelRejoin`.
+
+### Encryption: a proposal, not built
+
+| | What it is | For | Against |
+|---|---|---|---|
+| **DTLS 1.2 with Mbed TLS** (proposed) | TLS for datagrams, the code as its shared key (ECDHE-PSK) | a standard with its own protection against repeated datagrams and made-up addresses; no certificates; nothing for the players to install | one more library; a few dozen bytes more a datagram |
+| WireGuard round it | a private network between the machines, the server listens on its address only | nothing to write; can be used at once | each player has to install it and be given a key |
+| GameNetworkingSockets | Valve's network library, encrypted by itself | everything in one | takes ENet's place, so all of `Net/` anew; brings more libraries |
+| libsodium | good building blocks | small | how they are put together would be our own protocol: no |
+
+How: an end of DTLS in front of ENet on each side, a small relay in the program as `NetRelay` is now, so that neither ENet nor the scripts change; ENet's largest datagram goes down to about 1200 bytes. The code would no longer be sent but
+prove both ends to each other. Somebody who pretends to be the server could then try codes at home, so it has to be a long random one, made by the server and not thought up. **Size: medium**: the library in the build on three systems,
+the relay, tests (wrong code, lost and repeated datagrams, coming back from another address), and the measurements of delay again. Until then, for playing with a friend, WireGuard is the sound way.
 
 ## The mouse
 
@@ -271,6 +308,8 @@ report: goes to single player: yes, no, or to be decided.
 | Where a door's lock is picked, the bar that stands there, six pins | `Shared/Lock.lua` | shared |
 | Picking by holding F for four seconds | `Pvp/Locks.lua` | duel only (it has six letters to press; **to be decided** whether the duel gets them) |
 | A guard who locks doors, a door tried before it is known to be locked, a picked lock as a trace | `Pvp/Locks.lua` | **to be decided** (its prompt says at once that a door is locked, its guards lock none) |
+| A match's code, limits for strangers, coming back into a match, `NetSession::Reconnect` | `Net/`, `Pvp/Server.lua` | duel only |
+| A log file with a limit, `Log::Init` | `Core/Log.cpp` | shared code, off unless asked for |
 | Hearing over the network, the guard's louder boots, doors over the network, rules, bots | `Pvp/` | duel only |
 
 ## How it works
@@ -468,4 +507,4 @@ snapshots.
 * Nothing yet tries a round that runs its full eight minutes between bots: theirs end sooner. The end by time is tested with the clock nearly run out.
 * The bounced light is traced once, at the start, against what stands still: the two players do not stop or colour it, and it is coarse (a probe
   a metre), so its edges are soft blots rather than shapes.
-* The server still opens a graphics device at the start (it draws nothing), and builds for Windows and macOS only.
+* `PenumbraRuntime --server` opens a graphics device at the start though it draws nothing; `PenumbraServer` does not.

@@ -11,6 +11,8 @@
 #include "Penumbra/Project/Project.h"
 #include "Penumbra/Renderer/RenderDevice.h"
 
+#include <filesystem>
+#include <fstream>
 #include <unordered_set>
 
 using namespace Penumbra;
@@ -151,6 +153,37 @@ TEST_SUITE("Core")
 		CHECK(FileSystem::ReadTextFile(path) == "replaced");
 		CHECK_FALSE(FileSystem::ReadTextFile(path.parent_path() / "missing.txt").has_value());
 		std::filesystem::remove_all(path.parent_path());
+	}
+
+	TEST_CASE("A log with a limit goes on where it was and never takes more than twice as much")
+	{
+		const std::filesystem::path folder = std::filesystem::temp_directory_path() / "penumbra-test-log";
+		std::filesystem::remove_all(folder);
+		std::filesystem::create_directories(folder);
+		const std::filesystem::path file = folder / "server.log", old = folder / "server.log.1";
+		auto read = [](const std::filesystem::path& path) {
+			std::ifstream stream(path);
+			return std::string(std::istreambuf_iterator<char>(stream), {});
+		};
+		Log::SetConsoleOutputEnabled(false);
+		Log::Init(file.string(), 4000);
+		Log::Write(LogLevel::Error, "Test", std::string_view("the first run"));
+		Log::Init(file.string(), 4000); // started again
+		Log::Write(LogLevel::Error, "Test", std::string_view("the second run"));
+		CHECK(read(file).find("the first run") != std::string::npos);
+		CHECK(read(file).find("the second run") != std::string::npos);
+		for (int i = 0; i < 1000; i++)
+		{
+			Log::Write(LogLevel::Error, "Test", "line {}", i);
+			REQUIRE(std::filesystem::file_size(file) <= 4000);
+		}
+		CHECK(std::filesystem::file_size(old) <= 4000);
+		CHECK(read(file).find("line 999") != std::string::npos);
+		CHECK(std::distance(std::filesystem::directory_iterator(folder), {}) == 2);
+		Log::Init((folder / "other.log").string()); // lets go of it
+		Log::Shutdown();
+		Log::SetConsoleOutputEnabled(true);
+		std::filesystem::remove_all(folder);
 	}
 
 	TEST_CASE("Log sinks receive messages at or above the minimum level")

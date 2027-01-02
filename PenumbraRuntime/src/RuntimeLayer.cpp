@@ -108,11 +108,11 @@ namespace Penumbra {
 
 	bool RuntimeLayer::OpenNetSession()
 	{
-		constexpr size_t MaxPeers = 8; // two play; the rest is told so and let go
+		constexpr size_t MaxPeers = 32; // two play; the rest is told so and let go
 		std::string error;
 		if (m_Options.ServerPort)
 		{
-			m_NetSession = NetSession::Listen(m_Options.BindAddress, *m_Options.ServerPort, MaxPeers, error);
+			m_NetSession = NetSession::Listen(m_Options.BindAddress, *m_Options.ServerPort, MaxPeers, error, NetLimits());
 			if (m_NetSession)
 				PN_CORE_INFO("Server listening on {}:{}", m_Options.BindAddress, m_NetSession->GetPort());
 		}

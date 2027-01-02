@@ -1,8 +1,10 @@
 #pragma once
 
 #include "Penumbra/Core/Base.h"
+#include "Penumbra/Net/NetGate.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -16,6 +18,10 @@ namespace Penumbra {
 		float JitterMs = 0.0f;    // each datagram is up to this much later still (uniform), so some overtake others
 		float LossPercent = 0.0f; // of the datagrams, each way
 		uint64_t Seed = 1;        // which datagrams are lost and late
+
+		// A server of which nothing at all has come for so long is given up; 0: ENet's own judgement, which takes about 15 s.
+		// For programs that run in real time, where something comes many times a second.
+		uint32_t SilentMs = 0;
 
 		bool IsClean() const { return PingMs <= 0.0f && JitterMs <= 0.0f && LossPercent <= 0.0f; }
 	};
@@ -31,7 +37,8 @@ namespace Penumbra {
 	{
 		NetEventType Type = NetEventType::Message;
 		uint32_t Peer = 0;
-		std::string Data; // Message only: the bytes as sent
+		std::string Data;     // Message only: the bytes as sent
+		uint32_t Address = 0; // Connected at a server only: the peer's IPv4 address, without its port
 	};
 
 	struct NetStatistics
@@ -41,11 +48,13 @@ namespace Penumbra {
 		uint64_t BytesReceived = 0;
 		uint64_t DatagramsSent = 0;
 		uint64_t DatagramsReceived = 0;
+		uint64_t DatagramsRefused = 0; // of those received: thrown away unread (NetLimits)
 	};
 
 	// One end of a UDP connection (ENet): a server that listens or a client of one server. It carries bytes and knows
 	// nothing of the game. It is not a layer of security: nothing is encrypted and whoever knows the address may connect, so
-	// everything received is untrusted input to the scripts that read it.
+	// everything received is untrusted input to the scripts that read it. With limits a server also throws away what is too
+	// much or not ENet's, and sends nobody whose address is not proved more than he sent.
 	class NetSession
 	{
 	public:
@@ -55,9 +64,13 @@ namespace Penumbra {
 
 		// Port 0 takes a free one (GetPort). bindAddress: only packets sent to that address of this machine arrive; the
 		// default hears nobody but this machine. nullptr with a message on failure.
-		static Scope<NetSession> Listen(const std::string& bindAddress, uint16_t port, size_t maxPeers, std::string& error);
+		// limits: for a server that plays in real time; without them it takes all there is.
+		static Scope<NetSession> Listen(const std::string& bindAddress, uint16_t port, size_t maxPeers, std::string& error,
+			const std::optional<NetLimits>& limits = std::nullopt);
 		// Returns at once; Connected (or Disconnected) comes with Poll.
 		static Scope<NetSession> Connect(const std::string& host, uint16_t port, const NetConditions& conditions, std::string& error);
+		// A client whose connection is gone tries again; Connected or Disconnected follows. False: it still has one, or is a server.
+		bool Reconnect();
 		// Says goodbye to connected peers, so they need not wait for a timeout.
 		~NetSession();
 

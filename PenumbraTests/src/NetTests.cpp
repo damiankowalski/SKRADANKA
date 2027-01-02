@@ -2,13 +2,19 @@
 
 #include "Penumbra/Asset/AssetManager.h"
 #include "Penumbra/Core/Input.h"
+#include "Penumbra/Core/CommandLine.h"
+#include "Penumbra/Net/MatchCode.h"
 #include "Penumbra/Net/NetSession.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Scene/SceneSerializer.h"
 #include "Penumbra/Scripting/ScriptEngine.h"
 #include "Penumbra/UI/Overlay.h"
 
+#include <enet/enet.h>
+
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <random>
 #include <thread>
 
@@ -60,6 +66,75 @@ namespace {
 	size_t CountOf(const std::vector<NetEvent>& events, NetEventType type)
 	{
 		return static_cast<size_t>(std::count_if(events.begin(), events.end(), [type](const NetEvent& event) { return event.Type == type; }));
+	}
+
+	// A socket of our own, for datagrams no client of ours would send.
+	class RawSocket
+	{
+	public:
+		RawSocket()
+			: m_Socket(enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM))
+		{
+			REQUIRE(m_Socket != ENET_SOCKET_NULL);
+			ENetAddress address{};
+			enet_address_set_host_ip(&address, NetSession::LocalAddress);
+			REQUIRE(enet_socket_bind(m_Socket, &address) == 0);
+			enet_socket_set_option(m_Socket, ENET_SOCKOPT_NONBLOCK, 1);
+			enet_socket_get_address(m_Socket, &address);
+			Port = address.port;
+		}
+		~RawSocket() { enet_socket_destroy(m_Socket); }
+		RawSocket(const RawSocket&) = delete;
+		RawSocket& operator=(const RawSocket&) = delete;
+
+		void Send(uint16_t port, std::string data)
+		{
+			ENetAddress address{};
+			enet_address_set_host_ip(&address, NetSession::LocalAddress);
+			address.port = port;
+			ENetBuffer buffer{};
+			buffer.data = data.data();
+			buffer.dataLength = data.size();
+			enet_socket_send(m_Socket, &address, &buffer, 1);
+		}
+
+		// The next datagram, and the port it came from; empty: none.
+		std::string Receive(uint16_t* from = nullptr)
+		{
+			std::string data(4096, '\0');
+			ENetAddress address{};
+			ENetBuffer buffer{};
+			buffer.data = data.data();
+			buffer.dataLength = data.size();
+			const int length = enet_socket_receive(m_Socket, &address, &buffer, 1);
+			if (from)
+				*from = address.port;
+			data.resize(static_cast<size_t>(std::max(length, 0)));
+			return data;
+		}
+
+		uint16_t Port = 0;
+
+	private:
+		ENetSocket m_Socket;
+	};
+
+	// What a client sends first, as it goes over the wire.
+	std::string FirstDatagram()
+	{
+		RawSocket listener;
+		std::string error;
+		Scope<NetSession> client = NetSession::Connect(NetSession::LocalAddress, listener.Port, {}, error);
+		REQUIRE_MESSAGE(client, error);
+		for (int i = 0; i < 1000; i++)
+		{
+			client->Poll();
+			if (std::string data = listener.Receive(); !data.empty())
+				return data;
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+		FAIL("the client sends nothing");
+		return {};
 	}
 
 	// The duel's map in a running scene: the server's, a client's, or nobody's (no session).
@@ -172,6 +247,8 @@ namespace {
 			d.world.light.floor = 0 -- nothing is too dark to be seen, but where a test is about that (night)
 			return s
 		end
+		-- For a test that compares every byte of two matches: the token is chance, and says nothing.
+		local function same_tokens() net.token = function() return string.rep('t', 16) end end
 		local floor = d.world.light.floor
 		local function night() d.world.light.floor = floor end
 		local function last(peer) local told = kinds('snapshot', peer) return P.decode_snapshot(told[#told]) end
@@ -289,6 +366,284 @@ TEST_SUITE("Net")
 		const size_t arrived = CountOf(atServer, NetEventType::Message);
 		CHECK(arrived < Unreliable);
 		CHECK(arrived > Unreliable / 20);
+	}
+
+	TEST_CASE("The gate: so much at once and so much a second, each for himself")
+	{
+		NetLimits limits;
+		limits.CallsPerAddress = { 2.0f, 3.0f };
+		limits.Calls = { 10.0f, 10.0f };
+		limits.Datagrams = { 100.0f, 50.0f };
+		limits.Bytes = { 1000.0f, 2000.0f };
+		NetGate gate(limits);
+		auto calls = [&](uint32_t address, int count, double now) {
+			int in = 0;
+			for (int i = 0; i < count; i++)
+				in += gate.AdmitCall(address, now);
+			return in;
+		};
+		CHECK(calls(1, 100, 0.0) == 3);
+		CHECK(calls(2, 1, 0.0) == 1); // what the first was refused has cost the second nothing
+		CHECK(calls(1, 100, 1.0) == 2);
+		// A thousand addresses, as somebody who makes them up would send: all together get what there is for all.
+		int in = 0;
+		for (uint32_t address = 100; address < 1100; address++)
+			in += calls(address, 1, 10.0);
+		CHECK(in == 10);
+		// For an hour: the memory does not grow with them.
+		for (uint32_t i = 0; i < 72000; i++)
+			gate.AdmitCall(10000 + i, 20.0 + i * 0.05);
+		CHECK(gate.GetAddressCount() <= 300);
+
+		int datagrams = 0;
+		for (int i = 0; i < 200; i++)
+			datagrams += gate.AdmitDatagram(0, 1, 0.0);
+		CHECK(datagrams == 50);
+		CHECK(gate.AdmitDatagram(1, 2000, 0.0));
+		CHECK_FALSE(gate.AdmitDatagram(1, 1000, 0.5));
+		CHECK(gate.AdmitDatagram(1, 1000, 1.5));
+		gate.Forget(0);
+		CHECK(gate.AdmitDatagram(0, 1, 0.0));
+	}
+
+	TEST_CASE("Whoever has not proved his address gets no more than he sent, and takes nobody's place for long")
+	{
+		std::string error;
+		NetLimits limits;
+		limits.CallsPerAddress = { 1000.0f, 1000.0f };
+		limits.Calls = { 1000.0f, 1000.0f };
+		limits.HalfOpen = 3;
+		limits.HalfOpenMs = 700;
+		limits.PeersPerAddress = 8;
+		Scope<NetSession> server = NetSession::Listen(NetSession::LocalAddress, 0, 8, error, limits);
+		REQUIRE_MESSAGE(server, error);
+		const std::string question = FirstDatagram();
+		size_t told = 0;
+		auto listen = [&](RawSocket& socket, int ms) {
+			size_t bytes = 0;
+			for (int i = 0; i < ms; i++)
+			{
+				told += server->Poll().size();
+				server->Flush();
+				bytes += socket.Receive().size();
+				std::this_thread::sleep_for(std::chrono::milliseconds(1));
+			}
+			return bytes;
+		};
+
+		RawSocket stranger;
+		stranger.Send(server->GetPort(), question);
+		const size_t first = listen(stranger, 50);
+		CHECK(first > 0);
+		CHECK(first <= question.size());
+		CHECK(listen(stranger, 550) == 0); // ENet by itself asks again after half a second
+		stranger.Send(server->GetPort(), question); // an answer got lost: he asks again and is answered again, once
+		const size_t second = listen(stranger, 60);
+		CHECK(second > 0);
+		CHECK(second <= question.size());
+		// Too short to be a question, and what is none: no word.
+		listen(stranger, 300);
+		const uint64_t refused = server->GetStatistics().DatagramsRefused;
+		stranger.Send(server->GetPort(), question.substr(0, 20));
+		stranger.Send(server->GetPort(), question + std::string(1, '\0'));
+		stranger.Send(server->GetPort(), std::string(1390, 'x'));
+		stranger.Send(server->GetPort(), std::string(2000, '\xFF'));
+		stranger.Send(server->GetPort(), "GET / HTTP/1.1\r\n\r\n");
+		CHECK(listen(stranger, 50) == 0);
+		CHECK(server->GetStatistics().DatagramsRefused == refused + 5);
+
+		// Three who never answer take the three places for a moment, not for good.
+		RawSocket crowd[4];
+		for (RawSocket& one : crowd)
+			one.Send(server->GetPort(), question);
+		listen(crowd[3], 30);
+		int answered = 0;
+		for (RawSocket& one : crowd)
+			answered += !one.Receive().empty();
+		CHECK(answered == 3);
+		CHECK(told == 0); // the scripts have heard of none of them
+		Scope<NetSession> client = ConnectTo(*server);
+		std::vector<NetEvent> atServer, atClient;
+		CHECK(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atServer, NetEventType::Connected) == 1; }));
+		CHECK(CountOf(atServer, NetEventType::Disconnected) == 0);
+		REQUIRE_FALSE(atServer.empty());
+		CHECK(atServer[0].Address != 0);
+	}
+
+	TEST_CASE("A connected peer who floods is slowed down, and closed when it is messages")
+	{
+		std::string error;
+		NetLimits limits;
+		limits.Messages = { 10.0f, 100.0f };
+		Scope<NetSession> server = NetSession::Listen(NetSession::LocalAddress, 0, 4, error, limits);
+		REQUIRE_MESSAGE(server, error);
+		Scope<NetSession> good = ConnectTo(*server), bad = ConnectTo(*server);
+		std::vector<NetEvent> atServer, atGood, atBad;
+		REQUIRE(Exchange(*server, *good, atServer, atGood, [&]() { bad->Poll(); return CountOf(atServer, NetEventType::Connected) == 2; }));
+		atServer.clear();
+		for (int i = 0; i < 50; i++)
+		{
+			for (int k = 0; k < 20; k++)
+				bad->Send(NetSession::ServerPeer, "flood", true);
+			bad->Flush();
+			Exchange(*server, *good, atServer, atGood, []() { return true; });
+		}
+		CHECK(Exchange(*server, *good, atServer, atGood, [&]() { bad->Poll(); return CountOf(atServer, NetEventType::Disconnected) == 1; }));
+		CHECK(CountOf(atServer, NetEventType::Message) <= 110);
+		atServer.clear();
+		good->Send(NetSession::ServerPeer, "still here", true);
+		CHECK(Exchange(*server, *good, atServer, atGood, [&]() { return CountOf(atServer, NetEventType::Message) == 1; }));
+	}
+
+	TEST_CASE("Fuzz: damaged and made-up datagrams neither stop the server nor stay in it")
+	{
+		std::string error;
+		NetLimits limits;
+		limits.CallsPerAddress = { 1e6f, 1e6f };
+		limits.Calls = { 1e6f, 1e6f };
+		limits.HalfOpenMs = 20;
+		limits.PeersPerAddress = 16;
+		Scope<NetSession> server = NetSession::Listen(NetSession::LocalAddress, 0, 16, error, limits);
+		REQUIRE_MESSAGE(server, error);
+		std::mt19937 random(11);
+		const std::string question = FirstDatagram();
+		auto damage = [&](std::string data) {
+			for (uint32_t n = 1 + random() % 4; n > 0 && !data.empty(); n--)
+				data[random() % data.size()] = static_cast<char>(random());
+			if (random() % 4 == 0)
+				data.resize(random() % (data.size() + 40), static_cast<char>(random()));
+			return data;
+		};
+		// A client behind a line that damages every third datagram on its way to the server: so they are damaged in every state of a
+		// connection, and its numbers are right.
+		for (int round = 0; round < 12; round++)
+		{
+			RawSocket line;
+			Scope<NetSession> client = NetSession::Connect(NetSession::LocalAddress, line.Port, {}, error);
+			REQUIRE(client);
+			uint16_t clientPort = 0;
+			for (int i = 0; i < 250; i++)
+			{
+				for (const NetEvent& event : server->Poll())
+				{
+					if (event.Type == NetEventType::Message)
+					{
+						CHECK(event.Data.size() <= NetSession::MaxMessageBytes);
+						server->Send(event.Peer, event.Data, random() % 2 == 0);
+					}
+				}
+				server->Flush();
+				client->Poll();
+				client->Send(NetSession::ServerPeer, std::string(1 + random() % NetSession::MaxMessageBytes, 'm'), random() % 2 == 0);
+				client->Flush();
+				uint16_t from = 0;
+				for (std::string data = line.Receive(&from); !data.empty(); data = line.Receive(&from))
+				{
+					if (from == server->GetPort())
+					{
+						if (clientPort != 0)
+							line.Send(clientPort, data);
+						continue;
+					}
+					clientPort = from;
+					line.Send(server->GetPort(), random() % 3 == 0 ? damage(data) : data);
+				}
+				std::string noise(random() % 1400, '\0');
+				for (char& byte : noise)
+					byte = static_cast<char>(random());
+				line.Send(server->GetPort(), noise);
+				line.Send(server->GetPort(), damage(question));
+				if (i % 10 == 0)
+					std::this_thread::sleep_for(std::chrono::milliseconds(1));
+			}
+		}
+		// Afterwards an honest client is served as ever. The places of the others come free with time.
+		Scope<NetSession> client = ConnectTo(*server);
+		std::vector<NetEvent> atServer, atClient;
+		REQUIRE(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atClient, NetEventType::Connected) == 1; }, 20.0f));
+		client->Send(NetSession::ServerPeer, "honest", true);
+		CHECK(Exchange(*server, *client, atServer, atClient, [&]() {
+			return std::any_of(atServer.begin(), atServer.end(), [](const NetEvent& event) { return event.Data == "honest"; });
+		}));
+	}
+
+	TEST_CASE("Both ends give up one who has gone silent, and nobody else")
+	{
+		std::string error;
+		NetLimits limits;
+		limits.SilentMs = 400;
+		NetConditions conditions;
+		conditions.SilentMs = 400;
+		Scope<NetSession> server = NetSession::Listen(NetSession::LocalAddress, 0, 4, error, limits);
+		REQUIRE_MESSAGE(server, error);
+		Scope<NetSession> lively = ConnectTo(*server, conditions), silent = ConnectTo(*server, conditions);
+		std::vector<NetEvent> atServer, atLively, atSilent;
+		REQUIRE(Exchange(*server, *lively, atServer, atLively, [&]() { silent->Poll(); return CountOf(atServer, NetEventType::Connected) == 2; }));
+		const Clock::time_point from = Clock::now();
+		REQUIRE(Exchange(*server, *lively, atServer, atLively, [&]() {
+			lively->Send(NetSession::ServerPeer, "x", false);
+			for (const NetEvent& event : atServer)
+				server->Send(event.Peer, "y", false);
+			return CountOf(atServer, NetEventType::Disconnected) == 1;
+		}));
+		CHECK(Clock::now() - from > std::chrono::milliseconds(300));
+		CHECK(Clock::now() - from < std::chrono::milliseconds(2000));
+		CHECK(CountOf(atLively, NetEventType::Disconnected) == 0);
+		// The server says nothing more: the client notices.
+		bool gone = false;
+		for (int i = 0; i < 2000 && !gone; i++)
+		{
+			for (const NetEvent& event : lively->Poll())
+				gone |= event.Type == NetEventType::Disconnected;
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+		CHECK(gone);
+	}
+
+	TEST_CASE("A client whose connection was closed gets another")
+	{
+		Scope<NetSession> server = ListenLocal();
+		Scope<NetSession> client = ConnectTo(*server);
+		std::vector<NetEvent> atServer, atClient;
+		REQUIRE(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atServer, NetEventType::Connected) == 1 && CountOf(atClient, NetEventType::Connected) == 1; }));
+		CHECK_FALSE(client->Reconnect()); // it has one
+		CHECK_FALSE(server->Reconnect());
+		server->Disconnect(atServer[0].Peer);
+		REQUIRE(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atClient, NetEventType::Disconnected) == 1; }));
+		REQUIRE(client->Reconnect());
+		REQUIRE(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atServer, NetEventType::Connected) == 2 && CountOf(atClient, NetEventType::Connected) == 2; }));
+		client->Send(NetSession::ServerPeer, "again", true);
+		CHECK(Exchange(*server, *client, atServer, atClient, [&]() { return CountOf(atServer, NetEventType::Message) == 1; }));
+	}
+
+	TEST_CASE("The match code: where it comes from, what it may be, and no door to other machines without it")
+	{
+		std::string code, error;
+		auto read = [&](std::vector<std::string> arguments) { error.clear(); return ReadMatchCode(CommandLine(std::move(arguments)), code, error); };
+		CHECK(read({ "--code", "blue-lamp-77" }));
+		CHECK(code == "blue-lamp-77");
+		CHECK(read({}));
+		CHECK(code.empty());
+		for (const char* bad : { "short", "with a space", "ends\nhere-it" })
+		{
+			CHECK_FALSE(read({ "--code", bad }));
+			CHECK(code.empty());
+			CHECK_FALSE(error.empty());
+			CHECK(error.find(bad) == std::string::npos); // it goes to the log
+		}
+		const std::filesystem::path file = std::filesystem::temp_directory_path() / "penumbra-test-code.txt";
+		std::ofstream(file) << "from-a-file\r\nand more\n";
+		CHECK(read({ "--code-file", file.string() }));
+		CHECK(code == "from-a-file");
+		std::filesystem::remove(file);
+		CHECK_FALSE(read({ "--code-file", file.string() }));
+
+		CHECK(CheckListenAddress("127.0.0.1", "", error));
+		CHECK_FALSE(CheckListenAddress("0.0.0.0", "", error));
+		CHECK_FALSE(CheckListenAddress("192.168.1.2", "", error));
+		CHECK(CheckListenAddress("0.0.0.0", "blue-lamp-77", error));
+		CHECK(MakeNetToken().size() == 16);
+		CHECK(MakeNetToken() != MakeNetToken());
 	}
 
 	TEST_CASE("A line that loses everything never connects")
@@ -429,7 +784,13 @@ TEST_SUITE("Net")
 			-- The moment seen, in parts of a tick, also over the end of its numbers.
 			assert(P.seen_age(100000, P.seen(100000 - 7.5)) == 7.5 and P.seen_age(100000, P.seen(100000 + 3)) == -3)
 			assert(P.seen_age(4100, P.seen(4090)) == 10 and P.seen_age(4096, P.seen(4095.5)) == 0.5)
-			assert(P.decode_hello(P.hello('thief')).role == 'thief' and P.decode_hello(P.hello()).role == nil)
+			local token = string.rep('t', 16)
+			local hello = P.decode_hello(P.hello('thief', 'blue-lamp', token))
+			assert(hello.role == 'thief' and hello.code == 'blue-lamp' and hello.token == token)
+			hello = P.decode_hello(P.hello())
+			assert(hello.role == nil and hello.code == '' and hello.token == nil)
+			assert(P.decode_hello(string.pack('<BI2B', 1, 19, 1)).version == 19, 'a game of another version is told so')
+			assert(P.decode_answer(P.welcome('guard', 2, token)).token == token and P.decode_answer(P.refused('code')).refused == 'code')
 			local welcome = P.decode_answer(P.welcome('guard', 2))
 			assert(welcome.role == 'guard' and welcome.seat == 2 and P.decode_answer(P.refused('taken')).refused == 'taken')
 			for order, good in pairs({ [3] = true, [5] = true, [6] = true, [0] = false, [1] = false, [7] = false, [9] = false }) do
@@ -1884,6 +2245,7 @@ TEST_SUITE("Net")
 		DemoProjectLoaded project;
 		DuelScene duel;
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			same_tokens()
 			-- The same round twice, with everything the thief alone may know different. What the guard is sent, all of it, must be
 			-- the same to the byte.
 			local function play(secret)
@@ -3017,6 +3379,7 @@ TEST_SUITE("Net")
 		DemoProjectLoaded project;
 		DuelScene duel;
 		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			same_tokens()
 			-- The same half minute twice: in one the thief bleeds, puts out a torch and switches a lamp off in rooms the guard cannot
 			-- see. All the guard is sent must be the same to the byte.
 			local function play(busy)
@@ -3848,9 +4211,16 @@ TEST_SUITE("Net")
 			s:start_round()
 			ticks(R.ticks(R.choose_time) + 2)
 			assert(s.phase == 'playing' and P.count(s.thief.order, 3) == 2, 'he never answers, and is not left standing')
-			-- One leaves: the other waits, in the role he came for.
+			-- One leaves and does not come back: the match is the other one's, and then he waits, in the role he came for.
 			s:leave(s.peers[1])
-			assert(s.phase == 'waiting' and s.players.guard == nil and s.players.thief == first_thief and first_thief.role == 'thief')
+			ticks(R.ticks(R.rejoin_time) - 2)
+			assert(s.phase == 'playing' and s.paused)
+			ticks(3)
+			assert(s.phase == 'final' and s.players.guard == nil and s.players.thief == first_thief and first_thief.role == 'thief')
+			local result = P.decode_result(kinds('result', 2)[#kinds('result', 2)])
+			assert(result.winner == first_thief.seat and #result.rounds == #s.scores)
+			ticks(R.ticks(R.final_time) + 2)
+			assert(s.phase == 'waiting' and s.players.thief == first_thief)
 			ticks(60)
 			assert(s.phase == 'waiting')
 
@@ -4102,6 +4472,197 @@ TEST_SUITE("Net")
 		CHECK(second.Lua(std::string(DuelLua) + "return d.client.state.position:distance(d.world.spawns.guard.position) > 0.5") == "true");
 	}
 
+	TEST_CASE("The match's code: both have to give it, five wrong ones from an address are enough, and no log has it")
+	{
+		DemoProjectLoaded project;
+		std::vector<std::string> log;
+		const Log::SinkHandle sink = Log::AddSink([&log](const LogMessage& message) { log.push_back(message.Text); });
+		DuelScene duel(nullptr, { { "match_code", std::string("blue-lamp-77") } });
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			s = Server.new(d.world, function(peer, data) sent[#sent + 1] = { peer = peer, data = data } end)
+			local peers = 0
+			local function try(code, address, role)
+				peers, sent = peers + 1, {}
+				s.peers[peers] = { id = peers, bad = 0, age = 0, address = address }
+				s:on_message(s.peers[peers], P.hello(role, code))
+				local answer = P.decode_answer(sent[1].data)
+				return answer.refused or 'in'
+			end
+			assert(try('blue-lamp-77', 1, 'guard') == 'in')
+			assert(try('', 2) == 'code' and try('blue-lamp-7', 2) == 'code' and try('blue-lamp-777', 2) == 'code' and try('BLUE-LAMP-77', 2) == 'code')
+			assert(try('xlue-lamp-77', 2) == 'code')
+			assert(try('blue-lamp-77', 2) == 'guesses', 'he guesses on')
+			assert(s.players.thief == nil)
+			assert(try('blue-lamp-77', 3, 'guard') == 'taken')
+			s.age = s.age + 61
+			assert(try('blue-lamp-77', 2, 'thief') == 'in')
+			assert(s.players.guard.token ~= s.players.thief.token and #s.players.guard.token == 16)
+			for i = 1, 500 do try('wrong-' .. i, 1000 + i) end
+			s.age = s.age + 61
+			try('wrong', 7)
+			local kept = 0
+			for _ in pairs(s.guesses) do kept = kept + 1 end
+			assert(kept == 1, 'old guesses are kept')
+			return 'fine')") == "\"fine\"");
+		Log::RemoveSink(sink);
+		size_t strangers = 0;
+		for (const std::string& line : log)
+		{
+			CHECK(line.find("blue-lamp") == std::string::npos);
+			CHECK(line.find("wrong-") == std::string::npos);
+			strangers += line.find("strangers:") != std::string::npos;
+		}
+		CHECK(strangers >= 1);
+		CHECK(strangers <= 4); // five hundred of them: counted, not listed
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Who loses his connection comes back to his place: all stands still meanwhile, for both")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel;
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			match(3, {})
+			put('guard', 0, 4, 0) put('thief', 10, 12, 0)
+			ticks(30, P.FORWARD)
+			local guard, thief = s.players.guard, s.players.thief
+			s.thief.wounds, s.thief.loot = 1, 40
+			thief.effects.stun_until, guard.effects.blind_until = s.tick + 100, s.tick + 80
+			local left, at, fuel, stun = s.time_left, guard.state.position, s.lamp.fuel, thief.effects.stun_until - s.tick
+			s:leave(s.peers[2])
+			sent = {}
+			ticks(300, P.FORWARD | P.STRIKE)
+			assert(s.phase == 'playing' and s.time_left == left and s.lamp.fuel == fuel, 'time runs')
+			assert(guard.state.position:distance(at) < 0.01 and s.thief.wounds == 1, 'the one who stayed goes on')
+			assert(thief.effects.stun_until - s.tick == stun)
+			assert(math.abs(last(1).waits - (R.rejoin_time - 5)) <= 1 and #kinds('snapshot', 2) == 0)
+			-- Somebody else has to wait or comes too late; he himself, with a game started anew and another role asked for, is let in.
+			s.peers[3] = { id = 3, bad = 0, age = 0 }
+			s:on_message(s.peers[3], P.hello('guard'))
+			assert(s.players.thief == thief and thief.peer == 3)
+			local told = P.decode_answer(sent[#sent - 1].data)
+			assert(told.role == 'thief' and told.seat == 2 and P.kind(sent[#sent].data) == 'layout')
+			s.peers[4] = { id = 4, bad = 0, age = 0 }
+			s:on_message(s.peers[4], P.hello('thief'))
+			assert(P.decode_answer(sent[#sent].data).refused == 'taken')
+			-- Three seconds to find himself again, then it goes on where it was.
+			ticks(2)
+			assert(last(3).waits == 0 and last(3).private.loot == 40 and last(3).private.wounds == 1)
+			ticks(R.ticks(R.countdown) - 4, P.FORWARD)
+			assert(guard.state.position:distance(at) < 0.01 and s.time_left == left)
+			ticks(30, P.FORWARD)
+			assert(guard.state.position:distance(at) > 0.3 and s.time_left < left)
+			-- The line changed and the server has not noticed: the token is enough, and the old connection counts no more.
+			s.peers[5] = { id = 5, bad = 0, age = 0 }
+			s:on_message(s.peers[5], P.hello('thief', '', guard.token))
+			assert(guard.peer == 5 and s.peers[1].player == nil and not s.paused)
+			s:leave(s.peers[1])
+			ticks(3)
+			assert(s.players.guard == guard and not s.paused, 'the old connection takes him along')
+			-- All his absences together: there is no end to it otherwise.
+			s:leave(s.peers[3])
+			ticks(R.ticks(R.rejoin_time) - 300 - 5)
+			assert(s.phase == 'playing')
+			ticks(10)
+			assert(s.phase == 'final' and P.decode_result(kinds('result', 5)[1]).winner == 1)
+			-- The next two find the server as the first did.
+			ticks(R.ticks(R.final_time) + 2)
+			assert(s.phase == 'waiting')
+			s:leave(s.peers[5])
+			for id, role in ipairs({ 'guard', 'thief' }) do
+				s.peers[10 + id] = { id = 10 + id, bad = 0, age = 0 }
+				s:on_message(s.peers[10 + id], P.hello(role))
+			end
+			ticks(2)
+			assert(s.phase == 'choosing' and s.round == 1 and #s.scores == 0 and s.players.thief.away_left == R.ticks(R.rejoin_time))
+			-- Both gone: it ends by itself too.
+			s:leave(s.peers[11]) s:leave(s.peers[12])
+			ticks(R.ticks(R.rejoin_time) + 2)
+			assert(s.phase == 'waiting' and next(s.players) == nil)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Fuzz: whatever a player sends, in every phase, the server goes on")
+	{
+		DemoProjectLoaded project;
+		DuelScene duel(nullptr, { { "shop", 1.0 } });
+		CHECK(duel.Lua(std::string(BoutLua) + R"(
+			s = Server.new(d.world, function() end)
+			local function enter(id, role)
+				s.peers[id] = { id = id, bad = 0, age = 0 }
+				s:on_message(s.peers[id], P.hello(role))
+			end
+			enter(1, 'guard') enter(2, 'thief')
+			local first = { P.hello('thief', 'code', string.rep('x', 16)), P.choose(3), P.shop({ 1, 0, 2, 0 }, true), P.welcome('guard', 1), P.result(1, {}),
+				P.inputs(1, { { buttons = 511, yaw = 9, pitch = -9, seen = 7 }, { buttons = 131071, yaw = 65535, pitch = -32768, seen = 65535 } }) }
+			local phases = {}
+			for i = 1, 12000 do
+				local data = first[math.random(#first)]
+				if math.random() < 0.3 then data = P.inputs(math.random(0, 0xFFFFFFFF), { { buttons = math.random(0, 0xFFFFFF), yaw = math.random(0, 65535), pitch = math.random(-32768, 32767), seen = math.random(0, 65535) } }) end
+				if math.random() < 0.5 then
+					local at = math.random(#data)
+					data = data:sub(1, at - 1) .. string.char(math.random(0, 255)) .. data:sub(at + 1)
+				end
+				if math.random() < 0.1 then data = data:sub(1, math.random(#data)) end
+				local peer = s.peers[math.random(2)]
+				peer.bad = 0
+				s:on_message(peer, data)
+				if i % 8 == 0 then s:step() end
+				if i % 2500 == 0 and s.phase == 'playing' then s:end_round('time') end
+				phases[s.phase] = true
+			end
+			for role, player in pairs(s.players) do
+				local p = player.state.position
+				assert(p.x == p.x and math.abs(p.x) < 100 and math.abs(p.z) < 100, role)
+				local kept = 0
+				for _ in pairs(player.inputs) do kept = kept + 1 end
+				assert(kept < 100, 'inputs pile up')
+			end
+			assert(phases.choosing and phases.shopping and phases.playing and phases.over)
+			return 'fine')") == "\"fine\"");
+		CHECK(duel.Errors() == "");
+	}
+
+	TEST_CASE("Over the network: a player thrown out of the match gets back into it by himself and plays on")
+	{
+		DemoProjectLoaded project;
+		std::string error;
+		Ref<NetSession> session = NetSession::Listen(NetSession::LocalAddress, 0, 8, error);
+		REQUIRE_MESSAGE(session, error);
+		GameState values{ { "timed", 0.0 }, { "match_code", std::string("blue-lamp-77") } };
+		DuelScene server(session, values);
+		GameState guard = BotValues("guard", "Player", 1.0), thief = BotValues("thief", "Player", 2.0);
+		guard["match_code"] = thief["match_code"] = std::string("blue-lamp-77");
+		DuelScene first(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), {}, error), guard);
+		DuelScene second(NetSession::Connect(NetSession::LocalAddress, session->GetPort(), {}, error), thief);
+		auto until = [&](const char* condition, int frames) {
+			for (int i = 0; i < frames; i++)
+			{
+				server.Step();
+				first.Step();
+				second.Step();
+				std::this_thread::sleep_for(std::chrono::milliseconds(2));
+				if (i % 5 == 0 && server.Lua(std::string(DuelLua) + "return " + condition) == "true")
+					return true;
+			}
+			return false;
+		};
+		REQUIRE(until("d.server.phase == 'playing' and d.server.time_left < 478", 2000));
+		server.Lua(std::string(DuelLua) + "old, left = d.server.players.thief.peer, d.server.time_left net.disconnect(old)");
+		REQUIRE(until("d.server.players.thief.peer ~= nil and d.server.players.thief.peer ~= old and not d.server.paused", 1000));
+		CHECK(server.Lua(std::string(DuelLua) + "return d.server.time_left > left - 0.5") == "true"); // it stood still meanwhile
+		REQUIRE(until("d.server.time_left < left - 2", 1000));
+		CHECK(second.Lua(std::string(DuelLua) + "return d.client.status == 'playing' and d.client.role == 'thief' and d.client.gone_since == nil") == "true");
+		// What he sees of himself is where the server has him.
+		const std::string there = server.Lua(std::string(DuelLua) + "return d.server.players.thief.ack > 60 and d.server.players.thief.starved < 200");
+		CHECK(there == "true");
+		CHECK(second.Lua(std::string(DuelLua) + "return d.client.snapshot.ack > 60 and d.client.stats.max_error < 0.8") == "true");
+		CHECK(server.Errors() == "");
+		CHECK(first.Errors() == "");
+		CHECK(second.Errors() == "");
+	}
+
 	TEST_CASE("A client that sends nonsense, or too much, gains nothing")
 	{
 		DemoProjectLoaded project;
@@ -4128,7 +4689,7 @@ TEST_SUITE("Net")
 		SUBCASE("ten times the inputs move him no faster")
 		{
 			const char version = static_cast<char>(std::stoi(server.Lua("return require('Scripts/Pvp/Protocol').VERSION")));
-			cheat->Send(NetSession::ServerPeer, std::string{ '\x01', version, '\0', '\x02' }, true); // hello, the thief
+			cheat->Send(NetSession::ServerPeer, std::string{ '\x01', version, '\0', '\x02' } + std::string(17, '\0'), true); // hello, the thief, no token and no code
 			for (int i = 0; i < 50; i++)
 				step();
 			REQUIRE(server.Lua(std::string(DuelLua) + "return d.server.players.thief ~= nil") == "true");

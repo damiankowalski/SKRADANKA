@@ -16,7 +16,8 @@ namespace Penumbra {
 		constexpr size_t ChannelCount = 2;
 		constexpr int MaxEventsPerPoll = 1024; // a flood does not stop the frame; the rest waits for the next Poll
 
-		// A peer that has gone silent is given up after 3 to 8 seconds.
+		// A peer that has gone silent is given up after 3 to 8 seconds, looked at when it is time to repeat something: in the end
+		// after about 15. Real-time programs do not wait for that (NetLimits::SilentMs).
 		constexpr enet_uint32 TimeoutLimit = 32;
 		constexpr enet_uint32 TimeoutMinimumMs = 3000;
 		constexpr enet_uint32 TimeoutMaximumMs = 8000;
@@ -55,12 +56,104 @@ namespace Penumbra {
 
 	}
 
+	// A server's guard at the door: looks at every datagram before ENet does.
+	//
+	// Whoever asks for a connection (CONNECT) may have put somebody else's address on his datagram, and the answer goes there. So
+	// until the address is proved, one answer goes out for each question, never longer than it: ENet by itself would repeat its
+	// answer for many seconds. Such a connection has a place for a few seconds only, and only so many have one.
+	struct NetDoor
+	{
+		explicit NetDoor(const NetLimits& limits) : Gate(limits) {}
+
+		NetGate Gate;
+		struct Caller
+		{
+			double Since = 0.0;
+			bool AskedAgain = false;
+		};
+		std::unordered_map<ENetPeer*, Caller> Callers; // half-open connections
+		uint64_t Refused = 0;
+
+		static double Now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+		bool Admit(ENetHost& host)
+		{
+			constexpr size_t shortHeader = 2, longHeader = 4; // ENetProtocolHeader, without and with the time sent
+			const enet_uint8* data = host.receivedData;
+			const size_t size = host.receivedDataLength;
+			if (size < shortHeader + sizeof(ENetProtocolCommandHeader) || size > host.mtu)
+				return false;
+			const uint32_t head = static_cast<uint32_t>(data[0]) << 8 | data[1];
+			const uint32_t place = head & ~static_cast<uint32_t>(ENET_PROTOCOL_HEADER_FLAG_MASK | ENET_PROTOCOL_HEADER_SESSION_MASK);
+			if (place != ENET_PROTOCOL_MAXIMUM_PEER_ID)
+			{
+				if (place >= host.peerCount)
+					return false;
+				const ENetPeer& peer = host.peers[place];
+				return peer.state != ENET_PEER_STATE_DISCONNECTED && peer.address.host == host.receivedAddress.host
+					&& peer.address.port == host.receivedAddress.port && Gate.AdmitDatagram(place, size, Now());
+			}
+			const size_t header = (head & ENET_PROTOCOL_HEADER_FLAG_SENT_TIME) ? longHeader : shortHeader;
+			if (size != header + sizeof(ENetProtocolConnect) || (data[header] & ENET_PROTOCOL_COMMAND_MASK) != ENET_PROTOCOL_COMMAND_CONNECT)
+				return false;
+			static_assert(shortHeader + sizeof(ENetProtocolConnect) >= longHeader + sizeof(ENetProtocolVerifyConnect), "the answer is no longer than the question");
+			if (!Gate.AdmitCall(host.receivedAddress.host, Now()))
+				return false;
+			for (auto& [peer, caller] : Callers)
+			{
+				if (peer->address.host == host.receivedAddress.host && peer->address.port == host.receivedAddress.port)
+				{
+					caller.AskedAgain = true;
+					return false; // his question is known; Tend answers it once more
+				}
+			}
+			return Callers.size() < Gate.GetLimits().HalfOpen;
+		}
+
+		// After every round of ENet's service.
+		void Tend(ENetHost& host)
+		{
+			constexpr enet_uint32 never = 3600u * 1000u;
+			const double now = Now();
+			for (size_t i = 0; i < host.peerCount; i++)
+			{
+				ENetPeer& peer = host.peers[i];
+				if (peer.state != ENET_PEER_STATE_ACKNOWLEDGING_CONNECT)
+				{
+					Callers.erase(&peer);
+					continue;
+				}
+				const auto [entry, fresh] = Callers.try_emplace(&peer, Caller{ now, false });
+				if (fresh)
+					Gate.Forget(static_cast<uint32_t>(i));
+				if (now - entry->second.Since > Gate.GetLimits().HalfOpenMs / 1000.0)
+				{
+					enet_peer_reset(&peer); // without a word
+					Callers.erase(&peer);
+					continue;
+				}
+				const bool again = std::exchange(entry->second.AskedAgain, false);
+				for (ENetListIterator command = enet_list_begin(&peer.sentReliableCommands); command != enet_list_end(&peer.sentReliableCommands); command = enet_list_next(command))
+					reinterpret_cast<ENetOutgoingCommand*>(command)->roundTripTimeout = again ? 0 : never;
+				peer.nextTimeout = again ? host.serviceTime : host.serviceTime + never;
+			}
+		}
+	};
+
 	struct NetSession::Impl
 	{
 		EnetLibrary Library; // first: the last to go
 		Scope<NetRelay> Relay;
 		ENetHost* Host = nullptr;
 		bool Server = false;
+		Scope<NetDoor> Door;    // a server's with limits
+		ENetAddress Address{}; // a client's server, or the relay before it
+		uint32_t SilentMs = 0;
+		struct Hearing
+		{
+			enet_uint32 Bytes = 0, Since = 0;
+		};
+		std::unordered_map<uint32_t, Hearing> Heard;
 		uint32_t NextPeer = ServerPeer;
 		std::unordered_map<uint32_t, ENetPeer*> Peers; // connected ones
 		// ENet's counters are 32 bits and ours to reset: added up at every Poll.
@@ -84,6 +177,46 @@ namespace Penumbra {
 			DatagramsReceived += std::exchange(Host->totalReceivedPackets, 0);
 		}
 
+		// ENet hands its callback the host and nothing of ours.
+		static inline thread_local NetDoor* s_Door = nullptr;
+		static int Intercept(ENetHost* host, ENetEvent*)
+		{
+			if (s_Door->Admit(*host))
+				return 0;
+			s_Door->Refused++;
+			return 1;
+		}
+
+		int Service(ENetEvent& event)
+		{
+			s_Door = Door.get();
+			const int result = enet_host_service(Host, &event, 0);
+			s_Door = nullptr;
+			if (Door)
+				Door->Tend(*Host);
+			return result;
+		}
+
+		// The connected peers of whom nothing has come for too long. ENet counts a peer's bytes, and from time to time starts again from 0.
+		std::vector<uint32_t> FindSilent()
+		{
+			std::vector<uint32_t> silent;
+			if (SilentMs == 0)
+				return silent;
+			std::erase_if(Heard, [this](const auto& entry) { return !Peers.contains(entry.first); });
+			for (const auto& [id, peer] : Peers)
+			{
+				const auto [entry, fresh] = Heard.try_emplace(id, Hearing{ 0, Host->serviceTime });
+				Hearing& hearing = entry->second;
+				if (peer->incomingDataTotal != 0 && peer->incomingDataTotal != hearing.Bytes)
+					hearing.Since = Host->serviceTime;
+				hearing.Bytes = peer->incomingDataTotal;
+				if (Host->serviceTime - hearing.Since > SilentMs)
+					silent.push_back(id);
+			}
+			return silent;
+		}
+
 		static uint32_t IdOf(const ENetPeer* peer) { return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(peer->data)); }
 	};
 
@@ -94,7 +227,8 @@ namespace Penumbra {
 
 	NetSession::~NetSession() = default;
 
-	Scope<NetSession> NetSession::Listen(const std::string& bindAddress, uint16_t port, size_t maxPeers, std::string& error)
+	Scope<NetSession> NetSession::Listen(const std::string& bindAddress, uint16_t port, size_t maxPeers, std::string& error,
+		const std::optional<NetLimits>& limits)
 	{
 		Scope<NetSession> session(new NetSession()); // private constructor
 		Impl& impl = *session->m_Impl;
@@ -118,6 +252,14 @@ namespace Penumbra {
 			return nullptr;
 		}
 		impl.Host->maximumPacketSize = MaxMessageBytes;
+		if (limits)
+		{
+			impl.Door = CreateScope<NetDoor>(*limits);
+			impl.SilentMs = limits->SilentMs;
+			impl.Host->intercept = &Impl::Intercept;
+			impl.Host->duplicatePeers = limits->PeersPerAddress;
+			impl.Host->maximumWaitingData = 64 * MaxMessageBytes; // of one peer, while parts of a message are missing
+		}
 		return session;
 	}
 
@@ -160,7 +302,15 @@ namespace Penumbra {
 			error = std::format("cannot connect to {}:{}", host, port);
 			return nullptr;
 		}
+		impl.Address = address;
+		impl.SilentMs = conditions.SilentMs;
 		return session;
+	}
+
+	bool NetSession::Reconnect()
+	{
+		Impl& impl = *m_Impl;
+		return !impl.Server && impl.Peers.empty() && enet_host_connect(impl.Host, &impl.Address, ChannelCount, 0) != nullptr;
 	}
 
 	bool NetSession::IsServer() const { return m_Impl->Server; }
@@ -171,20 +321,20 @@ namespace Penumbra {
 		Impl& impl = *m_Impl;
 		std::vector<NetEvent> events;
 		ENetEvent event{};
-		for (int count = 0; count < MaxEventsPerPoll && enet_host_service(impl.Host, &event, 0) > 0; count++)
+		for (int count = 0; count < MaxEventsPerPoll && impl.Service(event) > 0; count++)
 		{
 			switch (event.type)
 			{
 				case ENET_EVENT_TYPE_CONNECT:
 				{
-					const uint32_t id = impl.NextPeer++;
+					const uint32_t id = impl.Server ? impl.NextPeer++ : ServerPeer;
 					event.peer->data = reinterpret_cast<void*>(static_cast<uintptr_t>(id));
 					impl.Peers[id] = event.peer;
 					enet_peer_timeout(event.peer, TimeoutLimit, TimeoutMinimumMs, TimeoutMaximumMs);
 					// ENet drops unreliable messages by itself when the ping rises (its throttle). A game would rather have
 					// them late: no deceleration.
 					enet_peer_throttle_configure(event.peer, ENET_PEER_PACKET_THROTTLE_INTERVAL, ENET_PEER_PACKET_THROTTLE_SCALE, 0);
-					events.push_back({ NetEventType::Connected, id, {} });
+					events.push_back({ NetEventType::Connected, id, {}, impl.Server ? event.peer->address.host : 0 });
 					break;
 				}
 				case ENET_EVENT_TYPE_DISCONNECT:
@@ -193,21 +343,37 @@ namespace Penumbra {
 					const uint32_t id = event.peer->data ? Impl::IdOf(event.peer) : ServerPeer;
 					event.peer->data = nullptr;
 					impl.Peers.erase(id);
-					events.push_back({ NetEventType::Disconnected, id, {} });
+					events.push_back({ NetEventType::Disconnected, id, {}, 0 });
 					break;
 				}
 				case ENET_EVENT_TYPE_RECEIVE:
 				{
-					if (event.packet->dataLength > 0)
+					if (impl.Door && !impl.Door->Gate.AdmitMessage(static_cast<uint32_t>(event.peer - impl.Host->peers), NetDoor::Now()))
+					{
+						const uint32_t id = Impl::IdOf(event.peer);
+						event.peer->data = nullptr;
+						impl.Peers.erase(id);
+						enet_peer_disconnect_now(event.peer, 0); // ENet tells us nothing more of him
+						events.push_back({ NetEventType::Disconnected, id, {}, 0 });
+					}
+					else if (event.packet->dataLength > 0)
 					{
 						events.push_back({ NetEventType::Message, Impl::IdOf(event.peer),
-							std::string(reinterpret_cast<const char*>(event.packet->data), event.packet->dataLength) });
+							std::string(reinterpret_cast<const char*>(event.packet->data), event.packet->dataLength), 0 });
 					}
 					enet_packet_destroy(event.packet);
 					break;
 				}
 				case ENET_EVENT_TYPE_NONE: break;
 			}
+		}
+		for (const uint32_t id : impl.FindSilent())
+		{
+			ENetPeer* peer = impl.Peers[id];
+			peer->data = nullptr;
+			impl.Peers.erase(id);
+			enet_peer_disconnect_now(peer, 0);
+			events.push_back({ NetEventType::Disconnected, id, {}, 0 });
 		}
 		impl.CountTraffic();
 		return events;
@@ -250,6 +416,7 @@ namespace Penumbra {
 		statistics.BytesReceived = m_Impl->BytesReceived;
 		statistics.DatagramsSent = m_Impl->DatagramsSent;
 		statistics.DatagramsReceived = m_Impl->DatagramsReceived;
+		statistics.DatagramsRefused = m_Impl->Door ? m_Impl->Door->Refused : 0;
 		return statistics;
 	}
 

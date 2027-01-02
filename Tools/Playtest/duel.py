@@ -6,6 +6,7 @@
     python3 Tools/Playtest/duel.py match --seeds 10               # bots against bots, no windows, and a report
     python3 Tools/Playtest/duel.py match --seeds 10 --ping 120 --jitter 15 --loss 2
     python3 Tools/Playtest/duel.py match --seeds 10 --ping 120 --no-rewind   # blows judged by the server's present
+    python3 Tools/Playtest/duel.py rejoin                         # a match with a code; a player's program dies and is started again
     python3 Tools/Playtest/duel.py drive --role guard             # the window played from a script, with screenshots
     python3 Tools/Playtest/duel.py report out/duel/20261227-0100  # the report again, from the runs
 
@@ -21,6 +22,7 @@ import json
 import math
 import os
 import platform
+import secrets
 import signal
 import socket
 import statistics
@@ -507,6 +509,66 @@ def drive(args):
     return code
 
 
+def rejoin(args):
+    """A match as on the internet, on this computer: everybody gives the match's code; one who does not is refused; the thief's program
+    is killed in the middle of a round and started again. 0 when the match is played to its end all the same."""
+    folder = Path(args.out) if args.out else ROOT / "out" / "duel" / "rejoin"
+    folder.mkdir(parents=True, exist_ok=True)
+    port, code = free_port(), secrets.token_hex(8)
+    processes, failures = [], []
+
+    def start(name, command, given=code):
+        log = folder / f"{name}.log"
+        env = {key: value for key, value in os.environ.items() if key != "PENUMBRA_MATCH_CODE"}
+        if given:
+            env["PENUMBRA_MATCH_CODE"] = given
+        with open(log, "wb") as output:
+            processes.append(subprocess.Popen(command, stdout=output, stderr=output, env=env))
+        return processes[-1], log
+
+    def says(log, text, seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if text in log.read_text(encoding="utf-8", errors="replace"):
+                return True
+            time.sleep(0.1)
+        failures.append(f"{log.name} does not say '{text}'")
+        return False
+
+    try:
+        server, log = start("server", server_command(args, port, 1) + ["--log", str(folder / "server-own.log"), "--log-megabytes", "1"])
+        if not wait_for_server(server, log):
+            print(f"the server did not start: see {log}")
+            return 1
+        stranger, _ = start("stranger", bot_command(args, port, "thief", 3, quits=True), given="not-the-code")
+        says(folder / "stranger.log", "the server refused us: code", 30)
+        start("guard", bot_command(args, port, "guard", 1, quits=True))
+        thief, _ = start("thief", bot_command(args, port, "thief", 1, quits=True))
+        if says(log, "round 1 starts", 60):
+            time.sleep(1)
+            thief.kill()
+            says(log, "thief left", 15)
+            start("thief-again", bot_command(args, port, "thief", 1, quits=True))
+            says(log, "thief is back", 30)
+        for process in processes:
+            if process not in (stranger, thief):
+                try:
+                    if process.wait(timeout=120) != 0:
+                        failures.append(f"{Path(process.args[0]).name} ended with exit code {process.returncode}")
+                except subprocess.TimeoutExpired:
+                    failures.append("the match does not end")
+                    break
+        says(log, "round 2 over", 1)
+        says(log, "the match is over", 1)
+    finally:
+        stop(processes)
+    for log in folder.glob("*.log*"):
+        if code in log.read_text(encoding="utf-8", errors="replace"):
+            failures.append(f"the code is in {log.name}")
+    print("\n".join(failures) or "refused without the code, gone, back, and played to the end")
+    return 1 if failures else 0
+
+
 # ---------------------------------------------------------------------------------------------- main
 
 def main():
@@ -545,6 +607,8 @@ def main():
     driven.add_argument("--with-shop", action="store_true", help="the script buys something first")
     driven.add_argument("--headless", action="store_true", help="without a window or pictures (CTest)")
     driven.add_argument("--out", help="folder for the logs (default out/duel/drive)")
+    back = commands.add_parser("rejoin", parents=[line], help="a match with a code, in which a player's program dies and is started again")
+    back.add_argument("--out", help="folder for the logs (default out/duel/rejoin)")
     again = commands.add_parser("report", help="write a series' report again")
     again.add_argument("folder")
     args = parser.parse_args()
@@ -563,6 +627,8 @@ def main():
         return run_series(args)
     if args.command == "drive":
         return drive(args)
+    if args.command == "rejoin":
+        return rejoin(args)
     play(args, ROLES if args.command == "both" else (args.role,))
     return 0
 

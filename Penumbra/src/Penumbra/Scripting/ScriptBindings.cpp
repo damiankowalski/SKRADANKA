@@ -10,6 +10,7 @@
 #include "Penumbra/Audio/AudioScene.h"
 #include "Penumbra/Core/Input.h"
 #include "Penumbra/Navigation/NavigationSystem.h"
+#include "Penumbra/Net/MatchCode.h"
 #include "Penumbra/Net/NetSession.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Renderer/RenderCamera.h"
@@ -590,6 +591,8 @@ namespace Penumbra {
 				item["peer"] = event.Peer;
 				if (event.Type == NetEventType::Message)
 					item["data"] = std::move(event.Data);
+				else if (event.Address != 0)
+					item["address"] = event.Address;
 				result[index++] = item;
 			}
 			return result;
@@ -617,8 +620,14 @@ namespace Penumbra {
 			result["bytes_received"] = static_cast<double>(statistics.BytesReceived);
 			result["datagrams_sent"] = static_cast<double>(statistics.DatagramsSent);
 			result["datagrams_received"] = static_cast<double>(statistics.DatagramsReceived);
+			result["datagrams_refused"] = static_cast<double>(statistics.DatagramsRefused);
 			return result;
 		});
+		net.set_function("reconnect", [scene]() {
+			NetSession* session = scene->GetNetSession();
+			return session && session->Reconnect();
+		});
+		net.set_function("token", []() { return MakeNetToken(); });
 		// Seconds of a clock that every process on this machine shares: only for comparing their records.
 		net.set_function("clock", []() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); });
 

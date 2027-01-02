@@ -5,6 +5,7 @@
 #include "Penumbra/Core/Application.h"
 #include "Penumbra/Core/CrashHandler.h"
 #include "Penumbra/Core/FileSystem.h"
+#include "Penumbra/Net/MatchCode.h"
 #include "Penumbra/Physics/PhysicsWorld.h"
 #include "Penumbra/Project/Project.h"
 
@@ -44,6 +45,8 @@ namespace {
 			"  --server <port>          run the match and take players on that UDP port (0: a free one, in the log)\n"
 			"  --bind <address>         the address --server listens on (default 127.0.0.1: this machine only)\n"
 			"  --connect <host:port>    play on that server\n"
+			"  --code <text>            the match's code, the same for the server and both players; or --code-file <file>, or\n"
+			"                           the environment variable PENUMBRA_MATCH_CODE\n"
 			"  --role <guard|thief>     with --connect: the role asked for (default: whichever is free)\n"
 			"  --bot <module>           with --connect: this script plays instead of the keyboard, e.g.\n"
 			"                           Scripts/Pvp/Bots/Chaser\n"
@@ -140,7 +143,16 @@ namespace {
 			options.Conditions.PingMs = std::clamp(ParseFloat(args, "net-ping", 0.0f), 0.0f, 2000.0f);
 			options.Conditions.JitterMs = std::clamp(ParseFloat(args, "net-jitter", 0.0f), 0.0f, 1000.0f);
 			options.Conditions.LossPercent = std::clamp(ParseFloat(args, "net-loss", 0.0f), 0.0f, 100.0f);
+			options.Conditions.SilentMs = NetLimits().SilentMs;
 			options.Conditions.Seed = static_cast<uint64_t>(static_cast<uint32_t>(args.GetInt("net-seed").value_or(1)));
+		}
+		if (server || connect)
+		{
+			std::string code;
+			if (!ReadMatchCode(args, code, error) || (server && !CheckListenAddress(options.BindAddress, code, error)))
+				return false;
+			if (!code.empty())
+				options.GameValues[MatchCodeValue] = code;
 		}
 		return true;
 	}

@@ -14,7 +14,10 @@
 -- What a player may not know is not sent to him (send_snapshots, see_what_is_gone, end_round): the guard's messages are the
 -- same whatever the thief chose and carries, and nobody's tell the first round's score.
 --
--- Game values: matches (0: for ever, else the server quits after so many), round_time, choose_time, timed (0: no countdown and no
+-- A player whose connection is gone has Rules.rejoin_time to come back (hold, rejoin): everything stands still meanwhile, for
+-- both. If he does not, the match ends and is the other one's. Who knows the match's code (game value match_code, none: anybody) is let in.
+--
+-- Game values: matches (0: for ever, else the server quits after so many), wait_time (with matches: seconds to wait for two players, 0: for ever), round_time, choose_time, timed (0: no countdown and no
 -- choice: chance draws the order and the round runs at once), choose (1: the thief chooses even so, within choose_time), shop (1: both buy
 -- before each round, "shopping", at most shop_time), blow_rewind (0: judge by the present), spawn_guard and spawn_thief ("x z yaw", for tests).
 local Bolt = require("Scripts/Pvp/Bolt")
@@ -39,7 +42,9 @@ local TRIM_ABOVE, TRIM_TO = 20, 3 -- a player this many inputs ahead is brought 
 local REPEAT_TICKS = 15       -- a silent player goes on as he did for a quarter of a second, then stands
 local HELLO_TIME = 5          -- seconds a connection has to say who it is
 local MAX_BAD = 20            -- messages that make no sense before a connection is closed
-local WAIT_TIME = 30          -- with matches: seconds to wait for both players before giving up
+local GUESSES, GUESS_TIME = 5, 60 -- wrong codes from one address before it has to wait, and seconds after which they are forgotten
+local NOTE_EVERY = 10         -- seconds between two lines of the log about strangers, however many come
+local WAIT_TIME = 30          -- with matches: seconds to wait for both players before giving up (game value wait_time)
 local GOODBYE_TIME = 1        -- with matches: seconds the last result is up before the server quits
 local LOOK_EVERY = 6          -- ticks between looks at what the guard sees is gone
 local LOOK_FAR, LOOK_WIDE = 25, 50 -- metres, and degrees either side: about what his screen shows
@@ -54,6 +59,7 @@ local MARKS_AT_ONCE = 4       -- blood marks looked for with each snapshot
 local LEANING_CHEST = 0.7     -- how far out the chest of one who leans is, of what his head is
 local NEVER = 0xFFFFFFFF
 local OTHER = Protocol.OTHER
+local WAITS = { choosing = true, shopping = true, playing = true, over = true } -- the phases that wait for one who is gone
 
 local function fresh_effects() return { stop_until = 0, slow_until = 0, slow = 100, pace = 100, stun_until = 0, blind_until = 0 } end
 
@@ -62,8 +68,8 @@ function Server.new(world, send)
     return setmetatable({
         world = world, send = send or net.send, players = {}, peers = {}, tick = 0, pending = 0, phase = "waiting", round = 0, matches_played = 0,
         phase_time = 0, time_left = 0, frozen_until = 0, waited = 0, finished = false, scores = {}, was = { guard = {}, thief = {} },
-        rewind = Rules.rewind(),
-        matches = math.floor(game.get("matches", 0)), round_time = game.get("round_time", Rules.round_time),
+        rewind = Rules.rewind(), code = tostring(game.get("match_code", "")), guesses = {}, notes = {}, noted = nil, age = 0, paused = false,
+        matches = math.floor(game.get("matches", 0)), wait_time = game.get("wait_time", WAIT_TIME), round_time = game.get("round_time", Rules.round_time),
         choose_time = game.get("choose_time", Rules.choose_time), timed = game.get("timed", 1) ~= 0,
         chooses = game.get("timed", 1) ~= 0 or game.get("choose", 0) ~= 0,
         loot = {}, marks = {}, gone = 0, gone_seen = 0, sight = Sight.new(world), broken = 0, doors = world.doors.all_shut, door_by = {}, locks = 0, locked_first = 0, lamp = { fuel = 0, lit = false }, bolts = {}, flashes = {}, bells = 0, strong = 0,
@@ -98,6 +104,7 @@ end
 
 function Server:start_match()
     self.round, self.scores, self.locked_first = 0, {}, 0
+    for _, player in pairs(self.players) do player.away_left = Rules.ticks(Rules.rejoin_time) end
     self:start_round()
 end
 
@@ -137,7 +144,7 @@ function Server:start_round()
     end
     for _, player in pairs(self.players) do
         self:reset(player)
-        self.send(player.peer, Protocol.layout(self.round, self.loot), true)
+        self:tell(player, Protocol.layout(self.round, self.loot), true)
     end
     playtest.record({ type = "choosing", round = self.round, tick = self.tick, thief_seat = self.players.thief.seat, open = open, locks = self.locks })
     if self.chooses then log.info("round", self.round, ": the thief chooses") else self:draw_order() end
@@ -228,36 +235,118 @@ function Server.winner(scores)
     return 0
 end
 
-function Server:end_match()
-    self.phase, self.phase_time = "final", 0
+-- winner: the seat it goes to when it was not played to its end.
+function Server:end_match(winner)
+    self.phase, self.phase_time, self.time_left = "final", 0, 0
     self.matches_played = self.matches_played + 1
-    local winner = Server.winner(self.scores)
-    for _, player in pairs(self.players) do self.send(player.peer, Protocol.result(winner, self.scores), true) end
+    winner = winner or Server.winner(self.scores)
+    self.winner_seat = winner
+    for _, player in pairs(self.players) do self:tell(player, Protocol.result(winner, self.scores), true) end
     playtest.record({ type = "result", tick = self.tick, winner = winner, rounds = self.scores })
     log.info("the match is over: winner", winner)
 end
 
 -- ---------------------------------------------------------------------------------------------- the players
 
+-- Reliable or not, to a player; one who is gone is told when he is back.
+function Server:tell(player, data, reliable)
+    if player.peer then self.send(player.peer, data, reliable) end
+end
+
+-- A line of the log about strangers. They must not be able to fill it: the first is written at once, the rest counted.
+function Server:note(what)
+    self.notes[what] = (self.notes[what] or 0) + 1
+    if not self.noted or self.age - self.noted >= NOTE_EVERY then self:write_notes() end
+end
+
+function Server:write_notes()
+    local parts = {}
+    for what, count in pairs(self.notes) do parts[#parts + 1] = what .. (count > 1 and " (" .. count .. " times)" or "") end
+    if #parts == 0 then return end
+    table.sort(parts)
+    self.notes, self.noted = {}, self.age
+    log.warn("strangers: " .. table.concat(parts, ", "))
+end
+
+-- Are they the same? It takes as long wherever they differ.
+local function same(a, b)
+    local differ = #a ~ #b
+    for i = 1, #a do differ = differ | a:byte(i) ~ (b:byte(i) or 0) end
+    return differ == 0
+end
+
+-- Why he may not come in by what he says of the code; nil: he may. What he gave is never written down.
+function Server:wrong_code(peer, code)
+    if self.code == "" then return nil end
+    local address = peer.address or 0
+    local guesses = self.guesses[address]
+    if guesses and self.age - guesses.since > GUESS_TIME then guesses, self.guesses[address] = nil, nil end
+    if guesses and guesses.count >= GUESSES then return "guesses" end
+    if same(code or "", self.code) then
+        self.guesses[address] = nil
+        return nil
+    end
+    for other, old in pairs(self.guesses) do if self.age - old.since > GUESS_TIME then self.guesses[other] = nil end end
+    guesses = guesses or { count = 0 }
+    guesses.count, guesses.since = guesses.count + 1, self.age
+    self.guesses[address] = guesses
+    return "code"
+end
+
+-- Whose place a newcomer takes again: his who was given this token, also when the server has not noticed yet that the old connection is
+-- dead; else one who is gone, for a game started anew knows no token.
+function Server:returning(hello)
+    local gone = nil
+    for _, role in ipairs(Protocol.ROLES) do
+        local player = self.players[role]
+        if player and hello.token and same(hello.token, player.token) then return player end
+        if player and not player.peer and (not gone or player.wanted == hello.role) then gone = player end
+    end
+    return gone
+end
+
+-- He is back, and is told what one who has been here all the time has been told. The view he had is the server's to give.
+function Server:rejoin(peer, player)
+    local old = player.peer
+    if old and self.peers[old] then
+        self.peers[old].player = nil
+        self.peers[old].closing = true
+        net.disconnect(old)
+    end
+    peer.player, player.peer = player, peer.id
+    player.inputs, player.next, player.newest, player.ack, player.margin, player.silent, player.late = {}, nil, nil, 0, 0, 0, 0
+    player.last = { buttons = 0, yaw = player.state.yaw, pitch = player.state.pitch }
+    player.marks_told, player.mark_at, player.placed = {}, 0, self.tick
+    self.send(peer.id, Protocol.welcome(player.role, player.seat, player.token), true)
+    if self.round > 0 and self.phase ~= "waiting" then self.send(peer.id, Protocol.layout(self.round, self.loot), true) end
+    if self.phase == "final" then self.send(peer.id, Protocol.result(self.winner_seat or 0, self.scores), true) end
+    playtest.record({ type = "back", round = self.round, tick = self.tick, role = player.role })
+    log.info(player.role, "is back")
+end
+
 function Server:join(peer, hello)
+    local why = hello.version ~= Protocol.VERSION and "version" or self:wrong_code(peer, hello.code)
+    local back = not why and self:returning(hello)
+    if back then return self:rejoin(peer, back) end
     local role = hello.role
     if not role then role = not self.players.guard and "guard" or "thief" end
-    local why = hello.version ~= Protocol.VERSION and "version" or (self.players[role] and "taken") or nil
+    why = why or self.players[role] and "taken" or nil
     if why then
         self.send(peer.id, Protocol.refused(why), true)
         net.disconnect(peer.id)
-        log.warn("refused a player:", why)
+        peer.closing = true
+        self:note("refused, " .. why)
         return
     end
     local other = self.players[OTHER[role]]
     local seat = other and 3 - other.seat or role == "guard" and 1 or 2 -- who he is through the match, whatever he plays
-    local player = { role = role, wanted = role, seat = seat, peer = peer.id, inputs = {},
+    local player = { role = role, wanted = role, seat = seat, peer = peer.id, token = net.token(), away_left = Rules.ticks(Rules.rejoin_time), inputs = {},
         last = { buttons = 0, yaw = 0, pitch = 0 }, silent = 0, starved = 0, margin = 0, ack = 0, late = 0 }
     self:reset(player)
     player.last.yaw, player.last.pitch = player.state.yaw, player.state.pitch
     peer.player = player
     self.players[role] = player
-    self.send(peer.id, Protocol.welcome(role, player.seat), true)
+    self.send(peer.id, Protocol.welcome(role, player.seat, player.token), true)
     log.info(role, "joined")
 end
 
@@ -265,12 +354,22 @@ function Server:leave(peer)
     local player = peer.player
     self.peers[peer.id] = nil
     if not player then return end
-    self.players[player.role] = nil
     log.info(player.role, "left")
-    if self.phase == "waiting" then return end
-    -- The match is off. Whoever stays goes back to the role he came for and waits for another.
-    playtest.record({ type = "left", round = self.round, tick = self.tick, phase = self.phase })
-    self.phase, self.waited, self.frozen_until, self.time_left, self.gone_seen = "waiting", 0, 0, 0, 0
+    if self.phase ~= "waiting" then playtest.record({ type = "left", round = self.round, tick = self.tick, phase = self.phase, role = player.role }) end
+    player.peer = nil
+    if WAITS[self.phase] then return end -- step() waits for him
+    self.players[player.role] = nil
+    if self.phase == "final" then self:wait_for_players() end
+end
+
+-- No match now. Whoever is there goes back to the role he came for and waits for another.
+function Server:wait_for_players()
+    self.phase, self.waited, self.time_left = "waiting", 0, 0
+    self:settle()
+end
+
+function Server:settle()
+    self.frozen_until, self.gone_seen = 0, 0
     for role, other in pairs(self.players) do
         self.players[role] = nil
         other.role = other.wanted
@@ -278,6 +377,42 @@ function Server:leave(peer)
         self:reset(other)
         break
     end
+end
+
+-- A tick in which somebody is missing: nothing goes on, and what ends at a certain tick ends a tick later.
+function Server:hold()
+    local stayed = nil
+    for _, player in pairs(self.players) do
+        local effects = player.effects
+        for _, name in ipairs({ "stop_until", "slow_until", "stun_until", "blind_until" }) do effects[name] = effects[name] + 1 end
+        player.steps_until = player.steps_until + 1
+        if player.lamp_until then player.lamp_until = player.lamp_until + 1 end
+        if player.peer then stayed = player else player.away_left = player.away_left - 1 end
+    end
+    self.thief.safe_until, self.thief.bleed_until = self.thief.safe_until + 1, self.thief.bleed_until + 1
+    for _, player in pairs(self.players) do
+        if not player.peer and player.away_left <= 0 then return self:give_up(stayed) end
+    end
+end
+
+-- He has not come back. The match is his who stayed; what was played of it is shown.
+function Server:give_up(stayed)
+    self.paused = false
+    for role, player in pairs(self.players) do if not player.peer then self.players[role] = nil end end
+    log.info("a player has not come back")
+    self:end_match(stayed and stayed.seat or 0)
+    if not stayed then return self:wait_for_players() end
+    self:settle()
+    self.frozen_until = NEVER -- while he reads the result
+end
+
+-- How many seconds yet the match waits; 0: nobody is missing.
+function Server:waits()
+    local left = nil
+    for _, player in pairs(self.players) do
+        if not player.peer then left = math.min(left or math.huge, player.away_left) end
+    end
+    return left and math.max(1, math.ceil(left * Rules.TICK)) or 0
 end
 
 -- An input that will not be played (his computer or the line stuttered): where he went is lost, but what he pressed goes
@@ -305,6 +440,7 @@ function Server:take_inputs(player, first, inputs)
 end
 
 function Server:on_message(peer, data)
+    if peer.closing then return end
     local kind = Protocol.kind(data)
     if kind == "hello" and not peer.player then
         local hello = Protocol.decode_hello(data)
@@ -329,16 +465,19 @@ function Server:on_message(peer, data)
     end
     peer.bad = peer.bad + 1
     if peer.bad == MAX_BAD then
-        log.warn("closing a connection that makes no sense")
+        self:note("closed, makes no sense")
+        peer.closing = true
         net.disconnect(peer.id)
     end
 end
 
 function Server:poll(dt)
+    self.age = self.age + dt
+    if self.noted and self.age - self.noted >= NOTE_EVERY then self:write_notes() end
     for _, event in ipairs(net.poll()) do
         local peer = self.peers[event.peer]
         if event.type == "connected" then
-            self.peers[event.peer] = { id = event.peer, bad = 0, age = 0 }
+            self.peers[event.peer] = { id = event.peer, bad = 0, age = 0, address = event.address }
         elseif event.type == "disconnected" then
             if peer then self:leave(peer) end
         elseif peer then
@@ -493,7 +632,7 @@ function Server:sound(name, position, maker, loudness)
                 or ai.hear(self.world.entities[role], position, loudness, maker and self.world.entities[maker] or nil)
             if not own and self.tick < player.steps_until then heard.level = heard.level - player.step_noise * Rules.masking end
             if not own and heard.level <= Rules.hum and self.world:hums(player.state.position) then heard.level = 0 end
-            if heard.level > 0.05 then self.send(player.peer, Protocol.sound(name, heard, own, self.tick), true) end
+            if heard.level > 0.05 then self:tell(player, Protocol.sound(name, heard, own, self.tick), true) end
         end
     end
 end
@@ -713,7 +852,7 @@ end
 function Server:tend_lamp(guard, thief)
     local lamp, hands, world = self.lamp, guard.state.hands, self.world
     if not hands or not hands.lamp and not hands.at then return world.lamp:set(nil, 0) end
-    if lamp.lit and self.phase == "playing" then
+    if lamp.lit and self.phase == "playing" and not self.paused then
         lamp.fuel = lamp.fuel - 1
         if lamp.fuel <= 0 then
             lamp.fuel = 0
@@ -759,7 +898,7 @@ function Server:burst(bolt, at, struck, splash)
         out = out + 1
     end
     self:sound("splash", at, "thief")
-    if not self:sightless(guard) and self.world:clear(Move.eye(guard.state), at) then self.send(guard.peer, Protocol.event("splash", at), true) end
+    if not self:sightless(guard) and self.world:clear(Move.eye(guard.state), at) then self:tell(guard, Protocol.event("splash", at), true) end
     playtest.record({ type = "burst", round = self.round, tick = self.tick, out = out, guard = struck == self.world.entities.guard, flew = bolt.age * Rules.bolt_speed, bomb = bolt.water })
 end
 
@@ -771,7 +910,7 @@ function Server:step_bolts()
         if not bolt.told and not self:sightless(guard) and self.world:clear(Move.eye(guard.state), bolt.at)
             and self.world.light:brightness(bolt.at, 0.1) > 1 then
             bolt.told = true
-            self.send(guard.peer, Protocol.bolt(bolt.at, bolt.velocity), true)
+            self:tell(guard, Protocol.bolt(bolt.at, bolt.velocity), true)
         end
         local at, struck = Bolt.step(bolt, function(from, to) return self.world:flame_on_way(from, to) end)
         if at then
@@ -789,7 +928,7 @@ function Server:step_flashes()
         if not flash.told and not self:sightless(guard) and self.world:clear(Move.eye(guard.state), flash.at)
             and (not flash.water or self.world.light:brightness(flash.at, 0.1) > 1) then
             flash.told = true
-            self.send(guard.peer, Protocol.grenade(flash.at, flash.velocity, flash.age, flash.water), true)
+            self:tell(guard, Protocol.grenade(flash.at, flash.velocity, flash.age, flash.water), true)
         end
         if Flash.step(flash) then
             table.remove(self.flashes, k)
@@ -805,7 +944,7 @@ function Server:go_off(at)
         local seconds, before = Flash.blinds(self.world, player.state, at)
         if seconds > 0 and self.tick >= player.effects.stun_until then
             player.effects.blind_until = math.max(player.effects.blind_until, self.tick + Rules.ticks(seconds))
-            self.send(player.peer, Protocol.event("flash", at), true)
+            self:tell(player, Protocol.event("flash", at), true)
         end
         row[role] = before and "blind" or seconds > 0 and "aside" or "no"
         row[role .. "_far"] = player.state.position:distance(at)
@@ -972,8 +1111,15 @@ end
 
 function Server:step()
     self.tick = self.tick + 1
-    self.phase_time = self.phase_time + Rules.TICK
-    local frozen = self.tick < self.frozen_until
+    local waited = self.paused
+    self.paused = WAITS[self.phase] and self:waits() > 0 or false
+    if self.paused then
+        self:hold()
+    else
+        if waited and self.frozen_until ~= NEVER then self.frozen_until = self.tick + Rules.ticks(Rules.countdown) end -- both are ready again
+        self.phase_time = self.phase_time + Rules.TICK
+    end
+    local frozen = self.paused or self.tick < self.frozen_until
     local playing = self.phase == "playing" and not frozen
     local blows, used, held, held_at, inputs, at_lock = {}, {}, {}, {}, {}, {}
     for _, role in ipairs(Protocol.ROLES) do -- first the doors, then the two among them
@@ -1031,7 +1177,7 @@ function Server:step()
                 Move.how(self.tick, player.effects, frozen, held[role] ~= nil or turn ~= nil or Hands.busy(player.state)))
             player.state.hands, player.state.turn = hands, turn
             player.velocity = (player.state.position - before) * (1 / Rules.TICK)
-            player.pause = math.max(0, player.pause - Rules.TICK)
+            if not self.paused then player.pause = math.max(0, player.pause - Rules.TICK) end
             local strike = input.buttons & Protocol.STRIKE ~= 0
             if playing and awake and strike and not player.striking and player.pause <= 0 and self.tick >= player.effects.stop_until
                 and not held[role] and not turn and not Hands.aims(role, input.buttons) and Hands.sword(player.state) then
@@ -1051,10 +1197,16 @@ function Server:step()
     end
     local guard, thief = self.players.guard, self.players.thief
     if guard then self:tend_lamp(guard, thief) end
+    if not self.paused then self:run_phase(guard, thief, playing, blows, used, held, held_at) end
+    if self.tick % SNAPSHOT_EVERY == 0 then self:send_snapshots() end
+end
+
+-- What the phase does with its tick.
+function Server:run_phase(guard, thief, playing, blows, used, held, held_at)
     if self.phase == "waiting" then
         self.waited = self.waited + Rules.TICK
         if guard and thief and guard.next and thief.next then self:start_match() end
-        if self.matches > 0 and self.waited > WAIT_TIME then self:finish(3, "the players did not come") end
+        if self.matches > 0 and self.wait_time > 0 and self.waited > self.wait_time then self:finish(3, "the players did not come") end
     elseif self.phase == "choosing" then
         self.time_left = math.max(0, self.choose_time - self.phase_time)
         if self.time_left <= 0 then self:draw_order() end
@@ -1078,10 +1230,9 @@ function Server:step()
         if self.matches > 0 and self.matches_played >= self.matches then
             if self.phase_time > GOODBYE_TIME then self:finish(0) end
         elseif self.phase_time > Rules.final_time then
-            self:start_match()
+            if guard and thief then self:start_match() else self:wait_for_players() end
         end
     end
-    if self.tick % SNAPSHOT_EVERY == 0 then self:send_snapshots() end
 end
 
 function Server:blows_and_loot(guard, thief, blows, used, held, held_at)
@@ -1138,13 +1289,14 @@ function Server:private(thief)
 end
 
 function Server:send_snapshots()
+    local waits = self.paused and self:waits() or 0
     for role, player in pairs(self.players) do
         local rival = self.players[OTHER[role]]
         local asleep = self:sightless(player) and self.phase == "playing"
         local seen = rival and not asleep and self.sight:sees(role, player, rival, self.tick)
-        self.send(player.peer, Protocol.snapshot({
+        self:tell(player, Protocol.snapshot({
             tick = self.tick, role = role, phase = self.phase, round = self.round % 256, time_left = self.time_left,
-            frozen_until = self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
+            waits = waits, frozen_until = self.paused and NEVER or self.frozen_until, gone = role == "thief" and self.gone or self.gone_seen,
             lights = player.lights, broken = player.broken, working = math.min(255, math.floor(255 * player.working / Rules.ticks(player.work_time or 1))), lamp = self:lamp_for(player),
             doors = player.doors, locks = player.locks, bells = player.bells, strong = player.strong, ack = player.ack, margin = player.margin, own = player.state, spent = player.spent, pause = player.pause, blows = player.blows, effects = player.effects,
             rival = seen and { position = rival.state.position, height = rival.state.height, lean = rival.state.lean, grounded = rival.state.grounded, yaw = rival.state.yaw,
@@ -1152,7 +1304,7 @@ function Server:send_snapshots()
                 handling = Hands.busy(rival.state) or rival.state.turn ~= nil or self.phase == "playing" and Hands.aims(rival.role, (rival.last or { buttons = 0 }).buttons) } or nil,
             private = role == "thief" and self:private(player) or nil,
         }), false)
-        if not asleep then self:find_marks(player) end
+        if not asleep and player.peer then self:find_marks(player) end
     end
 end
 
@@ -1163,7 +1315,7 @@ function Server:find_marks(player)
         local i = player.mark_at
         if not player.marks_told[i] and self.sight:finds(player, self.marks[i], LOOK_FAR) then
             player.marks_told[i] = true
-            self.send(player.peer, Protocol.event("blood", self.marks[i]), true)
+            self:tell(player, Protocol.event("blood", self.marks[i]), true)
         end
     end
 end

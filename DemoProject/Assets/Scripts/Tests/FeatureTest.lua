@@ -497,6 +497,8 @@ local function run(self)
     net.disconnect(1)
     local clock = net.clock()
     test.check(net.clock() >= clock, "net.clock")
+    test.equal(net.reconnect(), false, "net.reconnect without a connection")
+    test.check(#net.token() == 16 and net.token() ~= net.token(), "net.token")
     -- A character moved from an explicit state (networked players): walks a tick, and the same again exactly.
     local walker = scene.create("Walker")
     walker:add("CharacterController", {})

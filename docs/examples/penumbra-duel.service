@@ -1,0 +1,45 @@
+# An example for a Linux machine, installed nowhere (docs/Multiplayer.md, "On the internet"). It supposes:
+#   /opt/penumbra-duel/PenumbraServer and /opt/penumbra-duel/DemoProject, readable by all and written by nobody but root
+#   /etc/penumbra-duel/code: the match's code in its first line, readable by root alone (systemd hands it to the server)
+# Then: systemctl enable --now penumbra-duel; its log: journalctl -u penumbra-duel, and /var/log/penumbra-duel/server.log
+[Unit]
+Description=Penumbra duel server
+After=network-online.target
+Wants=network-online.target
+# Started again after a fall, but not for ever: ten times in ten minutes means that something is wrong.
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+LoadCredential=code:/etc/penumbra-duel/code
+# This machine only, as it is. For players elsewhere: --bind 0.0.0.0, and UDP port 7788 open in the firewall.
+ExecStart=/opt/penumbra-duel/PenumbraServer --project /opt/penumbra-duel/DemoProject --scene Scenes/DuelHouse.pscene \
+    --server 7788 --bind 127.0.0.1 --code-file ${CREDENTIALS_DIRECTORY}/code --set shop=1,matches=20,wait_time=0 \
+    --log /var/log/penumbra-duel/server.log --log-megabytes 5
+# After its twentieth match it ends in order and is started fresh. SIGTERM ends it in order too.
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+
+# It needs a UDP port, its own files to read and a place for its log. Nothing else.
+DynamicUser=yes
+LogsDirectory=penumbra-duel
+WorkingDirectory=/var/log/penumbra-duel
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+MemoryMax=1G
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

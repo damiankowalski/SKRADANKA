@@ -111,6 +111,7 @@ local Rules = {
     -- order, both play at once, and the next round follows the last this soon.
     quick_over_time = 2,
     final_time = 20,          -- seconds the scores stay up before the next match
+    rejoin_time = 45,         -- (t) seconds a match waits for a player whose connection is gone, all his absences together
     match_rounds = 2,         -- the roles swap after each
 }
 

@@ -2,7 +2,7 @@ file(GLOB_RECURSE PENUMBRA_TEST_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURC
 
 add_executable(PenumbraTests ${PENUMBRA_TEST_SOURCES})
 penumbra_configure_target(PenumbraTests)
-target_link_libraries(PenumbraTests PRIVATE Penumbra pn_doctest)
+target_link_libraries(PenumbraTests PRIVATE Penumbra pn_doctest pn_enet)
 target_compile_definitions(PenumbraTests PRIVATE
     PENUMBRA_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data"
     PENUMBRA_DEMO_PROJECT_DIR="${PROJECT_SOURCE_DIR}/DemoProject"
@@ -236,6 +236,12 @@ if(Python3_Interpreter_FOUND)
                 --runtime $<TARGET_FILE:PenumbraRuntime> --server-program $<TARGET_FILE:PenumbraServer> --out "${CMAKE_BINARY_DIR}/DuelServer"
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
     set_tests_properties(Scene.DuelServer PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+    # As on the internet: a code, a stranger without it, a player whose program dies and is started again.
+    add_test(NAME Scene.DuelRejoin
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/Tools/Playtest/duel.py" rejoin --map lab --no-shop --round-time 12
+                --runtime $<TARGET_FILE:PenumbraRuntime> --server-program $<TARGET_FILE:PenumbraServer> --out "${CMAKE_BINARY_DIR}/DuelRejoin"
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set_tests_properties(Scene.DuelRejoin PROPERTIES TIMEOUT 400 RUN_SERIAL TRUE)
     # The duel driven as a person plays it, in each role, against a bot over the network.
     foreach(role thief guard)
         add_test(NAME Scene.DuelDrive.${role}

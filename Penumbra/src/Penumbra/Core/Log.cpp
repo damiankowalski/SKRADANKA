@@ -19,6 +19,8 @@ namespace Penumbra {
 		{
 			std::mutex Mutex;
 			std::ofstream File;
+			std::string FilePath;
+			uint64_t FileBytes = 0, FileLimit = 0; // limit 0: none
 			std::atomic<LogLevel> MinimumLevel = LogLevel::Trace;
 			bool ConsoleEnabled = true;
 			Log::SinkHandle NextHandle = 1;
@@ -71,6 +73,21 @@ namespace Penumbra {
 			return local;
 		}
 
+		void WriteToFile(LogState& state, const std::string& line)
+		{
+			if (state.FileLimit != 0 && state.FileBytes > 0 && state.FileBytes + line.size() + 1 > state.FileLimit)
+			{
+				state.File.close();
+				std::error_code ignored; // a file that cannot be moved is begun anew
+				std::filesystem::rename(state.FilePath, state.FilePath + ".1", ignored);
+				state.File.open(state.FilePath, std::ios::out | std::ios::trunc);
+				state.FileBytes = 0;
+			}
+			state.File << line << '\n';
+			state.File.flush();
+			state.FileBytes += line.size() + 1;
+		}
+
 		std::string Timestamp()
 		{
 			const auto now = std::chrono::system_clock::now();
@@ -96,14 +113,19 @@ namespace Penumbra {
 		return "unknown";
 	}
 
-	void Log::Init(const std::string& logFilePath)
+	void Log::Init(const std::string& logFilePath, uint64_t maxBytes)
 	{
 		LogState& state = GetState();
 		std::scoped_lock lock(state.Mutex);
 		if (!logFilePath.empty())
 		{
 			state.File.close();
-			state.File.open(logFilePath, std::ios::out | std::ios::trunc);
+			state.File.open(logFilePath, std::ios::out | (maxBytes != 0 ? std::ios::app : std::ios::trunc));
+			std::error_code error;
+			const uint64_t before = maxBytes != 0 ? std::filesystem::file_size(logFilePath, error) : 0;
+			state.FilePath = logFilePath;
+			state.FileBytes = error ? 0 : before;
+			state.FileLimit = maxBytes;
 		}
 	}
 
@@ -178,10 +200,7 @@ namespace Penumbra {
 		}
 
 		if (state.File.is_open())
-		{
-			state.File << line << '\n';
-			state.File.flush();
-		}
+			WriteToFile(state, line);
 
 		if (!state.Sinks.empty())
 		{

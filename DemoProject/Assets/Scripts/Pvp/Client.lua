@@ -30,16 +30,27 @@ local MAX_RATE = 0.05         -- the client's clock runs up to this much faster 
 local SNAP = 1.5              -- metres: a correction bigger than this is a new place, not smoothed
 local SMOOTHING = 12          -- per second: how fast the picture catches up with a correction
 local MOUSE_SENSITIVITY = 0.12 -- degrees a count (Scripts/Player.lua)
+local COMING_BACK = Rules.rejoin_time + 10 -- seconds he tries to get his connection back: the server waits no longer
 local SAME = 1e-4             -- metres: below this the prediction was right
 
 function Client.new(world, source, wanted_role)
     return setmetatable({
         world = world, controls = Controls.new(source), yaw = 0, pitch = 0, wanted_role = wanted_role, status = "connecting", role = nil,
         seq = 0, history = {}, state = nil, previous = nil, pending = 0, rate = 1, margins = {}, jumped_to = 0, settled = 0, lost = 0,
+        ticks_before = 0, token = nil, gone_since = nil,
         snapshot = nil, buffer = {}, clock = 0, offset = nil, smooth = vec3(0, 0, 0), rival = nil,
         order = 0, heard = {}, blood = nil, events = {}, coming = {}, loot = nil, loot_round = nil, result = nil, seat = nil, basket = {}, ready = false, kit = nil,
         stats = { corrections = 0, max_error = 0, snaps = 0, skipped = 0, snapshots = 0 },
     }, Client)
+end
+
+-- As at the start: what comes next is all he knows. The bots' clock goes on.
+function Client:start_over()
+    self.ticks_before = self.ticks_before + self.seq
+    self.seq, self.history, self.state, self.previous, self.pending, self.rate = 0, {}, nil, nil, 0, 1
+    self.margins, self.jumped_to, self.settled, self.lost = {}, 0, 0, 0
+    self.snapshot, self.newest_snapshot, self.place, self.buffer, self.offset, self.rival = nil, nil, nil, {}, nil, nil
+    self.smooth, self.heard, self.coming = vec3(0, 0, 0), {}, {}
 end
 
 function Client:is_frozen(seq)
@@ -337,8 +348,9 @@ function Client:on_message(data)
         if s then self:on_snapshot(s) end
     elseif kind == "welcome" or kind == "refused" then
         local answer = Protocol.decode_answer(data)
-        if answer and answer.role and not self.role then
-            self.role, self.seat, self.status = answer.role, answer.seat, "playing"
+        if answer and answer.role and self.status ~= "playing" then
+            if self.role then self:start_over() end
+            self.role, self.seat, self.token, self.status, self.gone_since = answer.role, answer.seat, answer.token, "playing", nil
             playtest.record({ type = "joined", role = self.role, clock = net.clock() })
             log.info("playing the", self.role)
         elseif answer and answer.refused then
@@ -379,13 +391,24 @@ function Client:on_message(data)
     end
 end
 
+-- In a match he tries to come back to it; the server keeps his place for a while.
+function Client:lose_connection()
+    self.gone_since = self.gone_since or self.clock
+    if self.token and not self.result and self.clock - self.gone_since < COMING_BACK and net.reconnect() then
+        if self.status ~= "returning" then log.warn("the connection is gone: trying again") end
+        self.status = "returning"
+        return
+    end
+    self.status = self.role and "disconnected" or "unreachable"
+    log.warn("connection closed:", self.status)
+end
+
 function Client:poll()
     for _, event in ipairs(net.poll()) do
         if event.type == "connected" then
-            net.send(SERVER, Protocol.hello(self.wanted_role), true)
+            net.send(SERVER, Protocol.hello(self.wanted_role, tostring(game.get("match_code", "")), self.token), true)
         elseif event.type == "disconnected" then
-            if self.status ~= "refused" then self.status = self.role and "disconnected" or "unreachable" end
-            log.warn("connection closed:", self.status)
+            if self.status ~= "refused" then self:lose_connection() end
         else
             self:on_message(event.data)
         end
@@ -446,7 +469,7 @@ end
 function Client:view()
     local s = self.snapshot
     return { role = self.role, own = self.state, doors = self.state.doors, knows = self:knows(self.state.doors), rival = not self.hidden and self.rival or nil, phase = s.phase,
-        frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), blind = self:blinded() >= 1, pause = s.pause, tick = self.seq, round = s.round, time_left = s.time_left,
+        frozen = self:is_frozen(self.seq), asleep = self:is_asleep(), blind = self:blinded() >= 1, pause = s.pause, tick = self.ticks_before + self.seq, round = s.round, time_left = s.time_left,
         private = s.private, gone = s.gone, lights = s.lights, broken = s.broken, heard = self.heard, blood = self.blood, working = s.working, hands = self.state.hands, lamp = self.role == "thief" and self.rival_lamp or nil, loot = self.loot_round == s.round and self.loot or {}, world = self.world, order = self.order, ready = self.ready }
 end
 

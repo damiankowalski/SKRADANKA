@@ -336,18 +336,36 @@ local function draw_result(client)
         say(string.format("Round %d, %s the thief: %d points, ordered targets %d, %s after %s", i, r.seat == client.seat and "you" or "the other one",
             r.score, r.targets, ENDS[r.ending], clock(r.time)), WHITE, h * 0.22 + 60 + i * 34)
     end
+    if #result.rounds < Rules.match_rounds then say("The other player has not come back", WHITE, h * 0.22 + 60 + (#result.rounds + 1) * 34) end
     say("The next match begins by itself", GREY, h * 0.22 + 190, 1.8)
 end
 
 -- metres: the letters over a doorway, from the wall to the nearer end of the word, and nearer to the camera than this it would fill the screen
 local NAME_HEIGHT, NAME_CLEAR, NAME_NEAR = 0.22, 0.3, 4.5
 
-function Hud.draw(client, shown)
+local REFUSED = { taken = "Somebody already plays that role", version = "The server runs another version", code = "The match code is wrong",
+    guesses = "Too many wrong codes. Wait a minute and try again" }
+
+-- Over whatever there is: nobody plays while one of the two is missing.
+local function draw_gone(client)
+    local h, s = ui.height(), client.snapshot
+    local waits = client.status == "playing" and s and s.waits or 0
+    if client.status ~= "returning" and waits == 0 then return end
+    ui.rect(0, h * 0.4, ui.width(), 96, SHADE)
+    if client.status == "returning" then
+        say("Your connection is gone. Trying to get back into the match", RED, h * 0.4 + 32)
+    else
+        say("The other player's connection is gone", WHITE, h * 0.4 + 16)
+        say("The match stands still and waits for " .. waits .. " more seconds", GREY, h * 0.4 + 56, 2)
+    end
+end
+
+local function draw(client, shown)
     local w, h = ui.width(), ui.height()
     if client.status == "connecting" then return say("Connecting...", GREY) end
     if client.status == "unreachable" then return say("The server does not answer", RED) end
     if client.status == "refused" then
-        return say(client.why == "taken" and "Somebody already plays that role" or "The server runs another version", RED)
+        return say(REFUSED[client.why] or "The server does not let you in", RED)
     end
     local s = client.snapshot
     if client.status == "disconnected" then say("The server closed the connection", RED, h / 2 + 60) end
@@ -416,6 +434,11 @@ function Hud.draw(client, shown)
     if Move.is_crouched(shown) then write(beside, h - 80, "crouching", 2, GREY) end
     if math.abs(shown.lean) > 0.02 then write(beside, h - 56, shown.lean < 0 and "leaning left" or "leaning right", 2, GREY) end
     for i, line in ipairs(KEYS[client.role]) do write(20, h - 60 + i * 20, line, 1.5, GREY) end
+end
+
+function Hud.draw(client, shown)
+    draw(client, shown)
+    draw_gone(client)
 end
 
 return Hud
